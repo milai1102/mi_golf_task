@@ -52,7 +52,7 @@ def main(force):
     bag = [c for c in order if n(c) >= 10 or c in (driver, fairway, chip, sand)]
     roles = {c: ("chip" if (is_wedge(c) or c in (chip, sand)) and c not in (driver, fairway) else "full") for c in order}
     full = [c for c in bag if roles[c] == "full"]
-    cfg = {"site_title": "我的高爾夫數據", "clubs": {"driver": driver, "fairway": fairway, "chip": chip, "sand": sand},
+    cfg = {"site_title": "我的高爾夫數據", "app_name": "我的高爾夫", "clubs": {"driver": driver, "fairway": fairway, "chip": chip, "sand": sand},
            "woods": [c for c in order if is_wood(c)], "bag": bag, "full_clubs": full,
            "abbr": {**{c: abbr_of(c, types.get(c, "")) for c in order}, "Putter": "PT"}, "short_courses": [], "plan": False}
     json.dump(cfg, open(CFG, "w", encoding="utf-8"), ensure_ascii=False, indent=2)

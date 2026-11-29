@@ -5,6 +5,7 @@
 | 文件 | 內容 |
 |---|---|
 | [guide/SETUP.md](guide/SETUP.md) | 給 AI 的操作手冊：把專案換成新使用者自己的 Garmin 資料 |
+| [guide/CUSTOMIZE.md](guide/CUSTOMIZE.md) | 給 AI 的修改手冊：使用者想改網站的哪裡，要改哪個檔 |
 | [guide/requirements.md](guide/requirements.md) | 要回答的問題、清理規則、各指標目前的定義與理由、待定義 |
 | [guide/findings.md](guide/findings.md) | 已確定的分析結論（對應的圖已移到「更多分析」） |
 | [guide/ai_caddie.md](guide/ai_caddie.md) | AI 桿弟的設計：攻略引擎、路線、落點、記桿 |

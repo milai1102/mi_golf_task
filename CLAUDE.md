@@ -112,7 +112,8 @@ python3 src/check_setup.py     # 檢查還缺什麼（開源用）
 
 ## 開源與資安
 
-- 整個專案公開。其他人的 AI 從 `AGENTS.md` → `docs/guide/SETUP.md` 接手，把資料換成自己的。
+- 整個專案公開。其他人的 AI 從 `AGENTS.md` → `docs/guide/SETUP.md` 接手，把資料換成自己的；之後照 `docs/guide/CUSTOMIZE.md` 改成自己想要的樣子。新增個人化的東西時，盡量做成 `data/config.json` 的欄位（預設值＝原作者現在的行為），並更新這兩份文件。
+- `src/new_user.py` 清掉的是「原作者個人的資料」，保留「可以共用的球場資料」；新增資料夾時要決定它屬於哪一種，並更新 `new_user.py`。
 - **`src/new_user.py` 在原作者的正本上絕對不要執行**（會清掉資料）。
 - 密碼、金鑰、token、使用者 email 不進版控；金鑰只放伺服器的 `.env`。前端網頁永遠不放金鑰。
 - Garmin 的球洞地圖圖檔不進公開的 repository；網站用自己描的向量輪廓和公開的空拍照片。

@@ -39,8 +39,11 @@ def main():
         for x in secs: x["short"] = NAV_SHORT.get(x["id"], x["title"])          # 導覽列只放簡稱，不放說明
         report = {"abbr": ABBR, "clubs": {"driver": DRIVER, "fairway": FAIRWAY, "chip": CHIP_CLUB, "sand": SAND_CLUB}, "meta": meta, "title": title, "link": link, "success": SUCCESS, "recent_n": RECENT_N, "sections": secs, "tabs": tabs, "tab": tab, "page": fname, "geo": GEO if any(x["kind"] in ("roundlist", "courses", "caddie") for x in secs) else {}, "photos": PHOTOS if any(x["kind"] == "caddie" for x in secs) else {}}
         path = os.path.join(os.path.dirname(OUT), fname)
-        open(path, "w", encoding="utf-8").write(PAGE.replace("__TITLE__", title).replace("__DATA__", json.dumps(report, ensure_ascii=False)))
+        open(path, "w", encoding="utf-8").write(PAGE.replace("__TITLE__", title).replace("__APPNAME__", APP_NAME).replace("__DATA__", json.dumps(report, ensure_ascii=False)))
         print("已產生", path, "|", len(sections), "個區塊")
+    man = {"name": APP_NAME, "short_name": APP_NAME, "display": "standalone", "background_color": "#111111", "theme_color": "#111111",
+           "icons": [{"src": "app/icon-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "app/icon-512.png", "sizes": "512x512", "type": "image/png"}]}
+    open(os.path.join(os.path.dirname(OUT), "manifest.webmanifest"), "w", encoding="utf-8").write(json.dumps(man, ensure_ascii=False, indent=1))   # 加入主畫面時的名稱（data/config.json 的 app_name）
     print(meta)
     if skipped: print("⚠️ 有 %d 個區塊因為資料不足或計算失敗而略過（場次多了之後通常會自己出現；原作者的資料不應該出現這一行）：\n  " % len(skipped) + "\n  ".join(skipped))
 

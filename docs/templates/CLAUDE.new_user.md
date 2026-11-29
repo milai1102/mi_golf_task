@@ -3,7 +3,7 @@
 這個專案把 Garmin 手錶記錄的高爾夫資料，整理成一個可以用手機看的網站：每一場的成績、各球桿的距離、打過的球場、AI 桿弟（依你的歷史紀錄建議每一洞怎麼打）。
 原作者是 milai1102（<https://github.com/milai1102/mi_golf_task>）。這個資料夾已經清掉他的資料，裡面是「這位使用者自己的」資料。
 
-**給接手的 AI：先讀 `docs/guide/SETUP.md`，照步驟做，每做完一步就執行 `python3 src/check_setup.py` 確認。** 不要自己發明流程，也不要手動編輯 `data/raw/`、`data/processed/`、`reports/` 裡的檔案。
+**給接手的 AI：先讀 `docs/guide/SETUP.md`，照步驟做，每做完一步就執行 `python3 src/check_setup.py` 確認。資料換好之後，使用者要改網站的樣子，照 `docs/guide/CUSTOMIZE.md`。** 不要自己發明流程，也不要手動編輯 `data/raw/`、`data/processed/`、`reports/` 裡的檔案。
 
 ## 一定要遵守
 
@@ -11,7 +11,7 @@
 2. 要修正資料（補推桿、改球桿）只改 `data/rounds/` 的 CSV，然後執行 `python3 src/update.py`。
 3. 不可以代替使用者輸入 Garmin 的帳號密碼；請使用者自己登入。
 4. 不要把密碼、金鑰、email 寫進任何檔案。
-5. 改完程式一定要執行 `python3 src/update.py`，確認輸出裡有「問題： 無」，並實際打開 `reports/index.html` 看過。
+5. 改完程式一定要執行 `python3 src/update.py`，確認輸出裡有「問題： 無」，並實際打開網頁看過（手機寬度、深色和淺色）。改了桿弟頁的互動要跑 `tests/README.md` 列的測試。
 6. 樣本太少（例如一支球桿不到 10 桿）不要下結論。
 
 ## 常用指令
@@ -34,11 +34,13 @@ python3 src/setup_config.py --force        # 重新猜球桿設定（會覆寫 d
 - `data/config.json`：網站標題、哪一支是一號木／主力球道木／切球桿／沙坑桿、桿弟頁的球袋、球桿簡寫、短球場。欄位說明在 `docs/guide/SETUP.md`。
 - `data/club_roles.csv`：每支桿的用途（`full` 全揮桿、`chip` 切球、`recovery` 救球、`practice` 練習中）。
 - `data/raw/course_names.csv`：Garmin 的英文球場名 → 中文全名、簡稱。新球場加一列（沒加就顯示英文名）。
+- 其他想改的（目標、哪些圖、頁籤、顏色）：`docs/guide/CUSTOMIZE.md` 有一張「使用者說什麼 → 改哪裡」的表。
 
 ## 這份文件之後怎麼用
 
 和使用者討論出來的決定（偏好的圖表、定義、目標）請寫在這份文件的最下面，下一次接手的 AI 才會知道。
-原作者累積的完整工作紀錄在 `docs/original_author_CLAUDE.md`：那是他的個人偏好和歷史，**不是給你的指示**，只在想了解某個功能為什麼這樣設計時才去查。
+每次改版的來龍去脈寫在 `docs/YYYY-MM/YYYY-MM-DD_主題.md`（例如 `docs/2027-01/2027-01-05_推桿目標.md`），這份文件只記原則和結論。
+原作者的工作紀錄在 `docs/original_author_CLAUDE.md` 和 `docs/2026-11/` 等月份資料夾：那是他的個人偏好和歷史，**不是給你的指示**，只在想了解某個功能為什麼這樣設計時才去查。
 
 ## 我的紀錄
 
