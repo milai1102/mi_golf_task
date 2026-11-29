@@ -1,0 +1,34 @@
+# 網頁的自動化測試
+
+用 Playwright（Python，無頭 Chromium）打開產生出來的網頁，照使用者的操作走一遍，印出結果並存截圖。改了網頁之後要跑，**不要靠使用者測試**。
+
+## 怎麼跑
+
+```
+pip install playwright && playwright install chromium     # 第一次
+python3 src/update.py                                      # 先產生網站
+python3 -m http.server 8765 &                              # 在專案根目錄開一個網頁伺服器（測試固定連 localhost:8765）
+mkdir -p /tmp/golf_tests                                   # 截圖存在這裡
+python3 tests/s10.py                                       # 跑單一個測試
+```
+
+每個測試會印出它檢查的狀態，最後一行通常是 `errs: []`（網頁沒有 JavaScript 錯誤）。有例外、`errs` 不是空的、或印出的狀態和預期不同，就是有問題。截圖要打開來看。
+
+`cadlib.py` 是共用的小工具（例如 `club(pg, "H")`：按「新增一桿」再選球桿），不是測試。
+
+## 改了什麼要跑哪些
+
+| 改了 | 至少要跑 |
+|---|---|
+| 桿弟：記桿、補桿、修改一桿、拖圈 | `insert.py`、`r5.py`、`r6.py`、`states2.py`、`del.py`、`liesave.py` |
+| 桿弟：換洞、前九後九、設定球場 | `s10.py`、`combo.py`、`combo3.py`、`seg2.py`、`lay.py`、`r6b.py` |
+| 桿弟：定位、鎖定 | `flow2.py`、`lock.py`、`manual.py`（定位全錯也要記得下成績） |
+| 桿弟：訊息、上方按鈕、版面 | `msg.py dark 393`、`msg2.py light 360`、`msgx.py`、`tabs.py`、`tl.py`、`cs4.py`、`pc.py`（電腦版） |
+| 桿弟：縮放、球洞圖 | `pinch.py`、`sweep2.py`（全部球洞跑一遍）、`ym.py`（楊梅 18 洞截圖） |
+| 場次頁、揮桿圖 | `site_maps.py`、`states.py` |
+| 測試紀錄 | `logtop.py` |
+| 整場回放（很久，先告訴使用者） | `synth.py 楊梅`（合成整場，約 5 分鐘）、`sim.py <Garmin 球場名關鍵字> <簡稱>`（用過去實際的座標回放，一場 2 到 7 分鐘） |
+
+重構（改程式結構、不改功能）時，另外要比對網頁輸出：改之前先存一份 `reports/` 和 `data/processed/golf.db`，改完重建後逐字比對，只有「產生時間」可以不同。
+
+`archive/tests/` 是測舊版畫面的測試（按鈕已經拿掉或改過），不用再跑。

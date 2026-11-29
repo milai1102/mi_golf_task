@@ -1,0 +1,27 @@
+document.getElementById("meta").textContent = REPORT.meta;
+[["", "自動"], ["light", "淺"], ["dark", "深"]].forEach(([k, t]) => { const b = h("button", k === THEME ? "on" : "", document.getElementById("thm"), t); b.addEventListener("click", () => { try { if (k) localStorage.setItem("mi-theme", k); else localStorage.removeItem("mi-theme"); } catch (e) {} location.reload(); }); });
+document.getElementById("h1").textContent = REPORT.title; document.title = REPORT.title;
+(REPORT.tabs || []).forEach(([href, label]) => { const a = h("a", href === (REPORT.tab || REPORT.page) ? "on" : "", document.getElementById("ptabs"), label); a.href = href; });
+if (matchMedia("(max-width:640px)").matches && (REPORT.tabs || []).length) { const B = document.body, nv = document.getElementById("ptabs"), gp = document.createElement("div"); gp.className = "tabgrip"; B.append(gp); B.prepend(nv); B.classList.add("tabs-top"); const th = () => B.style.setProperty("--tabh", nv.offsetHeight + "px"); th(); addEventListener("resize", th); }   /* 手機：頁籤固定在每一頁最上面，不收起來（使用者 2026-11-28） */
+{ const a = document.getElementById("link"); if (REPORT.link) { a.textContent = REPORT.link[1]; a.href = REPORT.link[0]; } else a.parentNode.style.display = "none"; }
+const main = document.getElementById("main"), nav = document.getElementById("nav");
+function render() {
+  main.replaceChildren(); nav.replaceChildren();
+  nav.style.display = REPORT.sections.length > 1 ? "" : "none";
+  for (const sec of REPORT.sections) {
+    if (REPORT.sections.length > 1) { const a = h("a", "", nav, sec.short || sec.title); a.href = "#" + sec.id; }
+    const s = h("section", sec.kind === "roundlist" || sec.kind === "caddie" ? "solo" : "", main); s.id = sec.id;
+    h("h2", "", s, sec.title);
+    const host = h("div", "chart", s);
+    if (!DRAW[sec.kind]) { host.textContent = "場次還不夠，這一頁的統計算不出來。多打幾場再回來看。"; } else { try { DRAW[sec.kind](sec, host); } catch (e) { host.textContent = sec.kind === "caddie" ? "桿弟需要更多場次的擊球紀錄才能給建議（大約 5 場以上）。" : "這張圖畫不出來（資料不足）"; console.error(sec.id, e); } }
+    if (host.classList.contains("scroll")) { const hint = h("div", "hint", null, "↔ 可左右滑動"); host.before(hint); }
+    if (sec.kind === "caddie") continue;
+    const det = h("details", "", s); h("summary", "", det, sec.table.head.length ? "數字表與計算方式" : "說明"); h("p", "note", det, sec.note);
+    const t = h("table", "", det), hr = h("tr", "", t);
+    sec.table.head.forEach(label => h("th", "", hr, label));
+    sec.table.rows.forEach(r => { const tr = h("tr", "", t); r.forEach(v => h("td", "", tr, v)); });
+  }
+}
+render();
+let rt, lastW = innerWidth;   // 手機捲動時網址列收合也會觸發 resize，只有寬度真的變了才重畫
+addEventListener("resize", () => { if (innerWidth === lastW) return; lastW = innerWidth; clearTimeout(rt); rt = setTimeout(render, 150); });

@@ -7,12 +7,15 @@ jobs:
   fetch:
     runs-on: ubuntu-latest
     steps:
-      - run: |
+      - env:
+          URL: ${{ github.event.inputs.url }}   # 輸入值先放進環境變數再用，不直接嵌進指令（避免指令注入）
+        run: |
           mkdir -p out && cd out
-          curl -sL -A "Mozilla/5.0" "${{ github.event.inputs.url }}" -o page.html
+          curl -sL -A "Mozilla/5.0" "$URL" -o page.html
           python3 - <<'P'
           import re, urllib.parse, urllib.request
-          base = "${{ github.event.inputs.url }}"
+          import os
+          base = os.environ["URL"]
           html = open("page.html", encoding="utf-8", errors="ignore").read()
           srcs = sorted(set(re.findall(r'(?:src|href)="([^"]+\.(?:png|jpg|jpeg|gif))"', html, re.I)))
           for i, s in enumerate(srcs):
