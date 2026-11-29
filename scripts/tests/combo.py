@@ -37,9 +37,9 @@ async def main():
             # single course
             await pg.click(".cad-course"); await pg.wait_for_timeout(300)
             await pg.click(".combo .cname"); await pg.wait_for_timeout(200); await pg.locator('.clist .cr:has-text("永漢")').click(); await pg.wait_for_timeout(500)
-            print("永漢 top:",(await T()).replace("\n"," ")); await pg.screenshot(path=o+"5.png")
+            await pg.click(".cad-sheet .hd .x"); await pg.wait_for_timeout(300); print("永漢 top:",(await T()).replace("\n"," ")); await pg.screenshot(path=o+"5.png")
             await pg.click(".cad-course"); await pg.wait_for_timeout(300)
-            await pg.click(".combo .cname"); await pg.wait_for_timeout(200); await pg.locator('.clist .cr:has-text("第一")').click(); await pg.wait_for_timeout(200); await pg.locator('.combo .cg button').first.click(); await pg.wait_for_timeout(500)
+            await pg.click(".combo .cname"); await pg.wait_for_timeout(200); await pg.locator('.clist .cr:has-text("第一")').click(); await pg.wait_for_timeout(200); await pg.locator('.combo .cg button').first.click(); await pg.wait_for_timeout(500); await pg.click(".cad-sheet .hd .x"); await pg.wait_for_timeout(300)
             print("第一 top:",(await T()).replace("\n"," "))
             print("errs",errs); await ctx.close()
 asyncio.run(main())
