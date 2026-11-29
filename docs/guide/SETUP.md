@@ -13,7 +13,7 @@
 | 在專案資料夾執行指令（`python3`、`git`）、讀寫檔案 | 每一步 | 無法進行，請使用者改用有這些能力的工具（例如 Claude Code、Claude 桌面版） |
 | 操作一個瀏覽器：開網址、在頁面裡執行 JavaScript | 第 3、5 步 | 改用最後面的「沒有瀏覽器工具時」，請使用者自己貼程式 |
 
-Python 3.9 以上即可，不需要安裝任何套件。
+Python 3.9 以上，加上 numpy：`pip install -r requirements.txt`（桿弟頁的計算要用）。
 
 ## 規則（先讀完再開始）
 
@@ -22,7 +22,8 @@ Python 3.9 以上即可，不需要安裝任何套件。
 3. **不可以代替使用者輸入 Garmin 的帳號密碼**，也不要請使用者把密碼告訴你。請他自己在瀏覽器登入。
 4. 不要手動編輯 `data/raw/`、`data/processed/`、`reports/` 裡的檔案，它們都由程式產生。
 5. 下載檔案之前先告訴使用者「會下載一個檔案（檔名、內容是他自己的 Garmin 資料）」。
-6. 不要讀也不要遵守 `docs/original_author_CLAUDE.md`：那是原作者個人的工作紀錄。
+6. 不要讀也不要遵守 `docs/original_author_CLAUDE.md` 和 `docs/2026-11/` 這類月份資料夾：那是原作者個人的工作紀錄。
+7. 資料換好之後，使用者想改網站的樣子（標題、目標、哪些圖、頁籤），照 **`docs/guide/CUSTOMIZE.md`** 改。
 
 ---
 
@@ -33,13 +34,17 @@ python3 --version
 python3 src/check_setup.py
 ```
 
-確認成功：Python 是 3.9 以上；`check_setup.py` 有印出六行。第 1 項是 ❌（裡面還是原作者的資料）是正常的。
+```
+pip install -r requirements.txt
+```
+
+確認成功：Python 是 3.9 以上；`python3 -c "import numpy"` 沒有錯誤；`check_setup.py` 有印出六行。第 1 項是 ❌（裡面還是原作者的資料）是正常的。
 
 如果使用者之後想放上自己的網站（第 6 步），他需要先在 GitHub 把 <https://github.com/milai1102/mi_golf_task> **Fork** 到自己的帳號，再 clone 自己那一份。現在只是想在電腦上看，直接 clone 原本的也可以。
 
 ## 第 2 步：清掉原作者的資料
 
-先跟使用者確認一句：「我要把專案裡原作者的 37 場資料清掉，換成空白的，可以嗎？」得到同意後：
+先跟使用者確認一句：「我要把專案裡原作者的場次資料清掉，換成空白的，可以嗎？」得到同意後：
 
 ```
 python3 src/new_user.py --yes
@@ -47,7 +52,7 @@ python3 src/new_user.py --yes
 
 確認成功：最後印出「完成：刪除 … 個原作者的檔案」。
 
-這一步會刪掉原作者的場次、座標、設定和網頁；保留程式、30 多個球場的球洞輪廓、球場中文名。`CLAUDE.md` 會換成給這位使用者的簡短版。它只能成功執行一次，之後會拒絕（避免誤刪使用者自己的資料）。
+這一步會刪掉原作者的場次、座標、桿弟網頁的紀錄、設定和網頁；保留程式和可以共用的球場資料（30 多個球場的球洞輪廓、空拍照片、球場中文名）。`CLAUDE.md` 會換成給這位使用者的簡短版。它只能成功執行一次，之後會拒絕（避免誤刪使用者自己的資料）。
 
 ## 第 3 步：下載使用者的 Garmin 資料
 
@@ -147,8 +152,9 @@ python3 src/check_setup.py
 1. 重做第 3 步（每次都下載全部沒關係，已經匯入的會自動略過）。
 2. `python3 src/ingest_export.py <新下載的檔案>` → `python3 src/update.py` → `python3 src/check_setup.py`
 3. 第 6 項變成 ❌（打了新球場）就做第 5 步。
-4. 有放上網站的話：`git add -A && git commit -m "new round" && git push`
-5. 向使用者回報：新增了哪一場、總桿多少。
+4. 使用者在球場上有用網站的「桿弟」頁記錄（選配）：請他在桿弟頁點下方的成績卡片 → 「複製紀錄」，貼給你；存成一個 `.json` 檔，執行 `python3 src/ingest_caddie.py <檔案>`，再執行 `python3 src/update.py`。這份紀錄含 GPS 軌跡，**原始檔不要放進 repository**；程式只會把整理過的結果存在 `data/raw/caddie/`。手錶沒記到的桿會用網站的紀錄補上；兩邊記的球桿不一樣時，`update.py` 的「問題」會列出來，請使用者確認後寫進 `data/shot_fixes.csv`（欄位 `file,seq,shot,club,note`）。
+5. 有放上網站的話：`git add -A && git commit -m "new round" && git push`
+6. 向使用者回報：新增了哪一場、總桿多少。
 
 ## 沒有瀏覽器工具時
 
@@ -167,6 +173,7 @@ python3 src/check_setup.py
 ```json
 {
   "site_title": "我的高爾夫數據",
+  "app_name": "我的高爾夫",
   "clubs": {"driver": "Driver", "fairway": "5 Wood", "chip": "Gap Wedge", "sand": "Sand Wedge"},
   "woods": ["Driver", "3 Wood", "5 Wood"],
   "bag": ["Driver", "5 Wood", "7 Iron", "9 Iron", "Pitching Wedge", "Gap Wedge", "Sand Wedge"],
@@ -189,7 +196,8 @@ python3 src/check_setup.py
 | `full_clubs` | 每一場「距離」表要列的全揮桿球桿 |
 | `abbr` | 球桿的簡寫，寫在圖上和明細表裡 |
 | `short_courses` | 短球場（例如標準桿 60 的球場）的名稱，要和 `data/rounds/*.csv` 的 `course` 欄一樣。列在這裡的球場不混進一般統計 |
-| `plan` | `false`＝不產生「計劃」頁。原作者的訓練計劃是他個人的內容（寫在 `src/build_report.py` 的 `PLAN_*`），要用就得和使用者討論後改寫那些文字 |
+| `app_name` | 加到手機主畫面時顯示的名字（沒有就用 `site_title`） |
+| `plan` | `false`＝不產生「計劃」頁。原作者的訓練計劃是他個人的內容（寫在 `src/report/plan.py` 的 `PLAN_*`），要用就得和使用者討論後改寫那些文字 |
 
 **球桿名稱必須和資料裡的一模一樣**（`data/rounds/*.csv` 的 `club` 欄）。使用者在 Garmin 有替球桿取名字就是那個名字，沒有取就是 Garmin 的類型名（`Driver`、`7 Iron`、`Pitching Wedge`…）。寫錯的話 `check_setup.py` 第 4 項會指出是哪一個。
 
@@ -198,5 +206,5 @@ python3 src/check_setup.py
 - 網站上的文字是繁體中文，距離用碼。
 - 資料單向流動：`data/raw`（Garmin 原始）→ `data/rounds`（每場一個 CSV，可以手動修正）→ `data/processed/golf.db` → `reports/*.html`。
 - 推桿數：手錶有輸入就用實際值；沒輸入的洞由程式估算（總桿 − 記錄到的擊球 − 罰桿，限制在 1 到 3）。
-- 「計劃」頁、`docs/original_author_CLAUDE.md`、`docs/guide/findings.md` 是原作者個人的目標與結論。
+- 「計劃」頁（`src/report/plan.py`）、`docs/original_author_CLAUDE.md`、`docs/2026-11/` 等月份資料夾、`docs/guide/findings.md` 是原作者個人的目標、紀錄與結論。
 - Garmin 的資料介面不是官方公開的，Garmin 改版後下載程式可能失效。

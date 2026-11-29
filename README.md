@@ -48,6 +48,7 @@ AI 桿弟是實驗功能，範圍是「上場時的選桿與路線建議，加�
 | 6 | （你想用手機看才做）放上你自己的 GitHub Pages | `git push` |
 
 之後每打完一場，對它說「把新的一場更新進來」，它會重做第 3、4 步。
+想改網站的樣子（標題、目標、要哪些圖），直接用口語告訴它；它會照 [docs/guide/CUSTOMIZE.md](docs/guide/CUSTOMIZE.md) 改。
 
 完整的操作手冊（給 AI 看的，每一步都有「怎麼確認成功」和出錯時怎麼辦）：**[docs/guide/SETUP.md](docs/guide/SETUP.md)**。
 
