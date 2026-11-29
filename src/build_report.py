@@ -1,0 +1,48 @@
+"""步驟 3：彙整資料庫 (data/processed/golf.db) → 一頁式報表 (reports/index.html)。
+
+所有圖表都在同一頁，一張圖一個區塊。新增圖表：寫一個 section_xxx(con) 函式回傳
+{id, title, note, kind, data, table}，加進 SECTIONS，並在頁面的 DRAW 物件加對應的繪圖函式。
+用法：python3 src/build_report.py
+"""
+import datetime, json, os, shutil, sqlite3, sys, tempfile
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from report.pages import *          # 各頁的區塊（report/ 底下的模組）
+
+# 頁面樣板：src/web/ 底下的片段照 ORDER 的順序接起來（HTML、CSS、各個繪圖程式）
+WEB = os.path.join(os.path.dirname(os.path.abspath(__file__)), "web")
+PAGE = "".join(open(os.path.join(WEB, n), encoding="utf-8", newline="").read() for n in open(os.path.join(WEB, "ORDER"), encoding="utf-8").read().split())
+
+def main():
+    tmp = os.path.join(tempfile.mkdtemp(), "g.db"); shutil.copyfile(DB, tmp)   # 掛載資料夾上直接開 SQLite 會出錯
+    con = sqlite3.connect(tmp)
+    n, first, last = con.execute("SELECT COUNT(*), MIN(date), MAX(date) FROM rounds").fetchone()
+    shots = con.execute("SELECT COUNT(*) FROM shots").fetchone()[0]
+    meta = f"{n} 場（{first} 至 {last}）・{shots} 桿擊球紀錄・產生時間 {datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8))):%Y-%m-%d %H:%M}"
+    T0 = SITE_TITLE
+    pages = [("index.html", T0, MAIN, None, None),
+             ("data.html", T0, DATA, ["more.html", "更多分析（其餘 %d 張圖）→" % len(MORE)], None),
+             ("more.html", T0, MORE, ["data.html", "← 回數據"], "data.html"),
+             ("courses.html", T0, [section_courses], None, None),
+             ("plan.html", T0, [section_plan], None, None),
+             ("caddie.html", T0, [section_caddie], None, None)]
+    tabs = [["index.html", "場次"], ["data.html", "數據"], ["courses.html", "球場"], ["plan.html", "計劃"], ["caddie.html", "桿弟"]]
+    if not PLAN_ON:                                                  # 訓練計劃是原作者個人的內容（PLAN_* 常數）；新使用者預設不產生這一頁
+        pages = [p for p in pages if p[0] != "plan.html"]; tabs = [t for t in tabs if t[0] != "plan.html"]
+    os.makedirs(os.path.dirname(OUT), exist_ok=True); skipped = []
+    for fname, title, sections, link, tab in pages:
+        secs = []
+        for f in sections:                                       # 資料很少時（新使用者只有幾場）有些統計算不出來：略過那一張圖，不要讓整個網站產生不出來
+            try: secs.append(f(con))
+            except Exception as e:
+                skipped.append(f"{fname}：{getattr(f, '__name__', '區塊')}（{type(e).__name__}: {e}）")
+        if not secs: secs = [{"id": "empty", "title": "資料還不夠", "note": "", "kind": "empty", "data": [], "table": {"head": [], "rows": []}}]
+        for x in secs: x["short"] = NAV_SHORT.get(x["id"], x["title"])          # 導覽列只放簡稱，不放說明
+        report = {"abbr": ABBR, "clubs": {"driver": DRIVER, "fairway": FAIRWAY, "chip": CHIP_CLUB, "sand": SAND_CLUB}, "meta": meta, "title": title, "link": link, "success": SUCCESS, "recent_n": RECENT_N, "sections": secs, "tabs": tabs, "tab": tab, "page": fname, "geo": GEO if any(x["kind"] in ("roundlist", "courses", "caddie") for x in secs) else {}, "photos": PHOTOS if any(x["kind"] == "caddie" for x in secs) else {}}
+        path = os.path.join(os.path.dirname(OUT), fname)
+        open(path, "w", encoding="utf-8").write(PAGE.replace("__TITLE__", title).replace("__DATA__", json.dumps(report, ensure_ascii=False)))
+        print("已產生", path, "|", len(sections), "個區塊")
+    print(meta)
+    if skipped: print("⚠️ 有 %d 個區塊因為資料不足或計算失敗而略過（場次多了之後通常會自己出現；原作者的資料不應該出現這一行）：\n  " % len(skipped) + "\n  ".join(skipped))
+
+if __name__ == "__main__":
+    main()

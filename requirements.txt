@@ -1,0 +1,2 @@
+numpy            # 產生網站（桿弟的計算）
+# 維護工具（scripts/）另外需要：Pillow、opencv-python
