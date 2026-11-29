@@ -2124,7 +2124,7 @@ DRAW.roundlist = (sec, host) => {
     if (H.pin) { const [px, py] = H.pin; el("line", { x1: px, y1: py, x2: px, y2: py - 16 * k, stroke: "#fff", "stroke-width": 1.5 * k }, svg); el("polygon", { points: `${px},${py - 16 * k} ${px + 9 * k},${py - 12.5 * k} ${px},${py - 9 * k}`, fill: "#ff3b3b" }, svg); }
     return fig; };
   const holeMap1 = (r, H, hpx) => { const geo = (REPORT.geo[H.cid] || {})[H.h] || {}, fig = document.createElement("figure"), row = r.holes[H.n - 1] || [], st = row[6], putts = row[4];
-    const par = H.par || row[1], zone = r.parts && r.parts[H.n - 1] ? `${r.parts[H.n - 1]} ${H.h}` : `第 ${H.n} 洞`, len = r.len && r.len[H.n];
+    const par = H.par || row[1], zone = (r.short || "") + (r.parts && r.parts[H.n - 1] ? ` ${r.parts[H.n - 1]}${H.h}` : ` 第 ${H.n} 洞`), len = r.len && r.len[H.n];
     const pts = [].concat(...(geo.outline || []), ...H.shots.map(s => [[s[2], s[3]], [s[4], s[5]]]), H.pin ? [H.pin] : []), xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
     if (!pts.length) return fig;
     const pad = geo.outline ? 10 : 40, x0 = Math.min(...xs) - pad, y0 = Math.min(...ys) - pad, w = Math.max(...xs) - x0 + pad, hh = Math.max(...ys) - y0 + pad, k = Math.max(w, hh) / 300;
