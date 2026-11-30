@@ -209,6 +209,7 @@ python3 src/check_setup.py
 | `abbr` | 球桿的簡寫，寫在圖上和明細表裡 |
 | `short_courses` | 短球場（例如標準桿 60 的球場）的名稱，要和 `data/rounds/*.csv` 的 `course` 欄一樣。列在這裡的球場不混進一般統計 |
 | `app_name` | 加到手機主畫面時顯示的名字（沒有就用 `site_title`） |
+| `caddie_auto_hole` | 桿弟要不要依 GPS 自動換洞（預設 `false`：換洞全部手動，GPS 只移動藍點） |
 | `plan` | `false`＝不產生「計劃」頁。原作者的訓練計劃是他個人的內容（寫在 `src/report/plan.py` 的 `PLAN_*`），要用就得和使用者討論後改寫那些文字 |
 
 **球桿名稱必須和資料裡的一模一樣**（`data/rounds/*.csv` 的 `club` 欄）。使用者在 Garmin 有替球桿取名字就是那個名字，沒有取就是 Garmin 的類型名（`Driver`、`7 Iron`、`Pitching Wedge`…）。寫錯的話 `check_setup.py` 第 4 項會指出是哪一個。

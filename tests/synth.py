@@ -25,7 +25,7 @@ async def main():
         b=await p.chromium.launch()
         H0=L["holes"][0]; t0=fromPx(H0,H0["tee"])
         ctx=await b.new_context(viewport={"width":393,"height":760},color_scheme="dark",permissions=["geolocation"],geolocation={"latitude":t0[0],"longitude":t0[1],"accuracy":4})
-        pg=await ctx.new_page(); errs=[]; pg.on("pageerror",lambda e:errs.append(str(e)))
+        pg=await ctx.new_page(); await pg.add_init_script("localStorage.setItem('__cad_autohole','1')"); errs=[]; pg.on("pageerror",lambda e:errs.append(str(e)))
         await pg.goto("http://localhost:8765/reports/caddie.html"); await pg.wait_for_timeout(1500)
         # arrive at course in view mode -> should auto switch to play and maybe ask area
         await pg.evaluate("(i)=>{const o=document.querySelectorAll('.cad-top select')[0]; o.value=i; o.dispatchEvent(new Event('change'));}", ci); await pg.wait_for_timeout(500)

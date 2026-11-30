@@ -7,7 +7,7 @@ async def main():
         b=await p.chromium.launch()
         for sch,W,H in (("dark",393,760),("light",360,640)):
             ctx=await b.new_context(viewport={"width":W,"height":H},device_scale_factor=2,color_scheme=sch,permissions=["geolocation"],geolocation={"latitude":TEE[0],"longitude":TEE[1],"accuracy":5})
-            pg=await ctx.new_page(); errs=[]; pg.on("pageerror",lambda e:errs.append(str(e)))
+            pg=await ctx.new_page(); await pg.add_init_script("localStorage.setItem('__cad_autohole','1')"); errs=[]; pg.on("pageerror",lambda e:errs.append(str(e)))
             await pg.goto("http://localhost:8765/reports/caddie.html"); await pg.wait_for_timeout(2500)
             shots=[]
             async def snap(n): 
