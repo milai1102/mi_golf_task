@@ -37,6 +37,7 @@ def main(path):
     live = {}                                                            # 正式：當天＋之前保留下來的幾天
     for d in [L.get("day") or {}] + list((L.get("days") or {}).values()):
         if d.get("day") and d.get("holes") and d["day"] not in live: live[d["day"]] = d
+    if (L.get("view") or {}).get("holes"): print(f"預覽的紀錄 {len(L['view']['holes'])} 洞：只給參考，不匯入")
     post = {}                                                            # 補登：事後補記的日子（以前「模擬」轉過來的不算）
     for k, d in (L.get("post") or {}).items():
         if d.get("from") == "sim":
