@@ -42,6 +42,14 @@ body.tabs-top{padding-bottom:0!important}body.tabs-top .ptabs{position:sticky;to
 .cad-sheet .md-d.on{background:#e8590c;border-color:#e8590c;color:#fff}
 .cad-sheet .md-in{font:inherit;font-size:16px;min-height:44px;padding:0 10px;border-radius:22px;border:1.5px solid var(--axis);background:var(--page);color:var(--ink);color-scheme:light dark}
 .cad-sheet .md-o{font-size:14px;color:var(--ink2);margin-left:4px}
+.cad-sheet .rtrow .rtx{display:flex;flex-direction:column;gap:2px;min-width:0}
+.cad-sheet .rtrow .rtx b{font-size:17px}
+.cad-sheet .rtrow .rtx small{font-size:13px;font-weight:600;color:var(--ink2)}
+.cad-sheet .rtrow button.go{background:#ffd23f;color:#111;border-color:#ffd23f;font-size:16px;padding:11px 14px}
+.cad-sheet .rtrow button.go:disabled{background:transparent;color:var(--ink2);border-color:var(--axis);cursor:default}
+.cad-sheet .rtrow button.lnk{align-self:flex-start;border:0;background:none;padding:2px 0;font-size:13px;color:var(--ink2);text-decoration:underline}
+.cad-sheet .simrow.lite{background:none;padding:2px 4px;font-weight:600;color:var(--ink2)}
+.cad-sheet .simrow.lite button{font-size:13px;padding:6px 10px}
 /*r4end*/
 nav{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 8px}
 nav a{font-size:13px;color:var(--ink2);text-decoration:none;border:1px solid var(--border);border-radius:999px;padding:4px 12px;background:var(--surface)}
