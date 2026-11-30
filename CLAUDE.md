@@ -68,6 +68,7 @@ python3 src/check_setup.py     # 檢查還缺什麼（開源用）
 
 ## 工作方式
 
+- **每天第一次對話時看 issue**：使用者另一個 AI（MI Executive Review）會審核 commit，結果開成 GitHub issue。每天開始工作（當天第一次對話）時，用 `gh api repos/milai1102/mi_golf_task/issues?state=open` 看有沒有開著的 issue，有的話簡短提醒使用者（標題＋要他決定的事），照他的決定處理；不要排程、不要主動去看。
 - **正本在 GitHub**（`milai1102/mi_golf_task`），網站是 GitHub Pages（https://milai1102.github.io/mi_golf_task/ ，從 `main` 發佈）。Mac 上的資料夾只是副本，不直接改。每次工作前先 pull。
 - **用 PR 工作**：一個問題一個 PR，相關的放一起；分支名用英文短詞；**使用者說 merge 才合併**（squash，之後刪分支）。使用者說「直接上」才推 main。累積 3 個以上 PR、放超過一天、或上場前，主動提醒 merge。「記下來」＝開 GitHub issue。
 - 使用者常說「先記下來，等我說改再一起改」：照做，不要每一條都馬上動手。
