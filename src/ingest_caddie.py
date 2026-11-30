@@ -3,6 +3,7 @@
 只留每一洞的成績（ON、推桿、第一推步數）和每一桿（球桿、按下去的時間、位置、球位、罰桿）；
 整天的 GPS 軌跡和操作紀錄不存（那份測試紀錄不進公開的 repository）。
 已經有同一天同一球場的檔案時，會整份換成新的（網站上的紀錄是使用者自己改過的最新版）。
+「補登」的日子（事後補記，沒有 GPS）也算正式成績，洞資料標 post: 1；擊球位置是圖上的位置，時間是輸入的時間。
 
 用法：python3 src/ingest_caddie.py caddie_log_2026-11-26.json
 （先跑過 build_report.py：要用 reports/caddie.html 的球場資料把「球場簡稱|分區|洞號」對回 Garmin 的球場代碼與洞號）
@@ -33,15 +34,24 @@ def best_fix(s):
 
 def main(path):
     L = json.load(open(path, encoding="utf-8"))
-    days = [L.get("day") or {}] + list((L.get("days") or {}).values())   # 當天＋之前幾天保留下來的
-    days = [d for d in days if d.get("day") and d.get("holes")]
-    if not days: sys.exit("這份紀錄裡沒有任何一天的成績")
-    seen = set()
-    for d in days:
-        if d["day"] in seen: continue
-        seen.add(d["day"]); one(L, d)
+    live = {}                                                            # 正式：當天＋之前保留下來的幾天
+    for d in [L.get("day") or {}] + list((L.get("days") or {}).values()):
+        if d.get("day") and d.get("holes") and d["day"] not in live: live[d["day"]] = d
+    post = {}                                                            # 補登：事後補記的日子（以前「模擬」轉過來的不算）
+    for k, d in (L.get("post") or {}).items():
+        if d.get("from") == "sim":
+            if d.get("holes"): print(f"略過 {k}：以前模擬的紀錄")
+            continue
+        if d.get("holes"): post[d.get("day") or k] = d
+    if not live and not post: sys.exit("這份紀錄裡沒有任何一天的成績")
+    for date in sorted(set(live) | set(post)):
+        a, b = live.get(date, {}).get("holes", {}), post.get(date, {}).get("holes", {})
+        holes = dict(a); pk = set()
+        for k, v in b.items():                                         # 同一天兩邊都有：同一洞以正式為主，補登只補正式沒有的洞
+            if k not in holes: holes[k] = v; pk.add(k)
+        one(L, {"day": date, "holes": holes}, pk)
 
-def one(L, day):
+def one(L, day, post_keys=()):
     date = day.get("day"); holes = day.get("holes", {}); cids = L.get("cids") or {}
     C = caddie_courses(); out = {}
     for key, v in holes.items():
@@ -59,7 +69,7 @@ def one(L, day):
             shots.append({k: val for k, val in {"club": s.get("c"), "t": s.get("t") or None, "lat": round(fx[0], 6) if fx else None, "lon": round(fx[1], 6) if fx else None,
                           "acc": fx[2] if fx else None, "pos": src if fx else None, "lie": s.get("l"), "pen": s.get("pen") or None,
                           "ins": 1 if s.get("ins") else None, "auto": 1 if s.get("auto") else None, "est": 1 if s.get("est") else None}.items() if val is not None})
-        out[ck] = {k: val for k, val in {"on": v.get("on"), "putts": v.get("putts"), "steps": v.get("steps"), "st": v.get("st"), "shots": shots}.items() if val is not None}
+        out[ck] = {k: val for k, val in {"on": v.get("on"), "putts": v.get("putts"), "steps": v.get("steps"), "st": v.get("st"), "post": 1 if key in post_keys else None, "shots": shots}.items() if val is not None}
     short = next(iter(holes)).split("|")[0]
     dst = os.path.join(ROOT, "data/raw/caddie", f"{date}_{short}.json")
     os.makedirs(os.path.dirname(dst), exist_ok=True)

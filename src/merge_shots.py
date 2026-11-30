@@ -100,6 +100,7 @@ def merge_round(fname, rows=None):
         ch = cad.get(f"{cid}_{h}", {}) if cid else {}
         S = [{"club": s.get("club"), "s": (s["lat"], s["lon"]) if s.get("lat") is not None else None, "t": s["t"] / 1000, "lie": s.get("lie"), "pen": s.get("pen") or 0,
               "ins": s.get("ins"), "auto": s.get("auto"), "est": s.get("est")} for s in ch.get("shots", [])]
+        if ch.get("post") and G: S = []                    # 補登的洞（事後補記，時間是輸入的時間、位置是圖上的）：手錶有擊球就用手錶的，補登只提供 ON 和推桿
         pairs = _pair(G, S); pi = dict(pairs); pj = {j: i for i, j in pairs}
         merged = []
         i = j = 0

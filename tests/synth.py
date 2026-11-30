@@ -47,7 +47,7 @@ async def main():
                 ll=fromPx(H, along(H,yd)); await ctx.set_geolocation({"latitude":ll[0],"longitude":ll[1],"accuracy":4})
                 await pg.wait_for_timeout(1300 if k==0 else 900)
                 hl=await pg.inner_text(".cad-hole")
-                if k==0 and f"第 {H['h']} 洞" not in hl: bad.append((H['h'],"tee shows",hl.replace("\n","")))
+                if k==0 and f"第{H['h']}洞" not in hl.replace(' ','').replace('\n',''): bad.append((H['h'],"tee shows",hl.replace("\n","")))
                 try:
                     await club(pg,c); await pg.wait_for_timeout(250)
                 except Exception as e:

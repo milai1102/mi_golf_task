@@ -9,7 +9,7 @@ async def main():
             pg=await ctx.new_page(); errs=[]; pg.on("pageerror",lambda e:errs.append(str(e)))
             await pg.goto("http://localhost:8765/reports/caddie.html"); await pg.wait_for_timeout(1500)
             ci=await pg.evaluate("""()=>REPORT.sections.find(s=>s.kind==='caddie').data.findIndex(c=>c.short==='楊梅')""")
-            await pg.evaluate("""([day,ci])=>{localStorage.clear();localStorage.setItem('mi-caddie-mode',JSON.stringify({day,sim:true,man:true}));localStorage.setItem('mi-caddie',JSON.stringify([ci,0,'楊梅',0,day]));localStorage.__cad_noask=1}""",[day,ci])
+            await pg.evaluate("""([day,ci])=>{localStorage.clear();localStorage.setItem('mi-caddie-mode',JSON.stringify({day,mode:'post',d:day,man:true}));localStorage.setItem('mi-caddie',JSON.stringify([ci,0,'楊梅',0,day]));localStorage.__cad_noask=1}""",[day,ci])
             await pg.reload(); await pg.wait_for_timeout(2000)
             o=f"/tmp/golf_tests/r5_{sch}{W}_"; S=lambda n: pg.screenshot(path=o+n+".png")
             print("photo btn:", await pg.locator(".cad-ph").count(), "nav:", [round((await pg.locator(sel).bounding_box())["width"]) for sel in [".cad-nb.pv",".cad-hole",".cad-nb.nx"]])

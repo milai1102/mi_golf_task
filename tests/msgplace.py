@@ -12,8 +12,8 @@ async def main():
         ctx = await b.new_context(viewport={"width": W, "height": 760}, device_scale_factor=2, color_scheme=sch, timezone_id="Asia/Taipei")
         pg = await ctx.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
         await pg.goto("http://localhost:8765/reports/caddie.html"); await pg.wait_for_timeout(1200)
-        await pg.evaluate("""()=>{const day=new Date().toLocaleDateString('sv');localStorage.clear();localStorage.setItem('mi-caddie-mode',JSON.stringify({day,sim:true,man:true}));const d=REPORT.sections.find(s=>s.kind==='caddie').data;const ci=d.findIndex(c=>c.short==='楊梅');const H=d[ci].layouts[0].holes[0],t=H.tee,q=H.pin;const P=f=>[Math.round(t[0]+(q[0]-t[0])*f),Math.round(t[1]+(q[1]-t[1])*f)];localStorage.setItem('mi-caddie',JSON.stringify([ci,0,'楊梅',0,day]));localStorage.__cad_noask=1;
-          const now=Date.now();localStorage.setItem('mi-caddie-sim',JSON.stringify({day,holes:{'楊梅|0|1':{s:[{p:t,c:'一號木桿',t:now-600000,l:'T'},{p:P(0.5),c:'鐵木桿',t:now-400000,l:'F'},{p:P(0.85),c:'A杆',t:now-200000,l:'R'}],pen:0,putts:null}}}))}""")
+        await pg.evaluate("""()=>{const day=new Date().toLocaleDateString('sv');localStorage.clear();localStorage.setItem('mi-caddie-mode',JSON.stringify({day,mode:'post',d:day,man:true}));const d=REPORT.sections.find(s=>s.kind==='caddie').data;const ci=d.findIndex(c=>c.short==='楊梅');const H=d[ci].layouts[0].holes[0],t=H.tee,q=H.pin;const P=f=>[Math.round(t[0]+(q[0]-t[0])*f),Math.round(t[1]+(q[1]-t[1])*f)];localStorage.setItem('mi-caddie',JSON.stringify([ci,0,'楊梅',0,day]));localStorage.__cad_noask=1;
+          const now=Date.now();localStorage.setItem('mi-caddie-post',JSON.stringify({[day]:{day,holes:{'楊梅|0|1':{s:[{p:t,c:'一號木桿',t:now-600000,l:'T'},{p:P(0.5),c:'鐵木桿',t:now-400000,l:'F'},{p:P(0.85),c:'A杆',t:now-200000,l:'R'}],pen:0,putts:null}}}}))}""")
         await pg.reload(); await pg.wait_for_timeout(2000)
         M = pg.locator(".cad-msg")
         async def circ(i):
