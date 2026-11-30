@@ -32,14 +32,26 @@ async def main():
         check("舊模擬資料搬到補登（標 sim）", st['post'].get(y1, {}).get('from') == 'sim' and st['sim'] is None)
         check("離開球場、今天沒紀錄 → 自動預覽，不跳訊息", st['mode'].startswith('預覽') and st['msg'] == '', st)
         await pg.screenshot(path=O + "1view.png")
-        check("預覽沒有＋按鈕", not await pg.locator(".cad-add").is_visible())
-        # 預覽：長按移動球，不記錄
+        async def add(c):
+            await pg.click(".cad-add"); await pg.wait_for_timeout(150); await pg.locator(f'.cad-sheet .clubs3 button[data-c="{c}"]').first.click(); await pg.wait_for_timeout(400)
+        # 預覽：可以記（練習用），存在預覽自己的地方，不進正式、不匯出
+        await add("1W"); await add("H")
+        st = await pg.evaluate("()=>({v:JSON.parse(localStorage.getItem('mi-caddie-view')||'{}'), live:localStorage.getItem('mi-caddie-shots'), post:JSON.parse(localStorage.getItem('mi-caddie-post')||'{}')})")
+        vs = (st['v'].get('holes') or {}).get('楊梅|0|1', {}).get('s', [])
+        check("預覽可以新增一桿（存在預覽、估位置）", len(vs) == 2 and all(z.get('est') for z in vs) and vs[0]['p'] != vs[1]['p'], vs)
+        check("預覽的桿不進正式／補登", not st['live'] and day not in st['post'], st['post'].keys())
+        await pg.screenshot(path=O + "1view.png")
         m = await pg.locator(".cad-map").bounding_box()
-        await pg.mouse.move(m["x"] + m["width"] * 0.45, m["y"] + m["height"] * 0.5); await pg.mouse.down(); await pg.wait_for_timeout(650); await pg.mouse.up(); await pg.wait_for_timeout(400)
-        st = await pg.evaluate("()=>({shots:localStorage.getItem('mi-caddie-shots'), rs:!!document.querySelector('.cad-rs')})")
-        check("預覽長按移動球（出現回發球台）", st['rs'], st)
         await pg.mouse.click(m["x"] + m["width"] * 0.3, m["y"] + m["height"] * 0.35); await pg.wait_for_timeout(500)
-        check("預覽點空白不問補一桿", 'askb' not in await pg.inner_html('.cad-map'))
+        check("預覽點空白會問補一桿", '補一桿' in await pg.inner_text('.cad-map'))
+        await pg.screenshot(path=O + "1ask.png")
+        await pg.locator(".cad-msg .askb:not(.ok)").click(); await pg.wait_for_timeout(300)
+        await pg.click(".cad-card"); await pg.wait_for_timeout(300); t = await pg.inner_text(".cad-sheet"); await pg.screenshot(path=O + "1round.png")
+        check("預覽成績表寫不算成績、有清空", "不算成績" in t and "清空預覽紀錄" in t, t.replace("\n", " ")[:100]); await pg.click(".cad-sheet .hd .x"); await pg.wait_for_timeout(200)
+        await pg.reload(); await pg.wait_for_timeout(1500)
+        n = await pg.evaluate("()=>Object.keys(JSON.parse(localStorage.getItem('mi-caddie-view')||'{}').holes||{}).length")
+        check("預覽紀錄重新整理後還在", n == 1, n)
+        exp = await pg.evaluate("()=>{const c=document.querySelector('.cad-mode');return c.textContent}")
         # 模式選單
         await pg.click(".cad-mode"); await pg.wait_for_timeout(300); await pg.screenshot(path=O + "2sheet.png")
         txt = await pg.inner_text(".cad-sheet")
@@ -48,8 +60,6 @@ async def main():
         md = await pg.inner_text(".cad-mode"); check("切到補登今天", md.replace("\n", " ").startswith("補登"), md)
         await pg.screenshot(path=O + "3post.png")
         # 補登：第一桿在發球台、第二桿沿路線估
-        async def add(c):
-            await pg.click(".cad-add"); await pg.wait_for_timeout(150); await pg.locator(f'.cad-sheet .clubs3 button[data-c="{c}"]').first.click(); await pg.wait_for_timeout(400)
         await add("1W"); await add("H")
         await pg.wait_for_timeout(200); await pg.screenshot(path=O + "4est.png")
         s = await pg.evaluate("day=>JSON.parse(localStorage.getItem('mi-caddie-post'))[day].holes['楊梅|0|1'].s", day)
