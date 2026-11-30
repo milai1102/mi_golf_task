@@ -9,7 +9,7 @@ async def main():
             pg=await ctx.new_page(); errs=[]; pg.on("pageerror",lambda e:errs.append(str(e)))
             await pg.goto("http://localhost:8765/reports/caddie.html"); await pg.wait_for_timeout(1500)
             ci=await pg.evaluate("()=>REPORT.sections.find(s=>s.kind==='caddie').data.findIndex(c=>c.short==='南寶')")
-            await pg.evaluate("""(ci)=>{const day=new Date().toLocaleDateString('sv');localStorage.clear();localStorage.setItem('mi-caddie-mode',JSON.stringify({day,sim:true,man:true}));localStorage.setItem('mi-caddie',JSON.stringify([ci,0,'南寶',0,day]));localStorage.__cad_noask=1}""",ci)
+            await pg.evaluate("""(ci)=>{const day=new Date().toLocaleDateString('sv');localStorage.clear();localStorage.setItem('mi-caddie-mode',JSON.stringify({day,mode:'post',d:day,man:true}));localStorage.setItem('mi-caddie',JSON.stringify([ci,0,'南寶',0,day]));localStorage.__cad_noask=1}""",ci)
             await pg.reload(); await pg.wait_for_timeout(1800)
             H=lambda: pg.locator(".cad-hole .hn b").inner_text(); T=lambda: pg.locator(".cad-top").inner_text()
             await pg.click(".cad-course"); await pg.wait_for_timeout(300); await pg.click(".combo .cname"); await pg.wait_for_timeout(300)
