@@ -22,6 +22,7 @@ python3 tests/s10.py                                       # 跑單一個測試
 |---|---|
 | 桿弟：記桿、補桿、修改一桿、拖圈 | `insert.py`、`r5.py`、`r6.py`、`states2.py`、`del.py`、`liesave.py` |
 | 桿弟：換洞、前九後九、設定球場 | `s10.py`、`combo.py`、`combo3.py`、`seg2.py`、`lay.py`、`r6b.py` |
+| 桿弟：上場最精簡的用法（手動換洞、發球台按＋、走路只動藍點、記成績自動補桿、拖圈） | `manualhole.py dark 393`、`manualhole.py light 360` |
 | 桿弟：模式（預覽／正式／補登）、日期、補登估位置、匯出 | `modes.py dark 393`、`modes.py light 360`（印出 OK／BAD，最後一行要是「全部通過」） |
 | 桿弟：定位、鎖定 | `flow2.py`、`lock.py`、`manual.py`（定位全錯也要記得下成績） |
 | 桿弟：訊息、上方按鈕、版面 | `msgplace.py dark 393`、`msgplace.py light 360`（訊息不擋重點、點旁小字）、`msgx.py`、`tabs.py`、`tl.py`、`cs4.py`、`pc.py`（電腦版） |

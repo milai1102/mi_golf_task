@@ -34,6 +34,7 @@
 | 使用者說 | 怎麼改 |
 |---|---|
 | 「網站標題改成…」 | `data/config.json` 的 `site_title` |
+| 「桿弟走到下一洞自動換洞」 | `data/config.json` 加 `"caddie_auto_hole": true` |
 | 「加到手機主畫面時的名字改成…」 | `data/config.json` 的 `app_name`（沒有這一欄就用 `site_title`） |
 | 「球桿名稱／哪一支是一號木、切桿、沙坑桿弄錯了」 | `data/config.json` 的 `clubs`；名稱要和 `data/rounds/*.csv` 的 `club` 欄一模一樣。重猜：`python3 src/setup_config.py --force`（會覆寫手改的設定） |
 | 「圖上的球桿簡寫改成…」 | `data/config.json` 的 `abbr` |
