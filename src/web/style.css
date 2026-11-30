@@ -41,7 +41,6 @@ body.tabs-top{padding-bottom:0!important}body.tabs-top .ptabs{position:sticky;to
 .cad-sheet .md-d{font:inherit;font-size:17px;font-weight:700;min-height:44px;min-width:64px;padding:0 12px;border-radius:22px;border:1.5px solid var(--axis);background:var(--page);color:var(--ink);cursor:pointer}
 .cad-sheet .md-d.on{background:#e8590c;border-color:#e8590c;color:#fff}
 .cad-sheet .md-in{font:inherit;font-size:16px;min-height:44px;padding:0 10px;border-radius:22px;border:1.5px solid var(--axis);background:var(--page);color:var(--ink);color-scheme:light dark}
-.cad-view .cad-add,.cad-view .cad-edit,.cad-view .cad-again,.cad-view .cad-ed{display:none!important}
 .cad-sheet .md-o{font-size:14px;color:var(--ink2);margin-left:4px}
 /*r4end*/
 nav{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 8px}
