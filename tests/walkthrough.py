@@ -23,18 +23,25 @@ async def main():
         check("1 在發球台：沒按定位，燈自己亮", 'live' in (await pg.get_attribute(".cad-here", "class") or ""), await tl()); await shot("01tee")
         await pg.click(".cad-add"); await pg.wait_for_timeout(600)
         check("2 按＋：這一桿已經記下（還沒選桿）", len((await rec())['s']) == 1)
-        check("2 面板有黃色提示、球桿區在閃", await pg.locator(".cad-sheet .need-hint").count() == 1 and await pg.locator(".cad-sheet .clubs3.need").count() == 1); await shot("02panel")
+        check("2 面板有「👉 點球桿」、球桿區黃框在閃", '點球桿' in (await pg.locator(".cad-sheet .lab.needl").text_content()) and await pg.locator(".cad-sheet .clubs3.need").count() == 1); await shot("02panel")
         await pg.mouse.click(W // 2, 120); await pg.wait_for_timeout(250); await shot("03tapout")
         check("3 點面板外面：面板不關、提示抖一下", await pg.locator(".cad-sheet .clubs3").count() == 1 and await pg.locator(".cad-sheet .shake").count() >= 1)
         await pg.wait_for_timeout(500); await pg.locator('.cad-sheet .clubs3 button[data-c="1W"]').click(); await pg.wait_for_timeout(500)
         s = (await rec())['s']; check("4 點 1W：面板關掉、記成 1W", s[0]['c'] == '一號木桿' and not s[0].get('tc') and await pg.locator(".cad-sheet .clubs3").count() == 0); await shot("04after1W")
-        T, S = [], []
+        T, S, B, PL = [], [], [], []
+        brt = lambda: pg.evaluate("()=>[...document.querySelectorAll('.hud.br .r.done')].map(e=>e.innerText.replace(/\\s+/g,' '))")
+        plan = lambda: pg.evaluate("()=>[...document.querySelectorAll('.hud.br .r.plan')].map(e=>e.innerText.replace(/\\s+/g,' ')).join(' / ')")
+        # 左上距離不壓到地圖：在定位右邊，下面沒有旗子
+        ovl = lambda: pg.evaluate("""()=>{const t=document.querySelector('.hud.tl');if(!t)return 'no tl';const a=t.getBoundingClientRect(),b=document.querySelector('.cad-here').getBoundingClientRect(),g=document.querySelector('.cad-gps .cad-add')||document.querySelector('.cad-add');const c=g.getBoundingClientRect();const bad=[];if(a.left<b.right)bad.push('壓到定位');if(a.right>c.left&&a.top<c.bottom)bad.push('壓到＋');[...document.querySelectorAll('.cad-map svg text, .cad-map svg path[fill="#e03131"], .cad-map svg polygon')].forEach(e=>{const r=e.getBoundingClientRect();if(r.width&&r.left<a.right&&r.right>a.left&&r.top<a.bottom&&r.bottom>a.top)bad.push(e.tagName+':'+(e.textContent||'').slice(0,8))});return bad.join(',')}""")
         for k, t in enumerate((0.2, 0.4, 0.6)):
             g = mix(H, t, 12); await ctx.set_geolocation({"latitude": g[0], "longitude": g[1], "accuracy": 5}); await pg.wait_for_timeout(2500)
-            T.append(await tl()); S.append(await seg()); await shot(f"05cart{k+1}")
+            T.append(await tl()); S.append(await seg()); B.append(await brt()); PL.append(await plan()); print('   ', T[-1], '| 右下', B[-1], '| 接下來', PL[-1], '| 重疊', await ovl()); await shot(f"05cart{k+1}")
         num = lambda a: [int(re.sub(r'\D', '', x) or 0) for x in a]
         check("5 坐球車往前：左上離旗桿一直變小", num(T)[0] > num(T)[1] > num(T)[2] > 0, T)
         check("5 坐球車往前：黃色「1W → 現在」碼數一直變大", 0 < num(S)[0] < num(S)[1] < num(S)[2], S)
+        check("5 右下「① 1W 碼數」跟著變大", len(set(map(str, B))) == 3 and all('1W' in x[0] for x in B), B)
+        check("5 接下來的規劃跟著位置重算", len(set(PL)) >= 2, PL)
+        check("5 左上距離不壓到定位、＋、旗子和字", (await ovl()) == '', await ovl())
         await pg.click(".cad-add"); await pg.wait_for_timeout(500); await pg.locator('.cad-sheet .clubs3 button[data-c="8i"]').first.click(); await pg.wait_for_timeout(400)
         g = mix(H, 0.97); await ctx.set_geolocation({"latitude": g[0], "longitude": g[1], "accuracy": 5}); await pg.wait_for_timeout(2500); await shot("06green")
         check("6 第二桿記好；走到果嶺離旗桿很近", len((await rec())['s']) == 2 and num([await tl()])[0] < 25, await tl())
