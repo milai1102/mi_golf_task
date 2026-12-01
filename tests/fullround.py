@@ -16,6 +16,7 @@ def p2l(H, q):
     return lat0 + (a * (y - f) - d * (x - c)) / det, lon0 + ((x - c) * e - b * (y - f)) / det
 SRC = json.loads(subprocess.run(['git', '-C', R0, 'show', 'HEAD:data/raw/caddie/2026-12-01_楊梅.json'], capture_output=True, text=True).stdout)
 ORDER = sorted(SRC['holes'], key=lambda k: SRC['holes'][k]['shots'][0]['t'])
+if os.environ.get('ONLY'): ORDER = [k for k in ORDER if k.endswith('_' + os.environ['ONLY'])]
 HZ = {('032570_5', 1): 'W'}          # 插入：第 5 洞第 2 桿下水
 O = f"/tmp/golf_tests/full_{SCH}{W}_"; ok = []; bad = []
 def check(name, cond, extra=""):
@@ -23,7 +24,7 @@ def check(name, cond, extra=""):
     if not cond: bad.append(name); print("BAD", name, extra)
 def mixll(a, b, t, side=0.0):
     la = a[0] + (b[0] - a[0]) * t; lo = a[1] + (b[1] - a[1]) * t
-    if side: dx, dy = (b[1] - a[1]), -(b[0] - a[0]); n = math.hypot(dx, dy) or 1; la += dy / n * side; lo += dx / n * side
+    if side: dla, dlo = b[0] - a[0], b[1] - a[1]; n = math.hypot(dla, dlo) or 1; la += -dlo / n * side; lo += dla / n * side      # 往旁邊（車道）偏
     return la, lo
 num = lambda s: int(re.sub(r'\D', '', s or '') or 0)
 async def main():
@@ -32,7 +33,7 @@ async def main():
         ctx = await b.new_context(viewport={"width": W, "height": 800}, device_scale_factor=2, color_scheme=SCH, timezone_id="Asia/Taipei", permissions=["geolocation"], geolocation={"latitude": s0['lat'], "longitude": s0['lon'], "accuracy": 5})
         pg = await ctx.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
         await pg.goto("http://localhost:8765/reports/caddie.html"); await pg.wait_for_timeout(300)
-        await pg.evaluate("ci=>{localStorage.clear();const d=new Date().toLocaleDateString('sv');localStorage.__cad_noask=1;localStorage.setItem('mi-caddie',JSON.stringify([ci,0,'楊梅',9,d]));localStorage.setItem('mi-caddie-mode',JSON.stringify({day:d,mode:'live',d,man:true}))}", CI)
+        await pg.evaluate("([ci,hi])=>{localStorage.clear();const d=new Date().toLocaleDateString('sv');localStorage.__cad_noask=1;localStorage.setItem('mi-caddie',JSON.stringify([ci,0,'楊梅',hi,d]));localStorage.setItem('mi-caddie-mode',JSON.stringify({day:d,mode:'live',d,man:true}))}", [CI, int(ORDER[0].split('_')[1]) - 1])
         await pg.reload(); await pg.wait_for_timeout(3500)
         geo = lambda q: ctx.set_geolocation({"latitude": q[0], "longitude": q[1], "accuracy": 5})
         tl = lambda: pg.evaluate("()=>{const e=document.querySelector('.hud.tl b');return e?e.textContent:''}")
@@ -65,6 +66,7 @@ async def main():
                 sg, pl = [], []
                 for t in (0.35, 0.65, 0.85):
                     await geo(mixll(here, nxt, t, 0.00012)); await pg.wait_for_timeout(1300); sg.append(num(await seg())); pl.append(await plan())
+                    if os.environ.get('DBG'): print('   t', t, await seg(), await tl(), await pg.evaluate("()=>[...document.querySelectorAll('.cad-map svg text.cad-seg')].map(e=>e.textContent+(e.classList.contains('live')?'*':''))"), await light())
                 if not hz: check(f"{hnum} 洞第 {i+1} 桿：坐車時上一桿碼數變大", 0 < sg[0] < sg[1] < sg[2], sg)
                 check(f"{hnum} 洞第 {i+1} 桿：坐車時規劃不動", all(x == p0 for x in pl), (p0, pl))
                 if hnum == 13 and i == 1: await pg.screenshot(path=O + "13_2_cart.png")
