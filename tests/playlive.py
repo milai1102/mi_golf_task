@@ -70,4 +70,4 @@ async def main():
         print("errs:", errs); check("沒有 JS 錯誤", not errs)
         await b.close()
     print("全部通過" if all(ok) else f"有 {ok.count(False)} 項沒過")
-asyncio.run(main())
+if __name__ == "__main__": asyncio.run(main())
