@@ -63,7 +63,11 @@ def one(L, day, post_keys=()):
         cid, hn = ck.split("_")
         Hx = next((x for c in [C.get(short)] if c for Lay in c["layouts"] if Lay["cid"] == cid for x in Lay["holes"] if x["h"] == int(hn)), None)
         shots = []
-        for s in v.get("s", []):
+        raw = [dict(x) for x in v.get("s", []) if isinstance(x, dict)]
+        for i, s in enumerate(raw):                                    # 新版把下水／OB 記在打出去的那一桿（hz）；存檔照舊記在下一桿的球位（W／O1／O2）
+            if s.get("hz") and i + 1 < len(raw) and not raw[i + 1].get("l") in ("W", "O1", "O2"):
+                raw[i + 1]["l"] = s["hz"]; raw[i + 1]["pen"] = s.get("pen") or {"W": 1, "O1": 1, "O2": 2}.get(s["hz"], 1); s.pop("pen", None)
+        for s in raw:
             fx = best_fix(s); src = "gps"
             if not fx and Hx and Hx.get("ll") and s.get("p"):        # 在圖上點的（補一桿）只有圖上位置
                 la, lo = px_to_ll(Hx["ll"], *s["p"]); fx = (la, lo, None); src = "map"

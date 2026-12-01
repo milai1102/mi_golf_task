@@ -21,6 +21,6 @@ async def main():
         await pg.click('.cad-sheet .hd .x'); await pg.reload(); await pg.wait_for_timeout(2000)
         st=json.loads(await pg.evaluate("localStorage.getItem('mi-caddie-shots')"))
         s=list(st['holes'].values())[0]['s']
-        print('selected',on,'saved',[(x.get('l'),x.get('pen')) for x in s],errs)
+        print('selected',on,'saved',[(x.get('l'),x.get('hz'),x.get('pen')) for x in s],'OK' if s[1].get('hz')=='O1' and s[1].get('pen')==1 else 'BAD',errs)
         await b.close()
 asyncio.run(main())
