@@ -50,6 +50,8 @@ body.tabs-top{padding-bottom:0!important}body.tabs-top .ptabs{position:sticky;to
 .cad-sheet .rtrow button.lnk{align-self:flex-start;border:0;background:none;padding:2px 0;font-size:13px;color:var(--ink2);text-decoration:underline}
 .cad-sheet .simrow.lite{background:none;padding:2px 4px;font-weight:600;color:var(--ink2)}
 .cad-sheet .simrow.lite button{font-size:13px;padding:6px 10px}
+.cad-sheet .nwclub .nwdel{display:block;width:100%;margin-top:14px;padding:12px;border:1px dashed var(--axis);border-radius:12px;background:none;color:var(--ink2);font:inherit;font-size:15px;cursor:pointer}
+.cad-map svg text.cad-seg{pointer-events:none}
 /*r4end*/
 nav{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 8px}
 nav a{font-size:13px;color:var(--ink2);text-decoration:none;border:1px solid var(--border);border-radius:999px;padding:4px 12px;background:var(--surface)}
