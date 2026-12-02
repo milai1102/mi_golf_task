@@ -99,7 +99,7 @@ def merge_round(fname, rows=None):
             gs = gmap.get(int(r["shot_no"]), {}); G.append({"row": r, "club": r["club"], "s": gs.get("s"), "e": gs.get("e"), "t": gs.get("t"), "sp": gs.get("sp"), "ep": gs.get("ep"), "elie": gs.get("elie")})
         ch = cad.get(f"{cid}_{h}", {}) if cid else {}
         S = [{"club": s.get("club"), "s": (s["lat"], s["lon"]) if s.get("lat") is not None else None, "t": s["t"] / 1000, "lie": s.get("lie"), "pen": s.get("pen") or 0,
-              "ins": s.get("ins"), "auto": s.get("auto"), "est": s.get("est")} for s in ch.get("shots", [])]
+              "ins": s.get("ins"), "auto": s.get("auto"), "est": s.get("est"), "drag": tuple(s["drag"]) if s.get("drag") else None} for s in ch.get("shots", [])]
         if ch.get("post") and G: S = []                    # 補登的洞（事後補記，時間是輸入的時間、位置是圖上的）：手錶有擊球就用手錶的，補登只提供 ON 和推桿
         pairs = _pair(G, S); pi = dict(pairs); pj = {j: i for i, j in pairs}
         merged = []
@@ -108,13 +108,13 @@ def merge_round(fname, rows=None):
             if i < len(G) and i in pi and j < len(S) and pi[i] == j:
                 a, b = G[i], S[j]
                 merged.append({"club": b["club"] or a["club"], "src": "both", "conflict": a["club"] if b["club"] and b["club"] != a["club"] else None,
-                               "row": a["row"], "s": a["s"] or b["s"], "e": a["e"], "lie": b["lie"], "pen": b["pen"], "t": a["t"] or b["t"], "sp": a["sp"], "ep": a["ep"], "elie": a["elie"]}); i += 1; j += 1
+                               "row": a["row"], "s": b.get("drag") or a["s"] or b["s"], "dragged": bool(b.get("drag")), "e": a["e"], "lie": b["lie"], "pen": b["pen"], "t": a["t"] or b["t"], "sp": a["sp"], "ep": a["ep"], "elie": a["elie"]}); i += 1; j += 1
             elif j < len(S) and j not in pj and (i >= len(G) or (i in pi and pi[i] > j) or (S[j]["t"] and G[i]["t"] and S[j]["t"] < G[i]["t"] - DT_BEFORE)):
-                b = S[j]; merged.append({"club": b["club"], "src": "site", "conflict": None, "row": None, "s": b["s"], "e": None, "lie": b["lie"], "pen": b["pen"], "t": b["t"], "sp": None, "ep": None, "elie": None, "est": b.get("est")}); j += 1
+                b = S[j]; merged.append({"club": b["club"], "src": "site", "conflict": None, "row": None, "s": b.get("drag") or b["s"], "e": None, "lie": b["lie"], "pen": b["pen"], "t": b["t"], "sp": None, "ep": None, "elie": None, "est": b.get("est")}); j += 1
             elif i < len(G) and i not in pi:
                 a = G[i]; merged.append({"club": a["club"], "src": "garmin", "conflict": None, "row": a["row"], "s": a["s"], "e": a["e"], "lie": None, "pen": 0, "t": a["t"], "sp": a["sp"], "ep": a["ep"], "elie": a["elie"]}); i += 1
             else:                                            # 剩下的網站擊球
-                b = S[j]; merged.append({"club": b["club"], "src": "site", "conflict": None, "row": None, "s": b["s"], "e": None, "lie": b["lie"], "pen": b["pen"], "t": b["t"], "sp": None, "ep": None, "elie": None, "est": b.get("est")}); j += 1
+                b = S[j]; merged.append({"club": b["club"], "src": "site", "conflict": None, "row": None, "s": b.get("drag") or b["s"], "e": None, "lie": b["lie"], "pen": b["pen"], "t": b["t"], "sp": None, "ep": None, "elie": None, "est": b.get("est")}); j += 1
         pin = g["pin"]
         for k, m in enumerate(merged):
             nxt = merged[k + 1]["s"] if k + 1 < len(merged) else None

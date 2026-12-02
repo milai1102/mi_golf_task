@@ -97,10 +97,10 @@ for rid, path in enumerate(sorted(glob.glob(os.path.join(ROUNDS, "*.csv"))), 1):
             pen, fw, m, round(m * YD) if m else None, len(ms), on, steps))
         for k, x in enumerate(ms):
             row, nxt = x["row"], ms[k + 1] if k + 1 < len(ms) else None
-            if row and not (nxt and nxt["src"] == "site") and not (not nxt and row is not None and x["src"] != "garmin" and False):
+            if row and not (nxt and nxt["src"] == "site") and not x.get("dragged") and not (nxt and nxt.get("dragged")) and not (not nxt and row is not None and x["src"] != "garmin" and False):
                 d, ps, pe = n(row["distance_m"]), n(row["to_pin_start_m"]), n(row["to_pin_end_m"])
                 stype, sl, el = row["shot_type"], row["start_lie"], row["end_lie"]
-            else:                                                        # 只有網站的一桿，或後面接著手錶漏記的一桿：距離由兩桿的起點重算
+            else:                                                        # 只有網站的一桿、後面接著手錶漏記的一桿、或使用者在網站拖過位置：距離由兩桿的起點重算
                 d, ps, pe = x["dist_m"], x["pin_s"], x["pin_e"]
                 sl = row["start_lie"] if row else LIE.get(x["lie"], "Unknown")
                 el = LIE.get(nxt["lie"], "Unknown") if nxt and nxt["lie"] else (nxt["row"]["start_lie"] if nxt and nxt["row"] else "Green" if not nxt else "Unknown")
