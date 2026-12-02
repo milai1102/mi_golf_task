@@ -58,13 +58,16 @@ async def main():
                 check(f"{hnum} 洞第 {i+1} 桿：結果預設「正常」", r0[:1] == ['正常*'] and r0[1:] == ['下水 +1', 'OB +1', 'OB +2'], r0)
                 hz = HZ.get((key, i))
                 if hz: await pg.locator(f'.cad-sheet .lies.p2 button[data-l="{hz}"]').click(); await pg.wait_for_timeout(150); await pg.screenshot(path=O + f"{hnum}_{i+1}_hz.png")
-                await pg.locator(f'.cad-sheet .clubs3 button[data-c="{ABR[s["club"]]}"]').first.click(); await pg.wait_for_timeout(350)
-                check(f"{hnum} 洞第 {i+1} 桿：選完球桿面板關掉", await pg.locator(".cad-sheet .clubs3").count() == 0)
+                cb = pg.locator(f'.cad-sheet .clubs3 button[data-c="{ABR[s["club"]]}"]').first
+                if 'on' not in (await cb.get_attribute('class') or ''): await cb.click(); await pg.wait_for_timeout(150)
+                check(f"{hnum} 洞第 {i+1} 桿：球桿選好、確認鈕在閃", await pg.locator(".cad-sheet .clubs3 button.on").get_attribute('data-c') == ABR[s["club"]] and await pg.locator(".cad-sheet .finbar .ok.need").count() == 1)
+                await pg.locator(".cad-sheet .finbar .ok").click(); await pg.wait_for_timeout(350)
+                check(f"{hnum} 洞第 {i+1} 桿：按確認面板關掉", await pg.locator(".cad-sheet .clubs3").count() == 0)
                 if hnum == 13 and i == 0: await pg.screenshot(path=O + "13_1_after.png")
                 p0 = await plan()
                 info = await pg.evaluate("()=>({done:document.querySelectorAll('.hud.br .r.done').length, hd:(document.querySelector('.hud.br .hd')||{}).textContent||'', ell:document.querySelectorAll('.cad-map > svg ellipse').length/2, rows:document.querySelectorAll('.hud.br .r.plan').length, lb:document.querySelectorAll('.hud.br .lb').length})")
                 check(f"{hnum} 洞第 {i+1} 桿：右下列出已打的 {i+1} 桿", info['done'] == i + 1, info)
-                check(f"{hnum} 洞第 {i+1} 桿：右下最上面只寫「建議 N ON」", re.fullmatch(r'建議 \d+ ON(拼)?', info['hd'] or '') is not None and not info['lb'], info)
+                check(f"{hnum} 洞第 {i+1} 桿：右下最上面只寫「建議 N ON」", re.fullmatch(r'建議 \d+ ON', info['hd'] or '') is not None and not info['lb'], info)
                 check(f"{hnum} 洞第 {i+1} 桿：剛打的那一桿和上果嶺那一桿不畫橢圓", info['ell'] <= max(0, info['rows'] - 1), info)
                 nxt = (S[i + 1]['lat'], S[i + 1]['lon']) if i + 1 < len(S) else None
                 if not nxt: break

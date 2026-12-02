@@ -28,7 +28,7 @@ async def main():
         md = await pg.inner_text(".cad-mode"); check("在球場打開 → 正式", md.startswith("正式"), md)
         check("第 1 洞", "1" in (await hole()).split("\n")[1] if "\n" in await hole() else "1" in await hole(), await hole())
         # 發球台按＋
-        await pg.click(".cad-add"); await pg.wait_for_timeout(200); await pg.locator('.cad-sheet .clubs3 button[data-c="1W"]').first.click(); await pg.wait_for_timeout(1500)
+        await pg.click(".cad-add"); await pg.wait_for_timeout(200); await pg.locator('.cad-sheet .clubs3 button[data-c="1W"]').first.click(); await pg.evaluate("()=>{const b=document.querySelector('.cad-sheet .finbar .ok');if(b&&document.querySelector('.cad-sheet .clubs3'))b.click()}"); await pg.wait_for_timeout(1500)
         s = (await st()).get("楊梅|0|1", {}).get("s", [])
         check("發球台那一桿用 GPS", len(s) == 1 and s[0].get("f") and not s[0].get("est"), s)
         await pg.screenshot(path=O + "1tee.png"); p0 = s[0]["p"] if s else None
@@ -62,7 +62,7 @@ async def main():
         # 手動下一洞、在第 2 洞發球台按＋
         await pg.click(".cad-nb.nx"); await pg.wait_for_timeout(1500)
         check("按下一洞 → 第 2 洞", "2" in await hole(), await hole())
-        await pg.click(".cad-add"); await pg.wait_for_timeout(200); await pg.locator('.cad-sheet .clubs3 button[data-c="H"]').first.click(); await pg.wait_for_timeout(1500)
+        await pg.click(".cad-add"); await pg.wait_for_timeout(200); await pg.locator('.cad-sheet .clubs3 button[data-c="H"]').first.click(); await pg.evaluate("()=>{const b=document.querySelector('.cad-sheet .finbar .ok');if(b&&document.querySelector('.cad-sheet .clubs3'))b.click()}"); await pg.wait_for_timeout(1500)
         s = (await st()).get("楊梅|0|2", {}).get("s", [])
         check("第 2 洞發球台用 GPS", len(s) == 1 and s[0].get("f"), s)
         # 人在第 3 洞，按定位：洞不變

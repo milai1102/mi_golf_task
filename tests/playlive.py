@@ -35,13 +35,13 @@ async def main():
         await pg.screenshot(path=O + "1sheet.png")
         await pg.mouse.click(5, 300); await pg.wait_for_timeout(300)
         check("點面板外面不會關", await pg.locator(".cad-sheet .clubs3").count() > 0)
-        await pg.locator('.cad-sheet .clubs3 button[data-c="1W"]').first.click(); await pg.wait_for_timeout(500)
+        await pg.locator('.cad-sheet .clubs3 button[data-c="1W"]').first.click(); await pg.evaluate("()=>{const b=document.querySelector('.cad-sheet .finbar .ok');if(b&&document.querySelector('.cad-sheet .clubs3'))b.click()}"); await pg.wait_for_timeout(500)
         s = (await st())['s']
         check("選了球桿：改成 1W、不再暫定", len(s) == 1 and s[0]['c'] == '一號木桿' and not s[0].get('tc'), s)
         # 按＋後按錯了刪掉
         await pg.click(".cad-add"); await pg.wait_for_timeout(400)
-        await pg.locator(".cad-sheet .nwdel").click(); await pg.wait_for_timeout(400)
-        check("按錯了刪掉這一桿", len((await st())['s']) == 1)
+        await pg.locator(".cad-sheet .finbar .cxl").click(); await pg.wait_for_timeout(400)
+        check("按取消＝不新增這一桿", len((await st())['s']) == 1)
         # 走路：上一桿碼數、離旗桿跟著變；紅點不出現
         segs = []; tl = []
         for t in (0.15, 0.3, 0.45):
@@ -57,7 +57,7 @@ async def main():
         check("正式有定位：只有藍點、沒有紅點", red == 0 and blue >= 1, (red, blue))
         await pg.screenshot(path=O + "2walk.png")
         # 第二桿：按＋就確定上一桿碼數
-        await pg.click(".cad-add"); await pg.wait_for_timeout(400); await pg.locator('.cad-sheet .clubs3 button[data-c="H"]').first.click(); await pg.wait_for_timeout(500)
+        await pg.click(".cad-add"); await pg.wait_for_timeout(400); await pg.locator('.cad-sheet .clubs3 button[data-c="H"]').first.click(); await pg.evaluate("()=>{const b=document.querySelector('.cad-sheet .finbar .ok');if(b&&document.querySelector('.cad-sheet .clubs3'))b.click()}"); await pg.wait_for_timeout(500)
         fixed = await pg.evaluate("()=>[...document.querySelectorAll('.cad-map svg text.cad-seg:not(.live)')].map(e=>e.textContent)")
         check("記了第二桿，上一桿碼數固定顯示", any(str(n[2]) in x for x in fixed), fixed)
         s = (await st())['s']

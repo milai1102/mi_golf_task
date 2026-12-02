@@ -13,7 +13,7 @@ async def main():
             async def snap(n): 
                 f=f"/tmp/golf_tests/lay_{sch}{W}_{n}.png"; await pg.screenshot(path=f); shots.append(f)
             async def add(c):
-                await pg.click(".cad-add"); await pg.wait_for_timeout(300); await pg.click(f'.cad-sheet .clubs3 button[data-c="{c}"]'); await pg.wait_for_timeout(400)
+                await pg.click(".cad-add"); await pg.wait_for_timeout(300); await pg.click(f'.cad-sheet .clubs3 button[data-c="{c}"]'); await pg.evaluate("()=>{const b=document.querySelector('.cad-sheet .finbar .ok');if(b&&document.querySelector('.cad-sheet .clubs3'))b.click()}"); await pg.wait_for_timeout(400)
             await add("1W"); await snap(1)
             await ctx.set_geolocation({"latitude":S2[0],"longitude":S2[1],"accuracy":6}); await pg.wait_for_timeout(4000)
             await add("H"); await snap(2)

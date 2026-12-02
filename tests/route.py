@@ -45,7 +45,7 @@ async def main():
         check("正式第一桿前照我的路線", "我的路線" in br and "1W" in br, br.replace("\n", " "))
         npct = await pg.evaluate("()=>[...document.querySelectorAll('.cad-map svg text')].filter(t=>/^\\d+%$/.test(t.textContent)&&['#ffb35c','#7dff8a'].includes(t.getAttribute('fill'))).length")
         check("圖上有機率（只有數字）", npct > 0, npct)
-        await pg.click(".cad-add"); await pg.wait_for_timeout(200); await pg.locator('.cad-sheet .clubs3 button[data-c="1W"]').first.click(); await pg.wait_for_timeout(1500)
+        await pg.click(".cad-add"); await pg.wait_for_timeout(200); await pg.locator('.cad-sheet .clubs3 button[data-c="1W"]').first.click(); await pg.evaluate("()=>{const b=document.querySelector('.cad-sheet .finbar .ok');if(b&&document.querySelector('.cad-sheet .clubs3'))b.click()}"); await pg.wait_for_timeout(1500)
         br = await pg.inner_text(".hud.br")
         check("記了第一桿就回到一般建議", "我的路線" not in br, br.replace("\n", " "))
         # 每一洞都畫得出來（第 6 洞用沒有資料的 7 鐵）
