@@ -82,6 +82,7 @@ body.tabs-top{padding-bottom:0!important}body.tabs-top .ptabs{position:sticky;to
 .mdbox .md-row{display:flex;gap:10px}.mdbox .md-row .md-opt{flex:1 1 0;min-width:0;margin:0;padding:10px 12px}.mdbox .md-row .md-opt b{font-size:20px}.mdbox .md-row .md-opt span{font-size:13px}.mdbox .md-row + *{margin-top:12px}
 .mdbox .md-opt.on,.mdbox .md-opt.md-view.on{background:var(--ink);border:1.5px solid var(--ink);color:var(--page)}.mdbox .md-opt.on span{color:var(--page);opacity:.85}.mdbox .md-d.on{background:var(--ink);color:var(--page);border-color:var(--ink)}
 .mdbox .md-post.on{border:2px solid var(--ink);background:transparent}
+.cad-sheet .finbar .ok.go{background:#16a34a;color:#fff;font-weight:800;letter-spacing:.04em}.cad-sheet button.need{outline:none;animation:needr 1.6s ease-out 3}.cad-sheet button.need.shake{animation:needs .45s,needr 1.6s ease-out .45s 3}@keyframes needr{0%{box-shadow:0 0 0 0 rgba(22,163,74,.6)}100%{box-shadow:0 0 0 14px rgba(22,163,74,0)}}.cad-sheet .nums.need,.cad-sheet .clubs3.need{outline:none;animation:none;background:rgba(240,168,0,.13);border-radius:12px;padding:6px;margin:0 0 4px}.cad-sheet .nums.need.shake,.cad-sheet .clubs3.need.shake{animation:needs .45s}@media (prefers-reduced-motion:reduce){.cad-sheet button.need,.cad-sheet button.need.shake{animation:none}}
 /*r4end*/
 nav{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 8px}
 nav a{font-size:13px;color:var(--ink2);text-decoration:none;border:1px solid var(--border);border-radius:999px;padding:4px 12px;background:var(--surface)}
