@@ -18,7 +18,7 @@ async def main():
         await pg.locator('.hud.br .r.done').last.click(); await pg.wait_for_timeout(300)
         await pg.click('.cad-sheet .lies button[data-l="O1"]'); await pg.wait_for_timeout(300)
         on=await pg.evaluate("[...document.querySelectorAll('.cad-sheet .lies button.on')].map(b=>b.dataset.l)")
-        await pg.click('.cad-sheet .hd .x'); await pg.reload(); await pg.wait_for_timeout(2000)
+        await pg.click('.cad-sheet .finbar .ok'); await pg.reload(); await pg.wait_for_timeout(2000)
         st=json.loads(await pg.evaluate("localStorage.getItem('mi-caddie-shots')"))
         s=list(st['holes'].values())[0]['s']
         print('selected',on,'saved',[(x.get('l'),x.get('hz'),x.get('pen')) for x in s],'OK' if s[1].get('hz')=='O1' and s[1].get('pen')==1 else 'BAD',errs)
