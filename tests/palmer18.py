@@ -16,7 +16,7 @@ def check(name, cond, extra=""):
     ok.append(bool(cond)); print(("OK  " if cond else "BAD ") + name, extra)
 check("帕瑪 18 洞，洞號 1–18", [H['h'] for H in HS] == list(range(1, 19)), [H['h'] for H in HS])
 check("每洞 Par、碼數和計分卡一樣", all((H['par'], H['yd']) == CARD[H['h']] for H in HS), [(H['h'], H['par'], H['yd']) for H in HS if (H['par'], H['yd']) != CARD[H['h']]])
-check("只有 11、12 洞標成圖未確認", [H['h'] for H in HS if H.get('unk')] == [11, 12])
+check("11、12、14 洞標成圖未確認", [H["h"] for H in HS if H.get("unk")] == [11, 12, 14])
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(); H11 = HS[10]; g = ll(H11, [H11['tee'][0] + 10, H11['tee'][1] - 40])
