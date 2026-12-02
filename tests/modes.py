@@ -56,7 +56,7 @@ async def main():
         await pg.click(".cad-mode"); await pg.wait_for_timeout(300); await pg.screenshot(path=O + "2sheet.png")
         txt = await pg.inner_text(".cad-sheet")
         check("選單有三種＋過去的正式＋補登日期", all(k in txt for k in ["預覽", "正式", "補登", "過去的正式", "今天"]), txt.replace("\n", " ")[:200])
-        await pg.locator(".cad-sheet .md-post .md-d", has_text="今天").click(); await pg.wait_for_timeout(500)
+        await pg.locator(".cad-sheet .md-post .md-d", has_text="今天").click(); await pg.click(".cad-sheet .finbar .ok"); await pg.wait_for_timeout(500)
         md = await pg.inner_text(".cad-mode"); check("切到補登今天", md.replace("\n", " ").startswith("補登"), md)
         await pg.screenshot(path=O + "3post.png")
         # 補登：第一桿在發球台、第二桿沿路線估
@@ -75,7 +75,7 @@ async def main():
         s = await pg.evaluate("day=>JSON.parse(localStorage.getItem('mi-caddie-post'))[day].holes['楊梅|0|1'].s", day)
         check("長按後加的桿放在長按位置、不估", len(s) == 3 and not s[2].get('est'), s[2] if len(s) > 2 else s)
         # 過去的正式
-        await pg.click(".cad-mode"); await pg.wait_for_timeout(300); await pg.locator(".cad-sheet .md-days .md-d").first.click(); await pg.wait_for_timeout(500)
+        await pg.click(".cad-mode"); await pg.wait_for_timeout(300); await pg.locator(".cad-sheet .md-days .md-d").first.click(); await pg.click(".cad-sheet .finbar .ok"); await pg.wait_for_timeout(500)
         md = await pg.inner_text(".cad-mode"); cls = await pg.get_attribute(".cad-mode", "class")
         check("過去的正式：按鈕顯示日期、換顏色", "正式" in md and "past" in cls, (md, cls))
         await pg.screenshot(path=O + "5past.png")
@@ -86,7 +86,7 @@ async def main():
         pk = await pg.evaluate("()=>{const o=JSON.parse(localStorage.getItem('mi-caddie-post'));return Object.keys(o)}")
         check("補登存成日期", day in pk and y1 in pk, pk)
         # 到球場 → 預覽自動切正式（先切回預覽）
-        await pg.click(".cad-mode"); await pg.wait_for_timeout(300); await pg.locator(".cad-sheet .md-view").click(); await pg.wait_for_timeout(400)
+        await pg.click(".cad-mode"); await pg.wait_for_timeout(300); await pg.locator(".cad-sheet .md-view").click(); await pg.click(".cad-sheet .finbar .ok"); await pg.wait_for_timeout(400)
         await ctx.set_geolocation({"latitude": TEE[0], "longitude": TEE[1], "accuracy": 6}); await pg.click(".cad-here"); await pg.wait_for_timeout(1500)
         md = await pg.inner_text(".cad-mode"); msg = await pg.inner_text(".cad-msg")
         check("在家手動預覽，到球場自動切正式", md.startswith("正式"), (md, msg))

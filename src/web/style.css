@@ -79,6 +79,9 @@ body.tabs-top{padding-bottom:0!important}body.tabs-top .ptabs{position:sticky;to
 @media(max-width:640px){.cad-nb{white-space:nowrap;min-width:0;gap:2px;padding:0 2px}}@media(max-width:380px){.cad-nb{font-size:15px}}
 .hud.tl.fb .fbr{font-size:26px;font-weight:900;line-height:1.02;white-space:nowrap;font-variant-numeric:tabular-nums}.hud.tl.fb .fbr i{font-style:normal;font-size:14px;font-weight:800;margin-right:4px;opacity:.9}.hud.tl.fb span{font-size:12px;margin-top:2px}
 .cad-sheet .lies button.pen{color:var(--ink);border-color:var(--border)}.cad-sheet .lies.p2 button.on,.cad-sheet .lies.p2 button.ok0.on,.cad-sheet .lies.p2 button.pen.on{background:var(--ink);color:var(--page);border-color:var(--ink)}
+.mdbox .md-row{display:flex;gap:10px}.mdbox .md-row .md-opt{flex:1 1 0;min-width:0;margin:0;padding:10px 12px}.mdbox .md-row .md-opt b{font-size:20px}.mdbox .md-row .md-opt span{font-size:13px}.mdbox .md-row + *{margin-top:12px}
+.mdbox .md-opt.on,.mdbox .md-opt.md-view.on{background:var(--ink);border:1.5px solid var(--ink);color:var(--page)}.mdbox .md-opt.on span{color:var(--page);opacity:.85}.mdbox .md-d.on{background:var(--ink);color:var(--page);border-color:var(--ink)}
+.mdbox .md-post.on{border:2px solid var(--ink);background:transparent}
 /*r4end*/
 nav{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 8px}
 nav a{font-size:13px;color:var(--ink2);text-decoration:none;border:1px solid var(--border);border-radius:999px;padding:4px 12px;background:var(--surface)}
