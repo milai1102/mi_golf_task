@@ -16,7 +16,7 @@ async def main():
             await pg.click('.clist .cr:has-text("楊梅")'); await pg.wait_for_timeout(500)
             await pg.screenshot(path=O+f"{sch}{W}_0.png")
             print(W,"panel:", (await pg.locator(".combo").inner_text()).replace("\n"," "), "| hole", await H())
-            await pg.click('.combo .cbr >> nth=1 >> button:has-text("10–18")'); await pg.wait_for_timeout(400)
+            await pg.click('.combo .cbr >> nth=1 >> button:has-text("IN")'); await pg.wait_for_timeout(400)
             await pg.screenshot(path=O+f"{sch}{W}_1.png")
             await pg.click(".cad-sheet .hd .x"); await pg.wait_for_timeout(400)
             print("after set: hole", await H(), "| top", (await T()).replace("\n"," "), "| prev dis", await pg.locator(".cad-nb.pv").is_disabled())
@@ -26,7 +26,7 @@ async def main():
             print("wrap ->", await H(), "seg", (await pg.locator(".cad-seg").inner_text()).replace("\n","|"))
             for k in range(8): await pg.click(".cad-nb.nx"); await pg.wait_for_timeout(120)
             print("at", await H(), "next dis", await pg.locator(".cad-nb.nx").is_disabled())
-            await pg.click('.cad-seg button:has-text("10–18")'); await pg.wait_for_timeout(300); print("seg jump ->", await H())
+            await pg.click('.cad-seg button:has-text("IN")'); await pg.wait_for_timeout(300); print("seg jump ->", await H())
             # reload keeps
             await pg.reload(); await pg.wait_for_timeout(1500); print("reload hole", await H(), (await pg.locator(".cad-seg").inner_text()).replace("\n","|"))
             # 第一
