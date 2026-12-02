@@ -18,3 +18,4 @@ data/course_maps/
 .env
 .env.*
 !.env.example
+ins_*.png
