@@ -55,7 +55,7 @@ async def main():
         # 在球邊看完規劃、打完（打進水裡）才按＋：選這一桿的球桿和結果
         await pg.click(".cad-add"); await pg.wait_for_timeout(500)
         labs = await pg.evaluate("()=>[...document.querySelectorAll('.cad-sheet .lab')].map(e=>e.textContent)")
-        check("7 打完按＋：面板問「從哪裡打」和「這一桿的結果」", any('從哪裡打' in x for x in labs) and any('這一桿的結果' in x for x in labs), labs)
+        check("7 打完按＋：面板問「從哪裡打」和「結果」", any('從哪裡打' in x for x in labs) and any(x == '結果' for x in labs), labs)
         await pg.locator('.cad-sheet .lies.p2 button[data-l="W"]').click(); await pg.wait_for_timeout(300); await shot("06hazard")
         check("7 點了下水：面板還在，等選球桿", await pg.locator('.cad-sheet .clubs3').count() == 1)
         await pg.locator('.cad-sheet .clubs3 button[data-c="8i"]').first.click(); await pg.wait_for_timeout(200); await pg.locator(".cad-sheet .finbar .ok").click(); await pg.wait_for_timeout(400)
