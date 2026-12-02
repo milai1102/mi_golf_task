@@ -13,6 +13,6 @@ async def main():
         print("open:", await pg.locator(".cad-sheet:not([hidden])").count(), (await pg.locator(".cad-top").inner_text()).replace("\n"," "))
         await pg.click('.combo .cbr >> nth=2 >> button >> nth=1'); await pg.wait_for_timeout(400)
         await pg.screenshot(path="/tmp/golf_tests/combo3.png")
-        await pg.click(".cad-sheet .hd .x"); await pg.wait_for_timeout(300)
+        await pg.click(".cad-sheet .finbar .ok"); await pg.wait_for_timeout(300)
         print("closed top:", (await pg.locator(".cad-top").inner_text()).replace("\n"," "), errs)
 asyncio.run(main())
