@@ -26,6 +26,7 @@ python3 tests/s10.py                                       # 跑單一個測試
 | 桿弟：漏了不擋只提示（沒記成績換洞、步數沒點、補一桿／修改一桿的確認取消、設成預設） | `confirm5.py dark 393`、`confirm5.py light 360` |
 | 桿弟：圖錯了也要記得下來（人在圖框外、在別洞、離球場很遠、手機沒有 GPS：按＋照樣記、原始 GPS 一定存、記成績能完成、匯出匯入一桿不少） | `wrongmap.py dark 393`、`wrongmap.py light 360` |
 | 桿弟：第一帕瑪 18 洞（洞號照計分卡、11、12 洞「圖未確認・只記 GPS」不給建議、按＋照樣記、一路下一洞走完） | `palmer18.py dark 393`、`palmer18.py light 360` |
+| 桿弟：果嶺前緣、後緣（遠的只寫旗桿、打得到果嶺改寫前後、越走越近、果嶺上不寫） | `greenfb.py dark 393`、`greenfb.py light 360` |
 | 桿弟：整場重演（12/1 楊梅 18 洞真實 GPS 與球桿，照「打完按＋→坐車→重新規劃→走到球邊再規劃→記成績」做，最後匯出匯入逐洞比對，約 10 分鐘，先告訴使用者） | `fullround.py dark 393`、`fullround.py light 360` |
 | 桿弟：一洞完整走一遍給人看（發球台按＋、選桿提示、坐球車往前距離跟著變、記成績提示下一步、取消），每一步截圖在 `/tmp/golf_tests/walk_*` | `walkthrough.py dark 393`、`walkthrough.py light 360` |
 | 桿弟：上場的預設桿子規劃（預覽設成預設、正式照它畫、記第一桿後回到建議、壞資料不當） | `route.py dark 393`、`route.py light 360` |
