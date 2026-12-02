@@ -23,6 +23,26 @@ def load(name, sep):
         rows += [r.split(sep) for r in open(p, encoding="utf-8").read().strip().split(";")]
     return rows
 
+def back_first(sid):
+    """這張 18 洞計分卡是不是從第 10 洞開打：看手錶 GPS 每洞第一桿的時間，後九的中位數比前九早 30 分鐘以上。
+    Garmin 的計分卡一律照洞號 1→18 排，從第 10 洞開打的場次要自己改成打球的順序（使用者 2026-12-02）。"""
+    import statistics
+    g = os.path.join(RAW, "gps", f"{sid}.txt")
+    if not os.path.exists(g): return False
+    t, cur = {}, None
+    for line in open(g, encoding="utf-8"):
+        p = line.strip().split("|")
+        if p[0][:1] == "H" and p[0][1:].isdigit(): cur = int(p[0][1:])
+        elif cur and len(p) > 6 and p[6].isdigit(): t.setdefault(cur, int(p[6]))
+    a, b = [t[h] for h in range(1, 10) if h in t], [t[h] for h in range(10, 19) if h in t]
+    return bool(a and b) and statistics.median(a) - statistics.median(b) > 30 * 60000
+
+def play_order(sid, hole_nos):
+    """洞號照打球的順序排：一般 1→18；從第 10 洞開打就 10→18、1→9。"""
+    hs = sorted(set(hole_nos))
+    if len(hs) >= 18 and back_first(sid): return [h for h in hs if h >= 10] + [h for h in hs if h < 10]
+    return hs
+
 def main(force):
     cards = {int(c[0]): c for c in load("rounds", "|")}
     zh = {r["garmin_name"]: r["name_zh"] for r in csv.DictReader(open(os.path.join(RAW, "course_names.csv"), encoding="utf-8"))}
@@ -64,7 +84,8 @@ def main(force):
                     if r[5] != last: seq += 1; last = r[5]
                     rows.append(r[:4] + [seq] + r[5:])
                 continue
-            for h in holes[sid]:
+            po = play_order(sid, [int(h[1]) for h in holes[sid]])
+            for h in sorted(holes[sid], key=lambda h: po.index(int(h[1]))):
                 seq += 1
                 base = [date, name, c[4], c[9], seq, h[1], h[2], h[3], h[4], "garmin" if h[4] != "" else "", h[5], FW[h[6]], h[7]]
                 ss = shots.get((sid, int(h[1])), [])
