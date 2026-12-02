@@ -13,10 +13,10 @@ async def main():
         async def shot(n): await pg.screenshot(path=f"/tmp/golf_tests/st_{sch}_{n}.png")
         await shot(1)
         await pg.click(".cad-add"); await pg.wait_for_timeout(300); await shot(2)
-        await pg.click('.cad-sheet .clubs3 button[data-c="1W"]'); await pg.wait_for_timeout(500); await shot(3)
+        await pg.click('.cad-sheet .clubs3 button[data-c="1W"]'); await pg.evaluate("()=>{const b=document.querySelector('.cad-sheet .finbar .ok');if(b&&document.querySelector('.cad-sheet .clubs3'))b.click()}"); await pg.wait_for_timeout(500); await shot(3)
         await ctx.set_geolocation({"latitude":S2[0],"longitude":S2[1],"accuracy":6}); await pg.wait_for_timeout(5000); await shot(4)
         await pg.click(".cad-add"); await pg.wait_for_timeout(300); await pg.click('.cad-sheet .lies button[data-l="W"]'); await pg.wait_for_timeout(150); await shot(5)
-        await pg.click('.cad-sheet .clubs3 button[data-c="6i"]'); await pg.wait_for_timeout(500); await shot(6)
+        await pg.click('.cad-sheet .clubs3 button[data-c="6i"]'); await pg.evaluate("()=>{const b=document.querySelector('.cad-sheet .finbar .ok');if(b&&document.querySelector('.cad-sheet .clubs3'))b.click()}"); await pg.wait_for_timeout(500); await shot(6)
         await ctx.set_geolocation({"latitude":S3[0],"longitude":S3[1],"accuracy":6}); await pg.wait_for_timeout(5000); await shot(7)
         m = await pg.locator(".cad-map > svg").bounding_box(); cx, cy = m["x"]+m["width"]/2, m["y"]+m["height"]/2
         await pg.mouse.move(cx, cy); await pg.mouse.wheel(0, -300); await pg.wait_for_timeout(500); await shot(8)

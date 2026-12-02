@@ -10,7 +10,7 @@ async def main():
             pg=await ctx.new_page(); errs=[]; pg.on("pageerror",lambda e:errs.append(str(e)))
             await pg.goto("http://localhost:8765/reports/caddie.html"); await pg.wait_for_timeout(2500)
             for c in ("1W","H"):
-                await pg.click(".cad-add"); await pg.wait_for_timeout(300); await pg.click(f'.cad-sheet .clubs3 button[data-c="{c}"]'); await pg.wait_for_timeout(400)
+                await pg.click(".cad-add"); await pg.wait_for_timeout(300); await pg.click(f'.cad-sheet .clubs3 button[data-c="{c}"]'); await pg.evaluate("()=>{const b=document.querySelector('.cad-sheet .finbar .ok');if(b&&document.querySelector('.cad-sheet .clubs3'))b.click()}"); await pg.wait_for_timeout(400)
             await pg.locator('.hud.br .r.done').last.click(); await pg.wait_for_timeout(300)
             await pg.screenshot(path=f"/tmp/golf_tests/del_{sch}{W}.png")
             ov=await pg.evaluate("[...document.querySelectorAll('.cad-sheet .acts3 button')].map(b=>[b.textContent,b.scrollWidth>b.clientWidth])")

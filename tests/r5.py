@@ -25,7 +25,7 @@ async def main():
             c=await pg.evaluate("""()=>{const e=document.querySelector('.cad-map > svg circle[data-i="1"]');const r=e.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]}""")
             await pg.mouse.click(c[0]+6,c[1]+4); await pg.wait_for_timeout(700); await S("2")
             print("sheet title:", await pg.locator('.cad-sheet .hd b').inner_text(), "| acts:", await pg.locator('.cad-sheet .acts3').inner_text())
-            await pg.click('.cad-sheet .clubs3 button[data-c="H"]'); await pg.wait_for_timeout(200)
+            await pg.click('.cad-sheet .clubs3 button[data-c="H"]'); await pg.evaluate("()=>{const b=document.querySelector('.cad-sheet .finbar .ok');if(b&&document.querySelector('.cad-sheet .clubs3'))b.click()}"); await pg.wait_for_timeout(200)
             print("sheet still open:", await pg.locator('.cad-sheet').is_visible())
             await pg.click('.cad-sheet .donebig'); await pg.wait_for_timeout(400)
             # drag shot 2

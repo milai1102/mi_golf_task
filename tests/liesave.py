@@ -11,7 +11,7 @@ async def main():
         async def add(c, lie=None):
             await pg.click(".cad-add"); await pg.wait_for_timeout(300)
             if lie: await pg.click(f'.cad-sheet .lies button[data-l="{lie}"]')
-            await pg.click(f'.cad-sheet .clubs3 button[data-c="{c}"]'); await pg.wait_for_timeout(400)
+            await pg.click(f'.cad-sheet .clubs3 button[data-c="{c}"]'); await pg.evaluate("()=>{const b=document.querySelector('.cad-sheet .finbar .ok');if(b&&document.querySelector('.cad-sheet .clubs3'))b.click()}"); await pg.wait_for_timeout(400)
         await add("1W")
         await ctx.set_geolocation({"latitude":S2[0],"longitude":S2[1],"accuracy":6}); await pg.wait_for_timeout(4000)
         await add("H","W")

@@ -33,7 +33,7 @@ async def main():
         check("離開球場、今天沒紀錄 → 自動預覽，不跳訊息", st['mode'].startswith('預覽') and st['msg'] == '', st)
         await pg.screenshot(path=O + "1view.png")
         async def add(c):
-            await pg.click(".cad-add"); await pg.wait_for_timeout(150); await pg.locator(f'.cad-sheet .clubs3 button[data-c="{c}"]').first.click(); await pg.wait_for_timeout(400)
+            await pg.click(".cad-add"); await pg.wait_for_timeout(150); await pg.locator(f'.cad-sheet .clubs3 button[data-c="{c}"]').first.click(); await pg.evaluate("()=>{const b=document.querySelector('.cad-sheet .finbar .ok');if(b&&document.querySelector('.cad-sheet .clubs3'))b.click()}"); await pg.wait_for_timeout(400)
         # 預覽：可以記（練習用），存在預覽自己的地方，不進正式、不匯出
         await add("1W"); await add("H")
         st = await pg.evaluate("()=>({v:JSON.parse(localStorage.getItem('mi-caddie-view')||'{}'), live:localStorage.getItem('mi-caddie-shots'), post:JSON.parse(localStorage.getItem('mi-caddie-post')||'{}')})")
