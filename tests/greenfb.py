@@ -1,4 +1,4 @@
-# 果嶺前緣、後緣（使用者 2026-12-02）：打得到果嶺時，左上改成「前 N 後 M」（旗桿距離變小字）；遠的時候照舊只寫離旗桿；果嶺上不顯示
+# 果嶺前緣、後緣（使用者 2026-12-02）：打得到果嶺時，左上改成上下兩行「後 M／前 N」（後緣在上）（旗桿距離變小字）；遠的時候照舊只寫離旗桿；果嶺上不顯示
 # 前緣 < 旗桿 < 後緣；位置是 GPS 時跟著人走
 # 用法：greenfb.py [dark|light] [寬度]
 import asyncio, json, sys, os, re
@@ -31,9 +31,9 @@ async def main():
             g = mix(H, t); await ctx.set_geolocation({"latitude": g[0], "longitude": g[1], "accuracy": 5}); await pg.wait_for_timeout(2500)
             r = await tl(); seen.append(r)
             nums = [int(x) for x in re.findall(r'\d+', r[1] if r else '')]
-            check(f"走到 {int((1 - t) * 100)}% 的地方：寫前緣、後緣", r and r[0] and len(nums) >= 3 and nums[0] < nums[2] < nums[1], r)
+            check(f"走到 {int((1 - t) * 100)}% 的地方：寫前緣、後緣", r and r[0] and len(nums) >= 3 and nums[1] < nums[2] < nums[0], r)
         await pg.screenshot(path=O + "near.png")
-        fr = [int(re.findall(r'\d+', r[1])[0]) for r in seen if r and r[0]]
+        fr = [int(re.findall(r'\d+', r[1])[1]) for r in seen if r and r[0]]
         check("越走越近，前緣碼數越小", len(fr) == 3 and fr[0] > fr[1] > fr[2], fr)
         g = ll(H, H['pin']); await ctx.set_geolocation({"latitude": g[0], "longitude": g[1], "accuracy": 5}); await pg.wait_for_timeout(2500)
         r = await tl(); check("在果嶺上：不寫前後緣", not (r and r[0]), r)
