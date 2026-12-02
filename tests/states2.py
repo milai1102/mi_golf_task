@@ -26,7 +26,7 @@ async def main():
         await pg.click('.cad-sheet .nums >> nth=0 >> text="3"'); await pg.wait_for_timeout(150)
         await pg.click('.cad-sheet .nums >> nth=1 >> text="2"'); await pg.wait_for_timeout(150)
         await pg.click('.cad-sheet .nums >> nth=2 >> text="5"'); await pg.wait_for_timeout(150)
-        await pg.click('.cad-sheet .ok'); await pg.wait_for_timeout(600); await shot(2)
+        await pg.evaluate("()=>{const n=document.querySelectorAll('.cad-sheet .nums');if(n.length>=3&&!n[2].querySelector('button.on')){const b=[...n[2].querySelectorAll('button')].find(x=>x.textContent==='3');if(b)b.click()}}"); await pg.click('.cad-sheet .ok'); await pg.wait_for_timeout(600); await shot(2)
         print('hud rows:', await pg.locator('.hud.br .r.done').all_inner_texts())
         await pg.click(".cad-card"); await pg.wait_for_timeout(300); await shot(3)
         await pg.locator('.cad-sheet .fsc .c').first.click(); await pg.wait_for_timeout(300); await shot(4)

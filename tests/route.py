@@ -51,7 +51,7 @@ async def main():
         # 每一洞都畫得出來（第 6 洞用沒有資料的 7 鐵）
         bad = []
         for hi in range(1, 18):
-            await pg.click(".cad-nb.nx"); await pg.wait_for_timeout(700)
+            await pg.click(".cad-nb.nx"); await pg.wait_for_timeout(300); await pg.evaluate("()=>{const b=document.querySelector('.cad-msg .askb:not(.ok)');if(b)b.click()}"); await pg.wait_for_timeout(500)
             if await pg.locator(".hud.br").count() == 0 or "我的路線" not in await pg.inner_text(".hud.br"): bad.append(hi + 1)
             if hi == 5: await pg.screenshot(path=O + "4h6.png")
         check("其他 17 洞都照我的路線", not bad, bad)

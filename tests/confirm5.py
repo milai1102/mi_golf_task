@@ -1,4 +1,4 @@
-# 2026-12-02 檢討的五項：沒記成績換洞會提醒（不擋）、步數沒點的完成鈕、補一桿用確認／取消、點圈修改有確認／取消（取消還原）、設成預設重按有回應
+# 2026-12-02 檢討的五項：沒記成績換洞會提醒（不擋）、步數沒點不能完成、補一桿用確認／取消、點圈修改有確認／取消（取消還原）、設成預設重按有回應
 # 用法：confirm5.py [dark|light] [寬度]
 import asyncio, sys, os, json
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -18,21 +18,33 @@ async def main():
         for c in ("1W", "H"):
             await pg.click(".cad-add"); await pg.wait_for_timeout(300); await pg.locator(f'.cad-sheet .clubs3 button[data-c="{c}"]').first.click(); await pg.evaluate(OK); await pg.wait_for_timeout(300)
         rec = lambda k: pg.evaluate(f"()=>{{const o=JSON.parse(localStorage.getItem('mi-caddie-post'));const d=Object.values(o)[0];return (d.holes||{{}})['楊梅|0|{k}']||{{}}}}")
-        # 1 沒記成績按下一洞
+        # 1 沒記成績按下一洞：先問（往下一洞有空檔，可以擋）
         await pg.click(".cad-nb.nx"); await pg.wait_for_timeout(500)
         hn = await pg.evaluate("()=>document.querySelector('.cad-hole .hn b').textContent"); m = await pg.locator(".cad-msg").inner_text()
-        check("1 沒記成績按下一洞：照樣換洞", hn == "2", hn); check("1 跳出「第 1 洞的成績沒記」和「回去記」", "第 1 洞的成績沒記" in m and "回去記" in m, m.replace("\n", "/")); await pg.screenshot(path=O + "1remind.png")
-        await pg.locator(".cad-msg .askb").click(); await pg.wait_for_timeout(500)
-        hn = await pg.evaluate("()=>document.querySelector('.cad-hole .hn b').textContent")
-        check("1 按回去記：回到第 1 洞、打開記成績", hn == "1" and await pg.locator(".cad-sheet .finbar").count() == 1, hn)
-        # 2 推桿點了、步數沒點
+        check("1 沒記成績按下一洞：先不換、問「第 1 洞的成績還沒記」", hn == "1" and "第 1 洞的成績還沒記" in m and "記成績" in m and "先跳過" in m, (hn, m.replace("\n", "/"))); await pg.screenshot(path=O + "1remind.png")
+        await pg.locator(".cad-msg .askb.ok").click(); await pg.wait_for_timeout(500)
+        check("1 按記成績：打開這一洞的記成績", await pg.locator(".cad-sheet .finbar").count() == 1)
+        # 2 推桿點了、步數沒點：記成績可以卡住
         await pg.locator(".cad-sheet .nums").nth(1).locator('button:text-is("2")').click(); await pg.wait_for_timeout(200)
-        t = await pg.locator(".cad-sheet .finbar .ok").inner_text(); check("2 步數沒點：按鈕寫「完成（沒記步數）」", t == "完成（沒記步數）", t); await pg.screenshot(path=O + "2steps.png")
+        t = await pg.locator(".cad-sheet .finbar .ok").inner_text(); check("2 步數沒點：按鈕寫「先點第一推幾步」", t == "先點第一推幾步", t); await pg.screenshot(path=O + "2steps.png")
         await pg.locator(".cad-sheet .finbar .ok").click(); await pg.wait_for_timeout(300)
-        r = await rec(1); check("2 照樣一按就完成", r.get('putts') == 2 and await pg.locator(".cad-sheet .finbar").count() == 0, r)
+        check("2 按了不關，步數那一列在閃", await pg.locator(".cad-sheet .finbar").count() == 1 and await pg.locator(".cad-sheet .nums.need").count() == 1)
+        await pg.locator(".cad-sheet .nums").nth(2).locator('button:text-is("3")').click(); await pg.wait_for_timeout(200)
+        await pg.locator(".cad-sheet .finbar .ok").click(); await pg.wait_for_timeout(500)
+        r = await rec(1); hn = await pg.evaluate("()=>document.querySelector('.cad-hole .hn b').textContent")
+        check("1 記完按完成：自動到第 2 洞", r.get('putts') == 2 and r.get('steps') == 3 and hn == "2", (r, hn))
+        # 上一洞：不問
+        await pg.click(".cad-nb.pv"); await pg.wait_for_timeout(400); m = await pg.locator(".cad-msg").inner_text()
+        hn = await pg.evaluate("()=>document.querySelector('.cad-hole .hn b').textContent"); check("1 上一洞不問", hn == "1" and "還沒記" not in m, (hn, m))
+        # 第 2 洞記一桿、不記成績，按下一洞 → 先跳過
+        await pg.click(".cad-nb.nx"); await pg.wait_for_timeout(400)
+        await pg.click(".cad-add"); await pg.wait_for_timeout(300); await pg.evaluate(OK); await pg.wait_for_timeout(300)
+        await pg.click(".cad-nb.nx"); await pg.wait_for_timeout(400); await pg.locator(".cad-msg .askb:not(.ok)").click(); await pg.wait_for_timeout(400)
+        hn = await pg.evaluate("()=>document.querySelector('.cad-hole .hn b').textContent"); check("1 按先跳過：直接到第 3 洞", hn == "3", hn)
+        await pg.click(".cad-nb.pv"); await pg.wait_for_timeout(300); await pg.click(".cad-nb.pv"); await pg.wait_for_timeout(300)
         # 1b 記了成績再換洞：不提醒
         await pg.click(".cad-nb.nx"); await pg.wait_for_timeout(400); m = await pg.locator(".cad-msg").inner_text()
-        check("1 記了成績換洞不提醒", "成績沒記" not in m, m)
+        check("1 記了成績換洞不問", "還沒記" not in m, m)
         await pg.click(".cad-nb.pv"); await pg.wait_for_timeout(500)
         # 4 點圈修改 → 取消還原
         c = await pg.evaluate("()=>{const e=document.querySelector('.cad-map > svg circle[data-i=\"1\"]');const r=e.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]}")

@@ -17,7 +17,7 @@ async def main():
         S=lambda n: pg.screenshot(path=f"{O}{sch}{W}_{n}.png")
         await S("0")
         await pg.click(".cad-finb"); await pg.wait_for_timeout(300)
-        await pg.click('.cad-sheet .nums >> nth=0 >> text="4"'); await pg.click('.cad-sheet .nums >> nth=1 >> text="2"'); await pg.click('.cad-sheet .ok'); await pg.wait_for_timeout(800)
+        await pg.click('.cad-sheet .nums >> nth=0 >> text="4"'); await pg.click('.cad-sheet .nums >> nth=1 >> text="2"'); await pg.evaluate("()=>{const n=document.querySelectorAll('.cad-sheet .nums');if(n.length>=3&&!n[2].querySelector('button.on')){const b=[...n[2].querySelectorAll('button')].find(x=>x.textContent==='3');if(b)b.click()}}"); await pg.click('.cad-sheet .ok'); await pg.wait_for_timeout(800)
         st=await pg.evaluate("""()=>{const o=(o=>o[Object.keys(o)[0]])(JSON.parse(localStorage.getItem('mi-caddie-post')));return o.holes['楊梅|0|1'].s.map(z=>[z.c,z.p,z.est?1:0])}""")
         print("after score:", st); await S("1")
         print("hud:", (await pg.locator(".hud.br").inner_text()).replace("\n"," "))
@@ -32,7 +32,7 @@ async def main():
         print("stored before tap:", await pg.evaluate("()=>(o=>o[Object.keys(o)[0]])(JSON.parse(localStorage.getItem('mi-caddie-post'))).holes['楊梅|0|1'].s.map(z=>z.p)"))
         # tap est shot 2 -> 完成 confirms
         c=await pg.evaluate("""()=>{const e=document.querySelector('.cad-map > svg circle[data-i="1"]');const r=e.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2,e.getAttribute('stroke-dasharray')]}""")
-        await pg.mouse.click(c[0]+3,c[1]+3); await pg.wait_for_timeout(700); await pg.click(".cad-sheet .finbar .ok"); await pg.wait_for_timeout(400)
+        await pg.mouse.click(c[0]+3,c[1]+3); await pg.wait_for_timeout(700); await pg.evaluate("()=>{const n=document.querySelectorAll('.cad-sheet .nums');if(n.length>=3&&!n[2].querySelector('button.on')){const b=[...n[2].querySelectorAll('button')].find(x=>x.textContent==='3');if(b)b.click()}}"); await pg.click(".cad-sheet .finbar .ok"); await pg.wait_for_timeout(400)
         d2=await pg.evaluate("""()=>document.querySelector('.cad-map > svg circle[data-i="1"]').getAttribute('stroke-dasharray')""")
         print("stored after 完成:", await pg.evaluate("()=>(o=>o[Object.keys(o)[0]])(JSON.parse(localStorage.getItem('mi-caddie-post'))).holes['楊梅|0|1'].s.map(z=>z.p)"), (await pg.locator(".hud.br").inner_text()).replace("\n"," "))
         print("dash before/after 完成:", c[2][:6] if c[2] else c[2], d2)

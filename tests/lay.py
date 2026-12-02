@@ -20,7 +20,7 @@ async def main():
             # overlap check
             ov=await pg.evaluate("""()=>{const q=s=>{const e=document.querySelector(s);if(!e||e.offsetParent===null)return null;const r=e.getBoundingClientRect();return [s,r.left,r.top,r.right,r.bottom]};const els=['.cad-map .cad-here','.cad-map .cad-ph','.cad-map .cad-side.pv','.cad-map .cad-side.nx','.cad-map .hud.br','.cad-map .hud.tl','.cad-map .hud.bl','.cad-map .cad-msg'].map(q).filter(Boolean);const out=[];for(let i=0;i<els.length;i++)for(let j=i+1;j<els.length;j++){const a=els[i],b=els[j];if(a[1]<b[3]&&a[3]>b[1]&&a[2]<b[4]&&a[4]>b[2])out.push(a[0]+' x '+b[0]);}return out;}""")
             await pg.click(".cad-finb"); await pg.wait_for_timeout(300)
-            await pg.click('.cad-sheet .nums >> nth=0 >> text="3"'); await pg.click('.cad-sheet .nums >> nth=1 >> text="2"'); await pg.click('.cad-sheet .ok'); await pg.wait_for_timeout(600); await snap(3)
+            await pg.click('.cad-sheet .nums >> nth=0 >> text="3"'); await pg.click('.cad-sheet .nums >> nth=1 >> text="2"'); await pg.evaluate("()=>{const n=document.querySelectorAll('.cad-sheet .nums');if(n.length>=3&&!n[2].querySelector('button.on')){const b=[...n[2].querySelectorAll('button')].find(x=>x.textContent==='3');if(b)b.click()}}"); await pg.click('.cad-sheet .ok'); await pg.wait_for_timeout(600); await snap(3)
             ov2=await pg.evaluate("""()=>{const r=s=>{const e=document.querySelector(s);return e&&e.offsetParent!==null?e.getBoundingClientRect():null};const a=r('.cad-map .hud.br'),b=r('.cad-map .cad-side.nx');return a&&b?[Math.round(a.top),Math.round(b.bottom)]:null}""")
             print(sch,W,'overlap',ov,'br top vs next bottom',ov2,errs)
         await b.close()

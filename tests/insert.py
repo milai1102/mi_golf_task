@@ -12,7 +12,7 @@ async def main():
         await ctx.set_geolocation({"latitude":S3[0],"longitude":S3[1],"accuracy":6}); await pg.wait_for_timeout(5000)
         await pg.click(".cad-add"); await pg.wait_for_timeout(300); await pg.click('.cad-sheet .clubs3 button[data-c="A"]'); await pg.evaluate("()=>{const b=document.querySelector('.cad-sheet .finbar .ok');if(b&&document.querySelector('.cad-sheet .clubs3'))b.click()}"); await pg.wait_for_timeout(400)
         await pg.click(".cad-finb"); await pg.wait_for_timeout(300)
-        await pg.locator('.cad-sheet .nums').nth(0).get_by_text("3",exact=True).click(); await pg.locator('.cad-sheet .nums').nth(1).get_by_text("2",exact=True).click(); await pg.click('.cad-sheet .ok'); await pg.wait_for_timeout(600)
+        await pg.locator('.cad-sheet .nums').nth(0).get_by_text("3",exact=True).click(); await pg.locator('.cad-sheet .nums').nth(1).get_by_text("2",exact=True).click(); await pg.evaluate("()=>{const n=document.querySelectorAll('.cad-sheet .nums');if(n.length>=3&&!n[2].querySelector('button.on')){const b=[...n[2].querySelectorAll('button')].find(x=>x.textContent==='3');if(b)b.click()}}"); await pg.click('.cad-sheet .ok'); await pg.wait_for_timeout(600)
         st=lambda: pg.evaluate("()=>{const o=JSON.parse(localStorage.getItem('mi-caddie-shots'));const k=Object.keys(o.holes)[0];return o.holes[k].s.map(z=>[z.p,z.c,z.l||null,z.ins||0])}")
         print('before', await st())
         # find S2 pixel location: compute from page via toPx

@@ -19,7 +19,7 @@ async def main():
             # record score 4 ON 2 putts -> auto est shots
             await pg.click(".cad-finb"); await pg.wait_for_timeout(300)
             await pg.click('.cad-sheet .nums >> nth=0 >> text="4"'); await pg.click('.cad-sheet .nums >> nth=1 >> text="2"')
-            await pg.click('.cad-sheet .ok'); await pg.wait_for_timeout(800); await S("1")
+            await pg.evaluate("()=>{const n=document.querySelectorAll('.cad-sheet .nums');if(n.length>=3&&!n[2].querySelector('button.on')){const b=[...n[2].querySelectorAll('button')].find(x=>x.textContent==='3');if(b)b.click()}}"); await pg.click('.cad-sheet .ok'); await pg.wait_for_timeout(800); await S("1")
             print("msg:", await pg.locator('.cad-msg').inner_text(), "| q marks:", await pg.locator('.cad-card em.q').count())
             # find shot 2 circle position
             c=await pg.evaluate("""()=>{const e=document.querySelector('.cad-map > svg circle[data-i="1"]');const r=e.getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]}""")
