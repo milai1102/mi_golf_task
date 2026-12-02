@@ -58,7 +58,7 @@ async def main():
             on=len(pts); await pg.click(".cad-finb"); await pg.wait_for_timeout(200)
             await pg.locator(".cad-sheet .nums").nth(0).get_by_text(str(on), exact=True).click()
             await pg.locator(".cad-sheet .nums").nth(1).get_by_text("2", exact=True).click()
-            await pg.click(".cad-sheet .ok"); await pg.wait_for_timeout(200)
+            await pg.evaluate("()=>{const n=document.querySelectorAll('.cad-sheet .nums');if(n.length>=3&&!n[2].querySelector('button.on')){const b=[...n[2].querySelectorAll('button')].find(x=>x.textContent==='3');if(b)b.click()}}"); await pg.click(".cad-sheet .ok"); await pg.wait_for_timeout(200)
             tot+=on+2
         card=(await pg.inner_text(".cad-card")).replace("\n"," ")
         await pg.reload(); await pg.wait_for_timeout(1200)

@@ -23,6 +23,7 @@ python3 tests/s10.py                                       # 跑單一個測試
 | 桿弟：記桿、補桿、修改一桿、拖圈 | `insert.py`、`r5.py`、`r6.py`、`states2.py`、`del.py`、`liesave.py` |
 | 桿弟：換洞、前九後九、設定球場 | `s10.py`、`combo.py`、`combo3.py`、`seg2.py`、`lay.py`、`r6b.py` |
 | 桿弟：正式上場的即時互動（按＋立刻記、面板沒有 ✕、刪掉這一桿、走路時上一桿碼數與離旗桿即時變、藍點／紅點、定位燈、正式不估） | `playlive.py dark 393`、`playlive.py light 360` |
+| 桿弟：漏了不擋只提示（沒記成績換洞、步數沒點、補一桿／修改一桿的確認取消、設成預設） | `confirm5.py dark 393`、`confirm5.py light 360` |
 | 桿弟：整場重演（12/1 楊梅 18 洞真實 GPS 與球桿，照「打完按＋→坐車→重新規劃→走到球邊再規劃→記成績」做，最後匯出匯入逐洞比對，約 10 分鐘，先告訴使用者） | `fullround.py dark 393`、`fullround.py light 360` |
 | 桿弟：一洞完整走一遍給人看（發球台按＋、選桿提示、坐球車往前距離跟著變、記成績提示下一步、取消），每一步截圖在 `/tmp/golf_tests/walk_*` | `walkthrough.py dark 393`、`walkthrough.py light 360` |
 | 桿弟：上場的預設桿子規劃（預覽設成預設、正式照它畫、記第一桿後回到建議、壞資料不當） | `route.py dark 393`、`route.py light 360` |
