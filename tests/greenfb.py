@@ -1,4 +1,4 @@
-# 果嶺前緣、後緣（使用者 2026-12-02）：打得到果嶺時，左上改成上下兩行「後 M／前 N」（後緣在上）（旗桿距離變小字）；遠的時候照舊只寫離旗桿；果嶺上不顯示
+# 果嶺前緣、後緣（使用者 2026-12-02）：這一桿有機會上果嶺時（前緣 ≤ 最遠的球道用桿眾數 ×1.1；發球台才算 1W），左上改成上下兩行「後 M／前 N」（後緣在上）（旗桿距離變小字）；遠的時候照舊只寫離旗桿；果嶺上不顯示
 # 前緣 < 旗桿 < 後緣；位置是 GPS 時跟著人走
 # 用法：greenfb.py [dark|light] [寬度]
 import asyncio, json, sys, os, re
@@ -26,6 +26,8 @@ async def main():
         await pg.click(".cad-add"); await pg.wait_for_timeout(400); await pg.locator(".cad-sheet .finbar .ok").click(); await pg.wait_for_timeout(400)
         tl = lambda: pg.evaluate("()=>{const e=document.querySelector('.hud.tl');return e?[e.classList.contains('fb'),e.textContent]:null}")
         r0 = await tl(); check("遠（約 260 碼）：只寫離旗桿", r0 and not r0[0] and '離旗桿' in r0[1], r0)
+        g = mix(H, 0.48); await ctx.set_geolocation({"latitude": g[0], "longitude": g[1], "accuracy": 5}); await pg.wait_for_timeout(2500)
+        r = await tl(); check("約 220 碼（最遠的球道用桿也到不了前緣）：只寫離旗桿", r and not r[0] and '離旗桿' in r[1], r)
         seen = []
         for t in (0.55, 0.7, 0.82):
             g = mix(H, t); await ctx.set_geolocation({"latitude": g[0], "longitude": g[1], "accuracy": 5}); await pg.wait_for_timeout(2500)
