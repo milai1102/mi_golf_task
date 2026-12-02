@@ -8,7 +8,7 @@
 用法：python3 src/ingest_caddie.py caddie_log_2026-11-26.json
 （先跑過 build_report.py：要用 reports/caddie.html 的球場資料把「球場簡稱|分區|洞號」對回 Garmin 的球場代碼與洞號）
 """
-import json, os, re, sys
+import json, math, os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -68,12 +68,16 @@ def one(L, day, post_keys=()):
             if s.get("hz") and i + 1 < len(raw) and not raw[i + 1].get("l") in ("W", "O1", "O2"):
                 raw[i + 1]["l"] = s["hz"]; raw[i + 1]["pen"] = s.get("pen") or {"W": 1, "O1": 1, "O2": 2}.get(s["hz"], 1); s.pop("pen", None)
         for s in raw:
-            fx = best_fix(s); src = "gps"
+            fx = best_fix(s); src = "gps"; drag = None
+            if s.get("mv") and fx and Hx and Hx.get("ll") and s.get("p"):     # 使用者在圖上自己拖過（認為 GPS 不對）：另存拖到的位置（drag），合併時用它；GPS 照留，用來和手錶對桿。圖框換過就不能用
+                if s.get("fr") == ":".join(str(math.floor(v + 0.5)) for v in Hx["ll"][2:]):
+                    la, lo = px_to_ll(Hx["ll"], *s["p"]); drag = [round(la, 6), round(lo, 6)]
+                else: print(f"  {key} 第 {len(shots) + 1} 桿：拖過，但圖框換過了，照 GPS")
             if not fx and Hx and Hx.get("ll") and s.get("p"):        # 在圖上點的（補一桿）只有圖上位置
                 la, lo = px_to_ll(Hx["ll"], *s["p"]); fx = (la, lo, None); src = "map"
             shots.append({k: val for k, val in {"club": s.get("c"), "t": s.get("t") or None, "lat": round(fx[0], 6) if fx else None, "lon": round(fx[1], 6) if fx else None,
                           "acc": fx[2] if fx else None, "pos": src if fx else None, "lie": s.get("l"), "pen": s.get("pen") or None,
-                          "ins": 1 if s.get("ins") else None, "auto": 1 if s.get("auto") else None, "est": 1 if s.get("est") else None}.items() if val is not None})
+                          "drag": drag, "ins": 1 if s.get("ins") else None, "auto": 1 if s.get("auto") else None, "est": 1 if s.get("est") else None}.items() if val is not None})
         out[ck] = {k: val for k, val in {"on": v.get("on"), "putts": v.get("putts"), "steps": v.get("steps"), "st": v.get("st"), "post": 1 if key in post_keys else None, "shots": shots}.items() if val is not None}
     short = next(iter(holes)).split("|")[0]
     dst = os.path.join(ROOT, "data/raw/caddie", f"{date}_{short}.json")
