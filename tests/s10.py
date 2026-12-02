@@ -18,7 +18,7 @@ async def main():
             print(W,"panel:", (await pg.locator(".combo").inner_text()).replace("\n"," "), "| hole", await H())
             await pg.click('.combo .cbr >> nth=1 >> button:has-text("IN")'); await pg.wait_for_timeout(400)
             await pg.screenshot(path=O+f"{sch}{W}_1.png")
-            await pg.click(".cad-sheet .hd .x"); await pg.wait_for_timeout(400)
+            await pg.click(".cad-sheet .finbar .ok"); await pg.wait_for_timeout(400)
             print("after set: hole", await H(), "| top", (await T()).replace("\n"," "), "| prev dis", await pg.locator(".cad-nb.pv").is_disabled())
             await pg.screenshot(path=O+f"{sch}{W}_2.png")
             for k in range(8): await pg.click(".cad-nb.nx"); await pg.wait_for_timeout(120)
@@ -36,7 +36,7 @@ async def main():
             await pg.screenshot(path=O+f"{sch}{W}_3.png")
             await pg.click('.combo .cbr >> nth=1 >> button >> nth=1'); await pg.wait_for_timeout(300)
             print("第一 after group:", (await pg.locator(".combo").inner_text()).replace("\n"," "))
-            await pg.click(".cad-sheet .hd .x"); await pg.wait_for_timeout(300); print("top", (await T()).replace("\n"," "))
+            await pg.click(".cad-sheet .finbar .ok"); await pg.wait_for_timeout(300); print("top", (await T()).replace("\n"," "))
             # 南寶 still nine panel
             await pg.click(".cad-course"); await pg.wait_for_timeout(300); await pg.click(".combo .cname"); await pg.wait_for_timeout(300)
             await pg.click('.clist .cr:has-text("南寶")'); await pg.wait_for_timeout(400)
