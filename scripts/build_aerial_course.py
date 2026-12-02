@@ -164,8 +164,10 @@ def main():
         L = classify(img, H, k, f, osm, B.get("veg", ""))
         geo[str(H["h"])] = {"outline": polys(L["outline"], 2000, 3), "fairway": polys(L["fairway"], 600, 2.5), "green": polys(L["green"], 60, 1.5),
                             "water": polys(L["water"], 150, 2), "sand": polys(L["sand"], 25, 1.5), "tree": polys(L["tree"], 260, 3.2)}
+        if not geo[str(H["h"])]["outline"]:                              # 照片描不出輪廓（例如位置暫放的洞）：放一條旗桿到發球台的長方形，畫面和桿弟才不會壞
+            w = max(25, round(35 / max(k, 0.3))); geo[str(H["h"])]["outline"] = [[[PX - w, PY - 40], [PX + w, PY - 40], [PX + w, round(tee[1]) + 40], [PX - w, round(tee[1]) + 40]]]
         pv.append({"h": H["h"], "par": H["par"], "yd": H["yd"], "pin": [H["pin"][0], H["pin"][1], PX, PY],
-                   "tee_px": [round(tee[0]), round(tee[1])], "k": round(k, 4), "ll": ll})
+                   "tee_px": [round(tee[0]), round(tee[1])], "k": round(k, 4), "ll": ll, **{x: 1 for x in ("unk", "tee_guess") if H.get(x)}})   # unk＝位置是暫放的（桿弟頁只記 GPS、不給建議）
         if prev:
             os.makedirs(prev, exist_ok=True)
             o = img.copy(); col = {"fairway": (150, 230, 110), "green": (60, 255, 120), "sand": (255, 230, 160), "water": (60, 120, 255), "tree": (20, 70, 20)}
