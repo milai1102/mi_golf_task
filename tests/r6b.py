@@ -16,7 +16,7 @@ async def main():
         for k in range(18):
             h0=await hole()
             await pg.click(".cad-finb"); await pg.wait_for_timeout(250)
-            await pg.click(f'.cad-sheet .nums >> nth=0 >> text="{ons[k]-2}"'); await pg.click('.cad-sheet .nums >> nth=1 >> text="2"'); await pg.click('.cad-sheet .ok'); await pg.wait_for_timeout(350)
+            await pg.click(f'.cad-sheet .nums >> nth=0 >> text="{ons[k]-2}"'); await pg.click('.cad-sheet .nums >> nth=1 >> text="2"'); await pg.evaluate("()=>{const n=document.querySelectorAll('.cad-sheet .nums');if(n.length>=3&&!n[2].querySelector('button.on')){const b=[...n[2].querySelectorAll('button')].find(x=>x.textContent==='3');if(b)b.click()}}"); await pg.click('.cad-sheet .ok'); await pg.wait_for_timeout(350)
             if k==8: await pg.screenshot(path=O+"at18.png"); print("at 18 next disabled:", await pg.locator(".cad-nb.nx").is_disabled(), "card:", (await pg.locator(".cad-card").inner_text()).replace("\n"," "))
             if k<17: await pg.click(".cad-nb.nx"); await pg.wait_for_timeout(350)
             if k==9: await pg.screenshot(path=O+"at1.png"); print("after wrap hole:", await hole(), "prev disabled:", await pg.locator(".cad-nb.pv").is_disabled())

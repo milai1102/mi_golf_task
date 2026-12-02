@@ -19,7 +19,7 @@ async def one(br, label, **kw):
             assert f"第 {h} 洞" in hd and cur == str(h), (area, h, hd, cur)
             N = pg.locator(".cad-sheet .nums")
             await N.nth(0).get_by_text(str(2 + h % 3), exact=True).click(); await N.nth(1).get_by_text(str(1 + h % 3), exact=True).click(); await N.nth(2).get_by_text(str(h), exact=True).click()
-            await pg.click(".cad-sheet .ok"); await pg.wait_for_timeout(120); n += 1
+            await pg.evaluate("()=>{const n=document.querySelectorAll('.cad-sheet .nums');if(n.length>=3&&!n[2].querySelector('button.on')){const b=[...n[2].querySelectorAll('button')].find(x=>x.textContent==='3');if(b)b.click()}}"); await pg.click(".cad-sheet .ok"); await pg.wait_for_timeout(120); n += 1
             if h in (3, 7) and "A 區第 1 洞" not in label: await pg.reload(); await pg.wait_for_timeout(1500); assert (await pg.inner_text(".cad-holes .on")) == str(h), ("重新整理後跳洞", area, h, await pg.inner_text(".cad-holes .on"), await pg.inner_text(".cad-msg"))
     await pg.reload(); await pg.wait_for_timeout(1000)
     st = json.loads(await pg.evaluate("localStorage.getItem('mi-caddie-shots')"))['holes']

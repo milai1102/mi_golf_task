@@ -61,7 +61,7 @@ async def main():
                 cb = pg.locator(f'.cad-sheet .clubs3 button[data-c="{ABR[s["club"]]}"]').first
                 if 'on' not in (await cb.get_attribute('class') or ''): await cb.click(); await pg.wait_for_timeout(150)
                 check(f"{hnum} 洞第 {i+1} 桿：球桿選好、確認鈕在閃", await pg.locator(".cad-sheet .clubs3 button.on").get_attribute('data-c') == ABR[s["club"]] and await pg.locator(".cad-sheet .finbar .ok.need").count() == 1)
-                await pg.locator(".cad-sheet .finbar .ok").click(); await pg.wait_for_timeout(350)
+                await pg.evaluate("()=>{const n=document.querySelectorAll('.cad-sheet .nums');if(n.length>=3&&!n[2].querySelector('button.on')){const b=[...n[2].querySelectorAll('button')].find(x=>x.textContent==='3');if(b)b.click()}}"); await pg.locator(".cad-sheet .finbar .ok").click(); await pg.wait_for_timeout(350)
                 check(f"{hnum} 洞第 {i+1} 桿：按確認面板關掉", await pg.locator(".cad-sheet .clubs3").count() == 0)
                 if hnum == 13 and i == 0: await pg.screenshot(path=O + "13_1_after.png")
                 p0 = await plan()
@@ -104,7 +104,7 @@ async def main():
             if H['putts'] and H.get('steps'):
                 await pg.locator(".cad-sheet .nums").nth(2).locator(f'button:text-is("{H["steps"]}")').click(); await pg.wait_for_timeout(200)
                 check(f"{hnum} 洞：完成變綠色", await pg.locator(".cad-sheet .ok.go").count() == 1)
-            await pg.locator(".cad-sheet .finbar .ok").click(); await pg.wait_for_timeout(500)
+            await pg.evaluate("()=>{const n=document.querySelectorAll('.cad-sheet .nums');if(n.length>=3&&!n[2].querySelector('button.on')){const b=[...n[2].querySelectorAll('button')].find(x=>x.textContent==='3');if(b)b.click()}}"); await pg.locator(".cad-sheet .finbar .ok").click(); await pg.wait_for_timeout(500)
             nb = len(bad) - nb0; print(f"{hnum:>2} 洞 {len(S)} 桿：" + ("OK" if not nb else f"{nb} 項沒過"), flush=True)
         await pg.screenshot(path=O + "end.png")
         st = await pg.evaluate("()=>JSON.parse(localStorage.getItem('mi-caddie-shots'))")

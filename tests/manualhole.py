@@ -45,7 +45,7 @@ async def main():
         check("不跳「切到第 2 洞」", "切到" not in msg, msg)
         # 記成績 4 ON 2 推 → 自動補估計的桿
         await pg.click(".cad-finb"); await pg.wait_for_timeout(400)
-        await pg.locator('.cad-sheet .nums').nth(0).get_by_text("4", exact=True).click(); await pg.locator('.cad-sheet .nums').nth(1).get_by_text("2", exact=True).click(); await pg.click('.cad-sheet .ok'); await pg.wait_for_timeout(1500)
+        await pg.locator('.cad-sheet .nums').nth(0).get_by_text("4", exact=True).click(); await pg.locator('.cad-sheet .nums').nth(1).get_by_text("2", exact=True).click(); await pg.evaluate("()=>{const n=document.querySelectorAll('.cad-sheet .nums');if(n.length>=3&&!n[2].querySelector('button.on')){const b=[...n[2].querySelectorAll('button')].find(x=>x.textContent==='3');if(b)b.click()}}"); await pg.click('.cad-sheet .ok'); await pg.wait_for_timeout(1500)
         s = (await st()).get("楊梅|0|1", {}).get("s", [])
         check("記成績後補到 4 桿（第 1 桿 GPS 不動，其餘估）", len(s) == 4 and s[0]["p"] == p0 and s[0].get("f") and all(z.get("est") for z in s[1:]), [(z["p"], z.get("est")) for z in s])
         check("還在第 1 洞", "1" in await hole())
