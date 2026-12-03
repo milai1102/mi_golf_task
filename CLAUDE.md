@@ -107,7 +107,7 @@ python3 src/check_setup.py     # 檢查還缺什麼（開源用）
 - 球場在「設定球場」選前九、後九（九洞一區選區名，18 洞選 OUT／IN；第一的兩組叫「阿諾」「帕瑪」，官網的名稱）。「設定球場」和「模式」兩個面板也沒有 ✕：最下面「確認」（綠）「取消」，點外面只抖一下；設定球場點了畫面先換過去看，取消就還原成打開前，模式要按確認才切換。
 - **訊息不能擋住使用者正在看的東西**：圖上看得出結果的動作（新增一桿、拖圈改位置、在面板裡改球桿或球位）不跳訊息，只在那個點旁邊冒出小字（`tagAt()`，約 2 秒淡掉）；圖上看不出來的（定位、換洞、自動補桿、刪除）和要使用者回答的（「在這裡補一桿？」）才用訊息框，`placeMsg()` 平常放在計分卡上方、右下建議的左邊，只有使用者點的位置在那裡才移到上面；一般訊息約 3 秒消失，問句 25 秒。訊息框字大、只有一顆大的 ✕，照意思斷行，不放和 ✕ 重複的按鈕。設計的問題自己決定，不要反問使用者。
 - 測試紀錄（`mi-caddie-log`）**沒有清除功能**，使用者說要才做。
-- 沒打過的球場：請使用者在 Garmin 開一場模擬取得旗桿（模擬場次只有旗桿、不記擊球座標），在內建瀏覽器把 Garmin 球洞圖描成向量（`garmin_course_geo.js`，存 `data/course_build/<cid>_garmin.json`），再用 `scripts/garmin_register.py` 對位到空拍照片（旗桿固定，找角度和比例尺；三桿洞容易錯，前三名畫出來逐洞看過才用）；只用空拍自己猜發球台（`build_aerial_course.py`）錯很多（第一 2026-12-02），只當 Garmin 沒有資料的洞的暫放。**打過之後改用 Garmin 球洞圖描的向量輪廓**（`garmin_course_geo.js`，像素通道帶回，`ingest_export.py --force`），之後不要再跑 `build_aerial_course.py`（會覆寫輪廓）。
+- 沒打過的球場：**先找公開資料**——OpenStreetMap 有 `golf=hole` 路線和 `golf=pin` 就照揚昇的做法（`data/course_build/<名稱>.json` 的旗桿＋沿路線往回推計分卡碼數的發球台，`build_aerial_course.py`，2026-12-03）；沒有的話才請使用者在 Garmin 開一場模擬取得旗桿（模擬場次只有旗桿、不記擊球座標），在內建瀏覽器把 Garmin 球洞圖描成向量（`garmin_course_geo.js`，存 `data/course_maps/vectors/<cid>.json`，**不進版控**，只留在 Mac 的副本，issue #70），再用 `scripts/garmin_register.py` 對位到空拍照片（旗桿固定，找角度和比例尺；三桿洞容易錯，前三名畫出來逐洞看過才用）；只用空拍自己猜發球台（`build_aerial_course.py`）錯很多（第一 2026-12-02），只當 Garmin 沒有資料的洞的暫放。**打過之後改用 Garmin 球洞圖描的向量輪廓**（`garmin_course_geo.js`，像素通道帶回，`ingest_export.py --force`），之後不要再跑 `build_aerial_course.py`（會覆寫輪廓）。
 
 ## 訓練計劃（`reports/plan.html`）
 
@@ -121,7 +121,7 @@ python3 src/check_setup.py     # 檢查還缺什麼（開源用）
 - `src/new_user.py` 清掉的是「原作者個人的資料」，保留「可以共用的球場資料」；新增資料夾時要決定它屬於哪一種，並更新 `new_user.py`。
 - **`src/new_user.py` 在原作者的正本上絕對不要執行**（會清掉資料）。
 - 密碼、金鑰、token、使用者 email 不進版控；金鑰只放伺服器的 `.env`。前端網頁永遠不放金鑰。
-- Garmin 的球洞地圖圖檔不進公開的 repository；網站用自己描的向量輪廓和公開的空拍照片。
+- Garmin 的球洞地圖圖檔、從 Garmin 球洞圖描出的原始向量（`data/course_maps/`）都不進公開的 repository；網站用自己描的向量輪廓和公開的空拍照片。
 - 含 GPS 軌跡的測試紀錄不進版控。
 
 ## 寫網頁程式的注意事項
