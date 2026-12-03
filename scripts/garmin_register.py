@@ -8,7 +8,7 @@ Garmin 的球洞圖是「發球台在下、旗桿在上」轉過的，比例尺�
 每洞留前三名，畫成對照圖給人看過再用（三桿洞容易錯）。
 
 輸入：data/course_build/<cid>.json（holes: h, par, yd, pin；g＝這一洞用 Garmin 第幾洞的圖，沒有 g 的洞不動）
-      data/course_build/<cid>_garmin.json（Garmin 洞號的向量輪廓，Garmin 圖框）
+      data/course_maps/vectors/<cid>.json（Garmin 洞號的向量輪廓，Garmin 圖框；不進版控，只在 Mac 的副本裡，見 VEC）
       data/course_pins/garmin_sim_pins.json（旗桿的經緯度和圖上像素）、data/areas/<area>/photo_z18.jpg
 用法：
   python3 scripts/garmin_register.py search 032568 [--sheet 資料夾]   找每洞的角度和比例尺，寫進 course_build 的 garmin_reg（每洞前三名，用第一名；pick 可以手動指定第幾名）
@@ -20,6 +20,13 @@ from PIL import Image, ImageDraw
 from scipy import ndimage as nd
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
+
+def vectors(cid):
+    """Garmin 球洞圖描的向量（依 GitHub issue #70，不放進公開的 repository）。雲端環境沒有這個檔時，從 Mac 的副本拿，或在內建瀏覽器用 garmin_course_geo.js 重描。"""
+    f = os.path.join(ROOT, "data/course_maps/vectors", f"{cid}.json")
+    if not os.path.exists(f): sys.exit(f"找不到 {f}：這個檔不進版控，請從 Mac 的副本複製過來，或重描（docs/2026-12/2026-12-03_Garmin向量移出版控.md）")
+    return json.load(open(f))["holes"]
 YD = 0.9144
 
 
@@ -63,7 +70,7 @@ def pins_of(B):
 
 def search(cid, sheet=None):
     B = json.load(open(os.path.join(ROOT, "data/course_build", f"{cid}.json"), encoding="utf-8"))
-    G = json.load(open(os.path.join(ROOT, "data/course_build", f"{cid}_garmin.json")))["holes"]
+    G = vectors(cid)
     img, meta, ll2p, p2ll, mpp = area_photo(B); pt = tree_mask(img); po = 1 - pt; Hh, Ww = pt.shape; pins = pins_of(B)
     byg = {H["g"]: H for H in B["holes"] if H.get("g")}; reg = {}
     for H in B["holes"]:
@@ -112,7 +119,7 @@ def apply(cid):
     """用 garmin_reg 選定的角度、比例尺：輪廓換成 Garmin 的（Garmin 圖框）、預覽寫入經緯度換算 ll、發球台、每洞照片。"""
     sys.path.insert(0, os.path.join(ROOT, "src")); from ingest_export import _area, _dp
     B = json.load(open(os.path.join(ROOT, "data/course_build", f"{cid}.json"), encoding="utf-8"))
-    G = json.load(open(os.path.join(ROOT, "data/course_build", f"{cid}_garmin.json")))["holes"]
+    G = vectors(cid)
     img, meta, ll2p, p2ll, mpp = area_photo(B); pins = pins_of(B)
     geo = json.load(open(os.path.join(ROOT, "data/course_geo", f"{cid}.json")))
     pv = json.load(open(os.path.join(ROOT, "data/course_preview", f"{cid}.json"), encoding="utf-8"))

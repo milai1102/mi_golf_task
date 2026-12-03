@@ -11,7 +11,7 @@ __pycache__/
 *.pyc
 Claude outputs/
 
-# 球場每洞的地圖（Garmin 的圖，不放進公開的 repository；存在 Mac 的副本裡）
+# 球場每洞的地圖（Garmin 的圖），和從 Garmin 球洞圖描的原始向量 vectors/：不放進公開的 repository；存在 Mac 的副本裡（issue #70）
 data/course_maps/
 
 # 金鑰與密碼：只放在執行服務的那台機器上，永遠不進版控（欄位名稱見 .env.example）
