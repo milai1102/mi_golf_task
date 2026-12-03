@@ -1,7 +1,7 @@
 {
  "cid": "032556",
  "garmin_name": "Sunrise Golf & Country Club",
- "label": "A果嶺",
+ "label": "",
  "area": "sunrise",
  "osm": "sunrise",
  "source": "旗桿：Garmin 模擬場次 393652962（2026-12-03，Sunrise Golf & Country Club ~ A，A 果嶺；揚昇每洞有 A、B 兩個果嶺）；球道路線：OpenStreetMap golf=hole（最後一點換成 A 果嶺的旗桿，OSM 原本的旗桿在 pin_osm，介於兩個果嶺之間）；碼數：shotnavi 計分卡 Regular（Back 在 back）；發球台＝沿路線往回推 Regular 碼數。輪廓由空拍照片描，沒有用 Garmin 的圖。",
