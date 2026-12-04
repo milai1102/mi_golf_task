@@ -59,9 +59,10 @@ def caddie_model(con, before=None):
     for club, v in clubs.items():
         med = _wq([(x[1], x[7]) for x in v], 0.5)
         full = [(x[1], x[7]) for x in v if x[0] >= med * 1.2] or [(x[1], x[7]) for x in v]            # 全揮桿：離旗桿夠遠、不必收力的那些球
-        out[club] = {"reach": round(_wq(full, 0.75)), "med": round(_wq(full, 0.5)), "fm": round(sum(a * w for a, w in full) / sum(w for _, w in full), 1), "n": len(v), "s": v}
+        fmed = _wq(full, 0.5); good = [(a, w) for a, w in full if a >= fmed * MISHIT_RATIO] or full        # 好球：不含打壞（低於中位數 70%）
+        out[club] = {"reach": round(_wq(full, 0.75)), "med": round(fmed), "fm": round(sum(a * w for a, w in good) / sum(w for _, w in good), 1), "n": len(v), "s": v}
     return {"E": E, "bunker": bunker_extra, "green": round(putts, 2), "clubs": out, "bag": [c for c in CADDIE_BAG if c in out], "shots": len(rows),
-            "today": _today_k(clubs, byday, out), "half": half}
+            "today": _today_k(clubs, byday, out), "half": half, "mishit": MISHIT_RATIO}
 
 def _wq(pairs, f):
     """加權分位數：pairs = [(值, 權重)]。"""
@@ -72,31 +73,21 @@ def _wq(pairs, f):
     return pairs[-1][0]
 
 def _today_k(clubs, byday, out):
-    """當天收縮的 k＝同一天桿與桿的變異 ÷ 不同天之間的變異（單因子隨機效果）。只算長桿（config 的 full_clubs）；
-    一支桿的場次不夠（少於 10 天各有 2 桿全揮）時，鐵桿合在一起估（減掉各桿自己的平均）。k 限制在 3～30。"""
-    full = CFG.get("full_clubs", [])
-    def groups(c):
+    """當天收縮的 k＝同一天桿與桿的變異 ÷ 不同天之間的變異（單因子隨機效果），只用好球（全揮、不含打壞）。
+    只算長桿（config 的 full_clubs），而且要有 10 天以上、每天至少 2 桿好球；不夠的桿不做今天的調整（樣本少的桿本來就不該靠它預測）。k 限制在 3～30。"""
+    res = {}
+    for c in CFG.get("full_clubs", []):
+        if c not in out: continue
         g = {}
-        for x, d in zip(clubs.get(c, []), byday.get(c, [])):
-            if x[0] >= out[c]["med"] * 1.2 and not x[4]: g.setdefault(d, []).append(x[1])
-        return [v for v in g.values() if len(v) >= 2]
-    def est(G, need=10):
-        if len(G) < need: return None
+        for x, d in zip(clubs[c], byday[c]):
+            if x[0] >= out[c]["med"] * 1.2 and not x[4] and x[1] >= out[c]["med"] * MISHIT_RATIO: g.setdefault(d, []).append(x[1])
+        G = [v for v in g.values() if len(v) >= 2]
+        if len(G) < 10: continue
         sw = sum(sum((a - sum(v) / len(v)) ** 2 for a in v) for v in G) / sum(len(v) - 1 for v in G)
         ms = [sum(v) / len(v) for v in G]; mm = sum(ms) / len(ms); nb = sum(len(v) for v in G) / len(G)
         tau = sum((m - mm) ** 2 for m in ms) / (len(ms) - 1) - sw / nb
-        return [round(min(30, max(3, sw / tau)) if tau > 0 else 30, 1), len(G), round(sw ** 0.5, 1), round(max(tau, 0) ** 0.5, 1)]
-    res, pool = {}, []
-    for c in full:
-        if c not in out: continue
-        G = groups(c); r = est(G)
-        if r: res[c] = r + ["own"]
-        elif c not in (CFG.get("clubs", {}).get("driver"), CFG.get("clubs", {}).get("fairway")):
-            cm = sum(a for v in G for a in v) / max(1, sum(len(v) for v in G)); pool += [[a - cm for a in v] for v in G]
-    pr = est(pool, 6) if pool else None
-    for c in full:
-        if c in out and c not in res: res[c] = (pr + ["pool"]) if pr else [15, 0, 0, 0, "default"]
-    print("當天收縮 k [k, 天數, 同一天SD, 不同天SD, 來源]:", res)
+        res[c] = [round(min(30, max(3, sw / tau)) if tau > 0 else 30, 1), len(G), round(sw ** 0.5, 1), round(max(tau, 0) ** 0.5, 1)]
+    print("當天收縮 k [k, 天數, 同一天SD, 不同天SD]:", res)
     return res
 
 def caddie_geofit():
