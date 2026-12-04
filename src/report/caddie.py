@@ -5,6 +5,7 @@ from .rounds import _geofit, _inside
 # ---------------------------------------------------------------- AI 桿弟：攻略引擎的資料（模擬器用）
 CADDIE_BAG = CFG.get("bag", [])     # 一號木只在發球台、54 度只在沙坑（JS 端判斷）
 CADDIE_EDGES = [0, 10, 20, 30, 40, 60, 80, 100, 125, 150, 175, 200, 250, 300, 350, 400, 450, 700]   # 離旗桿（碼）的分組
+RECENT_HALF = 10    # 近期為重的半衰期（打球日）；可用 config 的 caddie_recent_half 改，0＝不加權
 CADDIE_LIE = {"TeeBox": "T", "Fairway": "F", "Rough": "R", "Unknown": "R", "Bunker": "B", "Waste": "B", "Green": "G"}
 
 def _isotonic(pts):
@@ -24,12 +25,12 @@ def caddie_model(con, before=None):
     """攻略引擎用的兩張表。before＝只用這一天之前的場次（回放測試用）。
     E[球位] = [(離旗桿碼, 平均還要幾桿)]：每一筆擊球「擊球前」的位置 → 那一洞從這一桿算起還用了幾桿（總桿 − 第幾筆 + 1）。
     clubs[球桿] = 每一筆擊球的 [擊球前離旗桿, 前進碼數, 擊球後離旗桿, 擊球後球位, 是否該洞最後一筆, 這一桿之後實際還用了幾桿, 擊球前球位]。"""
-    q = """SELECT s.club, s.start_lie, s.end_lie, s.to_pin_start_m*1.09361, s.to_pin_end_m*1.09361, s.shot_no, h.strokes, h.shots_recorded
+    q = """SELECT s.club, s.start_lie, s.end_lie, s.to_pin_start_m*1.09361, s.to_pin_end_m*1.09361, s.shot_no, h.strokes, h.shots_recorded, r.date
            FROM shots s JOIN holes h ON h.round_id=s.round_id AND h.seq=s.seq JOIN rounds r ON r.round_id=s.round_id
            WHERE r.category!='short_course' AND s.to_pin_start_m IS NOT NULL AND h.strokes IS NOT NULL"""
     rows = con.execute(q + (" AND r.date < ?" if before else ""), (before,) if before else ()).fetchall()
     cell = {}
-    for club, sl, el, ds, de, no, st, rec in rows:
+    for club, sl, el, ds, de, no, st, rec, _ in rows:
         g = CADDIE_LIE.get(sl, "R")
         for i in range(len(CADDIE_EDGES) - 1):
             if CADDIE_EDGES[i] <= ds < CADDIE_EDGES[i + 1]: cell.setdefault((g, i), []).append((ds, st - no + 1))
@@ -43,19 +44,51 @@ def caddie_model(con, before=None):
     bun = [r - interp(E["R"], d) for (g, _), v in cell.items() if g == "B" for d, r in v]            # 沙坑樣本少：用「比長草多幾桿」一個數字
     bunker_extra = round(sum(bun) / len(bun), 2) if len(bun) >= 10 else 0.2
     putts = con.execute("SELECT AVG(putts) FROM holes h JOIN rounds r USING(round_id) WHERE r.category!='short_course' AND putts IS NOT NULL" + (" AND r.date < ?" if before else ""), (before,) if before else ()).fetchone()[0]
-    clubs = {}
-    for club, sl, el, ds, de, no, st, rec in rows:
+    days = sorted({r[8] for r in rows}); dix = {d: i for i, d in enumerate(days)}
+    half = CFG.get("caddie_recent_half", RECENT_HALF)
+    wt = lambda d: round(0.5 ** ((len(days) - 1 - dix[d]) / half), 4) if half else 1                # 近期為重：每往前 half 個打球日，權重減半
+    clubs, byday = {}, {}
+    for club, sl, el, ds, de, no, st, rec, day in rows:
         if club not in CADDIE_BAG: continue
         last = 1 if no == rec else 0
         if not last and not de: continue                                                              # 中間的擊球卻沒有落點，不能用
         end = 0 if last else de
-        clubs.setdefault(club, []).append([round(ds), round(ds - end), round(end), "G" if last else CADDIE_LIE.get(el, "R"), last, st - no, CADDIE_LIE.get(sl, "R")])
+        clubs.setdefault(club, []).append([round(ds), round(ds - end), round(end), "G" if last else CADDIE_LIE.get(el, "R"), last, st - no, CADDIE_LIE.get(sl, "R"), wt(day)])
+        byday.setdefault(club, []).append(day)
     out = {}
     for club, v in clubs.items():
-        adv = sorted(x[1] for x in v); med = adv[len(adv) // 2]
-        full = sorted(x[1] for x in v if x[0] >= med * 1.2) or adv                                     # 全揮桿：離旗桿夠遠、不必收力的那些球
-        out[club] = {"reach": full[int(len(full) * 0.75)], "med": full[len(full) // 2], "n": len(v), "s": v}
-    return {"E": E, "bunker": bunker_extra, "green": round(putts, 2), "clubs": out, "bag": [c for c in CADDIE_BAG if c in out], "shots": len(rows)}
+        med = _wq([(x[1], x[7]) for x in v], 0.5)
+        full = [(x[1], x[7]) for x in v if x[0] >= med * 1.2] or [(x[1], x[7]) for x in v]            # 全揮桿：離旗桿夠遠、不必收力的那些球
+        fmed = _wq(full, 0.5); good = [(a, w) for a, w in full if a >= fmed * MISHIT_RATIO] or full        # 好球：不含打壞（低於中位數 70%）
+        out[club] = {"reach": round(_wq(full, 0.75)), "med": round(fmed), "fm": round(sum(a * w for a, w in good) / sum(w for _, w in good), 1), "n": len(v), "s": v}
+    return {"E": E, "bunker": bunker_extra, "green": round(putts, 2), "clubs": out, "bag": [c for c in CADDIE_BAG if c in out], "shots": len(rows),
+            "today": _today_k(clubs, byday, out), "half": half, "mishit": MISHIT_RATIO}
+
+def _wq(pairs, f):
+    """加權分位數：pairs = [(值, 權重)]。"""
+    pairs = sorted(pairs); tot = sum(w for _, w in pairs); acc = 0
+    for v, w in pairs:
+        acc += w
+        if acc >= f * tot: return v
+    return pairs[-1][0]
+
+def _today_k(clubs, byday, out):
+    """當天收縮的 k＝同一天桿與桿的變異 ÷ 不同天之間的變異（單因子隨機效果），只用好球（全揮、不含打壞）。
+    只算長桿（config 的 full_clubs），而且要有 10 天以上、每天至少 2 桿好球；不夠的桿不做今天的調整（樣本少的桿本來就不該靠它預測）。k 限制在 3～30。"""
+    res = {}
+    for c in CFG.get("full_clubs", []):
+        if c not in out: continue
+        g = {}
+        for x, d in zip(clubs[c], byday[c]):
+            if x[0] >= out[c]["med"] * 1.2 and not x[4] and x[1] >= out[c]["med"] * MISHIT_RATIO: g.setdefault(d, []).append(x[1])
+        G = [v for v in g.values() if len(v) >= 2]
+        if len(G) < 10: continue
+        sw = sum(sum((a - sum(v) / len(v)) ** 2 for a in v) for v in G) / sum(len(v) - 1 for v in G)
+        ms = [sum(v) / len(v) for v in G]; mm = sum(ms) / len(ms); nb = sum(len(v) for v in G) / len(G)
+        tau = sum((m - mm) ** 2 for m in ms) / (len(ms) - 1) - sw / nb
+        res[c] = [round(min(30, max(3, sw / tau)) if tau > 0 else 30, 1), len(G), round(sw ** 0.5, 1), round(max(tau, 0) ** 0.5, 1)]
+    print("當天收縮 k [k, 天數, 同一天SD, 不同天SD]:", res)
+    return res
 
 def caddie_geofit():
     """每一洞「經緯度 → 球洞圖像素」的仿射轉換，用 data/raw/gps 裡每一桿的起點、落點和旗桿（同時有經緯度和像素座標）做最小平方法。
