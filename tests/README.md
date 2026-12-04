@@ -28,6 +28,7 @@ python3 tests/s10.py                                       # 跑單一個測試
 | 桿弟：第一帕瑪 18 洞（洞號照計分卡、11、12 洞「圖未確認・只記 GPS」不給建議、按＋照樣記、一路下一洞走完） | `palmer18.py dark 393`、`palmer18.py light 360` |
 | 桿弟：揚昇 18 洞（OSM 路線＋計分卡建圖：洞號、Par、碼數照計分卡、發球台建議 1W、按＋照樣記、18 洞截圖） | `sunrise18.py dark 393`、`sunrise18.py light 360` |
 | 桿弟：近期為重＋今天收縮（樣本權重、只有樣本夠的長桿有 k、打壞的不算、預覽不調、面板不多寫字） | `todayadj.py dark 393`、`todayadj.py light 360` |
+| 桿弟：選桿看落點（放球的落點範圍不在沙坑、水裡；揚昇第 2 洞直接攻果嶺；4 個球場全部發球台） | `hazard.py dark 393`、`hazard.py light 360` |
 | 桿弟：果嶺前緣、後緣（遠的只寫旗桿、打得到果嶺改寫前後、越走越近、果嶺上不寫） | `greenfb.py dark 393`、`greenfb.py light 360` |
 | 桿弟：整場重演（12/1 楊梅 18 洞真實 GPS 與球桿，照「打完按＋→坐車→重新規劃→走到球邊再規劃→記成績」做，最後匯出匯入逐洞比對，約 10 分鐘，先告訴使用者） | `fullround.py dark 393`、`fullround.py light 360` |
 | 桿弟：一洞完整走一遍給人看（發球台按＋、選桿提示、坐球車往前距離跟著變、記成績提示下一步、取消），每一步截圖在 `/tmp/golf_tests/walk_*` | `walkthrough.py dark 393`、`walkthrough.py light 360` |
