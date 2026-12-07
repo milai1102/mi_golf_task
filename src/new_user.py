@@ -3,9 +3,9 @@
 用法：python3 src/new_user.py --yes
 會做的事：
   1. 刪除原作者的資料：data/raw/parts、data/raw/gps、data/raw/caddie（桿弟網頁的紀錄）、data/rounds、data/processed、
-     data/config.json、data/club_roles.csv、data/course_ratings.csv、data/shot_fixes.csv、reports/*.html
+     data/config.json、data/club_roles.csv、data/course_ratings.csv、data/shot_fixes.csv、reports/*.html、data/swing（揮桿影片，本來就不進版控）
   2. 保留可以共用的球場資料：data/course_geo（球洞輪廓）、data/course_preview 與 data/course_build（還沒打過的球場）、
-     data/photos 與 data/areas（公開的空拍照片）、data/raw/course_names.csv（球場中文名）、data/layout_names.csv、全部程式
+     data/photos 與 data/areas（公開的空拍照片）、reports/vendor（姿勢辨識程式庫）、data/raw/course_names.csv（球場中文名）、data/layout_names.csv、全部程式
   3. 把原作者的工作紀錄 CLAUDE.md 搬到 docs/original_author_CLAUDE.md，換上給新使用者的簡短版（docs/templates/CLAUDE.new_user.md）
   4. 建立標記檔 data/.my_data，之後再執行會拒絕（避免誤刪你自己的資料）
 做完之後照 docs/guide/SETUP.md 第 3 步繼續。
@@ -22,7 +22,7 @@ def main(argv):
         sys.exit(__doc__ + "\n沒有執行：確定要清掉原作者的資料，請加上 --yes。")
     if not os.path.exists(J("docs/templates/CLAUDE.new_user.md")): sys.exit("錯誤：找不到 docs/templates/CLAUDE.new_user.md，專案不完整，請重新下載。沒有刪除任何東西。")
     removed = 0
-    for pat in ("data/raw/parts/*", "data/raw/gps/*", "data/raw/caddie/*", "data/rounds/*", "reports/*.html", "*.png"):
+    for pat in ("data/raw/parts/*", "data/raw/gps/*", "data/raw/caddie/*", "data/rounds/*", "data/swing/*", "reports/*.html", "*.png"):
         for p in glob.glob(J(pat)):
             if os.path.isfile(p): os.remove(p); removed += 1
     for p in ("data/config.json", "data/club_roles.csv", "data/course_ratings.csv", "data/shot_fixes.csv"):

@@ -37,6 +37,7 @@
 | 「桿弟走到下一洞自動換洞」 | `data/config.json` 加 `"caddie_auto_hole": true` |
 | 「桿弟的距離不要偏重近期／改偏重程度」 | `data/config.json` 加 `"caddie_recent_half": 0`（不加權）或打球日數（預設 10：每往前 10 個打球日權重減半） |
 | 「哪些桿要參考今天的狀況」 | `data/config.json` 的 `full_clubs`（長桿；A 桿、挖起桿不要放） |
+| 「不要揮桿頁」／「揮桿抓得太鬆或太嚴」 | `data/config.json` 加 `"swing_page": false`；或 `"swing_cfg": {"top": 0.8, "fin": 0.65, ...}` 覆寫 `src/web/swing.js` 裡 `SWING.CFG` 的門檻；`"swing_model": "pose_landmarker_full.task"` 換成比較準、比較慢的模型 |
 | 「加到手機主畫面時的名字改成…」 | `data/config.json` 的 `app_name`（沒有這一欄就用 `site_title`） |
 | 「球桿名稱／哪一支是一號木、切桿、沙坑桿弄錯了」 | `data/config.json` 的 `clubs`；名稱要和 `data/rounds/*.csv` 的 `club` 欄一模一樣。重猜：`python3 src/setup_config.py --force`（會覆寫手改的設定） |
 | 「圖上的球桿簡寫改成…」 | `data/config.json` 的 `abbr` |
