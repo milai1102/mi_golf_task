@@ -109,6 +109,17 @@ python3 src/check_setup.py     # 檢查還缺什麼（開源用）
 - 測試紀錄（`mi-caddie-log`）**沒有清除功能**，使用者說要才做。
 - 沒打過的球場：**先找公開資料**——OpenStreetMap 有 `golf=hole` 路線和 `golf=pin` 就照揚昇的做法（`data/course_build/<名稱>.json` 的旗桿＋沿路線往回推計分卡碼數的發球台，`build_aerial_course.py`，2026-12-03）；沒有的話才請使用者在 Garmin 開一場模擬取得旗桿（模擬場次只有旗桿、不記擊球座標），在內建瀏覽器把 Garmin 球洞圖描成向量（`garmin_course_geo.js`，存 `data/course_maps/vectors/<cid>.json`，**不進版控**，只留在 Mac 的副本，issue #70），再用 `scripts/garmin_register.py` 對位到空拍照片（旗桿固定，找角度和比例尺；三桿洞容易錯，前三名畫出來逐洞看過才用）；只用空拍自己猜發球台（`build_aerial_course.py`）錯很多（第一 2026-12-02），只當 Garmin 沒有資料的洞的暫放。**打過之後改用 Garmin 球洞圖描的向量輪廓**（`garmin_course_geo.js`，像素通道帶回，`ingest_export.py --force`），之後不要再跑 `build_aerial_course.py`（會覆寫輪廓）。
 
+## 揮桿（`reports/swing.html`，`src/web/swing.js`）
+
+需求與當時的討論在 `docs/2026-12/2026-12-07_揮桿分析_開工文件.md`、`2026-12-07_揮桿頁第一版.md`。現行的大原則：
+
+- **影片不離開手機**：選影片只是讓瀏覽器讀檔，骨架辨識（`reports/vendor/mediapipe/`，tasks-vision 0.10.21＋Pose Landmarker）全部在瀏覽器裡跑；程式庫放在 repo 裡不走 CDN，**不用會回傳使用統計的版本**（升級前看 `reports/vendor/mediapipe/README.md`）。揮桿影片、測試影片放 `data/swing/`，不進版控。
+- **先錄好、好回看，再分析**（使用者 2026-12-07）：第一步是從相簿匯入影片；網頁開相機、即時語音是之後的選做。頁籤「揮桿」只在手機出現。
+- **什麼算一桿**：先站好不動 → 雙手上到肩膀以上（頂點）→ 很快揮下來 → 收桿到肩膀以上。**完整的空揮也算**；晃桿、半揮桿、沒站好連續來回揮的練習不算。門檻在 `SWING.CFG`（可用 `data/config.json` 的 `swing_cfg` 覆寫），改門檻要用 `tests/swing.py` 的合成曲線和 `data/swing/` 的實拍影片對過，寫出「找到幾桿／人工數幾桿」。
+- **回看是最基本的功能**：清單只列找到的揮桿，播放只播那一段、到結尾自己停；五顆關鍵畫面按鈕（站姿、起桿、頂點、擊球、收桿）直接跳到那一格；慢動作 0.5×／0.25×、前後一格；**滾輪**（整條刻度跟著手指走，一格刻度＝影片一格，旁邊寫離擊球幾秒）負責細調，不用一般的進度條。影片和全部按鈕要在手機一個畫面內，不能要捲動。
+- 存檔是把片段在網頁裡照原速重播一次錄下來（「存這一桿」「全部合成一段」），做好後由使用者按「儲存」走手機的分享功能。
+- 掃完會檢查取景（手舉高有沒有貼到上緣、腳有沒有入鏡、人會不會太小），結果寫在最下面一行。
+
 ## 訓練計劃（`reports/plan.html`）
 
 - 文字在 `src/report/plan.py` 的 `PLAN_*` 常數，數字由資料算出。

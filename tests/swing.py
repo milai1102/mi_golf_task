@@ -1,0 +1,109 @@
+# 揮桿頁：選影片 → 找出每一次完整的揮桿 → 回看（關鍵畫面、慢動作、逐格、滾輪細調）→ 存檔
+# 用法：swing.py [dark|light] [寬度] [影片檔 預期桿數]
+#   不給影片：只測「找揮桿」的算法（用合成的雙手高度曲線）和空白畫面。
+#   給影片（Playwright 的 Chromium 不能播 iPhone 的 HEVC，先轉檔：ffmpeg -i IMG.mov -vf scale=540:-2 -an -c:v libvpx-vp9 -b:v 1800k -r 30 out.webm）：
+#   整個流程實際跑一次。測試影片放 data/swing/（不進版控）。截圖在 /tmp/golf_tests/swing_*
+import asyncio, json, math, sys, os
+from playwright.async_api import async_playwright
+SCH = sys.argv[1] if len(sys.argv) > 1 else "dark"; W = int(sys.argv[2]) if len(sys.argv) > 2 else 393
+VID = sys.argv[3] if len(sys.argv) > 3 else None; WANT = int(sys.argv[4]) if len(sys.argv) > 4 else None
+os.makedirs("/tmp/golf_tests", exist_ok=True); O = f"/tmp/golf_tests/swing_{SCH}{W}_"; ok = []
+def check(name, cond, extra=""):
+    ok.append(bool(cond)); print(("OK  " if cond else "BAD ") + name, "" if cond else extra)
+
+def series(parts, hz=30):
+    """parts: [(秒數, 起點高度, 終點高度)]，回傳 [{t,h,x}]；加一點固定的抖動，像真的骨架"""
+    out, t = [], 0.0
+    for dur, a, b in parts:
+        n = max(1, round(dur * hz))
+        for i in range(n):
+            f = i / n; f = f * f * (3 - 2 * f)
+            out.append({"t": round(t, 3), "h": a + (b - a) * f + 0.01 * math.sin(t * 37), "x": 0.3 * (a + (b - a) * f) + 0.01 * math.cos(t * 29)}); t += 1 / hz
+    return out
+ADDR, TOP, FIN = 0.0, 1.25, 1.2
+full = lambda: [(2.0, ADDR, ADDR), (0.9, ADDR, TOP), (0.3, TOP, -0.05), (0.45, -0.05, FIN), (1.2, FIN, FIN), (1.0, FIN, ADDR)]
+CASES = [
+    ("一次完整的揮桿", full(), 1),
+    ("連續三次完整的揮桿（每次都先站好）", full() * 3, 3),
+    ("只有晃桿（手沒有舉過腰）", [(2, 0, 0)] + [(0.4, 0, 0.3), (0.4, 0.3, 0)] * 5 + [(2, 0, 0)], 0),
+    ("半揮桿練習（手只到胸口）", [(2, 0, 0), (0.7, 0, 0.6), (0.3, 0.6, 0), (0.4, 0, 0.6), (1, 0.6, 0.6), (1, 0.6, 0)], 0),
+    ("沒有站好、連續來回揮的練習", [(0.3, 0.2, 1.2), (0.35, 1.2, 0), (0.4, 0, 1.2), (0.5, 1.2, 0)] * 4, 0),
+    ("舉手伸展（沒有揮下來）", [(2, 0, 0), (1.0, 0, 1.4), (2.0, 1.4, 1.4), (1.5, 1.4, 0), (2, 0, 0)], 0),
+    ("上桿到頂點就放下來（沒有收桿）", [(2, 0, 0), (0.9, 0, 1.25), (1.5, 1.25, 0), (2, 0, 0)], 0),
+    ("先晃桿再打一桿，接著一次半揮桿", [(1, 0, 0)] + [(0.3, 0, 0.25), (0.3, 0.25, 0)] * 2 + full() + [(2, 0, 0), (0.7, 0, 0.55), (0.3, 0.55, 0), (0.4, 0, 0.5), (1, 0.5, 0)], 1),
+]
+
+async def main():
+    async with async_playwright() as p:
+        b = await p.chromium.launch(args=["--autoplay-policy=no-user-gesture-required"])
+        ctx = await b.new_context(viewport={"width": W, "height": 740}, device_scale_factor=2, color_scheme=SCH)
+        pg = await ctx.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)[:300]))
+        await pg.goto("http://localhost:8765/reports/swing.html"); await pg.wait_for_timeout(400)
+        check("空白畫面有「選影片」和不上傳的說明", await pg.locator(".sw-pick").count() == 1 and "不會上傳" in await pg.locator(".sw-note").text_content())
+        tabs = await pg.evaluate("()=>[...document.querySelectorAll('#ptabs a')].map(a=>a.textContent)")
+        check("頁籤有「揮桿」", "揮桿" in tabs, tabs)
+        fit = await pg.evaluate("()=>{const n=document.getElementById('ptabs');return n.scrollWidth<=n.clientWidth+1 && [...n.children].every(a=>a.scrollWidth<=a.clientWidth+1)}")
+        check("頁籤沒有被截斷", fit)
+        await pg.screenshot(path=O + "empty.png")
+        for name, parts, want in CASES:
+            r = await pg.evaluate("([s])=>{const D=SWING.detect(s, s[s.length-1].t+0.5);return {n:D.swings.length,k:D.swings.map(x=>x.keys),t:D.swings.map(x=>[x.t0,x.t1]),rej:D.rejected}}", [series(parts)])
+            check(f"合成曲線：{name} → {want} 桿", r["n"] == want, r)
+            if want == 1 and name.startswith("一次"):
+                k = r["k"][0]; check("　關鍵時間點的順序：站姿 < 起桿 < 頂點 < 擊球 < 收桿", k["addr"] < k["take"] < k["top"] < k["hit"] < k["fin"], k)
+                check("　頂點、擊球的時間誤差在 0.1 秒內（實際 2.9、3.2 秒）", abs(k["top"] - 2.9) < 0.1 and abs(k["hit"] - 3.2) < 0.1, k)
+                check("　片段包含起桿前至少 1 秒的站姿", k["take"] - r["t"][0][0] >= 1.0, r["t"])
+        if VID:
+            await pg.evaluate("()=>localStorage.setItem('__swing_delegate','CPU')"); await pg.reload(); await pg.wait_for_timeout(300)
+            await pg.set_input_files(".sw-wrap input[type=file]", VID); await pg.wait_for_timeout(1500)
+            await pg.screenshot(path=O + "scan.png")
+            for i in range(400):
+                await pg.wait_for_timeout(1000)
+                if await pg.evaluate("()=>!!document.querySelector('.sw-panel') || (!!document.querySelector('.sw-err') && !document.querySelector('.sw-stage'))"): break
+            S = await pg.evaluate("()=>{const S=window.__swing;return {n:S.swings.length,whole:S.whole,sw:S.swings,fd:S.fd,frame:S.frame,ms:S.scanMs,samples:S.samples.length}}")
+            print("　掃描", S["samples"], "格，", S["ms"], "ms；取景：", S["frame"])
+            if WANT is not None: check(f"影片：找到 {WANT} 桿", S["n"] == WANT and not S["whole"], [x["keys"] for x in S["sw"]])
+            check("每一桿的五個時間點順序正確", all(x["keys"]["addr"] <= x["keys"]["take"] < x["keys"]["top"] < x["keys"]["hit"] < x["keys"]["fin"] <= x["t1"] for x in S["sw"]), S["sw"])
+            check("清單的數量和找到的桿數一樣", await pg.locator(".sw-list button").count() == S["n"])
+            cur = lambda: pg.evaluate("()=>window.__swing.video.currentTime")
+            await pg.wait_for_timeout(600); await pg.screenshot(path=O + "player.png")
+            box = await pg.evaluate("()=>{const p=document.querySelector('.sw-panel').getBoundingClientRect(),s=document.querySelector('.sw-stage').getBoundingClientRect();return {bottom:p.bottom,top:s.top,vh:innerHeight,over:[...document.querySelectorAll('.sw-panel button')].filter(b=>b.offsetParent&&b.scrollWidth>b.clientWidth+1).map(b=>b.textContent)}}")
+            check("影片和所有按鈕在一個畫面內（不用捲動）", box["bottom"] <= box["vh"] + 1, box); check("按鈕的字沒有被截斷", not box["over"], box["over"])
+            K = S["sw"][0]["keys"]; fd = S["fd"]
+            for i, k in enumerate(["addr", "take", "top", "hit", "fin"]):
+                await pg.locator(".sw-keys button").nth(i).click(); await pg.wait_for_timeout(350)
+                t = await cur(); check(f"按關鍵畫面「{['站姿','起桿','頂點','擊球','收桿'][i]}」跳到 {K[k]:.2f} 秒並停住", abs(t - K[k]) < fd + 0.02 and await pg.evaluate("()=>window.__swing.video.paused"), t)
+            await pg.locator(".sw-keys button").nth(3).click(); await pg.wait_for_timeout(300); t0 = await cur(); await pg.screenshot(path=O + "hit.png")
+            await pg.locator(".sw-ctl button").nth(2).click(); await pg.wait_for_timeout(300); t1 = await cur(); check("「一格 ▶」前進一格", abs((t1 - t0) - fd) < 0.012, (t0, t1, fd))
+            await pg.locator(".sw-ctl button").nth(0).click(); await pg.locator(".sw-ctl button").nth(0).click(); await pg.wait_for_timeout(300); t2 = await cur(); check("「◀ 一格」後退一格", abs((t1 - t2) - 2 * fd) < 0.015, (t1, t2))
+            jb = await pg.locator(".sw-jog").bounding_box(); x0, y0 = jb["x"] + jb["width"] / 2, jb["y"] + jb["height"] / 2
+            await pg.mouse.move(x0, y0); await pg.mouse.down(); await pg.mouse.move(x0 - 55, y0, steps=6); await pg.mouse.up(); await pg.wait_for_timeout(400); t3 = await cur()
+            check("滾輪往左拖 55 像素＝前進 5 格", abs((t3 - t2) - 5 * fd) < 0.02, (t2, t3, fd))
+            await pg.locator(".sw-ctl button").nth(3).click(); r1 = await pg.locator(".sw-ctl button").nth(3).text_content(); check("速度切到 0.5×", r1 == "0.5×", r1)
+            await pg.locator(".sw-ctl .sw-play").click(); await pg.wait_for_timeout(1200); pr = await pg.evaluate("()=>[window.__swing.video.paused, window.__swing.video.playbackRate]"); check("播放中，速度 0.5×", pr == [False, 0.5], pr)
+            end = S["sw"][0]["t1"]
+            for i in range(60):
+                await pg.wait_for_timeout(500)
+                if await pg.evaluate("()=>window.__swing.video.paused"): break
+            t4 = await cur(); check("播到這一桿的結尾自己停，不會播到空檔", abs(t4 - end) < 0.15, (t4, end))
+            await pg.locator(".sw-ctl button").nth(3).click(); await pg.locator(".sw-ctl button").nth(3).click()
+            if S["n"] > 1:
+                await pg.locator(".sw-row .sw-nav").nth(1).click(); await pg.wait_for_timeout(700); k = await pg.evaluate("()=>window.__swing.k"); t5 = await cur()
+                check("「▶」換到下一桿並從它的開頭播", k == 1 and S["sw"][1]["t0"] - 0.05 <= t5 < S["sw"][1]["t1"], (k, t5))
+                await pg.locator(".sw-ctl .sw-play").click()
+            await pg.locator(".sw-acts button").nth(0).click()
+            for i in range(60):
+                await pg.wait_for_timeout(500)
+                if await pg.locator(".sw-save").count(): break
+            ex = await pg.evaluate("()=>window.__swing.lastExport"); check("「存這一桿」做出一個影片檔", ex and ex["size"] > 20000 and ex["segs"] == 1, ex)
+            await pg.screenshot(path=O + "saved.png"); await pg.locator(".sw-ov .sw-cxl").click()
+            if S["n"] > 1 and S["n"] <= 8:
+                await pg.locator(".sw-acts button").nth(1).click()
+                for i in range(240):
+                    await pg.wait_for_timeout(500)
+                    if await pg.locator(".sw-save").count(): break
+                ex2 = await pg.evaluate("()=>window.__swing.lastExport"); check(f"「全部合成一段」做出一個檔（{S['n']} 桿）", ex2 and ex2["segs"] == S["n"] and ex2["size"] > ex["size"] * 1.5, ex2)
+                await pg.locator(".sw-ov .sw-cxl").click()
+        print("errs:", errs); check("沒有 JS 錯誤", not errs)
+        await b.close()
+    print("全部通過" if all(ok) else f"有 {ok.count(False)} 項沒過")
+asyncio.run(main())
