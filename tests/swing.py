@@ -1,12 +1,12 @@
 # 揮桿頁：選影片 → 找出每一次完整的揮桿 → 回看（關鍵畫面、慢動作、逐格、滾輪細調）→ 存檔
-# 用法：swing.py [dark|light] [寬度] [影片檔 預期桿數]
+# 用法：swing.py [dark|light] [寬度] [影片檔 預期桿數 [第二段影片]]
 #   不給影片：只測「找揮桿」的算法（用合成的雙手高度曲線）和空白畫面。
 #   給影片（Playwright 的 Chromium 不能播 iPhone 的 HEVC，先轉檔：ffmpeg -i IMG.mov -vf scale=540:-2 -an -c:v libvpx-vp9 -b:v 1800k -r 30 out.webm）：
 #   整個流程實際跑一次。測試影片放 data/swing/（不進版控）。截圖在 /tmp/golf_tests/swing_*
 import asyncio, json, math, sys, os
 from playwright.async_api import async_playwright
 SCH = sys.argv[1] if len(sys.argv) > 1 else "dark"; W = int(sys.argv[2]) if len(sys.argv) > 2 else 393
-VID = sys.argv[3] if len(sys.argv) > 3 else None; WANT = int(sys.argv[4]) if len(sys.argv) > 4 else None
+VID = sys.argv[3] if len(sys.argv) > 3 else None; WANT = int(sys.argv[4]) if len(sys.argv) > 4 else None; VID2 = sys.argv[5] if len(sys.argv) > 5 else None
 os.makedirs("/tmp/golf_tests", exist_ok=True); O = f"/tmp/golf_tests/swing_{SCH}{W}_"; ok = []
 def check(name, cond, extra=""):
     ok.append(bool(cond)); print(("OK  " if cond else "BAD ") + name, "" if cond else extra)
@@ -58,7 +58,7 @@ async def main():
             await pg.screenshot(path=O + "scan.png")
             for i in range(400):
                 await pg.wait_for_timeout(1000)
-                if await pg.evaluate("()=>!!document.querySelector('.sw-panel') || (!!document.querySelector('.sw-err') && !document.querySelector('.sw-stage'))"): break
+                if await pg.evaluate("()=>(window.__swing.items.length>0 && !document.querySelector('.sw-ov')) || !!document.querySelector('.sw-empty .sw-err')"): break
             S = await pg.evaluate("()=>{const S=window.__swing;return {n:S.swings.length,whole:S.whole,sw:S.swings,fd:S.fd,frame:S.frame,ms:S.scanMs,samples:S.samples.length}}")
             print("　掃描", S["samples"], "格，", S["ms"], "ms；取景：", S["frame"])
             if WANT is not None: check(f"影片：找到 {WANT} 桿", S["n"] == WANT and not S["whole"], [x["keys"] for x in S["sw"]])
@@ -90,19 +90,55 @@ async def main():
                 await pg.locator(".sw-row .sw-nav").nth(1).click(); await pg.wait_for_timeout(700); k = await pg.evaluate("()=>window.__swing.k"); t5 = await cur()
                 check("「▶」換到下一桿並從它的開頭播", k == 1 and S["sw"][1]["t0"] - 0.05 <= t5 < S["sw"][1]["t1"], (k, t5))
                 await pg.locator(".sw-ctl .sw-play").click()
-            await pg.locator(".sw-acts button").nth(0).click()
-            for i in range(60):
-                await pg.wait_for_timeout(500)
-                if await pg.locator(".sw-save").count(): break
-            ex = await pg.evaluate("()=>window.__swing.lastExport"); check("「存這一桿」做出一個影片檔", ex and ex["size"] > 20000 and ex["segs"] == 1, ex)
-            await pg.screenshot(path=O + "saved.png"); await pg.locator(".sw-ov .sw-cxl").click()
-            if S["n"] > 1 and S["n"] <= 8:
-                await pg.locator(".sw-acts button").nth(1).click()
-                for i in range(240):
+            async def export(n):
+                await pg.locator(".sw-acts button").nth(3).click(); await pg.locator(".sw-menu button").nth(n).click()
+                for i in range(400):
                     await pg.wait_for_timeout(500)
                     if await pg.locator(".sw-save").count(): break
-                ex2 = await pg.evaluate("()=>window.__swing.lastExport"); check(f"「全部合成一段」做出一個檔（{S['n']} 桿）", ex2 and ex2["segs"] == S["n"] and ex2["size"] > ex["size"] * 1.5, ex2)
-                await pg.locator(".sw-ov .sw-cxl").click()
+                ex = await pg.evaluate("()=>window.__swing.lastExport"); await pg.screenshot(path=O + "saved.png"); await pg.locator(".sw-ov .sw-cxl").click(); await pg.wait_for_timeout(500); return ex
+            ex = await export(0); check("存檔 →「存這一桿」做出一個影片檔", ex and ex["size"] > 20000 and ex["segs"] == 1 and not ex["two"], ex)
+            if 1 < S["n"] <= 8:
+                ex2 = await export(1); check(f"存檔 →「全部 {S['n']} 桿合成一段」做出一個檔", ex2 and ex2["segs"] == S["n"] and ex2["size"] > ex["size"] * 1.5, ex2)
+            # 數字
+            await pg.locator(".sw-acts button").nth(2).click(); await pg.wait_for_timeout(300)
+            rows = await pg.evaluate("()=>[...document.querySelectorAll('.sw-sheet tr')].map(r=>[...r.children].map(c=>c.textContent))")
+            check("「數字」列出這一桿的節奏、站姿前傾等，旁邊有這段的平均和桿數", len(rows) >= 6 and any("節奏" in r[0] for r in rows) and any("桿）" in r[-1] for r in rows[1:]), rows)
+            print("　數字表：", rows[1:])
+            await pg.screenshot(path=O + "numbers.png", full_page=True); await pg.locator(".sw-acts button").nth(2).click()
+            # 骨架
+            await pg.locator(".sw-keys button").nth(2).click(); await pg.wait_for_timeout(500)
+            await pg.locator(".sw-acts button").nth(1).click()
+            for i in range(40):
+                await pg.wait_for_timeout(500)
+                ink = await pg.evaluate("()=>{const c=document.querySelector('.sw-in canvas');if(!c||!c.width)return 0;const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let n=0;for(let i=3;i<d.length;i+=4)if(d[i]>0)n++;return n}")
+                if ink > 200: break
+            check("「骨架」在影片上畫出骨架", ink > 200, ink); await pg.screenshot(path=O + "skeleton.png")
+            # 比較
+            if S["n"] > 2:
+                await pg.locator(".sw-acts button").nth(0).click(); await pg.wait_for_timeout(200); await pg.locator(".sw-list button").nth(2).click(); await pg.wait_for_timeout(2500)
+                n2 = await pg.locator(".sw-pane").count(); check("「比較」再點第 3 桿 → 左右兩格", n2 == 2, n2)
+                await pg.locator(".sw-keys button").nth(2).click(); await pg.wait_for_timeout(1200)
+                tb = await pg.evaluate("()=>{const S=window.__swing,vs=[...document.querySelectorAll('.sw-in video')];return [vs[0].currentTime,vs[1].currentTime,S.items[S.k].s.keys.top,S.items[S.cmp].s.keys.top]}")
+                check("比較時按「頂點」，兩邊各自停在自己的頂點", abs(tb[0] - tb[2]) < 0.06 and abs(tb[1] - tb[3]) < 0.06, tb)
+                await pg.wait_for_timeout(1500); await pg.screenshot(path=O + "compare.png")
+                await pg.locator(".sw-ctl .sw-play").click(); await pg.wait_for_timeout(1500)
+                pb = await pg.evaluate("()=>{const S=window.__swing,vs=[...document.querySelectorAll('.sw-in video')];return [vs[0].paused,vs[1].paused,vs[0].currentTime,vs[1].currentTime,SWING.mapT(S.items[S.k].s,S.items[S.cmp].s,vs[0].currentTime)]}")
+                check("比較時播放，兩邊一起動而且照階段對齊（差 0.3 秒內）", pb[0] is False and pb[1] is False and abs(pb[3] - pb[4]) < 0.3, pb)
+                await pg.locator(".sw-ctl .sw-play").click(); await pg.wait_for_timeout(300)
+                ex3 = await export(1); check("存檔 →「存左右並排」做出並排的影片", ex3 and ex3["two"] and ex3["w"] > ex3["h"] * 0.9 and ex3["size"] > 20000, ex3)
+                box = await pg.evaluate("()=>{const p=document.querySelector('.sw-panel').getBoundingClientRect();return [p.bottom, innerHeight, document.documentElement.scrollWidth, innerWidth]}")
+                check("比較畫面沒有超出螢幕寬度", box[2] <= box[3] + 1, box)
+                await pg.locator(".sw-acts button").nth(0).click(); await pg.wait_for_timeout(800); check("再按「比較」回到一格", await pg.locator(".sw-pane").count() == 1)
+            if VID2:
+                await pg.set_input_files(".sw-wrap input[type=file]", VID2); await pg.wait_for_timeout(2000)
+                for i in range(300):
+                    await pg.wait_for_timeout(1000)
+                    if await pg.evaluate("()=>window.__swing.vids.length>1 && !document.querySelector('.sw-ov')"): break
+                labs = await pg.evaluate("()=>[...document.querySelectorAll('.sw-list button b')].map(b=>b.textContent)")
+                check("加第二段影片：清單變成 A1…、B1…", labs[0] == "A1" and labs[-1].startswith("B"), labs)
+                await pg.locator(".sw-acts button").nth(0).click(); await pg.wait_for_timeout(200); await pg.locator(".sw-list button").nth(0).click(); await pg.wait_for_timeout(3000)
+                await pg.locator(".sw-keys button").nth(3).click(); await pg.wait_for_timeout(2000); await pg.screenshot(path=O + "compare2.png")
+                check("不同影片的兩桿也能左右比較", await pg.locator(".sw-pane").count() == 2)
         print("errs:", errs); check("沒有 JS 錯誤", not errs)
         await b.close()
     print("全部通過" if all(ok) else f"有 {ok.count(False)} 項沒過")

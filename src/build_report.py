@@ -27,8 +27,8 @@ def main():
              ("plan.html", T0, [section_plan], None, None),
              ("caddie.html", T0, [section_caddie], None, None)]
     tabs = [["index.html", "場次"], ["data.html", "數據"], ["courses.html", "球場"], ["plan.html", "計劃"], ["caddie.html", "桿弟"]]
-    if SWING_ON:                                                     # 揮桿頁只在手機出現（頁籤第三個值 "m"），電腦版不顯示
-        pages.append(("swing.html", T0, [section_swing], None, None)); tabs.append(["swing.html", "揮桿", "m"])
+    if SWING_ON:                                                     # 揮桿頁手機、電腦都有（使用者 2026-12-08：只有之後開相機即時錄影的功能才限手機）
+        pages.append(("swing.html", T0, [section_swing], None, None)); tabs.append(["swing.html", "揮桿"])
     if not PLAN_ON:                                                  # 訓練計劃是原作者個人的內容（PLAN_* 常數）；新使用者預設不產生這一頁
         pages = [p for p in pages if p[0] != "plan.html"]; tabs = [t for t in tabs if t[0] != "plan.html"]
     os.makedirs(os.path.dirname(OUT), exist_ok=True); skipped = []
