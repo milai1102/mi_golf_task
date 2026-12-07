@@ -1,0 +1,25 @@
+name: 下載姿勢辨識模型
+on:
+  push:
+    paths: [".github/workflows/vendor.yml"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          cd reports/vendor/mediapipe
+          B=https://storage.googleapis.com/mediapipe-models/pose_landmarker
+          curl -fsSL -o pose_landmarker_lite.task $B/pose_landmarker_lite/float16/1/pose_landmarker_lite.task
+          curl -fsSL -o pose_landmarker_full.task $B/pose_landmarker_full/float16/1/pose_landmarker_full.task
+          sha256sum pose_landmarker_*.task > MODELS.sha256
+          ls -la
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898699+github-actions[bot]@users.noreply.github.com"
+          git pull -q --rebase || true
+          git add reports/vendor/mediapipe
+          git diff --cached --quiet || (git commit -m "下載姿勢辨識模型" && git push)
