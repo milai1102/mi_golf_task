@@ -110,10 +110,11 @@ body.tabs-top{padding-bottom:0!important}body.tabs-top .ptabs{position:sticky;to
 .sw-panel{display:flex;flex-direction:column;gap:6px}
 .sw-panel button{font:inherit;font-weight:700;color:var(--ink);background:var(--surface);border:1px solid var(--axis);border-radius:10px;cursor:pointer;touch-action:manipulation}
 .sw-panel button:disabled{opacity:.35}
-.sw-keys{position:absolute;right:6px;top:50%;transform:translateY(-50%);z-index:2;display:flex;flex-direction:column;gap:8px}
+.sw-keys{position:absolute;left:6px;top:50%;transform:translateY(-50%);z-index:2;display:flex;flex-direction:column;gap:8px}
 .sw-keys button{font:inherit;font-weight:800;width:50px;height:46px;font-size:15px;padding:0;border-radius:11px;border:1.5px solid rgba(255,255,255,.5);background:rgba(0,0,0,.5);color:#fff;cursor:pointer;touch-action:manipulation}
 .sw-keys button:disabled{opacity:.35}
 .sw-stage .sw-keys button.on{background:#fff;color:#000;border-color:#fff}
+.sw-keys button.more{margin-top:6px;background:rgba(22,163,74,.85);border-color:rgba(22,163,74,.95)}
 .sw-list button.on,.sw-ctl button.on,.sw-acts button.on{background:var(--ink);color:var(--surface);border-color:var(--ink)}
 .sw-jog{position:absolute;left:0;right:0;bottom:0;z-index:2;height:46px;background:linear-gradient(transparent,rgba(0,0,0,.62) 55%);overflow:hidden;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;--ink:#fff;--ink2:rgba(255,255,255,.85);--muted:rgba(255,255,255,.6);--surface:#000}
 .sw-jog.drag{cursor:grabbing}
@@ -136,6 +137,7 @@ body.tabs-top{padding-bottom:0!important}body.tabs-top .ptabs{position:sticky;to
 .sw-list button.on2{border:2px solid #16a34a;color:#16a34a}
 .sw-acts{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
 .sw-acts button{height:40px;font-size:15px;padding:0;white-space:nowrap;color:var(--ink2)}
+.sw-menu .sw-mrow button:disabled{opacity:.4}
 .sw-menu{position:absolute;left:0;right:0;bottom:0;z-index:4;display:flex;flex-direction:column;gap:8px;padding:26px 10px 10px;background:linear-gradient(transparent,rgba(0,0,0,.86) 26px);color:#fff}
 .sw-menu>b{font-size:13px;font-weight:700;color:rgba(255,255,255,.8)}
 .sw-menu button{font:inherit;font-weight:800;font-size:15px;height:44px;padding:0 6px;border-radius:10px;border:1.5px solid rgba(255,255,255,.55);background:rgba(0,0,0,.35);color:#fff;cursor:pointer;white-space:nowrap;touch-action:manipulation}

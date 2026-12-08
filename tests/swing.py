@@ -96,6 +96,7 @@ async def main():
             jb = await pg.locator(".sw-jog").bounding_box(); x0, y0 = jb["x"] + jb["width"] / 2, jb["y"] + jb["height"] / 2
             await pg.mouse.move(x0, y0); await pg.mouse.down(); await pg.mouse.move(x0 - 55, y0, steps=6); await pg.mouse.up(); await pg.wait_for_timeout(400); t3 = await cur()
             check("滾輪往左拖 55 像素＝前進 5 格", abs((t3 - t2) - 5 * fd) < 0.02, (t2, t3, fd))
+            ng = await pg.evaluate("()=>window.__swing.nudges||0"); check("一般的瀏覽器跳畫面時不需要「播一下再停」的補救（iPhone 畫面不更新時才會用到）", ng == 0, ng)
             await pg.locator(".sw-ctl button").nth(1).click(); r1 = await pg.locator(".sw-ctl button").nth(1).text_content(); check("速度切到 0.5×", r1 == "0.5×", r1)
             await pg.locator(".sw-ctl .sw-play").click(); await pg.wait_for_timeout(1200); pr = await pg.evaluate("()=>[window.__swing.video.paused, window.__swing.video.playbackRate]"); check("播放中，速度 0.5×", pr == [False, 0.5], pr)
             end = S["sw"][0]["t1"]
@@ -123,8 +124,9 @@ async def main():
             ink = await pg.evaluate("()=>{const c=document.querySelectorAll('.sw-in canvas')[1];const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let n=0;for(let i=3;i<d.length;i+=4)if(d[i]>0)n++;return n}"); check("停在站姿：人身上畫出量到的線和參考範圍", ink > 200, ink)
             await pg.screenshot(path=O + "advice.png")
             if W < 900:
-                hud = await pg.evaluate("()=>[...document.querySelectorAll('.sw-hud button')].map(b=>b.textContent)"); check("手機：要注意的項目疊在影片左上角、靠左對齊，不用捲動", len(hud) >= 2 and len(hud) <= 5 and await pg.evaluate("()=>{const h=document.querySelector('.sw-hud').getBoundingClientRect(),s=document.querySelector('.sw-stage').getBoundingClientRect(),k=document.querySelector('.sw-keys').getBoundingClientRect();return h.bottom<s.bottom&&h.left-s.left<12&&k.left>s.left+s.width/2&&new Set([...document.querySelectorAll('.sw-hud button')].map(b=>Math.round(b.getBoundingClientRect().left))).size===1}"), hud)
-                await pg.locator(".sw-hud .more").click(); await pg.wait_for_timeout(300); SEL = ".sw-full"
+                lay2 = await pg.evaluate("()=>{const s=document.querySelector('.sw-stage').getBoundingClientRect(),k=document.querySelector('.sw-keys').getBoundingClientRect(),b=[...document.querySelectorAll('.sw-keys button')].map(x=>x.textContent);return {left:k.right<s.left+s.width/2,b,hud:document.querySelectorAll('.sw-hud').length}}")
+                check("手機：五顆關鍵畫面鍵和「詳細」一起直排在影片左邊，影片上沒有另外的提醒文字", lay2["left"] and lay2["b"][-1] == "詳細" and len(lay2["b"]) == 6 and lay2["hud"] == 0, lay2)
+                await pg.locator(".sw-keys .more").click(); await pg.wait_for_timeout(300); SEL = ".sw-full"
             else: SEL = ".sw-sheet"; await pg.locator(".sw-sheet details").first.evaluate("d=>d.open=true")
             rows = await pg.evaluate("(s)=>[...document.querySelectorAll(s+' tr')].map(r=>[...r.children].map(c=>c.textContent))", SEL)
             check("「分析」的數字表列出這一桿的節奏、站姿前傾等，旁邊有這段的平均和桿數", len(rows) >= 6 and any("節奏" in r[0] for r in rows) and (S["n"] < 2 or any("桿）" in r[-1] for r in rows[1:])), rows)
@@ -143,7 +145,7 @@ async def main():
             await pg.wait_for_timeout(300)
             if not await pg.evaluate("()=>window.__swing.video.paused"): await pg.locator(".sw-ctl .sw-play").click()
             check("播放中關鍵畫面鍵不會跟著亮", seen == 0, seen)
-            await pg.locator(".sw-acts button").nth(2).click(); await pg.wait_for_timeout(300); check("關掉「分析」：提醒和五顆關鍵畫面鍵都不出現", not await pg.locator(".sw-keys").is_visible() and not await pg.locator(".sw-hud").is_visible()); await pg.screenshot(path=O + "plain.png")
+            await pg.locator(".sw-acts button").nth(2).click(); await pg.wait_for_timeout(300); check("關掉「分析」：五顆關鍵畫面鍵和「詳細」都不出現", not await pg.locator(".sw-keys").is_visible()); await pg.screenshot(path=O + "plain.png")
             await pg.locator(".sw-acts button").nth(2).click(); await pg.wait_for_timeout(300)
             # 骨架
             await pg.locator(".sw-keys button").nth(2).click(); await pg.wait_for_timeout(500)
@@ -171,7 +173,7 @@ async def main():
                 check("比較畫面沒有超出螢幕寬度", box[2] <= box[3] + 1, box)
                 await pg.locator(".sw-acts button").nth(0).click(); await pg.wait_for_timeout(800); check("再按「比較」回到一格", await pg.locator(".sw-pane").count() == 1)
             if VID2:
-                await pg.locator(".sw-acts button").nth(0).click(); await pg.wait_for_timeout(200); await pg.locator(".sw-menu .sw-mrow button").nth(0).click(); await pg.wait_for_timeout(200)
+                await pg.locator(".sw-acts button").nth(0).click(); await pg.wait_for_timeout(200); rowok = await pg.evaluate("()=>{const b=[...document.querySelectorAll('.sw-menu.cmpm button')];return b.length>=3&&new Set(b.map(x=>Math.round(x.getBoundingClientRect().top))).size===1&&b.every(x=>x.scrollWidth<=x.clientWidth+1)}"); check("比較的選單是一列（這一段／選影片／取消），字沒有被截斷", rowok); await pg.locator(".sw-menu button", has_text="選影片").click(); await pg.wait_for_timeout(200)
                 await pg.set_input_files(".sw-wrap input[type=file]", VID2); await pg.locator(".sw-cf .sw-save").click(); await pg.wait_for_timeout(2000)
                 for i in range(300):
                     await pg.wait_for_timeout(1000)
@@ -181,9 +183,20 @@ async def main():
                 await pg.wait_for_timeout(2500); check("從「比較」加另一段影片：分析完直接左右並排（左邊是原來那一桿）", await pg.locator(".sw-pane").count() == 2 and await pg.evaluate("()=>window.__swing.items[window.__swing.k].v.tag") == "A")
                 await pg.locator(".sw-keys button").nth(3).click(); await pg.wait_for_timeout(2000); await pg.screenshot(path=O + "compare2.png")
                 check("不同影片的兩桿也能左右比較", await pg.locator(".sw-pane").count() == 2)
-                n0 = await pg.locator(".sw-list button").count(); await pg.locator(".sw-acts button").nth(4).click(); await pg.wait_for_timeout(300); d = pg.locator(".sw-vrow button").nth(1); await d.click(); await pg.wait_for_timeout(200)
-                check("「影片」→「移除」要再按一次「確定移除」", await d.text_content() == "確定移除" and await pg.locator(".sw-list button").count() == n0); await pg.screenshot(path=O + "remove.png"); await d.click(); await pg.wait_for_timeout(1200)
-                labs = await pg.evaluate("()=>[...document.querySelectorAll('.sw-list button b')].map(b=>b.textContent)"); check("移除第二段影片後，清單只剩第一段的桿", len(labs) == S["n"] and not any(x.startswith("B") for x in labs) and await pg.locator(".sw-pane").count() == 1, labs)
+                check("比較中，「比較」那顆變成「結束比較」", await pg.locator(".sw-acts button").nth(0).text_content() == "結束比較")
+                await pg.locator(".sw-acts button").nth(0).click(); await pg.wait_for_timeout(800); check("按「結束比較」回到一格", await pg.locator(".sw-pane").count() == 1 and await pg.locator(".sw-acts button").nth(0).text_content() == "比較")
+                await pg.locator(".sw-acts button").nth(0).click(); await pg.wait_for_timeout(200); await pg.locator(".sw-menu button", has_text="選影片").click(); await pg.set_input_files(".sw-wrap input[type=file]", VID2); await pg.locator(".sw-cf .sw-save").click()
+                for i in range(300):
+                    await pg.wait_for_timeout(1000)
+                    if await pg.evaluate("()=>!document.querySelector('.sw-ov') && !!document.querySelector('.sw-keys')"): break
+                check("比較時再選一段影片：取代原來那一段比較用的影片，不會越加越多", await pg.evaluate("()=>window.__swing.vids.length") == 2, await pg.evaluate("()=>window.__swing.vids.map(v=>v.tag)"))
+                await pg.locator(".sw-acts button").nth(0).click(); await pg.wait_for_timeout(600)
+                check("最右邊那顆是「換影片」", await pg.locator(".sw-acts button").nth(4).text_content() == "換影片"); await pg.locator(".sw-acts button").nth(4).click(); await pg.set_input_files(".sw-wrap input[type=file]", VID2); await pg.locator(".sw-cf .sw-save").click()
+                for i in range(300):
+                    await pg.wait_for_timeout(1000)
+                    if await pg.evaluate("()=>!document.querySelector('.sw-ov') && !!document.querySelector('.sw-keys')"): break
+                labs = await pg.evaluate("()=>[...document.querySelectorAll('.sw-list button b')].map(b=>b.textContent)"); check("「換影片」：分析完整個換成新的那一段", await pg.evaluate("()=>window.__swing.vids.length") == 1 and len(labs) >= 1 and not labs[0].startswith("A"), labs)
+                S["n"] = len(labs)
                 await pg.set_viewport_size({"width": W + 60, "height": 740}); await pg.wait_for_timeout(600); check("視窗寬度改變，載入的影片還在", await pg.locator(".sw-list button").count() == S["n"])
         print("errs:", errs); check("沒有 JS 錯誤", not errs)
         await b.close()
