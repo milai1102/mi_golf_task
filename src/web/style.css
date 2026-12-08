@@ -163,6 +163,9 @@ body.tabs-top{padding-bottom:0!important}body.tabs-top .ptabs{position:sticky;to
 .sw-stage.cmp .sw-hud{top:34px}
 .sw-ahd span{display:flex;gap:6px}
 .sw-ahd .sw-x{width:40px;padding:0;font-size:17px}
+.sw-num table.sw-std{font-size:12px;margin:2px 0 8px}
+.sw-num .sw-std td,.sw-num .sw-std th{white-space:normal;font-weight:500;padding:4px 0 4px 6px;text-align:left;vertical-align:top}
+.sw-num .sw-std th{color:var(--muted)}
 .sw-refrow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 2px;border-top:1px solid var(--grid);font-size:12px;line-height:1.4;color:var(--muted)}
 .sw-refrow button{flex:0 0 auto;height:34px;padding:0 12px;font-size:13px}
 .sw-sheet{border:1px solid var(--axis);border-radius:10px;background:var(--surface);padding:6px 10px 8px;overflow-x:auto}

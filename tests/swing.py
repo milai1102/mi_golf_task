@@ -60,6 +60,11 @@ async def main():
         r = await A({**base, "spine": 56}); check("建議：前傾 56° →「站姿偏彎」", r["it"][0][2] == "站姿偏彎", r)
         r = await A({**base, "topHands": -0.1}); check("建議：頂點雙手沒有過肩 →「上桿偏短」", r["it"][0][:3] == ["warn", "top", "上桿偏短"], r)
         r = await A({**base, "rise": 13}); check("建議：擊球時上身挺起 13° →「擊球時起身」", r["it"][0][:3] == ["warn", "hit", "擊球時起身"], r)
+        r = await A({**base, "trailElbow": 112, "trailSide": "r"}); check("建議：頂點後手肘彎 112° →「頂點後手肘折太多」，講出職業選手的範圍", r["it"][0][:3] == ["warn", "top", "頂點後手肘折太多"] and "55 到 85 度" in r["say"], r)
+        r = await A({**base, "trailElbow": 92}); check("建議：後手肘 92° 只說偏多一點，不當成警告", not any(x[0] == "warn" for x in r["it"]) and any(x[0] == "info" for x in r["it"]), r)
+        r = await A({**base, "trailElbow": 106}, {"trailElbow": {"mean": 90, "n": 6, "min": 78, "max": 106, "sd": 10}}); check("建議：後手肘看這段影片的平均（平均 90°，單一桿 106° 不警告）", not any(x[0] == "warn" for x in r["it"]), r)
+        r = await A({**base, "finHands": 0.4}); check("建議：收桿雙手高過鼻子 0.4 身 →「收桿雙手太高」", r["it"][0][:3] == ["warn", "fin", "收桿雙手太高"], r)
+        r = await A({**base, "finHands": 0.15}); check("建議：收桿雙手在頭旁邊 → ✓", [x[0] for x in r["it"]] == ["ok"] * 4, r)
         r = await A({**base, "spine": 3, "shW": 0.9}); check("建議：正面拍的影片不判斷前傾和起身", [x[0] for x in r["it"]] == ["info", "ok"], r)
         r = await A({**base, "spine": 30}, None, {**base, "spine": 40, "topHands": 0.2}); check("建議：和右邊那一桿比，只列差得夠多的項目", r["cmp"] == ["站姿較直 10°", "頂點雙手較高 0.30 身"], r)
         if VID:
@@ -118,14 +123,18 @@ async def main():
             ink = await pg.evaluate("()=>{const c=document.querySelectorAll('.sw-in canvas')[1];const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let n=0;for(let i=3;i<d.length;i+=4)if(d[i]>0)n++;return n}"); check("停在站姿：人身上畫出量到的線和參考範圍", ink > 200, ink)
             await pg.screenshot(path=O + "advice.png")
             if W < 900:
-                hud = await pg.evaluate("()=>[...document.querySelectorAll('.sw-hud button')].map(b=>b.textContent)"); check("手機：結論疊在影片右上角，不用捲動", len(hud) >= 2 and await pg.evaluate("()=>document.querySelector('.sw-hud').getBoundingClientRect().bottom<document.querySelector('.sw-stage').getBoundingClientRect().bottom"), hud)
+                hud = await pg.evaluate("()=>[...document.querySelectorAll('.sw-hud button')].map(b=>b.textContent)"); check("手機：要注意的項目疊在影片右上角，不用捲動", len(hud) >= 2 and len(hud) <= 5 and await pg.evaluate("()=>document.querySelector('.sw-hud').getBoundingClientRect().bottom<document.querySelector('.sw-stage').getBoundingClientRect().bottom"), hud)
                 await pg.locator(".sw-hud .more").click(); await pg.wait_for_timeout(300); SEL = ".sw-full"
             else: SEL = ".sw-sheet"; await pg.locator(".sw-sheet details").first.evaluate("d=>d.open=true")
             rows = await pg.evaluate("(s)=>[...document.querySelectorAll(s+' tr')].map(r=>[...r.children].map(c=>c.textContent))", SEL)
             check("「分析」的數字表列出這一桿的節奏、站姿前傾等，旁邊有這段的平均和桿數", len(rows) >= 6 and any("節奏" in r[0] for r in rows) and (S["n"] < 2 or any("桿）" in r[-1] for r in rows[1:])), rows)
             adv = await pg.evaluate("(s)=>[...document.querySelectorAll(s+' .sw-ai')].map(b=>b.textContent)", SEL); check("「分析」有白話的建議（至少三項）", len(adv) >= 3, adv); print("　建議：", adv); print("　數字表：", rows[1:])
             await pg.screenshot(path=O + "numbers.png", full_page=True)
+            std = await pg.evaluate("(s)=>[...document.querySelectorAll(s+' .sw-std tr')].length", SEL); check("說明裡有「職業選手／業餘」的標準範圍表", std >= 8, std)
             if W < 900: check("手機：詳細內容疊在影片範圍裡，頁面沒有變長", await pg.evaluate("()=>document.documentElement.scrollHeight<=innerHeight+1")); await pg.locator(".sw-full .sw-x").click()
+            for kk, nm in ((2, "頂點"), (4, "收桿")):
+                await pg.locator(".sw-keys button").nth(kk).click(); await pg.wait_for_timeout(600); tp = await pg.locator(".sw-tip").first.text_content()
+                check(f"停在{nm}：影片上有結論", len(tp) > 3, tp); await pg.screenshot(path=O + f"advice{kk}.png")
             # 骨架
             await pg.locator(".sw-keys button").nth(2).click(); await pg.wait_for_timeout(500)
             await pg.locator(".sw-acts button").nth(1).click()
