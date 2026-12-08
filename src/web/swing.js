@@ -20,7 +20,8 @@ const SWING = (() => {
     pre: 0.5,        /* 上桿特別慢時，至少留起桿前幾秒 */
     preMax: 2,       /* 站姿最多往前留幾秒 */
     post: 0.5,       /* 收桿特別晚時，至少留收桿後幾秒 */
-    gapMax: 0.45     /* 連續這麼久沒抓到人，就當作中斷 */
+    gapMax: 0.45,    /* 連續這麼久沒抓到人，就當作中斷 */
+    cmpMax: 5        /* 比較用的另一段影片最長幾秒（從這裡存出去的一桿是 4 秒） */
   }, ((typeof REPORT !== "undefined" && REPORT.sections.find(x => x.kind === "swing")) || { data: {} }).data.cfg || {});
 
   /* 一格骨架 → 一筆特徵。asp＝影片寬÷高（骨架座標是 0–1，要換成同一個比例尺） */
@@ -274,6 +275,8 @@ DRAW.swing = (sec, host) => {
     const url = URL.createObjectURL(file), video = mkVideo(url); stage.replaceChildren(); const pane = h("div", "sw-pane", stage); pane.appendChild(video); video.className = "sw-fit";
     let lock = null; const back = msg => { tok.x = true; ST.cmpWith = null; ST.replaceAll = false; URL.revokeObjectURL(url); try { lock && lock.release(); } catch (e) {} if (ST.items.length) { build(); if (msg) flash(msg, 9000); } else empty(msg); };
     try { await ready(video); } catch (e) { return back("這段影片打不開，請換一段"); }
+    /* 比較用的影片只收從這裡存出去的一桿（固定 4 秒）：超過 CMP_MAX 秒的不收、不分析（使用者 2026-12-08：長影片一定不是我們存的，先分析、存出一桿再來比） */
+    if (ST.cmpWith && !(video.duration <= SWING.CFG.cmpMax + 0.05)) return back(`比較用的影片要是從這裡存出去的一桿（${SWING.CFG.cmpMax} 秒以內）。這一段${isFinite(video.duration) ? "有 " + Math.round(video.duration) + " 秒" : "太長"}，沒有加進來。長影片請先用「換影片」分析，把那一桿存檔再來比`);
     try { video.muted = true; await within(video.play(), 1500); await sleep(120); video.pause(); } catch (e) {}
     await seekTo(video, Math.min(0.2, (video.duration || 1) / 2)); await frameReady(video); if (tok.x) return;
     const ans = await new Promise(res => { const ov = h("div", "sw-ov sw-cf", stage); h("div", "sw-txt", ov, `這段影片長 ${fmt(video.duration)}，要分析嗎？`); const ok = h("button", "sw-save", ov, "開始分析"), re = h("button", "sw-cxl", ov, "重選"), cx = h("button", "sw-cxl", ov, "取消"); ok.type = re.type = cx.type = "button"; h("small", "", ov, "只在這台裝置上分析，不會上傳");
