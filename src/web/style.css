@@ -241,6 +241,11 @@ body.tabs-top{padding-bottom:0!important}body.tabs-top .ptabs{position:sticky;to
 .sw-frm{margin:12px 0 0;color:var(--trend);font-size:14px;font-weight:700}
 .sw-full .sw-frm{color:#fdba74}
 .sw-dbg{font:inherit;font-size:13px;margin-top:26px;height:36px;padding:0 14px;border-radius:9px;border:1px solid var(--border);background:transparent;color:var(--muted);cursor:pointer}
+/* 製作影片時整個畫面只留進度和「取消」，其他都不能按（使用者 2026-12-09：不然會誤按） */
+.sw-busy>:not(.sw-stage),body:has(.sw-busy) #ptabs{pointer-events:none;opacity:.25}
+.sw-busy .sw-stage>:not(.sw-ov){pointer-events:none}
+.sw-busy .sw-stage button{visibility:hidden}
+.sw-busy .sw-stage .sw-ov button{visibility:visible}
 /*r4end*/
 nav{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 8px}
 nav a{font-size:13px;color:var(--ink2);text-decoration:none;border:1px solid var(--border);border-radius:999px;padding:4px 12px;background:var(--surface)}

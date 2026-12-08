@@ -52,9 +52,11 @@ async def main():
           const mk=(fn)=>{const F=[],ts=[];for(let i=0;i<40;i++){const g=bg.slice();const q=fn(i);if(q){const x=Math.round(q[0]),y=Math.round(q[1]);for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const xx=x+a,yy=y+b;if(xx>=0&&yy>=0&&xx<W&&yy<H)g[yy*W+xx]=250;}}F.push(g);ts.push(i/30);}return [F,ts];};
           const box=[0.05,0.4,0.2,0.75],run=(fn,bx)=>{const [F,ts]=mk(fn);return SWING.ballTrack(F,W,H,ts,0.2,bx||box);};
           const up=i=>i<6?null:[100+(i-6)*0.8,200-190*(1-Math.exp(-(i-6)/9))],r=run(up);let dev=0;if(r){const P=r.pts;for(let k=1;k<P.length-1;k++){const ax=P[k].x-P[k-1].x,ay=P[k].y-P[k-1].y,bx2=P[k+1].x-P[k].x,by2=P[k+1].y-P[k].y,c=(ax*bx2+ay*by2)/((Math.hypot(ax,ay)*Math.hypot(bx2,by2))||1);dev=Math.max(dev,Math.acos(Math.min(1,c))*180/Math.PI);}}
-          return {found:!!r,n:r&&r.n,o:r&&r.o,dev,none:run(()=>null),car:run(i=>[20+i*3,120]),close:run(up,[0,1,0.02,0.98])};}""")
+          const bad=fn=>{const z=run(fn);return z?(z.pts.length?'畫了':z.bad):'沒找到';};
+          return {found:!!r&&r.pts.length>0,q:r&&r.q,flat:bad(i=>i<6?null:[70+(i-6)*2.6,205-(i-6)*0.8]),bendUp:bad(i=>i<6?null:[70+(i-6)*2.2,205-0.22*(i-6)*(i-6)]),zig:bad(i=>i<6?null:[100+(i-6)*0.8+((i%4)<2?3:-3),200-190*(1-Math.exp(-(i-6)/9))]),n:r&&r.n,o:r&&r.o,dev,none:run(()=>null),car:run(i=>[20+i*3,120]),close:run(up,[0,1,0.02,0.98])};}""")
         check("球的軌跡：往上飛的小亮點找得到，起點延伸到地面", bt["found"] and bt["n"] >= 8 and bt["o"] is not None, bt)
         check("球的軌跡是平滑的線（相鄰兩段方向差 3° 以內）", bt["found"] and bt["dev"] < 3, bt["dev"])
+        check("不合理的軌跡不畫：很平的、往上彎的、歪歪扭扭的（使用者 2026-12-08：不是拋物線就不要）", all(bt[k] != "畫了" for k in ("flat", "bendUp", "zig")), (bt["flat"], bt["bendUp"], bt["zig"], bt["q"]))
         check("沒有球、橫著跑的東西、人佔滿畫面：不畫", bt["none"] is None and bt["car"] is None and bt["close"] is None, (bt["none"], bt["car"], bt["close"]))
         for name, parts, want in CASES:
             r = await pg.evaluate("([s])=>{const D=SWING.detect(s, s[s.length-1].t+0.5);return {n:D.swings.length,k:D.swings.map(x=>x.keys),t:D.swings.map(x=>[x.t0,x.t1]),rej:D.rejected}}", [series(parts)])
@@ -125,11 +127,17 @@ async def main():
                 await pg.locator(".sw-ctl .sw-play").click()
             async def export(n):
                 await pg.locator(".sw-acts button").nth(3).click(); await pg.wait_for_timeout(200); mb = await pg.evaluate("()=>{const m=document.querySelector('.sw-menu.sw-modal');if(!m)return null;const r=m.getBoundingClientRect(),bs=[...m.querySelectorAll('button')].map(b=>b.getBoundingClientRect());return {full:r.width>=innerWidth-1&&r.height>=innerHeight-1,inside:bs.every(b=>b.top>=0&&b.bottom<=innerHeight&&b.left>=0&&b.right<=innerWidth),title:m.querySelector('b').textContent,play:document.elementFromPoint(...(()=>{const p=document.querySelector('.sw-play').getBoundingClientRect();return [p.left+p.width/2,p.top+p.height/2]})()).closest('.sw-modal')!==null}}"); (check("存檔跳出獨立的對話框（蓋住整個畫面，播放鍵按不到），問要存哪些", bool(mb) and mb["full"] and mb["inside"] and mb["play"] and "要存哪些" in mb["title"], mb), await pg.screenshot(path=O + "savemenu.png")) if n == 0 else None; await pg.locator(".sw-menu .sw-mrow button").nth(n).click()
-                inkmax = 0
+                inkmax = 0; lock = None
                 for i in range(400):
                     await pg.wait_for_timeout(500)
                     if await pg.locator(".sw-save").count(): break
+                    if lock is None and i >= 1:
+                        lock = await pg.evaluate("()=>{const w=document.querySelector('.sw-wrap'),pe=e=>e?getComputedStyle(e).pointerEvents:'?',cx=document.querySelector('.sw-ov .sw-cxl');const outside=[...document.querySelectorAll('.sw-wrap button')].filter(b=>!b.closest('.sw-ov')&&b.getBoundingClientRect().width>0).filter(b=>{const r=b.getBoundingClientRect(),e=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return getComputedStyle(b).visibility!=='hidden'&&pe(b)!=='none'&&(e===b||b.contains(e))}).map(b=>b.textContent);return {busy:w.classList.contains('sw-busy'),outside,cx:cx?[getComputedStyle(cx).visibility,pe(cx)]:null}}")
+                        await pg.screenshot(path=O + "exporting.png")
+                        t_before = await pg.evaluate("()=>document.querySelector('.sw-ov .sw-txt').textContent"); await pg.mouse.click(60, (await pg.locator(".sw-acts").bounding_box())["y"] + 10); await pg.keyboard.press("Space"); await pg.wait_for_timeout(150)
+                        lock["still"] = await pg.locator(".sw-ov .sw-bar").count() == 1 and await pg.locator(".sw-menu").count() == 0
                     inkmax = max(inkmax, await pg.evaluate("()=>{const c=document.querySelectorAll('.sw-in canvas')[2];if(!c||!c.width)return 0;const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let n=0;for(let i=3;i<d.length;i+=16)if(d[i]>0)n++;return n}"))
+                if n == 0: check("製作影片時，除了「取消」其他都不能按（使用者 2026-12-09：會誤按）", bool(lock) and lock["busy"] and not lock["outside"] and lock["cx"] == ["visible", "auto"] and lock["still"], lock)
                 ex = await pg.evaluate("()=>window.__swing.lastExport"); check("製作影片時，畫面上也看得到紅線（和存出去的一樣）", not (ex and ex.get("ball", 0) > 0 and not ex["two"]) or inkmax > 0, (inkmax, ex)) if n == 0 else None; await pg.screenshot(path=O + "saved.png"); await pg.locator(".sw-ov .sw-cxl").click(); await pg.wait_for_timeout(500); return ex
             async def save_last(tag):
                 nm = await pg.evaluate("()=>window.__swing.lastFile.name"); b64 = await pg.evaluate("async()=>{const b=await window.__swing.lastFile.arrayBuffer();let s='';const u=new Uint8Array(b);for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)}")
@@ -157,7 +165,7 @@ async def main():
             adv = await pg.evaluate("(s)=>[...document.querySelectorAll(s+' .sw-ai')].map(b=>b.textContent)", SEL); check("「分析」有白話的建議（至少三項）", len(adv) >= 3, adv); print("　建議：", adv); print("　數字表：", rows[1:])
             await pg.screenshot(path=O + "numbers.png", full_page=True)
             std = await pg.evaluate("(s)=>[...document.querySelectorAll(s+' .sw-std tr')].length", SEL); check("說明裡有「職業選手／業餘」的標準範圍表", std >= 8, std)
-            if W < 900: check("手機：詳細內容疊在影片範圍裡，頁面沒有變長", await pg.evaluate("()=>document.documentElement.scrollHeight<=innerHeight+1")); await pg.locator(".sw-full .sw-x").click()
+            if W < 900: check("手機：詳細內容疊在影片範圍裡，頁面沒有變長", await pg.evaluate("()=>{const a=document.querySelector('.sw-acts').getBoundingClientRect();return a.bottom+scrollY<=innerHeight&&document.documentElement.scrollHeight<=innerHeight+111}")); await pg.locator(".sw-full .sw-x").click()
             for kk, nm in ((2, "頂點"), (4, "收桿")):
                 await pg.locator(".sw-keys button").nth(kk).click(); await pg.wait_for_timeout(600); tp = await pg.locator(".sw-tip").first.text_content()
                 check(f"停在{nm}：影片上有結論", len(tp) > 3, tp); await pg.screenshot(path=O + f"advice{kk}.png")

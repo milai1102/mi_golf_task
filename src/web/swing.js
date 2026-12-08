@@ -210,7 +210,7 @@ const SWING = (() => {
      從擊球附近開始，把一格接一格、方向一致、越來越慢、往上飛的點串起來，最長的那一串就是球。抓不到就回傳 null，不畫 ---- */
   /* 球的軌跡：frames＝灰階畫格（Uint8Array，每格 W×H），ts＝每格的時間，hit＝擊球時間，box＝人的範圍 [x0,x1,y0,y1]（0–1） */
   const ballTrack = (frames, W, H, ts, hit, box, o) => { if (!frames || frames.length < 6) return null; if (box && (box[1] - box[0]) * (box[3] - box[2]) > 0.6) return null;
-    const C = Object.assign({ thr: 22, maxA: 0.00022, maxD: 0.05, minN: 5, minLen: 0.12, straight: 0.92, gap: 3, gap2: 3, maxC: 300, late: 0.45, ms: 6000, up: 0.25, rise: 0.07, turn: 7 }, o || {}), n = frames.length, N = W * H, cands = [];
+    const C = Object.assign({ thr: 22, maxA: 0.00022, maxD: 0.05, minN: 5, minLen: 0.12, straight: 0.92, gap: 3, gap2: 3, maxC: 300, late: 0.45, ms: 6000, up: 0.25, rise: 0.07, turn: 7, qEl: 20, qCurv: 0.12, qFit: 0.008, qCy: 0.3 }, o || {}), n = frames.length, N = W * H, cands = [];
     const maxA = Math.max(12, C.maxA * N), maxD = C.maxD * W, lab = new Uint8Array(N), st = new Int32Array(N);
     /* 球飛遠之後在畫面上動得很慢，前後各差一格幾乎重疊、比不出來，線就斷在半路（使用者 2026-12-08：追久一點）。擊球 0.25 秒之後再多比一次「前後各差三格」的 */
   for (let i = 0; i < n; i++) { cands.push([]); for (const gp of (ts[i] > hit + 0.25 ? [1, C.gap2] : [1])) { if (i < gp || i > n - 1 - gp) continue; const a = frames[i - gp], b = frames[i], c = frames[i + gp]; lab.fill(0);
@@ -252,14 +252,26 @@ const SWING = (() => {
   /* 過了最高點之後往下掉的那一段（使用者 2026-12-08：追久一點；切球、高拋球飛得久，上面那一串只到最高點）：
      用最高點附近幾格配「左右等速、上下等加速」的拋物線，一格一格往後預測，預測的位置附近有點就收進來、再重配；連續 6 格沒有就停，落地反彈（又往上）也停。
      只有已經確定是球的軌跡才往下接，所以不會多出假的線；至少接到 5 點、真的有往下掉才算 */
-  let dn = []; { const P = ch.slice(-6).map(p => ({ i: p.i, x: p.x, y: p.y })), fitP = () => { const m = P.length, i0 = P[m - 1].i; let s0 = m, s1 = 0, s2 = 0, s3 = 0, s4 = 0, y0 = 0, y1 = 0, y2 = 0, x0s = 0, x1s = 0; for (const q of P) { const u = q.i - i0; s1 += u; s2 += u * u; s3 += u * u * u; s4 += u * u * u * u; y0 += q.y; y1 += u * q.y; y2 += u * u * q.y; x0s += q.x; x1s += u * q.x; }
+  let dn = [], dnRaw = []; { const P = ch.slice(-6).map(p => ({ i: p.i, x: p.x, y: p.y })), fitP = () => { const m = P.length, i0 = P[m - 1].i; let s0 = m, s1 = 0, s2 = 0, s3 = 0, s4 = 0, y0 = 0, y1 = 0, y2 = 0, x0s = 0, x1s = 0; for (const q of P) { const u = q.i - i0; s1 += u; s2 += u * u; s3 += u * u * u; s4 += u * u * u * u; y0 += q.y; y1 += u * q.y; y2 += u * u * q.y; x0s += q.x; x1s += u * q.x; }
       const det = s0 * (s2 * s4 - s3 * s3) - s1 * (s1 * s4 - s3 * s2) + s2 * (s1 * s3 - s2 * s2), dx2 = s0 * s2 - s1 * s1; if (Math.abs(det) < 1e-6 || Math.abs(dx2) < 1e-6) return null;
       const a = (y0 * (s2 * s4 - s3 * s3) - s1 * (y1 * s4 - s3 * y2) + s2 * (y1 * s3 - s2 * y2)) / det, b = (s0 * (y1 * s4 - y2 * s3) - y0 * (s1 * s4 - s3 * s2) + s2 * (s1 * y2 - s2 * y1)) / det, c = (s0 * (s2 * y2 - s3 * y1) - s1 * (s1 * y2 - s2 * y1) + y0 * (s1 * s3 - s2 * s2)) / det, e = (s0 * x1s - s1 * x0s) / dx2, d = (x0s - e * s1) / s0; return f => { const u = f - i0; return [d + e * u, a + b * u + Math.max(c, 0) * u * u, b + 2 * Math.max(c, 0) * u]; }; };
     let pr = P.length >= 4 ? fitP() : null, miss = 0, up = 0; const apexY = ch[ch.length - 1].y;
     for (let f = ch[ch.length - 1].i + 1; pr && f < n && miss < 6; f++) { const q = pr(f), tol = 6 + 2.5 * miss + 0.2 * Math.abs(q[2]); let bq = null, bd = tol; for (const cnd of cands[f]) { const dd = Math.hypot(cnd.x - q[0], cnd.y - q[1]); if (dd < bd) { bd = dd; bq = cnd; } }
       if (!bq) { miss++; continue; } const last = dn.length ? dn[dn.length - 1] : ch[ch.length - 1]; if (bq.y < last.y - 1.5 && dn.length >= 4 && last.y - apexY > 0.03 * H) { if (++up >= 2) { dn.pop(); break; } } else up = 0; dn.push({ i: f, x: bq.x, y: bq.y }); P.push({ i: f, x: bq.x, y: bq.y }); if (P.length > 9) P.shift(); miss = 0; pr = fitP() || pr; }
-    if (dn.length < 5 || dn[dn.length - 1].y - apexY < 0.04 * H) dn = []; else { const all = [sm[sm.length - 2] || sm[sm.length - 1], sm[sm.length - 1]].concat(dn); dn = dn.map((q, k) => { const j = k + 2, a0 = Math.max(0, j - 2), b0 = Math.min(all.length - 1, j + 2); let sx = 0, sy = 0; for (let z = a0; z <= b0; z++) { sx += all[z].x; sy += all[z].y; } return { i: q.i, x: sx / (b0 - a0 + 1), y: sy / (b0 - a0 + 1) }; }); } }
-  return { pts: sm.concat(dn).map(p => ({ t: ts[p.i], x: p.x / W, y: p.y / H })), o: og, src, dbg, n: ch.length, down: dn.length, len: best.len / H };
+    dnRaw = dn.slice(); if (dn.length < 5 || dn[dn.length - 1].y - apexY < 0.04 * H) { dn = []; dnRaw = []; } else { const all = [sm[sm.length - 2] || sm[sm.length - 1], sm[sm.length - 1]].concat(dn); dn = dn.map((q, k) => { const j = k + 2, a0 = Math.max(0, j - 2), b0 = Math.min(all.length - 1, j + 2); let sx = 0, sy = 0; for (let z = a0; z <= b0; z++) { sx += all[z].x; sy += all[z].y; } return { i: q.i, x: sx / (b0 - a0 + 1), y: sy / (b0 - a0 + 1) }; }); } }
+  /* 軌跡合不合理（使用者 2026-12-08 23:58：很平的、很歪的線一看就知道是錯的，不如不要畫；不是拋物線就不要）：
+     四件事任何一項不合格就整條不畫（門檻 qEl、qCurv、qFit、qCy，2026-12-09 用 12 桿確定是球的軌跡和 9 條故意放進來的錯線定的：真的球 curv ≤ 0.08、fit ≤ 0.005、cy ≥ 0.58）：
+     el＝飛出去的仰角，太平的不要；curv＝上升那一段彎多少（彎的量 ÷ 長度），太彎的不要；fit＝量到的點離畫出來的線多遠，歪歪的不要；cy＝對時間配拋物線，上下的加速度只能往下（球越飛越往下彎），往上彎的不是球。*/
+  /* 往下掉的那一段不能掉到比起點還低（使用者 2026-12-09 00:32 的截圖：線從最高點一路畫到腳邊以下）：球是往遠處飛，落點在畫面上一定比起點高；掉過頭就是接到別的東西，整段往下的不要，只留往上的 */
+  let dnCut = 0; { const gY = og ? og.y * H : ch[0].y; if (dnRaw.some(q => q.y > gY - 0.01 * H)) { dnCut = dnRaw.length; dn = []; dnRaw = []; } }
+  const R = ch.concat(dnRaw), qfit = () => { const m = R.length, i0 = R[0].i, sp = Math.max(1, R[m - 1].i - i0); let s0 = m, s1 = 0, s2 = 0, s3 = 0, s4 = 0, y0 = 0, y1 = 0, y2 = 0, x0s = 0, x1s = 0; for (const q of R) { const u = (q.i - i0) / sp; s1 += u; s2 += u * u; s3 += u * u * u; s4 += u * u * u * u; y0 += q.y; y1 += u * q.y; y2 += u * u * q.y; x0s += q.x; x1s += u * q.x; }
+      const det = s0 * (s2 * s4 - s3 * s3) - s1 * (s1 * s4 - s3 * s2) + s2 * (s1 * s3 - s2 * s2), dx2 = s0 * s2 - s1 * s1; if (Math.abs(det) < 1e-9 || Math.abs(dx2) < 1e-9) return null;
+      const a = (y0 * (s2 * s4 - s3 * s3) - s1 * (y1 * s4 - s3 * y2) + s2 * (y1 * s3 - s2 * y2)) / det, b = (s0 * (y1 * s4 - y2 * s3) - y0 * (s1 * s4 - s3 * s2) + s2 * (s1 * y2 - s2 * y1)) / det, c = (s0 * (s2 * y2 - s3 * y1) - s1 * (s1 * y2 - s2 * y1) + y0 * (s1 * s3 - s2 * s2)) / det, e = (s0 * x1s - s1 * x0s) / dx2, d = (x0s - e * s1) / s0;
+      let ss = 0; for (const q of R) { const u = (q.i - i0) / sp; ss += (q.x - d - e * u) ** 2 + (q.y - a - b * u - c * u * u) ** 2; } const pz2 = ch[ch.length - 1];
+      return { rms: Math.sqrt(ss / m) / H, cy: c / H, el: Math.atan2(ch[0].y - pz2.y, Math.abs(pz2.x - ch[0].x)) * 180 / Math.PI, bend: co[2] * ny / dl, curv: Math.abs(co[2]) / dl, fit: Math.sqrt(Q.reduce((t, q) => { const u = q.s / dl; return t + (q.e - co[0] - co[1] * u - co[2] * u * u) ** 2; }, 0) / Q.length) / dl, vxa: (ch[ch.length - 1].x - ch[Math.max(0, ch.length - 6)].x) / Math.max(1, ch[ch.length - 1].i - ch[Math.max(0, ch.length - 6)].i) / W, vxd: dnRaw.length ? (dnRaw[dnRaw.length - 1].x - ch[ch.length - 1].x) / (dnRaw[dnRaw.length - 1].i - ch[ch.length - 1].i) / W : 0, n: m }; }, qq = qfit();
+  const bad = !qq ? "配不出拋物線" : qq.el < C.qEl ? "太平" : qq.curv > C.qCurv ? "太彎" : qq.fit > C.qFit ? "歪歪的" : qq.cy < -C.qCy ? "往上彎" : "";
+  if (bad && !C.noSane) return { pts: [], o: null, src, dbg, n: ch.length, down: 0, len: best.len / H, q: qq, bad };
+  return { pts: sm.concat(dn).map(p => ({ t: ts[p.i], x: p.x / W, y: p.y / H })), o: og, src, dbg, n: ch.length, down: dn.length, dnCut, len: best.len / H, q: qq };
   };
   /* 從 mov／mp4 的 moov 找出聲音軌（AAC）的每一個取樣在檔案裡的位置和時間。b＝moov 整個盒子的 Uint8Array（含 8 位元組的頭） */
   const mp4Audio = b => {
@@ -396,7 +408,7 @@ DRAW.swing = (sec, host) => {
     const k = Math.min(1, 960 / Math.max(vw, vh)), W = Math.max(2, Math.round(vw * k)), H = Math.max(2, Math.round(vh * k)), step = Math.max(1, Math.round(1 / 30 / fd)) * fd, mid = t => (Math.floor(t / fd) + 0.5) * fd, a = Math.max(0, S.keys.hit - 0.25), b = Math.min(video.duration - fd, S.t1 - 0.05, S.keys.hit + BALL_SEC()), frames = [], ts = [];
     if (bcv.width !== W || bcv.height !== H) { bcv.width = W; bcv.height = H; bctx = null; } if (!bctx) bctx = bcv.getContext("2d", { willReadFrequently: true }); if (!bctx) return;
     const tc0 = performance.now(); /* 抓畫格太慢（舊手機、解碼慢）就用已經抓到的去找，不要整桿放棄 */ for (let t = mid(a); t <= b + 1e-6 && frames.length < 92; t += step) { if (tok.x) return; if (performance.now() - tc0 > 20000 && frames.length >= 30) break; await seekTo(video, t); await frameReady(video); bctx.drawImage(video, 0, 0, W, H); const d = bctx.getImageData(0, 0, W, H).data, g = new Uint8Array(W * H); for (let p = 0, q = 0; p < g.length; p++, q += 4) g[p] = (d[q] * 77 + d[q + 1] * 150 + d[q + 2] * 29) >> 8; frames.push(g); ts.push(t); }
-    if (tok.x || frames.length < 8) return; let dup = 0; for (let i = 1; i < frames.length; i++) { let same = true; for (let p = 0; p < frames[i].length; p += 997) if (frames[i][p] !== frames[i - 1][p]) { same = false; break; } if (same) dup++; } const tb0 = performance.now(), r = SWING.ballTrack(frames, W, H, ts, S.keys.hit, S.tbox || S.box, SWING.CFG.ball); if (r) S.ball = r; dlog("找球", { hit: +S.keys.hit.toFixed(2), frames: frames.length, dup, step: +step.toFixed(4), w: W, h: H, box: (S.tbox || S.box || []).map(v => +v.toFixed(2)), up: r ? r.n : 0, down: r ? r.down : 0, grab: Math.round(tb0 - tc0), ms: Math.round(performance.now() - tb0) }); };
+    if (tok.x || frames.length < 8) return; let dup = 0; for (let i = 1; i < frames.length; i++) { let same = true; for (let p = 0; p < frames[i].length; p += 997) if (frames[i][p] !== frames[i - 1][p]) { same = false; break; } if (same) dup++; } const tb0 = performance.now(), r = SWING.ballTrack(frames, W, H, ts, S.keys.hit, S.tbox || S.box, SWING.CFG.ball); if (r && r.pts.length) S.ball = r; dlog("找球", { hit: +S.keys.hit.toFixed(2), frames: frames.length, dup, step: +step.toFixed(4), w: W, h: H, box: (S.tbox || S.box || []).map(v => +v.toFixed(2)), up: r ? r.n : 0, down: r ? r.down : 0, bad: r && r.bad || "", dnCut: r && r.dnCut || 0, q: r && r.q ? [Math.round(r.q.el), +r.q.curv.toFixed(3), +r.q.fit.toFixed(4), +r.q.cy.toFixed(2)] : [], grab: Math.round(tb0 - tc0), ms: Math.round(performance.now() - tb0) }); };
 
   /* ---- 校正關鍵畫面並記下分析要用的關節：頂點到擊球之間逐格看，擊球＝雙手回到最接近站姿位置的那一格 ---- */
   const refine = async (video, S, tok, fd) => {
@@ -560,7 +572,7 @@ DRAW.swing = (sec, host) => {
   /* ---- 回看 ---- */
   let halt = () => {}, flash = () => {};
   const build = () => {
-    fitVh(); setTimeout(fitVh, 400); halt(); stage.style.display = panel.style.display = ""; stage.replaceChildren(); panel.replaceChildren();
+    root.classList.remove("sw-busy"); fitVh(); setTimeout(fitVh, 400); halt(); stage.style.display = panel.style.display = ""; stage.replaceChildren(); panel.replaceChildren();
     let raf = 0, want = null, seeking = false, skBusy = false, dead = false;
     halt = () => { dead = true; cancelAnimationFrame(raf); ST.vids.forEach(v => { try { v.el.pause(); v.el2 && v.el2.pause(); } catch (e) {} }); };
     const A = () => ST.items[ST.k], B = () => (ST.cmp >= 0 ? ST.items[ST.cmp] : null), cur = () => A().s, vidA = () => A().v.el;
@@ -655,7 +667,7 @@ DRAW.swing = (sec, host) => {
     const step = d => { let k = ST.k + d; while (k >= 0 && k < ST.items.length && k === ST.cmp) k += d; if (k < 0 || k >= ST.items.length) return; ST.k = k; ST.auto = true; build(); };
 
     bPlay.addEventListener("click", toggle);
-    const onKey = e => { if (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return; if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); pause(); go(tNow() + (e.key === "ArrowLeft" ? -1 : 1) * fdA() * (e.shiftKey ? 5 : 1)); } else if (e.key === " ") { e.preventDefault(); toggle(); } }; document.addEventListener("keydown", onKey); const h0 = halt; halt = () => { h0(); document.removeEventListener("keydown", onKey); };
+    const onKey = e => { if (root.classList.contains("sw-busy")) return; if (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return; if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); pause(); go(tNow() + (e.key === "ArrowLeft" ? -1 : 1) * fdA() * (e.shiftKey ? 5 : 1)); } else if (e.key === " ") { e.preventDefault(); toggle(); } }; document.addEventListener("keydown", onKey); const h0 = halt; halt = () => { h0(); document.removeEventListener("keydown", onKey); };
     bRate.addEventListener("click", () => { ST.rate = RATES[(RATES.indexOf(ST.rate) + 1) % RATES.length]; bRate.textContent = ST.rate + "×"; bRate.classList.toggle("on", ST.rate !== 1); vidA().playbackRate = ST.rate; if (!vidA().paused) vidA().muted = ST.rate !== 1; });
     bCmp.addEventListener("click", () => { if (ST.cmp >= 0 || ST.picking) { ST.cmp = -1; ST.picking = false; ST.pickV = null; return build(); } pause(); if (stage.querySelector(".sw-menu.cmpm")) return stage.querySelectorAll(".sw-menu").forEach(m => m.remove());
       const menu = menuAt("rowm cmpm"); h("b", "", menu, "和哪一段影片比？"); const row = h("div", "sw-mrow", menu);
@@ -694,7 +706,7 @@ DRAW.swing = (sec, host) => {
 
     /* ---- 存檔：把片段在網頁裡重播一次錄下來（照原速，幾秒的片段就等幾秒），再用分享功能存到相簿。比較中就存左右並排的畫面；開著骨架就一起畫進去 ---- */
     const exportClips = async (idx, withB) => {
-      audioCtx(); dlog("存檔開始", { n: idx.length, withB: !!withB, skel: !!ST.skel, zoom: !!ST.zoom, ctx: actx && actx.state, types: TYPES_A.filter(t => window.MediaRecorder && MediaRecorder.isTypeSupported(t)) }); pause(); const its = idx.map(i => ST.items[i]), total = its.reduce((a, it) => a + it.s.t1 - it.s.t0, 0), O = overlay(() => { stop.x = true; }), stop = { x: false }, close = () => { O.ov.remove(); build(); };
+      root.classList.add("sw-busy"); audioCtx(); dlog("存檔開始", { n: idx.length, withB: !!withB, skel: !!ST.skel, zoom: !!ST.zoom, ctx: actx && actx.state, types: TYPES_A.filter(t => window.MediaRecorder && MediaRecorder.isTypeSupported(t)) }); pause(); const its = idx.map(i => ST.items[i]), total = its.reduce((a, it) => a + it.s.t1 - it.s.t0, 0), O = overlay(() => { stop.x = true; }), stop = { x: false }, close = () => { root.classList.remove("sw-busy"); O.ov.remove(); build(); };
       const types = ["video/mp4;codecs=avc1.42E01E", "video/mp4", "video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm"], mime = window.MediaRecorder ? types.find(t => MediaRecorder.isTypeSupported(t)) : null, cv = document.createElement("canvas");
       const no = () => { O.bar.remove(); O.txt.textContent = "這個瀏覽器不能在網頁裡存影片"; O.cx.textContent = "關閉"; O.cx.onclick = close; };
       if (!mime || !cv.captureStream) return no();
