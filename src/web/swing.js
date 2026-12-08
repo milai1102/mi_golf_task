@@ -333,6 +333,8 @@ DRAW.swing = (sec, host) => {
     const box = h("div", "sw-empty", root); if (msg) h("p", "sw-err", box, msg);
     const b = h("button", "sw-pick need", box, "選影片"); b.type = "button"; b.addEventListener("click", () => picker.click());
     const c = h("button", "sw-pick sw-pcam", box, "開相機錄"); c.type = "button"; c.addEventListener("click", () => camera());
+    /* 剛錄的那一段沒有找到揮桿：整段錄影還在記憶體裡，讓使用者可以存下來（不然就白錄了）；重錄或選別的影片就丟掉 */
+    if (msg && ST.rawRec) { const f = ST.rawRec, r = h("button", "sw-raw", box, `存下剛才整段錄影（${(f.size / 1048576).toFixed(1)} MB）`); r.type = "button"; r.addEventListener("click", async () => { try { if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f] }); return; } } catch (e) { if (e && e.name === "AbortError") return; } const a = document.createElement("a"), u = URL.createObjectURL(f); a.href = u; a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); }); }
     h("p", "sw-note", box, "影片只在這台裝置上分析，不會上傳"); };
 
   const overlay = cancel => { stage.querySelectorAll(".sw-ov").forEach(e => e.remove()); const ov = h("div", "sw-ov", stage), bar = h("div", "sw-bar", ov), fill = h("i", "", bar), txt = h("div", "sw-txt", ov, "準備中…"), cx = h("button", "sw-cxl", ov, "取消"), dg = h("small", "sw-dg", ov); cx.type = "button"; cx.addEventListener("click", cancel); return { ov, bar, fill, txt, cx, dg }; };
@@ -347,7 +349,7 @@ DRAW.swing = (sec, host) => {
   const CAM = { tries: [{ min: 100, ideal: 120 }, { min: 50, ideal: 60 }, { ideal: 60 }], w: 1280, h: 720, bps: 6e6, max: 180, min: 3 };
   const camTypes = ["video/mp4;codecs=avc1.42E01E", "video/mp4", "video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm"];
   const camera = async () => {
-    ST.tok.x = true; const tok = ST.tok = { x: false }; halt(); const prevReplace = ST.replaceAll;
+    ST.tok.x = true; const tok = ST.tok = { x: false }; halt(); const prevReplace = ST.replaceAll; ST.rawRec = null;
     let stream = null, rec = null, tick = 0, lock = null, over = false; const stopAll = () => { clearInterval(tick); try { rec && rec.state !== "inactive" && rec.stop(); } catch (e) {} try { stream && stream.getTracks().forEach(t => t.stop()); } catch (e) {} try { lock && lock.release(); } catch (e) {} document.removeEventListener("visibilitychange", onHide); ST.camStop = null; };
     const quit = msg => { over = true; tok.x = true; stopAll(); ST.replaceAll = false; ST.cmpWith = null; if (ST.items.length) { build(); if (msg) flash(msg, 9000); } else empty(msg); };
     const mime = window.MediaRecorder ? camTypes.find(t => MediaRecorder.isTypeSupported(t)) : null;
@@ -366,7 +368,7 @@ DRAW.swing = (sec, host) => {
     const finish = () => { if (finishing || !rec) return; finishing = true; clearInterval(tick); go.disabled = true; txt.textContent = "整理錄影…"; try { rec.state !== "inactive" ? rec.stop() : done(); } catch (e) { done(); } };
     const done = () => { if (over) return; const secs = (performance.now() - t0) / 1000, blob = new Blob(chunks, { type: mime.split(";")[0] }); stopAll(); over = true; ST.cam = Object.assign(ST.cam || {}, { state: "done", secs, size: blob.size });
       if (secs < CAM.min || blob.size < 20000) { ST.replaceAll = false; return ST.items.length ? (build(), flash("錄得太短，沒有分析", 6000)) : empty("錄得太短，沒有分析。按「開始錄」之後做完整個揮桿再按停止"); }
-      const d = new Date(), z = n => String(n).padStart(2, "0"), file = new File([blob], `camera_${d.getFullYear()}${z(d.getMonth() + 1)}${z(d.getDate())}_${z(d.getHours())}${z(d.getMinutes())}.${mime.indexOf("mp4") >= 0 ? "mp4" : "webm"}`, { type: blob.type }); ST.replaceAll = prevReplace;
+      const d = new Date(), z = n => String(n).padStart(2, "0"), file = new File([blob], `camera_${d.getFullYear()}${z(d.getMonth() + 1)}${z(d.getDate())}_${z(d.getHours())}${z(d.getMinutes())}.${mime.indexOf("mp4") >= 0 ? "mp4" : "webm"}`, { type: blob.type }); ST.replaceAll = prevReplace; ST.rawRec = file;
       open(file, true).catch(e => { console.error(e); const why = "分析錄影時出了問題（" + String(e && e.message || e).slice(0, 80) + "）"; if (ST.items.length) { build(); flash(why, 9000); } else empty(why); }); };
     go.addEventListener("click", async () => { if (rec && rec.state === "recording") return finish(); if (rec) return;
       try { rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: CAM.bps }); } catch (e) { return quit("這個瀏覽器不能錄影（" + String(e && e.message || e).slice(0, 60) + "）"); }
@@ -378,7 +380,7 @@ DRAW.swing = (sec, host) => {
 
   /* ---- 選了影片：分析後加進清單（可以再加第二段影片，拿來和第一段比較） ---- */
   const open = async (file, direct) => {
-    if (ST.camStop && !direct) { try { ST.camStop(); } catch (e) {} } ST.tok.x = true; const tok = ST.tok = { x: false }; halt();
+    if (ST.camStop && !direct) { try { ST.camStop(); } catch (e) {} } if (!direct) ST.rawRec = null; ST.tok.x = true; const tok = ST.tok = { x: false }; halt();
     root.querySelectorAll(".sw-empty").forEach(e => e.remove()); stage.style.display = ""; panel.style.display = sheet.style.display = "none"; stage.classList.remove("cmp");
     const url = URL.createObjectURL(file), video = mkVideo(url); stage.replaceChildren(); const pane = h("div", "sw-pane", stage); pane.appendChild(video); video.className = "sw-fit";
     let lock = null; const back = msg => { tok.x = true; ST.cmpWith = null; ST.replaceAll = false; URL.revokeObjectURL(url); try { lock && lock.release(); } catch (e) {} if (ST.items.length) { build(); if (msg) flash(msg, 9000); } else empty(msg); };

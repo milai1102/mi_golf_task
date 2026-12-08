@@ -37,5 +37,8 @@ async def main():
             await pg.locator(".sw-acts button").nth(4).click(); await pg.wait_for_timeout(300); check("「換影片」先問：選影片／開相機錄／取消", await pg.locator(".sw-menu.addm button").all_text_contents() == ["選影片", "開相機錄", "取消"])
         else:
             em = await pg.locator(".sw-err").text_content() if await pg.locator(".sw-err").count() else ""; check("假畫面裡沒有人：不收，寫出原因", n == 0 and ("找不到" in em), em)
+            rb = await pg.evaluate("()=>{const b=document.querySelector('.sw-raw');if(!b)return null;const r=b.getBoundingClientRect();return {t:b.textContent,fit:r.left>=0&&r.right<=innerWidth&&b.scrollWidth<=b.clientWidth+1}}"); check("沒找到揮桿時可以把整段錄影存下來，按鈕沒有被截斷", bool(rb) and "MB" in rb["t"] and rb["fit"], rb); await pg.screenshot(path=O + "raw.png")
+            async with pg.expect_download(timeout=8000) as dl: await pg.locator(".sw-raw").click()
+            d = await dl.value; check("存下來的是錄影檔", d.suggested_filename.startswith("camera_"), d.suggested_filename)
         check("沒有程式錯誤", not errs, errs); print("全部通過" if not fails else f"失敗 {len(fails)} 項：{fails}"); await b.close()
 asyncio.run(main())
