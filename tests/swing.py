@@ -65,6 +65,8 @@ async def main():
         r = await A({**base, "trailElbow": 106}, {"trailElbow": {"mean": 90, "n": 6, "min": 78, "max": 106, "sd": 10}}); check("建議：後手肘看這段影片的平均（平均 90°，單一桿 106° 不警告）", not any(x[0] == "warn" for x in r["it"]), r)
         r = await A({**base, "finHands": 0.4}); check("建議：收桿雙手高過鼻子 0.4 身 →「收桿雙手太高」", r["it"][0][:3] == ["warn", "fin", "收桿雙手太高"], r)
         r = await A({**base, "finHands": 0.15}); check("建議：收桿雙手在頭旁邊 → ✓", [x[0] for x in r["it"]] == ["ok"] * 4, r)
+        r = await A({**base, "trailElbow": 120}, {"trailElbow": {"mean": 112, "n": 5, "min": 61, "max": 159, "sd": 40}}); check("建議：這段影片的後手肘每一桿差太多（61–159°）→ 寫「量不準，不判斷」，不警告", not any(x[0] == "warn" for x in r["it"]) and any("量不準" in x[2] for x in r["it"]), r)
+        r = await A({"spine": 30, "shW": 0.1, "miss": ["頂點的手肘", "收桿的手"]}); check("建議：關節看不清楚的項目不量，寫出哪幾項沒有量", any("看不清楚" in x[2] for x in r["it"]) and not any(x[0] == "warn" for x in r["it"]), r)
         r = await A({**base, "spine": 3, "shW": 0.9}); check("建議：正面拍的影片不判斷前傾和起身", [x[0] for x in r["it"]] == ["info", "ok"], r)
         r = await A({**base, "spine": 30}, None, {**base, "spine": 40, "topHands": 0.2}); check("建議：和右邊那一桿比，只列差得夠多的項目", r["cmp"] == ["站姿較直 10°", "頂點雙手較高 0.30 身"], r)
         if VID:
