@@ -309,6 +309,7 @@ DRAW.swing = (sec, host) => {
       try { await within(refine(video, D.swings[i], rt, res.fd), 40000); } catch (e) { rt.dead = true; console.error(e); ST.log.push("校正失敗 " + (e && e.message || e)); await sleep(300); } }
     if (tok.x) return; step("畫面"); clearInterval(tick);
     /* 一桿都找不到的影片不收：不能對時間、不能比較，留著也沒有用（使用者 2026-12-08） */
+    ST.last = { samples: res.samples, swings: D.swings, rejected: D.rejected, dur: video.duration, fd: res.fd };
     if (!D.swings.length) { const g0 = res.samples.filter(Boolean).length; return back(g0 < res.samples.length * 0.3 || g0 < 5 ? "這段影片裡找不到人，沒有加進來。全身要入鏡，從正後方拍" : "這段影片找不到完整的揮桿，沒有加進來。要先站好，再做一次完整的上桿到收桿（慢動作、剪過的影片認不出來）"); }
     try { lock && lock.release(); } catch (e) {}
     const got = res.samples.filter(Boolean).length, V = { id: ST.vids.length, tag: String.fromCharCode(65 + ST.vids.length % 26), name: file.name, url, el: video, el2: null, dur: video.duration, fd: res.fd, asp: video.videoWidth / video.videoHeight, samples: res.samples, rejected: D.rejected, scanMs: Math.round(performance.now() - t0) };
