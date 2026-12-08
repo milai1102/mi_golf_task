@@ -39,7 +39,7 @@ async def main():
         ctx = await b.new_context(viewport={"width": W, "height": 740}, device_scale_factor=2, color_scheme=SCH)
         pg = await ctx.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)[:300]))
         await pg.goto("http://localhost:8765/reports/swing.html"); await pg.wait_for_timeout(400)
-        check("空白畫面有「選影片」和不上傳的說明", await pg.locator(".sw-pick").count() == 1 and "不會上傳" in await pg.locator(".sw-note").text_content())
+        check("空白畫面有「選影片」「開相機錄」和不上傳的說明", await pg.locator(".sw-pick.need").count() == 1 and await pg.locator(".sw-pcam").count() == 1 and "不會上傳" in await pg.locator(".sw-note").text_content())
         tabs = await pg.evaluate("()=>[...document.querySelectorAll('#ptabs a')].map(a=>a.textContent)")
         check("頁籤有「揮桿」", "揮桿" in tabs, tabs)
         fit = await pg.evaluate("()=>{const n=document.getElementById('ptabs');return n.scrollWidth<=n.clientWidth+1 && [...n.children].every(a=>a.scrollWidth<=a.clientWidth+1)}")
