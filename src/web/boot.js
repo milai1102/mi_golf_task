@@ -24,4 +24,4 @@ function render() {
 }
 render();
 let rt, lastW = innerWidth;   // 手機捲動時網址列收合也會觸發 resize，只有寬度真的變了才重畫
-addEventListener("resize", () => { if (innerWidth === lastW) return; lastW = innerWidth; clearTimeout(rt); rt = setTimeout(render, 150); });
+addEventListener("resize", () => { if (innerWidth === lastW || document.querySelector(".sw-wrap")) return; lastW = innerWidth; clearTimeout(rt); rt = setTimeout(render, 150); });
