@@ -173,6 +173,7 @@ DRAW.swing = (sec, host) => {
     g.fillStyle = "#fff"; [0, 11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28].forEach(i => { if ((lm[i].visibility || 0) < 0.3) return; g.beginPath(); g.arc(x + lm[i].x * W, y + lm[i].y * H, lw * 1.1, 0, 7); g.fill(); }); };
   const fmt = t => { t = Math.max(0, t); const m = Math.floor(t / 60), s = Math.floor(t % 60); return m + ":" + String(s).padStart(2, "0"); };
   const sleep = ms => new Promise(r => setTimeout(r, ms));
+  const within = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error("等太久（" + Math.round(ms / 1000) + " 秒）")), ms))]);
   const base = new URL("vendor/mediapipe/", location.href).href;
   const picker = h("input", "", root); picker.type = "file"; picker.accept = "video/*"; picker.style.display = "none";
   const stage = h("div", "sw-stage", root), panel = h("div", "sw-panel", root), sheet = h("div", "sw-sheet", root); sheet.style.display = "none";
@@ -189,9 +190,9 @@ DRAW.swing = (sec, host) => {
     const lm = r && r.landmarks && r.landmarks[0], f = lm ? SWING.feat(lm, t, asp) : null; if (f) f.j = SWING.joints(lm); return f; };
   const poseAt = (video, t) => { const f = poseFull(video, t); if (f) delete f.j; return f; };
   /* 校正和分析用單張模式：每一格各算各的，不受前後畫格影響，同一段影片每次結果才會一樣 */
-  const poseStill = (video, t) => { let r, asp; try { asp = shrink(video); r = ST.pi.detect(small); } catch (e) { return null; } const lm = r && r.landmarks && r.landmarks[0], f = lm ? SWING.feat(lm, t, asp) : null; if (f) f.j = SWING.joints(lm); return f; };
+  const poseStill = (video, t) => { if (!ST.pi) return poseFull(video, t); let r, asp; try { asp = shrink(video); r = ST.pi.detect(small); } catch (e) { return null; } const lm = r && r.landmarks && r.landmarks[0], f = lm ? SWING.feat(lm, t, asp) : null; if (f) f.j = SWING.joints(lm); return f; };
   const lmNow = video => { try { shrink(video); const r = ST.pi.detect(small); return (r && r.landmarks && r.landmarks[0]) || null; } catch (e) { return null; } };
-  const poseImg = async video => { if (!ST.pi) ST.pi = await make("IMAGE", ST.delegate || "GPU"); try { shrink(video); const r = ST.pi.detect(small); return (r && r.landmarks && r.landmarks[0]) || null; } catch (e) { return null; } };
+  const poseImg = async video => { if (!ST.pi) { try { ST.pi = await within(make("IMAGE", ST.delegate || "GPU"), 20000); } catch (e) { return null; } } try { shrink(video); const r = ST.pi.detect(small); return (r && r.landmarks && r.landmarks[0]) || null; } catch (e) { return null; } };
 
   const seekTo = (video, t) => new Promise(res => {
     let done = false; const fin = () => { if (done) return; done = true; video.removeEventListener("seeked", fin); res(); };
@@ -216,7 +217,7 @@ DRAW.swing = (sec, host) => {
       video.requestVideoFrameCallback(onFrame); };
     const stepScan = async () => { seekMode = true; video.pause(); let t = lastT < 0 ? 0 : lastT + 1 / C.hz; while (!ended && !tok.x && t < dur) { await seekTo(video, t); await frameReady(video); push(t); t += 1 / C.hz; } finish(); };
     const wd = setInterval(() => { if (ended) return; if (tok.x) return finish(); if (seekMode) return; const idle = performance.now() - lastFrame;
-      if (video.ended || (dur && video.currentTime >= dur - 0.05)) return finish();
+      if (video.ended || (dur && video.currentTime >= dur - 0.05) || (dur && lastT >= dur - 0.7 && idle > 1500)) return finish();
       if (document.hidden) { lastFrame = performance.now(); return; }
       if (idle > 2500 && video.paused) video.play().catch(() => {});
       if (idle > 7000) stepScan(); }, 500);
@@ -228,7 +229,7 @@ DRAW.swing = (sec, host) => {
   /* ---- 校正關鍵畫面並記下分析要用的關節：頂點到擊球之間逐格看，擊球＝雙手回到最接近站姿位置的那一格 ---- */
   const refine = async (video, S, tok, fd) => {
     const K = S.keys, mid = t => (Math.floor(t / fd) + 0.5) * fd, step = Math.max(1, Math.round(Math.max(fd, 1 / 60, (K.hit + 0.25 - K.top + 0.25) / 60) / fd)) * fd, a = mid(Math.max(S.t0, K.top - 0.25)), b = Math.min(S.t1, K.hit + 0.25), pts = [];
-    S.pose = {}; if (!ST.pi) ST.pi = await make("IMAGE", ST.delegate || "GPU");
+    S.pose = {}; if (!ST.pi && !ST.piFail) { try { let no = ""; try { no = localStorage.getItem("__swing_nopi") || ""; } catch (e) {} if (no) throw new Error("測試：不用單張模式"); ST.pi = await within(make("IMAGE", ST.delegate || "GPU"), 20000); } catch (e) { ST.piFail = String(e && e.message || e); console.error(e); } }
     for (let t = a; t <= b + 1e-6 && pts.length < 90; t += step) { if (tok.x) return; await seekTo(video, t); await frameReady(video); const f = poseStill(video, t); if (f) pts.push(f); }
     const grab = async (name, t) => { await seekTo(video, mid(t)); await frameReady(video); const f = poseStill(video, t); if (f) S.pose[name] = f.j; return f; };
     if (!S.loose) {
@@ -259,7 +260,7 @@ DRAW.swing = (sec, host) => {
     const b = h("button", "sw-pick need", box, "選影片"); b.type = "button"; b.addEventListener("click", () => picker.click());
     h("p", "sw-note", box, "影片只在這台裝置上分析，不會上傳"); };
 
-  const overlay = cancel => { stage.querySelectorAll(".sw-ov").forEach(e => e.remove()); const ov = h("div", "sw-ov", stage), bar = h("div", "sw-bar", ov), fill = h("i", "", bar), txt = h("div", "sw-txt", ov, "準備中…"), cx = h("button", "sw-cxl", ov, "取消"); cx.type = "button"; cx.addEventListener("click", cancel); return { ov, bar, fill, txt, cx }; };
+  const overlay = cancel => { stage.querySelectorAll(".sw-ov").forEach(e => e.remove()); const ov = h("div", "sw-ov", stage), bar = h("div", "sw-bar", ov), fill = h("i", "", bar), txt = h("div", "sw-txt", ov, "準備中…"), cx = h("button", "sw-cxl", ov, "取消"), dg = h("small", "sw-dg", ov); cx.type = "button"; cx.addEventListener("click", cancel); return { ov, bar, fill, txt, cx, dg }; };
   const mkVideo = url => { const v = document.createElement("video"); v.playsInline = true; v.muted = true; v.preload = "auto"; v.setAttribute("playsinline", ""); v.setAttribute("webkit-playsinline", ""); v.src = url; return v; };
   const ready = v => new Promise((res, rej) => { if (v.readyState >= 1) return res(); v.addEventListener("loadedmetadata", res, { once: true }); v.addEventListener("error", () => rej(new Error("decode")), { once: true }); setTimeout(() => rej(new Error("timeout")), 20000); });
 
@@ -270,39 +271,42 @@ DRAW.swing = (sec, host) => {
     const url = URL.createObjectURL(file), video = mkVideo(url); stage.replaceChildren(); const pane = h("div", "sw-pane", stage); pane.appendChild(video); video.className = "sw-fit";
     let lock = null; const back = msg => { tok.x = true; URL.revokeObjectURL(url); try { lock && lock.release(); } catch (e) {} if (ST.items.length) { build(); if (msg) flash(msg); } else empty(msg); };
     try { await ready(video); } catch (e) { return back("這段影片打不開，請換一段"); }
-    await seekTo(video, Math.min(0.2, (video.duration || 1) / 2)); if (tok.x) return;
+    try { video.muted = true; await within(video.play(), 1500); await sleep(120); video.pause(); } catch (e) {}
+    await seekTo(video, Math.min(0.2, (video.duration || 1) / 2)); await frameReady(video); if (tok.x) return;
     const ans = await new Promise(res => { const ov = h("div", "sw-ov sw-cf", stage); h("div", "sw-txt", ov, `這段影片長 ${fmt(video.duration)}，要分析嗎？`); const ok = h("button", "sw-save", ov, "開始分析"), re = h("button", "sw-cxl", ov, "重選"), cx = h("button", "sw-cxl", ov, "取消"); ok.type = re.type = cx.type = "button"; h("small", "", ov, "只在這台裝置上分析，不會上傳");
       ok.addEventListener("click", () => res("go")); re.addEventListener("click", () => { res("re"); picker.click(); }); cx.addEventListener("click", () => res("no")); });
     stage.querySelectorAll(".sw-ov").forEach(e => e.remove()); if (tok.x) return; if (ans !== "go") return back();
-    const O = overlay(() => back()); try { lock = navigator.wakeLock && await navigator.wakeLock.request("screen"); } catch (e) {}
+    const O = overlay(() => back()); ST.log = []; let stepN = "", stepT = performance.now(); const step = n => { stepN = n; stepT = performance.now(); ST.log.push(n); O.dg.textContent = ""; }, tick = setInterval(() => { if (tok.x || !O.ov.isConnected) return clearInterval(tick); const w = (performance.now() - stepT) / 1000; if (w > 8) O.dg.textContent = `停在「${stepN}」${Math.round(w)} 秒。太久的話按取消再選一次`; }, 1000);
+    step("準備"); try { lock = navigator.wakeLock && await navigator.wakeLock.request("screen"); } catch (e) {}
     try { await ready(video); } catch (e) { return back("這個檔案打不開。請選手機錄的影片（.mov 或 .mp4）"); }
     if (tok.x) return;
     if (!(video.duration > 0.5) || !isFinite(video.duration) || !video.videoWidth) return back("讀不到這段影片的畫面，換一段試試");
     try { O.txt.textContent = "載入姿勢辨識…"; await loadPose(); } catch (e) { console.error(e); return back("姿勢辨識載入失敗。確認網路後再試一次"); }
     if (tok.x) return;
     /* 第一次辨識要花幾秒準備，先對第一格跑一次暖機；順便量這台裝置算一格要多久，用顯示晶片反而很慢的就改用處理器算 */
-    await seekTo(video, 0); await frameReady(video); poseAt(video, 0);
+    await seekTo(video, 0); await frameReady(video); step("暖機"); poseAt(video, 0);
     const bench = () => { const t1 = performance.now(); for (let i = 0; i < 3; i++) poseAt(video, 0); return (performance.now() - t1) / 3; };
     let ms = bench();
     if (ms > 120 && ST.delegate === "GPU" && !ST.tried) { ST.tried = true; const old = ST.pl, oldMs = ms; try { O.txt.textContent = "調整辨識方式…"; await sleep(30); ST.pl = await make("VIDEO", "CPU"); ST.delegate = "CPU"; poseAt(video, 0); ms = bench(); if (ms > oldMs) { ST.pl.close && ST.pl.close(); ST.pl = old; ST.delegate = "GPU"; ms = oldMs; } else old.close && old.close(); } catch (e) { ST.pl = old; ST.delegate = "GPU"; } }
     ST.dms = ms; if (tok.x) return;
-    const t0 = performance.now(); let found = 0, lastDet = 0;
-    let res = await scan(video, tok, (p, samples) => { O.fill.style.width = Math.round(p * 100) + "%";
+    const t0 = performance.now(); let found = 0, lastDet = 0; step("找揮桿");
+    let res = await scan(video, tok, (p, samples) => { stepT = performance.now(); O.fill.style.width = Math.round(p * 100) + "%";
       if (performance.now() - lastDet > 1500) { lastDet = performance.now(); found = SWING.detect(samples, video.duration).swings.length; }
       O.txt.textContent = `找揮桿 ${Math.round(p * 100)}%` + (found ? `・已找到 ${found} 桿` : ""); });
-    if (tok.x) return;
+    if (tok.x) return; step("整理"); O.txt.textContent = "整理中…"; await sleep(0);
     /* 邊播邊取的畫格太稀（裝置太慢、播放被系統暫停）就改成一格一格跳著重掃，寧可慢也不要漏掉揮桿 */
-    if (res.frames < video.duration * SWING.CFG.hz * 0.55) res = await scan(video, tok, p => { O.fill.style.width = Math.round(p * 100) + "%"; O.txt.textContent = `仔細找揮桿 ${Math.round(p * 100)}%`; }, true);
+    if (res.frames < video.duration * SWING.CFG.hz * 0.55) { step("仔細找揮桿"); res = await scan(video, tok, p => { stepT = performance.now(); O.fill.style.width = Math.round(p * 100) + "%"; O.txt.textContent = `仔細找揮桿 ${Math.round(p * 100)}%`; }, true); }
     if (tok.x) return;
     let D = SWING.detect(res.samples, video.duration);
     if (!D.swings.length) { const D2 = SWING.detect(res.samples, video.duration, { relax: true }); if (D2.swings.length) D = D2; }
-    if (D.swings.length <= 40) for (let i = 0; i < D.swings.length; i++) { if (tok.x) return; O.txt.textContent = `校正關鍵畫面 ${i + 1}/${D.swings.length}`; O.fill.style.width = Math.round(100 * i / D.swings.length) + "%"; try { await refine(video, D.swings[i], tok, res.fd); } catch (e) { console.error(e); } }
-    if (tok.x) return;
+    if (D.swings.length <= 40) for (let i = 0; i < D.swings.length; i++) { if (tok.x) return; step(`校正關鍵畫面 ${i + 1}/${D.swings.length}`); O.txt.textContent = `校正關鍵畫面 ${i + 1}/${D.swings.length}`; O.fill.style.width = Math.round(100 * i / D.swings.length) + "%"; const rt = { dead: false, get x() { return tok.x || this.dead; } };
+      try { await within(refine(video, D.swings[i], rt, res.fd), 40000); } catch (e) { rt.dead = true; console.error(e); ST.log.push("校正失敗 " + (e && e.message || e)); await sleep(300); } }
+    if (tok.x) return; step("畫面"); clearInterval(tick);
     try { lock && lock.release(); } catch (e) {}
     const got = res.samples.filter(Boolean).length, V = { id: ST.vids.length, tag: String.fromCharCode(65 + ST.vids.length % 26), name: file.name, url, el: video, el2: null, dur: video.duration, fd: res.fd, asp: video.videoWidth / video.videoHeight, samples: res.samples, rejected: D.rejected, scanMs: Math.round(performance.now() - t0) };
     V.frame = SWING.framing(D.swings.length ? res.samples.filter(z => z && D.swings.some(S => z.t >= S.t0 && z.t <= S.t1)) : res.samples);
     ST.vids.push(V); const first = ST.items.length;
-    if (D.swings.length) D.swings.forEach((S, i) => { S.box = SWING.bbox(res.samples, S); S.m = SWING.analyze(S, V.asp); ST.items.push({ v: V, s: S, n: i + 1 }); });
+    if (D.swings.length) D.swings.forEach((S, i) => { S.box = SWING.bbox(res.samples, S); try { S.m = SWING.analyze(S, V.asp); } catch (e) { console.error(e); S.m = null; } ST.items.push({ v: V, s: S, n: i + 1 }); });
     else { V.note = got < res.samples.length * 0.3 || got < 5 ? "畫面裡找不到人。全身要入鏡，再錄一次試試" : "沒有找到完整的揮桿（要先站好，再做一次完整的上桿到收桿）"; ST.items.push({ v: V, s: { t0: 0, t1: video.duration, keys: null }, n: 0, whole: true }); }
     ST.k = first; ST.cmp = -1; ST.picking = false; build();
   };
@@ -467,6 +471,6 @@ DRAW.swing = (sec, host) => {
     (async () => { const auto = ST.auto; ST.auto = false; const vb = vidB(); try { await ready(vidA()); if (vb) await ready(vb); } catch (e) {} if (dead) return; layout(); vidA().playbackRate = ST.rate; const t = cur().keys && B() ? cur().keys.addr : cur().t0; await Promise.all([seekTo(vidA(), t), syncB(t)]); if (dead) return; layout(); paint(); await drawSkel(); if (auto && !B()) play(); })();
   };
 
-  picker.addEventListener("change", () => { const f = picker.files && picker.files[0]; picker.value = ""; if (f) open(f).catch(e => { console.error(e); if (ST.items.length) build(); else empty("分析時出了問題，請再選一次影片"); }); });
+  picker.addEventListener("change", () => { const f = picker.files && picker.files[0]; picker.value = ""; if (f) open(f).catch(e => { console.error(e); const why = "分析時出了問題，請再選一次影片（" + String(e && e.message || e).slice(0, 80) + "；停在 " + ((ST.log || []).slice(-1)[0] || "開始") + "）"; ST.tok.x = true; try { if (ST.items.length) { build(); flash(why); } else empty(why); } catch (e2) { console.error(e2); stage.replaceChildren(); ST.vids = []; ST.items = []; empty(why); } }); });
   empty();
 };
