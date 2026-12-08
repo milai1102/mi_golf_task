@@ -15,9 +15,11 @@ const SWING = (() => {
     backMax: 3.5,    /* 上桿最長幾秒（從起桿到頂點） */
     downMax: 0.9,    /* 下桿最長幾秒（頂點到擊球） */
     thruMax: 1.5,    /* 擊球到收桿最長幾秒 */
-    pre: 1.0,        /* 片段至少包含起桿前幾秒的站姿 */
+    preHit: 2.5,     /* 片段：擊球前幾秒開始 */
+    postHit: 1.5,    /* 片段：擊球後幾秒結束 */
+    pre: 0.5,        /* 上桿特別慢時，至少留起桿前幾秒 */
     preMax: 2,       /* 站姿最多往前留幾秒 */
-    post: 1.5,       /* 收桿後多留幾秒 */
+    post: 0.5,       /* 收桿特別晚時，至少留收桿後幾秒 */
     gapMax: 0.45     /* 連續這麼久沒抓到人，就當作中斷 */
   }, ((typeof REPORT !== "undefined" && REPORT.sections.find(x => x.kind === "swing")) || { data: {} }).data.cfg || {});
 
@@ -95,11 +97,12 @@ const SWING = (() => {
       let a0 = take, miss = 0; const lim = Math.max(0, take - Math.round(C.preMax * C.hz));
       for (let i = take - 1; i >= lim; i--) { const ok = h[i] === h[i] && h[i] <= C.low && v[i] < C.stillV * 1.6; if (ok) { a0 = i; miss = 0; } else if (++miss > C.hz * 0.5) break; }
       const prevEnd = out.length ? out[out.length - 1].t1 : 0;
-      let t0 = Math.min(T(a0) - 0.3, T(take) - C.pre); t0 = Math.max(0, prevEnd, t0);
       const tTake = T(take), tTop = T(pa), tHit = T(hitI), tFin = T(fi);
+      /* 片段以擊球為準往前、往後各取固定的長度（擊球是抓得最準的時間點，每一桿長度也一樣）；上桿特別慢或收桿特別晚才往外多留 */
+      let t0 = Math.min(tHit - C.preHit, tTake - C.pre); t0 = Math.max(0, prevEnd, t0);
       if (tTop - tTake < 0.25 && !loose) { why("上桿太短"); continue; }
       if (tTake < prevEnd - 0.01) { why("和上一桿重疊"); continue; }
-      let t1 = tFin + C.post; if (dur) t1 = Math.min(t1, dur);
+      let t1 = Math.max(tHit + C.postHit, tFin + C.post); if (dur) t1 = Math.min(t1, dur);
       out.push({ t0, t1, lim: Math.max(0, prevEnd), loose, keys: { addr: Math.max(t0, tTake - 0.3), take: Math.min(tTake, tTop), top: tTop, hit: tHit, fin: tFin } });
       r++;
     }
@@ -269,7 +272,7 @@ DRAW.swing = (sec, host) => {
     ST.tok.x = true; const tok = ST.tok = { x: false }; halt();
     root.querySelectorAll(".sw-empty").forEach(e => e.remove()); stage.style.display = ""; panel.style.display = sheet.style.display = "none"; stage.classList.remove("cmp");
     const url = URL.createObjectURL(file), video = mkVideo(url); stage.replaceChildren(); const pane = h("div", "sw-pane", stage); pane.appendChild(video); video.className = "sw-fit";
-    let lock = null; const back = msg => { tok.x = true; ST.cmpWith = null; ST.replaceAll = false; URL.revokeObjectURL(url); try { lock && lock.release(); } catch (e) {} if (ST.items.length) { build(); if (msg) flash(msg); } else empty(msg); };
+    let lock = null; const back = msg => { tok.x = true; ST.cmpWith = null; ST.replaceAll = false; URL.revokeObjectURL(url); try { lock && lock.release(); } catch (e) {} if (ST.items.length) { build(); if (msg) flash(msg, 9000); } else empty(msg); };
     try { await ready(video); } catch (e) { return back("這段影片打不開，請換一段"); }
     try { video.muted = true; await within(video.play(), 1500); await sleep(120); video.pause(); } catch (e) {}
     await seekTo(video, Math.min(0.2, (video.duration || 1) / 2)); await frameReady(video); if (tok.x) return;
@@ -302,6 +305,8 @@ DRAW.swing = (sec, host) => {
     if (D.swings.length <= 40) for (let i = 0; i < D.swings.length; i++) { if (tok.x) return; step(`校正關鍵畫面 ${i + 1}/${D.swings.length}`); O.txt.textContent = `校正關鍵畫面 ${i + 1}/${D.swings.length}`; O.fill.style.width = Math.round(100 * i / D.swings.length) + "%"; const rt = { dead: false, get x() { return tok.x || this.dead; } };
       try { await within(refine(video, D.swings[i], rt, res.fd), 40000); } catch (e) { rt.dead = true; console.error(e); ST.log.push("校正失敗 " + (e && e.message || e)); await sleep(300); } }
     if (tok.x) return; step("畫面"); clearInterval(tick);
+    /* 一桿都找不到的影片不收：不能對時間、不能比較，留著也沒有用（使用者 2026-12-08） */
+    if (!D.swings.length) { const g0 = res.samples.filter(Boolean).length; return back(g0 < res.samples.length * 0.3 || g0 < 5 ? "這段影片裡找不到人，沒有加進來。全身要入鏡，從正後方拍" : "這段影片找不到完整的揮桿，沒有加進來。要先站好，再做一次完整的上桿到收桿（慢動作、剪過的影片認不出來）"); }
     try { lock && lock.release(); } catch (e) {}
     const got = res.samples.filter(Boolean).length, V = { id: ST.vids.length, tag: String.fromCharCode(65 + ST.vids.length % 26), name: file.name, url, el: video, el2: null, dur: video.duration, fd: res.fd, asp: video.videoWidth / video.videoHeight, samples: res.samples, rejected: D.rejected, scanMs: Math.round(performance.now() - t0) };
     V.frame = SWING.framing(D.swings.length ? res.samples.filter(z => z && D.swings.some(S => z.t >= S.t0 && z.t <= S.t1)) : res.samples);
@@ -338,7 +343,7 @@ DRAW.swing = (sec, host) => {
     mkPane(A(), vidA()); if (B()) mkPane(B(), vidB()); stage.classList.toggle("cmp", panes.length > 1);
 
     if (ST.note) h("p", "sw-err", panel, ST.note);
-    const msg = h("p", "sw-msg", panel); msg.style.display = "none"; let msgT = 0; flash = t => { msg.textContent = t; msg.style.display = t ? "" : "none"; clearTimeout(msgT); if (t && !ST.picking) msgT = setTimeout(() => (msg.style.display = "none"), 3500); };
+    const msg = h("p", "sw-msg", panel); msg.style.display = "none"; let msgT = 0; flash = (t, ms) => { msg.textContent = t; msg.style.display = t ? "" : "none"; clearTimeout(msgT); if (t && !ST.picking) msgT = setTimeout(() => (msg.style.display = "none"), ms || 3500); };
     const keys = h("div", "sw-keys", stage), kb = {};
     KEYS.forEach(([k, name]) => { const b = h("button", "", keys, name); b.type = "button"; kb[k] = b; b.addEventListener("click", () => { const K = cur().keys; if (!K) return; pause(); go(K[k]); }); });
     const bMore = h("button", "more", keys, "詳細"); bMore.type = "button"; bMore.addEventListener("click", () => { pause(); ST.full = true; showSheet(); });
