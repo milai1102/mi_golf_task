@@ -135,7 +135,7 @@ body.tabs-top{padding-bottom:0!important}body.tabs-top .ptabs{position:sticky;to
 .sw-list button small{font-size:11px;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}
 .sw-list button.on small{color:var(--surface);opacity:.75}
 .sw-list button.on2{border:2px solid #16a34a;color:#16a34a}
-.sw-acts{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
+.sw-acts{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
 .sw-acts button{height:40px;font-size:14px;letter-spacing:-.02em;padding:0;white-space:nowrap;color:var(--ink2)}
 .sw-acts button.sm{font-size:12.5px}
 .sw-panel .sw-acts button.sw-del.sure{background:#dc2626;border-color:#dc2626;color:#fff}
@@ -227,6 +227,19 @@ body.tabs-top{padding-bottom:0!important}body.tabs-top .ptabs{position:sticky;to
 .sw-keep button{font:inherit;font-size:16px;font-weight:800;height:46px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--ink);cursor:pointer;flex:0 0 96px}
 .sw-keep button.sw-kgo{flex:1 1 auto;background:#16a34a;border-color:#16a34a;color:#fff}
 .sw-keep button.sure{background:#dc2626;border-color:#dc2626;color:#fff}
+.sw-hback{font:inherit;font-size:16px;font-weight:700;height:46px;padding:0 18px;margin:0 0 22px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--ink);cursor:pointer}
+.sw-delv{position:absolute;right:6px;top:44px;z-index:2;font:inherit;font-size:13px;font-weight:700;height:32px;padding:0 10px;border-radius:9px;border:1px solid rgba(255,120,120,.8);background:rgba(0,0,0,.5);color:#ffd5d5;cursor:pointer;touch-action:manipulation}
+.sw-stage.cmp .sw-delv,.sw-stage:has(.sw-menu) .sw-delv,.sw-stage:has(.sw-full) .sw-delv,.sw-stage:has(.sw-ov) .sw-delv{display:none}
+.sw-ov.sw-dq{grid-template-columns:1fr auto;padding-top:56px}
+.sw-dq .sw-txt{grid-column:1/3}
+.sw-save.sw-dyes{background:#dc2626}
+.sw-menu.sw-modal{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.72);justify-content:center;align-items:center;gap:16px;padding:24px}
+.sw-menu.sw-modal>b{font-size:20px;font-weight:800;color:#fff}
+.sw-modal .sw-mrow{flex-direction:column;gap:12px;width:100%;max-width:340px}
+.sw-modal .sw-mrow button{flex:0 0 auto;height:58px;font-size:19px}
+.sw-modal .sw-mrow button.cx{flex:0 0 auto;height:50px;font-size:17px}
+.sw-frm{margin:12px 0 0;color:var(--trend);font-size:14px;font-weight:700}
+.sw-full .sw-frm{color:#fdba74}
 /*r4end*/
 nav{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 8px}
 nav a{font-size:13px;color:var(--ink2);text-decoration:none;border:1px solid var(--border);border-radius:999px;padding:4px 12px;background:var(--surface)}
