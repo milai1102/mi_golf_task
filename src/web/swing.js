@@ -715,7 +715,7 @@ DRAW.swing = (sec, host) => {
         if (!started) { rec.start(200); started = true; } else { try { rec.resume(); } catch (e) {} }
         await new Promise(res => { let fin = false; const end = () => { if (fin) return; fin = true; aStop(); video.pause(); const vb = two && vidB(); vb && vb.pause(); res(); };
           const stepF = (now, meta) => { if (fin) return; const t = video.currentTime; aSync(meta && meta.mediaTime != null ? meta.mediaTime : t, S); if (two) { const b = B(), vb = vidB(), tb = SWING.mapT(S, b.s, t), r = Math.max(0.1, Math.min(8, SWING.phaseRate(S, b.s, t))); if (Math.abs(vb.playbackRate - r) > 0.02) vb.playbackRate = r; if (Math.abs(vb.currentTime - tb) > 0.2) vb.currentTime = tb; if (vb.paused) vb.play().catch(() => {}); }
-            draw(video); const p = Math.min(100, Math.round(100 * (doneT + t - S.t0) / total)); O.fill.style.width = p + "%"; O.txt.textContent = `製作影片 ${p}%`;
+            draw(video); /* 製作影片時畫面上看到的也要有紅線，和存出去的一樣（使用者 2026-12-08 23:47：不然會以為沒有存到軌跡） */ if (two) drawBall(); else if (panes[0]) { const P0 = panes[0], g0 = P0.bl.getContext("2d"); g0.clearRect(0, 0, P0.bl.width, P0.bl.height); if (exS && exS.ball) ballPaint(g0, exS.ball, video.currentTime, 0, 0, P0.bl.width, P0.bl.height); } const p = Math.min(100, Math.round(100 * (doneT + t - S.t0) / total)); O.fill.style.width = p + "%"; O.txt.textContent = `製作影片 ${p}%`;
             if (stop.x || t >= S.t1 - 0.02 || video.ended) return end(); if (video.requestVideoFrameCallback) video.requestVideoFrameCallback(stepF); else requestAnimationFrame(stepF); };
           video.addEventListener("ended", end, { once: true }); video.play().then(() => stepF()).catch(end); setTimeout(end, (S.t1 - S.t0 + 4) * 1000); });
         draw(video); await sleep(120); try { rec.pause(); } catch (e) {} doneT += S.t1 - S.t0; }
@@ -727,7 +727,7 @@ DRAW.swing = (sec, host) => {
       /* 做好就直接叫出手機的儲存／分享選單，不再多按一次「儲存」（使用者 2026-12-08 23:35：按了存檔就應該直接存）。
          瀏覽器規定分享一定要緊接在使用者按下去之後；影片要做好幾秒，有時瀏覽器會拒絕（NotAllowedError），那時才留下「儲存」讓使用者按 */
       let auto = ""; try { if (!stop.x && navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file] }); dlog("直接分享", "ok"); return close(); } } catch (e) { auto = String(e && e.name || e); dlog("直接分享", auto); }
-      const sv = h("button", "sw-save need", O.ov, "儲存"), cl = h("button", "sw-cxl", O.ov, "關閉"); sv.type = cl.type = "button"; cl.addEventListener("click", close);
+      const sv = h("button", "sw-save need", O.ov, "存到手機"), cl = h("button", "sw-cxl", O.ov, "關閉"); sv.type = cl.type = "button"; cl.addEventListener("click", close);
       sv.addEventListener("click", async () => { try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file] }); return close(); } } catch (e) { if (e && e.name === "AbortError") return; }
         const a = document.createElement("a"), u = URL.createObjectURL(file); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); close(); }); };
     /* 存檔的選單：這一桿／（比較中）左右並排／全部合成一段 */

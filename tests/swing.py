@@ -125,10 +125,12 @@ async def main():
                 await pg.locator(".sw-ctl .sw-play").click()
             async def export(n):
                 await pg.locator(".sw-acts button").nth(3).click(); await pg.wait_for_timeout(200); mb = await pg.evaluate("()=>{const m=document.querySelector('.sw-menu.sw-modal');if(!m)return null;const r=m.getBoundingClientRect(),bs=[...m.querySelectorAll('button')].map(b=>b.getBoundingClientRect());return {full:r.width>=innerWidth-1&&r.height>=innerHeight-1,inside:bs.every(b=>b.top>=0&&b.bottom<=innerHeight&&b.left>=0&&b.right<=innerWidth),title:m.querySelector('b').textContent,play:document.elementFromPoint(...(()=>{const p=document.querySelector('.sw-play').getBoundingClientRect();return [p.left+p.width/2,p.top+p.height/2]})()).closest('.sw-modal')!==null}}"); (check("存檔跳出獨立的對話框（蓋住整個畫面，播放鍵按不到），問要存哪些", bool(mb) and mb["full"] and mb["inside"] and mb["play"] and "要存哪些" in mb["title"], mb), await pg.screenshot(path=O + "savemenu.png")) if n == 0 else None; await pg.locator(".sw-menu .sw-mrow button").nth(n).click()
+                inkmax = 0
                 for i in range(400):
                     await pg.wait_for_timeout(500)
                     if await pg.locator(".sw-save").count(): break
-                ex = await pg.evaluate("()=>window.__swing.lastExport"); await pg.screenshot(path=O + "saved.png"); await pg.locator(".sw-ov .sw-cxl").click(); await pg.wait_for_timeout(500); return ex
+                    inkmax = max(inkmax, await pg.evaluate("()=>{const c=document.querySelectorAll('.sw-in canvas')[2];if(!c||!c.width)return 0;const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let n=0;for(let i=3;i<d.length;i+=16)if(d[i]>0)n++;return n}"))
+                ex = await pg.evaluate("()=>window.__swing.lastExport"); check("製作影片時，畫面上也看得到紅線（和存出去的一樣）", not (ex and ex.get("ball", 0) > 0 and not ex["two"]) or inkmax > 0, (inkmax, ex)) if n == 0 else None; await pg.screenshot(path=O + "saved.png"); await pg.locator(".sw-ov .sw-cxl").click(); await pg.wait_for_timeout(500); return ex
             async def save_last(tag):
                 nm = await pg.evaluate("()=>window.__swing.lastFile.name"); b64 = await pg.evaluate("async()=>{const b=await window.__swing.lastFile.arrayBuffer();let s='';const u=new Uint8Array(b);for(let i=0;i<u.length;i+=0x8000)s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));return btoa(s)}")
                 import base64; path = O + tag + "." + nm.split(".")[-1]; open(path, "wb").write(base64.b64decode(b64)); return path
