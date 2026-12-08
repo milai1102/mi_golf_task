@@ -15,9 +15,9 @@ const SWING = (() => {
     backMax: 3.5,    /* 上桿最長幾秒（從起桿到頂點） */
     downMax: 0.9,    /* 下桿最長幾秒（頂點到擊球） */
     thruMax: 1.5,    /* 擊球到收桿最長幾秒 */
-    pre: 1.0,        /* 片段至少包含起桿前幾秒的站姿 */
+    pre: 1.0,        /* 片段從起桿前幾秒開始（站姿只留這麼多，不把前面站著不動的時間都放進來） */
     preMax: 2,       /* 站姿最多往前留幾秒 */
-    post: 1.5,       /* 收桿後多留幾秒 */
+    post: 1.0,       /* 收桿後多留幾秒 */
     gapMax: 0.45     /* 連續這麼久沒抓到人，就當作中斷 */
   }, ((typeof REPORT !== "undefined" && REPORT.sections.find(x => x.kind === "swing")) || { data: {} }).data.cfg || {});
 
@@ -95,7 +95,7 @@ const SWING = (() => {
       let a0 = take, miss = 0; const lim = Math.max(0, take - Math.round(C.preMax * C.hz));
       for (let i = take - 1; i >= lim; i--) { const ok = h[i] === h[i] && h[i] <= C.low && v[i] < C.stillV * 1.6; if (ok) { a0 = i; miss = 0; } else if (++miss > C.hz * 0.5) break; }
       const prevEnd = out.length ? out[out.length - 1].t1 : 0;
-      let t0 = Math.min(T(a0) - 0.3, T(take) - C.pre); t0 = Math.max(0, prevEnd, t0);
+      let t0 = T(take) - C.pre; t0 = Math.max(0, prevEnd, t0);
       const tTake = T(take), tTop = T(pa), tHit = T(hitI), tFin = T(fi);
       if (tTop - tTake < 0.25 && !loose) { why("上桿太短"); continue; }
       if (tTake < prevEnd - 0.01) { why("和上一桿重疊"); continue; }
