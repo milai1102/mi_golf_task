@@ -106,8 +106,8 @@ async def main():
             await pg.keyboard.press("ArrowLeft"); await pg.wait_for_timeout(200); await pg.keyboard.press("ArrowLeft"); await pg.wait_for_timeout(300); t2 = await cur(); check("鍵盤 ← 後退一格", abs((t1 - t2) - 2 * fd) < 0.015, (t1, t2))
             check("沒有「一格」按鈕了，那一列只有播放和速度", await pg.locator(".sw-ctl button").count() == 2)
             jb = await pg.locator(".sw-jog").bounding_box(); x0, y0 = jb["x"] + jb["width"] / 2, jb["y"] + jb["height"] / 2
-            await pg.mouse.move(x0, y0); await pg.mouse.down(); await pg.mouse.move(x0 - 55, y0, steps=6); await pg.mouse.up(); await pg.wait_for_timeout(400); t3 = await cur()
-            check("滾輪往左拖 55 像素＝前進 5 格", abs((t3 - t2) - 5 * fd) < 0.02, (t2, t3, fd))
+            await pg.mouse.move(x0, y0); await pg.mouse.down(); await pg.mouse.move(x0 - 30, y0, steps=6); await pg.mouse.up(); await pg.wait_for_timeout(400); t3 = await cur()
+            check("滾輪往左拖 30 像素＝前進 5 格（一格 6 像素）", abs((t3 - t2) - 5 * fd) < 0.02, (t2, t3, fd))
             ng = await pg.evaluate("()=>window.__swing.nudges||0"); check("一般的瀏覽器跳畫面時不需要「播一下再停」的補救（iPhone 畫面不更新時才會用到）", ng <= 1, ng)
             await pg.locator(".sw-ctl button").nth(1).click(); r1 = await pg.locator(".sw-ctl button").nth(1).text_content(); check("速度切到 0.5×", r1 == "0.5×", r1)
             await pg.locator(".sw-ctl .sw-play").click(); await pg.wait_for_timeout(1200); pr = await pg.evaluate("()=>[window.__swing.video.paused, window.__swing.video.playbackRate]"); check("播放中，速度 0.5×", pr == [False, 0.5], pr)
@@ -229,7 +229,7 @@ async def main():
                 check("最右邊那顆鍵是「主畫面」", await pg.locator(".sw-acts button").nth(4).text_content() == "主畫面"); await pg.locator(".sw-acts button").nth(4).click(); await pg.wait_for_timeout(400)
                 hm = await pg.evaluate("()=>({back:!!document.querySelector('.sw-hback'),pick:!!document.querySelector('.sw-pick.need'),cam:!!document.querySelector('.sw-pcam'),stage:getComputedStyle(document.querySelector('.sw-stage')).display})"); check("「主畫面」：回到選影片／開相機錄，多一顆「回到剛才的影片」", hm == {"back": True, "pick": True, "cam": True, "stage": "none"}, hm); await pg.screenshot(path=O + "home.png")
                 await pg.locator(".sw-hback").click(); await pg.wait_for_timeout(700); check("「回到剛才的影片」：原來那幾桿都還在", await pg.evaluate("()=>window.__swing.items.length") >= 1 and await pg.locator(".sw-list button").count() >= 1 and not await pg.locator(".sw-empty").count())
-                await pg.locator(".sw-acts button").nth(4).click(); await pg.wait_for_timeout(300); await pg.set_input_files(".sw-wrap input[type=file]", VID2); await pg.locator(".sw-cf .sw-save").click()
+                await pg.locator(".sw-acts button").nth(4).click(); await pg.wait_for_timeout(300); await pg.set_input_files(".sw-wrap input[type=file]", VID2); await pg.wait_for_timeout(1200); old0 = await pg.evaluate("()=>({v:window.__swing.vids.length,i:window.__swing.items.length})"); check("從主畫面選了新的影片：還沒分析完，舊影片就已經整個放掉了", old0 == {"v": 0, "i": 0}, old0); await pg.locator(".sw-cf .sw-save").click()
                 for i in range(300):
                     await pg.wait_for_timeout(1000)
                     if await pg.evaluate("()=>!document.querySelector('.sw-ov') && !!document.querySelector('.sw-keys')"): break

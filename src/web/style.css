@@ -118,7 +118,7 @@ body.tabs-top{padding-bottom:0!important}body.tabs-top .ptabs{position:sticky;to
 .sw-list button.on,.sw-ctl button.on,.sw-acts button.on{background:var(--ink);color:var(--surface);border-color:var(--ink)}
 .sw-jog{position:absolute;left:0;right:0;bottom:0;z-index:2;height:46px;background:linear-gradient(transparent,rgba(0,0,0,.62) 55%);overflow:hidden;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;--ink:#fff;--ink2:rgba(255,255,255,.85);--muted:rgba(255,255,255,.6);--surface:#000}
 .sw-jog.drag{cursor:grabbing}
-.sw-tape{position:absolute;left:0;top:0;height:100%;will-change:transform;background-image:linear-gradient(90deg,var(--ink) 0 2px,transparent 2px),linear-gradient(90deg,var(--muted) 0 1px,transparent 1px);background-size:110px 22px,11px 12px;background-repeat:repeat-x;background-position:0 100%,0 100%}
+.sw-tape{position:absolute;left:0;top:0;height:100%;will-change:transform;background-image:linear-gradient(90deg,var(--ink) 0 2px,transparent 2px),linear-gradient(90deg,var(--muted) 0 1px,transparent 1px);background-size:60px 22px,6px 12px;background-repeat:repeat-x;background-position:0 100%,0 100%}
 .sw-mk{position:absolute;top:5px;width:22px;height:22px;margin-left:-11px;border-radius:50%;background:var(--ink2);color:var(--surface);font-size:13px;font-weight:800;line-height:22px;text-align:center}
 .sw-mk::after{content:"";position:absolute;left:10px;top:22px;width:2px;height:30px;background:var(--ink2)}
 .sw-mk.hit,.sw-mk.hit::after{background:#eb6834;color:#fff}
@@ -240,6 +240,7 @@ body.tabs-top{padding-bottom:0!important}body.tabs-top .ptabs{position:sticky;to
 .sw-modal .sw-mrow button.cx{flex:0 0 auto;height:50px;font-size:17px}
 .sw-frm{margin:12px 0 0;color:var(--trend);font-size:14px;font-weight:700}
 .sw-full .sw-frm{color:#fdba74}
+.sw-dbg{font:inherit;font-size:13px;margin-top:26px;height:36px;padding:0 14px;border-radius:9px;border:1px solid var(--border);background:transparent;color:var(--muted);cursor:pointer}
 /*r4end*/
 nav{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 8px}
 nav a{font-size:13px;color:var(--ink2);text-decoration:none;border:1px solid var(--border);border-radius:999px;padding:4px 12px;background:var(--surface)}
