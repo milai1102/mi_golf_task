@@ -40,5 +40,17 @@ async def main():
             rb = await pg.evaluate("()=>{const b=document.querySelector('.sw-raw');if(!b)return null;const r=b.getBoundingClientRect();return {t:b.textContent,fit:r.left>=0&&r.right<=innerWidth&&b.scrollWidth<=b.clientWidth+1}}"); check("沒找到揮桿時可以把整段錄影存下來，按鈕沒有被截斷", bool(rb) and "MB" in rb["t"] and rb["fit"], rb); await pg.screenshot(path=O + "raw.png")
             async with pg.expect_download(timeout=8000) as dl: await pg.locator(".sw-raw").click()
             d = await dl.value; check("存下來的是錄影檔", d.suggested_filename.startswith("camera_"), d.suggested_filename)
+        if WANT is not None: check("分析成功後，暫存的錄影清掉了", await pg.evaluate("async()=>!(await window.__swing.rec.pending())"))
+        # 保險：錄到一半網頁被關掉（重新載入）→ 下次打開問要不要繼續
+        await pg.reload(); await pg.wait_for_timeout(600)
+        if WANT is None: check("沒找到揮桿的那一段還留著（重新載入後問要不要繼續）", await pg.locator(".sw-keep").count() == 1); await pg.locator(".sw-keep button").nth(1).click(); await pg.locator(".sw-keep button").nth(1).click(); await pg.wait_for_timeout(500); check("「丟掉」要按兩下，丟掉後不再問", await pg.locator(".sw-keep").count() == 0 and await pg.evaluate("async()=>!(await window.__swing.rec.pending())"))
+        await pg.locator(".sw-pcam").click(); await pg.locator(".sw-rec:not([disabled])").wait_for(timeout=15000); await pg.locator(".sw-rec").click(); await pg.wait_for_timeout(14000); await pg.reload(); await pg.wait_for_timeout(800)
+        kp = await pg.evaluate("()=>{const k=document.querySelector('.sw-keep');if(!k)return null;const r=k.getBoundingClientRect();return {t:k.querySelector('b').textContent,fit:r.left>=0&&r.right<=innerWidth&&[...k.querySelectorAll('button')].every(b=>b.scrollWidth<=b.clientWidth+1)}}")
+        check("錄到一半網頁被關掉：重新打開，問「上次有一段錄影還沒分析完」", bool(kp) and "還沒分析完" in kp["t"] and kp["fit"], kp); await pg.screenshot(path=O + "keep.png")
+        await pg.locator(".sw-kgo").click(); await pg.wait_for_timeout(1500)
+        for i in range(300):
+            await pg.wait_for_timeout(1000)
+            if not await pg.locator(".sw-ov").count() or await pg.locator(".sw-err").count(): break
+        rv = await pg.evaluate("()=>({log:(window.__swing.log||[]),n:window.__swing.vids.length,err:(document.querySelector('.sw-err')||{}).textContent||''})"); check("按「繼續分析」：救回來的錄影打得開、走完同一套分析", "找揮桿" in rv["log"] and "打不開" not in rv["err"], rv)
         check("沒有程式錯誤", not errs, errs); print("全部通過" if not fails else f"失敗 {len(fails)} 項：{fails}"); await b.close()
 asyncio.run(main())

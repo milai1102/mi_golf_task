@@ -221,6 +221,12 @@ body.tabs-top{padding-bottom:0!important}body.tabs-top .ptabs{position:sticky;to
 .sw-rec:disabled{opacity:.5}
 .sw-rec.on{background:#fff;color:#b91c1c}
 .sw-raw{font:inherit;font-size:15px;font-weight:700;margin-top:14px;height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--ink);cursor:pointer}
+.sw-keep{width:100%;max-width:420px;box-sizing:border-box;margin:0 0 22px;padding:12px 14px;border-radius:12px;border:1.5px solid #f59e0b;background:rgba(245,158,11,.12);display:flex;flex-direction:column;gap:10px;text-align:left}
+.sw-keep b{font-size:15px;font-weight:700;color:var(--ink)}
+.sw-keep div{display:flex;gap:8px}
+.sw-keep button{font:inherit;font-size:16px;font-weight:800;height:46px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--ink);cursor:pointer;flex:0 0 96px}
+.sw-keep button.sw-kgo{flex:1 1 auto;background:#16a34a;border-color:#16a34a;color:#fff}
+.sw-keep button.sure{background:#dc2626;border-color:#dc2626;color:#fff}
 /*r4end*/
 nav{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 8px}
 nav a{font-size:13px;color:var(--ink2);text-decoration:none;border:1px solid var(--border);border-radius:999px;padding:4px 12px;background:var(--surface)}
