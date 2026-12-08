@@ -51,7 +51,7 @@ async def main():
             if want == 1 and name.startswith("一次"):
                 k = r["k"][0]; check("　關鍵時間點的順序：站姿 < 起桿 < 頂點 < 擊球 < 收桿", k["addr"] < k["take"] < k["top"] < k["hit"] < k["fin"], k)
                 check("　頂點、擊球的時間誤差在 0.1 秒內（實際 2.9、3.2 秒）", abs(k["top"] - 2.9) < 0.1 and abs(k["hit"] - 3.2) < 0.1, k)
-                check("　片段從起桿前約 1 秒開始、收桿後約 1 秒結束（不把站著不動的時間都放進來）", 0.9 <= k["take"] - r["t"][0][0] <= 1.2 and 0.9 <= r["t"][0][1] - k["fin"] <= 1.2, (r["t"], k))
+                check("　片段以擊球為準：擊球前 2.5 秒到擊球後 1.5 秒", abs(k["hit"] - r["t"][0][0] - 2.5) < 0.15 and abs(r["t"][0][1] - k["hit"] - 1.5) < 0.15, (r["t"], k))
         # 白話建議：只有「有出處的範圍」才下結論
         A = lambda m, st=None, bm=None: pg.evaluate("([m,st,bm])=>{const a=SWING.advise(m,st||{},bm,'B1',null);return {it:a.items.map(x=>[x.lv,x.key,x.t]),cmp:a.cmp,own:a.own,say:SWING.adviceText(a)}}", [m, st, bm])
         base = {"spine": 40, "shW": 0.1, "topHands": 0.5, "rise": 2, "knee": 20, "headHit": 0.05}
@@ -80,7 +80,7 @@ async def main():
             print("　掃描", S["samples"], "格，", S["ms"], "ms；取景：", S["frame"])
             if WANT is not None: check(f"影片：找到 {WANT} 桿", S["n"] == WANT and not S["whole"], [x["keys"] for x in S["sw"]])
             check("每一桿的五個時間點順序正確", all(x["keys"]["addr"] <= x["keys"]["take"] < x["keys"]["top"] < x["keys"]["hit"] < x["keys"]["fin"] <= x["t1"] for x in S["sw"]), S["sw"])
-            lens = [round(x["t1"] - x["t0"], 1) for x in S["sw"]]; leads = [round(x["keys"]["take"] - x["t0"], 1) for x in S["sw"]]; print("　每一桿片段長度（秒）：", lens, "；起桿前留：", leads); check("每一桿起桿前留的站姿不超過 1.6 秒", all(l <= 1.6 for l in leads), leads)
+            lens = [round(x["t1"] - x["t0"], 1) for x in S["sw"]]; print("　每一桿片段長度（秒）：", lens); check("每一桿的片段長度差不多（以擊球為準取固定長度，4 秒上下）", all(3.5 <= l <= 5.0 for l in lens) or S["n"] == 1, lens)
             check("清單的數量和找到的桿數一樣", await pg.locator(".sw-list button").count() == S["n"])
             cur = lambda: pg.evaluate("()=>window.__swing.video.currentTime")
             await pg.wait_for_timeout(600); await pg.screenshot(path=O + "player.png")
