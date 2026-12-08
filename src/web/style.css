@@ -220,6 +220,7 @@ body.tabs-top{padding-bottom:0!important}body.tabs-top .ptabs{position:sticky;to
 .sw-rec{font:inherit;font-size:18px;font-weight:800;height:52px;padding:0 20px;border-radius:12px;border:0;background:#dc2626;color:#fff;cursor:pointer;touch-action:manipulation}
 .sw-rec:disabled{opacity:.5}
 .sw-rec.on{background:#fff;color:#b91c1c}
+.sw-raw{font:inherit;font-size:15px;font-weight:700;margin-top:14px;height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--ink);cursor:pointer}
 /*r4end*/
 nav{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 8px}
 nav a{font-size:13px;color:var(--ink2);text-decoration:none;border:1px solid var(--border);border-radius:999px;padding:4px 12px;background:var(--surface)}
