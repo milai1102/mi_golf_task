@@ -269,7 +269,7 @@ DRAW.swing = (sec, host) => {
     ST.tok.x = true; const tok = ST.tok = { x: false }; halt();
     root.querySelectorAll(".sw-empty").forEach(e => e.remove()); stage.style.display = ""; panel.style.display = sheet.style.display = "none"; stage.classList.remove("cmp");
     const url = URL.createObjectURL(file), video = mkVideo(url); stage.replaceChildren(); const pane = h("div", "sw-pane", stage); pane.appendChild(video); video.className = "sw-fit";
-    let lock = null; const back = msg => { tok.x = true; URL.revokeObjectURL(url); try { lock && lock.release(); } catch (e) {} if (ST.items.length) { build(); if (msg) flash(msg); } else empty(msg); };
+    let lock = null; const back = msg => { tok.x = true; ST.cmpWith = null; URL.revokeObjectURL(url); try { lock && lock.release(); } catch (e) {} if (ST.items.length) { build(); if (msg) flash(msg); } else empty(msg); };
     try { await ready(video); } catch (e) { return back("這段影片打不開，請換一段"); }
     try { video.muted = true; await within(video.play(), 1500); await sleep(120); video.pause(); } catch (e) {}
     await seekTo(video, Math.min(0.2, (video.duration || 1) / 2)); await frameReady(video); if (tok.x) return;
@@ -308,7 +308,8 @@ DRAW.swing = (sec, host) => {
     ST.vids.push(V); const first = ST.items.length;
     if (D.swings.length) D.swings.forEach((S, i) => { S.box = SWING.bbox(res.samples, S); try { S.m = SWING.analyze(S, V.asp); } catch (e) { console.error(e); S.m = null; } ST.items.push({ v: V, s: S, n: i + 1 }); });
     else { V.note = got < res.samples.length * 0.3 || got < 5 ? "畫面裡找不到人。全身要入鏡，再錄一次試試" : "沒有找到完整的揮桿（要先站好，再做一次完整的上桿到收桿）"; ST.items.push({ v: V, s: { t0: 0, t1: video.duration, keys: null }, n: 0, whole: true }); }
-    ST.k = first; ST.cmp = -1; ST.picking = false; build();
+    const cw = ST.cmpWith ? ST.items.indexOf(ST.cmpWith) : -1; ST.cmpWith = null; ST.picking = false; ST.pickV = null;
+    if (cw >= 0 && D.swings.length) { ST.k = cw; ST.cmp = first; } else { ST.k = first; ST.cmp = -1; } build();
   };
 
   /* ---- 回看 ---- */
@@ -340,13 +341,13 @@ DRAW.swing = (sec, host) => {
     const keys = h("div", "sw-keys", stage), kb = {}, hud = h("div", "sw-hud", stage); hud.style.display = "none";
     KEYS.forEach(([k, name]) => { const b = h("button", "", keys, name); b.type = "button"; kb[k] = b; b.addEventListener("click", () => { const K = cur().keys; if (!K) return; pause(); go(K[k]); }); });
     /* 細調用的滾輪：整條刻度跟著手指走，一格刻度＝影片一格，不管這一桿多長都一樣細（專業揮桿軟體的做法） */
-    const jog = h("div", "sw-jog", panel), tape = h("div", "sw-tape", jog), needle = h("i", "sw-needle", jog), rd = h("span", "sw-rd", jog); jog.setAttribute("aria-label", "拖曳細調時間"); let marks = [];
+    const jog = h("div", "sw-jog", stage), tape = h("div", "sw-tape", jog), needle = h("i", "sw-needle", jog); jog.setAttribute("aria-label", "拖曳細調時間"); let marks = [];
     const ctl = h("div", "sw-ctl", panel), bPlay = h("button", "sw-play", ctl, "播放"), bRate = h("button", "", ctl, ST.rate + "×");
     const row = h("div", "sw-row", panel), pv = h("button", "sw-nav", row, "◀"), list = h("div", "sw-list", row), nx = h("button", "sw-nav", row, "▶"); pv.setAttribute("aria-label", "上一桿"); nx.setAttribute("aria-label", "下一桿");
     const acts = h("div", "sw-acts", panel), bCmp = h("button", "", acts, "比較"), bSk = h("button", "", acts, "骨架"), bAn = h("button", "", acts, "分析"), bSave = h("button", "", acts, "存檔"), bAdd = h("button", "", acts, "影片");
     const foot = h("div", "sw-foot", panel); h("span", "", foot, ST.whole ? "整段影片" : `共 ${ST.swings.length} 桿`); if (ST.frame && !ST.whole) h("span", ST.frame.ok ? "sw-fok" : "sw-fbad", foot, (ST.frame.ok ? "✓ " : "⚠ ") + ST.frame.msg);
     root.querySelectorAll("button").forEach(b => (b.type = "button")); bRate.classList.toggle("on", ST.rate !== 1); bSk.classList.toggle("on", ST.skel); bCmp.classList.toggle("on", ST.cmp >= 0 || ST.picking);
-    if (ST.items.filter(x => !x.whole).length < 2) bCmp.disabled = true; if (ST.whole) { bAn.disabled = true; }
+    if (ST.whole) { bAn.disabled = true; bCmp.disabled = true; }
     const tapeFor = () => { const S = cur(), n = Math.max(1, Math.round((S.t1 - S.t0) / fdA())); tape.style.width = n * PXF + "px"; marks.forEach(m => m.remove()); marks = [];
       if (S.keys) KEYS.forEach(([k, name]) => { const m = h("b", "sw-mk" + (k === "hit" ? " hit" : ""), tape, name[0]); m.style.left = (S.keys[k] - S.t0) / fdA() * PXF + "px"; marks.push(m); }); };
     /* 停在站姿、頂點、擊球的畫面時，把量到的東西直接畫在人身上：黃線＝量到的，白色虛線＝參考（站姿是參考範圍，擊球是站姿時的那條線），下面一行字寫結論 */
@@ -369,15 +370,14 @@ DRAW.swing = (sec, host) => {
       else { const a = S.pose.addr; if (a) { const AS = [(a.ls[0] + a.rs[0]) / 2 * W, (a.ls[1] + a.rs[1]) / 2 * H], AH = [(a.lh[0] + a.rh[0]) / 2 * W, (a.lh[1] + a.rh[1]) / 2 * H]; line(AH, ext(AH, AS, 1.25), REF, true); } line(Hm, ext(Hm, Sm, 1.25), YEL); }
       P.tip.textContent = (it.lv === "warn" ? "⚠ " : "") + (panes.length > 1 ? it.tip.replace(/（.*）$/, "") : it.tip + (it.cue ? "\n" + it.cue : "")); P.tip.className = "sw-tip" + (it.lv === "warn" ? " warn" : ""); P.tip.style.display = ""; }); };
     const scrub = el => { let drag = null;
-      el.addEventListener("pointerdown", e => { if (e.target.closest && e.target.closest(".sw-ov,.sw-keys,.sw-hud,.sw-full,.sw-menu")) return; drag = { x: e.clientX, t: tNow(), moved: false, id: e.pointerId }; });
+      el.addEventListener("pointerdown", e => { if (e.target.closest && (e.target.closest(".sw-ov,.sw-keys,.sw-hud,.sw-full,.sw-menu") || (el === stage && e.target.closest(".sw-jog")))) return; drag = { x: e.clientX, t: tNow(), moved: false, id: e.pointerId }; });
       el.addEventListener("pointermove", e => { if (!drag) return; const dx = e.clientX - drag.x; if (!drag.moved && Math.abs(dx) < 6) return; if (!drag.moved) { drag.moved = true; pause(); el.setPointerCapture && el.setPointerCapture(drag.id); el.classList.add("drag"); } go(drag.t - Math.round(dx / PXF) * fdA()); e.preventDefault(); });
       const up = e => { const d = drag; drag = null; el.classList.remove("drag"); if (d && !d.moved && el === stage && e.type === "pointerup") toggle(); }; el.addEventListener("pointerup", up); el.addEventListener("pointercancel", up); };
     scrub(jog); scrub(stage);
     const syncB = async t => { const b = B(); if (!b) return; await seekTo(vidB(), SWING.mapT(cur(), b.s, t)); };
     const go = t => { want = clamp(t); if (seeking) return; seeking = true; (async () => { while (want != null && !dead) { const x = want; want = null; await Promise.all([seekTo(vidA(), x), syncB(x)]); } seeking = false; paint(); drawSkel(); })(); };
     const paint = () => { if (dead) return; const S = cur(), t = tNow(); tape.style.transform = `translateX(${(jog.clientWidth / 2 - (t - S.t0) / fdA() * PXF).toFixed(1)}px)`;
-      rd.textContent = S.keys ? (t - S.keys.hit >= 0 ? "+" : "−") + Math.abs(t - S.keys.hit).toFixed(2) + " 秒" : fmt(t);
-      KEYS.forEach(([k]) => { kb[k].disabled = !S.keys; kb[k].classList.toggle("on", !!S.keys && Math.abs(t - S.keys[k]) <= Math.max(fdA() * 0.75, 0.02)); });
+      KEYS.forEach(([k]) => { kb[k].disabled = !S.keys; kb[k].classList.toggle("on", !!S.keys && vidA().paused && Math.abs(t - S.keys[k]) <= Math.max(fdA() * 0.75, 0.02)); });
       bPlay.textContent = vidA().paused ? "播放" : "暫停"; drawAnn(); };
     const loop = () => { cancelAnimationFrame(raf); const tick = () => { if (dead) return; const v = vidA(), b = B(); if (v.paused) return paint();
         if (v.currentTime >= cur().t1 - 0.02) { pause(); paint(); drawSkel(); return; }
@@ -388,13 +388,17 @@ DRAW.swing = (sec, host) => {
     const toggle = () => (vidA().paused ? play() : (pause(), paint(), drawSkel()));
     const marksList = () => [...list.children].forEach((b, i) => { b.classList.toggle("on", i === ST.k); b.classList.toggle("on2", i === ST.cmp); });
     ST.items.forEach((it, i) => { const b = h("button", "", list); b.type = "button"; h("b", "", b, label(it)); h("small", "", b, fmt(it.s.keys ? it.s.keys.take : 0));
-      b.addEventListener("click", () => { if (ST.picking) { if (i === ST.k || it.whole) return flash("點另一桿來比較"); ST.picking = false; ST.cmp = i; return build(); } if (i === ST.cmp) ST.cmp = -1; ST.k = i; ST.auto = true; build(); }); });
+      b.addEventListener("click", () => { if (ST.picking) { if (i === ST.k || it.whole || (ST.pickV && it.v !== ST.pickV)) return flash("點亮著的那幾桿來比較"); ST.picking = false; ST.pickV = null; ST.cmp = i; return build(); } if (i === ST.cmp) ST.cmp = -1; ST.k = i; ST.auto = true; build(); }); });
     const step = d => { let k = ST.k + d; while (k >= 0 && k < ST.items.length && k === ST.cmp) k += d; if (k < 0 || k >= ST.items.length) return; ST.k = k; ST.auto = true; build(); };
     pv.addEventListener("click", () => step(-1)); nx.addEventListener("click", () => step(1)); pv.disabled = ST.k === 0; nx.disabled = ST.k === ST.items.length - 1; if (ST.items.length < 2) pv.style.display = nx.style.display = "none";
     bPlay.addEventListener("click", toggle);
     const onKey = e => { if (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return; if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); pause(); go(tNow() + (e.key === "ArrowLeft" ? -1 : 1) * fdA() * (e.shiftKey ? 5 : 1)); } else if (e.key === " ") { e.preventDefault(); toggle(); } }; document.addEventListener("keydown", onKey); const h0 = halt; halt = () => { h0(); document.removeEventListener("keydown", onKey); };
     bRate.addEventListener("click", () => { ST.rate = RATES[(RATES.indexOf(ST.rate) + 1) % RATES.length]; bRate.textContent = ST.rate + "×"; bRate.classList.toggle("on", ST.rate !== 1); vidA().playbackRate = ST.rate; });
-    bCmp.addEventListener("click", () => { if (ST.cmp >= 0 || ST.picking) { ST.cmp = -1; ST.picking = false; return build(); } pause(); ST.picking = true; bCmp.classList.add("on"); flash("點要放在右邊比較的那一桿"); });
+    bCmp.addEventListener("click", () => { if (ST.cmp >= 0 || ST.picking) { ST.cmp = -1; ST.picking = false; ST.pickV = null; return build(); } pause(); if (stage.querySelector(".sw-menu.cmpm")) return stage.querySelectorAll(".sw-menu").forEach(m => m.remove());
+      const menu = menuAt("col cmpm"); h("b", "", menu, "和哪一段影片比？");
+      ST.vids.forEach(V => { const cand = ST.items.map((x, i) => (x.v === V && !x.whole && i !== ST.k ? i : -1)).filter(i => i >= 0), same = V === A().v, b = h("button", "sw-vbtn", menu, `${same ? "這一段" : "影片 " + V.tag}・${fmt(V.dur)}・${cand.length ? (same ? "其他 " : "") + cand.length + " 桿" : same ? "只有這一桿" : "沒有找到揮桿"}`); b.type = "button"; b.disabled = !cand.length;
+        b.addEventListener("click", () => { menu.remove(); if (cand.length === 1) { ST.cmp = cand[0]; return build(); } ST.picking = true; ST.pickV = V; bCmp.classList.add("on"); flash("點要放在右邊比較的那一桿"); const el = list.children[cand[0]]; el && el.scrollIntoView && el.scrollIntoView({ block: "nearest", inline: "center" }); [...list.children].forEach((c, i) => c.classList.toggle("dim", cand.indexOf(i) < 0)); }); });
+      const ft = h("div", "sw-mrow", menu), ad = h("button", "", ft, "＋ 加另一段影片"), cl = h("button", "cx", ft, "取消"); ad.type = cl.type = "button"; ad.addEventListener("click", () => { menu.remove(); ST.cmpWith = A(); picker.click(); }); cl.addEventListener("click", () => menu.remove()); });
     bSk.addEventListener("click", async () => { ST.skel = !ST.skel; bSk.classList.toggle("on", ST.skel); if (ST.skel && !ST.pi) flash("載入骨架…"); await drawSkel(); if (msg.textContent === "載入骨架…") flash(""); });
     const menuAt = (cls) => { stage.querySelectorAll(".sw-menu").forEach(m => m.remove()); return h("div", "sw-menu " + cls, stage); };
     const dropVid = V => { halt(); try { V.el.pause(); V.el.removeAttribute("src"); V.el.load(); URL.revokeObjectURL(V.url); } catch (e) {} const keepA = A().v !== V ? A() : null; ST.vids = ST.vids.filter(x => x !== V); ST.items = ST.items.filter(x => x.v !== V); ST.cmp = -1; ST.picking = false; ST.full = false; if (!ST.items.length) { stage.replaceChildren(); panel.replaceChildren(); sheet.replaceChildren(); root.classList.remove("an"); return empty(); } ST.k = keepA ? Math.max(0, ST.items.indexOf(keepA)) : 0; build(); };
@@ -422,7 +426,7 @@ DRAW.swing = (sec, host) => {
       const d2 = h("details", "sw-num", el); h("summary", "", d2, "怎麼算的、參考從哪裡來"); h("p", "", d2, `前傾＝臀到肩的連線和垂直線的夾角（畫面上的黃線），白色虛線是一般選手的範圍 ${SWING.ADV.ref[0]}–${SWING.ADV.ref[1]}°（一號木桿的一般教學範圍；GOLFTEC 量到的巡迴賽平均約 40°）。量法和教練用的儀器不完全一樣，低於 ${SWING.ADV.spineLo}° 或高於 ${SWING.ADV.spineHi}° 才提醒。`); h("p", "", d2, `起身＝擊球時的前傾比站姿少 ${SWING.ADV.rise}° 以上。上桿偏短＝頂點時雙手沒有高過肩膀。「身」＝肩到臀的長度。`); h("p", "", d2, "收桿雙手太高＝收桿時雙手比鼻子高 " + SWING.ADV.fin + " 身以上（到頭頂上面）；一般的檢查點是收在靠目標那一側的耳朵旁邊。後手肘＝頂點時彎得比較多的那隻手的手肘，量的是畫面上的角度。"); h("p", "", d2, "起桿的時間點誤差約 ±0.2 秒，節奏只列數字、不給建議。其他項目沒有可靠的標準，只和自己平常、參考、右邊那一桿比。");
       const stdT = h("table", "sw-std", d2); [["項目", "職業選手", "業餘常見", "這裡"], ["站姿前傾", "約 40°", "—", "✓"], ["頂點後手肘彎曲", "55–85°", "95–125°", "✓"], ["收桿雙手", "耳朵旁、肩膀上方", "—", "✓"], ["擊球時前傾", "和站姿幾乎一樣", "站起來", "✓"], ["頂點肩膀傾斜", "36°", "25–30°", "量不準"], ["頂點胸口轉／骨盆轉", "約 100°／40°", "—", "要正面或 3D"], ["擊球時骨盆打開", "30–40°", "約 20°", "要正面或 3D"], ["節奏（上桿：下桿）", "3 : 1", "4 : 1 以上", "只列數字"], ["一號木桿揮桿平面", "45–50°", "—", "還認不出球桿"]].forEach((r, i) => { const tr = h("tr", "", stdT); r.forEach(c => h(i ? "td" : "th", "", tr, c)); });
       h("p", "", d2, "出處：GOLFTEC（站姿前傾、肩膀傾斜、骨盆）、golf.com 引用的 Webb 與 Granato（後手肘）、Sportsbox（胸口與骨盆的轉動）、Tour Tempo（節奏）、Trackman（揮桿平面）、HackMotion（收桿的檢查點）。"); };
-    const showSheet = () => { sheet.replaceChildren(); hud.replaceChildren(); stage.querySelectorAll(".sw-full").forEach(e => e.remove()); const m = cur().m, a = adv(cur()), on = !!(m && ST.sheet), w = wide(); KEYS.forEach(([k]) => kb[k].classList.toggle("warn", !!(on && a.items.some(x => x.key === k && x.lv === "warn"))));
+    const showSheet = () => { sheet.replaceChildren(); hud.replaceChildren(); stage.querySelectorAll(".sw-full").forEach(e => e.remove()); const m = cur().m, a = adv(cur()), on = !!(m && ST.sheet), w = wide(); keys.style.display = ST.sheet && !ST.whole ? "" : "none";
       root.classList.toggle("an", on && w); sheet.style.display = on && w ? "" : "none"; hud.style.display = on && !w && !ST.full ? "" : "none"; if (!on) return; if (w) return fill(sheet, a, false);
       if (!a.items.some(x => x.lv === "warn")) h("button", "ok", hud, "✓ 沒有明顯的問題").addEventListener("click", () => { pause(); ST.full = true; showSheet(); }); a.items.filter(x => x.lv === "warn").forEach(x => { const r = h("button", x.lv, hud, LV[x.lv] + " " + x.t); r.type = "button"; r.addEventListener("click", () => { pause(); go(cur().keys[x.key]); }); }); const more = h("button", "more", hud, "詳細 ›"); more.type = "button"; more.addEventListener("click", () => { pause(); ST.full = true; showSheet(); });
       if (ST.full) fill(h("div", "sw-full", stage), a, true); };
@@ -458,8 +462,8 @@ DRAW.swing = (sec, host) => {
       ST.lastExport = { name, size: file.size, type: file.type, segs: idx.length, two: !!two, w: cv.width, h: cv.height, skel: skN }; ST.lastFile = file;
       O.bar.remove(); O.cx.remove(); O.txt.textContent = `做好了（${(file.size / 1048576).toFixed(1)} MB）`; O.ov.classList.add("done");
       const sv = h("button", "sw-save need", O.ov, "儲存"), cl = h("button", "sw-cxl", O.ov, "關閉"); sv.type = cl.type = "button"; cl.addEventListener("click", close);
-      sv.addEventListener("click", async () => { try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file] }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
-        const a = document.createElement("a"), u = URL.createObjectURL(file); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); }); };
+      sv.addEventListener("click", async () => { try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file] }); return close(); } } catch (e) { if (e && e.name === "AbortError") return; }
+        const a = document.createElement("a"), u = URL.createObjectURL(file); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); close(); }); };
     /* 存檔的選單：這一桿／（比較中）左右並排／全部合成一段 */
     bSave.addEventListener("click", () => { pause(); if (stage.querySelector(".sw-menu.rowm")) return stage.querySelectorAll(".sw-menu").forEach(m => m.remove()); const all = ST.items.map((x, i) => (!x.whole && x.v === A().v ? i : -1)).filter(i => i >= 0), menu = menuAt("rowm"), add = (t, f, c) => { const b = h("button", c || "", r, t); b.type = "button"; b.addEventListener("click", () => { menu.remove(); f(); }); };
       h("b", "", menu, "存檔" + (ST.skel ? "（含骨架）" : "")); const r = h("div", "sw-mrow", menu);
