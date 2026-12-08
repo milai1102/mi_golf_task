@@ -53,10 +53,12 @@ async def main():
           const box=[0.05,0.4,0.2,0.75],run=(fn,bx)=>{const [F,ts]=mk(fn);return SWING.ballTrack(F,W,H,ts,0.2,bx||box);};
           const up=i=>i<6?null:[100+(i-6)*0.8,200-190*(1-Math.exp(-(i-6)/9))],r=run(up);let dev=0;if(r){const P=r.pts;for(let k=1;k<P.length-1;k++){const ax=P[k].x-P[k-1].x,ay=P[k].y-P[k-1].y,bx2=P[k+1].x-P[k].x,by2=P[k+1].y-P[k].y,c=(ax*bx2+ay*by2)/((Math.hypot(ax,ay)*Math.hypot(bx2,by2))||1);dev=Math.max(dev,Math.acos(Math.min(1,c))*180/Math.PI);}}
           const bad=fn=>{const z=run(fn);return z?(z.pts.length?'畫了':z.bad):'沒找到';};
-          return {found:!!r&&r.pts.length>0,q:r&&r.q,flat:bad(i=>i<6?null:[70+(i-6)*2.6,205-(i-6)*0.8]),bendUp:bad(i=>i<6?null:[70+(i-6)*2.2,205-0.22*(i-6)*(i-6)]),zig:bad(i=>i<6?null:[100+(i-6)*0.8+((i%4)<2?3:-3),200-190*(1-Math.exp(-(i-6)/9))]),n:r&&r.n,o:r&&r.o,dev,none:run(()=>null),car:run(i=>[20+i*3,120]),close:run(up,[0,1,0.02,0.98])};}""")
+          const arc=i=>i<6?null:[100+(i-6)*1.2,205-12*(i-6)+0.3*(i-6)*(i-6)],ra=run(arc),E=ra?ra.pts.filter(q=>q.e):[];
+          return {land:{down:ra&&ra.down,est:E.length,endY:E.length?E[E.length-1].y:null,mono:E.every((q,k)=>k==0||q.y>=E[k-1].y-1e-6),t:E.every((q,k)=>k==0||q.t>E[k-1].t)},upOnlyEst:r?r.pts.filter(q=>q.e).length:-1,found:!!r&&r.pts.length>0,q:r&&r.q,flat:bad(i=>i<6?null:[70+(i-6)*2.6,205-(i-6)*0.8]),bendUp:bad(i=>i<6?null:[70+(i-6)*2.2,205-0.22*(i-6)*(i-6)]),zig:bad(i=>i<6?null:[100+(i-6)*0.8+((i%4)<2?3:-3),200-190*(1-Math.exp(-(i-6)/9))]),n:r&&r.n,o:r&&r.o,dev,none:run(()=>null),car:run(i=>[20+i*3,120]),close:run(up,[0,1,0.02,0.98])};}""")
         check("球的軌跡：往上飛的小亮點找得到，起點延伸到地面", bt["found"] and bt["n"] >= 8 and bt["o"] is not None, bt)
         check("球的軌跡是平滑的線（相鄰兩段方向差 3° 以內）", bt["found"] and bt["dev"] < 3, bt["dev"])
         check("不合理的軌跡不畫：很平的、往上彎的、歪歪扭扭的（使用者 2026-12-08：不是拋物線就不要）", all(bt[k] != "畫了" for k in ("flat", "bendUp", "zig")), (bt["flat"], bt["bendUp"], bt["zig"], bt["q"]))
+        check("看得到往下掉的球：線接著算到落地（虛線那一段一路往下、時間往後）；只看到往上的不接", bt["land"]["down"] >= 5 and bt["land"]["est"] > 0 and bt["land"]["mono"] and bt["land"]["t"] and bt["upOnlyEst"] == 0, (bt["land"], bt["upOnlyEst"]))
         check("沒有球、橫著跑的東西、人佔滿畫面：不畫", bt["none"] is None and bt["car"] is None and bt["close"] is None, (bt["none"], bt["car"], bt["close"]))
         for name, parts, want in CASES:
             r = await pg.evaluate("([s])=>{const D=SWING.detect(s, s[s.length-1].t+0.5);return {n:D.swings.length,k:D.swings.map(x=>x.keys),t:D.swings.map(x=>[x.t0,x.t1]),rej:D.rejected}}", [series(parts)])
