@@ -45,6 +45,15 @@ async def main():
         fit = await pg.evaluate("()=>{const n=document.getElementById('ptabs');return n.scrollWidth<=n.clientWidth+1 && [...n.children].every(a=>a.scrollWidth<=a.clientWidth+1)}")
         check("頁籤沒有被截斷", fit)
         await pg.screenshot(path=O + "empty.png")
+        # 球的軌跡（純計算）：靜止背景上一顆往上飛、越來越慢的小亮點 → 找得到而且是平滑的線；沒有球、橫著跑的車、人佔滿畫面 → 不畫
+        bt = await pg.evaluate("""()=>{const W=160,H=284,N=W*H,bg=new Uint8Array(N);for(let p=0;p<N;p++)bg[p]=90+((p*7919)%23);
+          const mk=(fn)=>{const F=[],ts=[];for(let i=0;i<40;i++){const g=bg.slice();const q=fn(i);if(q){const x=Math.round(q[0]),y=Math.round(q[1]);for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const xx=x+a,yy=y+b;if(xx>=0&&yy>=0&&xx<W&&yy<H)g[yy*W+xx]=250;}}F.push(g);ts.push(i/30);}return [F,ts];};
+          const box=[0.05,0.4,0.2,0.75],run=(fn,bx)=>{const [F,ts]=mk(fn);return SWING.ballTrack(F,W,H,ts,0.2,bx||box);};
+          const up=i=>i<6?null:[100+(i-6)*0.8,200-190*(1-Math.exp(-(i-6)/9))],r=run(up);let dev=0;if(r){const P=r.pts;for(let k=1;k<P.length-1;k++){const ax=P[k].x-P[k-1].x,ay=P[k].y-P[k-1].y,bx2=P[k+1].x-P[k].x,by2=P[k+1].y-P[k].y,c=(ax*bx2+ay*by2)/((Math.hypot(ax,ay)*Math.hypot(bx2,by2))||1);dev=Math.max(dev,Math.acos(Math.min(1,c))*180/Math.PI);}}
+          return {found:!!r,n:r&&r.n,o:r&&r.o,dev,none:run(()=>null),car:run(i=>[20+i*3,120]),close:run(up,[0,1,0.02,0.98])};}""")
+        check("球的軌跡：往上飛的小亮點找得到，起點延伸到地面", bt["found"] and bt["n"] >= 8 and bt["o"] is not None, bt)
+        check("球的軌跡是平滑的線（相鄰兩段方向差 3° 以內）", bt["found"] and bt["dev"] < 3, bt["dev"])
+        check("沒有球、橫著跑的東西、人佔滿畫面：不畫", bt["none"] is None and bt["car"] is None and bt["close"] is None, (bt["none"], bt["car"], bt["close"]))
         for name, parts, want in CASES:
             r = await pg.evaluate("([s])=>{const D=SWING.detect(s, s[s.length-1].t+0.5);return {n:D.swings.length,k:D.swings.map(x=>x.keys),t:D.swings.map(x=>[x.t0,x.t1]),rej:D.rejected}}", [series(parts)])
             check(f"合成曲線：{name} → {want} 桿", r["n"] == want, r)
