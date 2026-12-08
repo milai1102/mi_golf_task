@@ -179,6 +179,14 @@ async def main():
                 box = await pg.evaluate("()=>{const p=document.querySelector('.sw-panel').getBoundingClientRect();return [p.bottom, innerHeight, document.documentElement.scrollWidth, innerWidth]}")
                 check("比較畫面沒有超出螢幕寬度", box[2] <= box[3] + 1, box)
                 await pg.locator(".sw-acts button").nth(0).click(); await pg.wait_for_timeout(800); check("再按「比較」回到一格", await pg.locator(".sw-pane").count() == 1)
+            if S["n"] >= 3:
+                n0 = await pg.locator(".sw-list button").count(); await pg.locator(".sw-list button").nth(1).click(); await pg.wait_for_timeout(500); lab0 = await pg.evaluate("()=>[...document.querySelectorAll('.sw-list button b')].map(b=>b.textContent)")
+                d = pg.locator(".sw-acts .sw-del"); await d.click(); await pg.wait_for_timeout(200); check("「刪除」要再按一次「確定刪」才會刪", await d.text_content() == "確定刪" and await pg.locator(".sw-list button").count() == n0); await pg.screenshot(path=O + "del1.png")
+                await d.click(); await pg.wait_for_timeout(800); lab1 = await pg.evaluate("()=>[...document.querySelectorAll('.sw-list button b')].map(b=>b.textContent)"); ft = await pg.locator(".sw-foot span").first.text_content()
+                check("刪掉第 2 桿：清單少一桿、其他桿的編號不變、自動跳到下一桿，下面寫刪了幾桿", lab1 == lab0[:1] + lab0[2:] and f"共 {n0 - 1} 桿" in ft and "刪了 1 桿" in ft and await pg.evaluate("()=>window.__swing.items[window.__swing.k].n") == 3, (lab1, ft)); await pg.screenshot(path=O + "del2.png")
+                await pg.locator(".sw-acts button").nth(3).click(); await pg.wait_for_timeout(200); mt = await pg.evaluate("()=>[...document.querySelectorAll('.sw-menu .sw-mrow button')].map(b=>b.textContent)"); check("存檔的「全部」只算剩下的桿", any(f"全部 {n0 - 1} 桿" == x for x in mt), mt); await pg.locator(".sw-menu .cx").click()
+                await pg.locator(".sw-foot .sw-undo").click(); await pg.wait_for_timeout(800); lab2 = await pg.evaluate("()=>[...document.querySelectorAll('.sw-list button b')].map(b=>b.textContent)"); check("「復原」把刪掉的那一桿放回原來的位置", lab2 == lab0 and await pg.evaluate("()=>window.__swing.items[window.__swing.k].n") == 2, lab2)
+                await pg.locator(".sw-list button").nth(0).click(); await pg.wait_for_timeout(500)
             if VID2:
                 await pg.locator(".sw-acts button").nth(0).click(); await pg.wait_for_timeout(200); rowok = await pg.evaluate("()=>{const b=[...document.querySelectorAll('.sw-menu.cmpm button')];return b.length>=3&&new Set(b.map(x=>Math.round(x.getBoundingClientRect().top))).size===1&&b.every(x=>x.scrollWidth<=x.clientWidth+1)}"); check("比較的選單是一列（這一段／選影片／取消），字沒有被截斷", rowok); await pg.locator(".sw-menu button", has_text="選影片").click(); await pg.wait_for_timeout(200)
                 await pg.set_input_files(".sw-wrap input[type=file]", VID); await pg.wait_for_timeout(2500)

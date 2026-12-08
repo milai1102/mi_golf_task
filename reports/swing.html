@@ -140,8 +140,11 @@ body.tabs-top{padding-bottom:0!important}body.tabs-top .ptabs{position:sticky;to
 .sw-list button small{font-size:11px;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}
 .sw-list button.on small{color:var(--surface);opacity:.75}
 .sw-list button.on2{border:2px solid #16a34a;color:#16a34a}
-.sw-acts{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
-.sw-acts button{height:40px;font-size:15px;padding:0;white-space:nowrap;color:var(--ink2)}
+.sw-acts{display:grid;grid-template-columns:repeat(6,1fr);gap:5px}
+.sw-acts button{height:40px;font-size:14px;letter-spacing:-.02em;padding:0;white-space:nowrap;color:var(--ink2)}
+.sw-acts button.sm{font-size:12.5px}
+.sw-panel .sw-acts button.sw-del.sure{background:#dc2626;border-color:#dc2626;color:#fff}
+.sw-foot .sw-undo{font:inherit;font-size:13px;font-weight:700;margin-left:8px;height:28px;padding:0 10px;border-radius:8px;border:1px solid var(--axis);background:var(--surface);color:var(--ink);cursor:pointer}
 .sw-menu .sw-mrow button:disabled{opacity:.4}
 .sw-menu{position:absolute;left:0;right:0;bottom:0;z-index:4;display:flex;flex-direction:column;gap:8px;padding:26px 10px 10px;background:linear-gradient(transparent,rgba(0,0,0,.86) 26px);color:#fff}
 .sw-menu>b{font-size:13px;font-weight:700;color:rgba(255,255,255,.8)}
@@ -330,7 +333,7 @@ section{padding:14px 12px 12px;margin-top:14px;border-radius:10px}section h2{fon
 <pattern id="pTree" width="22" height="22" patternUnits="userSpaceOnUse"><rect width="22" height="22" fill="#14351b"/><circle cx="6" cy="6" r="5.2" fill="#1f5128"/><circle cx="4.8" cy="4.8" r="2.4" fill="#2c6a35"/><circle cx="17" cy="16" r="5.6" fill="#1b4723"/><circle cx="15.8" cy="14.8" r="2.6" fill="#2a6332"/><circle cx="17" cy="4" r="3.2" fill="#193f20"/><circle cx="5" cy="17" r="3.4" fill="#1d4a25"/></pattern>
 </defs></svg><nav id="nav"></nav><main id="main"></main><p class="morelink"><a id="link"></a></p><p class="pmeta" id="meta"></p></div>
 <script>
-const REPORT = {"abbr": {"一號木桿": "1W", "三號木杆": "3W", "鐵木桿": "H", "6鐵": "6i", "7鐵": "7i", "8鐵": "8i", "9鐵": "9i", "P杆": "P", "A杆": "A", "54度": "54°", "60度": "60°", "Putter": "PT"}, "clubs": {"driver": "一號木桿", "fairway": "鐵木桿", "chip": "A杆", "sand": "54度"}, "meta": "40 場（2025-09-02 至 2026-12-01）・2139 桿擊球紀錄・產生時間 2026-12-08 13:47", "title": "MI 高爾夫數據", "link": null, "success": 0.9, "recent_n": 10, "sections": [{"id": "swing", "title": "揮桿", "note": "", "kind": "swing", "data": {"model": "pose_landmarker_lite.task", "cfg": {}}, "table": {"head": [], "rows": []}, "short": "揮桿"}], "tabs": [["index.html", "場次"], ["data.html", "數據"], ["courses.html", "球場"], ["plan.html", "計劃"], ["caddie.html", "桿弟"], ["swing.html", "揮桿"]], "tab": null, "page": "swing.html", "geo": {}, "photos": {}};
+const REPORT = {"abbr": {"一號木桿": "1W", "三號木杆": "3W", "鐵木桿": "H", "6鐵": "6i", "7鐵": "7i", "8鐵": "8i", "9鐵": "9i", "P杆": "P", "A杆": "A", "54度": "54°", "60度": "60°", "Putter": "PT"}, "clubs": {"driver": "一號木桿", "fairway": "鐵木桿", "chip": "A杆", "sand": "54度"}, "meta": "40 場（2025-09-02 至 2026-12-01）・2139 桿擊球紀錄・產生時間 2026-12-08 15:12", "title": "MI 高爾夫數據", "link": null, "success": 0.9, "recent_n": 10, "sections": [{"id": "swing", "title": "揮桿", "note": "", "kind": "swing", "data": {"model": "pose_landmarker_lite.task", "cfg": {}}, "table": {"head": [], "rows": []}, "short": "揮桿"}], "tabs": [["index.html", "場次"], ["data.html", "數據"], ["courses.html", "球場"], ["plan.html", "計劃"], ["caddie.html", "桿弟"], ["swing.html", "揮桿"]], "tab": null, "page": "swing.html", "geo": {}, "photos": {}};
 const NS = "http://www.w3.org/2000/svg";
 const el = (tag, attrs, parent, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; };
 const h = (tag, cls, parent, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; };
@@ -1629,9 +1632,17 @@ DRAW.swing = (sec, host) => {
     const jog = h("div", "sw-jog", stage), tape = h("div", "sw-tape", jog), needle = h("i", "sw-needle", jog); jog.setAttribute("aria-label", "拖曳細調時間"); let marks = [];
     const ctl = h("div", "sw-ctl", panel), bPlay = h("button", "sw-play", ctl, "播放"), bRate = h("button", "", ctl, ST.rate + "×");
     const row = h("div", "sw-row", panel), pv = h("button", "sw-nav", row, "◀"), list = h("div", "sw-list", row), nx = h("button", "sw-nav", row, "▶"); pv.setAttribute("aria-label", "上一桿"); nx.setAttribute("aria-label", "下一桿");
-    const acts = h("div", "sw-acts", panel), bCmp = h("button", "", acts, "比較"), bSk = h("button", "", acts, "骨架"), bAn = h("button", "", acts, "分析"), bSave = h("button", "", acts, "存檔"), bAdd = h("button", "", acts, "換影片");
-    const foot = h("div", "sw-foot", panel); h("span", "", foot, ST.whole ? "整段影片" : `共 ${ST.swings.length} 桿`); if (ST.frame && !ST.whole) h("span", ST.frame.ok ? "sw-fok" : "sw-fbad", foot, (ST.frame.ok ? "✓ " : "⚠ ") + ST.frame.msg);
-    root.querySelectorAll("button").forEach(b => (b.type = "button")); bRate.classList.toggle("on", ST.rate !== 1); bSk.classList.toggle("on", ST.skel); bCmp.classList.toggle("on", ST.cmp >= 0 || ST.picking); if (ST.cmp >= 0 || ST.picking) bCmp.textContent = "結束比較";
+    const acts = h("div", "sw-acts", panel), bCmp = h("button", "", acts, "比較"), bSk = h("button", "", acts, "骨架"), bAn = h("button", "", acts, "分析"), bSave = h("button", "", acts, "存檔"), bAdd = h("button", "", acts, "換影片"), bDel = h("button", "sw-del", acts, "刪除");
+    /* 刪掉不要的一桿（打壞的、認錯的）：按兩下才刪，刪了可以復原；剩下的才算平均、才會存進「全部合成」 */
+    ST.trash = (ST.trash || []).filter(x => ST.vids.indexOf(x.v) >= 0); const nKeep = ST.items.filter(x => !x.whole && x.v === A().v).length, nGone = ST.trash.filter(x => x.v === A().v).length;
+    let delT = 0; const delReset = () => { clearTimeout(delT); delete bDel.dataset.sure; bDel.textContent = "刪除"; bDel.classList.remove("sure"); };
+    bDel.disabled = !!ST.whole; bDel.addEventListener("click", () => { pause(); if (ST.cmp >= 0 || ST.picking) return flash("先按「結束比較」，再刪除");
+      if (nKeep <= 1) return flash("只剩這一桿了。要看別的影片請按「換影片」");
+      if (!bDel.dataset.sure) { bDel.dataset.sure = 1; bDel.textContent = "確定刪"; bDel.classList.add("sure"); delT = setTimeout(delReset, 3500); return; }
+      const it = A(); ST.trash.push(it); ST.items.splice(ST.k, 1); let k = ST.items.findIndex((x, i) => i >= ST.k && x.v === it.v && !x.whole); if (k < 0) k = ST.items.map(x => x.v === it.v && !x.whole).lastIndexOf(true); ST.k = Math.max(0, k); ST.full = false; build(); });
+    const foot = h("div", "sw-foot", panel), fc = h("span", "", foot, ST.whole ? "整段影片" : `共 ${nKeep} 桿` + (nGone ? `・刪了 ${nGone} 桿` : ""));
+    if (nGone && !ST.whole) { const ub = h("button", "sw-undo", fc, "復原"); ub.type = "button"; ub.addEventListener("click", () => { const i = ST.trash.map(x => x.v === A().v).lastIndexOf(true); if (i < 0) return; const it = ST.trash.splice(i, 1)[0], curIt = A(); let at = ST.items.findIndex(x => x.v === it.v && !x.whole && x.n > it.n); if (at < 0) { at = ST.items.map(x => x.v === it.v).lastIndexOf(true) + 1; } ST.items.splice(at, 0, it); ST.k = ST.items.indexOf(it); ST.cmp = -1; ST.picking = false; build(); }); } if (ST.frame && !ST.whole) h("span", ST.frame.ok ? "sw-fok" : "sw-fbad", foot, (ST.frame.ok ? "✓ " : "⚠ ") + ST.frame.msg);
+    root.querySelectorAll("button").forEach(b => (b.type = "button")); bRate.classList.toggle("on", ST.rate !== 1); bSk.classList.toggle("on", ST.skel); bCmp.classList.toggle("on", ST.cmp >= 0 || ST.picking); if (ST.cmp >= 0 || ST.picking) bCmp.textContent = "結束比較"; bCmp.classList.add("sm");
     if (ST.whole) { bAn.disabled = true; bCmp.disabled = true; }
     const tapeFor = () => { const S = cur(), n = Math.max(1, Math.round((S.t1 - S.t0) / fdA())); tape.style.width = n * PXF + "px"; marks.forEach(m => m.remove()); marks = [];
       if (S.keys) KEYS.forEach(([k, name]) => { const m = h("b", "sw-mk" + (k === "hit" ? " hit" : ""), tape, name[0]); m.style.left = (S.keys[k] - S.t0) / fdA() * PXF + "px"; marks.push(m); }); };
@@ -1688,7 +1699,7 @@ DRAW.swing = (sec, host) => {
     bCmp.addEventListener("click", () => { if (ST.cmp >= 0 || ST.picking) { ST.cmp = -1; ST.picking = false; ST.pickV = null; return build(); } pause(); if (stage.querySelector(".sw-menu.cmpm")) return stage.querySelectorAll(".sw-menu").forEach(m => m.remove());
       const menu = menuAt("rowm cmpm"); h("b", "", menu, "和哪一段影片比？"); const row = h("div", "sw-mrow", menu);
       ST.vids.forEach(V => { const cand = ST.items.map((x, i) => (x.v === V && !x.whole && i !== ST.k ? i : -1)).filter(i => i >= 0), same = V === A().v, b = h("button", "sw-vbtn", row, same ? "這一段" : "影片 " + V.tag); b.type = "button"; b.disabled = !cand.length;
-        b.addEventListener("click", () => { menu.remove(); if (cand.length === 1) { ST.cmp = cand[0]; return build(); } ST.picking = true; ST.pickV = V; bCmp.classList.add("on"); bCmp.textContent = "結束比較"; flash("點要放在右邊比較的那一桿"); const el = list.children[cand[0]]; el && el.scrollIntoView && el.scrollIntoView({ block: "nearest", inline: "center" }); [...list.children].forEach((c, i) => c.classList.toggle("dim", cand.indexOf(i) < 0)); }); });
+        b.addEventListener("click", () => { menu.remove(); if (cand.length === 1) { ST.cmp = cand[0]; return build(); } ST.picking = true; ST.pickV = V; bCmp.classList.add("on"); bCmp.textContent = "結束比較"; bCmp.classList.add("sm"); flash("點要放在右邊比較的那一桿"); const el = list.children[cand[0]]; el && el.scrollIntoView && el.scrollIntoView({ block: "nearest", inline: "center" }); [...list.children].forEach((c, i) => c.classList.toggle("dim", cand.indexOf(i) < 0)); }); });
       const ad = h("button", "sw-vbtn", row, "選影片"), cl = h("button", "cx", row, "取消"); ad.type = cl.type = "button"; ad.addEventListener("click", () => { menu.remove(); ST.replaceAll = false; ST.cmpWith = A(); picker.click(); }); cl.addEventListener("click", () => menu.remove()); });
     bSk.addEventListener("click", async () => { ST.skel = !ST.skel; bSk.classList.toggle("on", ST.skel); if (ST.skel && !ST.pi) flash("載入骨架…"); await drawSkel(); if (msg.textContent === "載入骨架…") flash(""); });
     const menuAt = (cls) => { stage.querySelectorAll(".sw-menu").forEach(m => m.remove()); return h("div", "sw-menu " + cls, stage); };
