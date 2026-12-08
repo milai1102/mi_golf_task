@@ -19,7 +19,7 @@ async def main():
         await pg.goto("http://localhost:8765/reports/swing.html"); await pg.evaluate("()=>localStorage.setItem('__swing_delegate','CPU')"); await pg.reload(); await pg.wait_for_timeout(400)
         await pg.locator(".sw-pcam").click(); await pg.locator(".sw-rec:not([disabled])").wait_for(timeout=15000)
         cam = await pg.evaluate("()=>window.__swing.cam"); inf = await pg.locator(".sw-camov small").text_content()
-        check("開相機：有預覽，寫出解析度和每秒幾格", cam["state"] == "ready" and cam["fps"] > 0 and "格" in inf, (cam, inf))
+        check("開相機：有預覽，寫出解析度和每秒幾格", cam["state"] == "ready" and cam["fps"] > 0 and "格" in inf, (cam, inf)); check("相機有收音（錄下來的影片有聲音）", cam.get("audio") is True, cam)
         fit = await pg.evaluate("()=>{const s=document.querySelector('.sw-stage').getBoundingClientRect();return [...document.querySelectorAll('.sw-camov button')].every(b=>{const r=b.getBoundingClientRect();return r.left>=s.left-1&&r.right<=s.right+1&&r.bottom<=innerHeight+1&&b.scrollWidth<=b.clientWidth+1})}"); check("錄影的按鈕在畫面內、字沒有被截斷", fit)
         await pg.locator(".sw-camov .sw-cxl").click(); await pg.wait_for_timeout(400); check("還沒錄就按取消：回到空白畫面，相機關掉", await pg.locator(".sw-pick.need").count() == 1 and await pg.evaluate("()=>!window.__swing.camStop"))
         await pg.locator(".sw-pcam").click(); await pg.locator(".sw-rec:not([disabled])").wait_for(timeout=15000); await pg.locator(".sw-rec").click(); await pg.wait_for_timeout(1200); await pg.locator(".sw-rec").click(); await pg.wait_for_timeout(1500)
@@ -34,7 +34,7 @@ async def main():
         n = await pg.evaluate("()=>window.__swing.items.filter(x=>!x.whole).length"); await pg.screenshot(path=O + "done.png")
         if WANT is not None:
             v = await pg.evaluate("()=>window.__swing.vids.map(v=>({name:v.name,dur:v.dur}))"); check(f"錄下來的影片走同一套流程，找到 {WANT} 桿", n == WANT and v and v[0]["name"].startswith("camera_") and v[0]["dur"] > 3, (n, v))
-            await pg.locator(".sw-acts button").nth(4).click(); await pg.wait_for_timeout(300); check("「換影片」先問：選影片／開相機錄／取消", await pg.locator(".sw-menu.addm button").all_text_contents() == ["選影片", "開相機錄", "取消"])
+            await pg.locator(".sw-acts button").nth(4).click(); await pg.wait_for_timeout(300); check("「主畫面」：選影片、開相機錄、回到剛才的影片", await pg.locator(".sw-pick.need").count() == 1 and await pg.locator(".sw-pcam").count() == 1 and await pg.locator(".sw-hback").count() == 1); await pg.locator(".sw-hback").click(); await pg.wait_for_timeout(500)
         else:
             em = await pg.locator(".sw-err").text_content() if await pg.locator(".sw-err").count() else ""; check("假畫面裡沒有人：不收，寫出原因", n == 0 and ("找不到" in em), em)
             rb = await pg.evaluate("()=>{const b=document.querySelector('.sw-raw');if(!b)return null;const r=b.getBoundingClientRect();return {t:b.textContent,fit:r.left>=0&&r.right<=innerWidth&&b.scrollWidth<=b.clientWidth+1}}"); check("沒找到揮桿時可以把整段錄影存下來，按鈕沒有被截斷", bool(rb) and "MB" in rb["t"] and rb["fit"], rb); await pg.screenshot(path=O + "raw.png")
