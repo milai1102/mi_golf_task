@@ -246,6 +246,16 @@ body.tabs-top{padding-bottom:0!important}body.tabs-top .ptabs{position:sticky;to
 .sw-busy .sw-stage>:not(.sw-ov){pointer-events:none}
 .sw-busy .sw-stage button{visibility:hidden}
 .sw-busy .sw-stage .sw-ov button{visibility:visible}
+/* 背景分析：每一桿兩顆小燈（動作、球）、影片上方「分析中 n/N」、還不能按的鍵（使用者 2026-12-09） */
+.sw-list button{position:relative}
+.sw-lt{position:absolute;top:4px;right:4px;display:flex;gap:3px;pointer-events:none}
+.sw-lt span{width:7px;height:7px;border-radius:50%;background:rgba(140,140,140,.55)}
+.sw-lt span.run{background:#ff3b30}
+.sw-lt span.ok{background:#34c759}
+.sw-bgl{position:absolute;left:50%;top:8px;transform:translateX(-50%);z-index:2;padding:4px 12px 4px 10px;border-radius:999px;background:rgba(0,0,0,.6);color:#fff;font-size:13px;font-weight:700;pointer-events:none;white-space:nowrap;display:flex;align-items:center;gap:7px}
+.sw-bgl::before{content:"";width:9px;height:9px;border-radius:50%;background:#ff3b30}
+.sw-acts button.wait{opacity:.35}
+.sw-bgw{margin:18px 4px;font-weight:700;color:var(--muted,#888)}
 /*r4end*/
 nav{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 8px}
 nav a{font-size:13px;color:var(--ink2);text-decoration:none;border:1px solid var(--border);border-radius:999px;padding:4px 12px;background:var(--surface)}
