@@ -93,6 +93,17 @@ async def main():
             for i in range(400):
                 await pg.wait_for_timeout(1000)
                 if await pg.evaluate("()=>(window.__swing.items.length>0 && !document.querySelector('.sw-ov')) || !!document.querySelector('.sw-empty .sw-err')"): break
+            prog = await pg.evaluate("()=>({busy:!!(window.__swing.bgBusy&&window.__swing.bgBusy()),n:window.__swing.items.length,lt:document.querySelectorAll('.sw-list .sw-lt').length,red:document.querySelectorAll('.sw-lt span.run').length,line:(document.querySelector('.sw-bgl')||{}).textContent||'',lineOn:!!document.querySelector('.sw-bgl')&&getComputedStyle(document.querySelector('.sw-bgl')).display!=='none',save:document.querySelectorAll('.sw-acts button')[3].classList.contains('wait'),cmp:document.querySelectorAll('.sw-acts button')[0].classList.contains('wait')})")
+            await pg.screenshot(path=O + "progress.png")
+            if prog["n"] and prog["busy"]:
+                check("掃完就先給看：背景還在分析時已經進回看畫面，每一桿有兩顆燈、上面寫「分析中」，存檔和比較先擋住（使用者 2026-12-09）", prog["lt"] == prog["n"] and prog["lineOn"] and prog["line"].startswith("分析中") and prog["save"] and prog["cmp"], prog)
+                await pg.locator(".sw-acts button").nth(3).click(); await pg.wait_for_timeout(300); check("分析還沒做完按存檔：不開存檔的對話框，只提醒", await pg.locator(".sw-menu").count() == 0 and "分析完" in (await pg.locator(".sw-msg").text_content() or ""))
+            for i in range(600):
+                if not await pg.evaluate("()=>!!(window.__swing.bgBusy&&window.__swing.bgBusy())"): break
+                await pg.wait_for_timeout(1000)
+            if prog["n"] and prog["busy"]:
+                fin = await pg.evaluate("()=>({lt:[...document.querySelectorAll('.sw-list .sw-lt')].filter(e=>getComputedStyle(e).display!=='none').length,lineOn:!!document.querySelector('.sw-bgl')&&getComputedStyle(document.querySelector('.sw-bgl')).display!=='none',save:document.querySelectorAll('.sw-acts button')[3].classList.contains('wait'),st:window.__swing.items.filter(x=>!x.whole).map(x=>x.s.st)})")
+                check("背景分析全部做完：燈號和「分析中」收起來，存檔、比較可以按，每一桿都做完", not fin["lt"] and not fin["lineOn"] and not fin["save"] and all(x["mov"] == 2 and x["ball"] == 2 for x in fin["st"]), fin)
             S = await pg.evaluate("()=>{const S=window.__swing;return {n:S.swings.length,whole:S.whole,sw:S.swings,fd:S.fd,frame:S.frame,ms:S.scanMs,samples:S.samples.length}}")
             print("　掃描", S["samples"], "格，", S["ms"], "ms；取景：", S["frame"])
             if WANT is not None: check(f"影片：找到 {WANT} 桿", S["n"] == WANT and not S["whole"], [x["keys"] for x in S["sw"]])
