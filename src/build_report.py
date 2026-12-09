@@ -18,7 +18,8 @@ def main():
     con = sqlite3.connect(tmp)
     n, first, last = con.execute("SELECT COUNT(*), MIN(date), MAX(date) FROM rounds").fetchone()
     shots = con.execute("SELECT COUNT(*) FROM shots").fetchone()[0]
-    meta = f"{n} 場（{first} 至 {last}）・{shots} 桿擊球紀錄・產生時間 {datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8))):%Y-%m-%d %H:%M}"
+    vf = os.path.join(os.path.dirname(WEB), "..", "VERSION"); ver = open(vf).read().strip() if os.path.exists(vf) else "?"   # 版號＝這個 PR 的編號
+    meta = f"v{ver}・{n} 場（{first} 至 {last}）・{shots} 桿擊球紀錄・產生時間 {datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8))):%Y-%m-%d %H:%M}"
     T0 = SITE_TITLE
     pages = [("index.html", T0, MAIN, None, None),
              ("data.html", T0, DATA, ["more.html", "更多分析（其餘 %d 張圖）→" % len(MORE)], None),
