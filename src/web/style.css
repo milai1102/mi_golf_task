@@ -289,7 +289,11 @@ body.tabs-top{padding-bottom:0!important}body.tabs-top .ptabs{position:sticky;to
 .sw-btx small{font-size:13px;font-weight:500;opacity:.8}
 .sw-empty .sw-note{text-align:center;margin:20px 0 0;font-size:13px}
 .sw-empty .sw-dbg{align-self:center;margin-top:24px;border:0;height:32px;font-size:12px;opacity:.75;text-decoration:underline;text-underline-offset:3px}
-.sw-empty .sw-keep{max-width:none;margin:0 0 18px}
+.sw-empty .sw-keep{max-width:none;margin:0}
+.sw-aux{display:flex;flex-direction:column;gap:12px;margin-top:22px}
+.sw-aux .sw-hback,.sw-aux .sw-notice{margin:0}
+.sw-aux .sw-note{margin:6px 0 0}
+.sw-aux .sw-dbg{margin-top:0}
 .sw-empty .sw-hback svg{width:18px;height:18px;flex:none;display:block}
 .sw-empty .sw-hback span{white-space:nowrap}
 .sw-bico svg{width:30px;height:30px;display:block}
