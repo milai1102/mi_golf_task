@@ -71,6 +71,7 @@ python3 src/check_setup.py     # 檢查還缺什麼（開源用）
 - **每天第一次對話時看 issue**：使用者另一個 AI（MI Executive Review）會審核 commit，結果開成 GitHub issue。每天開始工作（當天第一次對話）時，用 `gh api repos/milai1102/mi_golf_task/issues?state=open` 看有沒有開著的 issue，有的話簡短提醒使用者（標題＋要他決定的事），照他的決定處理；不要排程、不要主動去看。
 - **正本在 GitHub**（`milai1102/mi_golf_task`），網站是 GitHub Pages（https://milai1102.github.io/mi_golf_task/ ，從 `main` 發佈）。Mac 上的資料夾只是副本，不直接改。每次工作前先 pull。
 - **用 PR 工作**：一個問題一個 PR，相關的放一起；分支名用英文短詞；**使用者說 merge 才合併**（squash，之後刪分支）。使用者說「直接上」才推 main。累積 3 個以上 PR、放超過一天、或上場前，主動提醒 merge。「記下來」＝開 GitHub issue。
+- **版號＝PR 編號**（使用者 2026-12-09：不然不知道手機上是哪一版）：存在根目錄的 `VERSION`，`build_report.py` 印在每一頁最下面那一行最前面（`v123・…`），揮桿頁入口另外寫「版本 v123」，除錯紀錄也帶到。每個 PR 開好之後，把 `VERSION` 改成這個 PR 的編號、重建網站再推上去；合併兩個 PR 時以後合的為準。回報合併時告訴使用者新的版號。
 - 使用者常說「先記下來，等我說改再一起改」：照做，不要每一條都馬上動手。
 - 這個環境的 `gh pr create/merge` 會被擋，改用 REST：`gh api repos/milai1102/mi_golf_task/pulls -f …`、`gh api -X PUT …/pulls/N/merge -f merge_method=squash`。
 - **不要靠使用者測試**：改網頁一定要自己用無頭瀏覽器截圖看過，手機 360 與 393 寬、電腦 1280，深色與淺色都要看。版面不能截斷、重疊。
