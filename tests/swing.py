@@ -80,6 +80,8 @@ async def main():
         r = await A({**base, "trailElbow": 112, "trailSide": "r"}); check("建議：頂點後手肘彎 112° →「頂點後手肘折太多」，講出職業選手的範圍", r["it"][0][:3] == ["warn", "top", "頂點後手肘折太多"] and "55 到 85 度" in r["say"], r)
         r = await A({**base, "trailElbow": 92}); check("建議：後手肘 92° 只說偏多一點，不當成警告", not any(x[0] == "warn" for x in r["it"]) and any(x[0] == "info" for x in r["it"]), r)
         r = await A({**base, "trailElbow": 106}, {"trailElbow": {"mean": 90, "n": 6, "min": 78, "max": 106, "sd": 10}}); check("建議：後手肘看這段影片的平均（平均 90°，單一桿 106° 不警告）", not any(x[0] == "warn" for x in r["it"]), r)
+        r = await A({**base, "trailElbow": 143}, {"trailElbow": {"mean": 140, "n": 7, "min": 110, "max": 157, "sd": 14}}); check("建議：後手肘量到 143°、這段平均 140°（超過合理範圍，多半是斜角拍的）→ 不說（使用者 2026-12-09）", not any("手肘" in x[2] for x in r["it"]), r)
+        r = await A({**base, "trailElbow": 118}, {"trailElbow": {"mean": 112, "n": 5, "min": 104, "max": 120, "sd": 6}}); check("建議：後手肘平均 112°（合理範圍內、超過 100°）→ 照樣提醒折太多", any(x[0] == "warn" and "手肘" in x[2] for x in r["it"]), r)
         r = await A({**base, "finHands": 0.4}); check("建議：收桿雙手高過鼻子 0.4 身 →「收桿雙手太高」", r["it"][0][:3] == ["warn", "fin", "收桿雙手太高"], r)
         r = await A({**base, "finHands": 0.15}); check("建議：收桿雙手在頭旁邊 → ✓", [x[0] for x in r["it"]] == ["ok"] * 4, r)
         r = await A({**base, "trailElbow": 120}, {"trailElbow": {"mean": 112, "n": 5, "min": 61, "max": 159, "sd": 40}}); check("建議：這段影片的後手肘每一桿差太多（61–159°）→ 寫「量不準，不判斷」，不警告", not any(x[0] == "warn" for x in r["it"]) and any("量不準" in x[2] for x in r["it"]), r)
