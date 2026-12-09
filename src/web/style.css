@@ -297,7 +297,28 @@ body.tabs-top{padding-bottom:0!important}body.tabs-top .ptabs{position:sticky;to
 .sw-empty .sw-hback svg{width:18px;height:18px;flex:none;display:block}
 .sw-empty .sw-hback span{white-space:nowrap}
 .sw-bico svg{width:30px;height:30px;display:block}
-.sw-ver{margin:0;font-size:12px;color:var(--muted);text-align:center;opacity:.8}.sw-empty{min-height:calc(var(--swvh,100dvh) - var(--tabh,52px) - 20px)}.sw-efoot{margin-top:auto;padding-top:28px;display:flex;flex-direction:column;align-items:center;gap:6px}.sw-efoot .sw-note{margin:0}.sw-efoot .sw-dbg{margin-top:2px}@media(min-width:641px){.sw-empty{min-height:calc(100vh - 175px)}}@media(max-width:640px){.wrap:has(.sw-empty){padding-bottom:0}}/*r4end*/
+.sw-ver{margin:0;font-size:12px;color:var(--muted);text-align:center;opacity:.8}.sw-empty{min-height:calc(var(--swvh,100dvh) - var(--tabh,52px) - 20px)}.sw-efoot{margin-top:auto;padding-top:28px;display:flex;flex-direction:column;align-items:center;gap:6px}.sw-efoot .sw-note{margin:0}.sw-efoot .sw-dbg{margin-top:2px}@media(min-width:641px){.sw-empty{min-height:calc(100vh - 175px)}}@media(max-width:640px){.wrap:has(.sw-empty){padding-bottom:0}}/* 相機和 iPhone 相機一樣：全螢幕、圓形錄影鍵、字疊在畫面上（使用者 2026-12-09 22:32） */
+.sw-wrap.sw-camon .sw-stage{position:fixed;left:0;top:0;right:0;bottom:0;width:auto;height:auto;max-width:none;margin:0;z-index:80;background:#000;border-radius:0}
+.sw-wrap.sw-camon .sw-stage .sw-pane{position:absolute;left:0;top:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 112px);height:auto}
+.sw-wrap.sw-camon .sw-stage video{width:100%;height:100%;object-fit:contain}
+.sw-camov{position:absolute;left:0;top:0;right:0;bottom:0;display:flex;flex-direction:column;justify-content:space-between;align-items:stretch;grid-template-columns:none;padding:0;pointer-events:none;z-index:3}
+.sw-camov .sw-ctop{display:flex;flex-direction:column;align-items:center;gap:6px;padding:calc(env(safe-area-inset-top,0px) + 14px) 16px 0}
+.sw-camov .sw-txt{grid-column:auto;color:#fff;font-size:17px;font-weight:800;background:rgba(0,0,0,.45);padding:6px 14px;border-radius:999px;text-align:center;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.sw-camrec .sw-camov .sw-txt{background:#e11d2e;color:#fff}
+.sw-camov small{grid-column:auto;color:rgba(255,255,255,.85);font-size:12px;background:rgba(0,0,0,.35);padding:3px 10px;border-radius:999px;text-align:center}
+.sw-camrec .sw-camov small{display:none}
+.sw-camov .sw-cbot{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;height:112px;box-sizing:border-box;padding:0 max(22px,calc(50% - 220px)) env(safe-area-inset-bottom,0px);background:#000}
+.sw-camov .sw-cbot>*{pointer-events:auto}
+.sw-camov .sw-rec{width:78px;height:78px;padding:0;border-radius:50%;border:5px solid #fff;background:transparent;display:flex;align-items:center;justify-content:center;font-size:0}
+.sw-camov .sw-rec i{display:block;width:62px;height:62px;border-radius:50%;background:#ff3b30;transition:all .25s ease}
+.sw-camov .sw-rec.on{background:transparent}
+.sw-camov .sw-rec.on i{width:30px;height:30px;border-radius:7px;animation:swRecBlink 1.2s ease-in-out infinite}
+@keyframes swRecBlink{0%,100%{opacity:1}50%{opacity:.35}}
+@media (prefers-reduced-motion:reduce){.sw-camov .sw-rec.on i{animation:none}}
+.sw-camov .sw-cxl{justify-self:end;height:44px;padding:0 6px;border:0;background:none;color:#fff;font-size:18px;font-weight:700;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.sw-camov .sw-cpad{display:block}
+.sw-camrec .sw-guide{opacity:.4}
+/*r4end*/
 nav{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 8px}
 nav a{font-size:13px;color:var(--ink2);text-decoration:none;border:1px solid var(--border);border-radius:999px;padding:4px 12px;background:var(--surface)}
 nav a:hover{color:var(--ink)}
