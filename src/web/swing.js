@@ -357,6 +357,15 @@ DRAW.swing = (sec, host) => {
   const fitVh = () => { try { const vv = window.visualViewport, hs = [window.innerHeight, vv && vv.height, document.documentElement.clientHeight].filter(x => x > 200), hgt = hs.length ? Math.min(...hs) : 0; if (hgt) root.style.setProperty("--swvh", Math.round(hgt) + "px"); } catch (e) {} };
   fitVh(); ["resize", "orientationchange", "pageshow", "focus"].forEach(ev => window.addEventListener(ev, () => setTimeout(fitVh, 60))); document.addEventListener("visibilitychange", () => setTimeout(fitVh, 120)); try { window.visualViewport && window.visualViewport.addEventListener("resize", fitVh); } catch (e) {} ST.fitVh = fitVh;
   const picker = h("input", "", root); picker.type = "file"; picker.accept = "video/*"; picker.style.display = "none";
+  /* 選完影片到網頁拿到檔案之間，iPhone 要先把影片從相簿準備好（從 iCloud 下載、轉檔），影片越長越久，這段時間網頁什麼都不知道，畫面還停在主畫面，看起來可以再選別的（使用者 2026-12-09 11:54）。
+     所以按了「選影片」、回到網頁之後還沒拿到檔案，就蓋一層「正在讀取影片」，主畫面的鍵都按不到；拿到檔案、取消選擇（cancel）、按「取消」才拿掉。按了「取消」之後才到的檔案不用 */
+  const PW = { on: false, t: 0, ov: null, tm: 0, drop: false };
+  const pwHide = () => { clearTimeout(PW.tm); if (PW.ov) { PW.ov.remove(); PW.ov = null; } };
+  const pwShow = () => { if (!PW.on || PW.ov) return; PW.ov = h("div", "sw-pwait", root); h("b", "", PW.ov, "正在讀取影片…"); h("small", "", PW.ov, "手機正在準備檔案，影片越長越久"); const c = h("button", "sw-cxl", PW.ov, "取消"); c.type = "button"; c.addEventListener("click", () => { PW.on = false; PW.drop = true; pwHide(); dlog("選影片等待", { cancel: Math.round(performance.now() - PW.t) }); }); };
+  const pick = () => { PW.on = true; PW.drop = false; PW.t = performance.now(); pwHide(); picker.click(); };
+  const pwBack = () => { if (!PW.on || PW.ov || document.visibilityState === "hidden") return; clearTimeout(PW.tm); PW.tm = setTimeout(pwShow, 600); };
+  window.addEventListener("focus", pwBack); document.addEventListener("visibilitychange", pwBack); picker.addEventListener("cancel", () => { PW.on = false; pwHide(); });
+  setInterval(() => { if (PW.on && performance.now() - PW.t > 180000) { PW.on = false; pwHide(); } }, 5000);
   const stage = h("div", "sw-stage", root), panel = h("div", "sw-panel", root), sheet = h("div", "sw-sheet", root); sheet.style.display = "none";
 
   /* ---- 姿勢模型：第一次用到才載入。掃影片用連續模式（會追蹤上一格），畫骨架用單張模式（兩支影片交替也不會互相干擾） ---- */
@@ -457,7 +466,7 @@ DRAW.swing = (sec, host) => {
     const box = h("div", "sw-empty", root); if (msg) h("p", "sw-err", box, msg);
     /* 從回看按「主畫面」回來：剛才那一段還在，可以直接回去；選了新的影片或錄了新的才換掉 */
     if (ST.items.length) { ST.replaceAll = true; const r = h("button", "sw-hback", box, "回到剛才的影片"); r.type = "button"; r.addEventListener("click", () => { ST.replaceAll = false; root.querySelectorAll(".sw-empty").forEach(e => e.remove()); build(); }); }
-    const b = h("button", "sw-pick need", box, "選影片"); b.type = "button"; b.addEventListener("click", () => picker.click());
+    const b = h("button", "sw-pick need", box, "選影片"); b.type = "button"; b.addEventListener("click", () => pick());
     const c = h("button", "sw-pick sw-pcam", box, "開相機錄"); c.type = "button"; c.addEventListener("click", () => camera());
     /* 剛錄的那一段沒有找到揮桿：整段錄影還在記憶體裡，讓使用者可以存下來（不然就白錄了）；重錄或選別的影片就丟掉 */
     if (msg && ST.rawRec) { const f = ST.rawRec, r = h("button", "sw-raw", box, `存下剛才整段錄影（${(f.size / 1048576).toFixed(1)} MB）`); r.type = "button"; r.addEventListener("click", async () => { try { if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f] }); return; } } catch (e) { if (e && e.name === "AbortError") return; } const a = document.createElement("a"), u = URL.createObjectURL(f); a.href = u; a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); }); }
@@ -539,7 +548,7 @@ DRAW.swing = (sec, host) => {
     try { video.muted = true; await within(video.play(), 1500); await sleep(120); video.pause(); } catch (e) {}
     await seekTo(video, Math.min(0.2, (video.duration || 1) / 2)); await frameReady(video); if (tok.x) return;
     const ans = direct ? "go" : await new Promise(res => { const ov = h("div", "sw-ov sw-cf", stage); h("div", "sw-txt", ov, `這段影片長 ${fmt(video.duration)}，要分析嗎？`); const ok = h("button", "sw-save", ov, "開始分析"), re = h("button", "sw-cxl", ov, "重選"), cx = h("button", "sw-cxl", ov, "取消"); ok.type = re.type = cx.type = "button"; h("small", "", ov, "只在這台裝置上分析，不會上傳");
-      ok.addEventListener("click", () => res("go")); re.addEventListener("click", () => { res("re"); picker.click(); }); cx.addEventListener("click", () => res("no")); });
+      ok.addEventListener("click", () => res("go")); re.addEventListener("click", () => { res("re"); pick(); }); cx.addEventListener("click", () => res("no")); });
     stage.querySelectorAll(".sw-ov").forEach(e => e.remove()); if (tok.x) return; if (ans !== "go") return back();
     const O = overlay(() => back()); ST.log = []; let stepN = "", stepT = performance.now(); const step = n => { stepN = n; stepT = performance.now(); ST.log.push(n); O.dg.textContent = ""; }, tick = setInterval(() => { if (tok.x || !O.ov.isConnected) return clearInterval(tick); const w = (performance.now() - stepT) / 1000; if (w > 8) O.dg.textContent = `停在「${stepN}」${Math.round(w)} 秒。太久的話按取消再選一次`; }, 1000);
     step("準備"); try { lock = navigator.wakeLock && await navigator.wakeLock.request("screen"); } catch (e) {}
@@ -712,7 +721,7 @@ DRAW.swing = (sec, host) => {
       const menu = menuAt("rowm cmpm"); h("b", "", menu, "和哪一段影片比？"); const row = h("div", "sw-mrow", menu);
       ST.vids.forEach(V => { const cand = ST.items.map((x, i) => (x.v === V && !x.whole && i !== ST.k ? i : -1)).filter(i => i >= 0), same = V === A().v, b = h("button", "sw-vbtn", row, same ? "這一段" : "影片 " + V.tag); b.type = "button"; b.disabled = !cand.length;
         b.addEventListener("click", () => { menu.remove(); if (cand.length === 1) { ST.cmp = cand[0]; return build(); } ST.picking = true; ST.pickV = V; bCmp.classList.add("on"); bCmp.textContent = "結束比較"; bCmp.classList.add("sm"); flash("點要放在右邊比較的那一桿"); const el = list.children[cand[0]]; el && el.scrollIntoView && el.scrollIntoView({ block: "nearest", inline: "center" }); [...list.children].forEach((c, i) => c.classList.toggle("dim", cand.indexOf(i) < 0)); }); });
-      const ad = h("button", "sw-vbtn", row, "選影片"), cl = h("button", "cx", row, "取消"); ad.type = cl.type = "button"; ad.addEventListener("click", () => { menu.remove(); ST.replaceAll = false; ST.cmpWith = A(); picker.click(); }); cl.addEventListener("click", () => menu.remove()); });
+      const ad = h("button", "sw-vbtn", row, "選影片"), cl = h("button", "cx", row, "取消"); ad.type = cl.type = "button"; ad.addEventListener("click", () => { menu.remove(); ST.replaceAll = false; ST.cmpWith = A(); pick(); }); cl.addEventListener("click", () => menu.remove()); });
     bSk.addEventListener("click", async () => { ST.skel = !ST.skel; bSk.classList.toggle("on", ST.skel); if (ST.skel && !ST.pi) flash("載入骨架…"); await drawSkel(); if (msg.textContent === "載入骨架…") flash(""); });
     const menuAt = (cls) => { stage.querySelectorAll(".sw-menu").forEach(m => m.remove()); return h("div", "sw-menu " + cls, stage); };
     bAdd.addEventListener("click", () => { ST.vids.forEach(v => { if (v.bg) v.bg.x = true; }); pause(); ST.cmpWith = null; ST.cmp = -1; ST.picking = false; ST.replaceAll = true; root.classList.remove("an"); empty(); });
@@ -809,6 +818,6 @@ DRAW.swing = (sec, host) => {
   /* 一打開揮桿頁就在背景載入辨識程式（使用者 2026-12-09：每次分析都要等載入，浪費時間）：選影片、看第一格、按「開始分析」的這段時間就載好了。
      只預載掃描用的那一個；單張模式的模型等掃完、背景分析時才載（使用者已經在看影片了，不用等）。兩個都先載好時，實測同一段影片掃描抓到的畫格比較少（2051 對 2208、2241 格），多認出一桿收桿後走過來的假揮桿 */
   setTimeout(() => { const t = performance.now(); let no = ""; try { no = localStorage.getItem("__swing_nopi") || localStorage.getItem("__swing_nopre") || ""; } catch (e) {} if (no) return; loadPose().then(() => dlog("預載", { ms: Math.round(performance.now() - t), del: ST.delegate })).catch(e => dlog("預載失敗", String(e && e.message || e))); }, 400);
-  picker.addEventListener("change", () => { const f = picker.files && picker.files[0]; picker.value = ""; if (f) open(f).catch(e => { console.error(e); const why = "分析時出了問題，請再選一次影片（" + String(e && e.message || e).slice(0, 80) + "；停在 " + ((ST.log || []).slice(-1)[0] || "開始") + "）"; dlog("分析出錯", String(e && (e.stack || e.message) || e).slice(0, 300)); ST.tok.x = true; const home = !!ST.replaceAll; ST.replaceAll = false; ST.cmpWith = null; try { if (ST.items.length && !home) { build(); flash(why, 12000); } else empty(why); } catch (e2) { console.error(e2); stage.replaceChildren(); ST.vids = []; ST.items = []; empty(why); } }); });
+  picker.addEventListener("change", () => { const f = picker.files && picker.files[0]; picker.value = ""; const late = PW.drop; if (PW.on || late) dlog("選影片等待", { ms: Math.round(performance.now() - PW.t), size: f ? f.size : 0, late }); PW.on = false; PW.drop = false; pwHide(); if (late) return; if (f) open(f).catch(e => { console.error(e); const why = "分析時出了問題，請再選一次影片（" + String(e && e.message || e).slice(0, 80) + "；停在 " + ((ST.log || []).slice(-1)[0] || "開始") + "）"; dlog("分析出錯", String(e && (e.stack || e.message) || e).slice(0, 300)); ST.tok.x = true; const home = !!ST.replaceAll; ST.replaceAll = false; ST.cmpWith = null; try { if (ST.items.length && !home) { build(); flash(why, 12000); } else empty(why); } catch (e2) { console.error(e2); stage.replaceChildren(); ST.vids = []; ST.items = []; empty(why); } }); });
   empty();
 };
