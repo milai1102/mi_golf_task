@@ -6,12 +6,13 @@ const SWING = (() => {
   /* 找揮桿用的門檻。h＝雙手比臀部高多少（以「肩到臀的長度」為 1；手在肩膀高度約 1，站姿時約 0 上下） */
   const CFG = Object.assign({
     hz: 15,          /* 分析用的取樣頻率（每秒幾點） */
-    hzIdle: 5,       /* 掃描時沒有動作（站著、走路、沒有人）每秒只取幾點，播快一點；雙手動起來或舉高就回到 hz（使用者 2026-12-09 20:08：加速很重要） */
+    hzScan: 12,      /* 掃描有動作時每秒取幾點（找揮桿前一律重新取樣成 hz；關鍵畫面之後用單張模式逐格校正） */
+    hzIdle: 5,       /* 掃描時沒有動作（站著、走路、沒有人）每秒只取幾點，播快一點；雙手動起來或舉高就改用 hzScan（使用者 2026-12-09 20:08、21:02：加速很重要，畫面靜止本來就要加速） */
     actH: 0.4,       /* 雙手高過這個高度就算有動作 */
-    actDh: 0.1,      /* 或者：和上一點比，雙手高度變了這麼多 */
+    actDh: 0.25,     /* 或者：和上一點比，雙手高度變了這麼多（晃桿、走路的小動作不算） */
     actHold: 1.2,    /* 動作停了之後，還要用 hz 取樣多久（秒） */
     rateMax: 3,      /* 有動作時最快幾倍速播 */
-    rateIdle: 4,     /* 沒有動作時最快幾倍速播 */
+    rateIdle: 6,     /* 沒有動作時最快幾倍速播 */
     top: 0.8,        /* 上桿頂點：雙手至少要舉到這個高度，半揮桿、晃桿到不了 */
     riseMin: 1.0,    /* 或者：頂點比站姿時的雙手高出這麼多（肩臀長度的倍數） */
     riseSoft: 0.8,   /* 補抓短桿時，頂點至少比站姿高出這麼多 */
@@ -432,10 +433,10 @@ DRAW.swing = (sec, host) => {
       let fd = 0; const q1 = video.getVideoPlaybackQuality ? video.getVideoPlaybackQuality().totalVideoFrames : 0, span = lastT;
       if (!forceSeek && q1 - q0 > 30 && span > 1) { const fps = (q1 - q0) / span; if (fps >= 20 && fps <= 250) fd = 1 / fps; }
       if (!fd && minDt < 0.06 && minDt > 0.003) fd = minDt;
-      resolve({ samples, fd: fd || 1 / 30, frames, stuck: wasStuck, rate: +rate.toFixed(2), ms1: +dEMA.toFixed(1), dense: nDense, idle: nIdle }); };
-    let lastAct = -9, prevH = null, dense = true, nDense = 0, nIdle = 0; const setRate = () => { if (!dEMA) return; const want = dense ? Math.max(0.2, Math.min(C.rateMax || 3, 1000 / (dEMA * C.hz * 1.15))) : Math.max(0.5, Math.min(C.rateIdle || 4, 1000 / (dEMA * (C.hzIdle || C.hz) * 1.15))); if (Math.abs(want - rate) / rate > 0.12) { rate = want; try { video.playbackRate = rate; } catch (e) {} } };
+      resolve({ samples, fd: fd || 1 / 30, frames, stuck: wasStuck, rate: +rate.toFixed(2), ms1: +dEMA.toFixed(1), dense: nDense, idle: nIdle, need: nIdle ? secD * (C.hzScan || C.hz) + secI * C.hzIdle : 0 }); };
+    let lastAct = -9, prevH = null, dense = true, nDense = 0, nIdle = 0, secD = 0, secI = 0; const setRate = () => { if (!dEMA) return; const want = dense ? Math.max(0.2, Math.min(C.rateMax || 3, 1000 / (dEMA * (C.hzScan || C.hz) * 1.15))) : Math.max(0.5, Math.min(C.rateIdle || 4, 1000 / (dEMA * (C.hzIdle || C.hz) * 1.15))); if (Math.abs(want - rate) / rate > 0.12) { rate = want; try { video.playbackRate = rate; } catch (e) {} } };
     const push = t => { const t1 = performance.now(), f = poseAt(video, t), d = performance.now() - t1;
-      if (!seekMode && C.hzIdle && C.hzIdle < C.hz) { if (f && (f.h > C.actH || (prevH != null && Math.abs(f.h - prevH) > C.actDh))) lastAct = t; prevH = f ? f.h : null; const dn = t - lastAct < C.actHold; if (dn !== dense) { dense = dn; setRate(); } if (dense) nDense++; else nIdle++; } dEMA = dEMA ? dEMA * 0.8 + d * 0.2 : d; if (lastT >= 0 && t > lastT) minDt = Math.min(minDt, t - lastT); lastT = t; frames++; samples.push(f); lastFrame = performance.now(); onProg(dur ? t / dur : 0, samples); };
+      if (!seekMode && C.hzIdle && C.hzIdle < (C.hzScan || C.hz)) { if (f && (f.h > C.actH || (prevH != null && Math.abs(f.h - prevH) > C.actDh))) lastAct = t; prevH = f ? f.h : null; const dn = t - lastAct < C.actHold; if (dn !== dense) { dense = dn; setRate(); } if (lastT >= 0 && t > lastT && t - lastT < 1) { if (dense) secD += t - lastT; else secI += t - lastT; } if (dense) nDense++; else nIdle++; } dEMA = dEMA ? dEMA * 0.8 + d * 0.2 : d; if (lastT >= 0 && t > lastT) minDt = Math.min(minDt, t - lastT); lastT = t; frames++; samples.push(f); lastFrame = performance.now(); onProg(dur ? t / dur : 0, samples); };
     /* iPhone 上邊播邊取畫格時，影片還在播、畫格回呼卻斷了（使用者 2026-12-09 兩段錄影都在 12.4 秒停住，改一格一格跳之後 iPhone 跳完不換畫面，一桿都找不到）：回呼用編號串起來，斷了就重接、從停住的地方接著播，接三次都不行才一格一格跳 */
     let chain = 0, resumes = 0; const hook = () => { const id = ++chain; video.requestVideoFrameCallback((n, m) => onFrame(n, m, id)); };
     const onFrame = (now, meta, id) => { if (ended || tok.x || seekMode || id !== chain) return; const t = meta && meta.mediaTime != null ? meta.mediaTime : video.currentTime;
@@ -624,7 +625,7 @@ DRAW.swing = (sec, host) => {
       O.txt.textContent = `找揮桿 ${Math.round(p * 100)}%` + (found ? `・已找到 ${found} 桿` : ""); });
     if (tok.x) return; step("整理"); O.txt.textContent = "整理中…"; await sleep(0);
     /* 邊播邊取的畫格太稀（裝置太慢、播放被系統暫停）就改成一格一格跳著重掃，寧可慢也不要漏掉揮桿 */
-    if (!res.stuck && res.frames < vDur() * SWING.CFG.hz * 0.55) { step("仔細找揮桿"); res = await scan(video, tok, p => { stepT = performance.now(); O.fill.style.width = Math.round(p * 100) + "%"; O.txt.textContent = `仔細找揮桿 ${Math.round(p * 100)}%`; }, true); }
+    /* 沒有動作的地方本來就取得疏（使用者 2026-12-09 21:02），要照兩種取樣該有的格數算，不然會誤以為太稀、又整段一格一格重掃 */ if (!res.stuck && res.frames < (res.need || vDur() * SWING.CFG.hz) * 0.55) { step("仔細找揮桿"); res = await scan(video, tok, p => { stepT = performance.now(); O.fill.style.width = Math.round(p * 100) + "%"; O.txt.textContent = `仔細找揮桿 ${Math.round(p * 100)}%`; }, true); }
     if (tok.x) return;
     let D = SWING.detect(res.samples, vDur());
     if (!D.swings.length) { const D2 = SWING.detect(res.samples, vDur(), { relax: true }); if (D2.swings.length) D = D2; }
