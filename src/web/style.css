@@ -256,6 +256,14 @@ body.tabs-top{padding-bottom:0!important}body.tabs-top .ptabs{position:sticky;to
 .sw-bgl::before{content:"";width:9px;height:9px;border-radius:50%;background:#ff3b30}
 .sw-acts button.wait{opacity:.35}
 .sw-bgw{margin:18px 4px;font-weight:700;color:var(--muted,#888)}
+.sw-wrap{position:relative}
+.sw-pwait{position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;background:var(--surface,#111);color:var(--ink,#fff);border-radius:14px}
+.sw-pwait b{font-size:20px}
+.sw-pwait small{font-size:14px;opacity:.75}
+.sw-pwait b::before{content:"";display:block;width:34px;height:34px;margin:0 auto 14px;border-radius:50%;border:4px solid rgba(128,128,128,.3);border-top-color:#34c759;animation:swspin 1s linear infinite}
+@keyframes swspin{to{transform:rotate(360deg)}}
+.sw-pwait .sw-cxl{font:inherit;font-size:16px;font-weight:700;height:44px;padding:0 26px;border-radius:11px;border:1px solid var(--axis,#888);background:transparent;color:var(--ink,#fff);cursor:pointer}
+@media (prefers-reduced-motion:reduce){.sw-pwait b::before{animation:none}}
 /* 相機：畫面越大越好、按鍵在下面、站位框（使用者 2026-12-09 12:00、12:01） */
 .sw-camov .sw-txt{color:var(--ink,#fff)}
 .sw-camov .sw-cxl{color:var(--ink,#fff);border-color:var(--axis,#888)}

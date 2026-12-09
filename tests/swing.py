@@ -58,6 +58,8 @@ async def main():
         check("球的軌跡：往上飛的小亮點找得到，起點延伸到地面", bt["found"] and bt["n"] >= 8 and bt["o"] is not None, bt)
         check("球的軌跡是平滑的線（相鄰兩段方向差 3° 以內）", bt["found"] and bt["dev"] < 3, bt["dev"])
         check("不合理的軌跡不畫：很平的、往上彎的、歪歪扭扭的（使用者 2026-12-08：不是拋物線就不要）", all(bt[k] != "畫了" for k in ("flat", "bendUp", "zig")), (bt["flat"], bt["bendUp"], bt["zig"], bt["q"]))
+        sd = await pg.evaluate("()=>{const B=s=>{const u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i)&255;return u;};const mv=new Uint8Array(40);mv.set(B('mvhd'),4);const sec=Math.round(Date.UTC(2026,10,30,2,15,0)/1000)+2082844800;mv[12]=(sec>>>24)&255;mv[13]=(sec>>>16)&255;mv[14]=(sec>>>8)&255;mv[15]=sec&255;return {apple:SWING.shotDate(B('xxxxcom.apple.quicktime.creationdate\\x00data\\x00\\x002026-12-08T17:30:12+0800')),mvhd:SWING.shotDate(mv),none:SWING.shotDate(new Uint8Array(40)),want:[Date.UTC(2026,11,8,9,30,12),Date.UTC(2026,10,30,2,15,0)]}}")
+        check("拍攝時間：讀 iPhone 寫的時間（含時區）、沒有就讀 mvhd、都沒有就不寫（使用者 2026-12-09：存出去的影片左下角打上日期時間）", sd["apple"] == sd["want"][0] and sd["mvhd"] == sd["want"][1] and sd["none"] is None, sd)
         check("看得到往下掉的球：線接著算到落地（虛線那一段一路往下、時間往後）；只看到往上的不接", bt["land"]["down"] >= 5 and bt["land"]["est"] > 0 and bt["land"]["mono"] and bt["land"]["t"] and bt["upOnlyEst"] == 0, (bt["land"], bt["upOnlyEst"]))
         check("沒有球、橫著跑的東西、人佔滿畫面：不畫", bt["none"] is None and bt["car"] is None and bt["close"] is None, (bt["none"], bt["car"], bt["close"]))
         for name, parts, want in CASES:
