@@ -276,6 +276,32 @@ body.tabs-top{padding-bottom:0!important}body.tabs-top .ptabs{position:sticky;to
 .sw-camrec .sw-guide{opacity:.4}
 .sw-wrap.sw-camon .sw-stage{height:max(240px,calc(var(--swvh,100dvh) - var(--tabh,52px) - 160px))}
 @media (min-width:900px){.sw-wrap.sw-camon .sw-stage{height:min(78vh,900px)}}
+/* 入口畫面（使用者 2026-12-09 12:26：這是入口，要好看） */
+.sw-empty{align-items:stretch;width:100%;max-width:440px;margin:0 auto;box-sizing:border-box;padding:18px 16px 28px;text-align:left}
+.sw-empty .sw-hback{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;height:40px;padding:0 16px 0 10px;margin:0 0 16px;border-radius:999px;font-size:15px}
+.sw-notice{border-radius:14px;padding:14px 16px;margin:0 0 18px;background:rgba(235,104,52,.11);border:1px solid rgba(235,104,52,.5)}
+.sw-empty .sw-err{margin:0;padding:0;background:none;border:0;font-size:14px;line-height:1.55;font-weight:500;color:var(--ink2)}
+.sw-empty .sw-err b{display:block;font-size:17px;line-height:1.4;font-weight:800;color:var(--ink);margin-bottom:4px}
+.sw-notice .sw-raw{margin-top:12px;width:100%;height:44px}
+.sw-start{display:flex;flex-direction:column;gap:12px}
+.sw-empty .sw-pick{display:flex;align-items:center;gap:14px;width:100%;height:auto;min-height:84px;padding:14px 18px;margin:0;border-radius:18px;text-align:left;font-size:inherit;box-sizing:border-box;touch-action:manipulation}
+.sw-empty .sw-pcam{background:#16a34a;color:#fff;border:0}
+.sw-empty .sw-pick.need{background:var(--surface);color:var(--ink);border:1.5px solid var(--border)}
+.sw-bico{flex:0 0 52px;height:52px;border-radius:14px;display:grid;place-items:center;background:rgba(255,255,255,.18)}
+.sw-pick.need .sw-bico{background:rgba(22,163,74,.13);color:#16a34a}
+.sw-btx{display:flex;flex-direction:column;gap:3px;min-width:0}
+.sw-btx b{font-size:20px;font-weight:800}
+.sw-btx small{font-size:13px;font-weight:500;opacity:.8}
+.sw-empty .sw-note{text-align:center;margin:20px 0 0;font-size:13px}
+.sw-empty .sw-dbg{align-self:center;margin-top:24px;border:0;height:32px;font-size:12px;opacity:.75;text-decoration:underline;text-underline-offset:3px}
+.sw-empty .sw-keep{max-width:none;margin:0}
+.sw-aux{display:flex;flex-direction:column;gap:12px;margin-top:22px}
+.sw-aux .sw-hback,.sw-aux .sw-notice{margin:0}
+.sw-aux .sw-note{margin:6px 0 0}
+.sw-aux .sw-dbg{margin-top:0}
+.sw-empty .sw-hback svg{width:18px;height:18px;flex:none;display:block}
+.sw-empty .sw-hback span{white-space:nowrap}
+.sw-bico svg{width:30px;height:30px;display:block}
 /*r4end*/
 nav{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 8px}
 nav a{font-size:13px;color:var(--ink2);text-decoration:none;border:1px solid var(--border);border-radius:999px;padding:4px 12px;background:var(--surface)}
@@ -391,7 +417,7 @@ section{padding:14px 12px 12px;margin-top:14px;border-radius:10px}section h2{fon
 <pattern id="pTree" width="22" height="22" patternUnits="userSpaceOnUse"><rect width="22" height="22" fill="#14351b"/><circle cx="6" cy="6" r="5.2" fill="#1f5128"/><circle cx="4.8" cy="4.8" r="2.4" fill="#2c6a35"/><circle cx="17" cy="16" r="5.6" fill="#1b4723"/><circle cx="15.8" cy="14.8" r="2.6" fill="#2a6332"/><circle cx="17" cy="4" r="3.2" fill="#193f20"/><circle cx="5" cy="17" r="3.4" fill="#1d4a25"/></pattern>
 </defs></svg><nav id="nav"></nav><main id="main"></main><p class="morelink"><a id="link"></a></p><p class="pmeta" id="meta"></p></div>
 <script>
-const REPORT = {"abbr": {"一號木桿": "1W", "三號木杆": "3W", "鐵木桿": "H", "6鐵": "6i", "7鐵": "7i", "8鐵": "8i", "9鐵": "9i", "P杆": "P", "A杆": "A", "54度": "54°", "60度": "60°", "Putter": "PT"}, "clubs": {"driver": "一號木桿", "fairway": "鐵木桿", "chip": "A杆", "sand": "54度"}, "meta": "40 場（2025-09-02 至 2026-12-01）・2139 桿擊球紀錄・產生時間 2026-12-09 12:15", "title": "MI 高爾夫數據", "link": null, "success": 0.9, "recent_n": 10, "sections": [{"id": "swing", "title": "揮桿", "note": "", "kind": "swing", "data": {"model": "pose_landmarker_lite.task", "cfg": {}}, "table": {"head": [], "rows": []}, "short": "揮桿"}], "tabs": [["index.html", "場次"], ["data.html", "數據"], ["courses.html", "球場"], ["plan.html", "計劃"], ["caddie.html", "桿弟"], ["swing.html", "揮桿"]], "tab": null, "page": "swing.html", "geo": {}, "photos": {}};
+const REPORT = {"abbr": {"一號木桿": "1W", "三號木杆": "3W", "鐵木桿": "H", "6鐵": "6i", "7鐵": "7i", "8鐵": "8i", "9鐵": "9i", "P杆": "P", "A杆": "A", "54度": "54°", "60度": "60°", "Putter": "PT"}, "clubs": {"driver": "一號木桿", "fairway": "鐵木桿", "chip": "A杆", "sand": "54度"}, "meta": "40 場（2025-09-02 至 2026-12-01）・2139 桿擊球紀錄・產生時間 2026-12-09 12:42", "title": "MI 高爾夫數據", "link": null, "success": 0.9, "recent_n": 10, "sections": [{"id": "swing", "title": "揮桿", "note": "", "kind": "swing", "data": {"model": "pose_landmarker_lite.task", "cfg": {}}, "table": {"head": [], "rows": []}, "short": "揮桿"}], "tabs": [["index.html", "場次"], ["data.html", "數據"], ["courses.html", "球場"], ["plan.html", "計劃"], ["caddie.html", "桿弟"], ["swing.html", "揮桿"]], "tab": null, "page": "swing.html", "geo": {}, "photos": {}};
 const NS = "http://www.w3.org/2000/svg";
 const el = (tag, attrs, parent, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; };
 const h = (tag, cls, parent, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; };
@@ -1806,19 +1832,27 @@ DRAW.swing = (sec, host) => {
   };
 
   /* ---- 畫面：還沒有影片 ---- */
+  /* 入口畫面（使用者 2026-12-09 12:26、12:42：這是入口，主要功能在最上面，輔助的資訊放在下面）：
+     最上面兩個大按鍵，開相機錄在上（之後主要用這個）、選影片在下，每個有圖示和一行小字；下面才是輔助：上次沒分析完的錄影、回到剛才的影片、訊息卡（存下整段錄影放在卡片裡）、不上傳的說明、很淡的「複製除錯紀錄」 */
+  const ICO = { cam: '<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 10l5-3v10l-5-3z"/><rect x="3" y="6" width="12" height="12" rx="2.5"/></svg>', pick: '<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 15l5-5 4 4 3-3 6 6"/><circle cx="15.5" cy="8.5" r="1.5"/></svg>', back: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>' };
+  const bigBtn = (parent, cls, ico, title, sub) => { const b = h("button", cls, parent); b.type = "button"; const i = h("span", "sw-bico", b); i.innerHTML = ico; const t = h("span", "sw-btx", b); h("b", "", t, title); h("small", "", t, sub); return b; };
   const empty = msg => { stage.style.display = panel.style.display = sheet.style.display = "none"; root.querySelectorAll(".sw-empty").forEach(e => e.remove());
-    const box = h("div", "sw-empty", root); if (msg) h("p", "sw-err", box, msg);
+    const box = h("div", "sw-empty", root);
+    const go = h("div", "sw-start", box);
+    bigBtn(go, "sw-pick sw-pcam", ICO.cam, "開相機錄", "架好手機，錄完自動找出每一桿").addEventListener("click", () => camera());
+    bigBtn(go, "sw-pick need", ICO.pick, "選影片", "從相簿選錄好的揮桿影片").addEventListener("click", () => pick());
+    const aux = h("div", "sw-aux", box);
     /* 從回看按「主畫面」回來：剛才那一段還在，可以直接回去；選了新的影片或錄了新的才換掉 */
-    if (ST.items.length) { ST.replaceAll = true; const r = h("button", "sw-hback", box, "回到剛才的影片"); r.type = "button"; r.addEventListener("click", () => { ST.replaceAll = false; root.querySelectorAll(".sw-empty").forEach(e => e.remove()); build(); }); }
-    const b = h("button", "sw-pick need", box, "選影片"); b.type = "button"; b.addEventListener("click", () => pick());
-    const c = h("button", "sw-pick sw-pcam", box, "開相機錄"); c.type = "button"; c.addEventListener("click", () => camera());
-    /* 剛錄的那一段沒有找到揮桿：整段錄影還在記憶體裡，讓使用者可以存下來（不然就白錄了）；重錄或選別的影片就丟掉 */
-    if (msg && ST.rawRec) { const f = ST.rawRec, r = h("button", "sw-raw", box, `存下剛才整段錄影（${(f.size / 1048576).toFixed(1)} MB）`); r.type = "button"; r.addEventListener("click", async () => { try { if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f] }); return; } } catch (e) { if (e && e.name === "AbortError") return; } const a = document.createElement("a"), u = URL.createObjectURL(f); a.href = u; a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); }); }
-    h("p", "sw-note", box, "影片只在這台裝置上分析，不會上傳"); { const d = h("button", "sw-dbg", box, "複製除錯紀錄"); d.type = "button"; d.addEventListener("click", () => dbgCopy(d)); if (msg) dlog("主畫面訊息", msg); }
-    if (!ST.rawRec) REC.pending().then(m => { if (!m || !box.isConnected || box.querySelector(".sw-keep")) return; const d = new Date(m.t || 0), z = n => String(n).padStart(2, "0"), k = h("div", "sw-keep", box); box.insertBefore(k, box.firstChild); h("b", "", k, `上次有一段錄影還沒分析完（${z(d.getHours())}:${z(d.getMinutes())}，${(m.size / 1048576).toFixed(1)} MB）`);
+    if (ST.items.length) { ST.replaceAll = true; const r = h("button", "sw-hback", aux); r.type = "button"; r.innerHTML = ICO.back; h("span", "", r, `回到剛才的影片（${ST.items.filter(x => !x.whole).length} 桿）`); r.addEventListener("click", () => { ST.replaceAll = false; root.querySelectorAll(".sw-empty").forEach(e => e.remove()); build(); }); }
+    if (msg) { const card = h("div", "sw-notice", aux), i = msg.indexOf("。"), p = h("p", "sw-err", card); h("b", "", p, i > 0 ? msg.slice(0, i) : msg); if (i > 0 && msg.slice(i + 1).trim()) h("span", "", p, msg.slice(i + 1).trim());
+      /* 剛錄的那一段沒有找到揮桿：整段錄影還在記憶體裡，讓使用者可以存下來（不然就白錄了）；重錄或選別的影片就丟掉 */
+      if (ST.rawRec) { const f = ST.rawRec, r = h("button", "sw-raw", card, `存下剛才整段錄影（${(f.size / 1048576).toFixed(1)} MB）`); r.type = "button"; r.addEventListener("click", async () => { try { if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f] }); return; } } catch (e) { if (e && e.name === "AbortError") return; } const a = document.createElement("a"), u = URL.createObjectURL(f); a.href = u; a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); }); } }
+    h("p", "sw-note", aux, "影片只在這台裝置上分析，不會上傳"); { const d = h("button", "sw-dbg", aux, "複製除錯紀錄"); d.type = "button"; d.addEventListener("click", () => dbgCopy(d)); if (msg) dlog("主畫面訊息", msg); }
+    if (!ST.rawRec) REC.pending().then(m => { if (!m || !box.isConnected || box.querySelector(".sw-keep")) return; const d = new Date(m.t || 0), z = n => String(n).padStart(2, "0"), k = h("div", "sw-keep", aux); aux.insertBefore(k, aux.firstChild); h("b", "", k, `上次有一段錄影還沒分析完（${z(d.getHours())}:${z(d.getMinutes())}，${(m.size / 1048576).toFixed(1)} MB）`);
       const r = h("div", "", k), go = h("button", "sw-kgo", r, "繼續分析"), no = h("button", "", r, "丟掉"); go.type = no.type = "button"; let sure = 0;
       go.addEventListener("click", async () => { go.disabled = no.disabled = true; go.textContent = "讀取中…"; const f = await REC.load(); if (!f) { k.remove(); return; } ST.rawRec = f; open(f, true).catch(e => { console.error(e); empty("分析錄影時出了問題（" + String(e && e.message || e).slice(0, 80) + "）"); }); });
       no.addEventListener("click", async () => { if (!sure) { sure = 1; no.textContent = "確定丟掉"; no.classList.add("sure"); setTimeout(() => { sure = 0; no.textContent = "丟掉"; no.classList.remove("sure"); }, 3500); return; } await REC.clear(); k.remove(); }); }); };
+  ST.empty = empty;
 
   const overlay = cancel => { stage.querySelectorAll(".sw-ov").forEach(e => e.remove()); const ov = h("div", "sw-ov", stage), bar = h("div", "sw-bar", ov), fill = h("i", "", bar), txt = h("div", "sw-txt", ov, "準備中…"), cx = h("button", "sw-cxl", ov, "取消"), dg = h("small", "sw-dg", ov); cx.type = "button"; cx.addEventListener("click", cancel); return { ov, bar, fill, txt, cx, dg }; };
   const mkVideo = url => { const v = document.createElement("video"); v.playsInline = true; v.muted = true; v.preload = "auto"; v.setAttribute("playsinline", ""); v.setAttribute("webkit-playsinline", ""); v.src = url; return v; };

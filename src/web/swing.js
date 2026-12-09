@@ -473,19 +473,27 @@ DRAW.swing = (sec, host) => {
   };
 
   /* ---- 畫面：還沒有影片 ---- */
+  /* 入口畫面（使用者 2026-12-09 12:26、12:42：這是入口，主要功能在最上面，輔助的資訊放在下面）：
+     最上面兩個大按鍵，開相機錄在上（之後主要用這個）、選影片在下，每個有圖示和一行小字；下面才是輔助：上次沒分析完的錄影、回到剛才的影片、訊息卡（存下整段錄影放在卡片裡）、不上傳的說明、很淡的「複製除錯紀錄」 */
+  const ICO = { cam: '<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 10l5-3v10l-5-3z"/><rect x="3" y="6" width="12" height="12" rx="2.5"/></svg>', pick: '<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 15l5-5 4 4 3-3 6 6"/><circle cx="15.5" cy="8.5" r="1.5"/></svg>', back: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>' };
+  const bigBtn = (parent, cls, ico, title, sub) => { const b = h("button", cls, parent); b.type = "button"; const i = h("span", "sw-bico", b); i.innerHTML = ico; const t = h("span", "sw-btx", b); h("b", "", t, title); h("small", "", t, sub); return b; };
   const empty = msg => { stage.style.display = panel.style.display = sheet.style.display = "none"; root.querySelectorAll(".sw-empty").forEach(e => e.remove());
-    const box = h("div", "sw-empty", root); if (msg) h("p", "sw-err", box, msg);
+    const box = h("div", "sw-empty", root);
+    const go = h("div", "sw-start", box);
+    bigBtn(go, "sw-pick sw-pcam", ICO.cam, "開相機錄", "架好手機，錄完自動找出每一桿").addEventListener("click", () => camera());
+    bigBtn(go, "sw-pick need", ICO.pick, "選影片", "從相簿選錄好的揮桿影片").addEventListener("click", () => pick());
+    const aux = h("div", "sw-aux", box);
     /* 從回看按「主畫面」回來：剛才那一段還在，可以直接回去；選了新的影片或錄了新的才換掉 */
-    if (ST.items.length) { ST.replaceAll = true; const r = h("button", "sw-hback", box, "回到剛才的影片"); r.type = "button"; r.addEventListener("click", () => { ST.replaceAll = false; root.querySelectorAll(".sw-empty").forEach(e => e.remove()); build(); }); }
-    const b = h("button", "sw-pick need", box, "選影片"); b.type = "button"; b.addEventListener("click", () => pick());
-    const c = h("button", "sw-pick sw-pcam", box, "開相機錄"); c.type = "button"; c.addEventListener("click", () => camera());
-    /* 剛錄的那一段沒有找到揮桿：整段錄影還在記憶體裡，讓使用者可以存下來（不然就白錄了）；重錄或選別的影片就丟掉 */
-    if (msg && ST.rawRec) { const f = ST.rawRec, r = h("button", "sw-raw", box, `存下剛才整段錄影（${(f.size / 1048576).toFixed(1)} MB）`); r.type = "button"; r.addEventListener("click", async () => { try { if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f] }); return; } } catch (e) { if (e && e.name === "AbortError") return; } const a = document.createElement("a"), u = URL.createObjectURL(f); a.href = u; a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); }); }
-    h("p", "sw-note", box, "影片只在這台裝置上分析，不會上傳"); { const d = h("button", "sw-dbg", box, "複製除錯紀錄"); d.type = "button"; d.addEventListener("click", () => dbgCopy(d)); if (msg) dlog("主畫面訊息", msg); }
-    if (!ST.rawRec) REC.pending().then(m => { if (!m || !box.isConnected || box.querySelector(".sw-keep")) return; const d = new Date(m.t || 0), z = n => String(n).padStart(2, "0"), k = h("div", "sw-keep", box); box.insertBefore(k, box.firstChild); h("b", "", k, `上次有一段錄影還沒分析完（${z(d.getHours())}:${z(d.getMinutes())}，${(m.size / 1048576).toFixed(1)} MB）`);
+    if (ST.items.length) { ST.replaceAll = true; const r = h("button", "sw-hback", aux); r.type = "button"; r.innerHTML = ICO.back; h("span", "", r, `回到剛才的影片（${ST.items.filter(x => !x.whole).length} 桿）`); r.addEventListener("click", () => { ST.replaceAll = false; root.querySelectorAll(".sw-empty").forEach(e => e.remove()); build(); }); }
+    if (msg) { const card = h("div", "sw-notice", aux), i = msg.indexOf("。"), p = h("p", "sw-err", card); h("b", "", p, i > 0 ? msg.slice(0, i) : msg); if (i > 0 && msg.slice(i + 1).trim()) h("span", "", p, msg.slice(i + 1).trim());
+      /* 剛錄的那一段沒有找到揮桿：整段錄影還在記憶體裡，讓使用者可以存下來（不然就白錄了）；重錄或選別的影片就丟掉 */
+      if (ST.rawRec) { const f = ST.rawRec, r = h("button", "sw-raw", card, `存下剛才整段錄影（${(f.size / 1048576).toFixed(1)} MB）`); r.type = "button"; r.addEventListener("click", async () => { try { if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f] }); return; } } catch (e) { if (e && e.name === "AbortError") return; } const a = document.createElement("a"), u = URL.createObjectURL(f); a.href = u; a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); }); } }
+    h("p", "sw-note", aux, "影片只在這台裝置上分析，不會上傳"); { const d = h("button", "sw-dbg", aux, "複製除錯紀錄"); d.type = "button"; d.addEventListener("click", () => dbgCopy(d)); if (msg) dlog("主畫面訊息", msg); }
+    if (!ST.rawRec) REC.pending().then(m => { if (!m || !box.isConnected || box.querySelector(".sw-keep")) return; const d = new Date(m.t || 0), z = n => String(n).padStart(2, "0"), k = h("div", "sw-keep", aux); aux.insertBefore(k, aux.firstChild); h("b", "", k, `上次有一段錄影還沒分析完（${z(d.getHours())}:${z(d.getMinutes())}，${(m.size / 1048576).toFixed(1)} MB）`);
       const r = h("div", "", k), go = h("button", "sw-kgo", r, "繼續分析"), no = h("button", "", r, "丟掉"); go.type = no.type = "button"; let sure = 0;
       go.addEventListener("click", async () => { go.disabled = no.disabled = true; go.textContent = "讀取中…"; const f = await REC.load(); if (!f) { k.remove(); return; } ST.rawRec = f; open(f, true).catch(e => { console.error(e); empty("分析錄影時出了問題（" + String(e && e.message || e).slice(0, 80) + "）"); }); });
       no.addEventListener("click", async () => { if (!sure) { sure = 1; no.textContent = "確定丟掉"; no.classList.add("sure"); setTimeout(() => { sure = 0; no.textContent = "丟掉"; no.classList.remove("sure"); }, 3500); return; } await REC.clear(); k.remove(); }); }); };
+  ST.empty = empty;
 
   const overlay = cancel => { stage.querySelectorAll(".sw-ov").forEach(e => e.remove()); const ov = h("div", "sw-ov", stage), bar = h("div", "sw-bar", ov), fill = h("i", "", bar), txt = h("div", "sw-txt", ov, "準備中…"), cx = h("button", "sw-cxl", ov, "取消"), dg = h("small", "sw-dg", ov); cx.type = "button"; cx.addEventListener("click", cancel); return { ov, bar, fill, txt, cx, dg }; };
   const mkVideo = url => { const v = document.createElement("video"); v.playsInline = true; v.muted = true; v.preload = "auto"; v.setAttribute("playsinline", ""); v.setAttribute("webkit-playsinline", ""); v.src = url; return v; };
