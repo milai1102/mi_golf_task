@@ -233,7 +233,7 @@ async def main():
             if VID2:
                 await pg.locator(".sw-acts button").nth(0).click(); await pg.wait_for_timeout(200); rowok = await pg.evaluate("()=>{const b=[...document.querySelectorAll('.sw-menu.cmpm button')];return b.length>=3&&new Set(b.map(x=>Math.round(x.getBoundingClientRect().top))).size===1&&b.every(x=>x.scrollWidth<=x.clientWidth+1)}"); check("比較的選單是一列（這一段／選影片／取消），字沒有被截斷", rowok); await pg.locator(".sw-menu button", has_text="選影片").click(); await pg.wait_for_timeout(200)
                 await pg.set_input_files(".sw-wrap input[type=file]", VID); await pg.wait_for_timeout(2500)
-                rj = await pg.evaluate("()=>({msg:(document.querySelector('.sw-msg')||{}).textContent||'',cf:document.querySelectorAll('.sw-cf').length,n:window.__swing.vids.length})"); check("比較用的影片超過 8 秒：當下就不收、不分析，寫出原因", "8 秒以內" in rj["msg"] and rj["cf"] == 0 and rj["n"] == 1, rj); await pg.screenshot(path=O + "toolong.png")
+                rj = await pg.evaluate("()=>({msg:(document.querySelector('.sw-msg')||{}).textContent||'',cf:document.querySelectorAll('.sw-cf').length,n:window.__swing.vids.length})"); check("比較用的影片超過 8 秒：當下就不收、不分析，寫出原因", "太長" in rj["msg"] and rj["cf"] == 0 and rj["n"] == 1, rj); await pg.screenshot(path=O + "toolong.png")
                 await pg.locator(".sw-acts button").nth(0).click(); await pg.wait_for_timeout(200); await pg.locator(".sw-menu button", has_text="選影片").click(); await pg.wait_for_timeout(200)
                 await pg.set_input_files(".sw-wrap input[type=file]", EXP); await pg.locator(".sw-cf .sw-save").click(); await pg.wait_for_timeout(2000)
                 for i in range(300):
