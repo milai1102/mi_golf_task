@@ -370,6 +370,10 @@ body.tabs-top{padding-bottom:0!important}body.tabs-top .ptabs{position:sticky;to
 .sw-camov .sw-club{grid-column:1/4;padding-top:10px}
 .sw-camrec .sw-club{opacity:.35;pointer-events:none}
 .sw-cf .sw-club{grid-column:1/4;max-width:none;margin:2px 0 4px}
+.sw-hand{display:flex;gap:0;border:1px solid rgba(255,255,255,.5);border-radius:999px;overflow:hidden;pointer-events:auto;background:rgba(0,0,0,.4)}
+.sw-hand button{font:inherit;font-size:14px;font-weight:800;height:34px;padding:0 16px;border:0;background:transparent;color:#fff;cursor:pointer;touch-action:manipulation}
+.sw-hand button.on{background:#fff;color:#111}
+.sw-camrec .sw-hand{display:none}
 /*r4end*/
 nav{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 8px}
 nav a{font-size:13px;color:var(--ink2);text-decoration:none;border:1px solid var(--border);border-radius:999px;padding:4px 12px;background:var(--surface)}
