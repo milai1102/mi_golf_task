@@ -118,6 +118,8 @@ async def main():
             await pg.wait_for_timeout(600); await pg.screenshot(path=O + "player.png")
             box = await pg.evaluate("()=>{const p=document.querySelector('.sw-panel').getBoundingClientRect(),s=document.querySelector('.sw-stage').getBoundingClientRect();return {bottom:p.bottom,top:s.top,vh:innerHeight,over:[...document.querySelectorAll('.sw-panel button,.sw-stage button')].filter(b=>b.offsetParent&&b.scrollWidth>b.clientWidth+1).map(b=>b.textContent)}}")
             check("影片和所有按鈕在一個畫面內（不用捲動）", box["bottom"] <= box["vh"] + 1, box); check("按鈕的字沒有被截斷", not box["over"], box["over"])
+            an0 = await pg.evaluate("()=>({on:document.querySelectorAll('.sw-acts button')[2].classList.contains('on'),keys:getComputedStyle(document.querySelector('.sw-keys')).display})"); check("一進來分析先關著（使用者 2026-12-10 12:26）：分析鍵沒亮、關鍵畫面鍵不出現", not an0["on"] and an0["keys"] == "none", an0)
+            await pg.locator(".sw-acts button").nth(2).click(); await pg.wait_for_timeout(300)
             K = S["sw"][0]["keys"]; fd = S["fd"]
             for i, k in enumerate(["addr", "take", "top", "hit", "fin"]):
                 await pg.locator(".sw-keys button").nth(i).click(); await pg.wait_for_timeout(350)
@@ -127,17 +129,25 @@ async def main():
             await pg.keyboard.press("ArrowLeft"); await pg.wait_for_timeout(200); await pg.keyboard.press("ArrowLeft"); await pg.wait_for_timeout(300); t2 = await cur(); check("鍵盤 ← 後退一格", abs((t1 - t2) - 2 * fd) < 0.015, (t1, t2))
             check("沒有「一格」按鈕了，那一列只有播放和速度", await pg.locator(".sw-ctl button").count() == 2)
             jb = await pg.locator(".sw-jog").bounding_box(); x0, y0 = jb["x"] + jb["width"] / 2, jb["y"] + jb["height"] / 2
-            await pg.mouse.move(x0, y0); await pg.mouse.down(); await pg.mouse.move(x0 - 30, y0, steps=6); await pg.mouse.up(); await pg.wait_for_timeout(400); t3 = await cur()
+            await pg.mouse.move(x0, y0); await pg.mouse.down()
+            for k in range(6): await pg.mouse.move(x0 - 5 * (k + 1), y0); await pg.wait_for_timeout(40)
+            await pg.wait_for_timeout(150); await pg.mouse.up(); await pg.wait_for_timeout(400); t3 = await cur()
             check("滾輪往左拖 30 像素＝前進 5 格（一格 6 像素）", abs((t3 - t2) - 5 * fd) < 0.02, (t2, t3, fd))
+            await pg.mouse.move(x0, y0); await pg.mouse.down()
+            for k in range(5): await pg.mouse.move(x0 - 12 * (k + 1), y0); await pg.wait_for_timeout(16)
+            tf0 = await pg.evaluate("()=>window.__swing.dragT"); await pg.mouse.up(); await pg.wait_for_timeout(1200); tf1 = await cur()
+            check("用力一撥放開：照慣性再滑一段（像 iPhone 相簿）", tf0 is not None and tf1 > tf0 + 2 * fd, (tf0, tf1)); await pg.keyboard.press("ArrowLeft"); await pg.wait_for_timeout(300); t2 = await cur()
             ng = await pg.evaluate("()=>window.__swing.nudges||0"); check("一般的瀏覽器跳畫面時不需要「播一下再停」的補救（iPhone 畫面不更新時才會用到）", ng <= 1, ng)
-            await pg.locator(".sw-ctl button").nth(1).click(); r1 = await pg.locator(".sw-ctl button").nth(1).text_content(); check("速度切到 0.5×", r1 == "0.5×", r1)
+            tl = await pg.evaluate("()=>document.querySelector('.sw-tlab').textContent"); check("拖的時候顯示離擊球幾秒（使用者 2026-12-10 12:26）", "擊球" in tl, tl)
+            await pg.locator(".sw-ctl .sw-rt").click(); await pg.wait_for_timeout(150); rm = await pg.evaluate("()=>[...document.querySelectorAll('.sw-rtm button')].map(b=>b.textContent)"); check("點倍率展開三個選項（使用者 2026-12-10 12:19）", rm == ["1×", "0.5×", "0.25×"], rm); await pg.screenshot(path=O + "rate.png")
+            await pg.locator(".sw-rtm button").nth(1).click(); r1 = await pg.locator(".sw-ctl .sw-rt").text_content(); check("選 0.5× 之後選單收起", r1 == "0.5×" and not await pg.locator(".sw-rtm").count(), r1)
             await pg.locator(".sw-ctl .sw-play").click(); await pg.wait_for_timeout(1200); pr = await pg.evaluate("()=>[window.__swing.video.paused, window.__swing.video.playbackRate]"); check("播放中，速度 0.5×", pr == [False, 0.5], pr)
             end = S["sw"][0]["t1"]
             for i in range(60):
                 await pg.wait_for_timeout(500)
                 if await pg.evaluate("()=>window.__swing.video.paused"): break
             t4 = await cur(); check("播到這一桿的結尾自己停，不會播到空檔", abs(t4 - end) < 0.15, (t4, end))
-            await pg.locator(".sw-ctl button").nth(1).click(); await pg.locator(".sw-ctl button").nth(1).click()
+            await pg.locator(".sw-ctl .sw-rt").click(); await pg.locator(".sw-rtm button").nth(0).click()
             if S["n"] > 1:
                 check("沒有「◀ ▶」了，清單左右滑、直接點", await pg.locator(".sw-row .sw-nav").count() == 0); await pg.locator(".sw-list button").nth(1).click(); await pg.wait_for_timeout(700); k = await pg.evaluate("()=>window.__swing.k"); t5 = await cur()
                 check("點清單的第 2 桿：換過去並從它的開頭播", k == 1 and S["sw"][1]["t0"] - 0.05 <= t5 < S["sw"][1]["t1"], (k, t5))
@@ -162,8 +172,8 @@ async def main():
             ftx = await pg.evaluate("()=>{const f=document.querySelector('.sw-foot');return f?f.textContent:''}"); check("最下面不寫「共 N 桿」和「取景可以」（沒有要提醒的就不顯示）", "共" not in ftx and "✓" not in ftx, ftx)
             await pg.locator(".sw-ctl .sw-play").click(); await pg.wait_for_timeout(500); mu = await pg.evaluate("()=>[window.__swing.rate, window.__swing.video.muted]"); await pg.locator(".sw-ctl .sw-play").click(); await pg.wait_for_timeout(200); check("1× 播放有聲音（沒有靜音）", mu == [1, False], mu)
             zm = await pg.evaluate("()=>{const b=document.querySelector('.sw-zm'),i=document.querySelector('.sw-in').getBoundingClientRect(),p=document.querySelector('.sw-pane').getBoundingClientRect(),S=window.__swing,bx=S.items[S.k].s.box;return {btn:b&&b.textContent,personH:(bx[3]-bx[2])*i.height/p.height,z:i.height/p.height}}")
-            check("單獨看一桿：照人的範圍放大（人的範圍佔畫面高度五成以上；上面留天空，有軌跡時把軌跡包進來），右上角可以切回原始畫面", zm["btn"] == "原始畫面" and zm["personH"] >= 0.5, zm); await pg.screenshot(path=O + "zoom.png")
-            await pg.locator(".sw-zm").click(); await pg.wait_for_timeout(300); z2 = await pg.evaluate("()=>document.querySelector('.sw-in').getBoundingClientRect().height/document.querySelector('.sw-pane').getBoundingClientRect().height"); check("按「原始畫面」回到整個畫面", z2 <= 1.01 and await pg.locator(".sw-zm").text_content() == "放大到人", z2); await pg.screenshot(path=O + "nozoom.png"); await pg.locator(".sw-zm").click(); await pg.wait_for_timeout(300)
+            check("單獨看一桿：照人的範圍放大（人約佔畫面高度三分之一，使用者 2026-12-10 12:28；影片裡人本來就大時退到整個畫面），右上角「看全景」可以切回整個畫面", zm["btn"] == "看全景" and (zm["personH"] >= 0.25 or zm["z"] > 0.99), zm); await pg.screenshot(path=O + "zoom.png")
+            await pg.locator(".sw-zm").click(); await pg.wait_for_timeout(300); z2 = await pg.evaluate("()=>document.querySelector('.sw-in').getBoundingClientRect().height/document.querySelector('.sw-pane').getBoundingClientRect().height"); check("按「看全景」回到整個畫面", z2 <= 1.01 and await pg.locator(".sw-zm").text_content() == "放大到人", z2); await pg.screenshot(path=O + "nozoom.png"); await pg.locator(".sw-zm").click(); await pg.wait_for_timeout(300)
             ex = await export(0); EXP = await save_last("exp"); check("存檔照人的範圍裁成直式 9:16（720×1280）", ex and ex.get("crop") and ex["w"] == 720 and ex["h"] == 1280, ex); check("存檔 →「存這一桿」做出一個影片檔", ex and ex["size"] > 20000 and ex["segs"] == 1 and not ex["two"], ex); dn = await pg.locator(".sw-ov .sw-txt").text_content() if False else ""; check("存出去的影片右下角標了第幾桿", ex and ex.get("num", 0) > 0, ex); ha = await pg.evaluate("()=>window.__swing.video.webkitAudioDecodedByteCount>0"); check("原來的影片有聲音時，存出去的也有聲音（沒有聲音的影片就沒有）", ex and ex.get("audio", 0) == (1 if ha else 0), (ha, ex))
             if 1 < S["n"] <= 8:
                 ex2 = await export(1); check(f"存檔 →「全部 {S['n']} 桿合成一段」做出一個檔", ex2 and ex2["segs"] == S["n"] and ex2["size"] > ex["size"] * 1.5, ex2)
