@@ -374,6 +374,7 @@ body.tabs-top{padding-bottom:0!important}body.tabs-top .ptabs{position:sticky;to
 .sw-hand button{font:inherit;font-size:14px;font-weight:800;height:34px;padding:0 16px;border:0;background:transparent;color:#fff;cursor:pointer;touch-action:manipulation}
 .sw-hand button.on{background:#fff;color:#111}
 .sw-camrec .sw-hand{display:none}
+.sw-camov small[hidden],.sw-camov .sw-txt[hidden]{display:none}
 /*r4end*/
 nav{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 8px}
 nav a{font-size:13px;color:var(--ink2);text-decoration:none;border:1px solid var(--border);border-radius:999px;padding:4px 12px;background:var(--surface)}
