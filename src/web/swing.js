@@ -649,12 +649,12 @@ DRAW.swing = (sec, host) => {
   /* ---- 開相機錄影（2026-12-08）：只是另一個影片來源。錄完得到的檔案交給同一個 open()，找揮桿、找球、建議、存檔全部是同一套，沒有第二套算法。
      錄揮桿要的是格數不是解析度：解析度固定要 720p，格數從最高的開始試（120 → 60 → 相機給多少算多少）。整段錄影只留在記憶體，分析完使用者存的是切出來的那幾桿 ---- */
   /* ---- 球桿（使用者 2026-12-10 22:09–22:11）：錄影前選這一段打什麼桿，畫球的弧線時用那類球桿一般的仰角、球速（不是使用者自己的數字）。
-     用球桿分，不用「切球／全揮」分：切球是揮法，從動作自己看得出來（S.chip），所以選項只有球桿。選項越少越好（使用者 22:14：多了會有選擇障礙）：木桿、鐵桿、挖起桿，加一個「混合」＝這段打了好幾種桿、不限定（預設，照原本的畫法；使用者 22:13 說的混合是這個意思，不是混血木）。一定有一顆是選著的；選的記在這台裝置（mi-swing-club），下次打開還是它。
+     用球桿分，不用「切球／全揮」分：切球是揮法，從動作自己看得出來（S.chip），所以選項只有球桿。選項越少越好（使用者 22:14：多了會有選擇障礙）：木桿、鐵桿、挖起桿，加一個「不指定」＝這段打了好幾種桿（預設，照原本的畫法；使用者 22:13 原本叫「混合」，23:09 改成「不指定」，免得和混血木搞混）。一定有一顆是選著的；選的記在這台裝置（mi-swing-club），下次打開還是它。
      仰角：一般業餘全揮的大約值；切球時仰角加 6°、球速減半 ---- */
   const CLUB = { wood: { n: "木桿", th: 12, v: 55 }, iron: { n: "鐵桿", th: 18, v: 40 }, wedge: { n: "挖起桿", th: 28, v: 30 } };
   ST.hand = "R"; try { ST.hand = localStorage.getItem("mi-swing-hand") === "L" ? "L" : "R"; } catch (e) {}
   ST.club = ""; try { ST.club = localStorage.getItem("mi-swing-club") || ""; } catch (e) {} if (!CLUB[ST.club]) ST.club = "";
-  const clubRow = par => { const row = h("div", "sw-club", par); row.setAttribute("role", "group"); row.setAttribute("aria-label", "這一段打什麼桿"); const bs = Object.keys(CLUB).concat([""]).map(k => { const b = h("button", "", row, k ? CLUB[k].n : "混合"); b.type = "button"; b.dataset.k = k; b.addEventListener("click", () => { ST.club = k; try { localStorage.setItem("mi-swing-club", ST.club); } catch (e) {} paint(); if (ST.onClub) ST.onClub(); }); return b; }); const paint = () => bs.forEach(b => { b.classList.toggle("on", b.dataset.k === ST.club); b.setAttribute("aria-pressed", b.dataset.k === ST.club ? "true" : "false"); }); paint(); return row; };
+  const clubRow = par => { const row = h("div", "sw-club", par); row.setAttribute("role", "group"); row.setAttribute("aria-label", "這一段打什麼桿"); const bs = Object.keys(CLUB).concat([""]).map(k => { const b = h("button", "", row, k ? CLUB[k].n : "不指定"); b.type = "button"; b.dataset.k = k; b.addEventListener("click", () => { ST.club = k; try { localStorage.setItem("mi-swing-club", ST.club); } catch (e) {} paint(); if (ST.onClub) ST.onClub(); }); return b; }); const paint = () => bs.forEach(b => { b.classList.toggle("on", b.dataset.k === ST.club); b.setAttribute("aria-pressed", b.dataset.k === ST.club ? "true" : "false"); }); paint(); return row; };
   const ballOpt = (S, extra) => { const c = CLUB[S.club], o = Object.assign({}, SWING.CFG.ball, extra || {}); if (c) { o.flTh = S.chip ? c.th + 6 : c.th; o.flV = S.chip ? c.v / 2 : c.v; } else if (S.chip) { o.flTh = 30; o.flV = 20; } return o; };
   const CAM = { tries: [{ min: 100, ideal: 120 }, { min: 50, ideal: 60 }, { ideal: 60 }], w: 1280, h: 720, bps: 6e6, max: 180, min: 3 };
   const camTypes = ["video/mp4;codecs=avc1.42E01E", "video/mp4", "video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm"];
