@@ -358,7 +358,7 @@ DRAW.swing = (sec, host) => {
     const strokeTaper = (A, wf, col, out, dash) => { for (let pass = 0; pass < 2; pass++) for (let i = 1; i < A.length; i++) { if (dash && dash(i)) continue; const w = wf(i); g.strokeStyle = pass ? col : out; g.lineWidth = pass ? w : w + Math.max(2, w * 0.35); g.beginPath(); g.moveTo(A[i - 1].x, A[i - 1].y); g.lineTo(A[i].x, A[i].y); g.stroke(); } };
     g.save(); g.lineCap = "round"; g.lineJoin = "round"; g.setLineDash([]);
     const last = P[P.length - 1]; if (B.gnd && last.e && B.gnd.y0 > B.gnd.hor) { const yh = y + B.gnd.hor * H, y0 = y + B.gnd.y0 * H, yL = y + last.y * H, r = (y0 - yh) / Math.max(1, yL - yh), tL = last.t, t0 = P[0].t;
-      if (r > 1 && r < 60 && tL > t0) { const U = L.map(q => Math.max(0, Math.min(1, (q.t - t0) / (tL - t0)))), xs = L[0].x, xL = x + last.x * W, G = L.map((q, i) => { const gy = yh + (y0 - yh) / (1 + (r - 1) * U[i]), f = (y0 - gy) / Math.max(1, y0 - yL); return { x: xs + (xL - xs) * f, y: gy }; }), LG = [0]; for (let i = 1; i < G.length; i++) LG.push(LG[i - 1] + Math.hypot(G[i].x - G[i - 1].x, G[i].y - G[i - 1].y)); const gw = i => lw0 * 0.42 * (1 - 0.6 * U[i]), dl = lw0 * 1.1; strokeTaper(G, gw, "rgba(25,25,25,.8)", "rgba(255,255,255,.35)", i => Math.floor(LG[i] / dl) % 2 === 1); } }
+      if (r > 1 && r < 60 && tL > t0) { const U = L.map(q => Math.max(0, Math.min(1, (q.t - t0) / (tL - t0)))), xs = L[0].x, xL = x + last.x * W, G = L.map((q, i) => { const gy = yh + (y0 - yh) / (1 + (r - 1) * U[i]), f = (y0 - gy) / Math.max(1, y0 - yL); return { x: xs + (xL - xs) * f, y: gy }; }), LG = [0]; for (let i = 1; i < G.length; i++) LG.push(LG[i - 1] + Math.hypot(G[i].x - G[i - 1].x, G[i].y - G[i - 1].y)); /* 地面軌跡（使用者 2026-12-10 16:44：虛線看不清楚）：粗的黑色實線、越遠越細，跟著時間長出去 */ const gw = i => lw0 * 0.7 * (1 - 0.5 * U[i]); strokeTaper(G, gw, "rgba(18,18,18,.88)", "rgba(255,255,255,.45)", () => false); } }
     strokeTaper(L, i => wAt(len[i]), "#ff3b30", "rgba(0,0,0,.35)", i => !!L[i].e && Math.floor(len[i] / (wAt(len[i]) * 2.4)) % 2 === 1); g.restore(); return L.length; };
   /* 聲音（使用者 2026-12-08：存出來的影片一定要有聲音、要大聲一點；20:00 回報 iPhone 上存出來沒聲音或跑調）：
      平常播放用影片自己的聲音，不經過任何處理（音高一定對）。存檔是把畫布錄下來，畫布沒有聲音，所以把原始檔的聲音整段解碼出來（瀏覽器會自己換算取樣率），
@@ -434,7 +434,7 @@ DRAW.swing = (sec, host) => {
 
   const seekTo = (video, t) => new Promise(res => {
     let done = false; const fin = () => { if (done) return; done = true; video.removeEventListener("seeked", fin); res(); };
-    video.addEventListener("seeked", fin); setTimeout(fin, 2500);
+    video.addEventListener("seeked", fin); setTimeout(() => { if (!done && !document.hidden) video.__to = (video.__to || 0) + 1; fin(); }, 2500);
     try { video.currentTime = Math.max(0, Math.min(t, (video.duration || t) - 0.001)); } catch (e) { fin(); }
   });
   const frameShown = video => new Promise(res => { if (!video.requestVideoFrameCallback) return res(true); let done = false; video.requestVideoFrameCallback(() => { if (!done) { done = true; res(true); } }); setTimeout(() => { if (!done) { done = true; res(false); } }, 300); });
@@ -478,13 +478,13 @@ DRAW.swing = (sec, host) => {
   const bgHost = (() => { const d = document.createElement("div"); d.style.cssText = "position:fixed;left:0;bottom:0;width:2px;height:2px;overflow:hidden;opacity:0.01;pointer-events:none;z-index:-1"; return d; })();
   /* iPhone 上背景那支影片有時候不給播（v130 使用者 09:36：前兩桿播放一格都沒抓到，各等滿 40、45 秒）：0.8 秒內沒有第一格就放棄，這一場之後都改回一格一格跳，影片也拿出容器、回到原來的樣子 */
   const playGrab = (video, a, b, step, fn, tok) => new Promise(res => { if (!video.requestVideoFrameCallback || ST.noPlay) return res({ ok: false, last: a - step, n: 0 }); let next = a, last = a - step, rate = 0.5, done = false, lastCb = performance.now(), id = 0, n = 0, t0p = 0;
-    const fin = (ok, why) => { if (done) return; done = true; clearInterval(wd); try { video.pause(); video.playbackRate = 1; } catch (e) {} if (!n && !ok) { ST.noPlay = true; try { if (video.parentNode === bgHost) bgHost.removeChild(video); } catch (e) {} dlog("播放抓格不行，改回一格一格跳", why || "沒有畫格"); } res({ ok, last, n }); };
+    const fin = (ok, why) => { if (done) return; done = true; clearInterval(wd); try { video.pause(); video.playbackRate = 1; } catch (e) {} if (!n && !ok && why) { video.__sick = true; const fv = document.querySelector(".sw-stage video"); dlog("播放抓格不行", { why, t: +a.toFixed(2), fg: !!(fv && !fv.paused), rs: video.readyState, seekMs: Math.round(t0p), hidden: document.hidden }); } res({ ok, last, n }); };
     const cb = (now, meta, my) => { if (done || my !== id) return; if (tok && tok.x) return fin(false); const t = meta && meta.mediaTime != null ? meta.mediaTime : video.currentTime; lastCb = performance.now();
       if (t >= next - step * 0.45) { const t1 = performance.now(); try { fn(t); } catch (e) {} n++; last = t; const ms = performance.now() - t1; next = Math.max(next + step, t + step * 0.55); const want = Math.max(0.08, Math.min(1, step * 1000 * 0.6 / Math.max(1, ms))); if (Math.abs(want - rate) / rate > 0.15) { rate = want; try { video.playbackRate = rate; } catch (e) {} } }
       if (t >= b - 1e-3 || video.ended) return fin(true); const my2 = ++id; video.requestVideoFrameCallback((n2, m2) => cb(n2, m2, my2)); };
-    const wd = setInterval(() => { if (done) return; if (tok && tok.x) return fin(false); if (performance.now() - lastCb > (n ? 1500 : 800)) fin(false, n ? "" : "0.8 秒沒有第一格"); }, 200);
+    const wd = setInterval(() => { if (done) return; if (tok && tok.x) return fin(false); if (performance.now() - lastCb > 1500) fin(false, n ? "" : "1.5 秒沒有第一格"); }, 200);
     if (!video.isConnected) { if (!bgHost.isConnected) document.body.appendChild(bgHost); bgHost.appendChild(video); }
-    seekTo(video, Math.max(0, a - 0.02)).then(() => { if (done) return; lastCb = performance.now(); try { video.muted = true; video.playbackRate = rate; } catch (e) {} const my = ++id; video.requestVideoFrameCallback((n2, m2) => cb(n2, m2, my)); const p = video.play(); if (p && p.catch) p.catch(e => fin(false, "不給播：" + String(e && e.name || e))); }); });
+    const ts0 = performance.now(); seekTo(video, Math.max(0, a - 0.02)).then(() => { if (done) return; lastCb = performance.now(); t0p = lastCb - ts0; try { video.muted = true; video.playbackRate = rate; } catch (e) {} const my = ++id; video.requestVideoFrameCallback((n2, m2) => cb(n2, m2, my)); const p = video.play(); if (p && p.catch) p.catch(e => fin(false, "不給播：" + String(e && e.name || e))); }); });
 
   /* 播放抓到的畫格有缺（畫面沒送出那一格），缺的時間點再一格一格跳去補，結果和原來逐格跳的一樣 */
   const holes = (got, a, b, step, max) => { const out = [], g = got.slice().sort((p, q) => p - q); let j = 0; for (let t = a, k = 0; t <= b + 1e-6 && k < max; t += step, k++) { while (j < g.length && g[j] < t - step * 0.5) j++; if (!(j < g.length && Math.abs(g[j] - t) <= step * 0.5)) out.push(t); } return out; };
@@ -501,14 +501,14 @@ DRAW.swing = (sec, host) => {
 
   /* ---- 校正關鍵畫面並記下分析要用的關節：頂點到擊球之間逐格看，擊球＝雙手回到最接近站姿位置的那一格 ---- */
   const refine = async (video, S, tok, fd) => {
-    const K = S.keys, mid = t => (Math.floor(t / fd) + 0.5) * fd, step = Math.max(1, Math.round(Math.max(fd, 1 / 60, (K.hit + 0.25 - K.top + 0.25) / 60) / fd)) * fd, a = mid(Math.max(S.t0, K.top - 0.25)), b = Math.min(S.t1, K.hit + 0.25), pts = [];
+    const K = S.keys, mid = t => (Math.floor(t / fd) + 0.5) * fd, step = Math.max(1, Math.round(Math.max(fd, 1 / 60, (K.hit + 0.25 - K.top + 0.25) / 60) / fd)) * fd, a = mid(Math.max(S.t0, K.top - 0.25)), b = Math.min(S.t1, K.hit + 0.25), pts = [], tR0 = performance.now(); /* 一格一格跳很慢時（iPhone 1080p 的 HEVC），補格有時間上限，用已經抓到的算，不要整桿等到 40 秒失敗（使用者 2026-12-10 16:28） */ const late = n => performance.now() - tR0 > 18000 && n >= 15;
     S.pose = {}; if (!ST.pi && !ST.piFail) { try { let no = ""; try { no = localStorage.getItem("__swing_nopi") || ""; } catch (e) {} if (no) throw new Error("測試：不用單張模式"); await loadImg(); } catch (e) { ST.piFail = String(e && e.message || e); console.error(e); } }
-    { const gt = []; const r1 = await playGrab(video, a, b, step, t => { if (gt.length < 90) { gt.push(t); const f = poseStill(video, t, S.box); if (f) pts.push(f); } }, tok); if (tok.x) return; S.refPlay = r1.n; for (const t of holes(gt, a, b, step, 90)) { if (tok.x) return; await seekTo(video, t); await frameReady(video); const f = poseStill(video, t, S.box); if (f) pts.push(f); } pts.sort((p, q) => p.t - q.t); }
+    { const gt = []; const r1 = await playGrab(video, a, b, step, t => { if (gt.length < 90) { gt.push(t); const f = poseStill(video, t, S.box); if (f) pts.push(f); } }, tok); if (tok.x) return; S.refPlay = r1.n; for (const t of holes(gt, a, b, step, 90)) { if (tok.x) return; if (late(pts.length)) break; await seekTo(video, t); await frameReady(video); const f = poseStill(video, t, S.box); if (f) pts.push(f); } pts.sort((p, q) => p.t - q.t); }
     const grab = async (name, t) => { await seekTo(video, mid(t)); await frameReady(video); const f = poseStill(video, t, S.box); if (f) S.pose[name] = f.j; return f; };
     if (!S.loose) {
       /* 起桿：雙手剛起動時幾乎不動，粗掃會晚一點。往前細看，找雙手最後一次還停在站姿位置的那一格 */
       const w0 = Math.max(S.lim || 0, Math.min(K.take, K.top - 0.6) - 0.9), st2 = Math.max(1, Math.round(1 / 15 / fd)) * fd, tk = [];
-      { const gt = [], e2 = K.top - 0.1; await playGrab(video, mid(w0), e2, st2, t => { if (gt.length < 45) { gt.push(t); const f = poseStill(video, t, S.box); if (f) tk.push(f); } }, tok); if (tok.x) return; for (const t of holes(gt, mid(w0), e2, st2, 45)) { if (tok.x) return; await seekTo(video, t); await frameReady(video); const f = poseStill(video, t, S.box); if (f) tk.push(f); } tk.sort((p, q) => p.t - q.t); }
+      { const gt = [], e2 = K.top - 0.1; await playGrab(video, mid(w0), e2, st2, t => { if (gt.length < 45) { gt.push(t); const f = poseStill(video, t, S.box); if (f) tk.push(f); } }, tok); if (tok.x) return; for (const t of holes(gt, mid(w0), e2, st2, 45)) { if (tok.x) return; if (late(tk.length) || performance.now() - tR0 > 28000) break; await seekTo(video, t); await frameReady(video); const f = poseStill(video, t, S.box); if (f) tk.push(f); } tk.sort((p, q) => p.t - q.t); }
       const bs = tk.filter(p => p.t <= w0 + 0.45);
       if (bs.length >= 3) { const med = A2 => A2.slice().sort((p, q) => p - q)[Math.floor(A2.length / 2)], rh = med(bs.map(p => p.h)), rx = med(bs.map(p => p.x)), dist = p => Math.hypot(p.h - rh, p.x - rx);
         const j = tk.findIndex((p, i) => dist(p) > 0.18 && tk.slice(i).every(q => dist(q) > 0.12));
@@ -697,12 +697,19 @@ DRAW.swing = (sec, host) => {
   const bgStart = V => { if (!V || (V.bg && !V.bg.x) || !pend(V).length) return; const tk = V.bg = { x: false }, alive = () => !tk.x && ST.vids.indexOf(V) >= 0;
     (async () => { const t0 = performance.now(); let ea = null, lock = null, nDone = 0; ST.noPlay = false; try { lock = navigator.wakeLock && await navigator.wakeLock.request("screen"); } catch (e) {}
       try { ea = mkVideo(V.url); await within(ready(ea), 15000); await seekTo(ea, Math.min(0.1, V.dur / 2)); } catch (e) { dlog("背景分析的影片打不開，改用畫面上那一支", String(e && e.message || e)); ea = V.el; }
+      /* 背景那支影片沒反應（使用者 2026-12-10 16:28、16:30 iPhone：播放一格都沒有、之後一格一格跳也卡住，切到別的 App 再回來才恢復）：
+         跳一格等了 2.5 秒還沒好兩次、或播放抓不到第一格，就把這支丟掉、換一支新的（不放進看不見的容器，只一格一格跳，和 v130 以前一樣），這一桿重做一次 */
+      try { if (localStorage.getItem("__swing_bgsick") && ea !== V.el) ea.__sick = true; } catch (e) {} let heals = 0; const sick = () => ea && ea !== V.el && ((ea.__to || 0) >= 2 || !!ea.__sick);
+      const heal = async () => { if (heals >= 3) return false; heals++; dlog("背景影片沒反應，換一支新的", { to: ea.__to || 0, play: !!ea.__sick, hidden: document.hidden, n: heals }); try { ea.pause(); ea.removeAttribute("src"); ea.load(); ea.remove(); } catch (e) {} ST.noPlay = true; try { ea = mkVideo(V.url); await within(ready(ea), 15000); await seekTo(ea, Math.min(0.1, V.dur / 2)); return true; } catch (e) { dlog("背景分析的影片打不開，改用畫面上那一支", String(e && e.message || e)); ea = V.el; return true; } };
       while (alive()) { const P = pend(V); if (!P.length) break; const now = ST.items[ST.k], it = P.find(x => x === now) || (ST.cmp >= 0 && P.find(x => x === ST.items[ST.cmp])) || P[0], S = it.s;
-        if (S.st.mov < 2) { const K0 = Object.assign({}, S.keys), T0 = S.t0, B0 = S.box; S.st.mov = 1; bgPaint(); const rt = { dead: false, get x() { return !alive() || this.dead; } }, ta = performance.now(); S.box = SWING.bbox(V.samples, S);
-          try { await within(refine(ea, S, rt, V.fd), 40000); } catch (e) { rt.dead = true; console.error(e); dlog("校正失敗", String(e && e.message || e)); }
+        if (sick()) await heal();
+        if (S.st.mov < 2) { const K0 = Object.assign({}, S.keys), T0 = S.t0, B0 = S.box; S.st.mov = 1; bgPaint(); const ta = performance.now();
+          for (let tr = 0; tr < 2; tr++) { if (tr) { if (!sick() || !(await heal())) break; S.keys = Object.assign({}, K0); S.t0 = T0; } S.box = SWING.bbox(V.samples, S); const rt = { dead: false, get x() { return !alive() || this.dead || sick(); } };
+            try { await within(refine(ea, S, rt, V.fd), 40000); } catch (e) { rt.dead = true; console.error(e); dlog("校正失敗", String(e && e.message || e)); } if (!alive() || !sick()) break; }
           if (!alive()) { S.keys = K0; S.t0 = T0; S.box = B0; S.st.mov = 0; break; } post(V, S); S.st.mov = 2; S.msMov = Math.round(performance.now() - ta); bgPaint(S); }
-        if (S.st.ball < 2) { S.st.ball = 1; bgPaint(); const bt = { dead: false, get x() { return !alive() || this.dead; } }, tb = performance.now();
-          try { await within(findBall(ea, S, bt, V.fd), 45000); } catch (e) { bt.dead = true; S.ball = null; console.error(e); dlog("找球失敗", String(e && e.message || e)); }
+        if (S.st.ball < 2) { S.st.ball = 1; bgPaint(); const tb = performance.now();
+          for (let tr = 0; tr < 2; tr++) { if (tr && (!sick() || !(await heal()))) break; const bt = { dead: false, get x() { return !alive() || this.dead || sick(); } };
+            try { await within(findBall(ea, S, bt, V.fd), 45000); } catch (e) { bt.dead = true; S.ball = null; console.error(e); dlog("找球失敗", String(e && e.message || e)); } if (!alive() || !sick()) break; }
           if (!alive()) { S.ball = null; S.st.ball = 0; break; } S.st.ball = 2; S.msBall = Math.round(performance.now() - tb); nDone++; dlog("背景分析", { n: it.n, mov: S.msMov || 0, ball: S.msBall, play: [S.refPlay || 0, S.grabPlay || 0] }); bgPaint(S); }
         await sleep(0); }
       if (ea && ea !== V.el) { try { ea.removeAttribute("src"); ea.load(); ea.remove(); } catch (e) {} } try { lock && lock.release(); } catch (e) {}
@@ -725,7 +732,7 @@ DRAW.swing = (sec, host) => {
     const paneRef = P => P.pane.clientWidth * Math.min(2, devicePixelRatio || 1);
     const label = it => (it.whole ? "整段" : (ST.vids.length > 1 ? it.v.tag : "") + it.n);
     const layout0 = () => panes.forEach(P => { const pw = P.pane.clientWidth, ph = P.pane.clientHeight, asp = P.it.v.asp; if (!pw || !ph) return; let iw = pw, ih = pw / asp; if (ih > ph) { ih = ph; iw = ph * asp; }
-      let z = 1, cx = 0.5, cy = 0.5; const bx = panes.length > 1 ? P.it.s.box : ST.zoom ? vboxOf(P.it.s) : null; const ph2 = bx && ph > 320 ? ph - ((stage.querySelector(".sw-ctl") || {}).offsetHeight || 0) : ph; /* 放大到人時，人排在下面那一列播放鍵和滾輪的上面，腳和球不被蓋住 */ if (bx) { z = Math.min(pw / ((bx[1] - bx[0]) * iw), ph2 / ((bx[3] - bx[2]) * ih) / PAD(), 4); z = Math.max(1, Math.max(pw / iw, ph / ih) * 0.999, z); /* 放大到人時至少填滿畫面，不留黑邊（人小一點時最多退到整個畫面） */ cx = (bx[0] + bx[1]) / 2; cy = (bx[2] + bx[3]) / 2 - Math.max(0, ph2 / (ih * z) - (bx[3] - bx[2])) * (SKY() - 0.5); }
+      let z = 1, cx = 0.5, cy = 0.5; const bx = panes.length > 1 ? P.it.s.box : ST.zoom ? vboxOf(P.it.s) : null; const ph2 = bx && ph > 320 ? ph - ((stage.querySelector(".sw-ctl") || {}).offsetHeight || 0) : ph; /* 放大到人時，人排在下面那一列播放鍵和滾輪的上面，腳和球不被蓋住 */ if (bx) { const zW = pw / ((bx[1] - bx[0]) * iw); z = Math.min(zW, ph2 / ((bx[3] - bx[2]) * ih) / PAD(), 4); z = Math.max(1, z, Math.min(Math.max(pw / iw, ph / ih) * 0.999, zW)); /* 放大到人時盡量填滿畫面、不留黑邊，但不能把人或球的軌跡裁掉（人小一點時最多退到整個畫面） */ cx = (bx[0] + bx[1]) / 2; cy = (bx[2] + bx[3]) / 2 - Math.max(0, ph2 / (ih * z) - (bx[3] - bx[2])) * (SKY() - 0.5); }
       const w = iw * z, hh = ih * z, left = Math.min(Math.max(pw - w, 0) / 2 + 0, Math.max(pw - w, pw / 2 - w * cx)), top = Math.min(Math.max(ph - hh, 0) / 2, Math.max(ph - hh, ph2 / 2 - hh * cy));
       Object.assign(P.inner.style, { width: w + "px", height: hh + "px", left: (w <= pw ? (pw - w) / 2 : Math.min(0, Math.max(pw - w, pw / 2 - w * cx))) + "px", top: (hh <= ph ? (ph - hh) / 2 : Math.min(0, Math.max(ph - hh, ph2 / 2 - hh * cy))) + "px" });
       const dpr = Math.min(2, devicePixelRatio || 1); if (P.cv.width !== Math.round(w * dpr)) { P.cv.width = P.an.width = P.bl.width = Math.round(w * dpr); P.cv.height = P.an.height = P.bl.height = Math.round(hh * dpr); } });
