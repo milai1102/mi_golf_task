@@ -1,4 +1,4 @@
-"""揮桿頁：從手機選影片，找出每一次完整的揮桿，一桿一桿回看。全部在瀏覽器裡運算（src/web/swing.js），這裡只提供設定。"""
+"""揮桿頁：從手機選影片，找出每一次完整的揮桿，一桿一桿回看。全部在瀏覽器裡運算（src/web/swing/），這裡只提供設定。"""
 from .common import CFG
 
 SWING_ON = bool(CFG.get("swing_page", True))          # data/config.json 的 swing_page：false 就不產生這一頁

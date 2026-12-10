@@ -1,5 +1,7 @@
 page_head.html
 style.css
+swing/swing.css
+style_tail.css
 page_body.html
 core.js
 charts.js
@@ -7,6 +9,12 @@ courses.js
 caddie.js
 roundlist.js
 plan.js
-swing.js
+swing/core.js
+swing/ball.js
+swing/ui_base.js
+swing/analyze.js
+swing/camera.js
+swing/open.js
+swing/review.js
 boot.js
 page_tail.html
