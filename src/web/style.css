@@ -324,6 +324,38 @@ body.tabs-top{padding-bottom:0!important}body.tabs-top .ptabs{position:sticky;to
 .sw-pane:has(.sw-tip:not([style*="none"])) .sw-lab{bottom:100px}
 /* 電腦沒有手指滑動：揮桿清單換行全部排出來，↑／↓ 換上一桿、下一桿（使用者 2026-12-10 09:24） */
 @media (hover:hover) and (pointer:fine) and (min-width:641px){.sw-list{flex-wrap:wrap;overflow-x:visible}}
+/* 播放鍵＋滾輪＋倍率疊在影片最下面（使用者 2026-12-10 11:16–11:22，參考 Google 相簿）：半透明，刻度疏一點；電腦滑鼠移進影片才出現 */
+.sw-stage .sw-ctl{position:absolute;left:0;right:0;bottom:0;z-index:3;display:grid;grid-template-columns:44px 1fr auto;gap:8px;align-items:center;padding:18px 10px 8px;background:linear-gradient(transparent,rgba(0,0,0,.5));transition:opacity .2s}
+.sw-stage .sw-ctl .sw-play{width:44px;height:44px;border-radius:50%;padding:0;background:rgba(22,163,74,.92);border:0;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.sw-stage .sw-ctl .sw-play.on{background:rgba(22,163,74,.92)}
+.sw-stage .sw-ctl .sw-play i{display:block;width:0;height:0;border-left:15px solid #fff;border-top:10px solid transparent;border-bottom:10px solid transparent;margin-left:4px}
+.sw-stage .sw-ctl .sw-play.on i{width:14px;height:18px;border:0;margin:0;border-left:5px solid #fff;border-right:5px solid #fff;box-sizing:border-box}
+.sw-stage .sw-ctl .sw-jog{position:relative;left:auto;right:auto;bottom:auto;height:38px;border-radius:0;background:none}
+.sw-stage .sw-ctl .sw-tape{background-size:120px 16px,12px 8px;opacity:.75}
+.sw-stage .sw-ctl .sw-rt{height:34px;min-width:44px;padding:0 8px;border-radius:17px;border:1px solid rgba(255,255,255,.5);background:rgba(0,0,0,.35);color:#fff;font:inherit;font-weight:800;font-size:14px;cursor:pointer}
+.sw-stage .sw-ctl .sw-rt.on{background:#fff;color:#000}
+@media (hover:hover) and (pointer:fine){.sw-stage .sw-ctl{opacity:0}.sw-stage:hover .sw-ctl,.sw-stage:has(:focus-visible) .sw-ctl,.sw-stage .sw-ctl:has(.drag){opacity:1}}
+.sw-stage:has(.sw-full) .sw-ctl,.sw-stage:has(.sw-menu) .sw-ctl,.sw-stage:has(.sw-ov) .sw-ctl{display:none}
+.sw-stage .sw-tip{bottom:70px;left:calc(50% + 30px);max-width:calc(100% - 80px)}
+.sw-stage .sw-keys{top:calc(50% - 28px)}
+.sw-pane .sw-lab{bottom:70px}
+.sw-pane:has(.sw-tip:not([style*="none"])) .sw-lab{display:none}
+@media(max-width:640px){.sw-stage{height:max(200px,min(177.8vw,calc(var(--swvh,100dvh) - var(--tabh,52px) - 144px)))}}
+/* 點影片播放／暫停：中間閃一下圖示就淡掉，不一直擋住畫面 */
+.sw-tapic{position:absolute;left:50%;top:50%;width:72px;height:72px;margin:-36px 0 0 -36px;border-radius:50%;background:rgba(0,0,0,.45);z-index:3;pointer-events:none;opacity:0;display:flex;align-items:center;justify-content:center}
+.sw-tapic i{display:block;width:0;height:0;border-left:24px solid #fff;border-top:15px solid transparent;border-bottom:15px solid transparent;margin-left:6px}
+.sw-tapic.pz i{width:22px;height:28px;border:0;margin:0;border-left:7px solid #fff;border-right:7px solid #fff;box-sizing:border-box}
+.sw-tapic.go{animation:swTap .7s ease-out}
+@keyframes swTap{0%{opacity:1;transform:scale(.85)}100%{opacity:0;transform:scale(1.15)}}
+@media (prefers-reduced-motion:reduce){.sw-tapic.go{animation:none}}
+/* 詳細打開時：關鍵畫面鍵藏起來（位置保留），「詳細」原地變「收起」，「唸出來」在它正下方 */
+.sw-wrap .sw-stage:has(.sw-full) .sw-keys.full{display:flex!important;z-index:6}
+.sw-keys.full>button:not(.more):not(.rd){visibility:hidden}
+.sw-keys .rd{display:none}
+.sw-keys.full .rd{display:block;position:absolute;left:0;top:100%;margin-top:8px;font-size:13px;background:rgba(0,0,0,.6)}
+.sw-keys.full button.more{background:#fff;color:#000;border-color:#fff}
+.sw-stage:has(.sw-keys.full) .sw-full{padding-left:68px}
+.sw-stage:has(.sw-full) .sw-lab,.sw-stage:has(.sw-full) .sw-tapic{display:none}
 /*r4end*/
 nav{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 8px}
 nav a{font-size:13px;color:var(--ink2);text-decoration:none;border:1px solid var(--border);border-radius:999px;padding:4px 12px;background:var(--surface)}

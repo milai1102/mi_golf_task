@@ -173,21 +173,25 @@ async def main():
             ink = await pg.evaluate("()=>{const c=document.querySelectorAll('.sw-in canvas')[1];const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let n=0;for(let i=3;i<d.length;i+=4)if(d[i]>0)n++;return n}"); check("停在站姿：人身上畫出量到的線和參考範圍", ink > 200, ink)
             await pg.screenshot(path=O + "advice.png")
             if W < 900:
-                lay2 = await pg.evaluate("()=>{const s=document.querySelector('.sw-stage').getBoundingClientRect(),k=document.querySelector('.sw-keys').getBoundingClientRect(),b=[...document.querySelectorAll('.sw-keys button')].map(x=>x.textContent);return {left:k.right<s.left+s.width/2,b,hud:document.querySelectorAll('.sw-hud').length}}")
+                lay2 = await pg.evaluate("()=>{const s=document.querySelector('.sw-stage').getBoundingClientRect(),k=document.querySelector('.sw-keys').getBoundingClientRect(),b=[...document.querySelectorAll('.sw-keys button:not(.rd)')].map(x=>x.textContent);return {left:k.right<s.left+s.width/2,b,hud:document.querySelectorAll('.sw-hud').length}}")
                 check("手機：五顆關鍵畫面鍵和「詳細」一起直排在影片左邊，影片上沒有另外的提醒文字", lay2["left"] and lay2["b"][-1] == "詳細" and len(lay2["b"]) == 6 and lay2["hud"] == 0, lay2)
-                await pg.locator(".sw-keys .more").click(); await pg.wait_for_timeout(300); SEL = ".sw-full"
+                more_y = (await pg.locator(".sw-keys .more").bounding_box())["y"]; await pg.locator(".sw-keys .more").click(); await pg.wait_for_timeout(300); SEL = ".sw-full"
             else: SEL = ".sw-sheet"; await pg.locator(".sw-sheet details").first.evaluate("d=>d.open=true")
             rows = await pg.evaluate("(s)=>[...document.querySelectorAll(s+' tr')].map(r=>[...r.children].map(c=>c.textContent))", SEL)
             check("「分析」的數字表列出這一桿的節奏、站姿前傾等，旁邊有這段的平均和桿數", len(rows) >= 6 and any("節奏" in r[0] for r in rows) and (S["n"] < 2 or any("桿）" in r[-1] for r in rows[1:])), rows)
             adv = await pg.evaluate("(s)=>[...document.querySelectorAll(s+' .sw-ai')].map(b=>b.textContent)", SEL); check("「分析」有白話的建議（至少三項）", len(adv) >= 3, adv); print("　建議：", adv); print("　數字表：", rows[1:])
             await pg.screenshot(path=O + "numbers.png", full_page=True)
             std = await pg.evaluate("(s)=>[...document.querySelectorAll(s+' .sw-std tr')].length", SEL); check("說明裡有「職業選手／業餘」的標準範圍表", std >= 8, std)
-            if W < 900: check("手機：詳細內容疊在影片範圍裡，頁面沒有變長", await pg.evaluate("()=>{const a=document.querySelector('.sw-acts').getBoundingClientRect();return a.bottom+scrollY<=innerHeight&&document.documentElement.scrollHeight<=innerHeight+111}")); await pg.locator(".sw-full .sw-x").click()
+            if W < 900:
+                check("手機：詳細內容疊在影片範圍裡，頁面沒有變長", await pg.evaluate("()=>{const a=document.querySelector('.sw-acts').getBoundingClientRect();return a.bottom+scrollY<=innerHeight&&document.documentElement.scrollHeight<=innerHeight+111}"))
+                mv = await pg.evaluate("()=>{const b=document.querySelector('.sw-keys button.more'),r=document.querySelector('.sw-keys button.rd');return {t:b.textContent,y:b.getBoundingClientRect().top,rd:r&&getComputedStyle(r).display!=='none'?r.getBoundingClientRect().top-b.getBoundingClientRect().bottom:-1}}")
+                check("「詳細」原地變成「收起」，「唸出來」在它正下方（使用者 2026-12-10 11:01）", mv["t"] == "收起" and abs(mv["y"] - more_y) < 2 and 0 <= mv["rd"] < 20, (mv, more_y))
+                await pg.locator(".sw-keys button.more").click(); await pg.wait_for_timeout(300); check("按「收起」就關掉詳細", await pg.locator(".sw-full").count() == 0)
             for kk, nm in ((2, "頂點"), (4, "收桿")):
                 await pg.locator(".sw-keys button").nth(kk).click(); await pg.wait_for_timeout(600); tp = await pg.locator(".sw-tip").first.text_content()
                 check(f"停在{nm}：影片上有結論", len(tp) > 3, tp); await pg.screenshot(path=O + f"advice{kk}.png")
-            lay = await pg.evaluate("()=>{const j=document.querySelector('.sw-jog').getBoundingClientRect(),s=document.querySelector('.sw-stage').getBoundingClientRect();return {in:j.top>=s.top&&j.bottom<=s.bottom+1,rd:document.querySelectorAll('.sw-rd').length,dot:getComputedStyle(document.querySelector('.sw-keys button'),'::after').content}}")
-            check("滾輪疊在影片下緣，上面沒有秒數；按鍵上沒有圓點", lay["in"] and lay["rd"] == 0 and lay["dot"] in ("none", "normal"), lay)
+            lay = await pg.evaluate("()=>{const j=document.querySelector('.sw-jog').getBoundingClientRect(),s=document.querySelector('.sw-stage').getBoundingClientRect(),p=document.querySelector('.sw-ctl .sw-play').getBoundingClientRect(),r=document.querySelector('.sw-ctl .sw-rt').getBoundingClientRect();return {in:j.top>=s.top&&j.bottom<=s.bottom+1&&p.bottom<=s.bottom+1&&p.right<=j.left&&r.left>=j.right&&Math.abs(p.width-p.height)<2,rd:document.querySelectorAll('.sw-rd').length,dot:getComputedStyle(document.querySelector('.sw-keys button'),'::after').content}}")
+            check("影片最下面疊一列：圓形播放鍵（左下）＋滾輪＋倍率，上面沒有秒數；按鍵上沒有圓點（使用者 2026-12-10 11:16）", lay["in"] and lay["rd"] == 0 and lay["dot"] in ("none", "normal"), lay)
             await pg.locator(".sw-keys button").nth(0).click(); await pg.wait_for_timeout(300); await pg.locator(".sw-ctl .sw-play").click(); seen = 0
             for i in range(25):
                 await pg.wait_for_timeout(120); seen += await pg.locator(".sw-keys button.on").count()
