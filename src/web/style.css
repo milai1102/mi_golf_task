@@ -375,6 +375,16 @@ body.tabs-top{padding-bottom:0!important}body.tabs-top .ptabs{position:sticky;to
 .sw-hand button.on{background:#fff;color:#111}
 .sw-camrec .sw-hand{display:none}
 .sw-camov small[hidden],.sw-camov .sw-txt[hidden]{display:none}
+.sw-camov .sw-pz{justify-self:center;width:58px;height:58px;border-radius:50%;border:0;background:rgba(60,60,60,.9);display:flex;visibility:hidden;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation;padding:0}
+.sw-camrec .sw-camov .sw-pz{visibility:visible}
+.sw-camov .sw-pz i{display:block;width:20px;height:22px;border-left:7px solid #fff;border-right:7px solid #fff;box-sizing:border-box}
+.sw-camov .sw-pz.on{background:#fff}
+.sw-camov .sw-pz.on i{width:0;height:0;border-style:solid;border-width:12px 0 12px 20px;border-color:transparent transparent transparent #e11d2e;margin-left:5px}
+.sw-campz .sw-guide{opacity:1}
+.sw-campz .sw-club{opacity:1;pointer-events:auto}
+.sw-campz .sw-hand{display:flex}
+.sw-campz .sw-camov .sw-txt{background:rgba(0,0,0,.55)}
+.sw-campz .sw-rec i{animation:none;opacity:1}
 /*r4end*/
 nav{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 8px}
 nav a{font-size:13px;color:var(--ink2);text-decoration:none;border:1px solid var(--border);border-radius:999px;padding:4px 12px;background:var(--surface)}
