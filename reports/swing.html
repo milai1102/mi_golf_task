@@ -329,17 +329,23 @@ body.tabs-top{padding-bottom:0!important}body.tabs-top .ptabs{position:sticky;to
 .sw-pane:has(.sw-tip:not([style*="none"])) .sw-lab{bottom:100px}
 /* 電腦沒有手指滑動：揮桿清單換行全部排出來，↑／↓ 換上一桿、下一桿（使用者 2026-12-10 09:24） */
 @media (hover:hover) and (pointer:fine) and (min-width:641px){.sw-list{flex-wrap:wrap;overflow-x:visible}}
-/* 影片下面一列：圓形播放鍵＋滾輪＋倍率（使用者 2026-12-10 11:01） */
-.sw-ctl{display:grid;grid-template-columns:50px 1fr 56px;gap:8px;align-items:center}
-.sw-ctl .sw-play{width:50px;height:50px;border-radius:50%;padding:0;background:#16a34a;border-color:#16a34a;display:flex;align-items:center;justify-content:center}
-.sw-ctl .sw-play i{display:block;width:0;height:0;border-left:17px solid #fff;border-top:11px solid transparent;border-bottom:11px solid transparent;margin-left:5px}
-.sw-ctl .sw-play.on{background:#16a34a;border-color:#16a34a;color:#fff}
-.sw-ctl .sw-play.on i{width:16px;height:20px;border:0;margin:0;border-left:5px solid #fff;border-right:5px solid #fff;box-sizing:border-box}
-.sw-ctl .sw-jog{position:relative;left:auto;right:auto;bottom:auto;height:46px;border-radius:12px;background:#151515}
-.sw-ctl .sw-rt{height:46px;font-size:16px}
-.sw-stage .sw-tip{bottom:12px}
-.sw-pane .sw-lab{bottom:10px}
-.sw-pane:has(.sw-tip:not([style*="none"])) .sw-lab{bottom:56px}
+/* 播放鍵＋滾輪＋倍率疊在影片最下面（使用者 2026-12-10 11:16–11:22，參考 Google 相簿）：半透明，刻度疏一點；電腦滑鼠移進影片才出現 */
+.sw-stage .sw-ctl{position:absolute;left:0;right:0;bottom:0;z-index:3;display:grid;grid-template-columns:44px 1fr auto;gap:8px;align-items:center;padding:18px 10px 8px;background:linear-gradient(transparent,rgba(0,0,0,.5));transition:opacity .2s}
+.sw-stage .sw-ctl .sw-play{width:44px;height:44px;border-radius:50%;padding:0;background:rgba(22,163,74,.92);border:0;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.sw-stage .sw-ctl .sw-play.on{background:rgba(22,163,74,.92)}
+.sw-stage .sw-ctl .sw-play i{display:block;width:0;height:0;border-left:15px solid #fff;border-top:10px solid transparent;border-bottom:10px solid transparent;margin-left:4px}
+.sw-stage .sw-ctl .sw-play.on i{width:14px;height:18px;border:0;margin:0;border-left:5px solid #fff;border-right:5px solid #fff;box-sizing:border-box}
+.sw-stage .sw-ctl .sw-jog{position:relative;left:auto;right:auto;bottom:auto;height:38px;border-radius:0;background:none}
+.sw-stage .sw-ctl .sw-tape{background-size:120px 16px,12px 8px;opacity:.75}
+.sw-stage .sw-ctl .sw-rt{height:34px;min-width:44px;padding:0 8px;border-radius:17px;border:1px solid rgba(255,255,255,.5);background:rgba(0,0,0,.35);color:#fff;font:inherit;font-weight:800;font-size:14px;cursor:pointer}
+.sw-stage .sw-ctl .sw-rt.on{background:#fff;color:#000}
+@media (hover:hover) and (pointer:fine){.sw-stage .sw-ctl{opacity:0}.sw-stage:hover .sw-ctl,.sw-stage:has(:focus-visible) .sw-ctl,.sw-stage .sw-ctl:has(.drag){opacity:1}}
+.sw-stage:has(.sw-full) .sw-ctl,.sw-stage:has(.sw-menu) .sw-ctl,.sw-stage:has(.sw-ov) .sw-ctl{display:none}
+.sw-stage .sw-tip{bottom:70px;left:calc(50% + 30px);max-width:calc(100% - 80px)}
+.sw-stage .sw-keys{top:calc(50% - 28px)}
+.sw-pane .sw-lab{bottom:70px}
+.sw-pane:has(.sw-tip:not([style*="none"])) .sw-lab{display:none}
+@media(max-width:640px){.sw-stage{height:max(200px,min(177.8vw,calc(var(--swvh,100dvh) - var(--tabh,52px) - 144px)))}}
 /* 點影片播放／暫停：中間閃一下圖示就淡掉，不一直擋住畫面 */
 .sw-tapic{position:absolute;left:50%;top:50%;width:72px;height:72px;margin:-36px 0 0 -36px;border-radius:50%;background:rgba(0,0,0,.45);z-index:3;pointer-events:none;opacity:0;display:flex;align-items:center;justify-content:center}
 .sw-tapic i{display:block;width:0;height:0;border-left:24px solid #fff;border-top:15px solid transparent;border-bottom:15px solid transparent;margin-left:6px}
@@ -470,7 +476,7 @@ section{padding:14px 12px 12px;margin-top:14px;border-radius:10px}section h2{fon
 <pattern id="pTree" width="22" height="22" patternUnits="userSpaceOnUse"><rect width="22" height="22" fill="#14351b"/><circle cx="6" cy="6" r="5.2" fill="#1f5128"/><circle cx="4.8" cy="4.8" r="2.4" fill="#2c6a35"/><circle cx="17" cy="16" r="5.6" fill="#1b4723"/><circle cx="15.8" cy="14.8" r="2.6" fill="#2a6332"/><circle cx="17" cy="4" r="3.2" fill="#193f20"/><circle cx="5" cy="17" r="3.4" fill="#1d4a25"/></pattern>
 </defs></svg><nav id="nav"></nav><main id="main"></main><p class="morelink"><a id="link"></a></p><p class="pmeta" id="meta"></p></div>
 <script>
-const REPORT = {"abbr": {"一號木桿": "1W", "三號木杆": "3W", "鐵木桿": "H", "6鐵": "6i", "7鐵": "7i", "8鐵": "8i", "9鐵": "9i", "P杆": "P", "A杆": "A", "54度": "54°", "60度": "60°", "Putter": "PT"}, "clubs": {"driver": "一號木桿", "fairway": "鐵木桿", "chip": "A杆", "sand": "54度"}, "meta": "v131・40 場（2025-09-02 至 2026-12-01）・2139 桿擊球紀錄・產生時間 2026-12-10 11:12", "title": "MI 高爾夫數據", "link": null, "success": 0.9, "recent_n": 10, "sections": [{"id": "swing", "title": "揮桿", "note": "", "kind": "swing", "data": {"model": "pose_landmarker_lite.task", "cfg": {}}, "table": {"head": [], "rows": []}, "short": "揮桿"}], "tabs": [["index.html", "場次"], ["data.html", "數據"], ["courses.html", "球場"], ["plan.html", "計劃"], ["caddie.html", "桿弟"], ["swing.html", "揮桿"]], "tab": null, "page": "swing.html", "geo": {}, "photos": {}};
+const REPORT = {"abbr": {"一號木桿": "1W", "三號木杆": "3W", "鐵木桿": "H", "6鐵": "6i", "7鐵": "7i", "8鐵": "8i", "9鐵": "9i", "P杆": "P", "A杆": "A", "54度": "54°", "60度": "60°", "Putter": "PT"}, "clubs": {"driver": "一號木桿", "fairway": "鐵木桿", "chip": "A杆", "sand": "54度"}, "meta": "v132・40 場（2025-09-02 至 2026-12-01）・2139 桿擊球紀錄・產生時間 2026-12-10 11:50", "title": "MI 高爾夫數據", "link": null, "success": 0.9, "recent_n": 10, "sections": [{"id": "swing", "title": "揮桿", "note": "", "kind": "swing", "data": {"model": "pose_landmarker_lite.task", "cfg": {}}, "table": {"head": [], "rows": []}, "short": "揮桿"}], "tabs": [["index.html", "場次"], ["data.html", "數據"], ["courses.html", "球場"], ["plan.html", "計劃"], ["caddie.html", "桿弟"], ["swing.html", "揮桿"]], "tab": null, "page": "swing.html", "geo": {}, "photos": {}};
 const NS = "http://www.w3.org/2000/svg";
 const el = (tag, attrs, parent, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; };
 const h = (tag, cls, parent, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; };
@@ -2133,9 +2139,9 @@ DRAW.swing = (sec, host) => {
     const paneRef = P => P.pane.clientWidth * Math.min(2, devicePixelRatio || 1);
     const label = it => (it.whole ? "整段" : (ST.vids.length > 1 ? it.v.tag : "") + it.n);
     const layout0 = () => panes.forEach(P => { const pw = P.pane.clientWidth, ph = P.pane.clientHeight, asp = P.it.v.asp; if (!pw || !ph) return; let iw = pw, ih = pw / asp; if (ih > ph) { ih = ph; iw = ph * asp; }
-      let z = 1, cx = 0.5, cy = 0.5; const bx = panes.length > 1 ? P.it.s.box : ST.zoom ? vboxOf(P.it.s) : null; if (bx) { z = Math.min(pw / ((bx[1] - bx[0]) * iw), ph / ((bx[3] - bx[2]) * ih) / PAD(), 4); z = Math.max(1, z); cx = (bx[0] + bx[1]) / 2; cy = (bx[2] + bx[3]) / 2 - Math.max(0, ph / (ih * z) - (bx[3] - bx[2])) * (SKY() - 0.5); }
-      const w = iw * z, hh = ih * z, left = Math.min(Math.max(pw - w, 0) / 2 + 0, Math.max(pw - w, pw / 2 - w * cx)), top = Math.min(Math.max(ph - hh, 0) / 2, Math.max(ph - hh, ph / 2 - hh * cy));
-      Object.assign(P.inner.style, { width: w + "px", height: hh + "px", left: (w <= pw ? (pw - w) / 2 : Math.min(0, Math.max(pw - w, pw / 2 - w * cx))) + "px", top: (hh <= ph ? (ph - hh) / 2 : Math.min(0, Math.max(ph - hh, ph / 2 - hh * cy))) + "px" });
+      let z = 1, cx = 0.5, cy = 0.5; const bx = panes.length > 1 ? P.it.s.box : ST.zoom ? vboxOf(P.it.s) : null; const ph2 = bx && ph > 320 ? ph - ((stage.querySelector(".sw-ctl") || {}).offsetHeight || 0) : ph; /* 放大到人時，人排在下面那一列播放鍵和滾輪的上面，腳和球不被蓋住 */ if (bx) { z = Math.min(pw / ((bx[1] - bx[0]) * iw), ph2 / ((bx[3] - bx[2]) * ih) / PAD(), 4); z = Math.max(1, z); cx = (bx[0] + bx[1]) / 2; cy = (bx[2] + bx[3]) / 2 - Math.max(0, ph2 / (ih * z) - (bx[3] - bx[2])) * (SKY() - 0.5); }
+      const w = iw * z, hh = ih * z, left = Math.min(Math.max(pw - w, 0) / 2 + 0, Math.max(pw - w, pw / 2 - w * cx)), top = Math.min(Math.max(ph - hh, 0) / 2, Math.max(ph - hh, ph2 / 2 - hh * cy));
+      Object.assign(P.inner.style, { width: w + "px", height: hh + "px", left: (w <= pw ? (pw - w) / 2 : Math.min(0, Math.max(pw - w, pw / 2 - w * cx))) + "px", top: (hh <= ph ? (ph - hh) / 2 : Math.min(0, Math.max(ph - hh, ph2 / 2 - hh * cy))) + "px" });
       const dpr = Math.min(2, devicePixelRatio || 1); if (P.cv.width !== Math.round(w * dpr)) { P.cv.width = P.an.width = P.bl.width = Math.round(w * dpr); P.cv.height = P.an.height = P.bl.height = Math.round(hh * dpr); } });
     const drawBall = () => panes.forEach(P => { const g = P.bl.getContext("2d"); g.clearRect(0, 0, P.bl.width, P.bl.height); if (P.it.s.ball) ballPaint(g, P.it.s.ball, P.video.currentTime, 0, 0, P.bl.width, P.bl.height, paneRef(P)); }), layout = () => { layout0(); drawBall(); };
     const drawSkel = async () => { if (!ST.skel) { panes.forEach(P => P.cv.getContext("2d").clearRect(0, 0, P.cv.width, P.cv.height)); return; } if (skBusy) return; skBusy = true;
@@ -2149,13 +2155,14 @@ DRAW.swing = (sec, host) => {
     if (ST.note) h("p", "sw-err", panel, ST.note);
     const msg = h("p", "sw-msg", panel); msg.style.display = "none"; let msgT = 0; flash = (t, ms) => { msg.textContent = t; msg.style.display = t ? "" : "none"; clearTimeout(msgT); if (t && !ST.picking) msgT = setTimeout(() => (msg.style.display = "none"), ms || 3500); };
     const keys = h("div", "sw-keys", stage), kb = {};
-    KEYS.forEach(([k, name]) => { const b = h("button", "", keys, name); b.type = "button"; kb[k] = b; b.addEventListener("click", () => { const K = cur().keys; if (!K) return; pause(); go(K[k]); }); });
+    KEYS.forEach(([k, name]) => { const b = h("button", "", keys, name); b.type = "button"; kb[k] = b; b.addEventListener("click", () => { const K = cur().keys; if (!K) return; pause(); ST.tipK = k; go(K[k]); }); });
     /* 「詳細」打開後原地變成「收起」，「唸出來」就在它正下方：用哪一隻手打開，就用同一隻手收起（使用者 2026-12-10 09:36、11:01） */
     const bMore = h("button", "more", keys, "詳細"); bMore.type = "button"; bMore.addEventListener("click", () => { pause(); if (ST.full) { ST.full = false; try { window.speechSynthesis && speechSynthesis.cancel(); } catch (e) {} } else ST.full = true; showSheet(); });
     const bRead = h("button", "rd", keys, "唸出來"); bRead.type = "button"; if (!window.speechSynthesis) bRead.disabled = true; bRead.addEventListener("click", () => { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(SWING.adviceText(adv(cur()))); u.lang = "zh-TW"; speechSynthesis.speak(u); } catch (e) {} });
     /* 細調用的滾輪：整條刻度跟著手指走，一格刻度＝影片一格，不管這一桿多長都一樣細（專業揮桿軟體的做法） */
-    /* 影片下面一列：圓形播放鍵＋滾輪＋倍率（使用者 2026-12-10 11:01 選 C）：滾輪不再疊在影片最下面（會蓋住腳、球、桿頭），播放鍵不佔一整列，也不放在影片中間（停下來看關鍵畫面時會蓋住人和畫的線）；點影片照舊是播放／暫停 */
-    const ctl = h("div", "sw-ctl", panel), bPlay = h("button", "sw-play", ctl); h("i", "", bPlay); bPlay.setAttribute("aria-label", "播放");
+    /* 播放鍵＋滾輪＋倍率疊在影片最下面一條半透明的列（使用者 2026-12-10 11:16–11:22，參考 Google 相簿：播放鍵在左下、旁邊是進度條；電腦滑鼠移進影片才出現，移開就收起；手機一直疊著）。
+       放大到人的時候，人的範圍排在這一列上面，腳和球不會被蓋住；播放鍵不放在影片中間（停下來看關鍵畫面時會蓋住人和畫的線）；點影片照舊是播放／暫停 */
+    const ctl = h("div", "sw-ctl", stage), bPlay = h("button", "sw-play", ctl); h("i", "", bPlay); bPlay.setAttribute("aria-label", "播放");
     const jog = h("div", "sw-jog", ctl), tape = h("div", "sw-tape", jog), needle = h("i", "sw-needle", jog); jog.setAttribute("aria-label", "拖曳細調時間"); let marks = [];
     const bRate = h("button", "sw-rt", ctl, ST.rate + "×"); bRate.setAttribute("aria-label", "播放速度");
     const tapIc = h("div", "sw-tapic", stage); h("i", "", tapIc);
@@ -2175,9 +2182,9 @@ DRAW.swing = (sec, host) => {
       if (S.keys) KEYS.forEach(([k, name]) => { const m = h("b", "sw-mk" + (k === "hit" ? " hit" : ""), tape, name[0]); m.style.left = (S.keys[k] - S.t0) / fdA() * PXF + "px"; marks.push(m); }); };
     /* 停在站姿、頂點、擊球的畫面時，把量到的東西直接畫在人身上：黃線＝量到的，白色虛線＝參考（站姿是參考範圍，擊球是站姿時的那條線），下面一行字寫結論 */
     const tipOf = (S, k) => { const a = adv(S); if (!a) return null; const L = a.items.filter(x => x.key === k && x.tip); return L.find(x => x.lv === "warn") || L[0] || null; }, warnOf = (S, k, t) => { const a = adv(S); return !!(a && a.items.some(x => x.key === k && x.lv === "warn" && x.t.indexOf(t) >= 0)); };
-    const drawAnn = () => { const S0 = cur(), t0 = tNow(), k = S0.keys ? ["addr", "top", "hit", "fin"].find(x => Math.abs(t0 - S0.keys[x]) <= Math.max(fdA() * 0.75, 0.02)) : null; panes.forEach(P => { const g = P.an.getContext("2d"), W = P.an.width, H = P.an.height, S = P.it.s; g.clearRect(0, 0, W, H); P.tip.style.display = "none"; if (!k || ST.full || !ST.sheet || !S.keys || !S.pose || !S.pose[k] || !S.m || !vidA().paused) return;
+    const drawAnn = () => { const S0 = cur(), t0 = tNow(); let k = S0.keys ? ["addr", "top", "hit", "fin"].find(x => Math.abs(t0 - S0.keys[x]) <= Math.max(fdA() * 0.75, 0.02)) : null; /* 結論只在按了關鍵畫面鍵（或詳細裡的「看…」）停下來時才出現，一播放、一拖就不見（使用者 2026-12-10 11:17） */ if (k !== ST.tipK) k = null; panes.forEach(P => { const g = P.an.getContext("2d"), W = P.an.width, H = P.an.height, S = P.it.s; g.clearRect(0, 0, W, H); P.tip.style.display = "none"; if (!k || ST.full || !ST.sheet || !S.keys || !S.pose || !S.pose[k] || !S.m || !vidA().paused) return;
       const it = tipOf(S, k); if (!it) return;
-      const j = S.pose[k], X = n => [j[n][0] * W, j[n][1] * H], mid = (a, b) => [(X(a)[0] + X(b)[0]) / 2, (X(a)[1] + X(b)[1]) / 2], Sm = mid("ls", "rs"), Hm = mid("lh", "rh"), tor = Math.hypot(Sm[0] - Hm[0], Sm[1] - Hm[1]), lw = Math.max(2.5, W / 150);
+      const j = S.pose[k], X = n => [j[n][0] * W, j[n][1] * H], mid = (a, b) => [(X(a)[0] + X(b)[0]) / 2, (X(a)[1] + X(b)[1]) / 2], Sm = mid("ls", "rs"), Hm = mid("lh", "rh"), tor = Math.hypot(Sm[0] - Hm[0], Sm[1] - Hm[1]), lw = Math.max(2.5, paneRef(P) / 150);
       const ang = (a, b, c) => { const v1 = [a[0] - b[0], a[1] - b[1]], v2 = [c[0] - b[0], c[1] - b[1]], dd = (v1[0] * v2[0] + v1[1] * v2[1]) / ((Math.hypot(...v1) * Math.hypot(...v2)) || 1e-6); return Math.acos(Math.max(-1, Math.min(1, dd))) * 180 / Math.PI; };
       const line = (a, b, c, dash) => { g.strokeStyle = c; g.lineWidth = lw; g.setLineDash(dash ? [lw * 2.5, lw * 2.5] : []); g.lineCap = "round"; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); g.setLineDash([]); };
       const ext = (a, b, f) => [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f], YEL = "#ffd23f", REF = "rgba(255,255,255,.9)";
@@ -2193,8 +2200,8 @@ DRAW.swing = (sec, host) => {
       else { const a = S.pose.addr; if (a) { const AS = [(a.ls[0] + a.rs[0]) / 2 * W, (a.ls[1] + a.rs[1]) / 2 * H], AH = [(a.lh[0] + a.rh[0]) / 2 * W, (a.lh[1] + a.rh[1]) / 2 * H]; line(AH, ext(AH, AS, 1.25), REF, true); } line(Hm, ext(Hm, Sm, 1.25), YEL); }
       P.tip.textContent = (it.lv === "warn" ? "⚠ " : "") + (panes.length > 1 ? it.tip.replace(/（.*）$/, "") : it.tip + (it.cue ? "\n" + it.cue : "")); P.tip.className = "sw-tip" + (it.lv === "warn" ? " warn" : ""); P.tip.style.display = ""; }); };
     const scrub = el => { let drag = null;
-      el.addEventListener("pointerdown", e => { if (e.target.closest && (e.target.closest(".sw-ov,.sw-keys,.sw-full,.sw-menu,.sw-zm,.sw-delv") || (el === stage && e.target.closest(".sw-jog")))) return; drag = { x: e.clientX, t: tNow(), moved: false, id: e.pointerId }; });
-      el.addEventListener("pointermove", e => { if (!drag) return; const dx = e.clientX - drag.x; if (!drag.moved && Math.abs(dx) < 6) return; if (!drag.moved) { drag.moved = true; pause(); el.setPointerCapture && el.setPointerCapture(drag.id); el.classList.add("drag"); } go(drag.t - Math.round(dx / PXF) * fdA()); e.preventDefault(); });
+      el.addEventListener("pointerdown", e => { if (e.target.closest && (e.target.closest(".sw-ov,.sw-keys,.sw-full,.sw-menu,.sw-zm,.sw-delv,.sw-play,.sw-rt") || (el === stage && e.target.closest(".sw-jog,.sw-ctl")))) return; drag = { x: e.clientX, t: tNow(), moved: false, id: e.pointerId }; });
+      el.addEventListener("pointermove", e => { if (!drag) return; const dx = e.clientX - drag.x; if (!drag.moved && Math.abs(dx) < 6) return; if (!drag.moved) { drag.moved = true; ST.tipK = null; pause(); el.setPointerCapture && el.setPointerCapture(drag.id); el.classList.add("drag"); } go(drag.t - Math.round(dx / PXF) * fdA()); e.preventDefault(); });
       const up = e => { const d = drag; drag = null; el.classList.remove("drag"); if (d && !d.moved && el === stage && e.type === "pointerup") { toggle(); tapIc.classList.toggle("pz", !vidA().paused); tapIc.classList.remove("go"); void tapIc.offsetWidth; tapIc.classList.add("go"); } }; el.addEventListener("pointerup", up); el.addEventListener("pointercancel", up); };
     scrub(jog); scrub(stage);
     const syncB = async t => { const b = B(); if (!b) return; await seekTo(vidB(), SWING.mapT(cur(), b.s, t)); };
@@ -2213,7 +2220,7 @@ DRAW.swing = (sec, host) => {
         if (b) { const vb = vidB(), tb = SWING.mapT(cur(), b.s, v.currentTime), r = Math.max(0.1, Math.min(8, ST.rate * SWING.phaseRate(cur(), b.s, v.currentTime))); if (Math.abs(vb.playbackRate - r) > 0.02) vb.playbackRate = r; if (Math.abs(vb.currentTime - tb) > 0.2) vb.currentTime = tb; if (vb.paused) vb.play().catch(() => {}); }
         paint(); if (ST.skel) drawSkel(); raf = requestAnimationFrame(tick); }; raf = requestAnimationFrame(tick); };
     const pause = () => { vidA().pause(); const vb = vidB(); vb && vb.pause(); cancelAnimationFrame(raf); };
-    const play = async () => { const S = cur(), v = vidA(); if (v.currentTime >= S.t1 - 0.06 || v.currentTime < S.t0 - 0.05) await Promise.all([seekTo(v, S.t0), syncB(S.t0)]); v.playbackRate = ST.rate; v.muted = ST.rate !== 1; try { await v.play(); } catch (e) { v.muted = true; try { await v.play(); } catch (e2) {} } loop(); paint(); };
+    const play = async () => { ST.tipK = null; const S = cur(), v = vidA(); if (v.currentTime >= S.t1 - 0.06 || v.currentTime < S.t0 - 0.05) await Promise.all([seekTo(v, S.t0), syncB(S.t0)]); v.playbackRate = ST.rate; v.muted = ST.rate !== 1; try { await v.play(); } catch (e) { v.muted = true; try { await v.play(); } catch (e2) {} } loop(); paint(); };
     const toggle = () => (vidA().paused ? play() : (pause(), paint(), drawSkel()));
     const marksList = () => [...list.children].forEach((b, i) => { b.classList.toggle("on", i === ST.k); b.classList.toggle("on2", i === ST.cmp); });
     const lights = []; ST.items.forEach((it, i) => { const b = h("button", "", list); b.type = "button"; h("b", "", b, label(it)); h("small", "", b, fmt(it.s.keys ? it.s.keys.take : 0)); if (!it.whole) { const lt = h("i", "sw-lt", b); h("span", "", lt); h("span", "", lt); lights.push([it, lt]); }
@@ -2241,7 +2248,7 @@ DRAW.swing = (sec, host) => {
     const getRef = () => { try { return JSON.parse(localStorage.getItem("mi-swing-ref") || "null"); } catch (e) { return null; } };
     const fill = (el, a, phone) => { const m = cur().m, b = B(), st = stats(), ref = getRef();
       const hd = h("div", "sw-ahd", el); h("b", "", hd, `第 ${label(A())} 桿`); const hb = h("span", "", hd); if (window.speechSynthesis && !phone) { const sp = h("button", "", hb, "唸出來"); sp.type = "button"; sp.addEventListener("click", () => { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(SWING.adviceText(a)); u.lang = "zh-TW"; speechSynthesis.speak(u); } catch (e) {} }); }
-      const ul = h("div", "sw-adv", el); a.items.forEach(x => { const r = h("button", "sw-ai " + x.lv, ul); r.type = "button"; h("i", "", r, LV[x.lv]); const bx = h("span", "", r); h("b", "", bx, x.t); h("small", "", bx, x.d); if (x.cue) h("em", "", bx, x.cue); const kk = KEYS.find(q => q[0] === x.key); /* 切球那一條沒有對應的關鍵畫面（key 是空的）：v130 在這裡出錯，整個詳細和燈號都停在半路（使用者 2026-12-10 09:23） */ if (kk) h("u", "", r, "看" + kk[1] + " ›"); r.addEventListener("click", () => { if (!kk) return; ST.full = false; pause(); go(cur().keys[x.key]); showSheet(); stage.scrollIntoView && stage.scrollIntoView({ block: "nearest", behavior: "smooth" }); }); });
+      const ul = h("div", "sw-adv", el); a.items.forEach(x => { const r = h("button", "sw-ai " + x.lv, ul); r.type = "button"; h("i", "", r, LV[x.lv]); const bx = h("span", "", r); h("b", "", bx, x.t); h("small", "", bx, x.d); if (x.cue) h("em", "", bx, x.cue); const kk = KEYS.find(q => q[0] === x.key); /* 切球那一條沒有對應的關鍵畫面（key 是空的）：v130 在這裡出錯，整個詳細和燈號都停在半路（使用者 2026-12-10 09:23） */ if (kk) h("u", "", r, "看" + kk[1] + " ›"); r.addEventListener("click", () => { if (!kk) return; ST.full = false; pause(); ST.tipK = x.key; go(cur().keys[x.key]); showSheet(); stage.scrollIntoView && stage.scrollIntoView({ block: "nearest", behavior: "smooth" }); }); });
       const line = (t, arr) => { const c = h("div", "sw-ac", el); h("b", "", c, t); h("span", "", c, arr.length ? arr.join("、") : "沒有明顯的差別"); };
       if (a.ref) line(`和參考（${a.rname}）比`, a.ref); if (a.cmp) line(`和右邊 ${a.bname} 比`, a.cmp); if (a.own.length) line("和這段的平均比", a.own);
       const dt = h("details", "sw-num", el); dt.open = phone || !!ST.numOpen; dt.addEventListener("toggle", () => (ST.numOpen = dt.open)); h("summary", "", dt, "數字");
