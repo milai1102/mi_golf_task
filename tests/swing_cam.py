@@ -27,7 +27,7 @@ async def main():
         await pg.locator(".sw-pcam").click(); await pg.locator(".sw-rec:not([disabled])").wait_for(timeout=15000); await pg.locator(".sw-rec").click(); await pg.wait_for_timeout(1200); await pg.locator(".sw-rec").click(); await pg.wait_for_timeout(1500)
         check("錄不到 3 秒：不分析，寫出原因", "太短" in (await pg.locator(".sw-err").text_content() if await pg.locator(".sw-err").count() else ""))
         await pg.locator(".sw-pcam").click(); await pg.locator(".sw-rec:not([disabled])").wait_for(timeout=15000); await pg.locator(".sw-rec").click(); await pg.wait_for_timeout(2000)
-        t = await pg.locator(".sw-camov .sw-txt").text_content(); check("錄影中顯示時間，錄影鍵變成閃動的紅色方塊（停止並分析）", "錄影中" in t and await pg.locator(".sw-rec").get_attribute("aria-label") == "停止並分析", t); await pg.screenshot(path=O + "rec.png")
+        t = await pg.locator(".sw-camov .sw-txt").text_content(); check("錄影中顯示時間（紅底，只寫時間）、左邊有暫停鍵，錄影鍵變成閃動的紅色方塊（停止並分析）", __import__("re").match(r"^\d+:\d\d", t) and await pg.locator(".sw-pz").is_visible() and await pg.locator(".sw-rec").get_attribute("aria-label") == "停止並分析", t); await pg.screenshot(path=O + "rec.png")
         await pg.wait_for_timeout(7200 if Y4M else 2500); await pg.locator(".sw-rec").click()
         for i in range(400):
             await pg.wait_for_timeout(1000)

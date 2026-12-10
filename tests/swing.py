@@ -43,7 +43,7 @@ async def main():
         await pg.goto("http://localhost:8765/reports/swing.html"); await pg.wait_for_timeout(400)
         check("空白畫面有「選影片」「開相機錄」和不上傳的說明", await pg.locator(".sw-pick.need").count() == 1 and await pg.locator(".sw-pcam").count() == 1 and "不會上傳" in await pg.locator(".sw-note").text_content())
         tabs = await pg.evaluate("()=>[...document.querySelectorAll('#ptabs a')].map(a=>a.textContent)")
-        check("頁籤有「揮桿」", "揮桿" in tabs, tabs)
+        check("頁籤有「錄影」", "錄影" in tabs, tabs)
         fit = await pg.evaluate("()=>{const n=document.getElementById('ptabs');return n.scrollWidth<=n.clientWidth+1 && [...n.children].every(a=>a.scrollWidth<=a.clientWidth+1)}")
         check("頁籤沒有被截斷", fit)
         await pg.screenshot(path=O + "empty.png")
