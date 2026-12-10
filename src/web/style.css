@@ -268,7 +268,7 @@ body.tabs-top{padding-bottom:0!important}body.tabs-top .ptabs{position:sticky;to
 .sw-camov .sw-txt{color:var(--ink,#fff)}
 .sw-camov .sw-cxl{color:var(--ink,#fff);border-color:var(--axis,#888)}
 .sw-guide{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:1;transition:opacity .3s}
-.sw-camrec .sw-guide{opacity:.4}
+.sw-camrec .sw-guide{opacity:0;transition:opacity .25s}
 .sw-wrap.sw-camon .sw-stage{height:max(240px,calc(var(--swvh,100dvh) - var(--tabh,52px) - 160px))}
 @media (min-width:900px){.sw-wrap.sw-camon .sw-stage{height:min(78vh,900px)}}
 /* 入口畫面（使用者 2026-12-09 12:26：這是入口，要好看） */
@@ -317,7 +317,7 @@ body.tabs-top{padding-bottom:0!important}body.tabs-top .ptabs{position:sticky;to
 @media (prefers-reduced-motion:reduce){.sw-camov .sw-rec.on i{animation:none}}
 .sw-camov .sw-cxl{justify-self:end;height:44px;padding:0 6px;border:0;background:none;color:#fff;font-size:18px;font-weight:700;text-shadow:0 1px 3px rgba(0,0,0,.6)}
 .sw-camov .sw-cpad{display:block}
-.sw-camrec .sw-guide{opacity:.4}
+.sw-camrec .sw-guide{opacity:0;transition:opacity .25s}
 /* 回看時右下角大字標第幾桿，和存出去的一樣（使用者 2026-12-10 09:23：播第七段時看不出是第七段） */
 .sw-pane .sw-lab{left:auto;top:auto;right:12px;bottom:52px;padding:0;background:none;font-size:34px;font-weight:900;line-height:1;color:#fff;-webkit-text-stroke:1px rgba(0,0,0,.55);text-shadow:0 1px 4px rgba(0,0,0,.8);z-index:2}
 .sw-stage.cmp .sw-pane .sw-lab{font-size:26px}
@@ -380,11 +380,11 @@ body.tabs-top{padding-bottom:0!important}body.tabs-top .ptabs{position:sticky;to
 .sw-camov .sw-pz i{display:block;width:20px;height:22px;border-left:7px solid #fff;border-right:7px solid #fff;box-sizing:border-box}
 .sw-camov .sw-pz.on{background:#fff}
 .sw-camov .sw-pz.on i{width:0;height:0;border-style:solid;border-width:12px 0 12px 20px;border-color:transparent transparent transparent #e11d2e;margin-left:5px}
-.sw-campz .sw-guide{opacity:1}
+.sw-wrap.sw-campz .sw-guide{opacity:1}
 .sw-campz .sw-club{opacity:1;pointer-events:auto}
 .sw-campz .sw-hand{display:flex}
 .sw-campz .sw-camov .sw-txt{background:rgba(0,0,0,.55)}
-.sw-campz .sw-rec i{animation:none;opacity:1}
+.sw-wrap.sw-campz .sw-camov .sw-rec.on i{animation:none;opacity:1}
 /*r4end*/
 nav{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 8px}
 nav a{font-size:13px;color:var(--ink2);text-decoration:none;border:1px solid var(--border);border-radius:999px;padding:4px 12px;background:var(--surface)}
