@@ -11,7 +11,10 @@ from report.swing import section_swing, SWING_ON
 
 # 頁面樣板：src/web/ 底下的片段照 ORDER 的順序接起來（HTML、CSS、各個繪圖程式）
 WEB = os.path.join(os.path.dirname(os.path.abspath(__file__)), "web")
-PAGE = "".join(open(os.path.join(WEB, n), encoding="utf-8", newline="").read() for n in open(os.path.join(WEB, "ORDER"), encoding="utf-8").read().split())
+_ORDER = open(os.path.join(WEB, "ORDER"), encoding="utf-8").read().split()
+_read = lambda n: open(os.path.join(WEB, n), encoding="utf-8", newline="").read()
+PAGE_SWING = "".join(_read(n) for n in _ORDER)                                    # 錄影頁：全部的片段
+PAGE = "".join(_read(n) for n in _ORDER if not n.startswith("swing/"))            # 其他頁不帶錄影頁的程式和樣式（src/web/swing/；issue #147：原本每一頁都多載入 24 萬字）
 
 def main():
     tmp = os.path.join(tempfile.mkdtemp(), "g.db"); shutil.copyfile(DB, tmp)   # 掛載資料夾上直接開 SQLite 會出錯
@@ -43,7 +46,7 @@ def main():
         for x in secs: x["short"] = NAV_SHORT.get(x["id"], x["title"])          # 導覽列只放簡稱，不放說明
         report = {"abbr": ABBR, "clubs": {"driver": DRIVER, "fairway": FAIRWAY, "chip": CHIP_CLUB, "sand": SAND_CLUB}, "meta": meta, "title": title, "link": link, "success": SUCCESS, "recent_n": RECENT_N, "sections": secs, "tabs": tabs, "tab": tab, "page": fname, "geo": GEO if any(x["kind"] in ("roundlist", "courses", "caddie") for x in secs) else {}, "photos": PHOTOS if any(x["kind"] == "caddie" for x in secs) else {}}
         path = os.path.join(os.path.dirname(OUT), fname)
-        open(path, "w", encoding="utf-8").write(PAGE.replace("__TITLE__", title).replace("__APPNAME__", APP_NAME).replace("__DATA__", json.dumps(report, ensure_ascii=False)))
+        open(path, "w", encoding="utf-8").write((PAGE_SWING if fname == "swing.html" else PAGE).replace("__TITLE__", title).replace("__APPNAME__", APP_NAME).replace("__DATA__", json.dumps(report, ensure_ascii=False)))
         print("已產生", path, "|", len(sections), "個區塊")
     man = {"name": APP_NAME, "short_name": APP_NAME, "display": "standalone", "background_color": "#111111", "theme_color": "#111111",
            "icons": [{"src": "app/icon-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "app/icon-512.png", "sizes": "512x512", "type": "image/png"}]}

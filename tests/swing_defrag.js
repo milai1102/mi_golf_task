@@ -2,7 +2,7 @@
    用法：node tests/swing_defrag.js 分段的錄影.mp4 [輸出.mp4]
    檢查：重排後的檔案不能再是分段的（再跑一次要回傳 null）、大小差不多、每一格的長度合理（不能有 Safari 寫的 -1）；有 ffprobe 就印出每一軌的長度和格數，畫面和聲音的長度要對得上。
    一般的影片檔（iPhone 相機 App 錄的 mov）要回傳 null（不動它）。 */
-const fs = require("fs"), cp = require("child_process"), src = fs.readFileSync(__dirname + "/../src/web/swing.js", "utf8"), i = src.indexOf("const SWING"), j = src.indexOf("})();", i), SW = eval("(" + src.slice(src.indexOf("(() =>", i), j + 4) + ")");
+const fs = require("fs"), cp = require("child_process"), src = ["core.js", "ball.js"].map(n => fs.readFileSync(__dirname + "/../src/web/swing/" + n, "utf8")).join(""), i = src.indexOf("const SWING"), j = src.indexOf("})();", i), SW = eval("(" + src.slice(src.indexOf("(() =>", i), j + 4) + ")");
 const [f, outF] = process.argv.slice(2); if (!f) { console.log("用法：node tests/swing_defrag.js 分段的錄影.mp4 [輸出.mp4]"); process.exit(1); }
 const u = new Uint8Array(fs.readFileSync(f)), t0 = Date.now(), o = SW.defrag(u);
 if (!o) { console.log("不是分段的 MP4（不動它）"); process.exit(0); }

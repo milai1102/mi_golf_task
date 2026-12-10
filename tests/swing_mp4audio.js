@@ -1,7 +1,7 @@
 /* 揮桿頁存檔用的聲音：從 mov／mp4 挑出某一段的 AAC（SWING.mp4Audio、SWING.adtsClip）。iPhone 解不了整個影片檔的聲音，所以這一段不能壞。
    用法：node tests/swing_mp4audio.js 影片.mov 開始秒 結束秒 [輸出.aac]
    印出聲音軌的資訊和挑出來的格數；有給輸出檔就寫成 .aac，可以用 ffprobe／ffmpeg 檢查（長度應該是 結束−開始 左右，音量和原始檔那一段一樣） */
-const fs = require("fs"), src = fs.readFileSync(__dirname + "/../src/web/swing.js", "utf8"), i = src.indexOf("const SWING"), j = src.indexOf("})();", i), SW = eval("(" + src.slice(src.indexOf("(() =>", i), j + 4) + ")");
+const fs = require("fs"), src = ["core.js", "ball.js"].map(n => fs.readFileSync(__dirname + "/../src/web/swing/" + n, "utf8")).join(""), i = src.indexOf("const SWING"), j = src.indexOf("})();", i), SW = eval("(" + src.slice(src.indexOf("(() =>", i), j + 4) + ")");
 const [f, a, b, out] = process.argv.slice(2); if (!f) { console.log("用法：node tests/swing_mp4audio.js 影片.mov 開始秒 結束秒 [輸出.aac]"); process.exit(1); }
 const fd = fs.openSync(f, "r"), size = fs.fstatSync(fd).size, rd = (o, z) => { const buf = Buffer.alloc(z - o); fs.readSync(fd, buf, 0, z - o, o); return new Uint8Array(buf.buffer, buf.byteOffset, buf.length); };
 (async () => { let p = 0, moov = null; while (p + 8 <= size) { const h = rd(p, Math.min(size, p + 16)); let sz = h[0] * 16777216 + h[1] * 65536 + h[2] * 256 + h[3]; const t = String.fromCharCode(h[4], h[5], h[6], h[7]); if (sz === 1) sz = (h[8] * 16777216 + h[9] * 65536 + h[10] * 256 + h[11]) * 4294967296 + (h[12] * 16777216 + h[13] * 65536 + h[14] * 256 + h[15]); if (sz === 0) sz = size - p; if (t === "moov") { moov = rd(p, p + sz); break; } if (sz < 8) break; p += sz; }
