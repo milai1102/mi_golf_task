@@ -287,14 +287,14 @@ const SWING = (() => {
   /* 把拋物線算完到落地（使用者 2026-12-09 01:10：線在半空中就斷掉，要算到落地為止）：球飛遠了、太小，看不到之後，用最後 12 個點對時間配「左右等速、上下等加速」的拋物線接下去，這一段是算的（標 e，畫成虛線）。
      落地的高度：球往遠處飛，落點在畫面上比起點高、靠近地平線。地平線用人估（相機大約在 camH 公尺高，人的腳到頭是 1.75 公尺），落點放在地平線往起點 landK 的地方；沒有人的範圍就用起點的高度。
      配出來不是往下彎的、最高點還要 apexMax 秒以上才到、landMax 秒內落不了地的，不接（一號木這種一路往上的就是這樣） */
-  const drawn = sm.concat(dn), est = []; { const y0 = og ? og.y * H : ch[0].y; let yL = y0; if (box) { const feet = (box[3] - 0.04 * (box[3] - box[2])) * H, hp = (box[3] - box[2]) * H / 1.25, hor = feet - hp * C.camH / 1.75; yL = hor < y0 ? hor + C.landK * (y0 - hor) : y0 - 0.02 * H; }
+  const drawn = sm.concat(dn), est = []; let gnd = null; { const y0 = og ? og.y * H : ch[0].y; let yL = y0; if (box) { const feet = (box[3] - 0.04 * (box[3] - box[2])) * H, hp = (box[3] - box[2]) * H / 1.25, hor = feet - hp * C.camH / 1.75; yL = hor < y0 ? hor + C.landK * (y0 - hor) : y0 - 0.02 * H; if (hor < y0) gnd = { hor: hor / H, y0: y0 / H }; }
     const P = R.slice(-12), lastR = P[P.length - 1], m = P.length, i0 = lastR.i; if (dn.length >= 5 && m >= 6 && lastR.y < yL - 0.02 * H) { let s0 = m, s1 = 0, s2 = 0, s3 = 0, s4 = 0, a0 = 0, a1 = 0, a2 = 0, x0s = 0, x1s = 0; for (const q of P) { const u = q.i - i0; s1 += u; s2 += u * u; s3 += u * u * u; s4 += u * u * u * u; a0 += q.y; a1 += u * q.y; a2 += u * u * q.y; x0s += q.x; x1s += u * q.x; }
       const det = s0 * (s2 * s4 - s3 * s3) - s1 * (s1 * s4 - s3 * s2) + s2 * (s1 * s3 - s2 * s2), dx2 = s0 * s2 - s1 * s1; if (Math.abs(det) > 1e-6 && Math.abs(dx2) > 1e-6) {
         const a = (a0 * (s2 * s4 - s3 * s3) - s1 * (a1 * s4 - s3 * a2) + s2 * (a1 * s3 - s2 * a2)) / det, b = (s0 * (a1 * s4 - a2 * s3) - a0 * (s1 * s4 - s3 * s2) + s2 * (s1 * a2 - s2 * a1)) / det, c = (s0 * (s2 * a2 - s3 * a1) - s1 * (s1 * a2 - s2 * a1) + a0 * (s1 * s3 - s2 * s2)) / det, e = (s0 * x1s - s1 * x0s) / dx2, d = (x0s - e * s1) / s0, fy = u => a + b * u + c * u * u, fx = u => d + e * u;
         const apexU = c > 1e-4 ? -b / (2 * c) : 1e9, maxU = Math.round(C.landMax / fdt); if (c > 1e-4 && apexU * fdt < C.apexMax) { const tmp = []; let ok = false; for (let u = 1; u <= maxU; u++) { const y = fy(u), x = fx(u); if (x < -0.3 * W || x > 1.3 * W) break; if (y >= yL && b + 2 * c * u > 0) { const py = fy(u - 1), k = (yL - py) / ((y - py) || 1); tmp.push({ u: u - 1 + k, x: fx(u - 1 + k), y: yL }); ok = true; break; } tmp.push({ u, x, y }); }
           /* 尾巴最後三點的平滑只有半邊，會往回縮；接上算的那一段之前，換成拋物線上的位置，接起來才不會有折角 */
           if (ok) { for (let k = Math.max(0, drawn.length - 3); k < drawn.length; k++) if (drawn[k].i > ch[ch.length - 1].i) { const u = drawn[k].i - i0; drawn[k] = { i: drawn[k].i, x: fx(u), y: fy(u) }; } tmp.forEach(q => est.push({ t: ts[i0] + q.u * fdt, x: q.x / W, y: q.y / H, e: 1 })); } } } } }
-  return { pts: drawn.map(p => ({ t: ts[p.i], x: p.x / W, y: p.y / H })).concat(est), o: og, src, dbg, n: ch.length, down: dn.length, est: est.length, dnCut, len: best.len / H, q: qq };
+  return { pts: drawn.map(p => ({ t: ts[p.i], x: p.x / W, y: p.y / H })).concat(est), o: og, src, dbg, n: ch.length, down: dn.length, est: est.length, dnCut, len: best.len / H, q: qq, gnd: est.length ? gnd : null };
   };
   /* 從 mov／mp4 的 moov 找出聲音軌（AAC）的每一個取樣在檔案裡的位置和時間。b＝moov 整個盒子的 Uint8Array（含 8 位元組的頭） */
   const mp4Audio = b => {
@@ -345,12 +345,21 @@ DRAW.swing = (sec, host) => {
     const sm = [(lm[11].x + lm[12].x) / 2, (lm[11].y + lm[12].y) / 2], hm = [(lm[23].x + lm[24].x) / 2, (lm[23].y + lm[24].y) / 2]; g.strokeStyle = "#ffd23f"; g.lineWidth = lw * 1.3; g.beginPath(); g.moveTo(x + sm[0] * W, y + sm[1] * H); g.lineTo(x + hm[0] * W, y + hm[1] * H); g.stroke();
     g.fillStyle = "#fff"; [0, 11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28].forEach(i => { if ((lm[i].visibility || 0) < 0.3) return; g.beginPath(); g.arc(x + lm[i].x * W, y + lm[i].y * H, lw * 1.1, 0, 7); g.fill(); }); };
   const fmt = t => { t = Math.max(0, t); const m = Math.floor(t / 60), s = Math.floor(t % 60); return m + ":" + String(s).padStart(2, "0"); };
-  /* 球的軌跡：紅線，跟著時間長出來；起點是沿著一開始的方向延伸到地面的那一點 */
+  /* 球的軌跡：紅線，跟著時間長出來；起點是沿著一開始的方向延伸到地面的那一點。
+     線要粗、起點最粗越遠越細（使用者 2026-12-09 23:27，參考別的 App：手機畫面小、戶外背景雜，細線看不到；越遠越細也有遠近感），寬度照整條線的長度算，長出來的時候不會變。
+     看得到落地的那一桿另外畫「地面軌跡」：球在地上的投影，看得出往左還是往右。從後面拍時，同一個距離上球和它在地上的投影左右位置一樣，只差高低；
+     地上那一點的高低用地平線、起點、落點換算（左右速度當作不變，距離照時間平均增加）。落點本來就是估的，所以這條線畫成深灰色的虛線 */
   const ballPaint = (g, B, t, x, y, W, H) => { if (!B || !B.pts || B.pts.length < 2) return 0; const P0 = B.pts, f0 = Math.max(0.03, (P0[P0.length - 1].t - P0[0].t) / (P0.length - 1) || 0.033), P = (B.o ? [{ t: P0[0].t - f0, x: B.o.x, y: B.o.y }] : []).concat(P0); if (t < P[0].t) return 0;
-    const L = [], ne = P.findIndex(q => q.e); for (let i = 0; i < P.length; i++) { if (P[i].t <= t) L.push([x + P[i].x * W, y + P[i].y * H]); else { const a = P[i - 1], k = (t - a.t) / ((P[i].t - a.t) || 1); L.push([x + (a.x + (P[i].x - a.x) * k) * W, y + (a.y + (P[i].y - a.y) * k) * H]); break; } }
-    /* 量到的畫實線，算出來接到落地的那一段（e）畫虛線：估的一律虛線，和桿弟頁估的位置一樣 */
-    if (L.length < 2) return 0; const cut = ne > 0 && L.length > ne ? ne : 0, seg = (A, dash) => { if (A.length < 2) return; const path = () => { g.beginPath(); g.moveTo(A[0][0], A[0][1]); for (let i = 1; i < A.length - 1; i++) g.quadraticCurveTo(A[i][0], A[i][1], (A[i][0] + A[i + 1][0]) / 2, (A[i][1] + A[i + 1][1]) / 2); g.lineTo(A[A.length - 1][0], A[A.length - 1][1]); }; g.setLineDash(dash ? [lw * 2.2, lw * 2.2] : []); g.strokeStyle = "rgba(0,0,0,.4)"; g.lineWidth = lw + 2; path(); g.stroke(); g.strokeStyle = "#ff3b30"; g.lineWidth = lw; path(); g.stroke(); }, lw = Math.max(2.5, W / 170);
-    g.save(); g.lineCap = "round"; g.lineJoin = "round"; if (cut) { seg(L.slice(0, cut), false); seg(L.slice(cut - 1), true); } else seg(L, false); g.restore(); return L.length; };
+    const Q = []; { const ad = (q, e) => Q.push({ t: q.t, x: x + q.x * W, y: y + q.y * H, e }); ad(P[0], 0); for (let i = 1; i < P.length - 1; i++) { const a = Q[Q.length - 1], c = { t: P[i].t, x: x + P[i].x * W, y: y + P[i].y * H }, m = { t: (P[i].t + P[i + 1].t) / 2, x: x + (P[i].x + P[i + 1].x) / 2 * W, y: y + (P[i].y + P[i + 1].y) / 2 * H }; for (let k = 1; k <= 4; k++) { const u = k / 4, v = 1 - u; Q.push({ t: a.t * v * v + 2 * c.t * u * v + m.t * u * u, x: a.x * v * v + 2 * c.x * u * v + m.x * u * u, y: a.y * v * v + 2 * c.y * u * v + m.y * u * u, e: P[i + 1].e ? 1 : 0 }); } } ad(P[P.length - 1], P[P.length - 1].e ? 1 : 0); }
+    const len = [0]; for (let i = 1; i < Q.length; i++) len.push(len[i - 1] + Math.hypot(Q[i].x - Q[i - 1].x, Q[i].y - Q[i - 1].y)); const tot = len[len.length - 1] || 1, lw0 = Math.max(5, W / 48), wAt = s2 => lw0 * (1 - 0.68 * Math.min(1, s2 / tot));
+    let n = 0; while (n < Q.length && Q[n].t <= t) n++; const L = Q.slice(0, n); if (n < Q.length && n > 0) { const a = Q[n - 1], b = Q[n], k = (t - a.t) / ((b.t - a.t) || 1); L.push({ t, x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k, e: b.e }); len[L.length - 1] = len[n - 1] + Math.hypot(L[L.length - 1].x - a.x, L[L.length - 1].y - a.y); }
+    if (L.length < 2) return 0;
+    /* 一段一段畫，每一段用自己的寬度；dash(i) 為真的那一段是虛線（估的） */
+    const strokeTaper = (A, wf, col, out, dash) => { for (let pass = 0; pass < 2; pass++) for (let i = 1; i < A.length; i++) { if (dash && dash(i)) continue; const w = wf(i); g.strokeStyle = pass ? col : out; g.lineWidth = pass ? w : w + Math.max(2, w * 0.35); g.beginPath(); g.moveTo(A[i - 1].x, A[i - 1].y); g.lineTo(A[i].x, A[i].y); g.stroke(); } };
+    g.save(); g.lineCap = "round"; g.lineJoin = "round"; g.setLineDash([]);
+    const last = P[P.length - 1]; if (B.gnd && last.e && B.gnd.y0 > B.gnd.hor) { const yh = y + B.gnd.hor * H, y0 = y + B.gnd.y0 * H, yL = y + last.y * H, r = (y0 - yh) / Math.max(1, yL - yh), tL = last.t, t0 = P[0].t;
+      if (r > 1 && r < 60 && tL > t0) { const U = L.map(q => Math.max(0, Math.min(1, (q.t - t0) / (tL - t0)))), G = L.map((q, i) => ({ x: q.x, y: yh + (y0 - yh) / (1 + (r - 1) * U[i]) })), LG = [0]; for (let i = 1; i < G.length; i++) LG.push(LG[i - 1] + Math.hypot(G[i].x - G[i - 1].x, G[i].y - G[i - 1].y)); const gw = i => lw0 * 0.42 * (1 - 0.6 * U[i]), dl = lw0 * 1.1; strokeTaper(G, gw, "rgba(25,25,25,.8)", "rgba(255,255,255,.35)", i => Math.floor(LG[i] / dl) % 2 === 1); } }
+    strokeTaper(L, i => wAt(len[i]), "#ff3b30", "rgba(0,0,0,.35)", i => !!L[i].e && Math.floor(len[i] / (wAt(len[i]) * 2.4)) % 2 === 1); g.restore(); return L.length; };
   /* 聲音（使用者 2026-12-08：存出來的影片一定要有聲音、要大聲一點；20:00 回報 iPhone 上存出來沒聲音或跑調）：
      平常播放用影片自己的聲音，不經過任何處理（音高一定對）。存檔是把畫布錄下來，畫布沒有聲音，所以把原始檔的聲音整段解碼出來（瀏覽器會自己換算取樣率），
      存檔時和畫面同時播進一條音軌，放大 `swing_cfg.gain` 倍（預設 3）後接限幅器。不再把影片元件接進 WebAudio（iPhone 上會沒聲音、音高不對） */
