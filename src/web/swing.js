@@ -738,10 +738,15 @@ DRAW.swing = (sec, host) => {
     const msg = h("p", "sw-msg", panel); msg.style.display = "none"; let msgT = 0; flash = (t, ms) => { msg.textContent = t; msg.style.display = t ? "" : "none"; clearTimeout(msgT); if (t && !ST.picking) msgT = setTimeout(() => (msg.style.display = "none"), ms || 3500); };
     const keys = h("div", "sw-keys", stage), kb = {};
     KEYS.forEach(([k, name]) => { const b = h("button", "", keys, name); b.type = "button"; kb[k] = b; b.addEventListener("click", () => { const K = cur().keys; if (!K) return; pause(); go(K[k]); }); });
-    const bMore = h("button", "more", keys, "詳細"); bMore.type = "button"; bMore.addEventListener("click", () => { pause(); ST.full = true; showSheet(); });
+    /* 「詳細」打開後原地變成「收起」，「唸出來」就在它正下方：用哪一隻手打開，就用同一隻手收起（使用者 2026-12-10 09:36、11:01） */
+    const bMore = h("button", "more", keys, "詳細"); bMore.type = "button"; bMore.addEventListener("click", () => { pause(); if (ST.full) { ST.full = false; try { window.speechSynthesis && speechSynthesis.cancel(); } catch (e) {} } else ST.full = true; showSheet(); });
+    const bRead = h("button", "rd", keys, "唸出來"); bRead.type = "button"; if (!window.speechSynthesis) bRead.disabled = true; bRead.addEventListener("click", () => { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(SWING.adviceText(adv(cur()))); u.lang = "zh-TW"; speechSynthesis.speak(u); } catch (e) {} });
     /* 細調用的滾輪：整條刻度跟著手指走，一格刻度＝影片一格，不管這一桿多長都一樣細（專業揮桿軟體的做法） */
-    const jog = h("div", "sw-jog", stage), tape = h("div", "sw-tape", jog), needle = h("i", "sw-needle", jog); jog.setAttribute("aria-label", "拖曳細調時間"); let marks = [];
-    const ctl = h("div", "sw-ctl", panel), bPlay = h("button", "sw-play", ctl, "播放"), bRate = h("button", "", ctl, ST.rate + "×");
+    /* 影片下面一列：圓形播放鍵＋滾輪＋倍率（使用者 2026-12-10 11:01 選 C）：滾輪不再疊在影片最下面（會蓋住腳、球、桿頭），播放鍵不佔一整列，也不放在影片中間（停下來看關鍵畫面時會蓋住人和畫的線）；點影片照舊是播放／暫停 */
+    const ctl = h("div", "sw-ctl", panel), bPlay = h("button", "sw-play", ctl); h("i", "", bPlay); bPlay.setAttribute("aria-label", "播放");
+    const jog = h("div", "sw-jog", ctl), tape = h("div", "sw-tape", jog), needle = h("i", "sw-needle", jog); jog.setAttribute("aria-label", "拖曳細調時間"); let marks = [];
+    const bRate = h("button", "sw-rt", ctl, ST.rate + "×"); bRate.setAttribute("aria-label", "播放速度");
+    const tapIc = h("div", "sw-tapic", stage); h("i", "", tapIc);
     const row = h("div", "sw-row", panel), list = h("div", "sw-list", row);
     const acts = h("div", "sw-acts", panel), bCmp = h("button", "", acts, "比較"), bSk = h("button", "", acts, "骨架"), bAn = h("button", "", acts, "分析"), bSave = h("button", "", acts, "存檔"), bAdd = h("button", "", acts, "主畫面");
     /* 刪掉不要的一桿（打壞的、認錯的）：按兩下才刪，刪了可以復原；剩下的才算平均、才會存進「全部合成」 */
@@ -778,7 +783,7 @@ DRAW.swing = (sec, host) => {
     const scrub = el => { let drag = null;
       el.addEventListener("pointerdown", e => { if (e.target.closest && (e.target.closest(".sw-ov,.sw-keys,.sw-full,.sw-menu,.sw-zm,.sw-delv") || (el === stage && e.target.closest(".sw-jog")))) return; drag = { x: e.clientX, t: tNow(), moved: false, id: e.pointerId }; });
       el.addEventListener("pointermove", e => { if (!drag) return; const dx = e.clientX - drag.x; if (!drag.moved && Math.abs(dx) < 6) return; if (!drag.moved) { drag.moved = true; pause(); el.setPointerCapture && el.setPointerCapture(drag.id); el.classList.add("drag"); } go(drag.t - Math.round(dx / PXF) * fdA()); e.preventDefault(); });
-      const up = e => { const d = drag; drag = null; el.classList.remove("drag"); if (d && !d.moved && el === stage && e.type === "pointerup") toggle(); }; el.addEventListener("pointerup", up); el.addEventListener("pointercancel", up); };
+      const up = e => { const d = drag; drag = null; el.classList.remove("drag"); if (d && !d.moved && el === stage && e.type === "pointerup") { toggle(); tapIc.classList.toggle("pz", !vidA().paused); tapIc.classList.remove("go"); void tapIc.offsetWidth; tapIc.classList.add("go"); } }; el.addEventListener("pointerup", up); el.addEventListener("pointercancel", up); };
     scrub(jog); scrub(stage);
     const syncB = async t => { const b = B(); if (!b) return; await seekTo(vidB(), SWING.mapT(cur(), b.s, t)); };
     /* iPhone 有時候停著的影片跳了時間、畫面卻沒有換（解碼被系統暫停）。跳完等一下看有沒有新的畫格出來，沒有就播一下再停，逼它把那一格畫出來 */
@@ -790,7 +795,7 @@ DRAW.swing = (sec, host) => {
       if (x != null) shownT = x; seeking = false; if (want != null && !dead) return go(want); paint(); drawSkel(); })(); };
     const paint = () => { if (dead) return; const S = cur(), t = tNow(); tape.style.transform = `translateX(${(jog.clientWidth / 2 - (t - S.t0) / fdA() * PXF).toFixed(1)}px)`;
       KEYS.forEach(([k]) => { kb[k].disabled = !S.keys; kb[k].classList.toggle("on", !!S.keys && vidA().paused && Math.abs(t - S.keys[k]) <= Math.max(fdA() * 0.75, 0.02)); });
-      bPlay.textContent = vidA().paused ? "播放" : "暫停"; drawAnn(); drawBall(); };
+      { const pz = vidA().paused; bPlay.classList.toggle("on", !pz); bPlay.setAttribute("aria-label", pz ? "播放" : "暫停"); } drawAnn(); drawBall(); };
     const loop = () => { cancelAnimationFrame(raf); const tick = () => { if (dead) return; const v = vidA(), b = B(); if (v.paused) return paint();
         if (v.currentTime >= cur().t1 - 0.02) { pause(); paint(); drawSkel(); return; }
         if (b) { const vb = vidB(), tb = SWING.mapT(cur(), b.s, v.currentTime), r = Math.max(0.1, Math.min(8, ST.rate * SWING.phaseRate(cur(), b.s, v.currentTime))); if (Math.abs(vb.playbackRate - r) > 0.02) vb.playbackRate = r; if (Math.abs(vb.currentTime - tb) > 0.2) vb.currentTime = tb; if (vb.paused) vb.play().catch(() => {}); }
@@ -823,8 +828,7 @@ DRAW.swing = (sec, host) => {
     const LV = { warn: "⚠", ok: "✓", info: "–" }, wide = () => matchMedia("(min-width:900px)").matches;
     const getRef = () => { try { return JSON.parse(localStorage.getItem("mi-swing-ref") || "null"); } catch (e) { return null; } };
     const fill = (el, a, phone) => { const m = cur().m, b = B(), st = stats(), ref = getRef();
-      const hd = h("div", "sw-ahd", el); h("b", "", hd, `第 ${label(A())} 桿`); const hb = h("span", "", hd); if (window.speechSynthesis) { const sp = h("button", "", hb, "唸出來"); sp.type = "button"; sp.addEventListener("click", () => { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(SWING.adviceText(a)); u.lang = "zh-TW"; speechSynthesis.speak(u); } catch (e) {} }); }
-      if (phone) { const x = h("button", "sw-x", hb, "✕"); x.type = "button"; x.setAttribute("aria-label", "關閉"); x.addEventListener("click", () => { ST.full = false; try { window.speechSynthesis && speechSynthesis.cancel(); } catch (e) {} showSheet(); }); }
+      const hd = h("div", "sw-ahd", el); h("b", "", hd, `第 ${label(A())} 桿`); const hb = h("span", "", hd); if (window.speechSynthesis && !phone) { const sp = h("button", "", hb, "唸出來"); sp.type = "button"; sp.addEventListener("click", () => { try { speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(SWING.adviceText(a)); u.lang = "zh-TW"; speechSynthesis.speak(u); } catch (e) {} }); }
       const ul = h("div", "sw-adv", el); a.items.forEach(x => { const r = h("button", "sw-ai " + x.lv, ul); r.type = "button"; h("i", "", r, LV[x.lv]); const bx = h("span", "", r); h("b", "", bx, x.t); h("small", "", bx, x.d); if (x.cue) h("em", "", bx, x.cue); const kk = KEYS.find(q => q[0] === x.key); /* 切球那一條沒有對應的關鍵畫面（key 是空的）：v130 在這裡出錯，整個詳細和燈號都停在半路（使用者 2026-12-10 09:23） */ if (kk) h("u", "", r, "看" + kk[1] + " ›"); r.addEventListener("click", () => { if (!kk) return; ST.full = false; pause(); go(cur().keys[x.key]); showSheet(); stage.scrollIntoView && stage.scrollIntoView({ block: "nearest", behavior: "smooth" }); }); });
       const line = (t, arr) => { const c = h("div", "sw-ac", el); h("b", "", c, t); h("span", "", c, arr.length ? arr.join("、") : "沒有明顯的差別"); };
       if (a.ref) line(`和參考（${a.rname}）比`, a.ref); if (a.cmp) line(`和右邊 ${a.bname} 比`, a.cmp); if (a.own.length) line("和這段的平均比", a.own);
@@ -835,7 +839,7 @@ DRAW.swing = (sec, host) => {
       const d2 = h("details", "sw-num", el); h("summary", "", d2, "怎麼算的、參考從哪裡來"); h("p", "", d2, `前傾＝臀到肩的連線和垂直線的夾角（畫面上的黃線），白色虛線是一般選手的範圍 ${SWING.ADV.ref[0]}–${SWING.ADV.ref[1]}°（一號木桿的一般教學範圍；GOLFTEC 量到的巡迴賽平均約 40°）。量法和教練用的儀器不完全一樣，低於 ${SWING.ADV.spineLo}° 或高於 ${SWING.ADV.spineHi}° 才提醒。`); h("p", "", d2, `起身＝擊球時的前傾比站姿少 ${SWING.ADV.rise}° 以上。上桿偏短＝頂點時雙手沒有高過肩膀。「身」＝肩到臀的長度。`); h("p", "", d2, "收桿雙手太高＝收桿時雙手比鼻子高 " + SWING.ADV.fin + " 身以上（到頭頂上面）；一般的檢查點是收在靠目標那一側的耳朵旁邊。後手肘＝頂點時彎得比較多的那隻手的手肘，量的是畫面上的角度。"); h("p", "", d2, "起桿的時間點誤差約 ±0.2 秒，節奏只列數字、不給建議。其他項目沒有可靠的標準，只和自己平常、參考、右邊那一桿比。");
       const stdT = h("table", "sw-std", d2); [["項目", "職業選手", "業餘常見", "這裡"], ["站姿前傾", "約 40°", "—", "✓"], ["頂點後手肘彎曲", "55–85°", "95–125°", "✓"], ["收桿雙手", "耳朵旁、肩膀上方", "—", "✓"], ["擊球時前傾", "和站姿幾乎一樣", "站起來", "✓"], ["頂點肩膀傾斜", "36°", "25–30°", "量不準"], ["頂點胸口轉／骨盆轉", "約 100°／40°", "—", "要正面或 3D"], ["擊球時骨盆打開", "30–40°", "約 20°", "要正面或 3D"], ["節奏（上桿：下桿）", "3 : 1", "4 : 1 以上", "只列數字"], ["一號木桿揮桿平面", "45–50°", "—", "還認不出球桿"]].forEach((r, i) => { const tr = h("tr", "", stdT); r.forEach(c => h(i ? "td" : "th", "", tr, c)); });
       h("p", "", d2, "出處：GOLFTEC（站姿前傾、肩膀傾斜、骨盆）、golf.com 引用的 Webb 與 Granato（後手肘）、Sportsbox（胸口與骨盆的轉動）、Tour Tempo（節奏）、Trackman（揮桿平面）、HackMotion（收桿的檢查點）。"); };
-    /* 詳細出錯不能拖垮整個回看畫面（v130：詳細的一行出錯，後面的燈號、畫面都不再更新） */ const showSheet = () => { try { showSheet0(); } catch (e) { console.error(e); dlog("詳細出錯", String(e && e.message || e).slice(0, 120)); } }; const showSheet0 = () => { sheet.replaceChildren(); stage.querySelectorAll(".sw-full").forEach(e => e.remove()); const m = cur().m, a = adv(cur()), on = !!(m && ST.sheet), w = wide(); keys.style.display = ST.sheet && !ST.whole ? "" : "none"; bMore.style.display = w ? "none" : "";
+    /* 詳細出錯不能拖垮整個回看畫面（v130：詳細的一行出錯，後面的燈號、畫面都不再更新） */ const showSheet = () => { try { showSheet0(); } catch (e) { console.error(e); dlog("詳細出錯", String(e && e.message || e).slice(0, 120)); } }; const showSheet0 = () => { sheet.replaceChildren(); stage.querySelectorAll(".sw-full").forEach(e => e.remove()); const m = cur().m, a = adv(cur()), on = !!(m && ST.sheet), w = wide(); keys.style.display = ST.sheet && !ST.whole ? "" : "none"; bMore.style.display = w ? "none" : ""; { const fo = !!ST.full && !w; keys.classList.toggle("full", fo); bMore.textContent = fo ? "收起" : "詳細"; }
       if (!m && ST.sheet && cur().st && cur().st.mov < 2) { if (w) { root.classList.add("an"); sheet.style.display = ""; h("p", "sw-bgw", sheet, "這一桿還在分析中"); } else { root.classList.remove("an"); sheet.style.display = "none"; if (ST.full) { ST.full = false; flash("這一桿還在分析中"); } } return; }
       root.classList.toggle("an", on && w); sheet.style.display = on && w ? "" : "none"; if (!on) return; const frm = el => { if (ST.frame && !ST.frame.ok && !ST.whole) h("p", "sw-frm", el, "⚠ 取景：" + ST.frame.msg); }; if (w) { fill(sheet, a, false); frm(sheet); return; }
       if (ST.full) { const fu = h("div", "sw-full", stage); fill(fu, a, true); frm(fu); } };
