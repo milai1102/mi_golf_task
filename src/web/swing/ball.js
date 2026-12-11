@@ -169,7 +169,7 @@
           if (ok) { for (let k = Math.max(0, drawn.length - 3); k < drawn.length; k++) if (drawn[k].i > ch[ch.length - 1].i) { const u = drawn[k].i - i0; drawn[k] = { i: drawn[k].i, x: fx(u), y: fy(u) }; } tmp.forEach(q => est.push({ t: ts[i0] + q.u * fdt, x: q.x / W, y: q.y / H, e: 1 })); } } } }
     /* 只看到往上那一段（或只看到剛飛出去的兩三格）：不再自己畫補線，改用「球飛行的物理模型」配量到的點，畫模型算出來的整條線（使用者 2026-12-10 20:41：坊間的程式是拿那幾格套曲線算出來的；配出來很怪就不要畫）。見 flightFit */
     if (!est.length && (!dn.length || shallow) && C.complete !== false && box) { const obs = R.map(p => ({ x: p.x, y: p.y, t: ts[p.i] })), st = og && og.x > 0.02 && og.x < 0.98 ? { x: og.x * W, y: og.y * H } : { x: ch[0].x, y: ch[0].y }, M = flightFit(obs, W, H, box, st, hit, fdt, C);
-      if (qq) qq.fl = M && M.info ? M.info : M && M.bad ? M.bad : "沒配"; if (M && !M.bad) { drawn.length = 0; M.pts.forEach(q => est.push(q)); gnd = M.gnd; } /* 只有出手幾格、又配不出線的，整條不畫（不然會留下一小段方向不對的短線） */ else if (launch) return { pts: [], o: null, src, dbg, n: ch.length, down: 0, len: best.len / H, q: qq, bad: "出手的點配不出線", ln: true }; } }
+      if (qq) qq.fl = M && M.info ? M.info : M && M.bad ? M.bad : "沒配"; if (M && !M.bad) { drawn.length = 0; M.pts.forEach(q => est.push(q)); gnd = M.gnd; } /* 只有出手幾格、又配不出線的，整條不畫（不然會留下一小段方向不對的短線） */ else if (launch) return { pts: [], o: null, tee: og || null, src, dbg, n: ch.length, down: 0, len: best.len / H, q: qq, bad: "出手的點配不出線", ln: true }; } }
   return { pts: drawn.map(p => ({ t: ts[p.i], x: p.x / W, y: p.y / H })).concat(est), o: og, src, dbg, n: ch.length, down: dn.length, est: est.length, dnCut, len: best.len / H, q: qq, gnd: est.length ? gnd : null, ln: launch };
   };
   /* 從 mov／mp4 的 moov 找出聲音軌（AAC）的每一個取樣在檔案裡的位置和時間。b＝moov 整個盒子的 Uint8Array（含 8 位元組的頭） */
