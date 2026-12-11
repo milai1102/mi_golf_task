@@ -15,11 +15,18 @@
   const flightFit = (obs, W, H, box, st, hit, fdt, C) => { if (!obs || obs.length < 2 || !box) return null; const f = (C.focal || 0.79) * H, cx = W / 2, camH = C.camH || 1, kD = C.kD || 0.0045, kL = C.kL || 0.004, D = Math.PI / 180;
     const feet = (box[3] - 0.04 * (box[3] - box[2])) * H, hor = feet - (box[3] - box[2]) * H / 1.25 * camH / 1.75, y0 = st.y; if (!(y0 > hor + 0.03 * H)) return { bad: "地平線估不出來" };
     const Z0 = f * camH / (y0 - hor), X0 = (st.x - cx) * Z0 / f, prj = (X, Y, Z) => [cx + f * (X0 + X) / (Z0 + Z), hor - f * (Y - camH) / (Z0 + Z)], p0 = { x: st.x, y: y0 };
+    let lat = 0, spd = 0, B = null, dbgT = null;
+    /* 整條一起配（後面找回來的球，見 ball_late.js）：點在最高點附近，不是剛出去那一小段，所以不先定方向，仰角、左右、球速一起掃，比「每一格的時間球應該在哪裡」；球從 st（球座）出發 */
+    if (C.fitAll) { let T = null; const t0s = [-1, 0, 1].map(k => k * fdt), ev = (thD, ph, v) => { const tr = flightSim(v, thD * D, ph * D, kD, kL, 12, 0.02), pos = tau => { const kk = Math.max(0, tau) / 0.02, a2 = Math.min(tr.length - 2, Math.floor(kk)), u = Math.min(1, kk - a2), p = tr[a2], q = tr[a2 + 1]; return prj(p[1] + (q[1] - p[1]) * u, Math.max(0, p[2] + (q[2] - p[2]) * u), p[3] + (q[3] - p[3]) * u); }; for (const d0 of t0s) { let g = 0; for (const o2 of obs) { const q = pos(o2.t - hit - d0); g = Math.max(g, Math.hypot(q[0] - o2.x, q[1] - o2.y)); if (T && g >= T.g) break; } if (!T || g < T.g) T = { th: thD, ph, v, g, d0 }; } };
+      for (let thD = 8; thD <= 46; thD += 2) for (let ph = -40; ph <= 40; ph += 2) for (let v = 15; v <= 80; v += 5) ev(thD, ph, v);
+      if (T) { const c = { th: T.th, ph: T.ph, v: T.v }; for (let a = -1.5; a <= 1.5; a += 0.5) for (let b = -1.5; b <= 1.5; b += 0.5) for (let e = -4; e <= 4; e += 1) ev(c.th + a, c.ph + b, c.v + e); dbgT = { g: +(T.g / H).toFixed(4), v: T.v, th: T.th, ph: T.ph, all: 1 }; }
+      if (!T || T.g > (C.flGapA || 0.02) * H) return { bad: "後段的點配不上 " + JSON.stringify(dbgT) }; B = { th: T.th, ph: T.ph, v: T.v, g: T.g, tg: T.g, all: 1 }; }
+    if (!C.fitAll) {
     const tF = Math.min(...obs.map(o => o.t)), E = obs.filter(o => o.t <= tF + 0.17); /* 用量到的頭 0.17 秒，不看擊球時間（擊球時間差一兩格） */ if (E.length < 2) return { bad: "出去的點太少" };
     let sx = 0, sy = 0, sw = 0; E.forEach(o => { const w = Math.hypot(o.x - p0.x, o.y - p0.y); sx += (o.x - p0.x) * w; sy += (o.y - p0.y) * w; sw += w * w; }); const ln = Math.hypot(sx, sy) || 1, ux = sx / ln, uy = sy / ln; if (uy > -0.2) return { bad: "不是往上飛" };
-    const lat = Math.sqrt(E.reduce((a, o) => a + ((o.x - p0.x) * uy - (o.y - p0.y) * ux) ** 2, 0) / E.length); if (lat > (C.flLat || 0.015) * H) return { bad: "出去的點不在一條線上 " + (lat / H).toFixed(3) };
+    lat = Math.sqrt(E.reduce((a, o) => a + ((o.x - p0.x) * uy - (o.y - p0.y) * ux) ** 2, 0) / E.length); if (lat > (C.flLat || 0.015) * H) return { bad: "出去的點不在一條線上 " + (lat / H).toFixed(3) };
     const dist = E.map(o => ({ d: (o.x - p0.x) * ux + (o.y - p0.y) * uy, t: o.t - hit }));
-    let spd = 0; { const D2 = dist.slice().sort((p, q) => p.t - q.t); if (D2.length >= 2) { const a0 = D2[0], a1 = D2[D2.length - 1]; spd = (a1.d - a0.d) / Math.max(1e-3, a1.t - a0.t); } else spd = D2[0].d / Math.max(fdt, D2[0].t); } if (!(spd > 0)) return { bad: "算不出速度" };
+    spd = 0; { const D2 = dist.slice().sort((p, q) => p.t - q.t); if (D2.length >= 2) { const a0 = D2[0], a1 = D2[D2.length - 1]; spd = (a1.d - a0.d) / Math.max(1e-3, a1.t - a0.t); } else spd = D2[0].d / Math.max(fdt, D2[0].t); } if (!(spd > 0)) return { bad: "算不出速度" };
     const thOf = lam => { const vx = p0.x + lam * ux, vy = p0.y + lam * uy, dx = (vx - cx) / f; return [Math.atan2((hor - vy) / f, Math.hypot(1, dx)), Math.atan(dx), vx, vy]; };
     /* 只有兩三格時速度和仰角分不開（2026-12-10 實測：照「球速越快仰角越低」去配，配到 12 m/s、39° 這種不合理的組合，因為相機距離估不準）。
        所以仰角、球速用一般長桿的值（flTh 14°、flV 45 m/s，可用 swing_cfg.ball 改），只用量到的方向決定左右 φ；畫出來的形狀照真的球飛行算 */
@@ -28,11 +35,10 @@
     /* 長桿的球速用固定的一般值 flV 45 m/s（不用使用者自己的距離，換人用才不會錯；使用者 2026-12-10 21:35）。實測球速 45→65 m/s 畫出來的線最多只差畫面高 3.5%（最高點高一點、落點幾乎不動），所以不必估 */
     const vOf = thD => Math.max(20, Math.min(70, 62 - (thD - 12) / 0.55)), curveOf = (thD, ph, v) => { const tr = flightSim(v, thD * D, ph * D, kD, kL, 12, 0.02); return tr.map(r => prj(r[1], Math.max(0, r[2]), r[3])); };
     const gap = (cv, o) => { let m = 1e9; for (let a = 1; a < cv.length; a++) { const A = cv[a - 1], Bq = cv[a], vx = Bq[0] - A[0], vy = Bq[1] - A[1], L2 = vx * vx + vy * vy || 1, u = Math.max(0, Math.min(1, ((o.x - A[0]) * vx + (o.y - A[1]) * vy) / L2)); m = Math.min(m, Math.hypot(A[0] + u * vx - o.x, A[1] + u * vy - o.y)); } return m; };
-    let B = null; for (const thD of (obs.length >= 6 ? [10, 14, 18, 22, 26, 30, 34, 38, 42, 46] : [C.flTh || 14])) { const tp = lamOf(thD); if (!tp) continue; const ph = tp[1] / D, v = obs.length >= 6 ? vOf(thD) : (C.flV || 45), cv = curveOf(thD, ph, v), g = Math.max(...obs.map(o => gap(cv, o))); if (!B || g < B.g) B = { th: thD, ph, v, g }; }
+    B = null; for (const thD of (obs.length >= 6 ? [10, 14, 18, 22, 26, 30, 34, 38, 42, 46] : [C.flTh || 14])) { const tp = lamOf(thD); if (!tp) continue; const ph = tp[1] / D, v = obs.length >= 6 ? vOf(thD) : (C.flV || 45), cv = curveOf(thD, ph, v), g = Math.max(...obs.map(o => gap(cv, o))); if (!B || g < B.g) B = { th: thD, ph, v, g }; }
     /* 用時間挑仰角和球速（使用者 2026-12-11 15:46：一號木畫出來掉得太快，明顯不合理；08:33：出手的速度和仰角才是關鍵）：量到的點幾乎排成一條直線，只比「離線多遠」分不出仰角，
        雜訊會挑到又高又慢的那一種（一號木被畫成兩秒就落地的切球）。6 點以上時改成比「每一格的時間球應該在哪裡」：快的球在畫面上走得快，慢的走得慢，球速、仰角各自掃，擊球時間容許差一格。
        配得上（flGapT 以內）才用，配不上照舊 */
-    let dbgT = null;
     if (obs.length >= 6 && C.flTime !== false) { let T = null; const t0s = [-1, -0.5, 0, 0.5, 1].map(k => k * fdt); for (let thD = 8; thD <= 46; thD += 2) { const tp = lamOf(thD); if (!tp) continue; const ph = tp[1] / D; for (let v = 15; v <= 60; v += 5) { const tr = flightSim(v, thD * D, ph * D, kD, kL, 12, 0.01), pos = tau => { const kk = Math.max(0, tau) / 0.01, a2 = Math.min(tr.length - 2, Math.floor(kk)), u = Math.min(1, kk - a2), p = tr[a2], q = tr[a2 + 1]; return prj(p[1] + (q[1] - p[1]) * u, Math.max(0, p[2] + (q[2] - p[2]) * u), p[3] + (q[3] - p[3]) * u); };
         for (const d0 of t0s) { let g = 0; for (const o2 of obs) { const q = pos(o2.t - hit - d0); g = Math.max(g, Math.hypot(q[0] - o2.x, q[1] - o2.y)); if (T && g >= T.g) break; } if (!T || g < T.g) T = { th: thD, ph, v, g, d0 }; } } }
       if (T) dbgT = { g: +(T.g / H).toFixed(4), v: T.v, th: T.th, d0: +T.d0.toFixed(3) };
@@ -42,7 +48,8 @@
     if (B && obs.length >= 2 && obs.length < 6 && C.flTime !== false && C.flTime2 !== false) { let T = null; const thD = B.th, ph = B.ph; for (let v = 16; v <= 80; v += 2) { const tr = flightSim(v, thD * D, ph * D, kD, kL, 1.2, 0.002), pos = tau => { const kk = Math.max(0, tau) / 0.002, a2 = Math.min(tr.length - 2, Math.floor(kk)), u = Math.min(1, kk - a2), p = tr[a2], q = tr[a2 + 1]; return prj(p[1] + (q[1] - p[1]) * u, Math.max(0, p[2] + (q[2] - p[2]) * u), p[3] + (q[3] - p[3]) * u); };
         for (let d0 = -1.5 * fdt; d0 <= 1.5 * fdt + 1e-9; d0 += fdt / 8) { let g = 0; for (const o2 of obs) { const q = pos(o2.t - hit - d0); g = Math.max(g, Math.hypot(q[0] - o2.x, q[1] - o2.y)); if (T && g >= T.g) break; } if (!T || g < T.g) T = { v, g, d0 }; } }
       if (T) dbgT = { g: +(T.g / H).toFixed(4), v: T.v, th: thD, d0: +T.d0.toFixed(3), few: 1 }; if (T && T.g <= (C.flGapT2 || 0.012) * H && T.v > 16 && T.v < 80) { B.v = T.v; B.tg = T.g; B.few = 1; } }
-    if (!B) return { bad: "這個方向到不了一般的仰角" }; const info = { v: +B.v.toFixed(0), th: B.th, ph: +B.ph.toFixed(1), lat: +(lat / H).toFixed(4), gap: +(B.g / H).toFixed(4), n: obs.length, spd: Math.round(spd), tg: B.tg != null ? +(B.tg / H).toFixed(4) : undefined, tT: dbgT || undefined, few: B.few || undefined };
+    }
+    if (!B) return { bad: "這個方向到不了一般的仰角" }; const info = { v: +B.v.toFixed(0), th: B.th, ph: +B.ph.toFixed(1), lat: +(lat / H).toFixed(4), gap: +(B.g / H).toFixed(4), n: obs.length, spd: Math.round(spd), tg: B.tg != null ? +(B.tg / H).toFixed(4) : undefined, tT: dbgT || undefined, few: B.few || undefined, all: B.all || undefined };
     if (B.g > (C.flGap || 0.025) * H) return { bad: "量到的點離算出來的線太遠 " + JSON.stringify(info) };
     if (B.v < 12 || B.v > 85) return { bad: "球速不合理 " + JSON.stringify(info) }; if (Math.abs(B.ph) > 40) return { bad: "方向不合理 " + JSON.stringify(info) };
     const full = flightSim(B.v, B.th * D, B.ph * D, kD, kL, 12, 0.01), last = full[full.length - 1], tEnd = last[0], tLast = Math.max(...obs.map(o => o.t)); info.carry = Math.round(Math.hypot(last[1], last[3])); /* 每 0.25 秒飛了幾公尺（水平），回看時碼數跟著球往上跳用（使用者 2026-12-11 17:17） */ info.dM = []; for (let tq = 0; tq < tEnd; tq += 0.25) { const r = full[Math.min(full.length - 1, Math.round(tq / 0.01))]; info.dM.push(Math.round(Math.hypot(r[1], r[3]))); } info.dM.push(info.carry); info.tEnd = +tEnd.toFixed(2);
@@ -168,7 +175,7 @@
           /* 尾巴最後三點的平滑只有半邊，會往回縮；接上算的那一段之前，換成拋物線上的位置，接起來才不會有折角 */
           if (ok) { for (let k = Math.max(0, drawn.length - 3); k < drawn.length; k++) if (drawn[k].i > ch[ch.length - 1].i) { const u = drawn[k].i - i0; drawn[k] = { i: drawn[k].i, x: fx(u), y: fy(u) }; } tmp.forEach(q => est.push({ t: ts[i0] + q.u * fdt, x: q.x / W, y: q.y / H, e: 1 })); } } } }
     /* 只看到往上那一段（或只看到剛飛出去的兩三格）：不再自己畫補線，改用「球飛行的物理模型」配量到的點，畫模型算出來的整條線（使用者 2026-12-10 20:41：坊間的程式是拿那幾格套曲線算出來的；配出來很怪就不要畫）。見 flightFit */
-    if (!est.length && (!dn.length || shallow) && C.complete !== false && box) { const obs = R.map(p => ({ x: p.x, y: p.y, t: ts[p.i] })), st = og && og.x > 0.02 && og.x < 0.98 ? { x: og.x * W, y: og.y * H } : { x: ch[0].x, y: ch[0].y }, M = flightFit(obs, W, H, box, st, hit, fdt, C);
+    if (!est.length && (!dn.length || shallow) && C.complete !== false && box) { const obs = (C.fitAll ? [] : R.map(p => ({ x: p.x, y: p.y, t: ts[p.i] }))).concat(C.extra || []), st = og && og.x > 0.02 && og.x < 0.98 ? { x: og.x * W, y: og.y * H } : { x: ch[0].x, y: ch[0].y }, M = flightFit(obs, W, H, box, st, hit, fdt, C);
       if (qq) qq.fl = M && M.info ? M.info : M && M.bad ? M.bad : "沒配"; if (M && !M.bad) { drawn.length = 0; M.pts.forEach(q => est.push(q)); gnd = M.gnd; } } }
   return { pts: drawn.map(p => ({ t: ts[p.i], x: p.x / W, y: p.y / H })).concat(est), o: og, src, dbg, n: ch.length, down: dn.length, est: est.length, dnCut, len: best.len / H, q: qq, gnd: est.length ? gnd : null, ln: launch };
   };
