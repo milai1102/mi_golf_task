@@ -310,3 +310,6 @@
 .sw-camov .sw-pz.on{background:rgba(72,72,74,.92)}
 .sw-camov .sw-pz.on i{width:24px;height:24px;border:0;border-radius:50%;background:#ff3b30;margin:0}
 .sw-campz .sw-camov .sw-pz::after,.sw-campz .sw-camov .sw-rec::after{content:none}
+.sw-lab .sw-yd{display:block;font-size:16px;font-weight:800;line-height:1.1;text-align:right;-webkit-text-stroke:0;margin-bottom:3px;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.9),0 0 2px rgba(0,0,0,.9)}
+.sw-lab .sw-yd:empty{display:none}
+.sw-lab{text-align:right}
