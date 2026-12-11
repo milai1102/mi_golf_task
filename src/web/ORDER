@@ -11,6 +11,7 @@ roundlist.js
 plan.js
 swing/core.js
 swing/ball.js
+swing/ball_late.js
 swing/ui_base.js
 swing/analyze.js
 swing/camera.js
