@@ -46,6 +46,10 @@ async def main():
         # 保險：錄到一半網頁被關掉（重新載入）→ 下次打開問要不要繼續
         await pg.reload(); await pg.wait_for_timeout(600)
         if WANT is None: check("沒找到揮桿的那一段還留著（重新載入後問要不要繼續）", await pg.locator(".sw-keep").count() == 1); await pg.locator(".sw-keep button").nth(1).click(); await pg.locator(".sw-keep button").nth(1).click(); await pg.wait_for_timeout(500); check("「丟掉」要按兩下，丟掉後不再問", await pg.locator(".sw-keep").count() == 0 and await pg.evaluate("async()=>!(await window.__swing.rec.pending())"))
+        # 暫停中按中間那一顆（完成）就直接結束，不用先按繼續（使用者 2026-12-11 16:23）
+        await pg.goto("http://localhost:8765/reports/swing.html"); await pg.wait_for_timeout(600); await pg.locator(".sw-pcam").click(); await pg.locator(".sw-rec:not([disabled])").wait_for(timeout=15000); await pg.locator(".sw-rec").click(); await pg.wait_for_timeout(3600)
+        await pg.locator(".sw-pz").click(); await pg.wait_for_timeout(700); await pg.screenshot(path="/tmp/swing_cam_paused.png"); await pg.locator(".sw-rec").click(); await pg.wait_for_timeout(3500)
+        st = await pg.evaluate("()=>window.__swing.cam&&window.__swing.cam.state"); check("暫停中按「完成」直接結束錄影", st == "done", st)
         await pg.locator(".sw-pcam").click(); await pg.locator(".sw-rec:not([disabled])").wait_for(timeout=15000); await pg.locator(".sw-rec").click(); await pg.wait_for_timeout(14000); await pg.reload(); await pg.wait_for_timeout(800)
         kp = await pg.evaluate("()=>{const k=document.querySelector('.sw-keep');if(!k)return null;const r=k.getBoundingClientRect();return {t:k.querySelector('b').textContent,fit:r.left>=0&&r.right<=innerWidth&&[...k.querySelectorAll('button')].every(b=>b.scrollWidth<=b.clientWidth+1)}}")
         check("錄到一半網頁被關掉：重新打開，問「上次有一段錄影還沒分析完」", bool(kp) and "還沒分析完" in kp["t"] and kp["fit"], kp); await pg.screenshot(path=O + "keep.png")

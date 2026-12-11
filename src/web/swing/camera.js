@@ -112,7 +112,7 @@
       if (secs < CAM.min || blob.size < 20000) { REC.clear(); ST.replaceAll = false; return ST.items.length ? (build(), flash("錄得太短，沒有分析", 6000)) : empty("錄得太短。至少錄完一整桿"); }
       REC.end(); ST.camSecs = secs; ST.camCuts = cuts.slice(); const file = new File([blob], recName, { type: blob.type, lastModified: recAt || Date.now() }); ST.replaceAll = prevReplace; ST.rawRec = file;
       open(file, true).catch(e => { console.error(e); const why = "分析錄影時出了問題（" + String(e && e.message || e).slice(0, 80) + "）"; if (ST.items.length) { build(); flash(why, 9000); } else empty(why); }); };
-    go.addEventListener("click", async () => { if (rec && rec.state === "recording") return finish(); if (rec) return;
+    go.addEventListener("click", async () => { /* 暫停中按中間那一顆也是結束（使用者 2026-12-11 16:23：暫停時這顆沒有作用，要先按繼續才停得了） */ if (rec && rec.state !== "inactive") return finish(); if (rec) return;
       try { rec = new MediaRecorder(stream, { mimeType: mimeC, videoBitsPerSecond: CAM.bps }); } catch (e) { return quit("這個瀏覽器不能錄影（" + String(e && e.message || e).slice(0, 60) + "）"); }
       rec.ondataavailable = e => { if (e.data && e.data.size) { chunks.push(e.data); REC.add(e.data); } }; rec.onstop = done; rec.onerror = () => finish();
       await wake();
