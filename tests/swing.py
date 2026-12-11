@@ -158,7 +158,7 @@ async def main():
                 inkmax = 0; lock = None
                 for i in range(400):
                     await pg.wait_for_timeout(500)
-                    if await pg.locator(".sw-save").count(): break
+                    if await pg.locator(".sw-save").count(): await pg.locator(".sw-save").first.scroll_into_view_if_needed(); await pg.screenshot(path=O + "exported.png"); break
                     if lock is None and i >= 1:
                         lock = await pg.evaluate("()=>{const w=document.querySelector('.sw-wrap'),pe=e=>e?getComputedStyle(e).pointerEvents:'?',cx=document.querySelector('.sw-ov .sw-cxl');const outside=[...document.querySelectorAll('.sw-wrap button')].filter(b=>!b.closest('.sw-ov')&&b.getBoundingClientRect().width>0).filter(b=>{const r=b.getBoundingClientRect(),e=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return getComputedStyle(b).visibility!=='hidden'&&pe(b)!=='none'&&(e===b||b.contains(e))}).map(b=>b.textContent);return {busy:w.classList.contains('sw-busy'),outside,cx:cx?[getComputedStyle(cx).visibility,pe(cx)]:null}}")
                         await pg.screenshot(path=O + "exporting.png")
