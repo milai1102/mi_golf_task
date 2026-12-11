@@ -300,3 +300,8 @@
 .sw-campz .sw-hand{display:flex}
 .sw-campz .sw-camov .sw-txt{background:rgba(0,0,0,.55)}
 .sw-wrap.sw-campz .sw-camov .sw-rec.on i{animation:none;opacity:1}
+.sw-camrec .sw-camov .sw-cxl{visibility:hidden}
+.sw-camov .sw-pz,.sw-camov .sw-rec{position:relative}
+.sw-campz .sw-camov .sw-pz::after,.sw-campz .sw-camov .sw-rec::after{position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:3px;font-size:13px;font-weight:800;color:#fff;white-space:nowrap}
+.sw-campz .sw-camov .sw-pz::after{content:"繼續"}
+.sw-campz .sw-camov .sw-rec::after{content:"完成"}
