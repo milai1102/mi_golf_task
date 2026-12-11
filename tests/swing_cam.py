@@ -42,6 +42,7 @@ async def main():
             rb = await pg.evaluate("()=>{const b=document.querySelector('.sw-raw');if(!b)return null;const r=b.getBoundingClientRect();return {t:b.textContent,fit:r.left>=0&&r.right<=innerWidth&&b.scrollWidth<=b.clientWidth+1}}"); check("沒找到揮桿時可以把整段錄影存下來，按鈕沒有被截斷", bool(rb) and "MB" in rb["t"] and rb["fit"], rb); await pg.screenshot(path=O + "raw.png")
             async with pg.expect_download(timeout=8000) as dl: await pg.locator(".sw-raw").click()
             d = await dl.value; check("存下來的是錄影檔", d.suggested_filename.startswith("camera_"), d.suggested_filename)
+            df = await pg.evaluate("()=>{localStorage.setItem('mi-swing-debug','1');const f=window.__swing.dbgFiles().map(x=>x.name);localStorage.removeItem('mi-swing-debug');return f}"); check("除錯模式開著時，開相機錄的會多帶原始錄影和除錯紀錄兩個檔", len(df) == 2 and df[0].startswith("camera_") and df[1].endswith(".txt"), df)
         if WANT is not None: check("分析成功後，暫存的錄影清掉了", await pg.evaluate("async()=>!(await window.__swing.rec.pending())"))
         # 保險：錄到一半網頁被關掉（重新載入）→ 下次打開問要不要繼續
         await pg.reload(); await pg.wait_for_timeout(600)
