@@ -1,9 +1,9 @@
 /* 找球的離線測試：不開瀏覽器，用 ffmpeg 抽畫格直接跑 SWING.ballTrack，改算法時幾秒就能把每段影片對一次。
-   用法：node tests/ball_node.js [名稱…]   （不給名稱＝ball_model/data/tracks_*.json 全部；影片在 data/swing/，都不進版控）
+   用法：node tests/ball_node.js [名稱…]   （不給名稱＝data/swing/ball_model/tracks_*.json 全部；影片在 data/swing/，都不進版控）
    每一桿印：來源（ball／tee／ext／cone）、量到幾點、沒畫的原因。擊球時間和人的範圍用 tracks 檔裡存的（dump_tracks.py 倒出來的）。 */
 const fs = require("fs"), cp = require("child_process"), R = __dirname + "/../", src = ["core.js", "ball.js"].map(n => fs.readFileSync(R + "src/web/swing/" + n, "utf8")).join(""), i = src.indexOf("const SWING"), j = src.indexOf("})();", i), SW = eval("(" + src.slice(src.indexOf("(() =>", i), j + 4) + ")");
 { const SWING = SW; eval(fs.readFileSync(R + "src/web/swing/ball_late.js", "utf8")); }
-const D = R + "ball_model/data/", VID = { raw_night: "/tmp/bt7/raw.mp4", cam_2016: R + "data/swing/cam_2016.mp4", cam_2018: R + "data/swing/cam_2018.mp4" }, names = process.argv.slice(2).filter(a => a[0] !== "-"), verbose = process.argv.includes("-v");
+const D = R + "data/swing/ball_model/", VID = { raw_night: "/tmp/bt7/raw.mp4", cam_2016: R + "data/swing/cam_2016.mp4", cam_2018: R + "data/swing/cam_2018.mp4" }, names = process.argv.slice(2).filter(a => a[0] !== "-"), verbose = process.argv.includes("-v");
 const list = names.length ? names : fs.readdirSync(D).filter(f => /^tracks_.*\.json$/.test(f)).map(f => f.slice(7, -5));
 const grab = (path, t0, n, fps, W, H) => { const raw = cp.execFileSync("ffmpeg", ["-v", "error", "-ss", t0.toFixed(4), "-i", path, "-frames:v", String(n), "-vf", `fps=${fps},scale=${W}:${H},format=gray`, "-f", "rawvideo", "-"], { maxBuffer: 1 << 30 }), F = []; for (let k = 0; (k + 1) * W * H <= raw.length; k++) F.push(new Uint8Array(raw.buffer, raw.byteOffset + k * W * H, W * H)); return F; };
 for (const name of list) { const d = JSON.parse(fs.readFileSync(D + "tracks_" + name + ".json")), path = VID[name] || R + "data/swing/" + d.video; if (!fs.existsSync(path)) { console.log(name, "沒有影片"); continue; }

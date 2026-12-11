@@ -1,9 +1,9 @@
 """訓練找球的小模型。輸入：三格 64×64（這一格、和前一格的差、和後一格的差）；輸出：球在哪裡的熱度圖。
 全部是卷積，所以訓練用 64×64，實際用的時候可以丟更大的區塊。
 合成資料：在沒有球的小塊上貼一顆模糊的球（各種速度、方向、亮度），前後兩格貼在軌跡上前後的位置。
-用法：python3 ball_model/tools/train.py 訓練影片名,... 驗收影片名,...  → ball_model/ball_v0.onnx"""
+用法：python3 scripts/ball_model/train.py 訓練影片名,... 驗收影片名,...  → data/swing/ball_model/ball_v0.onnx"""
 import glob, os, sys, numpy as np, torch, torch.nn as nn
-D = os.path.join(os.path.dirname(__file__), "..", "data"); P = 64; torch.manual_seed(0); rng = np.random.default_rng(0)
+D = os.path.join(os.path.dirname(__file__), "..", "..", "data", "swing", "ball_model"); P = 64; torch.manual_seed(0); rng = np.random.default_rng(0)
 def load(names):
     X, Y = [], []
     for n in names:
@@ -63,4 +63,4 @@ if __name__ == "__main__":
     for n in te:
         Xt, Yt = load([n]); print("驗收", n, score(net, Xt, Yt))
     Xs, Ys = synth(neg, 2000); print("合成", score(net, Xs, Ys)); print("訓練的真實", score(net, Xr, Yr))
-    net.eval(); out = os.path.join(D, "..", "ball_v0.onnx"); torch.onnx.export(net, torch.zeros(1, 3, P, P), out, input_names=["x"], output_names=["heat"], dynamic_axes={"x": {0: "n", 2: "h", 3: "w"}, "heat": {0: "n", 2: "h", 3: "w"}}, opset_version=17); torch.save(net.state_dict(), os.path.join(D, "ball_v0.pt")); print("存到", out, os.path.getsize(out), "bytes")
+    net.eval(); out = os.path.join(D, "ball_v0.onnx"); torch.onnx.export(net, torch.zeros(1, 3, P, P), out, input_names=["x"], output_names=["heat"], dynamic_axes={"x": {0: "n", 2: "h", 3: "w"}, "heat": {0: "n", 2: "h", 3: "w"}}, opset_version=17); torch.save(net.state_dict(), os.path.join(D, "ball_v0.pt")); print("存到", out, os.path.getsize(out), "bytes")
