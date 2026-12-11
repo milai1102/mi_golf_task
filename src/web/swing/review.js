@@ -200,10 +200,13 @@
       O.bar.remove(); O.cx.remove(); O.txt.textContent = `做好了（${(file.size / 1048576).toFixed(1)} MB・${auN ? "有聲音" : "沒有聲音：" + auWhy}）`; O.ov.classList.add("done");
       /* 做好就直接叫出手機的儲存／分享選單，不再多按一次「儲存」（使用者 2026-12-08 23:35：按了存檔就應該直接存）。
          瀏覽器規定分享一定要緊接在使用者按下去之後；影片要做好幾秒，有時瀏覽器會拒絕（NotAllowedError），那時才留下「儲存」讓使用者按 */
+      /* 電腦（滑鼠）直接下載到「下載」資料夾（使用者 2026-12-11 15:46：網頁上存不了檔）：電腦的分享選單沒有「存檔」這一項（Mac 只有 AirDrop、郵件…），所以不叫分享；留一顆「再下載一次」 */
+      const dl = () => { const a = document.createElement("a"), u = URL.createObjectURL(file); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); };
+      if (!stop.x && window.matchMedia && matchMedia("(hover: hover) and (pointer: fine)").matches) { dl(); dlog("直接下載", name); if (O.ov.firstElementChild) O.ov.firstElementChild.textContent += "・已下載到「下載」資料夾"; const again = h("button", "sw-save", O.ov, "再下載一次"), cl2 = h("button", "sw-cxl", O.ov, "關閉"); again.type = cl2.type = "button"; again.addEventListener("click", dl); cl2.addEventListener("click", close); return; }
       let auto = ""; try { if (!stop.x && navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file] }); dlog("直接分享", "ok"); return close(); } } catch (e) { auto = String(e && e.name || e); dlog("直接分享", auto); }
       const sv = h("button", "sw-save need", O.ov, "存到手機"), cl = h("button", "sw-cxl", O.ov, "關閉"); sv.type = cl.type = "button"; cl.addEventListener("click", close);
       sv.addEventListener("click", async () => { try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file] }); return close(); } } catch (e) { if (e && e.name === "AbortError") return; }
-        const a = document.createElement("a"), u = URL.createObjectURL(file); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); close(); }); };
+        dl(); close(); }); };
     /* 存檔的選單：這一桿／（比較中）左右並排／全部合成一段 */
     bSave.addEventListener("click", () => { if (bSave.classList.contains("wait")) return flash("全部分析完才能存檔"); pause(); if (stage.querySelector(".sw-menu.rowm")) return stage.querySelectorAll(".sw-menu").forEach(m => m.remove()); const all = ST.items.map((x, i) => (!x.whole && x.v === A().v ? i : -1)).filter(i => i >= 0), menu = menuAt("rowm sw-modal"), add = (t, f, c) => { const b = h("button", c || "", r, t); b.type = "button"; b.addEventListener("click", () => { menu.remove(); f(); }); };
       h("b", "", menu, "要存哪些？" + (ST.skel ? "（含骨架）" : "")); const r = h("div", "sw-mrow", menu);

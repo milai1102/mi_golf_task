@@ -14,6 +14,6 @@ async def main():
             await pg.wait_for_timeout(1000)
             if await pg.evaluate("()=>window.__swing.items.length>0 && !document.querySelector('.sw-ov') && !window.__swing.bgBusy()"): break
             if await pg.evaluate("()=>!!document.querySelector('.sw-empty') && !document.querySelector('.sw-ov')") and i > 20: break
-        d = await pg.evaluate("()=>({w:window.__swing.video?window.__swing.video.videoWidth:0,h:window.__swing.video?window.__swing.video.videoHeight:0,swings:window.__swing.items.filter(x=>!x.whole).map(x=>({hit:x.s.keys&&x.s.keys.hit,chip:!!x.s.chip,box:x.s.tbox||x.s.box,src:x.s.ball&&x.s.ball.src,o:x.s.ball&&x.s.ball.o,pts:x.s.ball?x.s.ball.pts.map(q=>({t:q.t,x:q.x,y:q.y,e:q.e?1:0})):[]}))})")
+        d = await pg.evaluate("()=>({w:window.__swing.video?window.__swing.video.videoWidth:0,h:window.__swing.video?window.__swing.video.videoHeight:0,swings:window.__swing.items.filter(x=>!x.whole).map(x=>({hit:x.s.keys&&x.s.keys.hit,chip:!!x.s.chip,box:x.s.tbox||x.s.box,src:x.s.ball&&x.s.ball.src,fl:x.s.ball&&x.s.ball.q&&x.s.ball.q.fl,down:x.s.ball&&x.s.ball.down,o:x.s.ball&&x.s.ball.o,pts:x.s.ball?x.s.ball.pts.map(q=>({t:q.t,x:q.x,y:q.y,e:q.e?1:0})):[]}))})")
         d["video"] = f.split("/")[-1]; json.dump(d, open(out, "w")); print(out, len(d["swings"]), [sum(1 for q in s["pts"] if not q["e"]) for s in d["swings"]])
 asyncio.run(main())

@@ -395,6 +395,11 @@ body.tabs-top{padding-bottom:0!important}body.tabs-top .ptabs{position:sticky;to
 .sw-campz .sw-camov .sw-pz::after,.sw-campz .sw-camov .sw-rec::after{position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:3px;font-size:13px;font-weight:800;color:#fff;white-space:nowrap}
 .sw-campz .sw-camov .sw-pz::after{content:"繼續"}
 .sw-campz .sw-camov .sw-rec::after{content:"完成"}
+.sw-camov .sw-pz{background:rgba(72,72,74,.92);transition:background .2s}
+.sw-camov .sw-pz i{transition:all .2s ease}
+.sw-camov .sw-pz.on{background:rgba(72,72,74,.92)}
+.sw-camov .sw-pz.on i{width:24px;height:24px;border:0;border-radius:50%;background:#ff3b30;margin:0}
+.sw-campz .sw-camov .sw-pz::after,.sw-campz .sw-camov .sw-rec::after{content:none}
 /*r4end*/
 nav{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 8px}
 nav a{font-size:13px;color:var(--ink2);text-decoration:none;border:1px solid var(--border);border-radius:999px;padding:4px 12px;background:var(--surface)}
@@ -510,7 +515,7 @@ section{padding:14px 12px 12px;margin-top:14px;border-radius:10px}section h2{fon
 <pattern id="pTree" width="22" height="22" patternUnits="userSpaceOnUse"><rect width="22" height="22" fill="#14351b"/><circle cx="6" cy="6" r="5.2" fill="#1f5128"/><circle cx="4.8" cy="4.8" r="2.4" fill="#2c6a35"/><circle cx="17" cy="16" r="5.6" fill="#1b4723"/><circle cx="15.8" cy="14.8" r="2.6" fill="#2a6332"/><circle cx="17" cy="4" r="3.2" fill="#193f20"/><circle cx="5" cy="17" r="3.4" fill="#1d4a25"/></pattern>
 </defs></svg><nav id="nav"></nav><main id="main"></main><p class="morelink"><a id="link"></a></p><p class="pmeta" id="meta"></p></div>
 <script>
-const REPORT = {"abbr": {"一號木桿": "1W", "三號木杆": "3W", "鐵木桿": "H", "6鐵": "6i", "7鐵": "7i", "8鐵": "8i", "9鐵": "9i", "P杆": "P", "A杆": "A", "54度": "54°", "60度": "60°", "Putter": "PT"}, "clubs": {"driver": "一號木桿", "fairway": "鐵木桿", "chip": "A杆", "sand": "54度"}, "meta": "v159・40 場（2025-09-02 至 2026-12-01）・2139 桿擊球紀錄・產生時間 2026-12-11 08:51", "title": "MI 高爾夫數據", "link": null, "success": 0.9, "recent_n": 10, "sections": [{"id": "swing", "title": "揮桿", "note": "", "kind": "swing", "data": {"model": "pose_landmarker_lite.task", "cfg": {}}, "table": {"head": [], "rows": []}, "short": "揮桿"}], "tabs": [["index.html", "場次"], ["data.html", "數據"], ["courses.html", "球場"], ["plan.html", "計劃"], ["caddie.html", "桿弟"], ["swing.html", "錄影"]], "tab": null, "page": "swing.html", "geo": {}, "photos": {}};
+const REPORT = {"abbr": {"一號木桿": "1W", "三號木杆": "3W", "鐵木桿": "H", "6鐵": "6i", "7鐵": "7i", "8鐵": "8i", "9鐵": "9i", "P杆": "P", "A杆": "A", "54度": "54°", "60度": "60°", "Putter": "PT"}, "clubs": {"driver": "一號木桿", "fairway": "鐵木桿", "chip": "A杆", "sand": "54度"}, "meta": "v160・40 場（2025-09-02 至 2026-12-01）・2139 桿擊球紀錄・產生時間 2026-12-11 16:28", "title": "MI 高爾夫數據", "link": null, "success": 0.9, "recent_n": 10, "sections": [{"id": "swing", "title": "揮桿", "note": "", "kind": "swing", "data": {"model": "pose_landmarker_lite.task", "cfg": {}}, "table": {"head": [], "rows": []}, "short": "揮桿"}], "tabs": [["index.html", "場次"], ["data.html", "數據"], ["courses.html", "球場"], ["plan.html", "計劃"], ["caddie.html", "桿弟"], ["swing.html", "錄影"]], "tab": null, "page": "swing.html", "geo": {}, "photos": {}};
 const NS = "http://www.w3.org/2000/svg";
 const el = (tag, attrs, parent, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; };
 const h = (tag, cls, parent, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; };
@@ -1702,7 +1707,13 @@ const SWING = (() => {
     const vOf = thD => Math.max(20, Math.min(70, 62 - (thD - 12) / 0.55)), curveOf = (thD, ph, v) => { const tr = flightSim(v, thD * D, ph * D, kD, kL, 12, 0.02); return tr.map(r => prj(r[1], Math.max(0, r[2]), r[3])); };
     const gap = (cv, o) => { let m = 1e9; for (let a = 1; a < cv.length; a++) { const A = cv[a - 1], Bq = cv[a], vx = Bq[0] - A[0], vy = Bq[1] - A[1], L2 = vx * vx + vy * vy || 1, u = Math.max(0, Math.min(1, ((o.x - A[0]) * vx + (o.y - A[1]) * vy) / L2)); m = Math.min(m, Math.hypot(A[0] + u * vx - o.x, A[1] + u * vy - o.y)); } return m; };
     let B = null; for (const thD of (obs.length >= 6 ? [10, 14, 18, 22, 26, 30, 34, 38, 42, 46] : [C.flTh || 14])) { const tp = lamOf(thD); if (!tp) continue; const ph = tp[1] / D, v = obs.length >= 6 ? vOf(thD) : (C.flV || 45), cv = curveOf(thD, ph, v), g = Math.max(...obs.map(o => gap(cv, o))); if (!B || g < B.g) B = { th: thD, ph, v, g }; }
-    if (!B) return { bad: "這個方向到不了一般的仰角" }; const info = { v: +B.v.toFixed(0), th: B.th, ph: +B.ph.toFixed(1), lat: +(lat / H).toFixed(4), gap: +(B.g / H).toFixed(4), n: obs.length, spd: Math.round(spd) };
+    /* 用時間挑仰角和球速（使用者 2026-12-11 15:46：一號木畫出來掉得太快，明顯不合理；08:33：出手的速度和仰角才是關鍵）：量到的點幾乎排成一條直線，只比「離線多遠」分不出仰角，
+       雜訊會挑到又高又慢的那一種（一號木被畫成兩秒就落地的切球）。6 點以上時改成比「每一格的時間球應該在哪裡」：快的球在畫面上走得快，慢的走得慢，球速、仰角各自掃，擊球時間容許差一格。
+       配得上（flGapT 以內）才用，配不上照舊 */
+    if (obs.length >= 6 && C.flTime !== false) { let T = null; const t0s = [-1, -0.5, 0, 0.5, 1].map(k => k * fdt); for (let thD = 8; thD <= 46; thD += 2) { const tp = lamOf(thD); if (!tp) continue; const ph = tp[1] / D; for (let v = 15; v <= 60; v += 5) { const tr = flightSim(v, thD * D, ph * D, kD, kL, 12, 0.01), pos = tau => { const kk = Math.max(0, tau) / 0.01, a2 = Math.min(tr.length - 2, Math.floor(kk)), u = Math.min(1, kk - a2), p = tr[a2], q = tr[a2 + 1]; return prj(p[1] + (q[1] - p[1]) * u, Math.max(0, p[2] + (q[2] - p[2]) * u), p[3] + (q[3] - p[3]) * u); };
+        for (const d0 of t0s) { let g = 0; for (const o2 of obs) { const q = pos(o2.t - hit - d0); g = Math.max(g, Math.hypot(q[0] - o2.x, q[1] - o2.y)); if (T && g >= T.g) break; } if (!T || g < T.g) T = { th: thD, ph, v, g, d0 }; } } }
+      if (T && T.g <= (C.flGapT || 0.03) * H) { const cv = curveOf(T.th, T.ph, T.v); B = { th: T.th, ph: T.ph, v: T.v, g: Math.max(...obs.map(o2 => gap(cv, o2))), tg: T.g }; } }
+    if (!B) return { bad: "這個方向到不了一般的仰角" }; const info = { v: +B.v.toFixed(0), th: B.th, ph: +B.ph.toFixed(1), lat: +(lat / H).toFixed(4), gap: +(B.g / H).toFixed(4), n: obs.length, spd: Math.round(spd), tg: B.tg != null ? +(B.tg / H).toFixed(4) : undefined };
     if (B.g > (C.flGap || 0.025) * H) return { bad: "量到的點離算出來的線太遠 " + JSON.stringify(info) };
     if (B.v < 12 || B.v > 85) return { bad: "球速不合理 " + JSON.stringify(info) }; if (Math.abs(B.ph) > 40) return { bad: "方向不合理 " + JSON.stringify(info) };
     const full = flightSim(B.v, B.th * D, B.ph * D, kD, kL, 12, 0.01), last = full[full.length - 1], tEnd = last[0], tLast = Math.max(...obs.map(o => o.t)); info.carry = Math.round(Math.hypot(last[1], last[3]));
@@ -1818,14 +1829,17 @@ const SWING = (() => {
      落地的高度：球往遠處飛，落點在畫面上比起點高、靠近地平線。地平線用人估（相機大約在 camH 公尺高，人的腳到頭是 1.75 公尺），落點放在地平線往起點 landK 的地方；沒有人的範圍就用起點的高度。
      配出來不是往下彎的、最高點還要 apexMax 秒以上才到、landMax 秒內落不了地的，不接（一號木這種一路往上的就是這樣） */
   const drawn = sm.concat(dn), est = []; let gnd = null; { const y0 = og ? og.y * H : ch[0].y; let yL = y0; if (box) { const feet = (box[3] - 0.04 * (box[3] - box[2])) * H, hp = (box[3] - box[2]) * H / 1.25, hor = feet - hp * C.camH / 1.75; yL = hor < y0 ? hor + C.landK * (y0 - hor) : y0 - 0.02 * H; if (hor < y0) gnd = { hor: hor / H, y0: y0 / H }; }
-    const P = R.slice(-12), lastR = P[P.length - 1], m = P.length, i0 = lastR.i; if (dn.length >= 5 && m >= 6 && lastR.y < yL - 0.02 * H) { let s0 = m, s1 = 0, s2 = 0, s3 = 0, s4 = 0, a0 = 0, a1 = 0, a2 = 0, x0s = 0, x1s = 0; for (const q of P) { const u = q.i - i0; s1 += u; s2 += u * u; s3 += u * u * u; s4 += u * u * u * u; a0 += q.y; a1 += u * q.y; a2 += u * u * q.y; x0s += q.x; x1s += u * q.x; }
+    const P = R.slice(-12), lastR = P[P.length - 1], m = P.length, i0 = lastR.i;
+    /* 只看到剛過最高點一點點的不接拋物線（使用者 2026-12-11 15:46：一號木的線掉得太快，明顯不合理）：往遠處飛的球在畫面上很快就到最高、之後慢慢往下飄好幾秒；拿這一小段配畫面上的拋物線，會變成一兩秒就砸到地上。
+       看得到的下降不到上升高度的 dnMin 就當成「只看到往上」，交給物理模型（時間照真的飛行算）；切球、短的高拋球看得到一路掉下來，照舊接拋物線 */
+    const apY = Math.min(...R.map(q => q.y)), shallow = dn.length > 0 && lastR.y - apY < (C.dnMin || 0.35) * (y0 - apY); if (!shallow && dn.length >= 5 && m >= 6 && lastR.y < yL - 0.02 * H) { let s0 = m, s1 = 0, s2 = 0, s3 = 0, s4 = 0, a0 = 0, a1 = 0, a2 = 0, x0s = 0, x1s = 0; for (const q of P) { const u = q.i - i0; s1 += u; s2 += u * u; s3 += u * u * u; s4 += u * u * u * u; a0 += q.y; a1 += u * q.y; a2 += u * u * q.y; x0s += q.x; x1s += u * q.x; }
       const det = s0 * (s2 * s4 - s3 * s3) - s1 * (s1 * s4 - s3 * s2) + s2 * (s1 * s3 - s2 * s2), dx2 = s0 * s2 - s1 * s1; if (Math.abs(det) > 1e-6 && Math.abs(dx2) > 1e-6) {
         const a = (a0 * (s2 * s4 - s3 * s3) - s1 * (a1 * s4 - s3 * a2) + s2 * (a1 * s3 - s2 * a2)) / det, b = (s0 * (a1 * s4 - a2 * s3) - a0 * (s1 * s4 - s3 * s2) + s2 * (s1 * a2 - s2 * a1)) / det, c = (s0 * (s2 * a2 - s3 * a1) - s1 * (s1 * a2 - s2 * a1) + a0 * (s1 * s3 - s2 * s2)) / det, e = (s0 * x1s - s1 * x0s) / dx2, d = (x0s - e * s1) / s0, fy = u => a + b * u + c * u * u, fx = u => d + e * u;
         const apexU = c > 1e-4 ? -b / (2 * c) : 1e9, maxU = Math.round(C.landMax / fdt); if (c > 1e-4 && apexU * fdt < C.apexMax) { const tmp = []; let ok = false; for (let u = 1; u <= maxU; u++) { const y = fy(u), x = fx(u); if (x < -0.3 * W || x > 1.3 * W) break; if (y >= yL && b + 2 * c * u > 0) { const py = fy(u - 1), k = (yL - py) / ((y - py) || 1); tmp.push({ u: u - 1 + k, x: fx(u - 1 + k), y: yL }); ok = true; break; } tmp.push({ u, x, y }); }
           /* 尾巴最後三點的平滑只有半邊，會往回縮；接上算的那一段之前，換成拋物線上的位置，接起來才不會有折角 */
           if (ok) { for (let k = Math.max(0, drawn.length - 3); k < drawn.length; k++) if (drawn[k].i > ch[ch.length - 1].i) { const u = drawn[k].i - i0; drawn[k] = { i: drawn[k].i, x: fx(u), y: fy(u) }; } tmp.forEach(q => est.push({ t: ts[i0] + q.u * fdt, x: q.x / W, y: q.y / H, e: 1 })); } } } }
     /* 只看到往上那一段（或只看到剛飛出去的兩三格）：不再自己畫補線，改用「球飛行的物理模型」配量到的點，畫模型算出來的整條線（使用者 2026-12-10 20:41：坊間的程式是拿那幾格套曲線算出來的；配出來很怪就不要畫）。見 flightFit */
-    if (!est.length && !dn.length && C.complete !== false && box) { const obs = R.map(p => ({ x: p.x, y: p.y, t: ts[p.i] })), st = og && og.x > 0.02 && og.x < 0.98 ? { x: og.x * W, y: og.y * H } : { x: ch[0].x, y: ch[0].y }, M = flightFit(obs, W, H, box, st, hit, fdt, C);
+    if (!est.length && (!dn.length || shallow) && C.complete !== false && box) { const obs = R.map(p => ({ x: p.x, y: p.y, t: ts[p.i] })), st = og && og.x > 0.02 && og.x < 0.98 ? { x: og.x * W, y: og.y * H } : { x: ch[0].x, y: ch[0].y }, M = flightFit(obs, W, H, box, st, hit, fdt, C);
       if (qq) qq.fl = M && M.info ? M.info : M && M.bad ? M.bad : "沒配"; if (M && !M.bad) { drawn.length = 0; M.pts.forEach(q => est.push(q)); gnd = M.gnd; } } }
   return { pts: drawn.map(p => ({ t: ts[p.i], x: p.x / W, y: p.y / H })).concat(est), o: og, src, dbg, n: ch.length, down: dn.length, est: est.length, dnCut, len: best.len / H, q: qq, gnd: est.length ? gnd : null, ln: launch };
   };
@@ -2184,12 +2198,12 @@ DRAW.swing = (sec, host) => {
     const active = () => acc + (pzOn || !t0 ? 0 : (performance.now() - t0) / 1000), segMark = () => cuts.push({ t: active(), club: ST.club });
     const setPz = on => { if (!rec || finishing || pzOn === on) return; try { on ? rec.pause() : rec.resume(); } catch (e) { return; } if (on) { acc = active(); pzOn = true; } else { segMark(); pzOn = false; t0 = performance.now(); } root.classList.toggle("sw-campz", on); bPz.classList.toggle("on", on); bPz.setAttribute("aria-label", on ? "繼續錄" : "暫停"); ST.cam.state = on ? "paused" : "rec"; dlog("錄影" + (on ? "暫停" : "繼續"), { at: +active().toFixed(1), segs: cuts.length }); showT(); };
     let showT = () => {}; bPz.addEventListener("click", () => setPz(!pzOn));
-    const finish = () => { if (finishing || !rec) return; if (pzOn) { acc = active(); try { rec.resume(); } catch (e) {} } finishing = true; root.classList.remove("sw-campz"); clearInterval(tick); go.disabled = true; txt.hidden = false; txt.textContent = "整理錄影…"; try { rec.state !== "inactive" ? rec.stop() : done(); } catch (e) { done(); } };
+    /* 暫停中按「完成」要直接結束（使用者 2026-12-11 16:07：iPhone 上要先按繼續才停得下來）：暫停中的錄影先繼續、隔一下再停（緊接著停，Safari 有時不回 onstop）；2.5 秒還沒結束就用已經收到的片段（每秒存一塊，最多少最後一秒）。 */ const finish = () => { if (finishing || !rec) return; const wasPz = pzOn; if (pzOn) { acc = active(); try { rec.resume(); } catch (e) {} } finishing = true; root.classList.remove("sw-campz"); clearInterval(tick); go.disabled = true; txt.hidden = false; txt.textContent = "整理錄影…"; dlog("錄影停止", { paused: wasPz, state: rec.state, chunks: chunks.length }); const stop = () => { try { rec.state !== "inactive" ? rec.stop() : done(); } catch (e) { done(); } }; wasPz ? setTimeout(stop, 150) : stop(); setTimeout(() => { if (!over) { dlog("錄影停止沒有回應，用已經收到的片段", { chunks: chunks.length }); done(); } }, 2500); };
     const done = () => { if (over) return; const secs = active(), blob = new Blob(chunks, { type: mimeC.split(";")[0] }); stopAll(); over = true; ST.cam = Object.assign(ST.cam || {}, { state: "done", secs, size: blob.size });
       if (secs < CAM.min || blob.size < 20000) { REC.clear(); ST.replaceAll = false; return ST.items.length ? (build(), flash("錄得太短，沒有分析", 6000)) : empty("錄得太短。至少錄完一整桿"); }
       REC.end(); ST.camSecs = secs; ST.camCuts = cuts.slice(); const file = new File([blob], recName, { type: blob.type, lastModified: recAt || Date.now() }); ST.replaceAll = prevReplace; ST.rawRec = file;
       open(file, true).catch(e => { console.error(e); const why = "分析錄影時出了問題（" + String(e && e.message || e).slice(0, 80) + "）"; if (ST.items.length) { build(); flash(why, 9000); } else empty(why); }); };
-    go.addEventListener("click", async () => { if (rec && rec.state === "recording") return finish(); if (rec) return;
+    go.addEventListener("click", async () => { /* 暫停中按中間那一顆也是結束（使用者 2026-12-11 16:23：暫停時這顆沒有作用，要先按繼續才停得了） */ if (rec && rec.state !== "inactive") return finish(); if (rec) return;
       try { rec = new MediaRecorder(stream, { mimeType: mimeC, videoBitsPerSecond: CAM.bps }); } catch (e) { return quit("這個瀏覽器不能錄影（" + String(e && e.message || e).slice(0, 60) + "）"); }
       rec.ondataavailable = e => { if (e.data && e.data.size) { chunks.push(e.data); REC.add(e.data); } }; rec.onstop = done; rec.onerror = () => finish();
       await wake();
@@ -2497,10 +2511,13 @@ DRAW.swing = (sec, host) => {
       O.bar.remove(); O.cx.remove(); O.txt.textContent = `做好了（${(file.size / 1048576).toFixed(1)} MB・${auN ? "有聲音" : "沒有聲音：" + auWhy}）`; O.ov.classList.add("done");
       /* 做好就直接叫出手機的儲存／分享選單，不再多按一次「儲存」（使用者 2026-12-08 23:35：按了存檔就應該直接存）。
          瀏覽器規定分享一定要緊接在使用者按下去之後；影片要做好幾秒，有時瀏覽器會拒絕（NotAllowedError），那時才留下「儲存」讓使用者按 */
+      /* 電腦（滑鼠）直接下載到「下載」資料夾（使用者 2026-12-11 15:46：網頁上存不了檔）：電腦的分享選單沒有「存檔」這一項（Mac 只有 AirDrop、郵件…），所以不叫分享；留一顆「再下載一次」 */
+      const dl = () => { const a = document.createElement("a"), u = URL.createObjectURL(file); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); };
+      if (!stop.x && window.matchMedia && matchMedia("(hover: hover) and (pointer: fine)").matches) { dl(); dlog("直接下載", name); if (O.ov.firstElementChild) O.ov.firstElementChild.textContent += "・已下載到「下載」資料夾"; const again = h("button", "sw-save", O.ov, "再下載一次"), cl2 = h("button", "sw-cxl", O.ov, "關閉"); again.type = cl2.type = "button"; again.addEventListener("click", dl); cl2.addEventListener("click", close); return; }
       let auto = ""; try { if (!stop.x && navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file] }); dlog("直接分享", "ok"); return close(); } } catch (e) { auto = String(e && e.name || e); dlog("直接分享", auto); }
       const sv = h("button", "sw-save need", O.ov, "存到手機"), cl = h("button", "sw-cxl", O.ov, "關閉"); sv.type = cl.type = "button"; cl.addEventListener("click", close);
       sv.addEventListener("click", async () => { try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file] }); return close(); } } catch (e) { if (e && e.name === "AbortError") return; }
-        const a = document.createElement("a"), u = URL.createObjectURL(file); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); close(); }); };
+        dl(); close(); }); };
     /* 存檔的選單：這一桿／（比較中）左右並排／全部合成一段 */
     bSave.addEventListener("click", () => { if (bSave.classList.contains("wait")) return flash("全部分析完才能存檔"); pause(); if (stage.querySelector(".sw-menu.rowm")) return stage.querySelectorAll(".sw-menu").forEach(m => m.remove()); const all = ST.items.map((x, i) => (!x.whole && x.v === A().v ? i : -1)).filter(i => i >= 0), menu = menuAt("rowm sw-modal"), add = (t, f, c) => { const b = h("button", c || "", r, t); b.type = "button"; b.addEventListener("click", () => { menu.remove(); f(); }); };
       h("b", "", menu, "要存哪些？" + (ST.skel ? "（含骨架）" : "")); const r = h("div", "sw-mrow", menu);

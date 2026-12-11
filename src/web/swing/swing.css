@@ -305,3 +305,8 @@
 .sw-campz .sw-camov .sw-pz::after,.sw-campz .sw-camov .sw-rec::after{position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:3px;font-size:13px;font-weight:800;color:#fff;white-space:nowrap}
 .sw-campz .sw-camov .sw-pz::after{content:"繼續"}
 .sw-campz .sw-camov .sw-rec::after{content:"完成"}
+.sw-camov .sw-pz{background:rgba(72,72,74,.92);transition:background .2s}
+.sw-camov .sw-pz i{transition:all .2s ease}
+.sw-camov .sw-pz.on{background:rgba(72,72,74,.92)}
+.sw-camov .sw-pz.on i{width:24px;height:24px;border:0;border-radius:50%;background:#ff3b30;margin:0}
+.sw-campz .sw-camov .sw-pz::after,.sw-campz .sw-camov .sw-rec::after{content:none}
