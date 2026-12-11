@@ -1,5 +1,5 @@
 """用錄影頁現在的找球算法，把一段影片裡每一桿量到的球的位置倒出來，當第一批標記的初稿。
-用法：python3 ball_model/tools/dump_tracks.py 影片 輸出.json   （要先在 repo 根目錄開 python3 -m http.server 8765）
+用法：python3 scripts/ball_model/dump_tracks.py 影片 輸出.json   （要先在 repo 根目錄開 python3 -m http.server 8765）
 輸出：{video, w, h, swings:[{hit, box, src, o, pts:[{t,x,y,e}]}]}，x、y 是 0–1；e=1 是算出來的、不是量到的。"""
 import asyncio, json, sys
 from playwright.async_api import async_playwright

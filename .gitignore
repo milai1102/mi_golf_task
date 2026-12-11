@@ -22,4 +22,3 @@ ins_*.png
 
 # 揮桿影片與分析用的測試影片（個人影像、檔案大，不放進公開的 repository）
 data/swing/
-ball_model/data/

@@ -52,4 +52,4 @@ python3 tests/s10.py                                       # 跑單一個測試
 用 Chromium 的假相機測「開相機 → 錄 → 停 → 同一套分析」。不帶參數用內建假畫面（沒有人，應該不收）；帶一個 `.y4m` 和桿數，拿實拍當相機畫面。真的手機相機給幾格、記憶體夠不夠，這個測試測不到。
 
 - `node tests/ball_late.js`：追球（`ball_late.js`）的合成測試，不需要影片：三種球配回來的球速、仰角要對；沒有球、球只看得到 0.15 秒都不能畫。約 7 秒。
-- `node tests/ball_node.js [名稱…]`：離線把 `data/swing/` 的影片餵給找球和追球（要有 `ball_model/data/tracks_*.json`，資料不進版控）。只是近似，驗收以瀏覽器的 `ball_model/tools/dump_tracks.py` 為準。
+- `node tests/ball_node.js [名稱…]`：離線把 `data/swing/` 的影片餵給找球和追球（要有 `data/swing/ball_model/tracks_*.json`，資料不進版控）。只是近似，驗收以瀏覽器的 `scripts/ball_model/dump_tracks.py` 為準。

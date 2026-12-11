@@ -1,9 +1,9 @@
 """把影片＋球的位置（tracks_*.json）切成訓練用的小塊。
 每一筆：連續三格（前、這一格、後）以球附近為中心的 64×64 灰階小塊，加上球在小塊裡的位置（沒有球的是負樣本）。
-用法：python3 ball_model/tools/build_dataset.py   → ball_model/data/ds_<影片>.npz"""
+用法：python3 scripts/ball_model/build_dataset.py   → data/swing/ball_model/ds_<影片>.npz"""
 import json, glob, os, subprocess, sys
 import numpy as np
-D = os.path.join(os.path.dirname(__file__), "..", "data"); P = 64; W0 = 540
+D = os.path.join(os.path.dirname(__file__), "..", "..", "data", "swing", "ball_model"); P = 64; W0 = 540
 VID = {"raw_night": "/tmp/bt7/raw.mp4"}
 def frames(path, t0, dur):
     pr = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v", "-show_entries", "stream=width,height,avg_frame_rate", "-of", "csv=p=0", path], capture_output=True, text=True).stdout.strip().split(",")
@@ -14,7 +14,7 @@ def crop(F, i, cx, cy):
     x0 = int(np.clip(cx - P // 2, 0, F.shape[2] - P)); y0 = int(np.clip(cy - P // 2, 0, F.shape[1] - P)); return F[i - 1:i + 2, y0:y0 + P, x0:x0 + P].copy(), x0, y0
 rng = np.random.default_rng(0)
 for tj in sorted(glob.glob(os.path.join(D, "tracks_*.json"))):
-    name = os.path.basename(tj)[7:-5]; d = json.load(open(tj)); path = VID.get(name) or os.path.join(D, "..", "..", "data", "swing", d["video"])
+    name = os.path.basename(tj)[7:-5]; d = json.load(open(tj)); path = VID.get(name) or os.path.join(D, "..", d["video"])
     X, Y, M = [], [], []
     for si, s in enumerate(d["swings"]):
         if s["hit"] is None: continue
