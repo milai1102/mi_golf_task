@@ -53,3 +53,5 @@ python3 tests/s10.py                                       # 跑單一個測試
 
 - `node tests/ball_late.js`：追球（`ball_late.js`）的合成測試，不需要影片：三種球配回來的球速、仰角要對；沒有球、球只看得到 0.15 秒都不能畫。約 7 秒。
 - `node tests/ball_node.js [名稱…]`：離線把 `data/swing/` 的影片餵給找球和追球（要有 `data/swing/ball_model/tracks_*.json`，資料不進版控）。只是近似，驗收以瀏覽器的 `scripts/ball_model/dump_tracks.py` 為準。
+
+- `python3 tests/swing_lens.py`：錄影頁的鏡頭選擇和相機自檢。用假的相機模擬九種手機（沒有變焦、中文／英文／認不得的鏡頭名稱、開相機時就能帶變焦、變焦後畫面被縮小、方向對不上、設變焦出錯），檢查挑到的鏡頭、球的位置、失敗時有沒有退回一般鏡頭。約 1 分鐘。改相機、鏡頭的程式要跑。
