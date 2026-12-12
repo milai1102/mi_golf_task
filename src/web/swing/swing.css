@@ -344,7 +344,7 @@
 .sw-delv{top:116px}
 .sw-stage .sw-keys{top:86px;transform:none}
 .sw-stage.cmp .sw-keys{top:62px}
-.sw-lens{margin-top:6px}
+.sw-trow{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
 .sw-campz .sw-lens{display:none}
 .sw-dcard .sw-dbg{display:block;margin:4px 0 0;padding:2px 0;font-size:13px;text-align:left}
 .sw-wrap.sw-camon .sw-stage canvas.sw-pv{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:contain}
