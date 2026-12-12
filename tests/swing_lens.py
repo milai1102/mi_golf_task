@@ -32,8 +32,8 @@ async def main():
                 await pg.wait_for_timeout(250)
                 if await pg.evaluate("()=>!!(window.__swing.cam&&window.__swing.cam.fpsReal!=null)||!!document.querySelector('.sw-ctop small:not([hidden])')&&!document.querySelector('.sw-rec').disabled&&performance.now()>9000"): break
             await pg.wait_for_timeout(400)
-            got = await pg.evaluate("()=>{const s=document.querySelector('.sw-guide'),vb=s.viewBox.baseVal,c=[...s.querySelectorAll('circle')].pop(),S=window.__swing;return {lens:!!S.lensOn,toggle:!!document.querySelector('.sw-lens'),ball:+(c.cx.baseVal.value/vb.width).toFixed(2),last:window.__gum[window.__gum.length-1],go:!document.querySelector('.sw-rec').disabled,zoom:S.cam&&S.cam.zoom,gum:window.__gum}}")
-            ok = all(got[k] == v for k, v in want.items()) and got["go"] and not errs and (got["zoom"] < 1) == want["lens"]
+            got = await pg.evaluate("()=>{const s=document.querySelector('.sw-guide'),vb=s.viewBox.baseVal,c=[...s.querySelectorAll('circle')].pop(),S=window.__swing;return {lens:!!S.lensOn,toggle:!!document.querySelector('.sw-lens'),pv:!!document.querySelector('.sw-pane canvas.sw-pv'),pvn:S.pvFrames||0,ball:+(c.cx.baseVal.value/vb.width).toFixed(2),last:window.__gum[window.__gum.length-1],go:!document.querySelector('.sw-rec').disabled,zoom:S.cam&&S.cam.zoom,gum:window.__gum}}")
+            ok = all(got[k] == v for k, v in want.items()) and got["go"] and not errs and (got["zoom"] < 1) == want["lens"] and got["pv"] == want["lens"] and (got["pvn"] > 5 or not want["lens"])
             print(("  OK  " if ok else "  BAD ") + name + "　" + json.dumps(got, ensure_ascii=False) + (" " + str(errs) if errs else "")); bad += 0 if ok else 1
             await ctx.close()
     print("全部通過" if not bad else f"{bad} 項沒過"); sys.exit(1 if bad else 0)
