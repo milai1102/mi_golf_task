@@ -4,7 +4,7 @@
 瀏覽器（headless Chromium）跑的是網站上同一套找揮桿、找球的程式；影片先轉成 720p H.264（Chromium 解不了 HEVC）。
 
 用法（repo 根目錄，先開 python3 -m http.server 8765）：
-  python3 scripts/ball_model/eval_set.py 影片資料夾 輸出資料夾 [--only 名稱片段]
+  python3 scripts/ball_model/eval_set.py 影片資料夾 輸出資料夾 [--only 名稱片段] [--dirs iron,hybrid]
 每段影片寫一個 <club>__<名稱>.json（和 dump_tracks.py 同格式，多 club、log），已經有的跳過（要重跑就刪掉）。
 接著 python3 scripts/ball_model/eval_report.py 輸出資料夾 產生報告。"""
 import asyncio, json, os, sys, time
@@ -13,8 +13,10 @@ from playwright.async_api import async_playwright
 EXT = (".mp4", ".mov", ".webm", ".m4v")
 
 
-def videos(root, only=None):
+def videos(root, only=None, clubs=None):
     for club in sorted(os.listdir(root)):
+        if clubs and club not in clubs:
+            continue
         d = os.path.join(root, club)
         if club.startswith(".") or not os.path.isdir(d):
             continue
@@ -43,11 +45,11 @@ async def one(b, f):
     await pg.locator(".sw-cf .sw-save").wait_for(timeout=60000)
     await pg.locator(".sw-cf .sw-save").click()
     t0 = time.time()
-    for i in range(3600):
+    for i in range(900):
         await pg.wait_for_timeout(1000)
         if await pg.evaluate("()=>window.__swing.items.length>0 && !document.querySelector('.sw-ov') && !window.__swing.bgBusy()"):
             break
-        if i > 20 and await pg.evaluate("()=>!!document.querySelector('.sw-empty') && !document.querySelector('.sw-ov')"):
+        if i > 20 and await pg.evaluate("()=>!!document.querySelector('.sw-empty') && !window.__swing.items.length"):
             break
     d = await pg.evaluate(GRAB)
     d["sec"] = round(time.time() - t0)
@@ -62,7 +64,7 @@ async def main():
     os.makedirs(out, exist_ok=True)
     async with async_playwright() as p:
         b = await p.chromium.launch(args=["--autoplay-policy=no-user-gesture-required"])
-        for club, f in videos(root, only):
+        for club, f in videos(root, only, sys.argv[sys.argv.index("--dirs") + 1].split(",") if "--dirs" in sys.argv else None):
             name = os.path.splitext(os.path.basename(f))[0]
             o = os.path.join(out, f"{club}__{name}.json")
             if os.path.exists(o):
