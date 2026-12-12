@@ -1,0 +1,80 @@
+"""整組揮桿測試影片跑一遍（使用者 2026-12-12 15:47、17:13：演算法一改，資料夾裡全部的影片都要驗證過）。
+
+資料夾照球桿分（data/swing/<club>/影片，club = driver／hybrid／iron／wedge／chip／mixed），影片不進版控。
+瀏覽器（headless Chromium）跑的是網站上同一套找揮桿、找球的程式；影片先轉成 720p H.264（Chromium 解不了 HEVC）。
+
+用法（repo 根目錄，先開 python3 -m http.server 8765）：
+  python3 scripts/ball_model/eval_set.py 影片資料夾 輸出資料夾 [--only 名稱片段]
+每段影片寫一個 <club>__<名稱>.json（和 dump_tracks.py 同格式，多 club、log），已經有的跳過（要重跑就刪掉）。
+接著 python3 scripts/ball_model/eval_report.py 輸出資料夾 產生報告。"""
+import asyncio, json, os, sys, time
+from playwright.async_api import async_playwright
+
+EXT = (".mp4", ".mov", ".webm", ".m4v")
+
+
+def videos(root, only=None):
+    for club in sorted(os.listdir(root)):
+        d = os.path.join(root, club)
+        if club.startswith(".") or not os.path.isdir(d):
+            continue
+        for f in sorted(os.listdir(d)):
+            if f.lower().endswith(EXT) and not f.startswith(".") and (not only or only in f):
+                yield club, os.path.join(d, f)
+
+
+GRAB = """()=>({w:window.__swing.video?window.__swing.video.videoWidth:0,h:window.__swing.video?window.__swing.video.videoHeight:0,
+ dur:window.__swing.video?window.__swing.video.duration:0,
+ swings:window.__swing.items.filter(x=>!x.whole).map(x=>({hit:x.s.keys&&x.s.keys.hit,chip:!!x.s.chip,box:x.s.tbox||x.s.box,
+  src:x.s.ball&&x.s.ball.src,fl:x.s.ball&&x.s.ball.q&&x.s.ball.q.fl,down:x.s.ball&&x.s.ball.down,o:x.s.ball&&x.s.ball.o,
+  pts:x.s.ball?x.s.ball.pts.map(q=>({t:q.t,x:q.x,y:q.y,e:q.e?1:0})):[]})),
+ log:(window.__swing.dbg||[]).filter(l=>/找球|追球|掃描|揮桿/.test(l))})"""
+
+
+async def one(b, f):
+    pg = await (await b.new_context(viewport={"width": 393, "height": 760})).new_page()
+    errs = []
+    pg.on("pageerror", lambda e: errs.append(str(e)[:200]))
+    await pg.goto("http://localhost:8765/reports/swing.html")
+    await pg.evaluate("()=>{localStorage.setItem('__swing_delegate','CPU')}")
+    await pg.reload()
+    await pg.wait_for_timeout(300)
+    await pg.set_input_files(".sw-wrap input[type=file]", f)
+    await pg.locator(".sw-cf .sw-save").wait_for(timeout=60000)
+    await pg.locator(".sw-cf .sw-save").click()
+    t0 = time.time()
+    for i in range(3600):
+        await pg.wait_for_timeout(1000)
+        if await pg.evaluate("()=>window.__swing.items.length>0 && !document.querySelector('.sw-ov') && !window.__swing.bgBusy()"):
+            break
+        if i > 20 and await pg.evaluate("()=>!!document.querySelector('.sw-empty') && !document.querySelector('.sw-ov')"):
+            break
+    d = await pg.evaluate(GRAB)
+    d["sec"] = round(time.time() - t0)
+    d["errors"] = errs
+    await pg.context.close()
+    return d
+
+
+async def main():
+    root, out = sys.argv[1], sys.argv[2]
+    only = sys.argv[sys.argv.index("--only") + 1] if "--only" in sys.argv else None
+    os.makedirs(out, exist_ok=True)
+    async with async_playwright() as p:
+        b = await p.chromium.launch(args=["--autoplay-policy=no-user-gesture-required"])
+        for club, f in videos(root, only):
+            name = os.path.splitext(os.path.basename(f))[0]
+            o = os.path.join(out, f"{club}__{name}.json")
+            if os.path.exists(o):
+                continue
+            try:
+                d = await one(b, f)
+            except Exception as e:
+                d = {"swings": [], "errors": [str(e)[:300]]}
+            d.update(video=os.path.basename(f), club=club)
+            json.dump(d, open(o, "w"), ensure_ascii=False)
+            n = [sum(1 for q in s["pts"] if not q["e"]) for s in d["swings"]]
+            print(club, name, "揮桿", len(d["swings"]), "量到點數", n, f'{d.get("sec", 0)}s', flush=True)
+
+
+asyncio.run(main())
