@@ -34,7 +34,7 @@ const SWING = (() => {
     visMin: 0.6,     /* 關節的信心低於這個值就當作看不清楚，不拿來量角度 */
     riseChip: 0.3,   /* 切球：上桿、送桿至少比站姿／擊球高出多少（軀幹長） */
     holdChip: 0.4,   /* 切球：送桿最高點之後這麼久，手還要留在上面（晃桿會馬上掉回來） */
-    dipChip: 0.25,   /* 切球：頂點到擊球至少掉多少 */
+    dipChip: 0.1, dipFrac: 0.15, bodyChip: 0.5,   /* 切球：頂點到擊球至少掉多少 */
     downChip: 0.5,   /* 切球：頂點到擊球最長幾秒（撿球、撥球的動作比較慢，用這個擋掉） */
     thruChip: 1.0,   /* 切球：擊球到送桿最高點最長幾秒 */
     cmpMax: 8        /* 比較用的另一段影片最長幾秒（從這裡存出去的一桿約 5.3 秒） */
@@ -73,7 +73,7 @@ const SWING = (() => {
     for (let i = 0; i < n; i++) { const a = Math.max(0, i - 1), b = Math.min(n - 1, i + 1); if (b > a && h[a] === h[a] && h[b] === h[b]) v[i] = Math.hypot(h[b] - h[a], x[b] - x[a]) * hz / (b - a); }
     /* 身體（肩臀中點）左右移動的速度：走路的時候雙手相對臀部可能是靜止的，要另外看身體有沒有在動 */
     for (let i = 0; i < n; i++) { const a = Math.max(0, i - 2), b = Math.min(n - 1, i + 2); if (b > a && bb[a] === bb[a] && bb[b] === bb[b] && TR[i] > 0) bv[i] = Math.abs(bb[b] - bb[a]) / TR[i] * hz / (b - a); }
-    return { t0, n, h, x, v, bv };
+    return { t0, n, h, x, v, bv, b: bb, tr: TR };
   };
 
   /* 找出每一次完整的揮桿：站好不動 → 上桿到頂點 → 很快揮下來 → 收桿。
@@ -134,8 +134,8 @@ const SWING = (() => {
     if (C.chip !== false) { const hzr = C.hz, W2 = Math.round(2 * hzr), dn = Math.max(2, Math.round(C.downChip * hzr)), th = Math.max(2, Math.round(C.thruChip * hzr)), need = Math.max(2, Math.round(C.stillMin * hzr)), cw = (i, x) => rejected.push({ t: T(i), why: x }), inOld = ti => out.some(o => ti >= o.keys.take - 0.3 && ti <= o.keys.fin + 0.3);
       for (let pa = 2; pa < n - 3; pa++) { if (!(h[pa] === h[pa]) || !(h[pa] >= h[pa - 1] && h[pa] >= h[pa + 1]) || h[pa] >= C.top) continue;
         const w = []; for (let i = Math.max(0, pa - W2); i < pa; i++) if (h[i] === h[i]) w.push(h[i]); if (w.length < 5) continue; w.sort((p, q) => p - q); const base = w[Math.floor(w.length * 0.2)]; if (!(h[pa] - base >= C.riseChip)) continue;
-        let hi = -1; for (let i = pa + 1; i <= Math.min(n - 1, pa + dn); i++) { if (h[i] !== h[i]) continue; if (hi >= 0 && h[pa] - h[hi] >= C.dipChip && h[i] > h[hi] + 0.12) break; if (h[i] > h[pa] + 0.02) { hi = -2; break; } if (hi < 0 || h[i] < h[hi]) hi = i; } if (hi < 0 || !(h[pa] - h[hi] >= Math.max(C.dipChip, 0.45 * (h[pa] - base)))) { cw(pa, "切：沒有掉回去 " + hi); continue; }
-        let pb = -1; for (let i = hi + 1; i <= Math.min(n - 1, hi + th); i++) if (h[i] === h[i] && (pb < 0 || h[i] > h[pb])) pb = i; if (pb < 0 || !(h[pb] - h[hi] >= C.riseChip)) { cw(pa, "切：沒有送桿"); continue; }
+        let hi = -1; for (let i = pa + 1; i <= Math.min(n - 1, pa + dn); i++) { if (h[i] !== h[i]) continue; if (hi >= 0 && h[pa] - h[hi] >= C.dipChip && h[i] > h[hi] + 0.12) break; if (h[i] > h[pa] + 0.02) { hi = -2; break; } if (hi < 0 || h[i] < h[hi]) hi = i; } if (hi < 0 || !(h[pa] - h[hi] >= Math.max(C.dipChip, (C.dipFrac || 0.45) * (h[pa] - base)))) { cw(pa, "切：沒有掉回去 " + hi); continue; }
+        let pb = -1; for (let i = hi + 1; i <= Math.min(n - 1, hi + th); i++) if (h[i] === h[i] && (pb < 0 || h[i] > h[pb])) pb = i; if (pb < 0 || !(h[pb] - h[hi] >= C.riseChip)) { cw(pa, "切：沒有送桿"); continue; } /* 彎腰放球、站起來走開也是「手下去再上來」（測試集 2026-12-12：放寬切球的門檻後，夜間練習場放球的動作被當成切球）：揮桿的時候肩臀中點幾乎不動，放球、走路會整個移開 */ { let lo = 1e9, hb = -1e9, tr = 0, nt = 0; for (let i = Math.max(0, pa - Math.round(0.5 * hzr)); i <= pb; i++) { const b = G.b[i]; if (b === b) { lo = Math.min(lo, b); hb = Math.max(hb, b); } if (G.tr[i] > 0) { tr += G.tr[i]; nt++; } } if (nt && hb - lo > (C.bodyChip || 0.5) * tr / nt) { cw(pa, "切：身體在移動（放球、走路）"); continue; } }
         /* 晃桿也是小小地上去、下來、再上去，但是馬上又掉回來；真的打出去送桿會停一下 */
         { const q = Math.min(n - 1, pb + Math.round(C.holdChip * hzr)); if (!(h[q] === h[q]) || h[q] < h[hi] + 0.5 * (h[pb] - h[hi])) { cw(pa, "切：送桿沒有停住（晃桿）"); continue; } } let fi = pb; for (let i = hi + 1; i <= pb; i++) if (h[i] >= h[pb] - 0.08) { fi = i; break; }
         let take = -1, cnt = 0; const back = Math.max(0, pa - Math.round(C.backMax * hzr)); for (let i = pa - 1; i >= back; i--) { const still = h[i] === h[i] && Math.abs(h[i] - base) <= 0.12 && v[i] === v[i] && v[i] < C.stillV && !(G.bv[i] > C.stillB); if (still) { cnt++; if (cnt >= need) { take = i + cnt - 1; break; } } else cnt = 0; } if (take < 0) { cw(pa, "切：沒有站姿"); continue; }
