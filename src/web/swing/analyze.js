@@ -45,13 +45,14 @@
       if (!forceSeek && q1 - q0 > 30 && span > 1) { const fps = (q1 - q0) / span; if (fps >= 20 && fps <= 250) fd = 1 / fps; }
       if (!fd && minDt < 0.06 && minDt > 0.003) fd = minDt;
       resolve({ samples, fd: fd || 1 / 30, frames, stuck: wasStuck, rate: +rate.toFixed(2), ms1: +dEMA.toFixed(1), dense: nDense, idle: nIdle, need: nIdle ? secD * (C.hzScan || C.hz) + secI * C.hzIdle : 0 }); };
-    /* 短片（存出去的一桿、剪好的片段，沒有站很久的部分）不分快慢，整段照 hz 細看：v127 對 5.5 秒的一桿只取到 37 格，選進來比較時找不到揮桿 */ const adapt = !(dur > 0 && dur <= (C.cmpMax || 8) + 4), hzD = adapt ? (C.hzScan || C.hz) : C.hz; let lastAct = -9, prevH = null, dense = true, nDense = 0, nIdle = 0, secD = 0, secI = 0; const setRate = () => { if (!dEMA) return; const want = dense ? Math.max(0.2, Math.min(C.rateMax || 3, 1000 / (dEMA * hzD * 1.15))) : Math.max(0.5, Math.min(C.rateIdle || 4, 1000 / (dEMA * (C.hzIdle || C.hz) * 1.15))); if (Math.abs(want - rate) / rate > 0.12) { rate = want; try { video.playbackRate = rate; } catch (e) {} } };
+    /* 短片（存出去的一桿、剪好的片段，沒有站很久的部分）不分快慢，整段照 hz 細看：v127 對 5.5 秒的一桿只取到 37 格，選進來比較時找不到揮桿 */ const adapt = !(dur > 0 && dur <= (C.cmpMax || 8) + 4), hzD = adapt ? (C.hzScan || C.hz) : C.hz; let nextG = 0; const gHz = () => (adapt && C.hzIdle && !dense ? C.hzIdle : hzD); let lastAct = -9, prevH = null, dense = true, nDense = 0, nIdle = 0, secD = 0, secI = 0; const setRate = () => { if (!dEMA) return; const want = dense ? Math.max(0.2, Math.min(C.rateMax || 3, 1000 / (dEMA * hzD * 1.15))) : Math.max(0.5, Math.min(C.rateIdle || 4, 1000 / (dEMA * (C.hzIdle || C.hz) * 1.15))); if (Math.abs(want - rate) / rate > 0.12) { rate = want; try { video.playbackRate = rate; } catch (e) {} } };
     const push = t => { const t1 = performance.now(), f = poseAt(video, t), d = performance.now() - t1;
       if (!seekMode && adapt && C.hzIdle && C.hzIdle < hzD) { if (f && (f.h > C.actH || (prevH != null && Math.abs(f.h - prevH) > C.actDh))) lastAct = t; prevH = f ? f.h : null; const dn = t - lastAct < C.actHold; if (dn !== dense) { dense = dn; setRate(); } if (lastT >= 0 && t > lastT && t - lastT < 1) { if (dense) secD += t - lastT; else secI += t - lastT; } if (dense) nDense++; else nIdle++; } dEMA = dEMA ? dEMA * 0.8 + d * 0.2 : d; if (lastT >= 0 && t > lastT) minDt = Math.min(minDt, t - lastT); lastT = t; frames++; samples.push(f); lastFrame = performance.now(); onProg(dur ? t / dur : 0, samples); };
     /* iPhone 上邊播邊取畫格時，影片還在播、畫格回呼卻斷了（使用者 2026-12-09 兩段錄影都在 12.4 秒停住，改一格一格跳之後 iPhone 跳完不換畫面，一桿都找不到）：回呼用編號串起來，斷了就重接、從停住的地方接著播，接三次都不行才一格一格跳 */
     let chain = 0, resumes = 0; const hook = () => { const id = ++chain; video.requestVideoFrameCallback((n, m) => onFrame(n, m, id)); };
     const onFrame = (now, meta, id) => { if (ended || tok.x || seekMode || id !== chain) return; const t = meta && meta.mediaTime != null ? meta.mediaTime : video.currentTime;
-      if (t !== lastT) push(t);
+      /* 固定的取樣時間（使用者 2026-12-13 22:28 驗收：同一段影片每次結果要一樣）：原本每一個送來的畫格都算、播放速度跟著手機快慢變，取到哪幾格每次不同。
+         改成每 1/hzGrid 秒一個取樣時間，只算「到了或剛過那個時間」的第一個畫格，其他的畫格不算 */ if (C.grid) { if (t + 0.004 >= nextG) { push(t); const g = gHz(); nextG = (Math.floor((t + 0.004) * g) + 1) / g; } } else if (t !== lastT) push(t);
       if (frames % 20 === 0 && dEMA) setRate();
       hook(); };
     /* 一格一格跳也不能無限跑（使用者 2026-12-09 11:58：相機錄的一段卡在「找揮桿 0%」）：跳了 8 次畫面時間都沒動、或整段花超過影片長度的 8 倍＋60 秒，就用已經掃到的收尾，不要卡住 */

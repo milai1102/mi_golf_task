@@ -13,11 +13,15 @@ swing/core.js
 swing/ball.js
 swing/ball_late.js
 swing/ball_near.js
+swing/clip.js
 swing/ui_base.js
+swing/sound.js
 swing/analyze.js
+swing/decode.js
 swing/camera.js
 swing/camtest.js
 swing/open.js
+swing/save.js
 swing/review.js
 boot.js
 page_tail.html

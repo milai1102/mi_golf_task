@@ -367,3 +367,9 @@
 .sw-dk .sw-ctout{display:block;margin:0;padding:0 16px 12px;font-size:12px;line-height:1.5;color:var(--muted)}
 .sw-dk .sw-ctpv{margin:0 16px 12px}
 .sw-dk .sw-ctout[hidden]{display:none}.sw-dk .sw-dkl{white-space:nowrap}.sw-dk .sw-dkseg button{padding:5px 9px}
+
+/* 第一階段（只切揮桿）：資訊列是球的數字，先收起來 */
+.sw-s1 .sw-ibar{display:none!important}
+/* 存檔做好（剪接，原畫質）：說明一整行，按鍵排在下面兩兩並排 */
+.sw-ov.done.cut{grid-template-columns:1fr 1fr}
+.sw-ov.done.cut .sw-txt,.sw-ov.done.cut .sw-dg{grid-column:1/-1}

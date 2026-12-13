@@ -457,6 +457,12 @@ body.tabs-top{padding-bottom:0!important}body.tabs-top .ptabs{position:sticky;to
 .sw-dk .sw-ctout{display:block;margin:0;padding:0 16px 12px;font-size:12px;line-height:1.5;color:var(--muted)}
 .sw-dk .sw-ctpv{margin:0 16px 12px}
 .sw-dk .sw-ctout[hidden]{display:none}.sw-dk .sw-dkl{white-space:nowrap}.sw-dk .sw-dkseg button{padding:5px 9px}
+
+/* 第一階段（只切揮桿）：資訊列是球的數字，先收起來 */
+.sw-s1 .sw-ibar{display:none!important}
+/* 存檔做好（剪接，原畫質）：說明一整行，按鍵排在下面兩兩並排 */
+.sw-ov.done.cut{grid-template-columns:1fr 1fr}
+.sw-ov.done.cut .sw-txt,.sw-ov.done.cut .sw-dg{grid-column:1/-1}
 /*r4end*/
 nav{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 8px}
 nav a{font-size:13px;color:var(--ink2);text-decoration:none;border:1px solid var(--border);border-radius:999px;padding:4px 12px;background:var(--surface)}
@@ -572,7 +578,7 @@ section{padding:14px 12px 12px;margin-top:14px;border-radius:10px}section h2{fon
 <pattern id="pTree" width="22" height="22" patternUnits="userSpaceOnUse"><rect width="22" height="22" fill="#14351b"/><circle cx="6" cy="6" r="5.2" fill="#1f5128"/><circle cx="4.8" cy="4.8" r="2.4" fill="#2c6a35"/><circle cx="17" cy="16" r="5.6" fill="#1b4723"/><circle cx="15.8" cy="14.8" r="2.6" fill="#2a6332"/><circle cx="17" cy="4" r="3.2" fill="#193f20"/><circle cx="5" cy="17" r="3.4" fill="#1d4a25"/></pattern>
 </defs></svg><nav id="nav"></nav><main id="main"></main><p class="morelink"><a id="link"></a></p><p class="pmeta" id="meta"></p></div>
 <script>
-const REPORT = {"abbr": {"一號木桿": "1W", "三號木杆": "3W", "鐵木桿": "H", "6鐵": "6i", "7鐵": "7i", "8鐵": "8i", "9鐵": "9i", "P杆": "P", "A杆": "A", "54度": "54°", "60度": "60°", "Putter": "PT"}, "clubs": {"driver": "一號木桿", "fairway": "鐵木桿", "chip": "A杆", "sand": "54度"}, "meta": "v204・40 場（2025-09-02 至 2026-12-01）・2139 桿擊球紀錄・產生時間 2026-12-13 21:23", "title": "MI 高爾夫數據", "link": null, "success": 0.9, "recent_n": 10, "sections": [{"id": "swing", "title": "揮桿", "note": "", "kind": "swing", "data": {"model": "pose_landmarker_lite.task", "cfg": {}}, "table": {"head": [], "rows": []}, "short": "揮桿"}], "tabs": [["index.html", "場次"], ["data.html", "數據"], ["courses.html", "球場"], ["plan.html", "計劃"], ["caddie.html", "桿弟"], ["swing.html", "錄影"]], "tab": null, "page": "swing.html", "geo": {}, "photos": {}};
+const REPORT = {"abbr": {"一號木桿": "1W", "三號木杆": "3W", "鐵木桿": "H", "6鐵": "6i", "7鐵": "7i", "8鐵": "8i", "9鐵": "9i", "P杆": "P", "A杆": "A", "54度": "54°", "60度": "60°", "Putter": "PT"}, "clubs": {"driver": "一號木桿", "fairway": "鐵木桿", "chip": "A杆", "sand": "54度"}, "meta": "v204・40 場（2025-09-02 至 2026-12-01）・2139 桿擊球紀錄・產生時間 2026-12-14 01:14", "title": "MI 高爾夫數據", "link": null, "success": 0.9, "recent_n": 10, "sections": [{"id": "swing", "title": "揮桿", "note": "", "kind": "swing", "data": {"model": "pose_landmarker_lite.task", "cfg": {}}, "table": {"head": [], "rows": []}, "short": "揮桿"}], "tabs": [["index.html", "場次"], ["data.html", "數據"], ["courses.html", "球場"], ["plan.html", "計劃"], ["caddie.html", "桿弟"], ["swing.html", "錄影"]], "tab": null, "page": "swing.html", "geo": {}, "photos": {}};
 const NS = "http://www.w3.org/2000/svg";
 const el = (tag, attrs, parent, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; };
 const h = (tag, cls, parent, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; };
@@ -1552,8 +1558,13 @@ const SWING = (() => {
     dipChip: 0.1, dipFrac: 0.15, bodyChip: 0.5,   /* 切球：頂點到擊球至少掉多少 */
     downChip: 0.5,   /* 切球：頂點到擊球最長幾秒（撿球、撥球的動作比較慢，用這個擋掉） */
     thruChip: 1.0,   /* 切球：擊球到送桿最高點最長幾秒 */
-    cmpMax: 8        /* 比較用的另一段影片最長幾秒（從這裡存出去的一桿約 5.3 秒） */
-  }, ((typeof REPORT !== "undefined" && REPORT.sections.find(x => x.kind === "swing")) || { data: {} }).data.cfg || {});
+    cmpMax: 8,       /* 比較用的另一段影片最長幾秒（從這裡存出去的一桿約 5.3 秒） */
+    stage2: false,   /* 第二階段（找球、紅線、距離）：使用者 2026-12-13 21:50 把研究拆成兩段，第一段只切揮桿，找球的程式留著、流程先不跑 */
+    snd: false,      /* 擊球聲補找揮桿（sound.js）：2026-12-14 測試集多切 13 桿（noball 也多 1 桿）、每段多花 7–60 秒，先關；只當錨點，等姿勢那一邊做好再看 */
+    decode: true,    /* 掃描先試 WebCodecs 自己解碼（decode.js），每一格都拿得到、跟手機快慢無關；不支援才邊播邊取 */
+    grid: true,      /* 掃描用固定的取樣時間：有動作每 1/12 秒、沒動作每 1/5 秒，都對齊整數倍的時間點，同一段影片每次取到同樣的畫格（不再是送來幾格算幾格） */
+    rescan: false    /* 補掃（找完再回頭密一點重掃）：使用者 2026-12-13 22:04 嫌慢；先關，測試集驗證過不會漏更多才定案 */
+  }, ((typeof REPORT !== "undefined" && REPORT.sections.find(x => x.kind === "swing")) || { data: {} }).data.cfg || {}, (() => { try { return JSON.parse(localStorage.getItem("__swing_cfg") || "{}"); } catch (e) { return {}; } })());
 
   /* 一格骨架 → 一筆特徵。asp＝影片寬÷高（骨架座標是 0–1，要換成同一個比例尺） */
   const feat = (lm, t, asp) => {
@@ -2146,6 +2157,93 @@ SWING.nearFly = (frames, ts, roi, W, H, hint, o) => {
   const lp = proj(last), gnd = lp ? { hor: cy / H, y0: tee.y / H, land: lp } : null;
   return { pts, o: { x: tee.x / W, y: tee.y / H }, src: "near", n: P.length, down: 0, est: pts.filter(q => q.e).length, ln: false, gnd, rw: P.map(p => [+p.u.toFixed(1), +p.v.toFixed(1), p.t]), q: { el: info.th, curv: 0, fit: rms, cy: 0, fl: info }, tHit };
 };
+  /* ---- 剪接（使用者 2026-12-13 21:50–22:20）：存檔不重新壓縮，只把原檔裡那幾段的畫格、聲音原封不動接成一個新的 MP4。
+     畫質、解析度、每秒格數、聲音都和原檔一樣；每一桿在新檔案裡的時間寫在 moov/udta/MIsw（JSON），第二階段研究直接讀。
+     不重新壓縮的限制：每一段只能從「關鍵格」開始、在下一個關鍵格之前結束（一段最多早 / 晚一個關鍵格間隔，iPhone 約 0.2–0.5 秒）。
+     第一格一律放在第 0 秒（原檔「先空 0.04 秒」的編輯清單會讓播放器、照片的縮圖一開頭是黑的，使用者 2026-12-13 23:16）。
+     SWING.mp4Cut(head, segs, meta) 是純計算：head＝檔案開頭到 moov 結束之前用得到的盒子（ftyp、moov 的位元組），segs＝[{t0,t1}]（原檔的秒），
+     回傳 { head: Uint8Array（新檔的 ftyp+moov+mdat 頭）, ranges: [[原檔位移, 長度]…]（照順序接在 head 後面）, segs: [{s0, s1, at, d}] } ----
+     node 測試：node tests/clip_cut.js 原檔 輸出 t0-t1,t0-t1 */
+  let track = null;
+  const mp4Cut = (() => {
+    const CONT = { moov: 1, trak: 1, mdia: 1, minf: 1, stbl: 1, edts: 1, udta: 1, dinf: 1 };
+    const tree = (b, a, z) => { const o = []; let p = a; const u32 = q => ((b[q] << 24) | (b[q + 1] << 16) | (b[q + 2] << 8) | b[q + 3]) >>> 0;
+      while (p + 8 <= z) { let sz = u32(p), hd = 8; const t = String.fromCharCode(b[p + 4], b[p + 5], b[p + 6], b[p + 7]); if (sz === 1) { sz = u32(p + 8) * 4294967296 + u32(p + 12); hd = 16; } else if (sz === 0) sz = z - p; if (sz < hd || p + sz > z) break;
+        const n = { t, at: p }; if (CONT[t]) n.kids = tree(b, p + hd, p + sz); else n.raw = b.subarray(p + hd, p + sz); o.push(n); p += sz; } return o; };
+    const size = n => 8 + (n.kids ? n.kids.reduce((a, k) => a + size(k), 0) : n.raw.length);
+    const put = (n, o, p) => { const s = size(n); o[p] = s >>> 24; o[p + 1] = (s >>> 16) & 255; o[p + 2] = (s >>> 8) & 255; o[p + 3] = s & 255; for (let i = 0; i < 4; i++) o[p + 4 + i] = n.t.charCodeAt(i); p += 8;
+      if (n.kids) { for (const k of n.kids) p = put(k, o, p); } else { o.set(n.raw, p); p += n.raw.length; } return p; };
+    const W = () => { const a = []; const w = { u8: v => { a.push(v & 255); return w; }, u16: v => w.u8(v >>> 8).u8(v), u32: v => w.u8(v >>> 24).u8(v >>> 16).u8(v >>> 8).u8(v), i32: v => w.u32(v >>> 0), u64: v => w.u32(Math.floor(v / 4294967296)).u32(v % 4294967296), done: () => Uint8Array.from(a) }; return w; };
+    const R = raw => { const u32 = q => ((raw[q] << 24) | (raw[q + 1] << 16) | (raw[q + 2] << 8) | raw[q + 3]) >>> 0; return { u32, i32: q => u32(q) | 0, u64: q => u32(q) * 4294967296 + u32(q + 4) }; };
+    const kid = (n, t) => n && n.kids && n.kids.find(k => k.t === t);
+    /* 一條軌的每一個樣本：dts、長度、檔案位移、是不是關鍵格、顯示時間的位移、用哪一個樣本描述 */
+    const samples = trak => { const mdia = kid(trak, "mdia"), mdhd = kid(mdia, "mdhd"), hdlr = kid(mdia, "hdlr"), stbl = kid(kid(mdia, "minf"), "stbl"); if (!mdhd || !hdlr || !stbl) return null;
+      const g = t => kid(stbl, t), M = R(mdhd.raw), ts = mdhd.raw[0] === 1 ? M.u32(20) : M.u32(12), type = String.fromCharCode(...hdlr.raw.subarray(8, 12));
+      const stts = g("stts"), stsz = g("stsz"), stsc = g("stsc"), stco = g("stco"), co64 = g("co64"), ctts = g("ctts"), stss = g("stss"); if (!ts || !stts || !stsz || !stsc || !(stco || co64)) return null;
+      const Z = R(stsz.raw), fixed = Z.u32(4), N = Z.u32(8), S = { type, ts, N, size: new Uint32Array(N), off: new Float64Array(N), dts: new Float64Array(N), dur: new Uint32Array(N), cto: new Int32Array(N), sync: stss ? new Uint8Array(N) : null, sdi: new Uint32Array(N), cttsV: ctts ? ctts.raw[0] : -1 };
+      for (let i = 0; i < N; i++) S.size[i] = fixed || Z.u32(12 + 4 * i);
+      { const T = R(stts.raw), n = T.u32(4); let i = 0, d = 0; for (let e = 0; e < n && i < N; e++) { const c = T.u32(8 + 8 * e), dl = T.u32(12 + 8 * e); for (let k = 0; k < c && i < N; k++, i++) { S.dts[i] = d; S.dur[i] = dl; d += dl; } } S.end = d; }
+      if (ctts) { const C = R(ctts.raw), n = C.u32(4), v1 = ctts.raw[0] === 1; let i = 0; for (let e = 0; e < n && i < N; e++) { const c = C.u32(8 + 8 * e), o = v1 ? C.i32(12 + 8 * e) : C.u32(12 + 8 * e); for (let k = 0; k < c && i < N; k++, i++) S.cto[i] = o; } }
+      if (stss) { const Y = R(stss.raw), n = Y.u32(4); for (let e = 0; e < n; e++) { const k = Y.u32(8 + 4 * e) - 1; if (k >= 0 && k < N) S.sync[k] = 1; } }
+      { const C = R(stsc.raw), n = C.u32(4), O = stco ? R(stco.raw) : R(co64.raw), nc = O.u32(4), co = c => (stco ? O.u32(8 + 4 * c) : O.u64(8 + 8 * c)); let i = 0;
+        for (let e = 0; e < n; e++) { const f = C.u32(8 + 12 * e) - 1, spc = C.u32(12 + 12 * e), sd = C.u32(16 + 12 * e), last = e + 1 < n ? C.u32(8 + 12 * (e + 1)) - 1 : nc;
+          for (let c = f; c < last && i < N; c++) { let p = co(c); for (let k = 0; k < spc && i < N; k++, i++) { S.off[i] = p; S.sdi[i] = sd; p += S.size[i]; } } } }
+      /* 原檔的編輯清單：開頭空幾秒（empty）、從媒體的哪裡開始（mt） */
+      S.empty = 0; S.mt = 0; const elst = kid(kid(trak, "edts"), "elst"); if (elst) { const E = R(elst.raw), v1 = elst.raw[0] === 1, n = E.u32(4); let p = 8; for (let e = 0; e < n; e++) { const sd = v1 ? E.u64(p) : E.u32(p), mt = v1 ? E.u64(p + 8) : E.i32(p + 4); p += v1 ? 20 : 12; if (mt === -1 || mt === 18446744073709552000) { S.emptyMv = (S.emptyMv || 0) + sd; continue; } S.mt = mt; break; } }
+      return S; };
+    /* 影像軌的資料（解碼掃描 decode.js 用）：樣本表、顯示時間、編碼設定（stsd 的 avcC／hvcC）、旋轉角度 */
+    track = head => { const top = tree(head, 0, head.length), moov = top.find(n => n.t === "moov"); if (!moov) return null; const mvhd = kid(moov, "mvhd"), MV = R(mvhd.raw), mts = mvhd.raw[0] === 1 ? MV.u32(20) : MV.u32(12);
+      for (const t of moov.kids.filter(k => k.t === "trak")) { const S = samples(t); if (!S || S.type !== "vide" || !S.N) continue; const stsd = kid(kid(kid(kid(t, "mdia"), "minf"), "stbl"), "stsd").raw, tk = kid(t, "tkhd").raw, TK = R(tk), m0 = tk[0] === 1 ? 52 : 40, a = TK.i32(m0) / 65536, b = TK.i32(m0 + 4) / 65536;
+        const fmt = String.fromCharCode(stsd[12], stsd[13], stsd[14], stsd[15]); let cfg = null; for (let p = 16; p + 8 < stsd.length; p++) { const ty = String.fromCharCode(stsd[p + 4], stsd[p + 5], stsd[p + 6], stsd[p + 7]); if (ty === "avcC" || ty === "hvcC") { const sz = R(stsd).u32(p); cfg = { type: ty, raw: stsd.slice(p + 8, p + sz) }; break; } }
+        const pres = i => (S.dts[i] + S.cto[i] - S.mt) / S.ts + (S.emptyMv || 0) / mts; return { S, fmt, cfg, rot: Math.round(Math.atan2(b, a) * 180 / Math.PI / 90) * 90 % 360, pres }; } return null; };
+    return (head, segs, meta) => {
+      const top = tree(head, 0, head.length), ftyp = top.find(n => n.t === "ftyp"), moov = top.find(n => n.t === "moov"); if (!moov) return { err: "找不到 moov" };
+      const mvhd = kid(moov, "mvhd"), MV = R(mvhd.raw), mts = mvhd.raw[0] === 1 ? MV.u32(20) : MV.u32(12);
+      const traks = moov.kids.filter(k => k.t === "trak").map(t => ({ t, S: samples(t) })).filter(x => x.S && (x.S.type === "vide" || x.S.type === "soun"));
+      const V = traks.find(x => x.S.type === "vide"); if (!V) return { err: "找不到影像軌" }; if (traks.some(x => x.S.N === 0)) return { err: "空的軌" };
+      /* 原檔的秒（播放器的 currentTime）→ 媒體時間：t = (dts + cto − mt)/ts + empty */
+      const pres = (S, i) => (S.dts[i] + S.cto[i] - S.mt) / S.ts + (S.emptyMv || 0) / mts, isK = i => !V.S.sync || V.S.sync[i] === 1;
+      /* 每一段：影像從 t0 之前最近的關鍵格開始，到 t1 之後的下一個關鍵格之前結束（整個畫面組，B 格不缺參考） */
+      const Sv = V.S, rng = []; for (const g of segs) { let a = 0; for (let i = 0; i < Sv.N; i++) if (isK(i) && pres(Sv, i) <= g.t0 + 1e-4) a = i; else if (pres(Sv, i) > g.t0 + 2) break; let b = Sv.N - 1; for (let i = a + 1; i < Sv.N; i++) if (isK(i) && pres(Sv, i) >= g.t1 - 1e-4) { b = i - 1; break; } rng.push([a, b]); }
+      rng.sort((x, y) => x[0] - y[0]); const M = []; for (const r of rng) { const l = M[M.length - 1]; if (l && r[0] <= l[1] + 1) l[1] = Math.max(l[1], r[1]); else M.push(r.slice()); }
+      /* 各段：影像照上面；其他軌（聲音）從同一個顯示時間開始，累計長度跟著影像，接了好幾段也不會越差越多 */
+      const outSeg = []; let vAcc = 0; M.forEach(([a, b]) => { const vd = ((b + 1 < Sv.N ? Sv.dts[b + 1] : Sv.end) - Sv.dts[a]) / Sv.ts; outSeg.push({ s0: pres(Sv, a), s1: pres(Sv, a) + vd, at: vAcc, d: vd, a, b }); vAcc += vd; });
+      const segOf = traks.map(x => { const S = x.S; if (x === V) return outSeg.map(sg => { const L = []; for (let i = sg.a; i <= sg.b; i++) L.push(i); return L; });
+        let acc = 0; return outSeg.map((sg, si) => { let i = 0; const st = sg.s0 - 0.5 * (S.dur[0] || 0) / S.ts; while (i < S.N && pres(S, i) < st) i++; const L = [], end = si === outSeg.length - 1 ? sg.at + sg.d - 1e-6 : sg.at + sg.d - 0.5 * (S.dur[0] || 0) / S.ts; while (i < S.N && acc < end) { L.push(i); acc += S.dur[i] / S.ts; i++; } return L; }); });
+      const ranges = []; let mdatLen = 0; const offs = traks.map(() => []);
+      outSeg.forEach((sg, si) => traks.forEach((x, k) => { for (const i of segOf[k][si]) { offs[k].push(mdatLen); const L = ranges[ranges.length - 1]; if (L && L[0] + L[1] === x.S.off[i]) L[1] += x.S.size[i]; else ranges.push([x.S.off[i], x.S.size[i]]); mdatLen += x.S.size[i]; } }));
+      const box = (t, raw) => ({ t, raw }), full = (t, w) => box(t, w.done());
+      let maxMv = 0;
+      traks.forEach((x, k) => { const S = x.S, L = segOf[k].flat(), n = L.length, stbl = kid(kid(kid(x.t, "mdia"), "minf"), "stbl");
+        const stts = W().u32(0); const runs = []; for (const i of L) { const l = runs[runs.length - 1]; if (l && l[1] === S.dur[i]) l[0]++; else runs.push([1, S.dur[i]]); } stts.u32(runs.length); runs.forEach(r => stts.u32(r[0]).u32(r[1]));
+        const kids = [kid(stbl, "stsd"), full("stts", stts)];
+        if (S.cttsV >= 0) { const w = W().u8(S.cttsV).u8(0).u16(0), cr = []; for (const i of L) { const l = cr[cr.length - 1]; if (l && l[1] === S.cto[i]) l[0]++; else cr.push([1, S.cto[i]]); } w.u32(cr.length); cr.forEach(r => w.u32(r[0]).i32(r[1])); kids.push(full("ctts", w)); }
+        if (S.sync) { const ks = []; L.forEach((i, j) => { if (S.sync[i]) ks.push(j + 1); }); const w = W().u32(0).u32(ks.length); ks.forEach(v => w.u32(v)); kids.push(full("stss", w)); }
+        { const w = W().u32(0).u32(0).u32(n); L.forEach(i => w.u32(S.size[i])); kids.push(full("stsz", w)); }
+        { const w = W().u32(0), e = []; L.forEach((i, j) => { const l = e[e.length - 1]; if (!l || l[2] !== S.sdi[i]) e.push([j + 1, 1, S.sdi[i]]); }); w.u32(e.length); e.forEach(r => w.u32(r[0]).u32(r[1]).u32(r[2])); kids.push(full("stsc", w)); }
+        { const w = W().u32(0).u32(n); offs[k].forEach(o => w.u32(o)); x.stco = full("stco", w); kids.push(x.stco); }
+        stbl.kids = kids;
+        const dur = L.reduce((q, i) => q + S.dur[i], 0), mdhd = kid(kid(x.t, "mdia"), "mdhd"), r = mdhd.raw.slice(); const v1 = r[0] === 1; if (v1) { const w = W().u64(dur).done(); r.set(w, 24); } else { const w = W().u32(dur).done(); r.set(w, 16); } mdhd.raw = r;
+        const mv = Math.round(dur / S.ts * mts); maxMv = Math.max(maxMv, mv); const tkhd = kid(x.t, "tkhd"), tr = tkhd.raw.slice(); if (tr[0] === 1) tr.set(W().u64(mv).done(), 28); else tr.set(W().u32(mv).done(), 20); tkhd.raw = tr;
+        /* 編輯清單：不留開頭的空白；影像從第一格的顯示時間開始（有 B 格時 cto 不是 0） */
+        const mt = x === V ? Math.max(0, S.cto[L[0]] || 0) : 0; x.t.kids = x.t.kids.filter(c => c.t !== "edts" && c.t !== "tref");
+        x.t.kids.splice(1, 0, { t: "edts", kids: [full("elst", W().u32(0).u32(1).u32(mv).u32(mt).u16(1).u16(0))] }); });
+      { const r = mvhd.raw.slice(); if (r[0] === 1) r.set(W().u64(maxMv).done(), 24); else r.set(W().u32(maxMv).done(), 16); mvhd.raw = r; }
+      /* 每一桿在新檔案裡的時間：原檔的秒 → 新檔的秒 */
+      const map = t => { for (const sg of outSeg) if (t >= sg.s0 - 1e-3 && t <= sg.s1 + 1e-3) return +(sg.at + t - sg.s0).toFixed(3); return null; };
+      const info = Object.assign({ v: 1, segs: outSeg.map(sg => ({ at: +sg.at.toFixed(3), d: +sg.d.toFixed(3), src: +sg.s0.toFixed(3) })) }, meta && meta(map) || {});
+      const js = new TextEncoder().encode(JSON.stringify(info)); let ud = kid(moov, "udta"); if (!ud) { ud = { t: "udta", kids: [] }; moov.kids.push(ud); } ud.kids = ud.kids.filter(c => c.t !== "MIsw"); ud.kids.push({ t: "MIsw", raw: js });
+      moov.kids = moov.kids.filter(c => c.t !== "trak" || traks.some(x => x.t === c)).filter(c => c.t !== "mvex");
+      const parts = [ftyp, moov].filter(Boolean), hl = parts.reduce((a, n) => a + size(n), 0) + 8, base = hl;
+      traks.forEach(x => { const r = x.stco.raw, w = R(r), n = w.u32(4); for (let j = 0; j < n; j++) { const v = w.u32(8 + 4 * j) + base, q = 8 + 4 * j; r[q] = v >>> 24; r[q + 1] = (v >>> 16) & 255; r[q + 2] = (v >>> 8) & 255; r[q + 3] = v & 255; } });
+      if (base + mdatLen > 4294967295) return { err: "太大" };
+      const out = new Uint8Array(hl); let p = 0; for (const n of parts) p = put(n, out, p); const s = 8 + mdatLen; out.set([s >>> 24, (s >>> 16) & 255, (s >>> 8) & 255, s & 255, 109, 100, 97, 116], p);
+      return { head: out, ranges, info, len: hl + mdatLen };
+    };
+  })();
+  /* 讀檔案裡寫的 MIsw（剪接過的檔案、第二階段用） */
+  const mp4Info = head => { const b = head; for (let i = 4; i + 4 < b.length; i++) if (b[i] === 77 && b[i + 1] === 73 && b[i + 2] === 115 && b[i + 3] === 119) { const sz = ((b[i - 4] << 24) | (b[i - 3] << 16) | (b[i - 2] << 8) | b[i - 1]) >>> 0; try { return JSON.parse(new TextDecoder().decode(b.subarray(i + 4, i - 4 + sz))); } catch (e) { return null; } } return null; };
+  Object.assign(SWING, { mp4Cut, mp4Info, mp4Track: h => track(h) });
 
 DRAW.swing = (sec, host) => {
   const KEYS = [["addr", "站姿"], ["take", "起桿"], ["top", "頂點"], ["hit", "擊球"], ["fin", "收桿"]], RATES = [1, 0.5, 0.25], PXF = 6;
@@ -2161,7 +2259,7 @@ DRAW.swing = (sec, host) => {
   const dbgText = () => { const gen = (document.querySelector(".pmeta") || {}).textContent || ""; return ["mi_golf 揮桿頁除錯紀錄", new Date().toISOString(), navigator.userAgent, "畫面 " + innerWidth + "x" + innerHeight + " dpr " + devicePixelRatio + " vv " + (window.visualViewport ? Math.round(visualViewport.height) : "-") + " doc " + document.documentElement.clientHeight + " swvh " + (root.style.getPropertyValue("--swvh") || "-") + " 影片區 " + (() => { const r = stage.getBoundingClientRect(), a = root.querySelector(".sw-acts"), ar = a ? a.getBoundingClientRect() : null; return Math.round(r.top) + "–" + Math.round(r.bottom) + (ar ? " 按鍵列到 " + Math.round(ar.bottom) : ""); })() + " 捲動 " + Math.round(window.scrollY), "網站 " + gen.trim().slice(0, 120), "相機 " + JSON.stringify(ST.cam || null), "相機測試 " + (ST.camTestSum || "沒做"), "上次存檔 " + JSON.stringify(ST.lastExport || null), "影片 " + JSON.stringify(ST.vids.map(v => ({ dur: +(+v.dur).toFixed(1), fd: +(+v.fd).toFixed(4), asp: +(+v.asp).toFixed(3), size: v.file ? v.file.size : 0, type: v.file ? v.file.type : "", ms: v.scanMs }))), "揮桿 " + JSON.stringify(ST.items.filter(x => !x.whole).map(x => ({ n: x.n, hit: +x.s.keys.hit.toFixed(2), ball: x.s.ball ? x.s.ball.n : 0, loose: !!x.s.loose, chip: !!x.s.chip, shW: x.s.m && x.s.m.shW != null ? +x.s.m.shW.toFixed(2) : null, el: x.s.m && x.s.m.trailElbow != null ? Math.round(x.s.m.trailElbow) : null }))), "步驟 " + (ST.log || []).slice(-12).join(" > "), "---"].concat(ST.dbg).join("\n"); };
   const dbgOn = () => { try { return localStorage.getItem("mi-swing-debug") === "1"; } catch (e) { return false; } };
   /* 除錯模式下，存檔時跟著處理好的影片一起存出去的檔案：原始錄影（開相機錄的才有；從相簿選的原始檔本來就在使用者手機裡）和除錯紀錄（文字檔） */
-  const dbgFiles = () => { if (!dbgOn()) return []; const out = [], d = new Date(), z = n => String(n).padStart(2, "0"), tag = `${d.getFullYear()}${z(d.getMonth() + 1)}${z(d.getDate())}_${z(d.getHours())}${z(d.getMinutes())}${z(d.getSeconds())}`; if (ST.rawRec) out.push(ST.rawRec); try { out.push(new File([dbgText()], `swing_debug_${tag}.txt`, { type: "text/plain" })); } catch (e) {} return out; };
+  const dbgFiles = () => { if (!dbgOn()) return []; const out = [], d = new Date(), z = n => String(n).padStart(2, "0"), tag = `${d.getFullYear()}${z(d.getMonth() + 1)}${z(d.getDate())}_${z(d.getHours())}${z(d.getMinutes())}${z(d.getSeconds())}`; try { out.push(new File([dbgText()], `swing_debug_${tag}.txt`, { type: "text/plain" })); } catch (e) {} return out; };
   ST.dbgFiles = dbgFiles;
   const dbgCopy = async btn => { const t = dbgText(); let ok = false; try { await navigator.clipboard.writeText(t); ok = true; } catch (e) { try { const ta = document.createElement("textarea"); ta.value = t; ta.style.cssText = "position:fixed;left:0;top:0;opacity:0"; document.body.appendChild(ta); ta.select(); ok = document.execCommand("copy"); ta.remove(); } catch (e2) {} } const o = btn.textContent; btn.textContent = ok ? "已複製，貼給 AI" : "複製失敗"; setTimeout(() => { btn.textContent = o; }, 2500); };
   ST.dbgText = dbgText;
@@ -2255,6 +2353,22 @@ DRAW.swing = (sec, host) => {
   const xMark = () => { stage.classList.toggle("x-full", !!stage.querySelector(".sw-full")); stage.classList.toggle("x-menu", !!stage.querySelector(".sw-menu")); stage.classList.toggle("x-ov", !!stage.querySelector(".sw-ov")); };
   try { new MutationObserver(xMark).observe(stage, { childList: true }); } catch (e) {}
 
+  /* ---- 用擊球聲補找揮桿（使用者 2026-12-13 20:40：室內短切錄了一段，只抓到一段、還不是擊球，等於全軍覆沒）。
+     推桿式的短切手幾乎不動，姿勢掃描每秒只取 5 格、找不到上桿；而且只要找到一個假的全揮桿，推桿式那一條就不跑。
+     擊球聲很清楚：整段聲音找短而尖的聲音（10 ms 一格的高頻能量，超過整段中位數 SWING.CFG.sndK 倍，1.5 秒內只取第一聲），
+     那個時間附近沒有已經找到的揮桿、而且人站在那裡（姿勢有人、擊球前 1 秒內雙手低）就補一桿切球，擊球時間＝聲音。球有沒有真的飛出去交給找球（ball_near.js）。
+     聲音只用來補，不改姿勢找到的揮桿；讀不到聲音就什麼都不做 ---- */
+  SWING.onsets = (pcm, rate, k) => { const w = Math.max(1, Math.round(rate / 100)), n = Math.floor((pcm.length - 1) / w), e = new Float32Array(n); for (let i = 0; i < n; i++) { let s = 0; for (let j = i * w + 1; j < (i + 1) * w + 1; j++) s += Math.abs(pcm[j] - pcm[j - 1]); e[i] = s / w; } const srt = Array.from(e).sort((a, b) => a - b), base = srt[n >> 1] || 1e-9, thr = base * (k || 10), pk = []; for (let i = 1; i < n - 1; i++) { if (e[i] < thr || e[i] < e[i - 1] || e[i] < e[i + 1]) continue; const last = pk[pk.length - 1]; if (last && i - last.i < 150) continue; /* 1.5 秒內取第一聲：擊球在前，球打到網子、牆、箱子的聲音在後而且常常更大（室內 51.1 秒那一球） */ pk.push({ i, e: e[i] }); } return pk.map(p => ({ t: (p.i + 0.5) * w / rate, r: +(p.e / base).toFixed(1) })); };
+  const soundHits = async (file, samples, D, dur, verify) => { const t0 = performance.now(), info = { n: 0, add: [] }; try { const c = audioCtx(); if (!c) return info; const A = await aacIndex({ file }); if (A.err) { info.why = A.err; return info; } const cl = await SWING.adtsClip(A, 0, dur, async (a, z) => new Uint8Array(await file.slice(a, z).arrayBuffer())); if (!cl) { info.why = "沒有聲音"; return info; } const buf = await decodeBytes(c, cl.bytes.buffer), pcm = buf.getChannelData(0), on = SWING.onsets(pcm, buf.sampleRate, SWING.CFG.sndK || 10).map(o => ({ t: o.t + cl.t0, r: o.r }));
+      info.n = on.length; const C = SWING.CFG, G = SWING.grid(samples, C.hz, C.gapMax), at = t => Math.round((t - G.t0) * C.hz);
+      for (const o of on) { if (o.t < 1 || o.t > dur - 0.5 || D.swings.some(S => Math.abs(S.keys.hit - o.t) < 0.8 || (o.t > S.keys.take - 0.3 && o.t < S.keys.fin + 0.3))) continue; let fin = 0, low = 0, tot = 0; for (let i = at(o.t - 1); i <= at(o.t - 0.1); i++) { tot++; const hh = G.h[i]; if (hh === hh && hh != null) { fin++; if (hh <= C.low) low++; } } if (!tot || fin < 0.5 * tot) { info.add.push([+o.t.toFixed(2), o.r, "沒有人"]); continue; } /* 只要有人；雙手低不低不看（推桿式短切掃描只有每秒 5 格，量不準；51 秒那一球被擋掉），交給下面「球離開了沒有」 */ /* 球真的從地上離開了才算（旁邊別人打球、自己放球、用桿子撥球都有聲音，但地上的球不會在那一刻不見）：擊球前 0.7 秒到後 0.4 秒，一半大小、每秒 15 格，用 ball_near.js 找「球離開球座」，要和聲音差不到 0.15 秒 */ if (verify) { const vh = await verify(o.t); if (vh == null || Math.abs(vh - o.t) > 0.15) { info.add.push([+o.t.toFixed(2), o.r, vh == null ? "沒看到球離開" : "球離開的時間對不上 " + vh.toFixed(2)]); continue; } }
+        const tHit = o.t, prev = D.swings.filter(S => S.keys.hit < tHit).reduce((m, S) => Math.max(m, S.t1), 0), next = D.swings.filter(S => S.keys.hit > tHit).reduce((m, S) => Math.min(m, S.t0), dur), t0s = Math.max(0, prev, tHit - C.preHit), t1s = Math.min(dur, next, tHit + (C.postChip || 2.5));
+        D.swings.push({ t0: t0s, t1: t1s, lim: 0, loose: false, soft: true, chip: true, snd: o.r, keys: { addr: Math.max(t0s, tHit - 0.8), take: Math.max(t0s, tHit - 0.5), top: tHit - 0.25, hit: tHit, fin: Math.min(t1s, tHit + 0.4) } }); info.add.push([+o.t.toFixed(2), o.r, "補"]); }
+      D.swings.sort((a, b) => a.t0 - b.t0); } catch (e) { info.why = String(e && e.message || e).slice(0, 60); } info.ms = Math.round(performance.now() - t0); dlog("擊球聲", info); return info; };
+  /* 給 soundHits 用的「球有沒有在這一刻離開地上」：一格一格跳著取（要準），一半大小 */
+  const ballGoneAt = (video, fd) => async t => { const vw = video.videoWidth, vh = video.videoHeight; if (!vw || !vh) return null; const k = 480 / Math.max(vw, vh), w = Math.round(vw * k), hh = Math.round(vh * k), cv = document.createElement("canvas"); cv.width = w; cv.height = hh; const g = cv.getContext("2d", { willReadFrequently: true }), F = [], T = [], st = Math.max(1, Math.round(1 / 15 / fd)) * fd;
+    for (let x = Math.max(0, t - 0.7); x <= Math.min(video.duration - fd, t + 0.4) + 1e-6; x += st) { await seekTo(video, x); await frameReady(video); g.drawImage(video, 0, 0, w, hh); const d = g.getImageData(0, 0, w, hh).data, gg = new Uint8Array(w * hh); for (let q = 0, r = 0; q < gg.length; q++, r += 4) gg[q] = (d[r] * 77 + d[r + 1] * 150 + d[r + 2] * 29) >> 8; F.push(gg); T.push(x); }
+    if (F.length < 8) return null; const r = SWING.nearFly(F, T, { rx: 0, ry: 0, rw: w, rh: hh }, w, hh, { x: 0.5, y: 0.85, hit: t }, Object.assign({}, SWING.CFG.ball, { onlyHit: true, teeR: 0.4 })); return r && r.hit != null ? r.hit : null; };
   /* ---- 姿勢模型：第一次用到才載入。掃影片用連續模式（會追蹤上一格），畫骨架用單張模式（兩支影片交替也不會互相干擾） ---- */
   let MOD = null, MODEL = ""; try { MODEL = localStorage.getItem("__swing_model") || ""; } catch (e) {}
   const make = async (mode, delegate) => { MOD = MOD || await import(base + "vision_bundle.mjs"); return MOD.PoseLandmarker.createFromOptions({ wasmLoaderPath: base + "vision_wasm_internal.js", wasmBinaryPath: base + "vision_wasm_internal.wasm" }, { baseOptions: { modelAssetPath: base + (MODEL || sec.data.model || "pose_landmarker_lite.task"), delegate }, runningMode: mode, numPoses: 1 }); };
@@ -2302,13 +2416,14 @@ DRAW.swing = (sec, host) => {
       if (!forceSeek && q1 - q0 > 30 && span > 1) { const fps = (q1 - q0) / span; if (fps >= 20 && fps <= 250) fd = 1 / fps; }
       if (!fd && minDt < 0.06 && minDt > 0.003) fd = minDt;
       resolve({ samples, fd: fd || 1 / 30, frames, stuck: wasStuck, rate: +rate.toFixed(2), ms1: +dEMA.toFixed(1), dense: nDense, idle: nIdle, need: nIdle ? secD * (C.hzScan || C.hz) + secI * C.hzIdle : 0 }); };
-    /* 短片（存出去的一桿、剪好的片段，沒有站很久的部分）不分快慢，整段照 hz 細看：v127 對 5.5 秒的一桿只取到 37 格，選進來比較時找不到揮桿 */ const adapt = !(dur > 0 && dur <= (C.cmpMax || 8) + 4), hzD = adapt ? (C.hzScan || C.hz) : C.hz; let lastAct = -9, prevH = null, dense = true, nDense = 0, nIdle = 0, secD = 0, secI = 0; const setRate = () => { if (!dEMA) return; const want = dense ? Math.max(0.2, Math.min(C.rateMax || 3, 1000 / (dEMA * hzD * 1.15))) : Math.max(0.5, Math.min(C.rateIdle || 4, 1000 / (dEMA * (C.hzIdle || C.hz) * 1.15))); if (Math.abs(want - rate) / rate > 0.12) { rate = want; try { video.playbackRate = rate; } catch (e) {} } };
+    /* 短片（存出去的一桿、剪好的片段，沒有站很久的部分）不分快慢，整段照 hz 細看：v127 對 5.5 秒的一桿只取到 37 格，選進來比較時找不到揮桿 */ const adapt = !(dur > 0 && dur <= (C.cmpMax || 8) + 4), hzD = adapt ? (C.hzScan || C.hz) : C.hz; let nextG = 0; const gHz = () => (adapt && C.hzIdle && !dense ? C.hzIdle : hzD); let lastAct = -9, prevH = null, dense = true, nDense = 0, nIdle = 0, secD = 0, secI = 0; const setRate = () => { if (!dEMA) return; const want = dense ? Math.max(0.2, Math.min(C.rateMax || 3, 1000 / (dEMA * hzD * 1.15))) : Math.max(0.5, Math.min(C.rateIdle || 4, 1000 / (dEMA * (C.hzIdle || C.hz) * 1.15))); if (Math.abs(want - rate) / rate > 0.12) { rate = want; try { video.playbackRate = rate; } catch (e) {} } };
     const push = t => { const t1 = performance.now(), f = poseAt(video, t), d = performance.now() - t1;
       if (!seekMode && adapt && C.hzIdle && C.hzIdle < hzD) { if (f && (f.h > C.actH || (prevH != null && Math.abs(f.h - prevH) > C.actDh))) lastAct = t; prevH = f ? f.h : null; const dn = t - lastAct < C.actHold; if (dn !== dense) { dense = dn; setRate(); } if (lastT >= 0 && t > lastT && t - lastT < 1) { if (dense) secD += t - lastT; else secI += t - lastT; } if (dense) nDense++; else nIdle++; } dEMA = dEMA ? dEMA * 0.8 + d * 0.2 : d; if (lastT >= 0 && t > lastT) minDt = Math.min(minDt, t - lastT); lastT = t; frames++; samples.push(f); lastFrame = performance.now(); onProg(dur ? t / dur : 0, samples); };
     /* iPhone 上邊播邊取畫格時，影片還在播、畫格回呼卻斷了（使用者 2026-12-09 兩段錄影都在 12.4 秒停住，改一格一格跳之後 iPhone 跳完不換畫面，一桿都找不到）：回呼用編號串起來，斷了就重接、從停住的地方接著播，接三次都不行才一格一格跳 */
     let chain = 0, resumes = 0; const hook = () => { const id = ++chain; video.requestVideoFrameCallback((n, m) => onFrame(n, m, id)); };
     const onFrame = (now, meta, id) => { if (ended || tok.x || seekMode || id !== chain) return; const t = meta && meta.mediaTime != null ? meta.mediaTime : video.currentTime;
-      if (t !== lastT) push(t);
+      /* 固定的取樣時間（使用者 2026-12-13 22:28 驗收：同一段影片每次結果要一樣）：原本每一個送來的畫格都算、播放速度跟著手機快慢變，取到哪幾格每次不同。
+         改成每 1/hzGrid 秒一個取樣時間，只算「到了或剛過那個時間」的第一個畫格，其他的畫格不算 */ if (C.grid) { if (t + 0.004 >= nextG) { push(t); const g = gHz(); nextG = (Math.floor((t + 0.004) * g) + 1) / g; } } else if (t !== lastT) push(t);
       if (frames % 20 === 0 && dEMA) setRate();
       hook(); };
     /* 一格一格跳也不能無限跑（使用者 2026-12-09 11:58：相機錄的一段卡在「找揮桿 0%」）：跳了 8 次畫面時間都沒動、或整段花超過影片長度的 8 倍＋60 秒，就用已經掃到的收尾，不要卡住 */
@@ -2408,6 +2523,33 @@ DRAW.swing = (sec, host) => {
   };
 
   const saveRaw = async f => { try { if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f] }); return; } } catch (e) { if (e && e.name === "AbortError") return; } const a = document.createElement("a"), u = URL.createObjectURL(f); a.href = u; a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); };
+  /* ---- 解碼掃描（WebCodecs，2026-12-14）：驗收第 3 條「同一段影片每次結果一樣」。
+     原本邊播邊取畫格：播放速度跟著手機快慢變，送來哪幾格每次不同，同一段影片有時 5 桿、有時 7 桿（測試集 28 段有 15 段兩次不一樣）。
+     改成自己解碼：從檔案讀出每一格的壓縮資料交給 VideoDecoder，每一格都拿得到、時間是檔案裡記的，跟手機快慢無關；姿勢只算取樣時間到了的那幾格
+     （有動作每 1/12 秒、沒動作每 1/5 秒，對齊整數倍的時間點，和原本 scan 的取樣規則一樣）。瀏覽器不支援、不是 MP4／MOV、解不出來就回傳 null，照舊邊播邊取。 ---- */
+  const codecOf = c => { const b = c.raw, x = v => v.toString(16).padStart(2, "0"); if (c.type === "avcC") return "avc1." + x(b[1]) + x(b[2]) + x(b[3]);
+    const sp = b[1] >> 6, tier = (b[1] >> 5) & 1, prof = b[1] & 31; let f = ((b[2] << 24) | (b[3] << 16) | (b[4] << 8) | b[5]) >>> 0, r = 0; for (let i = 0; i < 32; i++) { r = (r << 1) | (f & 1); f >>>= 1; } r >>>= 0;
+    const cons = []; for (let i = 6; i < 12; i++) cons.push(b[i]); while (cons.length && !cons[cons.length - 1]) cons.pop();
+    return "hvc1." + ["", "A", "B", "C"][sp] + prof + "." + r.toString(16) + "." + (tier ? "H" : "L") + b[12] + (cons.length ? "." + cons.map(v => v.toString(16)).join(".") : ""); };
+  const poseFrame = (fr, T, t) => { const rot = T.rot, w0 = fr.displayWidth, h0 = fr.displayHeight, sw = rot % 180 ? h0 : w0, sh = rot % 180 ? w0 : h0, k = Math.min(1, 480 / Math.max(sw, sh)), w = Math.max(2, Math.round(sw * k)), hh = Math.max(2, Math.round(sh * k));
+    if (small.width !== w || small.height !== hh) { small.width = w; small.height = hh; } sctx.save(); sctx.translate(w / 2, hh / 2); sctx.rotate(rot * Math.PI / 180); const dw = rot % 180 ? hh : w, dh = rot % 180 ? w : hh; sctx.drawImage(fr, -dw / 2, -dh / 2, dw, dh); sctx.restore();
+    let r; try { ts += 40; r = ST.pl.detectForVideo(small, ts); } catch (e) { return null; } const lm = r && r.landmarks && r.landmarks[0]; return lm ? SWING.feat(lm, t, sw / sh) : null; };
+  const scanDecode = async (file, tok, onProg) => {
+    if (!window.VideoDecoder || !window.EncodedVideoChunk || !ST.pl) return null; const t0 = performance.now(); let H = null; try { H = await headOf(file); } catch (e) {} const T = H && SWING.mp4Track(H.head); if (!T || !T.cfg) { dlog("解碼掃描", { skip: H ? "沒有影像設定" : "不是 MP4／MOV" }); return null; }
+    const S = T.S, codec = codecOf(T.cfg), conf = { codec, description: T.cfg.raw, optimizeForLatency: false }; let ok = false; try { ok = (await VideoDecoder.isConfigSupported(conf)).supported; } catch (e) {} if (!ok) { dlog("解碼掃描", { skip: "不支援 " + codec }); return null; }
+    const C = SWING.CFG, dur = S.end / S.ts, samples = [], q = []; let err = null, nextG = 0, dense = true, lastAct = -9, prevH = null, nDense = 0, nIdle = 0, secD = 0, secI = 0, lastT = -1, poseN = 0;
+    const dec = new VideoDecoder({ output: fr => q.push(fr), error: e => { err = String(e && e.message || e); } }); try { dec.configure(conf); } catch (e) { dlog("解碼掃描", { skip: "設定失敗 " + codec }); return null; }
+    const take = fr => { const t = fr.timestamp / 1e6; if (t + 0.004 >= nextG) { const f = poseFrame(fr, T, t); poseN++; if (f && (f.h > C.actH || (prevH != null && Math.abs(f.h - prevH) > C.actDh))) lastAct = t; prevH = f ? f.h : null; const dn = t - lastAct < C.actHold; if (lastT >= 0 && t > lastT && t - lastT < 1) { if (dense) secD += t - lastT; else secI += t - lastT; } dense = dn; if (dense) nDense++; else nIdle++; lastT = t; samples.push(f); const g = dense ? (C.hzScan || C.hz) : (C.hzIdle || C.hz); nextG = (Math.floor((t + 0.004) * g) + 1) / g; onProg(dur ? t / dur : 0, samples); } fr.close(); };
+    const drain = () => { q.sort((a, b) => a.timestamp - b.timestamp); while (q.length > 4) take(q.shift()); };
+    try { let i = 0; const B = 4 << 20; while (i < S.N && !tok.x && !err) { let j = i, bytes = 0; while (j < S.N && bytes < B && (j === i || S.off[j] === S.off[j - 1] + S.size[j - 1])) { bytes += S.size[j]; j++; } const buf = new Uint8Array(await file.slice(S.off[i], S.off[i] + bytes).arrayBuffer()); let p = 0;
+        for (let k = i; k < j; k++) { dec.decode(new EncodedVideoChunk({ type: !S.sync || S.sync[k] ? "key" : "delta", timestamp: Math.round(T.pres(k) * 1e6), duration: Math.round(S.dur[k] / S.ts * 1e6), data: buf.subarray(p, p + S.size[k]) })); p += S.size[k];
+          while (dec.decodeQueueSize > 12 && !err) await new Promise(r => setTimeout(r, 0)); drain(); if (q.length > 24) await new Promise(r => setTimeout(r, 0)); }
+        i = j; await new Promise(r => setTimeout(r, 0)); }
+      if (!err && !tok.x) await dec.flush(); } catch (e) { err = err || String(e && e.message || e); }
+    q.sort((a, b) => a.timestamp - b.timestamp); while (q.length) { const fr = q.shift(); if (err || tok.x) fr.close(); else take(fr); } try { dec.close(); } catch (e) {}
+    if (err || tok.x) { dlog("解碼掃描", { fail: err || "取消", at: +lastT.toFixed(2), n: samples.length }); return null; }
+    const fd = S.N > 1 ? dur / S.N : 1 / 30; dlog("解碼掃描", { codec, rot: T.rot, frames: S.N, pose: poseN, dense: nDense, idle: nIdle, ms: Math.round(performance.now() - t0) });
+    return { samples, fd, frames: poseN, stuck: false, rate: 0, ms1: 0, dense: nDense, idle: nIdle, need: nIdle ? secD * (C.hzScan || C.hz) + secI * C.hzIdle : 0, decoded: true }; };
   /* ---- 畫面：還沒有影片 ---- */
   /* 入口畫面（使用者 2026-12-09 12:26、12:42：這是入口，主要功能在最上面，輔助的資訊放在下面）：
      最上面兩個大按鍵，開相機錄在上（之後主要用這個）、選影片在下，每個有圖示和一行小字；下面才是輔助：上次沒分析完的錄影、回到剛才的影片、訊息卡（存下整段錄影放在卡片裡）；不上傳的說明在兩顆大按鍵正下方；最下面是「除錯模式」的卡片（開關＋版本） */
@@ -2644,17 +2786,19 @@ const open = async (file, direct) => {
     if (ms > 120 && ST.delegate === "GPU" && !ST.tried) { ST.tried = true; const old = ST.pl, oldMs = ms; try { O.txt.textContent = "調整辨識方式…"; await sleep(30); ST.pl = await make("VIDEO", "CPU"); ST.delegate = "CPU"; poseAt(video, 0); ms = bench(); if (ms > oldMs) { ST.pl.close && ST.pl.close(); ST.pl = old; ST.delegate = "GPU"; ms = oldMs; } else { old.close && old.close(); if (ST.pi && ST.piDel === "GPU") { try { ST.pi.close && ST.pi.close(); } catch (e) {} ST.pi = null; } } } catch (e) { ST.pl = old; ST.delegate = "GPU"; } }
     ST.dms = ms; if (tok.x) return;
     const t0 = performance.now(); let found = 0, lastDet = 0; step("找揮桿");
-    let res = await scan(video, tok, (p, samples) => { stepT = performance.now(); O.fill.style.width = Math.round(p * 100) + "%";
+    const prog = (p, samples) => { stepT = performance.now(); O.fill.style.width = Math.round(p * 100) + "%";
       if (performance.now() - lastDet > 1500) { lastDet = performance.now(); found = SWING.detect(samples, vDur()).swings.length; }
-      O.txt.textContent = `找揮桿 ${Math.round(p * 100)}%` + (found ? `・已找到 ${found} 桿` : ""); });
+      O.txt.textContent = `找揮桿 ${Math.round(p * 100)}%` + (found ? `・已找到 ${found} 桿` : ""); };
+    /* 先試自己解碼（decode.js：每次取到同樣的畫格），不支援才邊播邊取 */ let res = (SWING.CFG.decode !== false ? await scanDecode(file, tok, prog) : null) || (tok.x ? null : await scan(video, tok, prog)); if (!res) return;
     if (tok.x) return; step("整理"); O.txt.textContent = "整理中…"; await sleep(0);
     /* 邊播邊取的畫格太稀（裝置太慢、播放被系統暫停）就改成一格一格跳著重掃，寧可慢也不要漏掉揮桿 */
-    /* 沒有動作的地方本來就取得疏（使用者 2026-12-09 21:02），要照兩種取樣該有的格數算，不然會誤以為太稀、又整段一格一格重掃 */ if (!res.stuck && res.frames < (res.need || vDur() * SWING.CFG.hz) * 0.55) { step("仔細找揮桿"); res = await scan(video, tok, p => { stepT = performance.now(); O.fill.style.width = Math.round(p * 100) + "%"; O.txt.textContent = `仔細找揮桿 ${Math.round(p * 100)}%`; }, true); }
+    /* 沒有動作的地方本來就取得疏（使用者 2026-12-09 21:02），要照兩種取樣該有的格數算，不然會誤以為太稀、又整段一格一格重掃 */ if (!res.decoded && !res.stuck && res.frames < (res.need || vDur() * SWING.CFG.hz) * 0.55) { step("仔細找揮桿"); res = await scan(video, tok, p => { stepT = performance.now(); O.fill.style.width = Math.round(p * 100) + "%"; O.txt.textContent = `仔細找揮桿 ${Math.round(p * 100)}%`; }, true); }
     if (tok.x) return;
-    { const tR = performance.now(); step("補掃"); const rr = await rescan(video, tok, res.samples, vDur(), p => { stepT = performance.now(); O.fill.style.width = Math.round(p * 100) + "%"; O.txt.textContent = `再確認一次 ${Math.round(p * 100)}%`; }); if (tok.x) return; if (rr.n) res.samples = rr.samples; dlog("補掃", { win: rr.win, n: rr.n, cut: rr.cut || 0, ms: Math.round(performance.now() - tR) }); }
+    if (SWING.CFG.rescan) { const tR = performance.now(); step("補掃"); const rr = await rescan(video, tok, res.samples, vDur(), p => { stepT = performance.now(); O.fill.style.width = Math.round(p * 100) + "%"; O.txt.textContent = `再確認一次 ${Math.round(p * 100)}%`; }); if (tok.x) return; if (rr.n) res.samples = rr.samples; dlog("補掃", { win: rr.win, n: rr.n, cut: rr.cut || 0, ms: Math.round(performance.now() - tR) }); }
     ST.lastSamples = res.samples; /* 測試集用：找揮桿的輸入留一份，離線可以重跑 SWING.detect */
     let D = SWING.detect(res.samples, vDur());
     if (!D.swings.length) { const D2 = SWING.detect(res.samples, vDur(), { relax: true }); if (D2.swings.length) D = D2; }
+    /* 用擊球聲補找姿勢漏掉的揮桿（sound.js，使用者 2026-12-13 20:40：室內短切一桿都沒抓到）。聲音只當錨點（使用者 22:16：練習場的聲音四面八方），一定要看到人站著、球在那一刻離開地上才補。比較用的短片不做 */ if (!ST.cmpWith && file && SWING.CFG.snd !== false) { step("擊球聲"); O.txt.textContent = "聽擊球聲…"; await soundHits(file, res.samples, D, vDur(), ballGoneAt(video, res.fd)); if (tok.x) return; }
     /* 掃完就先給看（使用者 2026-12-09：不要讓人乾等）：每一桿的關鍵畫面校正、找球改到背景一桿一桿做（bgStart）。
        比較用的另一段（從這裡存出去的一桿，很短）照舊全部做完才顯示 */
     let noPrg = ""; try { noPrg = localStorage.getItem("__swing_noprog") || ""; } catch (e) {} const useProg = !ST.cmpWith && !noPrg && D.swings.length <= 40;
@@ -2666,19 +2810,19 @@ const open = async (file, direct) => {
     if (tok.x) return; step("畫面"); clearInterval(tick);
     /* 一桿都找不到的影片不收：不能對時間、不能比較，留著也沒有用（使用者 2026-12-08） */
     ST.last = { samples: res.samples, swings: D.swings, rejected: D.rejected, dur: vDur(), fd: res.fd }; { const g = res.samples.filter(Boolean), hs = g.map(z => z.h).filter(x => x === x).sort((p, q) => p - q); ST.lastSamples = res.samples; dlog("掃描", { dense: res.dense, idle: res.idle, rate: res.rate, msF: res.ms1, msDraw: ST.dDraw ? +ST.dDraw.toFixed(1) : null, n: res.samples.length, got: g.length, fd: +res.fd.toFixed(4), frames: res.frames, hmin: hs.length ? +hs[0].toFixed(2) : null, hmed: hs.length ? +hs[hs.length >> 1].toFixed(2) : null, hmax: hs.length ? +hs[hs.length - 1].toFixed(2) : null, swings: D.swings.map(S => +S.keys.hit.toFixed(1)), rejected: (D.rejected || []).length, why: (D.rejected || []).reduce((o, r) => { const k = String(r.why).replace(/ -?\d+$/, ""); o[k] = (o[k] || 0) + 1; return o; }, {}), hz: +(g.length / Math.max(1, vDur())).toFixed(1), ball: D.swings.map(S => (S.ball ? S.ball.n : 0)), piFail: ST.piFail || "", ms: Math.round(performance.now() - t0) }); }
-    if (!D.swings.length) { const g0 = res.samples.filter(Boolean).length; return back(g0 < res.samples.length * 0.3 || g0 < 5 ? "畫面裡找不到人。全身入鏡再試一次" : "找不到揮桿。從站好開始，打完整的一桿"); }
+    /* 一桿都沒找到也進回看，整段當一桿（使用者 2026-12-13 22:08：跳到另一個畫面是不一致的設計）；存檔可以選「原始檔」 */ const noSw = D.swings.length ? "" : (res.samples.filter(Boolean).length < res.samples.length * 0.3 || res.samples.filter(Boolean).length < 5 ? "畫面裡找不到人" : "找不到揮桿") + "，整段當一桿；可以存「原始檔」";
     try { lock && lock.release(); } catch (e) {}
     /* 拍攝時間：相機錄的用開始錄的時間；從相簿選的讀影片裡記的時間；從這裡存出去的一桿（很短）不讀：那是存檔的時間，而且畫面上已經有日期了 */
     let when = null; if (direct) when = file.lastModified || null; else if (!(vDur() <= SWING.CFG.cmpMax + 0.05)) { try { const mv = await within(moovOf(file), 8000); when = mv ? SWING.shotDate(mv) : null; } catch (e) { when = null; } } dlog("拍攝時間", when ? new Date(when).toISOString() : "沒有");
-    const got = res.samples.filter(Boolean).length, V = { file, id: ST.vids.length, tag: String.fromCharCode(65 + ST.vids.length % 26), name: file.name, url, el: video, el2: null, dur: vDur(), fd: res.fd, asp: video.videoWidth / video.videoHeight, when, samples: res.samples, rejected: D.rejected, scanMs: Math.round(performance.now() - t0) };
+    const got = res.samples.filter(Boolean).length, V = { file, zoom: direct ? ST.camZoom || 1 : fileZoom(file), id: ST.vids.length, tag: String.fromCharCode(65 + ST.vids.length % 26), name: file.name, url, el: video, el2: null, dur: vDur(), fd: res.fd, asp: video.videoWidth / video.videoHeight, when, samples: res.samples, rejected: D.rejected, scanMs: Math.round(performance.now() - t0) };
     V.frame = SWING.framing(D.swings.length ? res.samples.filter(z => z && D.swings.some(S => z.t >= S.t0 && z.t <= S.t1)) : res.samples);
     const keepV = ST.cmpWith && ST.items.indexOf(ST.cmpWith) >= 0 ? ST.cmpWith.v : null; if (ST.replaceAll || keepV) { ST.vids.filter(x => x !== keepV).forEach(x => { try { x.el.pause(); x.el2 && x.el2.pause(); x.el.removeAttribute("src"); x.el.load(); URL.revokeObjectURL(x.url); } catch (e) {} }); ST.vids = ST.vids.filter(x => x === keepV); ST.items = ST.items.filter(x => x.v === keepV); if (keepV) keepV.tag = "A"; V.id = ST.vids.length; V.tag = String.fromCharCode(65 + ST.vids.length); } ST.replaceAll = false;
-    if (direct && D.swings.length) REC.clear(); ST.vids.push(V); const first = ST.items.length;
+    if (direct) REC.clear(); ST.vids.push(V); const first = ST.items.length;
     if (D.swings.length) D.swings.forEach((S, i) => { post(V, S); if (S.st.mov < 2) S.m = null; ST.items.push({ v: V, s: S, n: i + 1 }); });
-    else { V.note = got < res.samples.length * 0.3 || got < 5 ? "畫面裡找不到人" : "找不到揮桿"; ST.items.push({ v: V, s: { t0: 0, t1: vDur(), keys: null }, n: 0, whole: true }); }
+    else { V.note = (got < res.samples.length * 0.3 || got < 5 ? "畫面裡找不到人" : "找不到揮桿") + "，整段當一桿；要留下來就存「原始檔」"; ST.items.push({ v: V, s: { t0: 0, t1: vDur(), keys: null }, n: 0, whole: true }); }
     const cw = ST.cmpWith ? ST.items.indexOf(ST.cmpWith) : -1; ST.cmpWith = null; ST.picking = false; ST.pickV = null;
     if (cw >= 0 && D.swings.length) { ST.k = cw; ST.cmp = first; } else { ST.k = first; ST.cmp = -1; } build();
-    if (useProg) dlog("先給看", { swings: D.swings.length, ms: Math.round(performance.now() - t0) });
+    if (useProg) dlog("先給看", { swings: D.swings.length, ms: Math.round(performance.now() - t0) }); if (noSw) dlog("沒有揮桿", noSw);
   };
 
   /* ---- 背景分析（使用者 2026-12-09）：掃完整段就進回看畫面，每一桿的「動作」（校正關鍵畫面、量角度）和「球」（找軌跡）在背景一桿一桿做。
@@ -2700,7 +2844,7 @@ const open = async (file, direct) => {
           for (let tr = 0; tr < 2; tr++) { if (tr) { if (!sick() || !(await heal())) break; S.keys = Object.assign({}, K0); S.t0 = T0; } S.box = SWING.bbox(V.samples, S); const rt = { dead: false, get x() { return !alive() || this.dead || sick(); } };
             try { await within(refine(ea, S, rt, V.fd), 40000); } catch (e) { rt.dead = true; console.error(e); dlog("校正失敗", String(e && e.message || e)); } if (!alive() || !sick()) break; }
           if (!alive()) { S.keys = K0; S.t0 = T0; S.box = B0; S.st.mov = 0; break; } post(V, S); S.st.mov = 2; S.msMov = Math.round(performance.now() - ta); bgPaint(S); }
-        if (S.st.ball < 2) { S.st.ball = 1; bgPaint(); const tb = performance.now();
+        if (S.st.ball < 2 && !SWING.CFG.stage2) S.st.ball = 2; if (S.st.ball < 2) { S.st.ball = 1; bgPaint(); const tb = performance.now();
           for (let tr = 0; tr < 2; tr++) { if (tr && (!sick() || !(await heal()))) break; const bt = { dead: false, get x() { return !alive() || this.dead || sick(); } };
             try { await within(findBall(ea, S, bt, V.fd), 45000); } catch (e) { bt.dead = true; S.ball = null; console.error(e); dlog("找球失敗", String(e && e.message || e)); } if (!alive() || !sick()) break; }
           if (!alive()) { S.ball = null; S.st.ball = 0; break; } S.st.ball = 2; S.msBall = Math.round(performance.now() - tb); nDone++; dlog("背景分析", { n: it.n, mov: S.msMov || 0, ball: S.msBall, play: [S.refPlay || 0, S.grabPlay || 0] }); bgPaint(S); }
@@ -2708,6 +2852,34 @@ const open = async (file, direct) => {
       if (ea && ea !== V.el) { try { ea.removeAttribute("src"); ea.load(); ea.remove(); } catch (e) {} } try { lock && lock.release(); } catch (e) {}
       dlog(alive() ? "背景分析完成" : "背景分析暫停", { n: nDone, left: pend(V).length, ms: Math.round(performance.now() - t0) }); if (V.bg === tk) V.bg = null; bgPaint(); })().catch(e => { console.error(e); dlog("背景分析出錯", String(e && e.message || e)); if (V.bg === tk) V.bg = null; bgPaint(); }); };
 
+  /* ---- 存檔：剪接、原畫質（使用者 2026-12-13 21:53–22:20）----
+     三個選項：這一桿／全部 N 桿（合成一個檔）／原始檔。前兩種用 SWING.mp4Cut 只剪接不重新壓縮，每一桿在新檔裡的時間、人的範圍寫在檔案裡（MIsw）；
+     原始檔也走同一條（整段一段），只是把「開頭先空 0.04 秒」拿掉，第一格在第 0 秒（照片的縮圖才不會是黑的，使用者 2026-12-13 23:16）。
+     有骨架、紅線的影片暫停不存（exportClips 留著，第二階段再決定）。剪接幾十毫秒就好，所以按了直接叫出分享選單 */
+  const headOf = async file => { const mv = await moovOf(file); if (!mv) return null; const b = new Uint8Array(await file.slice(0, 64).arrayBuffer()); let ft = null;
+    if (b.length >= 8 && String.fromCharCode(b[4], b[5], b[6], b[7]) === "ftyp") { const sz = ((b[0] << 24) | (b[1] << 16) | (b[2] << 8) | b[3]) >>> 0; if (sz >= 8 && sz < 4096) ft = new Uint8Array(await file.slice(0, sz).arrayBuffer()); }
+    const o = new Uint8Array((ft ? ft.length : 0) + mv.length); if (ft) o.set(ft, 0); o.set(mv, ft ? ft.length : 0); return { head: o, qt: !!ft && String.fromCharCode(ft[8], ft[9], ft[10], ft[11]) === "qt  " }; };
+  const cutName = (V, n, raw, qt) => { const d = new Date(V.when || Date.now()), z = x => String(x).padStart(2, "0"), zm = V.zoom && V.zoom < 0.99 ? "_z" + Math.round(V.zoom * 100) : ""; return `swing_${d.getFullYear()}${z(d.getMonth() + 1)}${z(d.getDate())}_${z(d.getHours())}${z(d.getMinutes())}_${raw ? "原始" : n + "桿"}${zm}.${qt ? "mov" : "mp4"}`; };
+  const cutMeta = (V, its, raw) => map => { const m = t => (t == null || !(t === t) ? null : map(t)), ver = ((document.querySelector(".pmeta") || {}).textContent || "").match(/^v\d+/);
+    return { app: "mi_golf_task", ver: ver ? ver[0] : "", src: V.name || "", srcWhen: V.when || null, fd: V.fd || null, zoom: V.zoom || 1, raw: !!raw,
+      shots: its.map(it => { const S = it.s, k = S.keys || {}, b = S.box; return { n: shotNo(it), t0: m(S.t0), t1: m(S.t1), addr: m(k.addr), top: m(k.top), hit: m(k.hit), fin: m(k.fin), srcHit: k.hit != null ? +k.hit.toFixed(3) : null, chip: !!S.chip, box: b ? b.map(v => +(+v).toFixed(3)) : null }; }) }; };
+  /* 交出檔案：電腦直接下載；手機叫分享選單（被擋就留一顆「存到手機」）；除錯模式另外帶除錯紀錄 */
+  const deliver = async (O, file, fin) => { const extra = dbgFiles(), all = [file].concat(extra), dl1 = f => { const a = document.createElement("a"), u = URL.createObjectURL(f); a.href = u; a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); }, dl = () => all.forEach((f, i) => setTimeout(() => dl1(f), i * 400)), canAll = () => { try { return !!(navigator.canShare && navigator.canShare({ files: all })); } catch (e) { return false; } }, set = () => (canAll() ? all : [file]);
+    if (window.matchMedia && matchMedia("(hover: hover) and (pointer: fine)").matches) { dl(); O.txt.textContent += "・已下載到「下載」資料夾"; O.cx.remove(); const again = h("button", "sw-save", O.ov, "再下載一次"), cl = h("button", "sw-cxl", O.ov, "關閉"); again.type = cl.type = "button"; again.addEventListener("click", dl); cl.addEventListener("click", fin); return; }
+    try { if (navigator.canShare && navigator.canShare({ files: set() })) { await navigator.share({ files: set() }); dlog("直接分享", "ok " + set().length); if (!extra.length || canAll()) return fin(); } } catch (e) { dlog("直接分享", String(e && e.name || e)); }
+    O.cx.remove(); const sv = h("button", "sw-save need", O.ov, "存到手機"), cl = h("button", "sw-cxl", O.ov, "關閉"); sv.type = cl.type = "button"; cl.addEventListener("click", fin);
+    sv.addEventListener("click", async () => { try { if (navigator.canShare && navigator.canShare({ files: set() })) { await navigator.share({ files: set() }); if (!extra.length || canAll()) return fin(); return; } } catch (e) { if (e && e.name === "AbortError") return; dlog("分享失敗", String(e && e.name || e)); } dl(); fin(); });
+    if (extra.length && !canAll()) extra.forEach(f => { const b = h("button", "sw-cxl", O.ov, "存除錯紀錄"); b.type = "button"; b.addEventListener("click", async () => { try { if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f] }); return; } } catch (e) { if (e && e.name === "AbortError") return; } dl1(f); }); }); };
+  const saveCut = async (V, its, raw, done) => { root.classList.add("sw-busy"); let over = false; const fin = () => { if (over) return; over = true; root.classList.remove("sw-busy"); O.ov.remove(); done(); }, O = overlay(() => fin()); O.bar.remove(); O.txt.textContent = raw ? "準備原始檔…" : "剪接中…";
+    const t0 = performance.now(); let file = null, why = "", r = null;
+    try { const H = V.file ? await headOf(V.file) : null; if (!H) why = "不是 MP4／MOV"; else { r = SWING.mp4Cut(H.head, raw ? [{ t0: 0, t1: 1e9 }] : its.map(it => ({ t0: it.s.t0, t1: it.s.t1 })), cutMeta(V, raw ? [] : its, raw)); if (r.err) why = r.err; else file = new File([r.head].concat(r.ranges.map(([o, l]) => V.file.slice(o, o + l))), cutName(V, its.length, raw, H.qt), { type: H.qt ? "video/quicktime" : "video/mp4" }); } } catch (e) { why = String(e && e.message || e).slice(0, 160); }
+    if (over) return;
+    if (!file && raw && V.file) { file = V.file; why = "原檔照舊（" + why + "）"; }
+    dlog("存檔", { raw: !!raw, n: its.length, ok: !!file, why, size: file ? file.size : 0, src: V.file ? V.file.size : 0, segs: r && r.info ? r.info.segs.length : 0, ms: Math.round(performance.now() - t0) });
+    ST.lastCut = file ? { name: file.name, size: file.size, type: file.type, info: r && r.info, why } : { why };
+    if (!file) { O.txt.textContent = `這段影片不能剪接（${why}）。可以改存「原始檔」`; O.cx.textContent = "關閉"; return; }
+    O.txt.textContent = `做好了（${raw ? "原始檔" : its.length + " 桿"}・${(file.size / 1048576).toFixed(1)} MB・原畫質）`; O.ov.classList.add("done", "cut");
+    await deliver(O, file, fin); };
   /* ---- 回看 ---- */
   let halt = () => {}, flash = () => {};
   const build = () => {
@@ -2754,7 +2926,7 @@ const open = async (file, direct) => {
     const bRate = h("button", "sw-rt", ctl, ST.rate + "×"); bRate.setAttribute("aria-label", "播放速度");
     const tapIc = h("div", "sw-tapic", stage); h("i", "", tapIc);
     const row = h("div", "sw-row", panel), list = h("div", "sw-list", row);
-    const acts = h("div", "sw-acts", panel), bCmp = h("button", "", acts, "比較"), bSk = h("button", "", acts, "骨架"), bAn = h("button", "", acts, "分析"), bSave = h("button", "", acts, "存檔"), bAdd = h("button", "", acts, "主畫面");
+    const acts = h("div", "sw-acts", panel), bCmp = h("button", "", acts, "比較"), bSk = h("button", "", acts, "骨架"), bAn = h("button", "", acts, "分析"), bSave = h("button", "", acts, "存檔"), bAdd = h("button", "", acts, "主畫面"); /* 比較先暫停（使用者 2026-12-13 22:08）；第一階段只看切揮桿，資訊列（球的數字）也收起來 */ bCmp.style.display = "none"; root.classList.toggle("sw-s1", !SWING.CFG.stage2);
     /* 刪掉不要的一桿（打壞的、認錯的）：按兩下才刪，刪了可以復原；剩下的才算平均、才會存進「全部合成」 */
     ST.trash = (ST.trash || []).filter(x => ST.vids.indexOf(x.v) >= 0); const nKeep = ST.items.filter(x => !x.whole && x.v === A().v).length, nGone = ST.trash.filter(x => x.v === A().v).length;
     /* 刪除放在影片上、寫清楚是刪「揮桿」（使用者 2026-12-08：放在下面那一列會誤會是刪什麼）；按了先問一次 */
@@ -2924,16 +3096,17 @@ const open = async (file, direct) => {
       sv.addEventListener("click", async () => { try { if (navigator.canShare && navigator.canShare({ files: set() })) { await navigator.share({ files: set() }); if (!extra.length || canAll()) return close(); return; } } catch (e) { if (e && e.name === "AbortError") return; dlog("分享失敗", String(e && e.name || e)); }
         dl(); close(); }); rest(); };
     /* 存檔的選單：這一桿／（比較中）左右並排／全部合成一段 */
-    bSave.addEventListener("click", () => { if (bSave.classList.contains("wait")) return flash("全部分析完才能存檔"); pause(); if (stage.querySelector(".sw-menu.rowm")) return stage.querySelectorAll(".sw-menu").forEach(m => m.remove()); const all = ST.items.map((x, i) => (!x.whole && x.v === A().v ? i : -1)).filter(i => i >= 0), menu = menuAt("rowm sw-modal"), add = (t, f, c) => { const b = h("button", c || "", r, t); b.type = "button"; b.addEventListener("click", () => { menu.remove(); f(); }); };
-      h("b", "", menu, "要存哪些？" + (ST.skel ? "（含骨架）" : "")); const r = h("div", "sw-mrow", menu);
-      add(ST.whole ? "整段" : "這一桿", () => exportClips([ST.k], false)); if (B()) add("左右並排", () => exportClips([ST.k], true)); if (all.length > 1) add(`全部 ${all.length} 桿`, () => exportClips(all, false)); add("取消", () => {}, "cx"); });
+    /* 存檔（使用者 2026-12-13 22:04–22:08）：這一桿／全部 N 桿／原始檔，一律剪接、原畫質，不用等背景分析；有骨架的影片暫停（exportClips 留給第二階段） */
+    bSave.addEventListener("click", () => { pause(); if (stage.querySelector(".sw-menu.rowm")) return stage.querySelectorAll(".sw-menu").forEach(m => m.remove()); const V = A().v, its = ST.items.filter(x => !x.whole && x.v === V), menu = menuAt("rowm sw-modal"), add = (t, f, c) => { const b = h("button", c || "", r, t); b.type = "button"; b.addEventListener("click", () => { menu.remove(); f(); }); };
+      h("b", "", menu, "要存哪些？"); const r = h("div", "sw-mrow", menu);
+      if (!A().whole) add("這一桿", () => saveCut(V, [A()], false, build)); if (its.length > 1) add(`全部 ${its.length} 桿`, () => saveCut(V, its, false, build)); add("原始檔", () => saveCut(V, [], true, build)); add("取消", () => {}, "cx"); });
 
     let wasWide = wide(); const ro = () => { layout(); paint(); if (wide() !== wasWide) { wasWide = wide(); showSheet(); } }; addEventListener("resize", ro); const oldHalt = halt; halt = () => { oldHalt(); removeEventListener("resize", ro); };
     /* 背景分析的燈號：每一桿兩顆（動作、球），灰＝還沒輪到、紅＝分析中、綠＝做完；影片上方「分析中 n/N」；全部做完燈號和這一行都收起來，存檔、比較才能按 */
     const bgl = h("div", "sw-bgl", stage); bgl.style.display = "none";
     ST.bgPaint = S => { if (dead) return; const V = A().v, all = ST.items.filter(x => !x.whole && x.v === V && x.s.st), done = all.filter(x => x.s.st.mov === 2 && x.s.st.ball === 2).length, busy = done < all.length;
       lights.forEach(([it, lt]) => { const st = it.s.st, show = !!st && pend(it.v).length > 0; lt.style.display = show ? "" : "none"; /* 一桿一顆燈（使用者 2026-12-10 12:35：動作、球分兩顆太細）：灰＝還沒輪到、紅＝分析中、綠＝做完 */ if (show) lt.children[0].className = st.mov === 2 && st.ball === 2 ? "ok" : st.mov || st.ball ? "run" : ""; });
-      bgl.style.display = busy && !A().whole ? "" : "none"; bgl.textContent = `分析中 ${done}/${all.length}`; bSave.classList.toggle("wait", ST.bgBusy()); if (ST.cmp < 0 && !ST.picking) bCmp.classList.toggle("wait", ST.bgBusy());
+      bgl.style.display = busy && !A().whole ? "" : "none"; bgl.textContent = `分析中 ${done}/${all.length}`; if (ST.cmp < 0 && !ST.picking) bCmp.classList.toggle("wait", ST.bgBusy());
       if (S && (S === cur() || (B() && S === B().s))) { tapeFor(); layout(); drawBall(); drawAnn(); } if (S) showSheet(); };
     try { ST.bgPaint(); } catch (e) { dlog("燈號出錯", String(e && e.message || e).slice(0, 160)); } try { if (!A().whole) bgStart(A().v); } catch (e) { dlog("背景分析沒有開始", String(e && e.message || e).slice(0, 160)); }
     marksList(); tapeFor(); const on = list.children[ST.k]; if (on && on.scrollIntoView) on.scrollIntoView({ block: "nearest", inline: "center" });

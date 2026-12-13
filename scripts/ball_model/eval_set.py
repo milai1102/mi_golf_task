@@ -30,7 +30,7 @@ GRAB = """()=>({w:window.__swing.video?window.__swing.video.videoWidth:0,h:windo
  swings:window.__swing.items.filter(x=>!x.whole).map(x=>({hit:x.s.keys&&x.s.keys.hit,chip:!!x.s.chip,box:x.s.tbox||x.s.box,
   src:x.s.ball&&x.s.ball.src,gate:x.s.gate||'',fl:x.s.ball&&x.s.ball.q&&x.s.ball.q.fl,down:x.s.ball&&x.s.ball.down,o:x.s.ball&&x.s.ball.o,
   pts:x.s.ball?x.s.ball.pts.map(q=>({t:q.t,x:q.x,y:q.y,e:q.e?1:0})):[]})),
- log:(window.__swing.dbg||[]).filter(l=>/找球|追球|掃描|揮桿|補掃/.test(l))})"""
+ log:(window.__swing.dbg||[]).filter(l=>/找球|追球|掃描|揮桿|補掃|先給看|擊球聲/.test(l))})"""
 
 
 async def one(b, f):
@@ -40,10 +40,12 @@ async def one(b, f):
     if "--cpu" in sys.argv:  # 模擬比較慢的手機：CPU 慢 N 倍（Chrome DevTools 的節流）
         cdp = await pg.context.new_cdp_session(pg)
         await cdp.send("Emulation.setCPUThrottlingRate", {"rate": float(sys.argv[sys.argv.index("--cpu") + 1])})
-    await pg.goto("http://localhost:8765/reports/swing.html")
+    await pg.goto(os.environ.get("SWING_URL", "http://localhost:8765/reports/swing.html"))  # 另一份網站（例如改版前、改版後同時跑）
     await pg.evaluate("()=>{localStorage.setItem('__swing_delegate','CPU')}")
     if "--nonear" in sys.argv:  # 不用「近距離的球」（ball_near.js），和原本的比
         await pg.evaluate("()=>{localStorage.setItem('__swing_nonear','1')}")
+    if "--cfg" in sys.argv:  # 暫時改門檻（JSON，合併進 SWING.CFG），例如 --cfg '{"rescan":true}'
+        await pg.evaluate("c=>{localStorage.setItem('__swing_cfg',c)}", sys.argv[sys.argv.index("--cfg") + 1])
     if "--gatelog" in sys.argv:  # 出手關卡只記結果、不擋（看關卡擋掉了哪些線）
         await pg.evaluate("()=>{localStorage.setItem('__swing_gate','log')}")
     await pg.reload()
@@ -54,7 +56,7 @@ async def one(b, f):
     t0 = time.time()
     for i in range(900):
         await pg.wait_for_timeout(1000)
-        if await pg.evaluate("()=>window.__swing.items.length>0 && !document.querySelector('.sw-ov') && !window.__swing.bgBusy()"):
+        if await pg.evaluate("f=>window.__swing.items.length>0 && !document.querySelector('.sw-ov') && (f || !window.__swing.bgBusy())", "--fast" in sys.argv):  # --fast：進回看就停（只看找揮桿，不等背景分析）
             break
         if i > 20 and await pg.evaluate("()=>!!document.querySelector('.sw-empty') && !window.__swing.items.length"):
             break
