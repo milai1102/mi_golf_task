@@ -13,7 +13,7 @@
      3. 在 6–45° 裡找「球速和仰角最符合一般擊球」的那一個（球速越快仰角越低：θ ≈ 12° + 0.55×(62 − v)）。
      4. 用這組 v、θ、φ 算整段飛行（重力＋阻力＋上升力），投影回畫面畫出來。 */
   const flightFit = (obs, W, H, box, st, hit, fdt, C) => { if (!obs || obs.length < 2 || !box) return null; const f = (C.focal || 0.79) * H, cx = W / 2, camH = C.camH || 1, kD = C.kD || 0.0045, kL = C.kL || 0.004, D = Math.PI / 180;
-    const feet = (box[3] - 0.04 * (box[3] - box[2])) * H, hor = feet - (box[3] - box[2]) * H / 1.25 * camH / 1.75, y0 = st.y; if (!(y0 > hor + 0.03 * H)) return { bad: "地平線估不出來" };
+    const feet = (box[3] - 0.04 * (box[3] - box[2])) * H, hor = feet - (box[3] - box[2]) * H / 1.25 * camH / (C.personH || 1.75), y0 = st.y; if (!(y0 > hor + 0.03 * H)) return { bad: "地平線估不出來" };
     const Z0 = f * camH / (y0 - hor), X0 = (st.x - cx) * Z0 / f, prj = (X, Y, Z) => [cx + f * (X0 + X) / (Z0 + Z), hor - f * (Y - camH) / (Z0 + Z)], p0 = { x: st.x, y: y0 };
     const tF = Math.min(...obs.map(o => o.t)), E = obs.filter(o => o.t <= tF + 0.17); /* 用量到的頭 0.17 秒，不看擊球時間（擊球時間差一兩格） */ if (E.length < 2) return { bad: "出去的點太少" };
     let sx = 0, sy = 0, sw = 0; E.forEach(o => { const w = Math.hypot(o.x - p0.x, o.y - p0.y); sx += (o.x - p0.x) * w; sy += (o.y - p0.y) * w; sw += w * w; }); const ln = Math.hypot(sx, sy) || 1, ux = sx / ln, uy = sy / ln; if (uy > -0.2) return { bad: "不是往上飛" };
@@ -157,7 +157,7 @@
   /* 把拋物線算完到落地（使用者 2026-12-09 01:10：線在半空中就斷掉，要算到落地為止）：球飛遠了、太小，看不到之後，用最後 12 個點對時間配「左右等速、上下等加速」的拋物線接下去，這一段是算的（標 e，畫成虛線）。
      落地的高度：球往遠處飛，落點在畫面上比起點高、靠近地平線。地平線用人估（相機大約在 camH 公尺高，人的腳到頭是 1.75 公尺），落點放在地平線往起點 landK 的地方；沒有人的範圍就用起點的高度。
      配出來不是往下彎的、最高點還要 apexMax 秒以上才到、landMax 秒內落不了地的，不接（一號木這種一路往上的就是這樣） */
-  const drawn = sm.concat(dn), est = []; let gnd = null; { const y0 = og ? og.y * H : ch[0].y; let yL = y0; if (box) { const feet = (box[3] - 0.04 * (box[3] - box[2])) * H, hp = (box[3] - box[2]) * H / 1.25, hor = feet - hp * C.camH / 1.75; yL = hor < y0 ? hor + C.landK * (y0 - hor) : y0 - 0.02 * H; if (hor < y0) gnd = { hor: hor / H, y0: y0 / H }; }
+  const drawn = sm.concat(dn), est = []; let gnd = null; { const y0 = og ? og.y * H : ch[0].y; let yL = y0; if (box) { const feet = (box[3] - 0.04 * (box[3] - box[2])) * H, hp = (box[3] - box[2]) * H / 1.25, hor = feet - hp * C.camH / (C.personH || 1.75); yL = hor < y0 ? hor + C.landK * (y0 - hor) : y0 - 0.02 * H; if (hor < y0) gnd = { hor: hor / H, y0: y0 / H }; }
     const P = R.slice(-12), lastR = P[P.length - 1], m = P.length, i0 = lastR.i;
     /* 只看到剛過最高點一點點的不接拋物線（使用者 2026-12-11 15:46：一號木的線掉得太快，明顯不合理）：往遠處飛的球在畫面上很快就到最高、之後慢慢往下飄好幾秒；拿這一小段配畫面上的拋物線，會變成一兩秒就砸到地上。
        看得到的下降不到上升高度的 dnMin 就當成「只看到往上」，交給物理模型（時間照真的飛行算）；切球、短的高拋球看得到一路掉下來，照舊接拋物線。        球飛出畫面上緣（outTop：看不到最高點）不算「只看到一點點」：量到的上升被畫面切掉，比例沒有意義，掉回來的那一段是真的，照舊接拋物線（使用者 2026-12-12 12:04：高拋的挖起桿線在半空中斷掉） */

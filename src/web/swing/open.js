@@ -1,5 +1,6 @@
   /* ---- 選了影片：分析後加進清單（可以再加第二段影片，拿來和第一段比較） ---- */
-  const open = async (file, direct) => {
+  const fileZoom = f => { const m = /_z(\d{2,3})(?=[._])/.exec((f && f.name) || ""); const z = m ? +m[1] / 100 : 1; return z > 0.3 && z < 1 ? z : 1; };
+const open = async (file, direct) => {
     if (ST.camStop && !direct) { try { ST.camStop(); } catch (e) {} } if (!direct) ST.rawRec = null; ST.vids.forEach(v => { if (v.bg && !ST.cmpWith) v.bg.x = true; }); ST.tok.x = true; const tok = ST.tok = { x: false }; halt();
     /* 從主畫面選了新的影片（或錄了新的）：先把舊影片整個放掉再開始。手機同時開著好幾支影片，新的那一支可能解不出來、分析到一半出錯，
        結果畫面又回到舊影片（使用者 2026-12-08 20:25：先處理 3 秒那段，回主畫面選第二段，出來的還是原來那 3 秒）。放掉之後不管成功失敗，都不可能再看到舊的 */
@@ -47,7 +48,7 @@
     /* 掃完就先給看（使用者 2026-12-09：不要讓人乾等）：每一桿的關鍵畫面校正、找球改到背景一桿一桿做（bgStart）。
        比較用的另一段（從這裡存出去的一桿，很短）照舊全部做完才顯示 */
     let noPrg = ""; try { noPrg = localStorage.getItem("__swing_noprog") || ""; } catch (e) {} const useProg = !ST.cmpWith && !noPrg && D.swings.length <= 40;
-    const cutsD = direct && ST.camCuts && ST.camCuts.length > 1 ? ST.camCuts : null; D.swings.forEach(S => { S.club = ST.club; S.zoom = direct ? ST.camZoom || 1 : 1; if (cutsD && S.keys) { /* 暫停過的錄影：片段不跨段，球桿用那一段選的 */ let a = 0; cutsD.forEach((c, q) => { if (c.t <= S.keys.hit + 0.05) a = q; }); S.club = cutsD[a].club; S.t0 = Math.max(S.t0, cutsD[a].t + 0.02); if (cutsD[a + 1]) S.t1 = Math.min(S.t1, cutsD[a + 1].t - 0.02); } S.box = SWING.bbox(res.samples, S); S.tbox = SWING.bbox(res.samples, S, true); S.st = useProg ? { mov: 0, ball: 0 } : { mov: 2, ball: 2 }; });
+    const cutsD = direct && ST.camCuts && ST.camCuts.length > 1 ? ST.camCuts : null; D.swings.forEach(S => { S.club = ST.club; S.zoom = direct ? ST.camZoom || 1 : fileZoom(file); if (cutsD && S.keys) { /* 暫停過的錄影：片段不跨段，球桿用那一段選的 */ let a = 0; cutsD.forEach((c, q) => { if (c.t <= S.keys.hit + 0.05) a = q; }); S.club = cutsD[a].club; S.t0 = Math.max(S.t0, cutsD[a].t + 0.02); if (cutsD[a + 1]) S.t1 = Math.min(S.t1, cutsD[a + 1].t - 0.02); } S.box = SWING.bbox(res.samples, S); S.tbox = SWING.bbox(res.samples, S, true); S.st = useProg ? { mov: 0, ball: 0 } : { mov: 2, ball: 2 }; });
     if (!useProg && D.swings.length <= 40) for (let i = 0; i < D.swings.length; i++) { if (tok.x) return; step(`校正關鍵畫面 ${i + 1}/${D.swings.length}`); O.txt.textContent = `校正關鍵畫面 ${i + 1}/${D.swings.length}`; O.fill.style.width = Math.round(100 * i / D.swings.length) + "%"; const rt = { dead: false, get x() { return tok.x || this.dead; } };
       D.swings[i].box = SWING.bbox(res.samples, D.swings[i]); D.swings[i].tbox = SWING.bbox(res.samples, D.swings[i], true);
       try { await within(refine(video, D.swings[i], rt, res.fd), 40000); } catch (e) { rt.dead = true; console.error(e); ST.log.push("校正失敗 " + (e && e.message || e)); await sleep(300); }
