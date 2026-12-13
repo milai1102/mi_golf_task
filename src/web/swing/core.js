@@ -145,6 +145,26 @@ const SWING = (() => {
         let prevEnd = 0; out.forEach(o => { if (o.keys.hit < tTop && o.t1 > prevEnd) prevEnd = o.t1; }); if (tTake < prevEnd - 0.01 && out.some(o => o.keys.hit < tTop && o.keys.fin + 0.3 > tTake)) continue;
         let t0 = Math.max(0, Math.min(tHit - C.preHit, tTake - C.pre)), t1 = Math.max(tHit + C.postHit, tFin + C.post); if (dur) t1 = Math.min(t1, dur);
         out.push({ t0, t1, lim: 0, loose: false, soft: true, chip: true, keys: { addr: Math.max(t0, tTake - 0.3), take: Math.min(tTake, tTop), top: tTop, hit: tHit, fin: tFin } }); pa = fi; } }
+    /* 2d. 推桿式的短切（使用者 2026-12-13 12:40：室內切了五六球、練習場短切揮了很多次，都抓不到）：上桿幾乎沒有抬手（比站姿高不到 riseChip），
+       擊球就在站姿的高度，看得到的只有送桿——站好不動 → 雙手往上 riseThru → 在上面停住 holdThru 秒 → 再放回來。
+       沒停住的（晃桿）、身體在走的（放球、走路）不收；和上面已經找到的重疊也不收 */
+    /* 只在這段影片沒有找到任何全揮桿時用（測試集：全揮桿的影片裡，擊球前的試揮上桿、對準時抬桿、走進打擊位，形狀都一樣，加進來多了 20 幾桿假的；姿勢分不出來，球有沒有被打走要看畫面，還沒做） */
+    if (C.chip !== false && C.thru !== false && !out.some(o => !o.chip)) { const hzr = C.hz, W2 = Math.round(2 * hzr), need = Math.max(2, Math.round((C.stillThru || C.stillMin) * hzr)), upN = Math.max(2, Math.round((C.upThru || 0.6) * hzr)), hold = Math.max(2, Math.round((C.holdThru || 0.25) * hzr)), cw = (i, x) => rejected.push({ t: T(i), why: x }), inOld = ti => out.some(o => ti >= o.keys.take - 0.3 && ti <= o.keys.fin + 0.3), rise = C.riseThru || 0.22;
+      for (let k = 2; k < n - 3; k++) { if (!(h[k] === h[k])) continue;
+        const w = []; for (let i = Math.max(0, k - W2); i < k; i++) if (h[i] === h[i]) w.push(h[i]); if (w.length < 5) continue; w.sort((p, q) => p - q); const base = w[Math.floor(w.length * 0.2)];
+        if (!(Math.abs(h[k] - base) <= 0.1 && h[k + 1] === h[k + 1] && h[k + 1] > h[k])) continue;
+        let pk = -1; for (let i = k + 1; i <= Math.min(n - 1, k + upN); i++) if (h[i] === h[i] && (pk < 0 || h[i] > h[pk])) pk = i; if (pk < 0 || !(h[pk] - base >= rise)) continue; for (let i = pk + 1; i <= Math.min(n - 1, pk + upN); i++) { if (!(h[i] === h[i])) continue; if (h[i] < h[pk] - 0.03) break; if (h[i] > h[pk]) pk = i; } if (h[pk] >= (C.thruTop || C.top)) continue;
+        let a0 = pk, a1 = pk; const lvl = h[pk] - 0.15 * (h[pk] - base); while (a0 - 1 > k && h[a0 - 1] === h[a0 - 1] && h[a0 - 1] >= lvl) a0--; while (a1 + 1 < n && (!(h[a1 + 1] === h[a1 + 1]) || h[a1 + 1] >= lvl)) a1++; if (a1 - a0 + 1 < hold) { cw(pk, "送桿式：沒有停住"); continue; }
+        let back = -1; for (let i = a1 + 1; i <= Math.min(n - 1, a1 + Math.round(2 * hzr)); i++) if (h[i] === h[i] && h[i] - base <= 0.35 * (h[pk] - base)) { back = i; break; } if (back < 0) { cw(pk, "送桿式：沒有放回來"); continue; }
+        let take = -1, cnt = 0; for (let i = k; i >= Math.max(0, k - Math.round(C.backMax * hzr)); i--) { const still = h[i] === h[i] && Math.abs(h[i] - base) <= 0.12 && v[i] === v[i] && v[i] < C.stillV && !(G.bv[i] > C.stillB); if (still) { cnt++; if (cnt >= need) { take = i + cnt - 1; break; } } else cnt = 0; } if (take < 0 || take < k - Math.round(1.0 * hzr)) { cw(pk, "送桿式：沒有站姿"); continue; } /* 站好要緊接在送桿前面；晃桿一下接一下，中間沒有站好 */
+        { let lo = 1e9, hb = -1e9, tr = 0, nt = 0; for (let i = Math.max(0, k - Math.round(0.5 * hzr)); i <= back; i++) { const b = G.b[i]; if (b === b) { lo = Math.min(lo, b); hb = Math.max(hb, b); } if (G.tr[i] > 0) { tr += G.tr[i]; nt++; } } if (nt && hb - lo > (C.bodyChip || 0.5) * tr / nt) { cw(pk, "送桿式：身體在移動"); continue; } }
+        let kk = k; for (let i = k + 1; i < a0; i++) if (h[i] === h[i] && h[i] - base <= 0.1) kk = i; /* 擊球＝開始往上送桿前，最後一次在站姿高度 */
+        /* 放回來之後 0.8 秒內又往上（而且剛剛那一段停不到 0.5 秒）：剛剛那一段其實是上桿，擊球是放回來那一下，送桿是後面那一段；停很久的是送桿，之後的小動作不管 */
+        let tHit = T(kk), tFin = T(a0), nx = -1; if ((a1 - a0) / hzr < 0.5) { let m = back; for (let i = back + 1; i <= Math.min(n - 1, back + Math.round(0.8 * hzr)); i++) { if (!(h[i] === h[i])) continue; if (h[i] < h[m]) m = i; if (h[i] - h[m] >= 0.6 * rise && (nx < 0 || h[i] > h[nx])) nx = i; } }
+        if (nx >= 0) { let lo = back; for (let i = back; i < nx; i++) if (h[i] === h[i] && h[i] < h[lo]) lo = i; tHit = T(lo); tFin = T(nx); }
+        const tTake = Math.max(T(take), tHit - 0.8); if (inOld(tHit) || inOld(tFin) || inOld(T(k)) || inOld(T(pk))) { k = Math.max(back, nx); continue; }
+        let t0 = Math.max(0, tHit - C.preHit), t1 = Math.max(tHit + C.postHit, tFin + C.post); if (dur) t1 = Math.min(t1, dur);
+        out.push({ t0, t1, lim: 0, loose: false, soft: true, chip: true, thru: true, keys: { addr: Math.max(t0, tTake - 0.3), take: tTake, top: tHit, hit: tHit, fin: tFin } }); k = Math.max(back, nx); } }
     out.sort((p, q) => p.t0 - q.t0);
     for (let i = 0; i + 1 < out.length; i++) if (out[i].t1 > out[i + 1].t0) out[i].t1 = Math.max(out[i].keys.fin + 0.2, out[i + 1].t0);
     return { swings: out, rejected, grid: G };
