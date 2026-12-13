@@ -15,6 +15,7 @@ swing/ball_late.js
 swing/ui_base.js
 swing/analyze.js
 swing/camera.js
+swing/camtest.js
 swing/open.js
 swing/review.js
 boot.js
