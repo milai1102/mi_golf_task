@@ -217,7 +217,7 @@
     /* 存檔（使用者 2026-12-13 22:04–22:08）：這一桿／全部 N 桿／原始檔，一律剪接、原畫質，不用等背景分析；有骨架的影片暫停（exportClips 留給第二階段） */
     bSave.addEventListener("click", () => { pause(); if (stage.querySelector(".sw-menu.rowm")) return stage.querySelectorAll(".sw-menu").forEach(m => m.remove()); const V = A().v, its = ST.items.filter(x => !x.whole && x.v === V), menu = menuAt("rowm sw-modal"), add = (t, f, c) => { const b = h("button", c || "", r, t); b.type = "button"; b.addEventListener("click", () => { menu.remove(); f(); }); };
       h("b", "", menu, "要存哪些？"); const r = h("div", "sw-mrow", menu);
-      if (!A().whole) add("這一桿", () => saveCut(V, [A()], false, build)); if (its.length > 1) add(`全部 ${its.length} 桿`, () => saveCut(V, its, false, build)); add("原始檔", () => saveCut(V, [], true, build)); add("取消", () => {}, "cx"); });
+      if (!A().whole) add("這一桿", () => saveCut(V, [A()], false, build)); if (its.length > 1) add(`全部 ${its.length} 桿`, () => saveCut(V, its, false, build)); add("原始檔", () => saveCut(V, [], true, build)); add("取消", () => {}, "cx"); /* 除錯模式：最下面一行小字「複製除錯紀錄」，按了只複製、選單不關（使用者 2026-12-14 02:28–02:30） */ if (dbgOn()) { const lk = h("button", "sw-mlink", menu, "複製除錯紀錄"); lk.type = "button"; lk.addEventListener("click", e => { e.stopPropagation(); dbgCopy(lk); }); } });
 
     let wasWide = wide(); const ro = () => { layout(); paint(); if (wide() !== wasWide) { wasWide = wide(); showSheet(); } }; addEventListener("resize", ro); const oldHalt = halt; halt = () => { oldHalt(); removeEventListener("resize", ro); };
     /* 背景分析的燈號：每一桿兩顆（動作、球），灰＝還沒輪到、紅＝分析中、綠＝做完；影片上方「分析中 n/N」；全部做完燈號和這一行都收起來，存檔、比較才能按 */

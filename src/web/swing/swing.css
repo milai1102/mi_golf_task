@@ -376,3 +376,8 @@
 
 /* 整段（找不到揮桿）的說明：疊在影片上緣，不把下面的按鍵擠出畫面 */
 .sw-err.sw-onv{position:absolute;left:10px;right:10px;top:10px;z-index:4;margin:0;font-size:14px;padding:8px 12px;background:rgba(40,22,16,.88);color:#fff;border-color:rgba(255,160,120,.7)}
+
+/* 除錯卡片關著時只有一排：標題列裡的「複製紀錄」小字；存檔選單最下面的「複製除錯紀錄」小字（使用者 2026-12-14） */
+.sw-dk .sw-dkc{font:inherit;font-size:13px;color:var(--muted);background:transparent;border:0;padding:6px 4px;margin-right:4px;cursor:pointer;white-space:nowrap;text-decoration:underline;text-underline-offset:3px}
+.sw-dk .sw-dkc[hidden]{display:none}
+.sw-menu .sw-mlink{display:block;margin:10px auto 0;padding:8px 12px;background:transparent;border:0;color:rgba(255,255,255,.75);font:inherit;font-size:14px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
