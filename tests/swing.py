@@ -45,7 +45,7 @@ async def main():
         dz = await pg.evaluate("()=>{const n=document.querySelector('.sw-start .sw-note'),c=document.querySelector('.sw-dcard'),r=c&&c.getBoundingClientRect();return {note:!!n,card:!!c,fit:!!r&&r.left>=0&&r.right<=innerWidth,ver:c?c.querySelector('.sw-ver').textContent:'',copy:getComputedStyle(document.querySelector('.sw-dcard .sw-dbg')).display,tests:[...document.querySelectorAll('.sw-dcard .sw-ctest')].every(x=>x.hidden),files:window.__swing.dbgFiles().length}}")
         check("不上傳的說明在兩顆大按鍵下面；最下面是「除錯模式」卡片（寫版本），預設關、「複製除錯紀錄」一直在（使用者 2026-12-12 18:48）、相機測試和畫質切換藏著、沒有多的檔", dz["note"] and dz["card"] and dz["fit"] and dz["ver"].startswith("v") and dz["copy"] != "none" and dz["tests"] and dz["files"] == 0, str(dz))
         await pg.locator(".sw-dsw").click(); dz = await pg.evaluate("()=>({on:localStorage.getItem('mi-swing-debug'),copy:getComputedStyle(document.querySelector('.sw-dcard .sw-dbg')).display,f:window.__swing.dbgFiles().map(x=>x.name+':'+x.type)})")
-        check("打開除錯模式：記在這台裝置、出現「複製除錯紀錄」、存檔會多一個除錯紀錄的文字檔（選影片的沒有原始錄影）", dz["on"] == "1" and dz["copy"] != "none" and len(dz["f"]) == 1 and dz["f"][0].endswith(".txt:text/plain"), str(dz))
+        check("打開除錯模式：記在這台裝置、出現「複製除錯紀錄」、存檔不帶除錯紀錄檔（使用者 2026-12-14 02:00：用複製就好）", dz["on"] == "1" and dz["copy"] != "none" and len(dz["f"]) == 0, str(dz))
         await pg.locator(".sw-dsw").click(); check("再按一次關掉", await pg.evaluate("()=>localStorage.getItem('mi-swing-debug')") is None)
         tabs = await pg.evaluate("()=>[...document.querySelectorAll('#ptabs a')].map(a=>a.textContent)")
         check("頁籤有「錄影」", "錄影" in tabs, tabs)

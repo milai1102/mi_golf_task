@@ -41,11 +41,12 @@ async def main():
             # 一桿都找不到也進回看、整段當一桿，存檔選「原始檔」（使用者 2026-12-13 22:08）
             wh = await pg.evaluate("()=>({items:window.__swing.items.map(x=>!!x.whole),note:window.__swing.vids[0]&&window.__swing.vids[0].note||''})"); check("假畫面裡沒有人：照樣進回看、整段當一桿，寫出原因", wh["items"] == [True] and "找不到" in wh["note"], wh)
             ly = await pg.evaluate("()=>{const a=document.querySelector('.sw-acts').getBoundingClientRect(),n=document.querySelector('.sw-onv');return {bottom:Math.round(a.bottom),h:innerHeight,onv:!!n}}"); check("整段的說明疊在影片上，「存檔」「主畫面」都在畫面裡（使用者 2026-12-14 01:46：被擠到畫面外）", ly["onv"] and ly["bottom"] <= ly["h"], ly)
+            dis = await pg.evaluate("()=>[...document.querySelectorAll('.sw-acts button')].filter(b=>b.disabled).map(b=>b.textContent)"); check("畫面裡沒有人：「骨架」「分析」灰掉（使用者 2026-12-14 01:58）", "骨架" in dis and "分析" in dis, dis)
             await pg.locator(".sw-acts button", has_text="存檔").click(); await pg.wait_for_timeout(300); mb = await pg.locator(".sw-menu button").all_inner_texts(); check("整段的存檔選單只有「原始檔」和「取消」", mb == ["原始檔", "取消"], mb); await pg.screenshot(path=O + "raw.png")
             async with pg.expect_download(timeout=8000) as dl: await pg.locator(".sw-menu button", has_text="原始檔").click()
             d = await dl.value; lc = await pg.evaluate("()=>window.__swing.lastCut"); check("存下來的是整段原始錄影（剪接、第一格在 0 秒）", "原始" in d.suggested_filename and lc and lc.get("info") and lc["info"]["raw"], (d.suggested_filename, lc and lc.get("why")))
             await pg.locator(".sw-ov button", has_text="關閉").click(); await pg.wait_for_timeout(300)
-            df = await pg.evaluate("()=>{localStorage.setItem('mi-swing-debug','1');const f=window.__swing.dbgFiles().map(x=>x.name);localStorage.removeItem('mi-swing-debug');return f}"); check("除錯模式開著時只多帶除錯紀錄（原始錄影改成存檔選「原始檔」）", len(df) == 1 and df[0].endswith(".txt"), df)
+            df = await pg.evaluate("()=>{localStorage.setItem('mi-swing-debug','1');const f=window.__swing.dbgFiles().map(x=>x.name);localStorage.removeItem('mi-swing-debug');return f}"); check("存檔不帶除錯紀錄的檔案（用「複製除錯紀錄」，使用者 2026-12-14 02:00）", len(df) == 0, df)
         if WANT is not None: check("分析成功後，暫存的錄影清掉了", await pg.evaluate("async()=>!(await window.__swing.rec.pending())"))
         # 保險：錄到一半網頁被關掉（重新載入）→ 下次打開問要不要繼續
         await pg.reload(); await pg.wait_for_timeout(600)
