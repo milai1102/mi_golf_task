@@ -29,7 +29,7 @@
     /* 按鈕寫「按了會變成什麼」，前面加圖示（使用者 2026-12-10 12:27：「原始畫面」看不懂）：放大時寫「看全景」（往外擴的箭頭），全景時寫「放大到人」（往內縮的箭頭） */
     if (panes.length === 1 && !A().whole && cur().box) { const zb = h("button", "sw-zm", stage); zb.type = "button"; const zl = () => { zb.innerHTML = (ST.zoom ? ICO.zoomOut : ICO.zoomIn) + "<span>" + (ST.zoom ? "看全景" : "放大到人") + "</span>"; zb.setAttribute("aria-label", ST.zoom ? "看全景" : "放大到人"); }; zl(); zb.addEventListener("click", e => { e.stopPropagation(); ST.zoom = !ST.zoom; zl(); layout(); drawSkel(); drawAnn(); }); }
 
-    if (ST.note) h("p", "sw-err", panel, ST.note);
+    /* 整段（找不到揮桿）的說明疊在影片上面，不佔下面的位置（使用者 2026-12-14 01:46：說明卡把「存檔」「主畫面」擠到畫面外，離不開也存不了） */ if (ST.note) h("p", "sw-err sw-onv", stage, ST.note);
     const msg = h("p", "sw-msg", panel); msg.style.display = "none"; let msgT = 0; flash = (t, ms) => { msg.textContent = t; msg.style.display = t ? "" : "none"; clearTimeout(msgT); if (t && !ST.picking) msgT = setTimeout(() => (msg.style.display = "none"), ms || 3500); };
     const keys = h("div", "sw-keys", stage), kb = {};
     KEYS.forEach(([k, name]) => { const b = h("button", "", keys, name); b.type = "button"; kb[k] = b; b.addEventListener("click", () => { const K = cur().keys; if (!K) return; pause(); ST.tipK = k; go(K[k]); }); });

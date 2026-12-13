@@ -40,6 +40,7 @@ async def main():
         else:
             # 一桿都找不到也進回看、整段當一桿，存檔選「原始檔」（使用者 2026-12-13 22:08）
             wh = await pg.evaluate("()=>({items:window.__swing.items.map(x=>!!x.whole),note:window.__swing.vids[0]&&window.__swing.vids[0].note||''})"); check("假畫面裡沒有人：照樣進回看、整段當一桿，寫出原因", wh["items"] == [True] and "找不到" in wh["note"], wh)
+            ly = await pg.evaluate("()=>{const a=document.querySelector('.sw-acts').getBoundingClientRect(),n=document.querySelector('.sw-onv');return {bottom:Math.round(a.bottom),h:innerHeight,onv:!!n}}"); check("整段的說明疊在影片上，「存檔」「主畫面」都在畫面裡（使用者 2026-12-14 01:46：被擠到畫面外）", ly["onv"] and ly["bottom"] <= ly["h"], ly)
             await pg.locator(".sw-acts button", has_text="存檔").click(); await pg.wait_for_timeout(300); mb = await pg.locator(".sw-menu button").all_inner_texts(); check("整段的存檔選單只有「原始檔」和「取消」", mb == ["原始檔", "取消"], mb); await pg.screenshot(path=O + "raw.png")
             async with pg.expect_download(timeout=8000) as dl: await pg.locator(".sw-menu button", has_text="原始檔").click()
             d = await dl.value; lc = await pg.evaluate("()=>window.__swing.lastCut"); check("存下來的是整段原始錄影（剪接、第一格在 0 秒）", "原始" in d.suggested_filename and lc and lc.get("info") and lc["info"]["raw"], (d.suggested_filename, lc and lc.get("why")))
