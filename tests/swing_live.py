@@ -1,0 +1,28 @@
+"""邊錄邊算的測試（使用者 2026-12-14 02:43–02:47：按停止之後一秒內看到切好的揮桿）。
+用 Chromium 的假相機播一段實拍（y4m），錄 N 秒、按停止，量「停止到可看」幾毫秒、找到幾桿；同一段再關掉邊錄邊算跑一次比較。
+    python3 tests/swing_live.py 影片.y4m 錄幾秒 至少幾桿 [--cpu 4] [--empty]
+--cpu N：CPU 慢 N 倍（模擬手機）；--empty：用內建的假畫面（沒有人），只量基本的延遲。
+先在專案根目錄開 python3 -m http.server 8765。"""
+import asyncio, sys, json
+from playwright.async_api import async_playwright
+Y4M = sys.argv[1]; SECS = float(sys.argv[2]); WANT = int(sys.argv[3]); CPU = float(sys.argv[sys.argv.index("--cpu") + 1]) if "--cpu" in sys.argv else 1; EMPTY = "--empty" in sys.argv
+async def run(p, live):
+    args = ["--autoplay-policy=no-user-gesture-required", "--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream"] + ([] if EMPTY else ["--use-file-for-fake-video-capture=" + Y4M])
+    b = await p.chromium.launch(args=args); ctx = await b.new_context(viewport={"width": 393, "height": 740}, permissions=["camera"]); pg = await ctx.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)[:200]))
+    await pg.goto("http://localhost:8765/reports/swing.html"); await pg.evaluate("l=>{localStorage.setItem('__swing_delegate','CPU');localStorage.setItem('__swing_cfg',JSON.stringify(l?{}:{live:false}))}", live); await pg.reload(); await pg.wait_for_timeout(1500)
+    if CPU > 1:
+        cdp = await ctx.new_cdp_session(pg); await cdp.send("Emulation.setCPUThrottlingRate", {"rate": CPU})
+    await pg.locator(".sw-pcam").click(); await pg.locator(".sw-rec:not([disabled])").wait_for(timeout=20000); await pg.wait_for_timeout(1500)
+    await pg.locator(".sw-rec").click(); await pg.wait_for_timeout(int(SECS * 1000)); await pg.locator(".sw-rec").click()
+    for i in range(600):
+        await pg.wait_for_timeout(100)
+        if await pg.evaluate("()=>window.__swing.items.length>0 && !document.querySelector('.sw-ov')"): break
+    r = await pg.evaluate("()=>({n:window.__swing.items.filter(x=>!x.whole).length,ms:window.__swing.stopToView,t:(window.__swing.lastSamples||[]).filter(Boolean).slice(0,3).map(z=>z.t),dens:(()=>{const c={};(window.__swing.lastSamples||[]).filter(Boolean).forEach(z=>{const k=Math.floor(z.t);c[k]=(c[k]||0)+1});return c})(),rej:(window.__swing.last&&window.__swing.last.rejected||[]).map(r=>[r.t||r.at,r.why||r.reason]),sw:(window.__swing.last&&window.__swing.last.swings||[]).map(s=>s.hit||s.t),log:(window.__swing.dbg||[]).filter(l=>/邊錄邊算|停止到可看|解碼掃描|先給看|補算/.test(l))})")
+    await b.close(); r["errs"] = errs; return r
+async def main():
+    async with async_playwright() as p:
+        a = await run(p, True); c = await run(p, False)
+    print("邊錄邊算：", json.dumps(a, ensure_ascii=False)); print("關掉：", json.dumps(c, ensure_ascii=False))
+    ok = a["ms"] is not None and a["ms"] <= 1000 and a["n"] >= WANT and not a["errs"]
+    print(("全部通過" if ok else "沒過") + f"：停止到可看 {a['ms']} ms（關掉時 {c['ms']} ms），找到 {a['n']} 桿（關掉時 {c['n']}），CPU 慢 {CPU} 倍")
+asyncio.run(main())

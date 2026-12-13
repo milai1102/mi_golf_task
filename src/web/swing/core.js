@@ -41,7 +41,7 @@ const SWING = (() => {
     cmpMax: 8,       /* 比較用的另一段影片最長幾秒（從這裡存出去的一桿約 5.3 秒） */
     stage2: false,   /* 第二階段（找球、紅線、距離）：使用者 2026-12-13 21:50 把研究拆成兩段，第一段只切揮桿，找球的程式留著、流程先不跑 */
     snd: false,      /* 擊球聲補找揮桿（sound.js）：2026-12-14 測試集多切 13 桿（noball 也多 1 桿）、每段多花 7–60 秒，先關；只當錨點，等姿勢那一邊做好再看 */
-    decode: true,    /* 掃描先試 WebCodecs 自己解碼（decode.js），每一格都拿得到、跟手機快慢無關；不支援才邊播邊取 */
+    decode: true, live: true, liveBusy: 0.5,    /* 掃描先試 WebCodecs 自己解碼（decode.js），每一格都拿得到、跟手機快慢無關；不支援才邊播邊取 */
     grid: true,      /* 掃描用固定的取樣時間：有動作每 1/12 秒、沒動作每 1/5 秒，都對齊整數倍的時間點，同一段影片每次取到同樣的畫格（不再是送來幾格算幾格） */
     rescan: false    /* 補掃（找完再回頭密一點重掃）：使用者 2026-12-13 22:04 嫌慢；先關，測試集驗證過不會漏更多才定案 */
   }, ((typeof REPORT !== "undefined" && REPORT.sections.find(x => x.kind === "swing")) || { data: {} }).data.cfg || {}, (() => { try { return JSON.parse(localStorage.getItem("__swing_cfg") || "{}"); } catch (e) { return {}; } })());
