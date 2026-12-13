@@ -117,8 +117,8 @@ SWING.launchGate = (r, W, H, hit, o) => {
   if (!r || !r.rw || !r.rw.length) return "出手沒看到球";
   const P = r.rw.filter(p => p[2] > hit - 0.02).sort((a, b) => a[2] - b[2]); if (!P.length) return "出手沒看到球";
   const near = P.filter(p => p[2] <= P[0][2] + C.gateWin); if (P[0][2] > hit + 0.25) return "出手沒看到球";
-  const og = r.o || r.tee, tee = og && og.x > 0.02 && og.x < 0.98 ? [og.x * W, og.y * H] : null;
-  if (near.length < (tee ? C.gateN : C.gateNoTee)) return tee ? "出手只看到幾格" : "沒找到球座、出手只看到幾格";
+  /* 球座只認真的找到的那一顆（src 是 tee／ball 或另外帶回來的 r.tee）；ext 的起點是沿著線往地面延伸出來的，不是球座（2026-12-13 v200：練習場 30 碼切球兩桿因此被擋） */ const og = (r.src === "tee" || r.src === "ball") ? r.o : r.tee, tee = og && og.x > 0.02 && og.x < 0.98 ? [og.x * W, og.y * H] : null;
+  /* 每秒 30 格時 0.3 秒只有 9 格，所以「找不到球座要更長一串」看整條，不看前 0.3 秒（2026-12-13 v200：練習場切球被這條擋掉一半） */ if (near.length < C.gateN) return tee ? "出手只看到幾格" : "沒找到球座、出手只看到幾格"; if (!tee && P.length < C.gateNoTee) return "沒找到球座、整條太短";
   const O = tee || P[0], K = near.slice(0, Math.min(near.length, 8)), d = p => Math.hypot(p[0] - O[0], p[1] - O[1]);
   for (let i = 1; i < K.length; i++) if (d(K[i]) <= d(K[i - 1])) return "出手的點沒有越走越遠";
   const ang = (a, b) => Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI, dif = (x, y) => { const z = Math.abs(x - y) % 360; return z > 180 ? 360 - z : z; };
