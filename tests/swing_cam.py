@@ -38,19 +38,25 @@ async def main():
             v = await pg.evaluate("()=>window.__swing.vids.map(v=>({name:v.name,dur:v.dur}))"); check(f"錄下來的影片走同一套流程，找到 {WANT} 桿", n == WANT and v and v[0]["name"].startswith("camera_") and v[0]["dur"] > 3, (n, v))
             await pg.locator(".sw-acts button").nth(4).click(); await pg.wait_for_timeout(300); check("「主畫面」：選影片、開相機錄、回到剛才的影片", await pg.locator(".sw-pick.need").count() == 1 and await pg.locator(".sw-pcam").count() == 1 and await pg.locator(".sw-hback").count() == 1); await pg.locator(".sw-hback").click(); await pg.wait_for_timeout(500)
         else:
-            em = await pg.locator(".sw-err").text_content() if await pg.locator(".sw-err").count() else ""; check("假畫面裡沒有人：不收，寫出原因", n == 0 and ("找不到" in em), em)
-            rb = await pg.evaluate("()=>{const b=document.querySelector('.sw-raw');if(!b)return null;const r=b.getBoundingClientRect();return {t:b.textContent,fit:r.left>=0&&r.right<=innerWidth&&b.scrollWidth<=b.clientWidth+1}}"); check("沒找到揮桿時可以把整段錄影存下來，按鈕沒有被截斷", bool(rb) and "MB" in rb["t"] and rb["fit"], rb); await pg.screenshot(path=O + "raw.png")
-            async with pg.expect_download(timeout=8000) as dl: await pg.locator(".sw-raw").click()
-            d = await dl.value; check("存下來的是錄影檔", d.suggested_filename.startswith("camera_"), d.suggested_filename)
-            df = await pg.evaluate("()=>{localStorage.setItem('mi-swing-debug','1');const f=window.__swing.dbgFiles().map(x=>x.name);localStorage.removeItem('mi-swing-debug');return f}"); check("除錯模式開著時，開相機錄的會多帶原始錄影和除錯紀錄兩個檔", len(df) == 2 and df[0].startswith("camera_") and df[1].endswith(".txt"), df)
+            # 一桿都找不到也進回看、整段當一桿，存檔選「原始檔」（使用者 2026-12-13 22:08）
+            wh = await pg.evaluate("()=>({items:window.__swing.items.map(x=>!!x.whole),note:window.__swing.vids[0]&&window.__swing.vids[0].note||''})"); check("假畫面裡沒有人：照樣進回看、整段當一桿，寫出原因", wh["items"] == [True] and "找不到" in wh["note"], wh)
+            await pg.locator(".sw-acts button", has_text="存檔").click(); await pg.wait_for_timeout(300); mb = await pg.locator(".sw-menu button").all_inner_texts(); check("整段的存檔選單只有「原始檔」和「取消」", mb == ["原始檔", "取消"], mb); await pg.screenshot(path=O + "raw.png")
+            async with pg.expect_download(timeout=8000) as dl: await pg.locator(".sw-menu button", has_text="原始檔").click()
+            d = await dl.value; lc = await pg.evaluate("()=>window.__swing.lastCut"); check("存下來的是整段原始錄影（剪接、第一格在 0 秒）", "原始" in d.suggested_filename and lc and lc.get("info") and lc["info"]["raw"], (d.suggested_filename, lc and lc.get("why")))
+            await pg.locator(".sw-ov button", has_text="關閉").click(); await pg.wait_for_timeout(300)
+            df = await pg.evaluate("()=>{localStorage.setItem('mi-swing-debug','1');const f=window.__swing.dbgFiles().map(x=>x.name);localStorage.removeItem('mi-swing-debug');return f}"); check("除錯模式開著時只多帶除錯紀錄（原始錄影改成存檔選「原始檔」）", len(df) == 1 and df[0].endswith(".txt"), df)
         if WANT is not None: check("分析成功後，暫存的錄影清掉了", await pg.evaluate("async()=>!(await window.__swing.rec.pending())"))
         # 保險：錄到一半網頁被關掉（重新載入）→ 下次打開問要不要繼續
         await pg.reload(); await pg.wait_for_timeout(600)
-        if WANT is None: check("沒找到揮桿的那一段還留著（重新載入後問要不要繼續）", await pg.locator(".sw-keep").count() == 1); await pg.locator(".sw-keep button").nth(1).click(); await pg.locator(".sw-keep button").nth(1).click(); await pg.wait_for_timeout(500); check("「丟掉」要按兩下，丟掉後不再問", await pg.locator(".sw-keep").count() == 0 and await pg.evaluate("async()=>!(await window.__swing.rec.pending())"))
+        if WANT is None: check("進了回看就清掉暫存的錄影（要留就存「原始檔」），重新載入後不再問", await pg.locator(".sw-keep").count() == 0 and await pg.evaluate("async()=>!(await window.__swing.rec.pending())"))
         # 暫停中按中間那一顆（完成）就直接結束，不用先按繼續（使用者 2026-12-11 16:23）
         await pg.goto("http://localhost:8765/reports/swing.html"); await pg.wait_for_timeout(600); await pg.locator(".sw-pcam").click(); await pg.locator(".sw-rec:not([disabled])").wait_for(timeout=15000); await pg.locator(".sw-rec").click(); await pg.wait_for_timeout(3600)
         await pg.locator(".sw-pz").click(); await pg.wait_for_timeout(700); await pg.screenshot(path="/tmp/swing_cam_paused.png"); await pg.locator(".sw-rec").click(); await pg.wait_for_timeout(3500)
         st = await pg.evaluate("()=>window.__swing.cam&&window.__swing.cam.state"); check("暫停中按「完成」直接結束錄影", st == "done", st)
+        for i in range(60):  # 停止後會分析，一桿都沒有就進回看（整段）；等它做完再回主畫面
+            await pg.wait_for_timeout(1000)
+            if not await pg.locator(".sw-ov").count(): break
+        await pg.goto("http://localhost:8765/reports/swing.html"); await pg.wait_for_timeout(600)
         await pg.locator(".sw-pcam").click(); await pg.locator(".sw-rec:not([disabled])").wait_for(timeout=15000); await pg.locator(".sw-rec").click(); await pg.wait_for_timeout(14000); await pg.reload(); await pg.wait_for_timeout(800)
         kp = await pg.evaluate("()=>{const k=document.querySelector('.sw-keep');if(!k)return null;const r=k.getBoundingClientRect();return {t:k.querySelector('b').textContent,fit:r.left>=0&&r.right<=innerWidth&&[...k.querySelectorAll('button')].every(b=>b.scrollWidth<=b.clientWidth+1)}}")
         check("錄到一半網頁被關掉：重新打開，問「上次有一段錄影還沒分析完」", bool(kp) and "還沒分析完" in kp["t"] and kp["fit"], kp); await pg.screenshot(path=O + "keep.png")
