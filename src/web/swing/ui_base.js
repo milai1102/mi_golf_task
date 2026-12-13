@@ -70,8 +70,9 @@ DRAW.swing = (sec, host) => {
   /* 影片最上面的資訊列（使用者 2026-12-11 22:22，參考別的 App：右下角的大數字不要了，改成上面一條半透明的：第幾桿、飛行距離、球速、起飛角）。
      回看和存出去的影片用同一份數字（barInfo）。只有量得出球速的那一桿才有後面三格，其他的只寫第幾桿（不給假的數字）。
      飛行距離：球在飛的時候從 0 一路跳到預測的距離（照紅線現在長到哪裡換算，和線的頭同步），擊球前和落地後寫預測的距離 */
+  /* 碼數：30 碼以內寫到 1 碼（室內短切 3、4 碼，5 碼一跳就看不出差別；使用者 2026-12-13 17:23），再遠 5 碼一跳 */ const ydRound = m => { const y = m * 1.09361; return y < 30 ? Math.max(1, Math.round(y)) : Math.round(y / 5) * 5; };
   const barInfo = (it, t, lab) => { const B = it && it.s && it.s.ball, fl = B && B.pts && B.pts.length && B.q && B.q.fl, ok = !!(fl && typeof fl === "object" && fl.tg != null && fl.carry), o = { n: lab != null ? String(lab) : it && it.n != null ? String(it.n) : "", ok }; if (!ok) return o;
-    const fin = Math.round(fl.carry * 1.09361 / 5) * 5; let yd = fin; const Q = B.pts, nQ = Q.length; if (fl.dM && fl.dM.length > 1 && nQ > 2 && t >= Q[0].t && t < Q[nQ - 1].t) { let i2 = 0; while (i2 < nQ - 2 && Q[i2 + 1].t <= t) i2++; const fr = Math.max(0, Math.min(1, (t - Q[i2].t) / Math.max(1e-6, Q[i2 + 1].t - Q[i2].t))), tau = Q[i2].m != null && Q[i2 + 1].m != null ? Q[i2].m + (Q[i2 + 1].m - Q[i2].m) * fr : (i2 + fr) / (nQ - 1) * fl.tEnd, k = tau / 0.25, a2 = Math.min(fl.dM.length - 2, Math.floor(k)), d = fl.dM[a2] + (fl.dM[a2 + 1] - fl.dM[a2]) * Math.min(1, k - a2); yd = Math.min(fin, Math.round(d * 1.09361)); }
+    const fin = ydRound(fl.carry); let yd = fin; const Q = B.pts, nQ = Q.length; if (fl.dM && fl.dM.length > 1 && nQ > 2 && t >= Q[0].t && t < Q[nQ - 1].t) { let i2 = 0; while (i2 < nQ - 2 && Q[i2 + 1].t <= t) i2++; const fr = Math.max(0, Math.min(1, (t - Q[i2].t) / Math.max(1e-6, Q[i2 + 1].t - Q[i2].t))), tau = Q[i2].m != null && Q[i2 + 1].m != null ? Q[i2].m + (Q[i2 + 1].m - Q[i2].m) * fr : (i2 + fr) / (nQ - 1) * fl.tEnd, k = tau / 0.25, a2 = Math.min(fl.dM.length - 2, Math.floor(k)), d = fl.dM[a2] + (fl.dM[a2 + 1] - fl.dM[a2]) * Math.min(1, k - a2); yd = Math.min(fin, Math.round(d * 1.09361)); }
     o.yd = yd; o.v = Math.round(fl.v); o.th = Math.round(fl.th); return o; };
   const BAR_NOTE = "相機影像估算"; const NOBALL = "畫質或環境不好，沒有追蹤球";
   /* 存出去的影片畫同一條資訊列（畫在畫布上）；左下角照舊標日期時間 */
