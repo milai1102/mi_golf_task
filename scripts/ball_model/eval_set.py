@@ -30,7 +30,7 @@ GRAB = """()=>({w:window.__swing.video?window.__swing.video.videoWidth:0,h:windo
  swings:window.__swing.items.filter(x=>!x.whole).map(x=>({hit:x.s.keys&&x.s.keys.hit,chip:!!x.s.chip,box:x.s.tbox||x.s.box,
   src:x.s.ball&&x.s.ball.src,fl:x.s.ball&&x.s.ball.q&&x.s.ball.q.fl,down:x.s.ball&&x.s.ball.down,o:x.s.ball&&x.s.ball.o,
   pts:x.s.ball?x.s.ball.pts.map(q=>({t:q.t,x:q.x,y:q.y,e:q.e?1:0})):[]})),
- log:(window.__swing.dbg||[]).filter(l=>/找球|追球|掃描|揮桿/.test(l))})"""
+ log:(window.__swing.dbg||[]).filter(l=>/找球|追球|掃描|揮桿|補掃/.test(l))})"""
 
 
 async def one(b, f):
@@ -53,6 +53,8 @@ async def one(b, f):
             break
     d = await pg.evaluate(GRAB)
     d["sec"] = round(time.time() - t0)
+    if "--samples" in sys.argv:
+        d["samples"] = await pg.evaluate("()=>JSON.parse(JSON.stringify(window.__swing.lastSamples||[]))")
     d["errors"] = errs
     await pg.context.close()
     return d
