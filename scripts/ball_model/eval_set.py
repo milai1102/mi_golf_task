@@ -4,7 +4,7 @@
 瀏覽器（headless Chromium）跑的是網站上同一套找揮桿、找球的程式；影片先轉成 720p H.264（Chromium 解不了 HEVC）。
 
 用法（repo 根目錄，先開 python3 -m http.server 8765）：
-  python3 scripts/ball_model/eval_set.py 影片資料夾 輸出資料夾 [--only 名稱片段] [--dirs iron,hybrid]
+  python3 scripts/ball_model/eval_set.py 影片資料夾 輸出資料夾 [--only 名稱片段] [--dirs iron,hybrid] [--cpu 4]
 每段影片寫一個 <club>__<名稱>.json（和 dump_tracks.py 同格式，多 club、log），已經有的跳過（要重跑就刪掉）。
 接著 python3 scripts/ball_model/eval_report.py 輸出資料夾 產生報告。"""
 import asyncio, json, os, sys, time
@@ -37,6 +37,9 @@ async def one(b, f):
     pg = await (await b.new_context(viewport={"width": 393, "height": 760})).new_page()
     errs = []
     pg.on("pageerror", lambda e: errs.append(str(e)[:200]))
+    if "--cpu" in sys.argv:  # 模擬比較慢的手機：CPU 慢 N 倍（Chrome DevTools 的節流）
+        cdp = await pg.context.new_cdp_session(pg)
+        await cdp.send("Emulation.setCPUThrottlingRate", {"rate": float(sys.argv[sys.argv.index("--cpu") + 1])})
     await pg.goto("http://localhost:8765/reports/swing.html")
     await pg.evaluate("()=>{localStorage.setItem('__swing_delegate','CPU')}")
     await pg.reload()
