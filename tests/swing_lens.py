@@ -12,11 +12,11 @@ const setZ=v=>{if(D.throws)throw new Error("zoom");z=v;shrunk=!!D.shrinks&&v<1};
 const gs=t.getSettings.bind(t);t.getSettings=()=>Object.assign(gs(),{zoom:z,deviceId:dev,frameRate:60},D.landscape&&z<1?{width:1280,height:720}:{});return st};})()"""
 CASES = [
     ("沒有回報變焦的手機", {"devs": [{"id": "a", "label": "camera 0"}]}, dict(lens=False, toggle=False, ball=0.58, last="a")),
-    ("中文名稱（使用者的 iPhone）", {"devs": [{"id": "m", "label": "後置相機", "zoom": [1, 10]}, {"id": "t", "label": "後置三鏡頭相機", "zoom": [0.5, 10]}, {"id": "d", "label": "後置雙廣角相機", "zoom": [0.5, 10]}, {"id": "u", "label": "後置超廣角相機", "zoom": [1, 10]}, {"id": "f", "label": "前置相機", "zoom": [1, 10], "face": "user"}]}, dict(lens=True, toggle=True, ball=0.5, last="d")),
-    ("英文名稱", {"devs": [{"id": "m", "label": "Back Camera", "zoom": [1, 4]}, {"id": "u", "label": "Back Ultra Wide Camera", "zoom": [0.5, 2]}]}, dict(lens=True, toggle=True, ball=0.5, last="u")),
-    ("認不得的名稱（別的語言、別的廠牌）", {"devs": [{"id": "m", "label": "カメラ 1", "zoom": [1, 8]}, {"id": "w", "label": "カメラ 2", "zoom": [0.6, 8]}]}, dict(lens=True, toggle=True, ball=0.5, last="w")),
-    ("開相機時就能帶變焦的手機", {"devs": [{"id": "m", "label": "cam", "zoom": [1, 4]}, {"id": "w", "label": "cam wide", "zoom": [0.5, 4], "gumZoom": True}]}, dict(lens=True, toggle=True, ball=0.5, last="w")),
-    ("第一顆候選把畫面縮小加黑邊，第二顆正常", {"devs": [{"id": "m", "label": "main", "zoom": [1, 4]}, {"id": "b", "label": "Dual Wide", "zoom": [0.5, 4], "shrinks": True}, {"id": "g", "label": "other", "zoom": [0.5, 4]}]}, dict(lens=True, toggle=True, ball=0.5, last="g")),
+    ("中文名稱（使用者的 iPhone）", {"devs": [{"id": "m", "label": "後置相機", "zoom": [1, 10]}, {"id": "t", "label": "後置三鏡頭相機", "zoom": [0.5, 10]}, {"id": "d", "label": "後置雙廣角相機", "zoom": [0.5, 10]}, {"id": "u", "label": "後置超廣角相機", "zoom": [1, 10]}, {"id": "f", "label": "前置相機", "zoom": [1, 10], "face": "user"}]}, dict(lens=True, toggle=True, ball=0.6, last="d")),
+    ("英文名稱", {"devs": [{"id": "m", "label": "Back Camera", "zoom": [1, 4]}, {"id": "u", "label": "Back Ultra Wide Camera", "zoom": [0.5, 2]}]}, dict(lens=True, toggle=True, ball=0.6, last="u")),
+    ("認不得的名稱（別的語言、別的廠牌）", {"devs": [{"id": "m", "label": "カメラ 1", "zoom": [1, 8]}, {"id": "w", "label": "カメラ 2", "zoom": [0.6, 8]}]}, dict(lens=True, toggle=True, ball=0.6, last="w")),
+    ("開相機時就能帶變焦的手機", {"devs": [{"id": "m", "label": "cam", "zoom": [1, 4]}, {"id": "w", "label": "cam wide", "zoom": [0.5, 4], "gumZoom": True}]}, dict(lens=True, toggle=True, ball=0.6, last="w")),
+    ("第一顆候選把畫面縮小加黑邊，第二顆正常", {"devs": [{"id": "m", "label": "main", "zoom": [1, 4]}, {"id": "b", "label": "Dual Wide", "zoom": [0.5, 4], "shrinks": True}, {"id": "g", "label": "other", "zoom": [0.5, 4]}]}, dict(lens=True, toggle=True, ball=0.6, last="g")),
     ("每一顆都把畫面縮小", {"devs": [{"id": "m", "label": "main", "zoom": [1, 4]}, {"id": "b", "label": "wide", "zoom": [0.5, 4], "shrinks": True}]}, dict(lens=False, toggle=False, ball=0.58, last="m")),
     ("變焦後回報的方向和畫面對不上", {"devs": [{"id": "m", "label": "main", "zoom": [1, 4]}, {"id": "b", "label": "wide", "zoom": [0.5, 4], "landscape": True}]}, dict(lens=False, toggle=False, ball=0.58, last="m")),
     ("設變焦會出錯", {"devs": [{"id": "m", "label": "main", "zoom": [1, 4]}, {"id": "b", "label": "wide", "zoom": [0.5, 4], "throws": True}]}, dict(lens=False, toggle=False, ball=0.58, last="m")),
