@@ -373,3 +373,6 @@
 /* 存檔做好（剪接，原畫質）：說明一整行，按鍵排在下面兩兩並排 */
 .sw-ov.done.cut{grid-template-columns:1fr 1fr}
 .sw-ov.done.cut .sw-txt,.sw-ov.done.cut .sw-dg{grid-column:1/-1}
+
+/* 整段（找不到揮桿）的說明：疊在影片上緣，不把下面的按鍵擠出畫面 */
+.sw-err.sw-onv{position:absolute;left:10px;right:10px;top:10px;z-index:4;margin:0;font-size:14px;padding:8px 12px;background:rgba(40,22,16,.88);color:#fff;border-color:rgba(255,160,120,.7)}
