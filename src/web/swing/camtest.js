@@ -20,8 +20,8 @@
       if (fb && mime) { const L = lenses.find(l => l.n === fb.lens) || lenses[0], big = Math.max(fb.w, fb.h), sm = Math.min(fb.w, fb.h); R.bpsAt = fb.lens + " " + sm + "p"; await open(L.dev, L.z, big, sm);
         for (const mb of [6, 12, 20, 30]) { say(`相機測試：${sm}p 錄 ${mb} Mbps…`); const r = { ask: mb }; try { const ch = []; const rec = new MediaRecorder(st, { mimeType: mime, videoBitsPerSecond: mb * 1e6 }); rec.ondataavailable = e => { if (e.data && e.data.size) ch.push(e.data); }; const done = new Promise(res => { rec.onstop = res; }); const t0 = performance.now(); rec.start(1000); const fr = count(3000); await new Promise(res => setTimeout(res, 3000)); rec.stop(); await Promise.race([done, new Promise(res => setTimeout(res, 3000))]); const sec = (performance.now() - t0) / 1000, by = ch.reduce((a, c) => a + c.size, 0); r.got = +(by * 8 / sec / 1e6).toFixed(1); r.real = await fr; } catch (e) { r.err = String(e && (e.name || e.message) || e).slice(0, 40); } R.bps.push(r); } }
       R.best = ok ? `${ok.lens} ${ok.w}×${ok.h} 每秒${ok.real}格` : "沒有一種到每秒 55 格"; R.mime = mime || "";
-      dlog("相機測試", R); ST.camTest = R;
-      say(`最高：${R.best}` + (R.bps.length ? "・錄出來 " + R.bps.map(b => b.err ? b.ask + "→失敗" : b.ask + "→" + b.got).join("、") + " Mbps" : "") + "。按「複製除錯紀錄」貼給我");
+      /* 紀錄要短（使用者 2026-12-13 16:47–16:49：整串 JSON 貼進對話被截斷）：一行寫完，也放在除錯紀錄最上面「相機測試」那一行 */ const sum = R.res.map(r => `${r.lens} ${r.ask}→` + (r.err ? "失敗" : `${Math.min(r.w, r.h)}p ${r.real}格`)).join("、") + (R.bps.length ? `｜位元率（${R.bpsAt}）` + R.bps.map(b => b.ask + "→" + (b.err ? "失敗" : b.got)).join("、") + " Mbps" : ""); ST.camTestSum = sum; dlog("相機測試", sum); ST.camTest = R;
+      say(`最高：${R.best}` + (R.bps.length ? "・錄出來 " + R.bps.map(b => b.err ? b.ask + "→失敗" : b.ask + "→" + b.got).join("、") + " Mbps" : ""));
     } catch (e) { dlog("相機測試", { err: String(e && (e.name || e.message) || e).slice(0, 80), R }); say("相機測試失敗：" + String(e && (e.name || e.message) || e).slice(0, 40)); }
     finally { off(); pv.remove(); camTest.busy = false; btn.disabled = false; }
   };
