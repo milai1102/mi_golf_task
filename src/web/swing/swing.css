@@ -345,5 +345,7 @@
 .sw-bc b.na{color:rgba(255,255,255,.55)}
 .sw-dcard .sw-dhd{align-items:center;flex-wrap:wrap;row-gap:2px}
 .sw-dcard .sw-dhd .sw-dbg{margin:0 0 0 auto;padding:2px 0;white-space:nowrap}
+/* 沒有軌跡的那一桿：資訊列只留「桿」，旁邊寫「條件太差，無法計算軌跡」（使用者 2026-12-13 16:11） */
+.sw-ibar .sw-bm{display:none}.sw-ibar.msg .c2,.sw-ibar.msg .c3,.sw-ibar.msg .c4,.sw-ibar.msg .sw-bn{display:none}.sw-ibar.msg .sw-bm{display:flex;align-items:center;justify-content:center;grid-column:2/-1;font-style:normal;font-size:15px;font-weight:700;line-height:1.3;color:#fff;text-align:center;padding:0 4px}.sw-stage.cmp .sw-ibar.msg .sw-bm{font-size:12px;font-weight:600}
 /* 相機測試（除錯模式開著才出現） */
 .sw-dcard .sw-ctest{display:block;margin:6px 0 0;padding:2px 0;font-size:13px;text-align:left}.sw-dcard .sw-ctest[hidden]{display:none}.sw-ctout{display:block;margin-top:4px;font-size:12px;line-height:1.45;color:var(--muted)}.sw-ctpv{display:block;width:96px;height:96px;object-fit:cover;border-radius:8px;margin-top:6px;background:#000}

@@ -107,3 +107,23 @@ SWING.ballRefine = (r, frames, W, H, ts, hit, box, o) => {
   let est = 0; for (let t = tL + fdt; t <= tA + fit.tEnd + 1e-6; t += fdt) { const p = fit.at(t - tA), w = Math.max(0, 1 - (t - tL)); pts.push({ t, x: (p.x + dLx * w) / W, y: (p.y + dLy * w) / H, e: 1 }); est++; }
   /* 每一點記下「模型的第幾秒」（m），回看時碼數跟著球跳要用；之後線的時間被壓進片段裡也不受影響 */ pts.forEach(q => { q.m = +Math.max(0, q.t - tA).toFixed(3); });
   return Object.assign({}, r || {}, { pts, o: { x: tee.x / W, y: tee.y / H }, src: "conv", bad: "", ln: false, est, down: 0, dnCut: 0, n: obs.length, gnd: fit.gnd, rw: undefined, conv: Object.assign(note, { use: use.tag }), q: Object.assign({ el: 0, curv: 0, fit: 0, cy: 0 }, r && r.q || {}, { fl: Object.assign({}, fit.info, { tg: fit.info.rms, conv: use.tag }) }) }); };
+/* 出手關卡（使用者 2026-12-13 16:11：出手找不到球，後面全部不要做，畫面上寫「條件太差，無法計算軌跡」，存出去只有影片；
+   15:43：起點錯了，後面再怎麼算都是錯的；14:29：只看到出手幾格就用一般的球速畫整條線，是猜的）。
+   今天練習場九段（docs/2026-12/2026-12-13_九段影片診斷.md）抓到的多半是桿頭、桿身、影子、人：在畫面上動，但不是從球那裡出發、不是一路往上越走越遠。
+   過關要全部成立：量到的點（不是算的）在擊球後 0.3 秒內至少 gateN 格；前幾格離起點（找得到球座上那顆球就用它，找不到就用第一格）一格比一格遠、每一步方向差不多、往上走；
+   找得到球座的，第一格要離它不遠、而且方向接得上；找不到球座的要更長一串（gateNoTee 格）才算。不過關回傳原因字串，過關回傳空字串 */
+SWING.launchGate = (r, W, H, hit, o) => {
+  const C = Object.assign({ gateN: 6, gateNoTee: 10, gateWin: 0.3, gateTurn: 45, gateTilt: 60, gateFirst: 0.2 }, o || {});
+  if (!r || !r.rw || !r.rw.length) return "出手沒看到球";
+  const P = r.rw.filter(p => p[2] > hit - 0.02).sort((a, b) => a[2] - b[2]); if (!P.length) return "出手沒看到球";
+  const near = P.filter(p => p[2] <= P[0][2] + C.gateWin); if (P[0][2] > hit + 0.25) return "出手沒看到球";
+  const og = r.o || r.tee, tee = og && og.x > 0.02 && og.x < 0.98 ? [og.x * W, og.y * H] : null;
+  if (near.length < (tee ? C.gateN : C.gateNoTee)) return tee ? "出手只看到幾格" : "沒找到球座、出手只看到幾格";
+  const O = tee || P[0], K = near.slice(0, Math.min(near.length, 8)), d = p => Math.hypot(p[0] - O[0], p[1] - O[1]);
+  for (let i = 1; i < K.length; i++) if (d(K[i]) <= d(K[i - 1])) return "出手的點沒有越走越遠";
+  const ang = (a, b) => Math.atan2(b[1] - a[1], b[0] - a[0]) * 180 / Math.PI, dif = (x, y) => { const z = Math.abs(x - y) % 360; return z > 180 ? 360 - z : z; };
+  const a0 = ang(K[0], K[K.length - 1]); if (dif(a0, -90) > C.gateTilt) return "出手不是往上飛";
+  for (let i = 1; i < K.length; i++) if (dif(ang(K[i - 1], K[i]), a0) > C.gateTurn) return "出手的方向亂跳";
+  if (tee) { if (Math.hypot(K[0][0] - tee[0], K[0][1] - tee[1]) > C.gateFirst * H) return "第一格離球座太遠"; if (d(K[0]) > 2 && dif(ang(tee, K[0]), a0) > C.gateTurn) return "出手接不上球座"; }
+  return "";
+};

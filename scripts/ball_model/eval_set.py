@@ -4,7 +4,7 @@
 瀏覽器（headless Chromium）跑的是網站上同一套找揮桿、找球的程式；影片先轉成 720p H.264（Chromium 解不了 HEVC）。
 
 用法（repo 根目錄，先開 python3 -m http.server 8765）：
-  python3 scripts/ball_model/eval_set.py 影片資料夾 輸出資料夾 [--only 名稱片段] [--dirs iron,hybrid] [--cpu 4]
+  python3 scripts/ball_model/eval_set.py 影片資料夾 輸出資料夾 [--only 名稱片段] [--dirs iron,hybrid] [--cpu 4] [--gatelog]
 每段影片寫一個 <club>__<名稱>.json（和 dump_tracks.py 同格式，多 club、log），已經有的跳過（要重跑就刪掉）。
 接著 python3 scripts/ball_model/eval_report.py 輸出資料夾 產生報告。"""
 import asyncio, json, os, sys, time
@@ -28,7 +28,7 @@ def videos(root, only=None, clubs=None):
 GRAB = """()=>({w:window.__swing.video?window.__swing.video.videoWidth:0,h:window.__swing.video?window.__swing.video.videoHeight:0,
  dur:window.__swing.video?window.__swing.video.duration:0,
  swings:window.__swing.items.filter(x=>!x.whole).map(x=>({hit:x.s.keys&&x.s.keys.hit,chip:!!x.s.chip,box:x.s.tbox||x.s.box,
-  src:x.s.ball&&x.s.ball.src,fl:x.s.ball&&x.s.ball.q&&x.s.ball.q.fl,down:x.s.ball&&x.s.ball.down,o:x.s.ball&&x.s.ball.o,
+  src:x.s.ball&&x.s.ball.src,gate:x.s.gate||'',fl:x.s.ball&&x.s.ball.q&&x.s.ball.q.fl,down:x.s.ball&&x.s.ball.down,o:x.s.ball&&x.s.ball.o,
   pts:x.s.ball?x.s.ball.pts.map(q=>({t:q.t,x:q.x,y:q.y,e:q.e?1:0})):[]})),
  log:(window.__swing.dbg||[]).filter(l=>/找球|追球|掃描|揮桿|補掃/.test(l))})"""
 
@@ -42,6 +42,8 @@ async def one(b, f):
         await cdp.send("Emulation.setCPUThrottlingRate", {"rate": float(sys.argv[sys.argv.index("--cpu") + 1])})
     await pg.goto("http://localhost:8765/reports/swing.html")
     await pg.evaluate("()=>{localStorage.setItem('__swing_delegate','CPU')}")
+    if "--gatelog" in sys.argv:  # 出手關卡只記結果、不擋（看關卡擋掉了哪些線）
+        await pg.evaluate("()=>{localStorage.setItem('__swing_gate','log')}")
     await pg.reload()
     await pg.wait_for_timeout(300)
     await pg.set_input_files(".sw-wrap input[type=file]", f)
