@@ -5,8 +5,8 @@
 import json, os, subprocess, sys, statistics, html
 from PIL import Image, ImageDraw
 
-REF = {"driver": (150, 230), "hybrid": (110, 180), "iron": (70, 160), "wedge": (40, 110), "chip": (5, 60), "mixed": (5, 230)}
-NAME = {"driver": "1號木", "hybrid": "鐵木桿", "iron": "鐵桿", "wedge": "挖起桿", "chip": "切球", "mixed": "混合"}
+REF = {"driver": (150, 230), "hybrid": (110, 180), "iron": (70, 160), "wedge": (40, 110), "chip": (5, 60), "mixed": (5, 230), "noball": (0, 0)}
+NAME = {"driver": "1號木", "hybrid": "鐵木桿", "iron": "鐵桿", "wedge": "挖起桿", "chip": "切球", "mixed": "混合", "noball": "空揮（沒有球）"}
 
 
 def load(d):
@@ -69,11 +69,13 @@ def main():
                     B = shot_info(b)
             lo, hi = REF.get(club, (0, 999))
             I["plaus"] = None if I["yd"] is None else lo <= I["yd"] <= hi
+            if club == "noball" and I["drawn"]:  # 沒有球的影片畫出線就是錯
+                I["plaus"] = False
             per.setdefault(club, []).append(I)
             rows.append((club, k, d["video"], i + 1, s.get("hit"), I, B, os.path.relpath(tp, res)))
     # 摘要
     sm = ["<table><tr><th>球桿</th><th>桿數</th><th>有畫線</th><th>有距離</th><th>距離中位數</th><th>不合理</th></tr>"]
-    for club in ["driver", "hybrid", "iron", "wedge", "chip", "mixed"]:
+    for club in ["driver", "hybrid", "iron", "wedge", "chip", "mixed", "noball"]:
         L = per.get(club)
         if not L:
             continue
