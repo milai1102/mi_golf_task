@@ -1,6 +1,6 @@
 """整組揮桿測試影片跑一遍（使用者 2026-12-12 15:47、17:13：演算法一改，資料夾裡全部的影片都要驗證過）。
 
-資料夾照球桿分（data/swing/<club>/影片，club = driver／hybrid／iron／wedge／chip／mixed／noball；noball 是空揮、室內沒有球的影片：揮桿要找得到、球一條線都不能畫），影片不進版控。
+資料夾照球桿分（data/swing/<club>/影片，club = driver／hybrid／iron／chip／mixed／noball；chip 是 50 碼以內（含挖起桿）；檔名「情況__原檔名」，例如 night_range_behind__IMG_9711、bad_ 開頭是品質差、應該不判斷的；noball 是空揮、室內沒有球的影片：揮桿要找得到、球一條線都不能畫），影片不進版控。
 瀏覽器（headless Chromium）跑的是網站上同一套找揮桿、找球的程式；影片先轉成 720p H.264（Chromium 解不了 HEVC）。
 
 用法（repo 根目錄，先開 python3 -m http.server 8765）：
