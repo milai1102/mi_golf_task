@@ -439,6 +439,24 @@ body.tabs-top{padding-bottom:0!important}body.tabs-top .ptabs{position:sticky;to
 .sw-ibar .sw-bm{display:none}.sw-ibar.msg .c2,.sw-ibar.msg .c3,.sw-ibar.msg .c4,.sw-ibar.msg .sw-bn{display:none}.sw-ibar.msg .sw-bm{display:flex;align-items:center;justify-content:center;grid-column:2/-1;font-style:normal;font-size:15px;font-weight:700;line-height:1.3;color:#fff;text-align:center;padding:0 4px}.sw-stage.cmp .sw-ibar.msg .sw-bm{font-size:12px;font-weight:600}
 /* 相機測試（除錯模式開著才出現） */
 .sw-dcard .sw-ctest{display:block;margin:6px 0 0;padding:2px 0;font-size:13px;text-align:left}.sw-dcard .sw-ctest[hidden]{display:none}.sw-ctout{display:block;margin-top:4px;font-size:12px;line-height:1.45;color:var(--muted)}.sw-ctpv{display:block;width:96px;height:96px;object-fit:cover;border-radius:8px;margin-top:6px;background:#000}
+/* 除錯模式卡片：設定式的分組清單（使用者 2026-12-13 20:08） */
+.sw-dcard.sw-dk{display:block;padding:0;gap:0;overflow:hidden;max-width:360px}
+.sw-dk .sw-dkh{display:flex;align-items:center;gap:8px;min-height:56px;padding:0 14px 0 16px}
+.sw-dk .sw-dkh b{font-size:16px;font-weight:700;color:var(--ink)}
+.sw-dk .sw-dkh .sw-ver{font-size:12px;color:var(--muted);opacity:1;font-variant-numeric:tabular-nums}
+.sw-dk .sw-dkg{flex:1}
+.sw-dcard.sw-dk .sw-dkr{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:48px;margin:0;padding:0 16px;border:0;border-top:1px solid var(--border);border-radius:0;background:transparent;color:var(--ink);font:inherit;font-size:15px;text-align:left;text-decoration:none;opacity:1;cursor:pointer;box-sizing:border-box}
+.sw-dcard.sw-dk .sw-dkr[hidden]{display:none}
+.sw-dcard.sw-dk button.sw-dkr:active{background:rgba(127,127,127,.12)}
+.sw-dcard.sw-dk button.sw-dkr:disabled{opacity:.55;cursor:default}
+.sw-dk .sw-dkl{font-weight:500}
+.sw-dk .sw-dkv{color:var(--muted);font-size:14px;white-space:nowrap}
+.sw-dk .sw-dkseg{display:inline-flex;padding:2px;border-radius:9px;background:rgba(127,127,127,.18)}
+.sw-dk .sw-dkseg button{font:inherit;font-size:13px;padding:5px 10px;border:0;border-radius:7px;background:transparent;color:var(--muted);cursor:pointer;white-space:nowrap}
+.sw-dk .sw-dkseg button.on{background:var(--surface);color:var(--ink);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.25)}
+.sw-dk .sw-ctout{display:block;margin:0;padding:0 16px 12px;font-size:12px;line-height:1.5;color:var(--muted)}
+.sw-dk .sw-ctpv{margin:0 16px 12px}
+.sw-dk .sw-ctout[hidden]{display:none}.sw-dk .sw-dkl{white-space:nowrap}.sw-dk .sw-dkseg button{padding:5px 9px}
 /*r4end*/
 nav{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 8px}
 nav a{font-size:13px;color:var(--ink2);text-decoration:none;border:1px solid var(--border);border-radius:999px;padding:4px 12px;background:var(--surface)}
@@ -554,7 +572,7 @@ section{padding:14px 12px 12px;margin-top:14px;border-radius:10px}section h2{fon
 <pattern id="pTree" width="22" height="22" patternUnits="userSpaceOnUse"><rect width="22" height="22" fill="#14351b"/><circle cx="6" cy="6" r="5.2" fill="#1f5128"/><circle cx="4.8" cy="4.8" r="2.4" fill="#2c6a35"/><circle cx="17" cy="16" r="5.6" fill="#1b4723"/><circle cx="15.8" cy="14.8" r="2.6" fill="#2a6332"/><circle cx="17" cy="4" r="3.2" fill="#193f20"/><circle cx="5" cy="17" r="3.4" fill="#1d4a25"/></pattern>
 </defs></svg><nav id="nav"></nav><main id="main"></main><p class="morelink"><a id="link"></a></p><p class="pmeta" id="meta"></p></div>
 <script>
-const REPORT = {"abbr": {"一號木桿": "1W", "三號木杆": "3W", "鐵木桿": "H", "6鐵": "6i", "7鐵": "7i", "8鐵": "8i", "9鐵": "9i", "P杆": "P", "A杆": "A", "54度": "54°", "60度": "60°", "Putter": "PT"}, "clubs": {"driver": "一號木桿", "fairway": "鐵木桿", "chip": "A杆", "sand": "54度"}, "meta": "v201・40 場（2025-09-02 至 2026-12-01）・2139 桿擊球紀錄・產生時間 2026-12-13 19:58", "title": "MI 高爾夫數據", "link": null, "success": 0.9, "recent_n": 10, "sections": [{"id": "swing", "title": "揮桿", "note": "", "kind": "swing", "data": {"model": "pose_landmarker_lite.task", "cfg": {}}, "table": {"head": [], "rows": []}, "short": "揮桿"}], "tabs": [["index.html", "場次"], ["data.html", "數據"], ["courses.html", "球場"], ["plan.html", "計劃"], ["caddie.html", "桿弟"], ["swing.html", "錄影"]], "tab": null, "page": "swing.html", "geo": {}, "photos": {}};
+const REPORT = {"abbr": {"一號木桿": "1W", "三號木杆": "3W", "鐵木桿": "H", "6鐵": "6i", "7鐵": "7i", "8鐵": "8i", "9鐵": "9i", "P杆": "P", "A杆": "A", "54度": "54°", "60度": "60°", "Putter": "PT"}, "clubs": {"driver": "一號木桿", "fairway": "鐵木桿", "chip": "A杆", "sand": "54度"}, "meta": "v201・40 場（2025-09-02 至 2026-12-01）・2139 桿擊球紀錄・產生時間 2026-12-13 20:10", "title": "MI 高爾夫數據", "link": null, "success": 0.9, "recent_n": 10, "sections": [{"id": "swing", "title": "揮桿", "note": "", "kind": "swing", "data": {"model": "pose_landmarker_lite.task", "cfg": {}}, "table": {"head": [], "rows": []}, "short": "揮桿"}], "tabs": [["index.html", "場次"], ["data.html", "數據"], ["courses.html", "球場"], ["plan.html", "計劃"], ["caddie.html", "桿弟"], ["swing.html", "錄影"]], "tab": null, "page": "swing.html", "geo": {}, "photos": {}};
 const NS = "http://www.w3.org/2000/svg";
 const el = (tag, attrs, parent, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; };
 const h = (tag, cls, parent, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; };
@@ -2409,9 +2427,17 @@ DRAW.swing = (sec, host) => {
       if (ST.rawRec) { const f = ST.rawRec, r = h("button", "sw-raw", card, `存下剛才整段錄影（${(f.size / 1048576).toFixed(1)} MB）`); r.type = "button"; r.addEventListener("click", () => saveRaw(f)); } }
     /* 畫面最下面一張「除錯模式」的卡片（使用者 2026-12-11 21:51、22:22、22:27：原本很淡的「存下整段錄影」「複製除錯紀錄」像貼膏藥；換成一個開關，旁邊寫版本）：
        開著的時候，存檔會把原始錄影（開相機錄的才有）和除錯紀錄一起存出去；卡片裡標題下面多一行「複製除錯紀錄」（找不到揮桿、存不了檔的時候用）。記在這台裝置 mi-swing-debug */
-    const foot = h("div", "sw-efoot", box); { const card = h("div", "sw-dcard", foot), tx = h("div", "sw-dtx", card), hd = h("div", "sw-dhd", tx), v = ((document.querySelector(".pmeta") || {}).textContent || "").match(/^v\d+/); h("b", "", hd, "除錯模式"); if (v) h("span", "sw-ver", hd, "版本 " + v[0]); /* 「複製除錯紀錄」和標題排在同一行、靠開關那一邊，卡片只有一行高（使用者 2026-12-12 06:43、12:28） */ const cp = h("button", "sw-dbg", hd, "複製除錯紀錄"), sw = h("button", "sw-dsw", card), tb = h("button", "sw-dbg sw-ctest", tx, "相機測試"), tout = h("small", "sw-ctout", tx), qb = h("button", "sw-dbg sw-ctest sw-camq", tx, ""), qp = () => { qb.textContent = "錄影 " + (camQ() === "1080" ? "1080p・每秒 30 格" : "720p・每秒 60 格") + " ⇄"; }; tout.hidden = true; sw.type = cp.type = tb.type = "button"; tb.addEventListener("click", () => camTest(tb, tout)); qb.type = "button"; qp(); qb.addEventListener("click", () => { try { localStorage.setItem("mi-swing-q", camQ() === "1080" ? "720" : "1080"); } catch (e) {} qp(); dlog("錄影畫質", camQ()); }); sw.setAttribute("role", "switch"); sw.setAttribute("aria-label", "除錯模式"); h("i", "", sw);
-      const paint = () => { const on = dbgOn(); tb.hidden = qb.hidden = !on; if (!on) tout.hidden = true; sw.classList.toggle("on", on); sw.setAttribute("aria-checked", on ? "true" : "false"); /* 「複製除錯紀錄」開關開不開都顯示（使用者 2026-12-12 18:48：關著時找不到，以後怎麼複製紀錄） */ };
-      sw.addEventListener("click", () => { try { if (dbgOn()) localStorage.removeItem("mi-swing-debug"); else localStorage.setItem("mi-swing-debug", "1"); } catch (e) {} paint(); dlog("除錯模式", dbgOn() ? "開" : "關"); }); cp.addEventListener("click", () => dbgCopy(cp)); paint(); if (msg) dlog("主畫面訊息", msg); }
+    /* 除錯模式卡片（使用者 2026-12-13 20:08：下面那一塊越畫越難看，雖然是除錯也要做好）：和 iPhone 設定一樣的分組清單——
+       第一列「除錯模式」＋版本＋開關；下面每一列左邊是項目、右邊是狀態或「›」，列和列之間一條細線。「複製除錯紀錄」一直在（使用者 2026-12-12 18:48），
+       開關打開才多出「相機測試」和「錄影畫質」（720p 60 格／1080p 30 格兩段切換）；相機測試的結果寫在那一列下面 */
+    const foot = h("div", "sw-efoot", box); { const card = h("div", "sw-dcard sw-dk", foot), hd = h("div", "sw-dkh", card), v = ((document.querySelector(".pmeta") || {}).textContent || "").match(/^v\d+/); h("b", "", hd, "除錯模式"); if (v) h("span", "sw-ver", hd, v[0]); h("i", "sw-dkg", hd); const sw = h("button", "sw-dsw", hd); sw.type = "button"; sw.setAttribute("role", "switch"); sw.setAttribute("aria-label", "除錯模式"); h("i", "", sw);
+      const row = (cls, label) => { const b = h("button", "sw-dkr " + cls, card); b.type = "button"; h("span", "sw-dkl", b, label); const r = h("span", "sw-dkv", b); return { b, r }; };
+      const C1 = row("sw-dbg", "複製除錯紀錄"); C1.r.textContent = "›"; const cp = C1.r;
+      const T1 = row("sw-ctest", "相機測試"); T1.r.textContent = "約 40 秒 ›"; const tout = h("small", "sw-ctout", card); tout.hidden = true; const tb = T1.b;
+      const Q1 = h("div", "sw-dkr sw-dkq sw-ctest sw-camq", card); h("span", "sw-dkl", Q1, "錄影畫質"); const seg = h("span", "sw-dkseg", Q1), qs = [["720", "720p 60格"], ["1080", "1080p 30格"]].map(([k, t]) => { const b = h("button", "", seg, t); b.type = "button"; b.dataset.q = k; b.addEventListener("click", () => { try { localStorage.setItem("mi-swing-q", k); } catch (e) {} qp(); dlog("錄影畫質", camQ()); }); return b; }), qp = () => qs.forEach(b => { const on = b.dataset.q === camQ(); b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true" : "false"); });
+      tb.addEventListener("click", () => camTest(tb, tout)); qp();
+      const paint = () => { const on = dbgOn(); tb.hidden = Q1.hidden = !on; if (!on) tout.hidden = true; card.classList.toggle("on", on); sw.classList.toggle("on", on); sw.setAttribute("aria-checked", on ? "true" : "false"); };
+      sw.addEventListener("click", () => { try { if (dbgOn()) localStorage.removeItem("mi-swing-debug"); else localStorage.setItem("mi-swing-debug", "1"); } catch (e) {} paint(); dlog("除錯模式", dbgOn() ? "開" : "關"); }); C1.b.addEventListener("click", () => dbgCopy(cp)); paint(); if (msg) dlog("主畫面訊息", msg); }
     if (!ST.rawRec) REC.pending().then(m => { if (!m || !box.isConnected || box.querySelector(".sw-keep")) return; const d = new Date(m.t || 0), z = n => String(n).padStart(2, "0"), k = h("div", "sw-keep", aux); aux.insertBefore(k, aux.firstChild); h("b", "", k, `上次有一段錄影還沒分析完（${z(d.getHours())}:${z(d.getMinutes())}，${(m.size / 1048576).toFixed(1)} MB）`);
       const r = h("div", "", k), go = h("button", "sw-kgo", r, "繼續分析"), no = h("button", "", r, "丟掉"); go.type = no.type = "button"; let sure = 0;
       go.addEventListener("click", async () => { go.disabled = no.disabled = true; go.textContent = "讀取中…"; const f = await REC.load(); if (!f) { k.remove(); return; } ST.rawRec = f; open(f, true).catch(e => { console.error(e); empty("分析錄影時出了問題（" + String(e && e.message || e).slice(0, 80) + "）"); }); });

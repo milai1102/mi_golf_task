@@ -349,3 +349,21 @@
 .sw-ibar .sw-bm{display:none}.sw-ibar.msg .c2,.sw-ibar.msg .c3,.sw-ibar.msg .c4,.sw-ibar.msg .sw-bn{display:none}.sw-ibar.msg .sw-bm{display:flex;align-items:center;justify-content:center;grid-column:2/-1;font-style:normal;font-size:15px;font-weight:700;line-height:1.3;color:#fff;text-align:center;padding:0 4px}.sw-stage.cmp .sw-ibar.msg .sw-bm{font-size:12px;font-weight:600}
 /* 相機測試（除錯模式開著才出現） */
 .sw-dcard .sw-ctest{display:block;margin:6px 0 0;padding:2px 0;font-size:13px;text-align:left}.sw-dcard .sw-ctest[hidden]{display:none}.sw-ctout{display:block;margin-top:4px;font-size:12px;line-height:1.45;color:var(--muted)}.sw-ctpv{display:block;width:96px;height:96px;object-fit:cover;border-radius:8px;margin-top:6px;background:#000}
+/* 除錯模式卡片：設定式的分組清單（使用者 2026-12-13 20:08） */
+.sw-dcard.sw-dk{display:block;padding:0;gap:0;overflow:hidden;max-width:360px}
+.sw-dk .sw-dkh{display:flex;align-items:center;gap:8px;min-height:56px;padding:0 14px 0 16px}
+.sw-dk .sw-dkh b{font-size:16px;font-weight:700;color:var(--ink)}
+.sw-dk .sw-dkh .sw-ver{font-size:12px;color:var(--muted);opacity:1;font-variant-numeric:tabular-nums}
+.sw-dk .sw-dkg{flex:1}
+.sw-dcard.sw-dk .sw-dkr{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:48px;margin:0;padding:0 16px;border:0;border-top:1px solid var(--border);border-radius:0;background:transparent;color:var(--ink);font:inherit;font-size:15px;text-align:left;text-decoration:none;opacity:1;cursor:pointer;box-sizing:border-box}
+.sw-dcard.sw-dk .sw-dkr[hidden]{display:none}
+.sw-dcard.sw-dk button.sw-dkr:active{background:rgba(127,127,127,.12)}
+.sw-dcard.sw-dk button.sw-dkr:disabled{opacity:.55;cursor:default}
+.sw-dk .sw-dkl{font-weight:500}
+.sw-dk .sw-dkv{color:var(--muted);font-size:14px;white-space:nowrap}
+.sw-dk .sw-dkseg{display:inline-flex;padding:2px;border-radius:9px;background:rgba(127,127,127,.18)}
+.sw-dk .sw-dkseg button{font:inherit;font-size:13px;padding:5px 10px;border:0;border-radius:7px;background:transparent;color:var(--muted);cursor:pointer;white-space:nowrap}
+.sw-dk .sw-dkseg button.on{background:var(--surface);color:var(--ink);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.25)}
+.sw-dk .sw-ctout{display:block;margin:0;padding:0 16px 12px;font-size:12px;line-height:1.5;color:var(--muted)}
+.sw-dk .sw-ctpv{margin:0 16px 12px}
+.sw-dk .sw-ctout[hidden]{display:none}.sw-dk .sw-dkl{white-space:nowrap}.sw-dk .sw-dkseg button{padding:5px 9px}
