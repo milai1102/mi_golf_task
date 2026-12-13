@@ -42,8 +42,8 @@ async def main():
         pg = await ctx.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)[:300]))
         await pg.goto("http://localhost:8765/reports/swing.html"); await pg.wait_for_timeout(400)
         check("空白畫面有「選影片」「開相機錄」和不上傳的說明", await pg.locator(".sw-pick.need").count() == 1 and await pg.locator(".sw-pcam").count() == 1 and "不會上傳" in await pg.locator(".sw-note").text_content())
-        dz = await pg.evaluate("()=>{const n=document.querySelector('.sw-start .sw-note'),c=document.querySelector('.sw-dcard'),r=c&&c.getBoundingClientRect();return {note:!!n,card:!!c,fit:!!r&&r.left>=0&&r.right<=innerWidth,ver:c?c.querySelector('.sw-ver').textContent:'',copy:getComputedStyle(document.querySelector('.sw-dcard .sw-dbg')).display,files:window.__swing.dbgFiles().length}}")
-        check("不上傳的說明在兩顆大按鍵下面；最下面是「除錯模式」卡片（寫版本），預設關、沒有多的檔", dz["note"] and dz["card"] and dz["fit"] and dz["ver"].startswith("版本 v") and dz["copy"] == "none" and dz["files"] == 0, str(dz))
+        dz = await pg.evaluate("()=>{const n=document.querySelector('.sw-start .sw-note'),c=document.querySelector('.sw-dcard'),r=c&&c.getBoundingClientRect();return {note:!!n,card:!!c,fit:!!r&&r.left>=0&&r.right<=innerWidth,ver:c?c.querySelector('.sw-ver').textContent:'',copy:getComputedStyle(document.querySelector('.sw-dcard .sw-dbg')).display,tests:[...document.querySelectorAll('.sw-dcard .sw-ctest')].every(x=>x.hidden),files:window.__swing.dbgFiles().length}}")
+        check("不上傳的說明在兩顆大按鍵下面；最下面是「除錯模式」卡片（寫版本），預設關、「複製除錯紀錄」一直在（使用者 2026-12-12 18:48）、相機測試和畫質切換藏著、沒有多的檔", dz["note"] and dz["card"] and dz["fit"] and dz["ver"].startswith("版本 v") and dz["copy"] != "none" and dz["tests"] and dz["files"] == 0, str(dz))
         await pg.locator(".sw-dsw").click(); dz = await pg.evaluate("()=>({on:localStorage.getItem('mi-swing-debug'),copy:getComputedStyle(document.querySelector('.sw-dcard .sw-dbg')).display,f:window.__swing.dbgFiles().map(x=>x.name+':'+x.type)})")
         check("打開除錯模式：記在這台裝置、出現「複製除錯紀錄」、存檔會多一個除錯紀錄的文字檔（選影片的沒有原始錄影）", dz["on"] == "1" and dz["copy"] != "none" and len(dz["f"]) == 1 and dz["f"][0].endswith(".txt:text/plain"), str(dz))
         await pg.locator(".sw-dsw").click(); check("再按一次關掉", await pg.evaluate("()=>localStorage.getItem('mi-swing-debug')") is None)
@@ -73,7 +73,7 @@ async def main():
             if want == 1 and name.startswith("一次"):
                 k = r["k"][0]; check("　關鍵時間點的順序：站姿 < 起桿 < 頂點 < 擊球 < 收桿", k["addr"] < k["take"] < k["top"] < k["hit"] < k["fin"], k)
                 check("　頂點、擊球的時間誤差在 0.1 秒內（實際 2.9、3.2 秒）", abs(k["top"] - 2.9) < 0.1 and abs(k["hit"] - 3.2) < 0.1, k)
-                check("　片段以擊球為準：擊球前 1.8 秒開始，擊球後留到 3.5 秒（影片不夠長就到結尾）", abs(k["hit"] - r["t"][0][0] - 1.8) < 0.15 and 1.4 < r["t"][0][1] - k["hit"] < 3.65, (r["t"], k))
+                check("　片段以擊球為準：擊球前 1.8 秒開始，擊球後全揮留到 5 秒、切球 2.5 秒（影片不夠長就到結尾）", abs(k["hit"] - r["t"][0][0] - 1.8) < 0.15 and 1.4 < r["t"][0][1] - k["hit"] < 5.15, (r["t"], k))
         # 白話建議：只有「有出處的範圍」才下結論
         A = lambda m, st=None, bm=None: pg.evaluate("([m,st,bm])=>{const a=SWING.advise(m,st||{},bm,'B1',null);return {it:a.items.map(x=>[x.lv,x.key,x.t]),cmp:a.cmp,own:a.own,say:SWING.adviceText(a)}}", [m, st, bm])
         base = {"spine": 40, "shW": 0.1, "topHands": 0.5, "rise": 2, "knee": 20, "headHit": 0.05}
@@ -117,7 +117,7 @@ async def main():
             print("　掃描", S["samples"], "格，", S["ms"], "ms；取景：", S["frame"])
             if WANT is not None: check(f"影片：找到 {WANT} 桿", S["n"] == WANT and not S["whole"], [x["keys"] for x in S["sw"]])
             check("每一桿的五個時間點順序正確", all(x["keys"]["addr"] <= x["keys"]["take"] < x["keys"]["top"] < x["keys"]["hit"] < x["keys"]["fin"] <= x["t1"] for x in S["sw"]), S["sw"])
-            lens = [round(x["t1"] - x["t0"], 1) for x in S["sw"]]; print("　每一桿片段長度（秒）：", lens); check("每一桿的片段長度差不多（以擊球為準取固定長度，5.3 秒上下）", all(4.5 <= l <= 6.5 for l in lens) or S["n"] == 1, lens)
+            lens = [round(x["t1"] - x["t0"], 1) for x in S["sw"]]; print("　每一桿片段長度（秒）：", lens); check("每一桿的片段長度差不多（以擊球為準取固定長度：全揮 6.8 秒、切球 4.3 秒上下）", all(3.5 <= l <= 7.5 for l in lens) or S["n"] == 1, lens)
             check("清單的數量和找到的桿數一樣", await pg.locator(".sw-list button").count() == S["n"])
             cur = lambda: pg.evaluate("()=>window.__swing.video.currentTime")
             await pg.wait_for_timeout(600); await pg.screenshot(path=O + "player.png")

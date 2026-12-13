@@ -26,7 +26,8 @@ const SWING = (() => {
     downMax: 0.9,    /* 下桿最長幾秒（頂點到擊球） */
     thruMax: 1.5,    /* 擊球到收桿最長幾秒 */
     preHit: 1.8,     /* 片段：擊球前幾秒開始（2026-12-08 從 2.5 縮短：前面站著等太久） */
-    postHit: 3.5,    /* 片段：擊球後幾秒結束（2026-12-08 從 1.5 拉長：要看得到球飛出去、落下） */
+    postHit: 5.0,    /* 片段：擊球後幾秒結束（2026-12-08 從 1.5 拉長：要看得到球飛出去、落下；2026-12-13 使用者 17:14：長桿球在空中久，3.5 → 5） */
+    postChip: 2.5,   /* 切球的片段擊球後幾秒結束（2026-12-13 使用者 17:14：切球很快落地，留短一點） */
     pre: 0.5,        /* 上桿特別慢時，至少留起桿前幾秒 */
     preMax: 2,       /* 站姿最多往前留幾秒 */
     post: 0.5,       /* 收桿特別晚時，至少留收桿後幾秒 */
@@ -116,7 +117,7 @@ const SWING = (() => {
       /* 站姿往前延伸：容許小小的晃桿，最多留 preMax 秒 */
       let a0 = take, miss = 0; const lim = Math.max(0, take - Math.round(C.preMax * C.hz));
       for (let i = take - 1; i >= lim; i--) { const ok = h[i] === h[i] && h[i] <= C.low && v[i] < C.stillV * 1.6; if (ok) { a0 = i; miss = 0; } else if (++miss > C.hz * 0.5) break; }
-      let prevEnd = 0; out.forEach(o => { if (o.keys.hit < T(pa) && o.t1 > prevEnd) prevEnd = o.t1; }); if (out.some(o => T(pa) >= o.keys.take - 0.01 && T(pa) <= o.keys.fin + 0.01)) return false;
+      /* 上一桿「動作」結束的地方（收桿後 post 秒），不是片段的結尾：片段擊球後留 5 秒，連著打的時候下一桿會落在裡面，最後再把上一段剪到下一段開頭 */ let prevEnd = 0; out.forEach(o => { const e = Math.min(o.t1, Math.max(o.keys.fin + C.post, o.keys.hit + (C.postChip || 2.5))); if (o.keys.hit < T(pa) && e > prevEnd) prevEnd = e; }); if (out.some(o => T(pa) >= o.keys.take - 0.01 && T(pa) <= o.keys.fin + 0.01)) return false;
       const tTake = T(take), tTop = T(pa), tHit = T(hitI), tFin = T(fi);
       /* 片段以擊球為準往前、往後各取固定的長度（擊球是抓得最準的時間點，每一桿長度也一樣）；上桿特別慢或收桿特別晚才往外多留 */
       let t0 = Math.min(tHit - C.preHit, tTake - C.pre); t0 = Math.max(0, prevEnd, t0);
@@ -143,7 +144,7 @@ const SWING = (() => {
         while (take + 1 < pa && h[take + 1] === h[take + 1] && Math.abs(h[take + 1] - base) <= 0.1 && v[take + 1] < C.stillV * 1.5) take++;
         const tTake = T(take), tTop = T(pa), tHit = T(hi), tFin = T(fi); if (tTop - tTake < 0.12 || inOld(tTop) || inOld(tHit)) { cw(pa, "切：太短或重疊"); continue; }
         let prevEnd = 0; out.forEach(o => { if (o.keys.hit < tTop && o.t1 > prevEnd) prevEnd = o.t1; }); if (tTake < prevEnd - 0.01 && out.some(o => o.keys.hit < tTop && o.keys.fin + 0.3 > tTake)) continue;
-        let t0 = Math.max(0, Math.min(tHit - C.preHit, tTake - C.pre)), t1 = Math.max(tHit + C.postHit, tFin + C.post); if (dur) t1 = Math.min(t1, dur);
+        let t0 = Math.max(0, Math.min(tHit - C.preHit, tTake - C.pre)), t1 = Math.max(tHit + (C.postChip || C.postHit), tFin + C.post); if (dur) t1 = Math.min(t1, dur);
         out.push({ t0, t1, lim: 0, loose: false, soft: true, chip: true, keys: { addr: Math.max(t0, tTake - 0.3), take: Math.min(tTake, tTop), top: tTop, hit: tHit, fin: tFin } }); pa = fi; } }
     /* 2d. 推桿式的短切（使用者 2026-12-13 12:40：室內切了五六球、練習場短切揮了很多次，都抓不到）：上桿幾乎沒有抬手（比站姿高不到 riseChip），
        擊球就在站姿的高度，看得到的只有送桿——站好不動 → 雙手往上 riseThru → 在上面停住 holdThru 秒 → 再放回來。
@@ -163,7 +164,7 @@ const SWING = (() => {
         let tHit = T(kk), tFin = T(a0), nx = -1; if ((a1 - a0) / hzr < 0.5) { let m = back; for (let i = back + 1; i <= Math.min(n - 1, back + Math.round(0.8 * hzr)); i++) { if (!(h[i] === h[i])) continue; if (h[i] < h[m]) m = i; if (h[i] - h[m] >= 0.6 * rise && (nx < 0 || h[i] > h[nx])) nx = i; } }
         if (nx >= 0) { let lo = back; for (let i = back; i < nx; i++) if (h[i] === h[i] && h[i] < h[lo]) lo = i; tHit = T(lo); tFin = T(nx); }
         const tTake = Math.max(T(take), tHit - 0.8); if (inOld(tHit) || inOld(tFin) || inOld(T(k)) || inOld(T(pk))) { k = Math.max(back, nx); continue; }
-        let t0 = Math.max(0, tHit - C.preHit), t1 = Math.max(tHit + C.postHit, tFin + C.post); if (dur) t1 = Math.min(t1, dur);
+        let t0 = Math.max(0, tHit - C.preHit), t1 = Math.max(tHit + (C.postChip || C.postHit), tFin + C.post); if (dur) t1 = Math.min(t1, dur);
         out.push({ t0, t1, lim: 0, loose: false, soft: true, chip: true, thru: true, keys: { addr: Math.max(t0, tTake - 0.3), take: tTake, top: tHit, hit: tHit, fin: tFin } }); k = Math.max(back, nx); } }
     out.sort((p, q) => p.t0 - q.t0);
     for (let i = 0; i + 1 < out.length; i++) if (out[i].t1 > out[i + 1].t0) out[i].t1 = Math.max(out[i].keys.fin + 0.2, out[i + 1].t0);
