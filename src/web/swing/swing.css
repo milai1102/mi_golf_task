@@ -345,3 +345,5 @@
 .sw-bc b.na{color:rgba(255,255,255,.55)}
 .sw-dcard .sw-dhd{align-items:center;flex-wrap:wrap;row-gap:2px}
 .sw-dcard .sw-dhd .sw-dbg{margin:0 0 0 auto;padding:2px 0;white-space:nowrap}
+/* 相機測試（除錯模式開著才出現） */
+.sw-dcard .sw-ctest{display:block;margin:6px 0 0;padding:2px 0;font-size:13px;text-align:left}.sw-dcard .sw-ctest[hidden]{display:none}.sw-ctout{display:block;margin-top:4px;font-size:12px;line-height:1.45;color:var(--muted)}.sw-ctpv{display:block;width:96px;height:96px;object-fit:cover;border-radius:8px;margin-top:6px;background:#000}

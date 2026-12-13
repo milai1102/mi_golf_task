@@ -435,6 +435,8 @@ body.tabs-top{padding-bottom:0!important}body.tabs-top .ptabs{position:sticky;to
 .sw-bc b.na{color:rgba(255,255,255,.55)}
 .sw-dcard .sw-dhd{align-items:center;flex-wrap:wrap;row-gap:2px}
 .sw-dcard .sw-dhd .sw-dbg{margin:0 0 0 auto;padding:2px 0;white-space:nowrap}
+/* 相機測試（除錯模式開著才出現） */
+.sw-dcard .sw-ctest{display:block;margin:6px 0 0;padding:2px 0;font-size:13px;text-align:left}.sw-dcard .sw-ctest[hidden]{display:none}.sw-ctout{display:block;margin-top:4px;font-size:12px;line-height:1.45;color:var(--muted)}.sw-ctpv{display:block;width:96px;height:96px;object-fit:cover;border-radius:8px;margin-top:6px;background:#000}
 /*r4end*/
 nav{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 8px}
 nav a{font-size:13px;color:var(--ink2);text-decoration:none;border:1px solid var(--border);border-radius:999px;padding:4px 12px;background:var(--surface)}
@@ -550,7 +552,7 @@ section{padding:14px 12px 12px;margin-top:14px;border-radius:10px}section h2{fon
 <pattern id="pTree" width="22" height="22" patternUnits="userSpaceOnUse"><rect width="22" height="22" fill="#14351b"/><circle cx="6" cy="6" r="5.2" fill="#1f5128"/><circle cx="4.8" cy="4.8" r="2.4" fill="#2c6a35"/><circle cx="17" cy="16" r="5.6" fill="#1b4723"/><circle cx="15.8" cy="14.8" r="2.6" fill="#2a6332"/><circle cx="17" cy="4" r="3.2" fill="#193f20"/><circle cx="5" cy="17" r="3.4" fill="#1d4a25"/></pattern>
 </defs></svg><nav id="nav"></nav><main id="main"></main><p class="morelink"><a id="link"></a></p><p class="pmeta" id="meta"></p></div>
 <script>
-const REPORT = {"abbr": {"一號木桿": "1W", "三號木杆": "3W", "鐵木桿": "H", "6鐵": "6i", "7鐵": "7i", "8鐵": "8i", "9鐵": "9i", "P杆": "P", "A杆": "A", "54度": "54°", "60度": "60°", "Putter": "PT"}, "clubs": {"driver": "一號木桿", "fairway": "鐵木桿", "chip": "A杆", "sand": "54度"}, "meta": "v194・40 場（2025-09-02 至 2026-12-01）・2139 桿擊球紀錄・產生時間 2026-12-13 15:24", "title": "MI 高爾夫數據", "link": null, "success": 0.9, "recent_n": 10, "sections": [{"id": "swing", "title": "揮桿", "note": "", "kind": "swing", "data": {"model": "pose_landmarker_lite.task", "cfg": {}}, "table": {"head": [], "rows": []}, "short": "揮桿"}], "tabs": [["index.html", "場次"], ["data.html", "數據"], ["courses.html", "球場"], ["plan.html", "計劃"], ["caddie.html", "桿弟"], ["swing.html", "錄影"]], "tab": null, "page": "swing.html", "geo": {}, "photos": {}};
+const REPORT = {"abbr": {"一號木桿": "1W", "三號木杆": "3W", "鐵木桿": "H", "6鐵": "6i", "7鐵": "7i", "8鐵": "8i", "9鐵": "9i", "P杆": "P", "A杆": "A", "54度": "54°", "60度": "60°", "Putter": "PT"}, "clubs": {"driver": "一號木桿", "fairway": "鐵木桿", "chip": "A杆", "sand": "54度"}, "meta": "v195・40 場（2025-09-02 至 2026-12-01）・2139 桿擊球紀錄・產生時間 2026-12-13 16:17", "title": "MI 高爾夫數據", "link": null, "success": 0.9, "recent_n": 10, "sections": [{"id": "swing", "title": "揮桿", "note": "", "kind": "swing", "data": {"model": "pose_landmarker_lite.task", "cfg": {}}, "table": {"head": [], "rows": []}, "short": "揮桿"}], "tabs": [["index.html", "場次"], ["data.html", "數據"], ["courses.html", "球場"], ["plan.html", "計劃"], ["caddie.html", "桿弟"], ["swing.html", "錄影"]], "tab": null, "page": "swing.html", "geo": {}, "photos": {}};
 const NS = "http://www.w3.org/2000/svg";
 const el = (tag, attrs, parent, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; };
 const h = (tag, cls, parent, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; };
@@ -2307,8 +2309,8 @@ DRAW.swing = (sec, host) => {
       if (ST.rawRec) { const f = ST.rawRec, r = h("button", "sw-raw", card, `存下剛才整段錄影（${(f.size / 1048576).toFixed(1)} MB）`); r.type = "button"; r.addEventListener("click", () => saveRaw(f)); } }
     /* 畫面最下面一張「除錯模式」的卡片（使用者 2026-12-11 21:51、22:22、22:27：原本很淡的「存下整段錄影」「複製除錯紀錄」像貼膏藥；換成一個開關，旁邊寫版本）：
        開著的時候，存檔會把原始錄影（開相機錄的才有）和除錯紀錄一起存出去；卡片裡標題下面多一行「複製除錯紀錄」（找不到揮桿、存不了檔的時候用）。記在這台裝置 mi-swing-debug */
-    const foot = h("div", "sw-efoot", box); { const card = h("div", "sw-dcard", foot), tx = h("div", "sw-dtx", card), hd = h("div", "sw-dhd", tx), v = ((document.querySelector(".pmeta") || {}).textContent || "").match(/^v\d+/); h("b", "", hd, "除錯模式"); if (v) h("span", "sw-ver", hd, "版本 " + v[0]); /* 「複製除錯紀錄」和標題排在同一行、靠開關那一邊，卡片只有一行高（使用者 2026-12-12 06:43、12:28） */ const cp = h("button", "sw-dbg", hd, "複製除錯紀錄"), sw = h("button", "sw-dsw", card); sw.type = cp.type = "button"; sw.setAttribute("role", "switch"); sw.setAttribute("aria-label", "除錯模式"); h("i", "", sw);
-      const paint = () => { const on = dbgOn(); sw.classList.toggle("on", on); sw.setAttribute("aria-checked", on ? "true" : "false"); /* 「複製除錯紀錄」開關開不開都顯示（使用者 2026-12-12 18:48：關著時找不到，以後怎麼複製紀錄） */ };
+    const foot = h("div", "sw-efoot", box); { const card = h("div", "sw-dcard", foot), tx = h("div", "sw-dtx", card), hd = h("div", "sw-dhd", tx), v = ((document.querySelector(".pmeta") || {}).textContent || "").match(/^v\d+/); h("b", "", hd, "除錯模式"); if (v) h("span", "sw-ver", hd, "版本 " + v[0]); /* 「複製除錯紀錄」和標題排在同一行、靠開關那一邊，卡片只有一行高（使用者 2026-12-12 06:43、12:28） */ const cp = h("button", "sw-dbg", hd, "複製除錯紀錄"), sw = h("button", "sw-dsw", card), tb = h("button", "sw-dbg sw-ctest", tx, "相機測試"), tout = h("small", "sw-ctout", tx); tout.hidden = true; sw.type = cp.type = tb.type = "button"; tb.addEventListener("click", () => camTest(tb, tout)); sw.setAttribute("role", "switch"); sw.setAttribute("aria-label", "除錯模式"); h("i", "", sw);
+      const paint = () => { const on = dbgOn(); tb.hidden = !on; if (!on) tout.hidden = true; sw.classList.toggle("on", on); sw.setAttribute("aria-checked", on ? "true" : "false"); /* 「複製除錯紀錄」開關開不開都顯示（使用者 2026-12-12 18:48：關著時找不到，以後怎麼複製紀錄） */ };
       sw.addEventListener("click", () => { try { if (dbgOn()) localStorage.removeItem("mi-swing-debug"); else localStorage.setItem("mi-swing-debug", "1"); } catch (e) {} paint(); dlog("除錯模式", dbgOn() ? "開" : "關"); }); cp.addEventListener("click", () => dbgCopy(cp)); paint(); if (msg) dlog("主畫面訊息", msg); }
     if (!ST.rawRec) REC.pending().then(m => { if (!m || !box.isConnected || box.querySelector(".sw-keep")) return; const d = new Date(m.t || 0), z = n => String(n).padStart(2, "0"), k = h("div", "sw-keep", aux); aux.insertBefore(k, aux.firstChild); h("b", "", k, `上次有一段錄影還沒分析完（${z(d.getHours())}:${z(d.getMinutes())}，${(m.size / 1048576).toFixed(1)} MB）`);
       const r = h("div", "", k), go = h("button", "sw-kgo", r, "繼續分析"), no = h("button", "", r, "丟掉"); go.type = no.type = "button"; let sure = 0;
@@ -2444,6 +2446,33 @@ DRAW.swing = (sec, host) => {
       const show = () => { const sec = active(); txt.hidden = false; txt.textContent = (pzOn ? "已暫停 " : "") + fmt(sec) + (!pzOn && sec > CAM.max - 30 ? "（" + Math.max(0, Math.ceil(CAM.max - sec)) + " 秒後自動停）" : ""); if (sec >= CAM.max) finish(); }; showT = show; show(); tick = setInterval(show, 500); });
   };
 
+  /* ---- 相機測試（除錯模式裡的一顆鍵；使用者 2026-12-13 16:11–16:13：在每秒 60 格的條件下，錄影能調到多高的解析度？先測再決定）。
+     每一顆後鏡頭（一般、能縮到 1 以下的廣角）各試 4K、1440p、1080p、720p 要每秒 60 格，記下相機實際給的尺寸、回報的格數、自己數一秒真的收到幾格；
+     再拿每秒 55 格以上、最大的那一種，用 6／12／20／30 Mbps 各錄 3 秒，看實際錄出來多少（瀏覽器不一定照給的數字錄）。
+     結果寫進除錯紀錄「相機測試」，畫面上只寫一行摘要；只記技術資訊。不管哪一步失敗都往下一步走，最後一定關掉相機 ---- */
+  const camTest = async (btn, out) => {
+    if (camTest.busy) return; camTest.busy = true; btn.disabled = true; const say = t => { out.hidden = false; out.textContent = t; };
+    const R = { res: [], bps: [] }, pv = document.createElement("video"); pv.muted = true; pv.playsInline = true; pv.autoplay = true; pv.setAttribute("playsinline", ""); pv.className = "sw-ctpv"; out.parentNode.insertBefore(pv, out.nextSibling); let st = null;
+    const off = () => { try { st && st.getTracks().forEach(t => t.stop()); } catch (e) {} st = null; pv.srcObject = null; };
+    const count = async ms => { if (!pv.requestVideoFrameCallback) return 0; let n = 0, stop = false; const cb = () => { n++; if (!stop) pv.requestVideoFrameCallback(cb); }; pv.requestVideoFrameCallback(cb); const t0 = performance.now(); await new Promise(r => setTimeout(r, ms)); stop = true; return Math.round(n / ((performance.now() - t0) / 1000)); };
+    const open = async (dev, z, w, hh) => { off(); try { st = await navigator.mediaDevices.getUserMedia({ audio: false, video: Object.assign({ width: { ideal: w }, height: { ideal: hh }, frameRate: { ideal: 60 } }, dev ? { deviceId: { exact: dev } } : { facingMode: { ideal: "environment" } }, z ? { zoom: { ideal: z } } : {}) }); pv.srcObject = st; try { await pv.play(); } catch (e) {} await new Promise(r => setTimeout(r, 500)); return ""; } catch (e) { off(); return String(e && (e.name || e.message) || e).slice(0, 40); } };
+    try {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { say("這個瀏覽器不能開相機"); return; }
+      say("相機測試中…"); let lenses = [{ n: "1x", dev: null, z: 0 }];
+      if (!(await open(null, 0, 1280, 720))) { try { const ds = (await navigator.mediaDevices.enumerateDevices()).filter(d => d.kind === "videoinput"); for (const d of ds) { let c = null; try { c = d.getCapabilities ? d.getCapabilities() : null; } catch (e) {} const face = (c && c.facingMode) || []; if (c && c.zoom && c.zoom.min < 0.95 && !(face.length && face.indexOf("environment") < 0 && face.indexOf("user") >= 0)) { const rank = /dual wide|雙廣角|双广角/i.test(d.label) ? 0 : /ultra|超廣角|超广角/i.test(d.label) ? 1 : 2; lenses.push({ n: Math.max(c.zoom.min, CAM.wide) + "x", dev: d.deviceId, z: Math.max(c.zoom.min, CAM.wide), rank }); } } lenses = [lenses[0]].concat(lenses.slice(1).sort((p, q) => p.rank - q.rank).slice(0, 1)); } catch (e) {} }
+      const sizes = [[3840, 2160], [2560, 1440], [1920, 1080], [1280, 720]];
+      for (const L of lenses) for (const [w, hh] of sizes) { say(`相機測試：${L.n} ${hh}p…`); const er = await open(L.dev, L.z, w, hh), tr = st && st.getVideoTracks()[0], s = (tr && tr.getSettings && tr.getSettings()) || {}; const r = { lens: L.n, ask: hh + "p" }; if (er) r.err = er; else { r.w = s.width || pv.videoWidth; r.h = s.height || pv.videoHeight; r.fps = Math.round(s.frameRate || 0); r.real = await count(1000); if (s.zoom) r.zoom = s.zoom; } R.res.push(r); }
+      const ok = R.res.filter(r => !r.err && r.real >= 55).sort((p, q) => q.w * q.h - p.w * p.h || (p.lens === "1x") - (q.lens === "1x"))[0];
+      const fb = ok || R.res.filter(r => !r.err && r.w).sort((p, q) => q.real - p.real || q.w * q.h - p.w * p.h)[0];
+      const mime = window.MediaRecorder ? camTypes.find(t => MediaRecorder.isTypeSupported(t)) : null;
+      if (fb && mime) { const L = lenses.find(l => l.n === fb.lens) || lenses[0], big = Math.max(fb.w, fb.h), sm = Math.min(fb.w, fb.h); R.bpsAt = fb.lens + " " + sm + "p"; await open(L.dev, L.z, big, sm);
+        for (const mb of [6, 12, 20, 30]) { say(`相機測試：${sm}p 錄 ${mb} Mbps…`); const r = { ask: mb }; try { const ch = []; const rec = new MediaRecorder(st, { mimeType: mime, videoBitsPerSecond: mb * 1e6 }); rec.ondataavailable = e => { if (e.data && e.data.size) ch.push(e.data); }; const done = new Promise(res => { rec.onstop = res; }); const t0 = performance.now(); rec.start(1000); const fr = count(3000); await new Promise(res => setTimeout(res, 3000)); rec.stop(); await Promise.race([done, new Promise(res => setTimeout(res, 3000))]); const sec = (performance.now() - t0) / 1000, by = ch.reduce((a, c) => a + c.size, 0); r.got = +(by * 8 / sec / 1e6).toFixed(1); r.real = await fr; } catch (e) { r.err = String(e && (e.name || e.message) || e).slice(0, 40); } R.bps.push(r); } }
+      R.best = ok ? `${ok.lens} ${ok.w}×${ok.h} 每秒${ok.real}格` : "沒有一種到每秒 55 格"; R.mime = mime || "";
+      dlog("相機測試", R); ST.camTest = R;
+      say(`最高：${R.best}` + (R.bps.length ? "・錄出來 " + R.bps.map(b => b.err ? b.ask + "→失敗" : b.ask + "→" + b.got).join("、") + " Mbps" : "") + "。按「複製除錯紀錄」貼給我");
+    } catch (e) { dlog("相機測試", { err: String(e && (e.name || e.message) || e).slice(0, 80), R }); say("相機測試失敗：" + String(e && (e.name || e.message) || e).slice(0, 40)); }
+    finally { off(); pv.remove(); camTest.busy = false; btn.disabled = false; }
+  };
   /* ---- 選了影片：分析後加進清單（可以再加第二段影片，拿來和第一段比較） ---- */
   const fileZoom = f => { const m = /_z(\d{2,3})(?=[._])/.exec((f && f.name) || ""); const z = m ? +m[1] / 100 : 1; return z > 0.3 && z < 1 ? z : 1; };
 const open = async (file, direct) => {
