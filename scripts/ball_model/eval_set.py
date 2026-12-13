@@ -42,6 +42,8 @@ async def one(b, f):
         await cdp.send("Emulation.setCPUThrottlingRate", {"rate": float(sys.argv[sys.argv.index("--cpu") + 1])})
     await pg.goto("http://localhost:8765/reports/swing.html")
     await pg.evaluate("()=>{localStorage.setItem('__swing_delegate','CPU')}")
+    if "--nonear" in sys.argv:  # 不用「近距離的球」（ball_near.js），和原本的比
+        await pg.evaluate("()=>{localStorage.setItem('__swing_nonear','1')}")
     if "--gatelog" in sys.argv:  # 出手關卡只記結果、不擋（看關卡擋掉了哪些線）
         await pg.evaluate("()=>{localStorage.setItem('__swing_gate','log')}")
     await pg.reload()
