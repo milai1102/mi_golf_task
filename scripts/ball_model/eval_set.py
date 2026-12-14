@@ -41,7 +41,7 @@ async def one(b, f):
         cdp = await pg.context.new_cdp_session(pg)
         await cdp.send("Emulation.setCPUThrottlingRate", {"rate": float(sys.argv[sys.argv.index("--cpu") + 1])})
     await pg.goto(os.environ.get("SWING_URL", "http://localhost:8765/reports/swing.html"))  # 另一份網站（例如改版前、改版後同時跑）
-    await pg.evaluate("()=>{localStorage.setItem('__swing_delegate','CPU')}")
+    await pg.evaluate("()=>{localStorage.setItem('__swing_delegate','CPU');localStorage.setItem('__swing_autobg','1')}")
     if "--nonear" in sys.argv:  # 不用「近距離的球」（ball_near.js），和原本的比
         await pg.evaluate("()=>{localStorage.setItem('__swing_nonear','1')}")
     if "--cfg" in sys.argv:  # 暫時改門檻（JSON，合併進 SWING.CFG），例如 --cfg '{"rescan":true}'

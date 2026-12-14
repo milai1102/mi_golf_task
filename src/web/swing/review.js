@@ -156,7 +156,7 @@
       if (!m && ST.sheet && cur().st && cur().st.mov < 2) { if (w) { root.classList.add("an"); sheet.style.display = ""; h("p", "sw-bgw", sheet, "這一桿還在分析中"); } else { root.classList.remove("an"); sheet.style.display = "none"; if (ST.full) { ST.full = false; flash("這一桿還在分析中"); } } return; }
       root.classList.toggle("an", on && w); sheet.style.display = on && w ? "" : "none"; if (!on) return; const frm = el => { if (ST.frame && !ST.frame.ok && !ST.whole) h("p", "sw-frm", el, "⚠ 取景：" + ST.frame.msg); }; if (w) { fill(sheet, a, false); frm(sheet); return; }
       if (ST.full) { const fu = h("div", "sw-full", stage); fill(fu, a, true); frm(fu); } };
-    bAn.addEventListener("click", () => { ST.sheet = !ST.sheet; bAn.classList.toggle("on", ST.sheet); ST.full = false; showSheet(); drawAnn(); drawBall(); });
+    bAn.addEventListener("click", () => { ST.sheet = !ST.sheet; bAn.classList.toggle("on", ST.sheet); ST.full = false; showSheet(); drawAnn(); drawBall(); if (ST.sheet && !A().whole) { try { bgStart(A().v); } catch (e) {} } try { ST.bgPaint(); } catch (e) {} });
     /* 一進來先不開分析（使用者 2026-12-10 12:26）：先看揮桿，分析還在背景算；打開以後在這段影片裡換桿子維持開著，換新的影片又從關的開始 */ if (ST.sheet == null) ST.sheet = false; bAn.classList.toggle("on", !!ST.sheet); showSheet();
 
     /* ---- 存檔：把片段在網頁裡重播一次錄下來（照原速，幾秒的片段就等幾秒），再用分享功能存到相簿。比較中就存左右並排的畫面；開著骨架就一起畫進去 ---- */
@@ -223,10 +223,10 @@
     /* 背景分析的燈號：每一桿兩顆（動作、球），灰＝還沒輪到、紅＝分析中、綠＝做完；影片上方「分析中 n/N」；全部做完燈號和這一行都收起來，存檔、比較才能按 */
     const bgl = h("div", "sw-bgl", stage); bgl.style.display = "none";
     ST.bgPaint = S => { if (dead) return; const V = A().v, all = ST.items.filter(x => !x.whole && x.v === V && x.s.st), done = all.filter(x => x.s.st.mov === 2 && x.s.st.ball === 2).length, busy = done < all.length;
-      lights.forEach(([it, lt]) => { const st = it.s.st, show = !!st && pend(it.v).length > 0; lt.style.display = show ? "" : "none"; /* 一桿一顆燈（使用者 2026-12-10 12:35：動作、球分兩顆太細）：灰＝還沒輪到、紅＝分析中、綠＝做完 */ if (show) lt.children[0].className = st.mov === 2 && st.ball === 2 ? "ok" : st.mov || st.ball ? "run" : ""; });
-      bgl.style.display = busy && !A().whole ? "" : "none"; bgl.textContent = `分析中 ${done}/${all.length}`; if (ST.cmp < 0 && !ST.picking) bCmp.classList.toggle("wait", ST.bgBusy());
+      lights.forEach(([it, lt]) => { const st = it.s.st, show = !!st && !!ST.sheet && pend(it.v).length > 0; lt.style.display = show ? "" : "none"; /* 一桿一顆燈（使用者 2026-12-10 12:35：動作、球分兩顆太細）：灰＝還沒輪到、紅＝分析中、綠＝做完 */ if (show) lt.children[0].className = st.mov === 2 && st.ball === 2 ? "ok" : st.mov || st.ball ? "run" : ""; });
+      bgl.style.display = busy && ST.sheet && !A().whole ? "" : "none"; bgl.textContent = `分析中 ${done}/${all.length}`; if (ST.cmp < 0 && !ST.picking) bCmp.classList.toggle("wait", ST.bgBusy());
       if (S && (S === cur() || (B() && S === B().s))) { tapeFor(); layout(); drawBall(); drawAnn(); } if (S) showSheet(); };
-    try { ST.bgPaint(); } catch (e) { dlog("燈號出錯", String(e && e.message || e).slice(0, 160)); } try { if (!A().whole) bgStart(A().v); } catch (e) { dlog("背景分析沒有開始", String(e && e.message || e).slice(0, 160)); }
+    try { ST.bgPaint(); } catch (e) { dlog("燈號出錯", String(e && e.message || e).slice(0, 160)); } /* 背景分析等按了「分析」才開始（使用者 2026-12-14 11:23）：第一階段大多只是切揮桿、存檔，用不到 */ try { let au = false; try { au = !!localStorage.getItem("__swing_autobg"); } catch (e) {} if (!A().whole && (ST.sheet || au)) bgStart(A().v); } catch (e) { dlog("背景分析沒有開始", String(e && e.message || e).slice(0, 160)); }
     marksList(); tapeFor(); const on = list.children[ST.k]; if (on && on.scrollIntoView) on.scrollIntoView({ block: "nearest", inline: "center" });
     if (ST.picking) flash("點要放在右邊比較的那一桿");
     (async () => { const auto = ST.auto; ST.auto = false; const vb = vidB(); try { await ready(vidA()); if (vb) await ready(vb); } catch (e) {} if (dead) return; layout(); vidA().playbackRate = ST.rate; const t = cur().keys && B() ? cur().keys.addr : cur().t0; await Promise.all([seekTo(vidA(), t), syncB(t)]); if (dead) return; layout(); paint(); await drawSkel(); if (auto && !B()) play(); })();
