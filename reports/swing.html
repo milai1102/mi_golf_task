@@ -607,7 +607,7 @@ section{padding:14px 12px 12px;margin-top:14px;border-radius:10px}section h2{fon
 <pattern id="pTree" width="22" height="22" patternUnits="userSpaceOnUse"><rect width="22" height="22" fill="#14351b"/><circle cx="6" cy="6" r="5.2" fill="#1f5128"/><circle cx="4.8" cy="4.8" r="2.4" fill="#2c6a35"/><circle cx="17" cy="16" r="5.6" fill="#1b4723"/><circle cx="15.8" cy="14.8" r="2.6" fill="#2a6332"/><circle cx="17" cy="4" r="3.2" fill="#193f20"/><circle cx="5" cy="17" r="3.4" fill="#1d4a25"/></pattern>
 </defs></svg><nav id="nav"></nav><main id="main"></main><p class="morelink"><a id="link"></a></p><p class="pmeta" id="meta"></p></div>
 <script>
-const REPORT = {"abbr": {"一號木桿": "1W", "三號木杆": "3W", "鐵木桿": "H", "6鐵": "6i", "7鐵": "7i", "8鐵": "8i", "9鐵": "9i", "P杆": "P", "A杆": "A", "54度": "54°", "60度": "60°", "Putter": "PT"}, "clubs": {"driver": "一號木桿", "fairway": "鐵木桿", "chip": "A杆", "sand": "54度"}, "meta": "v231・40 場（2025-09-02 至 2026-12-01）・2139 桿擊球紀錄・產生時間 2026-12-14 21:30", "title": "MI 高爾夫數據", "link": null, "success": 0.9, "recent_n": 10, "sections": [{"id": "swing", "title": "揮桿", "note": "", "kind": "swing", "data": {"model": "pose_landmarker_lite.task", "cfg": {}}, "table": {"head": [], "rows": []}, "short": "揮桿"}], "tabs": [["index.html", "場次"], ["data.html", "數據"], ["courses.html", "球場"], ["plan.html", "計劃"], ["caddie.html", "桿弟"], ["swing.html", "錄影"]], "tab": null, "page": "swing.html", "geo": {}, "photos": {}};
+const REPORT = {"abbr": {"一號木桿": "1W", "三號木杆": "3W", "鐵木桿": "H", "6鐵": "6i", "7鐵": "7i", "8鐵": "8i", "9鐵": "9i", "P杆": "P", "A杆": "A", "54度": "54°", "60度": "60°", "Putter": "PT"}, "clubs": {"driver": "一號木桿", "fairway": "鐵木桿", "chip": "A杆", "sand": "54度"}, "meta": "v232・40 場（2025-09-02 至 2026-12-01）・2139 桿擊球紀錄・產生時間 2026-12-14 22:11", "title": "MI 高爾夫數據", "link": null, "success": 0.9, "recent_n": 10, "sections": [{"id": "swing", "title": "揮桿", "note": "", "kind": "swing", "data": {"model": "pose_landmarker_lite.task", "cfg": {}}, "table": {"head": [], "rows": []}, "short": "揮桿"}], "tabs": [["index.html", "場次"], ["data.html", "數據"], ["courses.html", "球場"], ["plan.html", "計劃"], ["caddie.html", "桿弟"], ["swing.html", "錄影"]], "tab": null, "page": "swing.html", "geo": {}, "photos": {}};
 const NS = "http://www.w3.org/2000/svg";
 const el = (tag, attrs, parent, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; };
 const h = (tag, cls, parent, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; };
@@ -2691,25 +2691,40 @@ DRAW.swing = (sec, host) => {
     const outline = (m, mw, mh, box) => { const xa = Math.max(0, Math.floor((box[0] - (box[1] - box[0]) * 0.25) * mw)), xb = Math.min(mw - 1, Math.ceil((box[1] + (box[1] - box[0]) * 0.25) * mw)), ya = Math.max(0, Math.floor((box[2] - 0.03) * mh)), yb = Math.min(mh - 1, Math.ceil((box[3] + 0.02) * mh)), st = Math.max(1, Math.round((yb - ya) / 48)), Lp = [], Rp = [];
       for (let y = ya; y <= yb; y += st) { let l = -1, r = -1; for (let x = xa; x <= xb; x++) if (m[y * mw + x] > 0.5) { if (l < 0) l = x; r = x; } if (l >= 0 && r - l >= 1) { Lp.push([l / mw, y / mh]); Rp.push([(r + 1) / mw, y / mh]); } }
       return Lp.length >= 6 ? Lp.concat(Rp.reverse()).map(q => [+q[0].toFixed(4), +q[1].toFixed(4)]) : null; };
-    /* 腳前方的球（和離線驗證 scripts/ball_model/stand_ball_check.py 同一套）：先照身高比例推（兩腳中間往手那一側 bu 個站姿高度、比腳高 0.083 個），
-       再從原始畫格裁出推的位置附近（半徑 0.5 個站姿高度，但只接受 0.2 以內的），找比周圍亮、夠白、圓、大小像一顆球（直徑約站姿高度的 3%）的小點，人的範圍除外；找不到就用推的 */
+    /* 腳前方的球（離線驗證 scripts/ball_model/stand_ball_eval.py 的 web_pick，逐步一樣；答案是 132 桿逐張看站穩那一格標的 data/swing/truth/stand_ball.json）：
+       先用雙手和兩腳的相對位置推球在哪裡（119 桿配的直線，換一段影片驗證過：九成以上離球不到 0.15 個站姿高度），再在推的位置 0.2 個站姿高度內，
+       找和周圍顏色差最多的小圓點（Lab 色差、中心比外圈亮；不只白球，橘色的練習球也算，使用者 2026-12-14），乘上離推的位置近不近，取最高的；不夠明顯就用推的。
+       範圍鎖在推的位置附近，所以不會跳到遠處的籃子、別的球（使用者：框在那顆球附近就好，離譜的才是全錯） */
+    const PRI = { ax: [1.96, -1.32, -0.45], ay: [-0.47, 0.98, 0.49] }, clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+    const predBall = (p, asp) => { const hx = (p.hands[0] - p.feet[0] * asp) * p.side / p.h, hy = (p.hands[1] - p.feet[1]) / p.h;
+      const dx = clamp(PRI.ax[0] * hx + PRI.ax[1] * hy + PRI.ax[2], 0.2, 0.8), dy = clamp(PRI.ay[0] * hx + PRI.ay[1] * hy + PRI.ay[2], -0.3, 0.05); return [p.feet[0] + p.side * dx * p.h / asp, p.feet[1] + dy * p.h]; };
+    /*BALLPICK*/ /* 純計算（tests/stand_ball.js 拿離線裁好的圖逐張比對 scripts/ball_model/stand_ball_eval.py 的 web_pick）：px＝裁出來的 RGBA（球約 12 像素），pm＝人的遮罩，
+       (pX, pY)＝推的位置，Hk＝站姿高度（像素）。每一點三種大小：中心方框和外圈方框的 Lab 色差（中心要比外圈亮），而且和 8 個方向的旁邊都要有色差（圓的才算，桿身、桿頭邊順著線的方向顏色一樣），顏色越鮮豔打越多折（cpen：白的優先，橘色的球座排後面；附近沒有白點時橘色的球照樣選得到），
+       乘上離推的位置近不近（高斯 sig，超過 rmax 不看），取最高的那一點 */
+    const ballPick = (px, w, h, pm, pX, pY, Hk, P) => {
+      const lin = c => (c /= 255) > 0.04045 ? Math.pow((c + 0.055) / 1.055, 2.4) : c / 12.92, flab = t => t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116, W1 = w + 1, I = [0, 1, 2].map(() => new Float64Array(W1 * (h + 1)));
+      for (let y = 0; y < h; y++) { const r = [0, 0, 0]; for (let x = 0; x < w; x++) { const q = y * w + x, R = lin(px[q * 4]), G = lin(px[q * 4 + 1]), B = lin(px[q * 4 + 2]);
+        const fx = flab((R * 0.4124 + G * 0.3576 + B * 0.1805) / 0.95047), fy = flab(R * 0.2126 + G * 0.7152 + B * 0.0722), fz = flab((R * 0.0193 + G * 0.1192 + B * 0.9505) / 1.08883), L = [116 * fy - 16, 500 * (fx - fy), 200 * (fy - fz)];
+        for (let c = 0; c < 3; c++) { r[c] += L[c]; I[c][(y + 1) * W1 + x + 1] = I[c][y * W1 + x + 1] + r[c]; } } }
+      const box = (x, y, a) => { x = Math.min(w - 1, Math.max(0, x)); y = Math.min(h - 1, Math.max(0, y)); const xa = Math.max(0, x - a), ya = Math.max(0, y - a), xb = Math.min(w, x + a + 1), yb = Math.min(h, y + a + 1), n = (xb - xa) * (yb - ya); return I.map(T => (T[yb * W1 + xb] - T[ya * W1 + xb] - T[yb * W1 + xa] + T[ya * W1 + xa]) / n); };
+      const near = (x, y) => { for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) { const X = x + dx, Y = y + dy; if (X >= 0 && Y >= 0 && X < w && Y < h && pm[Y * w + X]) return true; } return false; };
+      const dE = (c, o) => Math.hypot(c[0] - o[0], c[1] - o[1], c[2] - o[2]), DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]];
+      const RS = [3.7, 5.0, 6.6].map(r => { const a = Math.max(1, Math.round(0.6 * r)), b = Math.round(2 * r); return [a, b, DIRS.map(([dx, dy]) => { const f = dx && dy ? 1.414 : 1; return [Math.round(dx * b / f), Math.round(dy * b / f)]; })]; });
+      let bw = 0, bx = -1, by = -1;
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const dd = Math.hypot(x - pX, y - pY) / Hk; if (dd >= P.rmax) continue; const wp = Math.exp(-0.5 * (dd / P.sig) ** 2); if (wp <= bw || near(x, y)) continue;
+        let vb = 0; for (const [a, b, off] of RS) { const c = box(x, y, a), o = box(x, y, b); if (c[0] - o[0] <= 3) continue; let v = dE(c, o); for (const [ox, oy] of off) { if (v <= vb) break; const sd = box(x + ox, y + oy, a); v = c[0] - sd[0] > 0 ? Math.min(v, dE(c, sd)) : 0; } if (P.cpen) v *= 1 - P.cpen * Math.min(1, Math.hypot(c[1], c[2]) / 40); if (v > vb) vb = v; }
+        const ww = Math.min(vb, P.vmax) / P.vmax * wp; if (ww > bw) { bw = ww; bx = x; by = y; } }
+      return { bw, bx, by }; }; /*BALLPICK_END*/
     const bcv = document.createElement("canvas"), bcx = bcv.getContext("2d", { willReadFrequently: true });
     const findBall = (p, mask, mw, mh) => {
-      const vw = v.videoWidth, vh = v.videoHeight, bu = (C().bu || 0.52), pred = [p.feet[0] + p.side * bu * p.h * vh / vw, p.feet[1] - 0.083 * p.h], dball = p.h * vh * 0.029;
-      const rad = p.h * vh * 0.5, k = Math.min(1, 14 / Math.max(1, dball)), x0 = Math.max(0, pred[0] * vw - rad), y0 = Math.max(0, pred[1] * vh - rad), sw = Math.min(vw, pred[0] * vw + rad) - x0, sh = Math.min(vh, pred[1] * vh + rad) - y0;
+      const vw = v.videoWidth, vh = v.videoHeight, asp = vw / vh, pred = predBall(p, asp), H = p.h * vh, P = Object.assign({ sig: 0.08, rmax: 0.18, vmax: 25, wmin: 0.1, cpen: 0.5 }, C().ball || {});
+      const k = Math.min(1, 12 / (0.029 * H)), R = P.rmax * H, x0 = Math.max(0, pred[0] * vw - R), y0 = Math.max(0, pred[1] * vh - R), sw = Math.min(vw, pred[0] * vw + R) - x0, sh = Math.min(vh, pred[1] * vh + R) - y0;
       const out = { pred: pred.map(x => +x.toFixed(4)) }; if (sw < 8 || sh < 8) return out;
-      const w = Math.max(8, Math.round(sw * k)), h = Math.max(8, Math.round(sh * k)), d = dball * k; bcv.width = w; bcv.height = h; bcx.drawImage(v, x0, y0, sw, sh, 0, 0, w, h);
-      const px = bcx.getImageData(0, 0, w, h).data, g = new Float32Array(w * h); for (let i = 0; i < w * h; i++) g[i] = 0.299 * px[i * 4] + 0.587 * px[i * 4 + 1] + 0.114 * px[i * 4 + 2];
-      const I = new Float64Array((w + 1) * (h + 1)); for (let y = 0; y < h; y++) { let r = 0; for (let x = 0; x < w; x++) { r += g[y * w + x]; I[(y + 1) * (w + 1) + x + 1] = I[y * (w + 1) + x + 1] + r; } }
-      const R = Math.max(2, Math.round(d * 1.5)), bg = (x, y) => { const a = Math.max(0, x - R), b = Math.max(0, y - R), c = Math.min(w, x + R + 1), e = Math.min(h, y + R + 1); return (I[e * (w + 1) + c] - I[b * (w + 1) + c] - I[e * (w + 1) + a] + I[b * (w + 1) + a]) / ((c - a) * (e - b)); };
-      const grow = d * 1.0, inMask = (x, y) => { if (!mask) return false; const fx = (x0 + x / k) / vw, fy = (y0 + y / k) / vh; for (const [ox, oy] of [[0, 0], [grow, 0], [-grow, 0], [0, grow], [0, -grow]]) { const mx = Math.round((fx + ox / k / vw) * mw), my = Math.round((fy + oy / k / vh) * mh); if (mx >= 0 && my >= 0 && mx < mw && my < mh && mask[my * mw + mx] > 0.3) return true; } return false; };
-      const on = new Uint8Array(w * h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const q = y * w + x; if (g[q] > 150 && g[q] - bg(x, y) > 25) on[q] = 1; }
-      const seen = new Uint8Array(w * h), cand = [];
-      for (let q0 = 0; q0 < w * h; q0++) { if (!on[q0] || seen[q0]) continue; const st = [q0]; seen[q0] = 1; let n = 0, sx = 0, sy = 0, xa = w, xb = 0, ya = h, yb = 0; while (st.length) { const q = st.pop(), x = q % w, y = (q - x) / w; n++; sx += x; sy += y; if (x < xa) xa = x; if (x > xb) xb = x; if (y < ya) ya = y; if (y > yb) yb = y; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [1, 1], [-1, -1], [1, -1], [-1, 1]]) { const X = x + dx, Y = y + dy; if (X < 0 || Y < 0 || X >= w || Y >= h) continue; const r = Y * w + X; if (on[r] && !seen[r]) { seen[r] = 1; st.push(r); } } }
-        const bw = xb - xa + 1, bh = yb - ya + 1, dd = (bw + bh) / 2; if (dd < d * 0.35 || dd > d * 3 || n < 0.5 * bw * bh || Math.max(bw, bh) > 1.8 * Math.min(bw, bh)) continue;
-        const cx = sx / n, cy = sy / n; if (inMask(cx, cy)) continue; const fx = (x0 + cx / k) / vw, fy = (y0 + cy / k) / vh;
-        const dist = Math.hypot((fx - pred[0]) * vw, (fy - pred[1]) * vh) / (p.h * vh); cand.push({ x: fx, y: fy, dist, s: dist + Math.abs(Math.log(dd / d)) * 0.1 }); }
-      cand.sort((a, b) => a.s - b.s); out.n = cand.length; /* 只接受推的位置附近（0.2 個站姿高度）的白點，找不到就畫在推的位置，不跳到遠處的籃子、別的球（2026-12-14 模擬） */ if (cand.length && cand[0].dist < 0.2) out.ball = [+cand[0].x.toFixed(4), +cand[0].y.toFixed(4)]; return out; };
+      const w = Math.max(8, Math.round(sw * k)), h = Math.max(8, Math.round(sh * k)), n = w * h; bcv.width = w; bcv.height = h; bcx.drawImage(v, x0, y0, sw, sh, 0, 0, w, h);
+      const px = bcx.getImageData(0, 0, w, h).data, pm = new Uint8Array(w * h);
+      if (mask) for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const mx = Math.round((x0 + x / k) / vw * mw), my = Math.round((y0 + y / k) / vh * mh); if (mx >= 0 && my >= 0 && mx < mw && my < mh && mask[my * mw + mx] > 0.3) pm[y * w + x] = 1; }
+      const { bw, bx, by } = ballPick(px, w, h, pm, (pred[0] * vw - x0) * k, (pred[1] * vh - y0) * k, H * k, P);
+      out.w = +bw.toFixed(3); if (bw >= P.wmin && bx >= 0) out.ball = [+((x0 + bx / k) / vw).toFixed(4), +((y0 + by / k) / vh).toFixed(4)]; return out; };
     /* 外框的顏色跟著背景挑（使用者 2026-12-14：要根據背景挑適當的顏色）：人形外面一圈（往外推人寬的 12%）取樣背景的平均顏色，
        綠、桃紅、青藍、黃四種裡挑和背景差最多的（加權 RGB 距離）；草地、綠色墊子上就不會用綠色 */
     const COLS = ["#7CFF9B", "#FF4FD8", "#3BD5FF", "#FFE14D"], rgb = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16));
