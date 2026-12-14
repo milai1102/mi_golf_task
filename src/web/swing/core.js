@@ -85,6 +85,8 @@ const SWING = (() => {
 
   /* 找出每一次完整的揮桿：站好不動 → 上桿到頂點 → 很快揮下來 → 收桿。
      回傳 { swings: [{ t0, t1, keys: { addr, take, top, hit, fin } }], rejected: [...] }，時間是影片裡的秒數 */
+  /* 擊球後的片段長度跟著目標距離（使用者 2026-12-14 14:15：長桿球飛得久、短切一下就落地，片段短一點、緊湊一點）：10 碼以內 1.5 秒、30 碼 2、70 碼 3、150 碼 4.5、200 碼以上 5.5，中間照比例；全揮桿至少 3.5 秒（直尺忘了調也看得到球飛出去） */
+  const postFor = d => { const P = [[10, 1.5], [30, 2], [70, 3], [150, 4.5], [200, 5.5]]; let v = P[P.length - 1][1]; if (!(d > 0)) return null; if (d <= P[0][0]) v = P[0][1]; else for (let i = 1; i < P.length; i++) if (d <= P[i][0]) { const [a0, b0] = P[i - 1], [a1, b1] = P[i]; v = b0 + (b1 - b0) * (d - a0) / (a1 - a0); break; } v = Math.round(v * 10) / 10; return { postChip: v, postHit: Math.max(CFG.postFull || 3.5, v) }; };
   const detect = (samples, dur, cfg) => {
     const C = Object.assign({}, CFG, cfg || {}), G = grid(samples, C.hz, C.gapMax), { h, v, n } = G, T = i => G.t0 + i / C.hz, out = [], rejected = [];
     if (n < C.hz) return { swings: out, rejected, grid: G };
