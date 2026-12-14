@@ -1,9 +1,10 @@
 """第一階段驗收：切到的揮桿桿數和標準答案比（使用者 2026-12-13 22:28 定的條件）。
 用法：python3 scripts/ball_model/acc_score.py data/swing/eval/<次> [data/swing/eval/<另一次> …]
 標準答案在 data/swing/truth/counts.json（使用者填的，每段幾桿，drop＝抽掉）。
-寫出每段：答案、切到幾桿、少幾桿、多幾桿、花幾秒；最後一行是「切到的比例」＝Σmin(切到, 答案)/Σ答案（目標 ≥ 90%）。
+寫出每段：答案、切到幾桿、花幾秒；最後照球桿分類寫兩個數字（使用者 2026-12-14 14:32–14:34，兩個都要 ≥ 90%，每一類都要看）：
+找到率＝Σmin(切到, 答案)/Σ答案（漏切，比較嚴重），切對率＝Σmin(切到, 答案)/Σ切到（假切，使用者可以刪）。
 給兩次以上的結果時，多一欄「每次一樣」：每一段各次的桿數一樣、擊球時間差都在 0.1 秒內。"""
-import json, os, sys
+import collections, json, os, sys
 
 T = json.load(open("data/swing/truth/counts.json"))
 runs = sys.argv[1:]
@@ -16,6 +17,7 @@ for d in runs:
             m[j["club"] + "/" + os.path.splitext(j["video"])[0]] = j
     R.append(m)
 tot = hit = over = 0
+by = collections.defaultdict(lambda: [0, 0, 0])
 same_bad = []
 print(f'{"影片":<58}{"答案":>4}' + "".join(f'{"切到":>5}{"秒":>5}' for _ in runs) + ("  一樣" if len(runs) > 1 else ""))
 for k, v in T.items():
@@ -32,12 +34,21 @@ for k, v in T.items():
     j0 = R[0].get(k)
     c0 = len(j0["swings"]) if j0 else 0
     tot += n; hit += min(c0, n); over += max(c0 - n, 0)
+    b = by[k.split("/")[0]]; b[0] += n; b[1] += min(c0, n); b[2] += c0
     if len(runs) > 1:
         ok = all(h is not None and len(h) == len(hits[0]) and all(abs(a - b) <= 0.1 for a, b in zip(h, hits[0])) for h in hits)
         row += "   是" if ok else "   否"
         if not ok:
             same_bad.append(k)
     print(row)
-print(f"\n切到 {hit}/{tot} = {hit / tot:.1%}（目標 ≥ 90%），多切 {over} 桿")
+pct = lambda a, b: a / b if b else 1.0
+print(f'\n{"球桿":<8}{"答案":>5}{"找到":>5}{"找到率":>8}{"切出":>6}{"假切":>5}{"切對率":>8}')
+for c in sorted(by):
+    n, m, cut = by[c]
+    bad = "" if pct(m, n) >= 0.9 and pct(m, cut) >= 0.9 else "  ← 未達 90%"
+    print(f"{c:<8}{n:>5}{m:>5}{pct(m, n):>8.1%}{cut:>6}{cut - m:>5}{pct(m, cut):>8.1%}{bad}")
+allc = sum(v[2] for v in by.values())
+print(f"{'全部':<8}{tot:>5}{hit:>5}{pct(hit, tot):>8.1%}{allc:>6}{allc - hit:>5}{pct(hit, allc):>8.1%}")
+print("目標：每一類找到率、切對率都 ≥ 90%")
 if len(runs) > 1:
     print(f"每次一樣：{len(T) - sum(1 for v in T.values() if v['drop']) - len(same_bad)} 段一樣，{len(same_bad)} 段不一樣")
