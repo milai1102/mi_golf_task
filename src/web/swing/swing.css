@@ -385,3 +385,7 @@
 .sw-guide .sw-gpulse{transform-box:fill-box;transform-origin:center;animation:swGP 1.6s ease-out infinite}
 @keyframes swGP{0%{transform:scale(1);opacity:.9}100%{transform:scale(1.7);opacity:0}}
 @media (prefers-reduced-motion:reduce){.sw-guide .sw-gpulse{animation:none;opacity:0}}
+/* 起點、目標可以拖（2026-12-14） */
+.sw-guide g{touch-action:none}
+.sw-guide .sw-ghit{pointer-events:auto;cursor:grab;touch-action:none}
+.sw-camrec .sw-guide .sw-ghit{pointer-events:none}
