@@ -37,10 +37,10 @@ const open = async (file, direct) => {
     const prog = (p, samples) => { stepT = performance.now(); O.fill.style.width = Math.round(p * 100) + "%";
       if (performance.now() - lastDet > 1500) { lastDet = performance.now(); found = SWING.detect(samples, vDur()).swings.length; }
       O.txt.textContent = `找揮桿 ${Math.round(p * 100)}%` + (found ? `・已找到 ${found} 桿` : ""); };
-    /* 先試自己解碼（decode.js：每次取到同樣的畫格），不支援才邊播邊取 */ let res = (SWING.CFG.decode !== false ? await scanDecode(file, tok, prog) : null) || (tok.x ? null : await scan(video, tok, prog)); if (!res) return;
+    /* 先試自己解碼（decode.js：每次取到同樣的畫格），不支援才邊播邊取 */ /* 邊錄邊算的姿勢已經有了（live.js）就直接用，不再掃 */ let liveR = direct ? ST.liveRes : null; ST.liveRes = null; if (liveR) { liveR.fd = 1 / ((ST.cam && (ST.cam.fpsReal || ST.cam.fps)) || 30); step("用錄影中算好的姿勢"); if (liveR.gaps.length) { const tG = performance.now(), rg = SWING.CFG.decode !== false ? await scanDecode(file, tok, () => {}, liveR.gaps) : null; dlog("補算沒算到的", { gaps: liveR.gaps.length, ok: !!rg, n: rg ? rg.samples.length : 0, ms: Math.round(performance.now() - tG) }); if (tok.x) return; if (rg) { const all = liveR.samples.concat(rg.samples), g = all.filter(Boolean).sort((p, q) => p.t - q.t); liveR.samples = g.concat(all.filter(z => !z)); liveR.fd = rg.fd || liveR.fd; } else liveR = null; } } let res = liveR || (SWING.CFG.decode !== false ? await scanDecode(file, tok, prog) : null) || (tok.x ? null : await scan(video, tok, prog)); if (!res) return;
     if (tok.x) return; step("整理"); O.txt.textContent = "整理中…"; await sleep(0);
     /* 邊播邊取的畫格太稀（裝置太慢、播放被系統暫停）就改成一格一格跳著重掃，寧可慢也不要漏掉揮桿 */
-    /* 沒有動作的地方本來就取得疏（使用者 2026-12-09 21:02），要照兩種取樣該有的格數算，不然會誤以為太稀、又整段一格一格重掃 */ if (!res.decoded && !res.stuck && res.frames < (res.need || vDur() * SWING.CFG.hz) * 0.55) { step("仔細找揮桿"); res = await scan(video, tok, p => { stepT = performance.now(); O.fill.style.width = Math.round(p * 100) + "%"; O.txt.textContent = `仔細找揮桿 ${Math.round(p * 100)}%`; }, true); }
+    /* 沒有動作的地方本來就取得疏（使用者 2026-12-09 21:02），要照兩種取樣該有的格數算，不然會誤以為太稀、又整段一格一格重掃 */ if (!res.decoded && !res.live && !res.stuck && res.frames < (res.need || vDur() * SWING.CFG.hz) * 0.55) { step("仔細找揮桿"); res = await scan(video, tok, p => { stepT = performance.now(); O.fill.style.width = Math.round(p * 100) + "%"; O.txt.textContent = `仔細找揮桿 ${Math.round(p * 100)}%`; }, true); }
     if (tok.x) return;
     if (SWING.CFG.rescan) { const tR = performance.now(); step("補掃"); const rr = await rescan(video, tok, res.samples, vDur(), p => { stepT = performance.now(); O.fill.style.width = Math.round(p * 100) + "%"; O.txt.textContent = `再確認一次 ${Math.round(p * 100)}%`; }); if (tok.x) return; if (rr.n) res.samples = rr.samples; dlog("補掃", { win: rr.win, n: rr.n, cut: rr.cut || 0, ms: Math.round(performance.now() - tR) }); }
     ST.lastSamples = res.samples; /* 測試集用：找揮桿的輸入留一份，離線可以重跑 SWING.detect */
@@ -70,7 +70,7 @@ const open = async (file, direct) => {
     else { V.note = (got < res.samples.length * 0.3 || got < 5 ? "畫面裡找不到人" : "找不到揮桿") + "，整段當一桿；要留下來就存「原始檔」"; ST.items.push({ v: V, s: { t0: Math.min(0.1, vDur() / 2), t1: vDur(), keys: null }, n: 0, whole: true }); /* 從 0.1 秒開始：網頁錄的檔案開頭先空 0.04 秒，停在 0 秒畫面是黑的 */ }
     const cw = ST.cmpWith ? ST.items.indexOf(ST.cmpWith) : -1; ST.cmpWith = null; ST.picking = false; ST.pickV = null;
     if (cw >= 0 && D.swings.length) { ST.k = cw; ST.cmp = first; } else { ST.k = first; ST.cmp = -1; } build();
-    if (useProg) dlog("先給看", { swings: D.swings.length, ms: Math.round(performance.now() - t0) }); if (noSw) dlog("沒有揮桿", noSw);
+    if (useProg) dlog("先給看", { swings: D.swings.length, ms: Math.round(performance.now() - t0), live: !!res.live }); if (direct && ST.stopAt) { dlog("停止到可看", { ms: Math.round(performance.now() - ST.stopAt), live: !!res.live }); ST.stopToView = Math.round(performance.now() - ST.stopAt); ST.stopAt = 0; } if (noSw) dlog("沒有揮桿", noSw);
   };
 
   /* ---- 背景分析（使用者 2026-12-09）：掃完整段就進回看畫面，每一桿的「動作」（校正關鍵畫面、量角度）和「球」（找軌跡）在背景一桿一桿做。

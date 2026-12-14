@@ -35,7 +35,7 @@
     /* 影像軌的資料（解碼掃描 decode.js 用）：樣本表、顯示時間、編碼設定（stsd 的 avcC／hvcC）、旋轉角度 */
     track = head => { const top = tree(head, 0, head.length), moov = top.find(n => n.t === "moov"); if (!moov) return null; const mvhd = kid(moov, "mvhd"), MV = R(mvhd.raw), mts = mvhd.raw[0] === 1 ? MV.u32(20) : MV.u32(12);
       for (const t of moov.kids.filter(k => k.t === "trak")) { const S = samples(t); if (!S || S.type !== "vide" || !S.N) continue; const stsd = kid(kid(kid(kid(t, "mdia"), "minf"), "stbl"), "stsd").raw, tk = kid(t, "tkhd").raw, TK = R(tk), m0 = tk[0] === 1 ? 52 : 40, a = TK.i32(m0) / 65536, b = TK.i32(m0 + 4) / 65536;
-        const fmt = String.fromCharCode(stsd[12], stsd[13], stsd[14], stsd[15]); let cfg = null; for (let p = 16; p + 8 < stsd.length; p++) { const ty = String.fromCharCode(stsd[p + 4], stsd[p + 5], stsd[p + 6], stsd[p + 7]); if (ty === "avcC" || ty === "hvcC") { const sz = R(stsd).u32(p); cfg = { type: ty, raw: stsd.slice(p + 8, p + sz) }; break; } }
+        const fmt = String.fromCharCode(stsd[12], stsd[13], stsd[14], stsd[15]); let cfg = null; for (let p = 16; p + 8 < stsd.length; p++) { const ty = String.fromCharCode(stsd[p + 4], stsd[p + 5], stsd[p + 6], stsd[p + 7]); if (ty === "avcC" || ty === "hvcC" || ty === "vpcC") { const sz = R(stsd).u32(p); cfg = { type: ty, raw: stsd.slice(p + 8, p + sz) }; break; } }
         const pres = i => (S.dts[i] + S.cto[i] - S.mt) / S.ts + (S.emptyMv || 0) / mts; return { S, fmt, cfg, rot: Math.round(Math.atan2(b, a) * 180 / Math.PI / 90) * 90 % 360, pres }; } return null; };
     return (head, segs, meta) => {
       const top = tree(head, 0, head.length), ftyp = top.find(n => n.t === "ftyp"), moov = top.find(n => n.t === "moov"); if (!moov) return { err: "找不到 moov" };
