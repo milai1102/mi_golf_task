@@ -51,19 +51,23 @@
     const pickCol = (ol, box) => { try { const w = small.width, h = small.height, img = sctx.getImageData(0, 0, w, h).data, cx = (box[0] + box[1]) / 2, cy = (box[2] + box[3]) / 2, push = (box[1] - box[0]) * 0.12; let r = 0, g = 0, b = 0, n = 0;
         for (const q of ol) { const dx = q[0] - cx, dy = q[1] - cy, d = Math.hypot(dx, dy) || 1, x = Math.round((q[0] + dx / d * push) * w), y = Math.round((q[1] + dy / d * push) * h); if (x < 0 || y < 0 || x >= w || y >= h) continue; const i = (y * w + x) * 4; r += img[i]; g += img[i + 1]; b += img[i + 2]; n++; }
         if (!n) return COLS[0]; const bg = [r / n, g / n, b / n]; let best = COLS[0], bd = -1; for (const c of COLS) { const k = rgb(c), d = Math.sqrt(2 * (k[0] - bg[0]) ** 2 + 4 * (k[1] - bg[1]) ** 2 + 3 * (k[2] - bg[2]) ** 2); if (d > bd) { bd = d; best = c; } } return best; } catch (e) { return COLS[0]; } };
+    /* 球記號的顏色：球四周一圈（0.09–0.15 個站姿高度）的背景平均色，白、綠、桃紅、青藍、黃裡挑差最多的；白色偏好一點（使用者 2026-12-14：白的看起來舒服） */
+    const pickBallCol = (b, hh) => { try { const w = small.width, h = small.height, img = sctx.getImageData(0, 0, w, h).data; let r = 0, g = 0, bl = 0, n = 0;
+        for (let a = 0; a < 24; a++) for (const rr of [0.09, 0.12, 0.15]) { const x = Math.round((b[0] + Math.cos(a / 24 * 6.2832) * rr * hh * h / w) * w), y = Math.round((b[1] + Math.sin(a / 24 * 6.2832) * rr * hh) * h); if (x < 0 || y < 0 || x >= w || y >= h) continue; const i = (y * w + x) * 4; r += img[i]; g += img[i + 1]; bl += img[i + 2]; n++; }
+        if (!n) return "#FFFFFF"; const bg = [r / n, g / n, bl / n]; let best = "#FFFFFF", bd = -1; for (const c of ["#FFFFFF"].concat(COLS)) { const k = rgb(c), d = Math.sqrt(2 * (k[0] - bg[0]) ** 2 + 4 * (k[1] - bg[1]) ** 2 + 3 * (k[2] - bg[2]) ** 2) * (c === "#FFFFFF" ? 1.15 : 1); if (d > bd) { bd = d; best = c; } } return best; } catch (e) { return "#FFFFFF"; } };
     const segModel = () => seg ? Promise.resolve(seg) : (segP = segP || make("IMAGE", ST.delegate || "CPU", { outputSegmentationMasks: true }).catch(() => make("IMAGE", "CPU", { outputSegmentationMasks: true })).then(x => (seg = x)));
     const tick = async () => {
       if (!on || busy) return; busy = true;
       try {
         await segModel(); if (!on || !v || !v.videoWidth || v.paused) return;
         const t1 = performance.now(), asp = shrink(v), r = seg.detect(small), lm = r && r.landmarks && r.landmarks[0], p = lm ? pose(lm, asp) : null, now = performance.now();
-        if (p && r.segmentationMasks && r.segmentationMasks[0]) { const M = r.segmentationMasks[0]; try { const m = M.getAsFloat32Array(); p.ol = outline(m, M.width, M.height, p.box); if (p.ol) p.col = pickCol(p.ol, p.box); if (p.stance) p.fb = findBall(p, m, M.width, M.height); } catch (e) {} }
+        if (p && r.segmentationMasks && r.segmentationMasks[0]) { const M = r.segmentationMasks[0]; try { const m = M.getAsFloat32Array(); p.ol = outline(m, M.width, M.height, p.box); if (p.ol) p.col = pickCol(p.ol, p.box); if (p.stance) { p.fb = findBall(p, m, M.width, M.height); const B = p.fb && (p.fb.ball || p.fb.pred); if (B) p.bcol = pickBallCol(B, p.h); } } catch (e) {} }
         try { (r.segmentationMasks || []).forEach(M => M.close()); } catch (e) {}
         if (p) { hist.push(p); if (hist.length > Math.max(C().need, C().recNeed)) hist.shift(); lostAt = 0; } else { hist = []; if (!lostAt) lostAt = now; }
         /* 連續 need 格都站好、腳的位置和身高都沒什麼變＝站穩了 */
         const need = rec ? C().recNeed : C().need, st = hist.length >= need && hist.every(q => Math.hypot(q.feet[0] - hist[0].feet[0], q.feet[1] - hist[0].feet[1]) < C().move && Math.abs(q.h - hist[0].h) < C().size * hist[0].h);
         if (st) { const q = hist[hist.length - 1], nb = q.fb && q.fb.ball, moved = !cur || (q.stance && !cur.stance) || Math.hypot(q.feet[0] - cur.feet[0], q.feet[1] - cur.feet[1]) > C().move || Math.abs(q.h - cur.h) > C().size * cur.h || (rec && nb && (!cur.ball || Math.hypot(nb[0] - cur.ball[0], (nb[1] - cur.ball[1]) / cur.asp) > 0.015 * cur.h));
-          if (moved) { cur = { box: q.box.map(x => +x.toFixed(4)), h: +q.h.toFixed(4), feet: q.feet.map(x => +x.toFixed(4)), asp: +asp.toFixed(4), ol: q.ol || null, col: q.col || null, side: q.side, stance: q.stance, pred: q.fb ? q.fb.pred : null, ball: q.fb && q.fb.ball || null, nb: q.fb ? q.fb.n || 0 : 0, rec, ms: Math.round(performance.now() - t1) }; dlog("站位偵測", Object.assign({}, cur, { ol: cur.ol ? cur.ol.length : 0 })); cb && cb(cur); } }
+          if (moved) { cur = { box: q.box.map(x => +x.toFixed(4)), h: +q.h.toFixed(4), feet: q.feet.map(x => +x.toFixed(4)), asp: +asp.toFixed(4), ol: q.ol || null, col: q.col || null, side: q.side, stance: q.stance, pred: q.fb ? q.fb.pred : null, ball: q.fb && q.fb.ball || null, bcol: q.bcol || null, nb: q.fb ? q.fb.n || 0 : 0, rec, ms: Math.round(performance.now() - t1) }; dlog("站位偵測", Object.assign({}, cur, { ol: cur.ol ? cur.ol.length : 0 })); cb && cb(cur); } }
         else if (cur && lostAt && now - lostAt > C().lost) { cur = null; dlog("站位偵測", { lost: true }); cb && cb(null); }
       } catch (e) { dlog("站位偵測", { err: String(e && e.message || e).slice(0, 60) }); stop(); } finally { busy = false; }
     };
