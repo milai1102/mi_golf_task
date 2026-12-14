@@ -23,6 +23,7 @@ swing/stand.js
 swing/camera.js
 swing/camtest.js
 swing/open.js
+swing/strobe.js
 swing/save.js
 swing/review.js
 boot.js
