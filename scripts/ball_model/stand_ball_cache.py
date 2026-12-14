@@ -72,7 +72,7 @@ def run1(key, info):
                     continue
                 s, m = det(fr)
                 seq.append((t, fr, s, m))
-            # 站姿那一格：站好（前傾、雙手低於髖部）、雙手 0.3 秒以上幾乎不動的最後一段的最後一格；找不到就用離擊球最近、站好的那一格
+            # 站姿那一格：站好（前傾、雙手低於髖部）、雙手 0.8 秒以上幾乎不動的最後一段的最後一格；找不到就用離擊球最近、站好的那一格
             best, run_ = None, []
             for it in seq:
                 s = it[2]
@@ -81,7 +81,7 @@ def run1(key, info):
                     run_.append(it)
                 else:
                     run_ = [it] if ok else []
-                if len(run_) >= 3:
+                if len(run_) >= 8:  # 和網頁一樣要站穩 0.8 秒以上（切球上桿慢，0.3 秒不動會把上桿當成站好，2026-12-14 晚上）
                     best = run_[-1]
             how = "穩"
             if best is None:

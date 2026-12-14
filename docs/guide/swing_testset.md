@@ -64,7 +64,10 @@ PR 前整組跑一次，和上一次的結果比，報告照球桿寫找到率�
 ```
 /home/milai/anaconda3/envs/golf/bin/python scripts/ball_model/stand_ball_cache.py --jobs 12   # 每一桿站好那一格的快取（約 10 分鐘）
 /home/milai/anaconda3/envs/golf/bin/python scripts/ball_model/stand_person_sheet.py           # 人形小圖，逐張看
-/home/milai/anaconda3/envs/golf/bin/python scripts/ball_model/stand_ball_score.py --method pred --sheet 輸出資料夾
+/home/milai/anaconda3/envs/golf/bin/python scripts/ball_model/stand_ball_eval.py                # 找球三種比例（框中／框中＋附近／離譜），每一類球桿；--orange 把答案的球染成橘色再測
+/home/milai/anaconda3/envs/golf/bin/python scripts/ball_model/stand_ball_dump.py && node tests/stand_ball.js   # 網頁的 ballPick 和離線的 web_pick 逐張比對（要 132/132 一樣）
 ```
 
-驗收：找人每一類 ≥ 95%（使用者 2026-12-14）；球圈只報比例（實驗）。測試用的瀏覽器要能播 H.264：有 Google Chrome 會自動用它。
+找球的答案 `data/swing/truth/stand_ball.json`（2026-12-14 逐張看站穩那一格和擊球後 1 秒標的，球桿蓋住、出畫面的標「?」不算）。框中＝離球 < 0.08 個站姿高度（準星圈圈得到），附近＝< 0.15，離譜＝> 0.25。
+
+驗收：找人每一類 ≥ 95%（使用者 2026-12-14）；找球報三種比例，重點是「框中＋附近」高、「離譜」接近 0（使用者：旁邊一堆球認錯沒人怪）。測試用的瀏覽器要能播 H.264：有 Google Chrome 會自動用它。
