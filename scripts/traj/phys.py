@@ -85,7 +85,10 @@ def fit_phys(r, pts, tl, free_t, prior=None, wp=0.15):
         if not ok[i] and not ok[i + 1] and not ok[i + 2]: cut = i; break
     if cut < len(P) and cut >= 5:
         P2 = P[:cut]; x, fv = nm(lambda z: loss(z, P2), x, [x[0] * 0.1, 0.05, 0.03, 0.01, 0.001, 0.01], it=400); u, v = model(x, P[:, 0]); rr = np.hypot(u - P[:, 1], v - P[:, 2]) / tol; ok = rr < 2.5; ok[cut:] = False
-    s, th, ph = float(x[0]), float(x[1]), float(x[2]); kl = float(x[4]) if long_ else KL0; t0 = float(x[3]) if free_t else tl; C = cam(r, x[5]); T = sim(s, th, ph, kl, 12.0); u, v = proj(C, T); carry = float(math.hypot(T[-1, 1], T[-1, 3])); nin = int(ok.sum()); tlast = float(P[ok][-1, 0] - t0) if nin else 0.0
+    s, th, ph = float(x[0]), float(x[1]), float(x[2]); kl = float(x[4]) if long_ else KL0; t0 = float(x[3]) if free_t else tl; C = cam(r, x[5]); T = sim(s, th, ph, kl, 12.0)
+    """硬限制（使用者 2026-12-15）：飛行距離最多 250 碼；超過就把初速往下調到剛好"""
+    while math.hypot(T[-1, 1], T[-1, 3]) > 250 / 1.09361 and s > 5: s *= 0.985; T = sim(s, th, ph, kl, 12.0)
+    u, v = proj(C, T); carry = float(math.hypot(T[-1, 1], T[-1, 3])); nin = int(ok.sum()); tlast = float(P[ok][-1, 0] - t0) if nin else 0.0
     return dict(speed=s, elev=math.degrees(th), azim=math.degrees(ph), kl=kl, t0=t0, carry_m=carry, carry_yd=carry * 1.09361, apex_m=float(T[:, 2].max()), tflight=float(T[-1, 0]), nin=nin, npts=len(P), frac=nin / max(1, min(len(P), cut)), rms=float(np.sqrt((np.minimum(rr[ok], 9) ** 2).mean())) if nin else 9.0, tlast=tlast, curve=[[float(a), float(b), float(c)] for a, b, c in zip(T[:, 0], u, v)], inl=[bool(o) for o in ok], camH=C["camH"], Z0=C["Z0"], dyh=float(x[5]), yh=C["yh"])
 def good(q): return q["nin"] >= 5 and q["frac"] >= 0.6 and 2 < q["speed"] < 88 and 3 < q["elev"] < 68 and abs(q["azim"]) < 30
 def run(a):
