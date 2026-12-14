@@ -137,9 +137,9 @@
     let gDim = [9, 16]; ST.camGuide = guide; ST.onClub = () => guide(gDim[0], gDim[1]); guide(9, 16);
     /* 目標的距離和大小放在人形另一側（使用者 2026-12-14 14:18–14:20：畫面兩側本來就空著；右打放右邊、左打翻到左邊，iPhone 從左邊緣往右滑是「上一頁」）。
        距離是滾輪（使用者 2026-12-14 15:59、16:15：原本的直尺 100 碼以上每 5 碼只差 3、4 像素，調不到 140、150；要像 iPhone 選年份那樣）：
-       一格一個數字、一格 32 像素；只是大概的目標，不用太細（使用者 2026-12-14 17:58）：一律每格 10 碼、10–300 碼（使用者 2026-12-14 18:00：簡單一點，全部用 10 碼為單位；共 30 格）；手指往上推＝越遠，放開照慣性滑一段再停在一格上；點上下的數字直接跳過去；電腦用滑鼠滾輪。
+       一格一個數字、一格 32 像素；只是大概的目標，不用太細（使用者 2026-12-14 17:58）：一律每格 10 碼、10–300 碼（使用者 2026-12-14 18:00：簡單一點，全部用 10 碼為單位；共 30 格）；大的在上、小的在下（使用者 2026-12-14 晚上：原本小的在上，倒過來很怪），數字跟著手指走（往下拉＝越遠），放開照慣性滑一段再停在一格上；點上下的數字直接跳過去；電腦用滑鼠滾輪。
        轉的時候目標區當場跟著變，停下來才記住（mi-swing-tgt）；下面大／中／小。錄影中收起來，暫停時再出現 */
-    { const VS = []; for (let v = 10; v <= 300; v += 10) VS.push(v); const IH = 32, near = d => { let b = 0; VS.forEach((v, q) => { if (Math.abs(v - d) < Math.abs(VS[b] - d)) b = q; }); return b; };
+    { const VS = []; for (let v = 300; v >= 10; v -= 10) VS.push(v); const IH = 32, near = d => { let b = 0; VS.forEach((v, q) => { if (Math.abs(v - d) < Math.abs(VS[b] - d)) b = q; }); return b; };
       const tc = h("div", "sw-tctl", pane), wh = h("div", "sw-twh", tc), band = h("div", "sw-twband", wh), lst = h("div", "sw-twl", wh), sz = h("div", "sw-tsz", tc); wh.setAttribute("aria-label", "目標距離（碼）"); wh.setAttribute("role", "slider"); h("small", "sw-twu", band, "碼"); const its = VS.map(v => h("div", "sw-twi", lst, String(v)));
       const cur = () => ST.tgtPrev || ST.tgt || { d: 10, sz: "L" }, bs = [["L", "大"], ["M", "中"], ["S", "小"]].map(([k, t]) => { const b = h("button", "", sz, t); b.type = "button"; b.dataset.k = k; b.addEventListener("click", () => keep({ d: cur().d, sz: k })); return b; });
       const keep = T => { ST.tgtPrev = null; ST.tgt = { d: T.d, sz: T.sz }; try { localStorage.setItem("mi-swing-tgt", JSON.stringify(ST.tgt)); } catch (e) {} dlog("目標", ST.tgt); guide(gDim[0], gDim[1]); };
