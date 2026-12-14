@@ -607,7 +607,7 @@ section{padding:14px 12px 12px;margin-top:14px;border-radius:10px}section h2{fon
 <pattern id="pTree" width="22" height="22" patternUnits="userSpaceOnUse"><rect width="22" height="22" fill="#14351b"/><circle cx="6" cy="6" r="5.2" fill="#1f5128"/><circle cx="4.8" cy="4.8" r="2.4" fill="#2c6a35"/><circle cx="17" cy="16" r="5.6" fill="#1b4723"/><circle cx="15.8" cy="14.8" r="2.6" fill="#2a6332"/><circle cx="17" cy="4" r="3.2" fill="#193f20"/><circle cx="5" cy="17" r="3.4" fill="#1d4a25"/></pattern>
 </defs></svg><nav id="nav"></nav><main id="main"></main><p class="morelink"><a id="link"></a></p><p class="pmeta" id="meta"></p></div>
 <script>
-const REPORT = {"abbr": {"一號木桿": "1W", "三號木杆": "3W", "鐵木桿": "H", "6鐵": "6i", "7鐵": "7i", "8鐵": "8i", "9鐵": "9i", "P杆": "P", "A杆": "A", "54度": "54°", "60度": "60°", "Putter": "PT"}, "clubs": {"driver": "一號木桿", "fairway": "鐵木桿", "chip": "A杆", "sand": "54度"}, "meta": "v234・40 場（2025-09-02 至 2026-12-01）・2139 桿擊球紀錄・產生時間 2026-12-14 22:39", "title": "MI 高爾夫數據", "link": null, "success": 0.9, "recent_n": 10, "sections": [{"id": "swing", "title": "揮桿", "note": "", "kind": "swing", "data": {"model": "pose_landmarker_lite.task", "cfg": {}}, "table": {"head": [], "rows": []}, "short": "揮桿"}], "tabs": [["index.html", "場次"], ["data.html", "數據"], ["courses.html", "球場"], ["plan.html", "計劃"], ["caddie.html", "桿弟"], ["swing.html", "錄影"]], "tab": null, "page": "swing.html", "geo": {}, "photos": {}};
+const REPORT = {"abbr": {"一號木桿": "1W", "三號木杆": "3W", "鐵木桿": "H", "6鐵": "6i", "7鐵": "7i", "8鐵": "8i", "9鐵": "9i", "P杆": "P", "A杆": "A", "54度": "54°", "60度": "60°", "Putter": "PT"}, "clubs": {"driver": "一號木桿", "fairway": "鐵木桿", "chip": "A杆", "sand": "54度"}, "meta": "v234・40 場（2025-09-02 至 2026-12-01）・2139 桿擊球紀錄・產生時間 2026-12-14 22:43", "title": "MI 高爾夫數據", "link": null, "success": 0.9, "recent_n": 10, "sections": [{"id": "swing", "title": "揮桿", "note": "", "kind": "swing", "data": {"model": "pose_landmarker_lite.task", "cfg": {}}, "table": {"head": [], "rows": []}, "short": "揮桿"}], "tabs": [["index.html", "場次"], ["data.html", "數據"], ["courses.html", "球場"], ["plan.html", "計劃"], ["caddie.html", "桿弟"], ["swing.html", "錄影"]], "tab": null, "page": "swing.html", "geo": {}, "photos": {}};
 const NS = "http://www.w3.org/2000/svg";
 const el = (tag, attrs, parent, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; };
 const h = (tag, cls, parent, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; };
@@ -3152,6 +3152,29 @@ const open = async (file, direct) => {
     return { build };
   })();
   ST.strobe = STROBE;
+  /* 頻閃存檔（使用者 2026-12-14 晚上：不要圖片，一律存影片）：選項和存影片同一套（這一桿／全部 N 桿）；存的就是畫面上的頻閃動畫——
+     0.25 倍慢動作從站姿播到收桿、每過一個關鍵動作多留一個殘影、最後完整的頻閃圖停 2 秒；全部＝每一桿依序接成一段。
+     先把每一桿的殘影做好（還沒做的才做），再錄畫布（MediaRecorder，重新壓縮、不是原畫質剪接）；跳時間的空檔錄影暫停，影片裡不會卡住。沒有聲音（慢動作） */
+  const saveStrobe = async (V, its, done) => { root.classList.add("sw-busy"); let over = false; const v = V.el, muted = v.muted, stop = { x: false }, fin = () => { if (over) return; over = true; stop.x = true; root.classList.remove("sw-busy"); try { v.pause(); v.playbackRate = ST.rate; v.muted = muted; } catch (e) {} O.ov.remove(); done(); }, O = overlay(() => fin());
+    const bar = p => { O.fill.style.width = Math.round(p * 100) + "%"; }; O.txt.textContent = "做頻閃影片…"; bar(0);
+    const types = ["video/mp4;codecs=avc1.42E01E", "video/mp4", "video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm"], mime = window.MediaRecorder ? types.find(t => MediaRecorder.isTypeSupported(t)) : null, cv = document.createElement("canvas");
+    if (!mime || !cv.captureStream) { O.txt.textContent = "這個瀏覽器不能把頻閃存成影片"; O.cx.textContent = "關閉"; return; }
+    const t0 = performance.now(), ok = []; v.muted = true;
+    for (let i = 0; i < its.length && !stop.x; i++) { const S = its[i].s; O.txt.textContent = `準備頻閃 ${i + 1}/${its.length}…`; if (!S.stb) { try { S.stb = await STROBE.build(v, S, V.samples); } catch (e) { S.stb = { why: String(e && e.message || e).slice(0, 60) }; } } if (S.stb.layers && S.stb.layers.length) ok.push(S.stb); bar(0.4 * (i + 1) / its.length); }
+    if (stop.x) return; if (!ok.length) { O.txt.textContent = "做不了頻閃：" + ((its[0].s.stb || {}).why || "找不到人"); O.cx.textContent = "關閉"; return; }
+    const vw = v.videoWidth, vh = v.videoHeight, k = Math.min(1, 1280 / Math.max(vw, vh)); cv.width = Math.round(vw * k / 2) * 2; cv.height = Math.round(vh * k / 2) * 2; const g = cv.getContext("2d"), chunks = [], rec = new MediaRecorder(cv.captureStream(30), { mimeType: mime, videoBitsPerSecond: 8e6 }); rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+    const paint = (R, all) => { g.drawImage(v, 0, 0, cv.width, cv.height); const t = v.currentTime; R.layers.forEach(L => { if (all || t >= L.t - 0.001) g.drawImage(L.cv, 0, 0, cv.width, cv.height); }); };
+    const hold = (R, ms) => new Promise(res => { const e = performance.now() + ms, f = () => { if (stop.x) return res(); paint(R, true); if (performance.now() < e) requestAnimationFrame(f); else res(); }; f(); });
+    const run = R => new Promise(res => { const f = () => { if (stop.x) return res(); if (v.currentTime >= R.fin + 0.12 || v.paused || v.ended) { v.pause(); return res(); } paint(R, false); requestAnimationFrame(f); }; v.play().then(() => requestAnimationFrame(f), () => res()); });
+    let started = false;
+    for (let i = 0; i < ok.length && !stop.x; i++) { const R = ok[i]; O.txt.textContent = `錄頻閃 ${i + 1}/${ok.length}…`; if (started) rec.pause(); await seekTo(v, R.addr); await frameShown(v); paint(R, false); if (!started) { rec.start(500); started = true; } else rec.resume();
+      await hold(R, 300); v.playbackRate = 0.25; await run(R); v.playbackRate = ST.rate; if (stop.x) break; rec.pause(); await seekTo(v, R.addr); await frameShown(v); rec.resume(); await hold(R, 2000); bar(0.4 + 0.6 * (i + 1) / ok.length); }
+    const blob = await new Promise(res => { rec.onstop = () => res(new Blob(chunks, { type: mime.split(";")[0] })); try { if (rec.state === "paused") rec.resume(); rec.stop(); } catch (e) { res(null); } });
+    v.muted = muted; if (stop.x) return;
+    const ext = /mp4/.test(mime) ? "mp4" : "webm", name = cutName(V, ok.length, false, false).replace(/\.(mp4|mov)$/, "") + "_頻閃." + ext, file = blob && blob.size ? new File([blob], name, { type: blob.type }) : null;
+    dlog("頻閃存檔", { n: ok.length, of: its.length, mime, size: file ? file.size : 0, ms: Math.round(performance.now() - t0) }); ST.lastStrobe = file ? { name, size: file.size, type: file.type } : { why: "沒有錄到" };
+    if (!file) { O.txt.textContent = "頻閃影片沒有錄成功"; O.cx.textContent = "關閉"; return; }
+    O.txt.textContent = `做好了（頻閃・${ok.length} 桿・${(file.size / 1048576).toFixed(1)} MB）`; O.ov.classList.add("done", "cut"); await deliver(O, file, fin); };
   /* ---- 存檔：剪接、原畫質（使用者 2026-12-13 21:53–22:20）----
      三個選項：這一桿／全部 N 桿（合成一個檔）／原始檔。前兩種用 SWING.mp4Cut 只剪接不重新壓縮，每一桿在新檔裡的時間、人的範圍寫在檔案裡（MIsw）；
      原始檔也走同一條（整段一段），只是把「開頭先空 0.04 秒」拿掉，第一格在第 0 秒（照片的縮圖才不會是黑的，使用者 2026-12-13 23:16）。
@@ -3409,8 +3432,8 @@ const open = async (file, direct) => {
     /* 存檔的選單：這一桿／（比較中）左右並排／全部合成一段 */
     /* 存檔（使用者 2026-12-13 22:04–22:08）：這一桿／全部 N 桿／原始檔，一律剪接、原畫質，不用等背景分析；有骨架的影片暫停（exportClips 留給第二階段） */
     bSave.addEventListener("click", () => { pause(); if (stage.querySelector(".sw-menu.rowm")) return stage.querySelectorAll(".sw-menu").forEach(m => m.remove()); const V = A().v, its = ST.items.filter(x => !x.whole && x.v === V), menu = menuAt("rowm sw-modal"), add = (t, f, c) => { const b = h("button", c || "", r, t); b.type = "button"; b.addEventListener("click", () => { menu.remove(); f(); }); };
-      h("b", "", menu, "要存哪些？"); const r = h("div", "sw-mrow", menu);
-      if (!A().whole) add("這一桿", () => saveCut(V, [A()], false, build)); if (its.length > 1) add(`全部 ${its.length} 桿`, () => saveCut(V, its, false, build)); add("原始檔", () => saveCut(V, [], true, build)); add("取消", () => {}, "cx"); /* 除錯模式：最下面一行小字「複製除錯紀錄」，按了只複製、選單不關（使用者 2026-12-14 02:28–02:30） */ if (dbgOn()) { const lk = h("button", "sw-mlink", menu, "複製除錯紀錄"); lk.type = "button"; lk.addEventListener("click", e => { e.stopPropagation(); dbgCopy(lk); }); } });
+      h("b", "", menu, ST.stb && !A().whole ? "要存哪些頻閃？" : "要存哪些？"); const r = h("div", "sw-mrow", menu);
+      if (ST.stb && !A().whole) { /* 看頻閃時存的是頻閃影片（使用者 2026-12-14 晚上：不要圖片，一樣都是影片） */ add("這一桿", () => saveStrobe(V, [A()], build)); if (its.length > 1) add(`全部 ${its.length} 桿`, () => saveStrobe(V, its, build)); } else { if (!A().whole) add("這一桿", () => saveCut(V, [A()], false, build)); if (its.length > 1) add(`全部 ${its.length} 桿`, () => saveCut(V, its, false, build)); add("原始檔", () => saveCut(V, [], true, build)); } add("取消", () => {}, "cx"); /* 除錯模式：最下面一行小字「複製除錯紀錄」，按了只複製、選單不關（使用者 2026-12-14 02:28–02:30） */ if (dbgOn()) { const lk = h("button", "sw-mlink", menu, "複製除錯紀錄"); lk.type = "button"; lk.addEventListener("click", e => { e.stopPropagation(); dbgCopy(lk); }); } });
 
     let wasWide = wide(); const ro = () => { layout(); paint(); if (wide() !== wasWide) { wasWide = wide(); showSheet(); } }; addEventListener("resize", ro); const oldHalt = halt; halt = () => { oldHalt(); removeEventListener("resize", ro); };
     /* 背景分析的燈號：每一桿兩顆（動作、球），灰＝還沒輪到、紅＝分析中、綠＝做完；影片上方「分析中 n/N」；全部做完燈號和這一行都收起來，存檔、比較才能按 */
