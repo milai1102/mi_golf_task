@@ -1,14 +1,15 @@
 """整組揮桿測試影片跑一遍（使用者 2026-12-12 15:47、17:13：演算法一改，資料夾裡全部的影片都要驗證過）。
 
 資料夾照球桿分（data/swing/<club>/影片，club = driver／hybrid／iron／chip／mixed／noball；chip 是 50 碼以內（含挖起桿）；檔名「情況__原檔名」，例如 night_range_behind__IMG_9711、bad_ 開頭是品質差、應該不判斷的；noball 是空揮、室內沒有球的影片：揮桿要找得到、球一條線都不能畫），影片不進版控。
-瀏覽器（headless Chromium）跑的是網站上同一套找揮桿、找球的程式；影片先轉成 720p H.264（Chromium 解不了 HEVC）。
+瀏覽器（headless Chromium）跑的是網站上同一套找揮桿、找球的程式；影片先用 build_acc.sh 換成 H.264（Chromium 解不了 HEVC；解析度、格數照原檔）。
 
-用法（repo 根目錄，先開 python3 -m http.server 8765）：
-  python3 scripts/ball_model/eval_set.py 影片資料夾 輸出資料夾 [--only 名稱片段] [--dirs iron,hybrid] [--cpu 4] [--gatelog]
+用法（repo 根目錄；本機網頁伺服器由程式自己開、跑完自己關，見 local_server.py）：
+  python3 scripts/ball_model/eval_set.py 影片資料夾 輸出資料夾 [--only 名稱片段] [--dirs iron,hybrid] [--cpu 4] [--gatelog] [--jobs N]
 每段影片寫一個 <club>__<名稱>.json（和 dump_tracks.py 同格式，多 club、log），已經有的跳過（要重跑就刪掉）。
 接著 python3 scripts/ball_model/eval_report.py 輸出資料夾 產生報告。"""
 import asyncio, json, os, sys, time
 from playwright.async_api import async_playwright
+from local_server import serve
 
 EXT = (".mp4", ".mov", ".webm", ".m4v")
 
@@ -72,22 +73,38 @@ async def one(b, f):
 async def main():
     root, out = sys.argv[1], sys.argv[2]
     only = sys.argv[sys.argv.index("--only") + 1] if "--only" in sys.argv else None
+    jobs = int(sys.argv[sys.argv.index("--jobs") + 1]) if "--jobs" in sys.argv else max(1, min(8, (os.cpu_count() or 2) // 2))  # 同時跑幾段（每段一個瀏覽器）
     os.makedirs(out, exist_ok=True)
+    todo = []
+    for club, f in videos(root, only, sys.argv[sys.argv.index("--dirs") + 1].split(",") if "--dirs" in sys.argv else None):
+        name = os.path.splitext(os.path.basename(f))[0]
+        o = os.path.join(out, f"{club}__{name}.json")
+        if not os.path.exists(o):
+            todo.append((club, f, name, o))
+    print(f"要跑 {len(todo)} 段，同時 {jobs} 段", flush=True)
+    t_all = time.time()
     async with async_playwright() as p:
-        b = await p.chromium.launch(args=["--autoplay-policy=no-user-gesture-required"])
-        for club, f in videos(root, only, sys.argv[sys.argv.index("--dirs") + 1].split(",") if "--dirs" in sys.argv else None):
-            name = os.path.splitext(os.path.basename(f))[0]
-            o = os.path.join(out, f"{club}__{name}.json")
-            if os.path.exists(o):
-                continue
-            try:
-                d = await one(b, f)
-            except Exception as e:
-                d = {"swings": [], "errors": [str(e)[:300]]}
-            d.update(video=os.path.basename(f), club=club)
-            json.dump(d, open(o, "w"), ensure_ascii=False)
-            n = [sum(1 for q in s["pts"] if not q["e"]) for s in d["swings"]]
-            print(club, name, "揮桿", len(d["swings"]), "量到點數", n, f'{d.get("sec", 0)}s', flush=True)
+        q = asyncio.Queue()
+        for x in todo:
+            q.put_nowait(x)
+
+        async def worker():
+            b = await p.chromium.launch(args=["--autoplay-policy=no-user-gesture-required"])
+            while not q.empty():
+                club, f, name, o = q.get_nowait()
+                try:
+                    d = await one(b, f)
+                except Exception as e:
+                    d = {"swings": [], "errors": [str(e)[:300]]}
+                d.update(video=os.path.basename(f), club=club)
+                json.dump(d, open(o, "w"), ensure_ascii=False)
+                n = [sum(1 for q2 in s["pts"] if not q2["e"]) for s in d["swings"]]
+                print(club, name, "揮桿", len(d["swings"]), "量到點數", n, f'{d.get("sec", 0)}s', flush=True)
+            await b.close()
+
+        await asyncio.gather(*[worker() for _ in range(min(jobs, len(todo)) or 1)])
+    print(f"全部 {round(time.time() - t_all)}s", flush=True)
 
 
-asyncio.run(main())
+with serve():
+    asyncio.run(main())

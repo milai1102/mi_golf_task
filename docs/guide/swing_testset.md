@@ -10,7 +10,7 @@ data/swing/
   <球桿>/*.mp4       以前切好的片段，找球模型用（prep_set.sh 轉成 .t720/），第一階段驗收不用
   truth/counts.json  標準答案：{"<球桿>/<檔名去掉副檔名>": {"n": 桿數, "drop": false}}
   truth/swings.json  有的影片另外記了每一桿的擊球秒數（hits）、練習揮（practice）
-  .acc720/<球桿>/    build_acc.sh 轉好的 720p（可以刪掉重建）
+  .acc/<球桿>/    build_acc.sh 只換格式（H.264），解析度、格數照原檔（可以刪掉重建）
   eval/<版號>/       每次整組跑的結果（每段一個 <球桿>__<名稱>.json）
   rename_map.tsv     舊檔名 → 新檔名的對照
 ```
@@ -43,8 +43,7 @@ ffmpeg -version                                                     # 要有 ffm
 
 ```
 bash scripts/ball_model/build_acc.sh                                # 只轉新加的
-python3 -m http.server 8765 &                                       # repo 根目錄
-python3 scripts/ball_model/eval_set.py data/swing/.acc720 data/swing/eval/v<版號> --fast
+python3 scripts/ball_model/eval_set.py data/swing/.acc data/swing/eval/v<版號> --fast
 python3 scripts/ball_model/acc_score.py data/swing/eval/v<版號> [data/swing/eval/<上一次>]
 ```
 

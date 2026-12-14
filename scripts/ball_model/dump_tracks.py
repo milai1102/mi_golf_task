@@ -1,8 +1,9 @@
 """用錄影頁現在的找球算法，把一段影片裡每一桿量到的球的位置倒出來，當第一批標記的初稿。
-用法：python3 scripts/ball_model/dump_tracks.py 影片 輸出.json   （要先在 repo 根目錄開 python3 -m http.server 8765）
+用法：python3 scripts/ball_model/dump_tracks.py 影片 輸出.json   （本機網頁伺服器由程式自己開、跑完自己關）
 輸出：{video, w, h, swings:[{hit, box, src, o, pts:[{t,x,y,e}]}]}，x、y 是 0–1；e=1 是算出來的、不是量到的。"""
 import asyncio, json, sys
 from playwright.async_api import async_playwright
+from local_server import serve
 async def main():
     f, out = sys.argv[1], sys.argv[2]
     async with async_playwright() as p:
@@ -16,4 +17,5 @@ async def main():
             if await pg.evaluate("()=>!!document.querySelector('.sw-empty') && !document.querySelector('.sw-ov')") and i > 20: break
         d = await pg.evaluate("()=>({w:window.__swing.video?window.__swing.video.videoWidth:0,h:window.__swing.video?window.__swing.video.videoHeight:0,swings:window.__swing.items.filter(x=>!x.whole).map(x=>({hit:x.s.keys&&x.s.keys.hit,chip:!!x.s.chip,box:x.s.tbox||x.s.box,src:x.s.ball&&x.s.ball.src,fl:x.s.ball&&x.s.ball.q&&x.s.ball.q.fl,down:x.s.ball&&x.s.ball.down,o:x.s.ball&&x.s.ball.o,pts:x.s.ball?x.s.ball.pts.map(q=>({t:q.t,x:q.x,y:q.y,e:q.e?1:0})):[]}))})")
         d["video"] = f.split("/")[-1]; json.dump(d, open(out, "w")); print(out, len(d["swings"]), [sum(1 for q in s["pts"] if not q["e"]) for s in d["swings"]])
-asyncio.run(main())
+with serve():
+    asyncio.run(main())
