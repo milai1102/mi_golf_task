@@ -41,7 +41,14 @@ def nm(fun, x0, step, it=260):
                 S = [S[0]] + [S[0] + 0.5 * (s - S[0]) for s in S[1:]]; F = [F[0]] + [fun(s) for s in S[1:]]
         if abs(F[-1] - F[0]) < 1e-7: break
     i = int(np.argmin(F)); return S[i], F[i]
-def fit_phys(r, pts, tl, free_t):
+def rho_of(m):
+    """球離兩腳中間多遠 ÷ 站姿高度：球桿越長站得越遠（切球 0.33、鐵桿 0.42、鐵木桿 0.49、一號木 0.61；2026-12-15 的 119 桿）"""
+    st = m["stand"]; fx = float(np.mean(np.array(st["feet"]).reshape(-1, 2)[:, 0])); return abs(m["ball"][0] - fx) / st["h"]
+def prior_of(rho):
+    """站姿 → 合理的初速、起飛角（平均、標準差）。不是量到的，是「這種站姿通常打多遠」"""
+    if rho < 0.37: return dict(s=(11.0, 6.0), th=(22.0, 14.0), kind="chip")
+    xs = [0.37, 0.42, 0.49, 0.61, 0.70]; return dict(s=(float(np.interp(rho, xs, [38, 46, 54, 62, 64])), 6.0), th=(float(np.interp(rho, xs, [26, 20, 15, 12, 12])), 4.5), kind="full")
+def fit_phys(r, pts, tl, free_t, prior=None, wp=0.15):
     """pts: (t, x, y)；tl：出手的時間（near 量得到；遠的不準，free_t 時一起找）"""
     C = cam(r); P = np.array(pts)[:, :3]; S = r.get("S", 1.0); d0 = np.hypot(P[:, 1] - C["bx"], P[:, 2] - C["by"]); tol = np.maximum(3.0 * S, 0.012 * d0); long_ = (P[-1, 0] - P[0, 0]) > 0.8
     def model(x, tt):
@@ -51,7 +58,9 @@ def fit_phys(r, pts, tl, free_t):
         Q = P if Q is None else Q
         if not (1.5 < x[0] < 90 and 0.02 < x[1] < 1.25 and abs(x[2]) < 0.7 and abs(x[5]) < 0.2) or (free_t and not -0.15 < x[3] < 0.1) or (long_ and not 0 <= x[4] <= 0.008): return 1e9
         u, v = model(x, Q[:, 0]); tq = np.maximum(3.0 * S, 0.012 * np.hypot(Q[:, 1] - C["bx"], Q[:, 2] - C["by"])); rr = np.hypot(u - Q[:, 1], v - Q[:, 2]) / tq
-        return float(np.log1p(rr * rr).mean()) + 0.3 * (x[5] / 0.06) ** 2 + 0.2 * max(0.0, (math.radians(8) - x[1]) / math.radians(4)) ** 2 + 0.2 * max(0.0, (x[0] - 72) / 8) ** 2
+        return float(np.log1p(rr * rr).mean()) + 0.3 * (x[5] / 0.06) ** 2 + 0.2 * max(0.0, (math.radians(8) - x[1]) / math.radians(4)) ** 2 + (0.2 * max(0.0, (x[0] - 72) / 8) ** 2 if prior is None else wp * (((x[0] - prior['s'][0]) / prior['s'][1]) ** 2 + ((math.degrees(x[1]) - prior['th'][0]) / prior['th'][1]) ** 2))
+    """點多的時候讓資料說話，先驗只在線索少的時候拉住"""
+    wp = wp if len(P) < 12 else wp * (12.0 / len(P)) ** 2
     best = None; inits = []
     """先用線性的式子估一個起點：U(1+ct)=at、Y(1+ct)=bt+et²（e＝重力，已知），換成初速、仰角、方向"""
     e = 0.5 * G_ * C["pxm"]; Q = P[P[:, 0] <= P[0, 0] + 0.5]
@@ -64,6 +73,7 @@ def fit_phys(r, pts, tl, free_t):
     for x0 in inits:
         x, fv = nm(loss, x0, [x0[0] * 0.15, 0.08, 0.04, 0.01, 0.001, 0.02], it=100)
         if best is None or fv < best[1]: best = (x, fv)
+    if prior: inits.append([prior['s'][0], math.radians(prior['th'][0]), 0.0, tl, KL0, 0.0])
     for s0 in (6, 12, 25, 45, 65):
         for th0 in (0.2, 0.45, 0.8):
             x0 = [s0, th0, 0.0, tl, KL0, 0.0]; st = [s0 * 0.3, 0.15, 0.08, 0.03, 0.002, 0.03]; x, fv = nm(loss, x0, st, it=120)
