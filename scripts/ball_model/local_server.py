@@ -7,7 +7,7 @@
     with serve():
         ...  # 用 http://localhost:8765/reports/swing.html
 """
-import contextlib, functools, http.server, os, socket, threading
+import contextlib, functools, http.server, os, shutil, socket, threading
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
 PORT = 8765
@@ -38,3 +38,12 @@ def serve(port=PORT, root=ROOT):
     finally:
         srv.shutdown()
         srv.server_close()
+
+
+def browser_channel():
+    """用哪一個瀏覽器：有裝 Google Chrome 就用它（Playwright 內建的開源 Chromium 不能播 H.264，測試集的影片會「打不開」）；
+    環境變數 SWING_CHANNEL 可以指定（空字串＝內建的 Chromium）"""
+    ch = os.environ.get("SWING_CHANNEL")
+    if ch is not None:
+        return ch or None
+    return "chrome" if shutil.which("google-chrome") else None

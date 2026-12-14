@@ -19,6 +19,7 @@ swing/sound.js
 swing/analyze.js
 swing/decode.js
 swing/live.js
+swing/stand.js
 swing/camera.js
 swing/camtest.js
 swing/open.js

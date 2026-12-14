@@ -9,7 +9,7 @@
 接著 python3 scripts/ball_model/eval_report.py 輸出資料夾 產生報告。"""
 import asyncio, json, os, sys, time
 from playwright.async_api import async_playwright
-from local_server import serve
+from local_server import serve, browser_channel
 
 EXT = (".mp4", ".mov", ".webm", ".m4v")
 
@@ -89,7 +89,7 @@ async def main():
             q.put_nowait(x)
 
         async def worker():
-            b = await p.chromium.launch(args=["--autoplay-policy=no-user-gesture-required"])
+            b = await p.chromium.launch(channel=browser_channel(), args=["--autoplay-policy=no-user-gesture-required"])
             while not q.empty():
                 club, f, name, o = q.get_nowait()
                 try:

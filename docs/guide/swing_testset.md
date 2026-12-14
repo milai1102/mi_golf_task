@@ -56,3 +56,15 @@ python3 scripts/ball_model/acc_score.py data/swing/eval/v<版號> [data/swing/ev
 ## 改了找揮桿的算法時
 
 PR 前整組跑一次，和上一次的結果比，報告照球桿寫找到率、切對率、哪幾段變好變壞。只影響某一類的先用 `--dirs` 跑那一類；只是對已經切好的結果多加一道判斷的，直接拿上一次的 json 離線重跑：`node scripts/ball_model/redetect.js data/swing/eval/<次> [門檻JSON] [-v]`（幾秒鐘；那一次要用 `--samples` 跑才有姿勢樣本）。
+
+## 錄影前找人、圈球（stand.js）
+
+改了 `src/web/swing/stand.js` 的找人或找球時：
+
+```
+/home/milai/anaconda3/envs/golf/bin/python scripts/ball_model/stand_ball_cache.py --jobs 12   # 每一桿站好那一格的快取（約 10 分鐘）
+/home/milai/anaconda3/envs/golf/bin/python scripts/ball_model/stand_person_sheet.py           # 人形小圖，逐張看
+/home/milai/anaconda3/envs/golf/bin/python scripts/ball_model/stand_ball_score.py --method pred --sheet 輸出資料夾
+```
+
+驗收：找人每一類 ≥ 95%（使用者 2026-12-14）；球圈只報比例（實驗）。測試用的瀏覽器要能播 H.264：有 Google Chrome 會自動用它。
