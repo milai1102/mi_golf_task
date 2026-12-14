@@ -94,7 +94,7 @@ async def main():
         r = await A({**base, "spine": 3, "shW": 0.9}); check("建議：正面拍的影片不判斷前傾和起身", [x[0] for x in r["it"]] == ["info", "ok"], r)
         r = await A({**base, "spine": 30}, None, {**base, "spine": 40, "topHands": 0.2}); check("建議：和右邊那一桿比，只列差得夠多的項目", r["cmp"] == ["站姿較直 10°", "頂點雙手較高 0.30 身"], r)
         if VID:
-            await pg.evaluate("()=>localStorage.setItem('__swing_delegate','CPU')"); await pg.reload(); await pg.wait_for_timeout(300)
+            await pg.evaluate("()=>{localStorage.setItem('__swing_delegate','CPU');localStorage.setItem('__swing_autobg','1')}"); await pg.reload(); await pg.wait_for_timeout(300)
             await pg.set_input_files(".sw-wrap input[type=file]", VID); await pg.locator(".sw-cf .sw-save").wait_for(timeout=20000); await pg.screenshot(path=O + "confirm.png")
             check("選完影片先問要不要分析（開始分析／重選／取消），還沒開始掃描", await pg.locator(".sw-cf button").count() == 3 and not await pg.locator(".sw-bar").count())
             await pg.locator(".sw-cf .sw-save").click(); await pg.wait_for_timeout(1500)
