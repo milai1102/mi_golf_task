@@ -36,3 +36,26 @@
     return { build };
   })();
   ST.strobe = STROBE;
+  /* 頻閃存檔（使用者 2026-12-14 晚上：不要圖片，一律存影片）：選項和存影片同一套（這一桿／全部 N 桿）；存的就是畫面上的頻閃動畫——
+     0.25 倍慢動作從站姿播到收桿、每過一個關鍵動作多留一個殘影、最後完整的頻閃圖停 2 秒；全部＝每一桿依序接成一段。
+     先把每一桿的殘影做好（還沒做的才做），再錄畫布（MediaRecorder，重新壓縮、不是原畫質剪接）；跳時間的空檔錄影暫停，影片裡不會卡住。沒有聲音（慢動作） */
+  const saveStrobe = async (V, its, done) => { root.classList.add("sw-busy"); let over = false; const v = V.el, muted = v.muted, stop = { x: false }, fin = () => { if (over) return; over = true; stop.x = true; root.classList.remove("sw-busy"); try { v.pause(); v.playbackRate = ST.rate; v.muted = muted; } catch (e) {} O.ov.remove(); done(); }, O = overlay(() => fin());
+    const bar = p => { O.fill.style.width = Math.round(p * 100) + "%"; }; O.txt.textContent = "做頻閃影片…"; bar(0);
+    const types = ["video/mp4;codecs=avc1.42E01E", "video/mp4", "video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm"], mime = window.MediaRecorder ? types.find(t => MediaRecorder.isTypeSupported(t)) : null, cv = document.createElement("canvas");
+    if (!mime || !cv.captureStream) { O.txt.textContent = "這個瀏覽器不能把頻閃存成影片"; O.cx.textContent = "關閉"; return; }
+    const t0 = performance.now(), ok = []; v.muted = true;
+    for (let i = 0; i < its.length && !stop.x; i++) { const S = its[i].s; O.txt.textContent = `準備頻閃 ${i + 1}/${its.length}…`; if (!S.stb) { try { S.stb = await STROBE.build(v, S, V.samples); } catch (e) { S.stb = { why: String(e && e.message || e).slice(0, 60) }; } } if (S.stb.layers && S.stb.layers.length) ok.push(S.stb); bar(0.4 * (i + 1) / its.length); }
+    if (stop.x) return; if (!ok.length) { O.txt.textContent = "做不了頻閃：" + ((its[0].s.stb || {}).why || "找不到人"); O.cx.textContent = "關閉"; return; }
+    const vw = v.videoWidth, vh = v.videoHeight, k = Math.min(1, 1280 / Math.max(vw, vh)); cv.width = Math.round(vw * k / 2) * 2; cv.height = Math.round(vh * k / 2) * 2; const g = cv.getContext("2d"), chunks = [], rec = new MediaRecorder(cv.captureStream(30), { mimeType: mime, videoBitsPerSecond: 8e6 }); rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+    const paint = (R, all) => { g.drawImage(v, 0, 0, cv.width, cv.height); const t = v.currentTime; R.layers.forEach(L => { if (all || t >= L.t - 0.001) g.drawImage(L.cv, 0, 0, cv.width, cv.height); }); };
+    const hold = (R, ms) => new Promise(res => { const e = performance.now() + ms, f = () => { if (stop.x) return res(); paint(R, true); if (performance.now() < e) requestAnimationFrame(f); else res(); }; f(); });
+    const run = R => new Promise(res => { const f = () => { if (stop.x) return res(); if (v.currentTime >= R.fin + 0.12 || v.paused || v.ended) { v.pause(); return res(); } paint(R, false); requestAnimationFrame(f); }; v.play().then(() => requestAnimationFrame(f), () => res()); });
+    let started = false;
+    for (let i = 0; i < ok.length && !stop.x; i++) { const R = ok[i]; O.txt.textContent = `錄頻閃 ${i + 1}/${ok.length}…`; if (started) rec.pause(); await seekTo(v, R.addr); await frameShown(v); paint(R, false); if (!started) { rec.start(500); started = true; } else rec.resume();
+      await hold(R, 300); v.playbackRate = 0.25; await run(R); v.playbackRate = ST.rate; if (stop.x) break; rec.pause(); await seekTo(v, R.addr); await frameShown(v); rec.resume(); await hold(R, 2000); bar(0.4 + 0.6 * (i + 1) / ok.length); }
+    const blob = await new Promise(res => { rec.onstop = () => res(new Blob(chunks, { type: mime.split(";")[0] })); try { if (rec.state === "paused") rec.resume(); rec.stop(); } catch (e) { res(null); } });
+    v.muted = muted; if (stop.x) return;
+    const ext = /mp4/.test(mime) ? "mp4" : "webm", name = cutName(V, ok.length, false, false).replace(/\.(mp4|mov)$/, "") + "_頻閃." + ext, file = blob && blob.size ? new File([blob], name, { type: blob.type }) : null;
+    dlog("頻閃存檔", { n: ok.length, of: its.length, mime, size: file ? file.size : 0, ms: Math.round(performance.now() - t0) }); ST.lastStrobe = file ? { name, size: file.size, type: file.type } : { why: "沒有錄到" };
+    if (!file) { O.txt.textContent = "頻閃影片沒有錄成功"; O.cx.textContent = "關閉"; return; }
+    O.txt.textContent = `做好了（頻閃・${ok.length} 桿・${(file.size / 1048576).toFixed(1)} MB）`; O.ov.classList.add("done", "cut"); await deliver(O, file, fin); };
