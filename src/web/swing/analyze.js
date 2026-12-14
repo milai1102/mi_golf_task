@@ -1,6 +1,6 @@
   /* ---- 姿勢模型：第一次用到才載入。掃影片用連續模式（會追蹤上一格），畫骨架用單張模式（兩支影片交替也不會互相干擾） ---- */
   let MOD = null, MODEL = ""; try { MODEL = localStorage.getItem("__swing_model") || ""; } catch (e) {}
-  const make = async (mode, delegate) => { MOD = MOD || await import(base + "vision_bundle.mjs"); return MOD.PoseLandmarker.createFromOptions({ wasmLoaderPath: base + "vision_wasm_internal.js", wasmBinaryPath: base + "vision_wasm_internal.wasm" }, { baseOptions: { modelAssetPath: base + (MODEL || sec.data.model || "pose_landmarker_lite.task"), delegate }, runningMode: mode, numPoses: 1 }); };
+  const make = async (mode, delegate, extra) => { MOD = MOD || await import(base + "vision_bundle.mjs"); return MOD.PoseLandmarker.createFromOptions({ wasmLoaderPath: base + "vision_wasm_internal.js", wasmBinaryPath: base + "vision_wasm_internal.wasm" }, Object.assign({ baseOptions: { modelAssetPath: base + (MODEL || sec.data.model || "pose_landmarker_lite.task"), delegate }, runningMode: mode, numPoses: 1 }, extra || {})); };
   const loadPose0 = async () => { if (ST.pl) return ST.pl; let force = ""; try { force = localStorage.getItem("__swing_delegate") || ""; } catch (e) {}
     if (force === "CPU" || ST.delegate === "CPU") { ST.pl = await make("VIDEO", "CPU"); ST.delegate = "CPU"; return ST.pl; }
     try { ST.pl = await make("VIDEO", "GPU"); ST.delegate = "GPU"; } catch (e) { ST.pl = await make("VIDEO", "CPU"); ST.delegate = "CPU"; } return ST.pl; };

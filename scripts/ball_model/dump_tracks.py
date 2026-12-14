@@ -3,11 +3,11 @@
 輸出：{video, w, h, swings:[{hit, box, src, o, pts:[{t,x,y,e}]}]}，x、y 是 0–1；e=1 是算出來的、不是量到的。"""
 import asyncio, json, sys
 from playwright.async_api import async_playwright
-from local_server import serve
+from local_server import serve, browser_channel
 async def main():
     f, out = sys.argv[1], sys.argv[2]
     async with async_playwright() as p:
-        b = await p.chromium.launch(args=["--autoplay-policy=no-user-gesture-required"])
+        b = await p.chromium.launch(channel=browser_channel(), args=["--autoplay-policy=no-user-gesture-required"])
         pg = await (await b.new_context(viewport={"width": 393, "height": 760})).new_page()
         await pg.goto("http://localhost:8765/reports/swing.html"); await pg.evaluate("()=>{localStorage.setItem('__swing_delegate','CPU');localStorage.setItem('__swing_autobg','1')}"); await pg.reload(); await pg.wait_for_timeout(300)
         await pg.set_input_files(".sw-wrap input[type=file]", f); await pg.locator(".sw-cf .sw-save").wait_for(timeout=30000); await pg.locator(".sw-cf .sw-save").click()
