@@ -170,6 +170,7 @@
     /* 軌跡（使用者 2026-12-15）：按了才算這一桿；算過的再按＝收起來／再顯示 */
     const tjMark = () => { const S = cur(); bTj.classList.toggle("on", !!(S && S.ball && S.ball.tj)); root.classList.toggle("sw-tj", !!(S && S.ball && S.ball.tj && S.ball.q && S.ball.q.fl)); }; tjMark();
     /* 進回看就在背景先算（正在看的那一桿先）；swing_cfg.tjAuto: false 關掉 */
+    /* 錄影中、停止後先算好的軌跡（traj_rec.js）先配上去，剩下的才在背景算 */ if (ST.libCur && ST.tjPre && ST.tjPre.id === ST.libCur) { try { TJREC.adopt(ST.items.filter(it => !it.whole && it.s && it.s.keys).map(it => it.s), ST.libCur, ST.tjPre.list); } catch (e) { dlog("軌跡用先算好的", { err: String(e && e.message || e).slice(0, 80) }); } }
     if (SWING.CFG.tjAuto !== false && !localStorage.getItem("__tj_noauto") && !A().whole) { const V0 = A().v, c0 = cur(), L = ST.items.filter(it => it.v === V0 && !it.whole && it.s && it.s.keys).map(it => it.s); L.sort((x, y) => (x === c0 ? -1 : 0) - (y === c0 ? -1 : 0)); setTimeout(() => { if (!dead) TRAJ.auto(V0, L, () => !dead); }, 1200); }
     const tjSeek = S => seekTo(vidA(), Math.max(S.keys.hit + 0.3, Math.min(S.t1 - 0.1, S.ball.pts[S.ball.pts.length - 1].t))).then(() => { if (dead) return; drawBall(); paint(); });
     bTj.addEventListener("click", async () => { const S = cur(), V = A().v; if (A().whole || !S.keys) return flash("這一桿找不到擊球，算不了軌跡"); if (ST.tjBusy) return; if (S.tj && S.tj.done) { S.ball = S.ball ? null : S.tjBall; tjMark(); layout(); if (S.ball) { pause(); tjSeek(S); if (S.tjMsg) flash(S.tjMsg, 4000); } return; }
