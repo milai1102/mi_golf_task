@@ -147,6 +147,14 @@ def run(a):
     if best is None: return o
     how, r, q = best; o.update(q); o["method"] = how; o["pts"] = [p[:3] for p in r["pts"]]; o["tee"] = r.get("tee") or r["ball"]; o["S"] = r.get("S", 1.0); o["g"] = r["g"]; o["sky"] = r.get("sky"); o["prior"] = r.get("prior"); o["found"] = bool(good(q))
     if o["found"]:
+        """不出離譜的數字（使用者 2026-12-15：能不能給別人用，關鍵是會不會出現太離譜的錯；差一兩成沒關係）。
+        typ＝這種站姿的球桿通常打多遠。trust："meas" 資料定得出初速；"prior" 定不出來、靠球桿常態（一定落在常態附近）；
+        "none" 不給距離：長桿的站姿卻算出不到常態三成五（多半是追錯東西，也可能真的打頂，分不出來就不講）、
+        線索少（只有出手、定不出初速）卻離常態很遠、或超過常態 1.35 倍"""
+        o["trust"] = "meas" if q.get("det", 0) >= 0.05 else "prior"
+        if r.get("prior") and r["prior"]["kind"] == "full":
+            Tp = sim(r["prior"]["s"][0], math.radians(r["prior"]["th"][0]), 0.0, KL0, 12.0); typ = float(math.hypot(Tp[-1, 1], Tp[-1, 3])) * 1.09361; ra = q["carry_yd"] / typ; o["typ_yd"] = typ
+            if (typ >= 170 and ra < 0.35) or ra > 1.35 or (ra < 0.6 and q.get("det", 0) < 0.3 and q["tlast"] < 0.8): o["trust"] = "none"
         P = np.array(o["pts"])[np.array(q["inl"])]; it = int(P[:, 2].argmin()); apex = it < len(P) - 3 and P[-1, 2] - P[it, 2] > 4 * o["S"]; o["grade"] = "A" if (apex or q["tlast"] >= 0.8) else "B"; o["seen"] = q["tlast"]
     return o
 if __name__ == "__main__":
