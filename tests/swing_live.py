@@ -14,15 +14,22 @@ async def run(p, live):
         cdp = await ctx.new_cdp_session(pg); await cdp.send("Emulation.setCPUThrottlingRate", {"rate": CPU})
     await pg.locator(".sw-pcam").click(); await pg.locator(".sw-rec:not([disabled])").wait_for(timeout=20000); await pg.wait_for_timeout(1500)
     await pg.locator(".sw-rec").click(); await pg.wait_for_timeout(int(SECS * 1000)); await pg.locator(".sw-rec").click()
+    # 2026-12-15 起錄完留在相機、存進影片庫；從左下角進瀏覽、點卡片才進回看。「停止到可看」改量「點卡片到可看」
+    for i in range(300):
+        await pg.wait_for_timeout(100)
+        if await pg.evaluate("()=>!!window.__swing.lastClip&&!document.querySelector('.sw-lthumb em.busy')"): break
+    await pg.locator(".sw-lthumb").click(); await pg.locator(".sw-lcard").first.wait_for(timeout=8000)
+    if await pg.locator(".sw-lmodal").count(): await pg.locator(".sw-lmodal .sw-lno").click()
+    await pg.evaluate("()=>{window.__t0=performance.now();window.__t1=0;const iv=setInterval(()=>{if(window.__swing.items.length>0&&!document.querySelector('.sw-ov')){window.__t1=performance.now();clearInterval(iv)}},20)}"); await pg.locator(".sw-lcard").first.click()
     for i in range(600):
         await pg.wait_for_timeout(100)
-        if await pg.evaluate("()=>window.__swing.items.length>0 && !document.querySelector('.sw-ov')"): break
-    r = await pg.evaluate("()=>({n:window.__swing.items.filter(x=>!x.whole).length,ms:window.__swing.stopToView,t:(window.__swing.lastSamples||[]).filter(Boolean).slice(0,3).map(z=>z.t),dens:(()=>{const c={};(window.__swing.lastSamples||[]).filter(Boolean).forEach(z=>{const k=Math.floor(z.t);c[k]=(c[k]||0)+1});return c})(),rej:(window.__swing.last&&window.__swing.last.rejected||[]).map(r=>[r.t||r.at,r.why||r.reason]),sw:(window.__swing.last&&window.__swing.last.swings||[]).map(s=>s.hit||s.t),log:(window.__swing.dbg||[]).filter(l=>/邊錄邊算|停止到可看|解碼掃描|先給看|補算/.test(l))})")
+        if await pg.evaluate("()=>window.__t1>0"): break
+    r = await pg.evaluate("()=>({n:window.__swing.items.filter(x=>!x.whole).length,ms:window.__t1?Math.round(window.__t1-window.__t0):null,t:(window.__swing.lastSamples||[]).filter(Boolean).slice(0,3).map(z=>z.t),dens:(()=>{const c={};(window.__swing.lastSamples||[]).filter(Boolean).forEach(z=>{const k=Math.floor(z.t);c[k]=(c[k]||0)+1});return c})(),rej:(window.__swing.last&&window.__swing.last.rejected||[]).map(r=>[r.t||r.at,r.why||r.reason]),sw:(window.__swing.last&&window.__swing.last.swings||[]).map(s=>s.hit||s.t),log:(window.__swing.dbg||[]).filter(l=>/邊錄邊算|停止到可看|解碼掃描|先給看|補算/.test(l))})")
     await b.close(); r["errs"] = errs; return r
 async def main():
     async with async_playwright() as p:
         a = await run(p, True); c = await run(p, False)
     print("邊錄邊算：", json.dumps(a, ensure_ascii=False)); print("關掉：", json.dumps(c, ensure_ascii=False))
     ok = a["ms"] is not None and a["ms"] <= 1000 and a["n"] >= WANT and not a["errs"]
-    print(("全部通過" if ok else "沒過") + f"：停止到可看 {a['ms']} ms（關掉時 {c['ms']} ms），找到 {a['n']} 桿（關掉時 {c['n']}），CPU 慢 {CPU} 倍")
+    print(("全部通過" if ok else "沒過") + f"：點卡片到可看 {a['ms']} ms（關掉時 {c['ms']} ms），找到 {a['n']} 桿（關掉時 {c['n']}），CPU 慢 {CPU} 倍")
 asyncio.run(main())
