@@ -5,7 +5,7 @@
    除錯模式（mi-swing-debug）是唯一的開關（使用者 2026-12-16）：關著時 add 直接回去、什麼都不記不存，已經存的留著等過期。
    MILOG.mk(o) 可以帶 { idb, now, max, days, flushMs } 給測試用 */
 const MILOG = (() => {
-  const KEEP = /錯|失敗|ERROR|REJECT|不行|卡住|斷了|沒反應|沒有回應|停掉|^錄影|^邊錄邊算結果|^補算|^停止|^軌跡|^相機能力|^相機自檢|^相機鏡頭|^換鏡頭|^存到相簿|^存檔|^剪接|^開影片|^解碼掃描|^重建影片|^影片庫|^送出|^複製紀錄|^除錯模式|^====/;
+  const KEEP = /錯|失敗|ERROR|REJECT|不行|卡住|斷了|沒反應|沒有回應|停掉|^錄影|^邊錄邊算結果|^補算|^停止|^軌跡|^相機能力|^相機傾角|^相機自檢|^相機鏡頭|^換鏡頭|^存到相簿|^存檔|^剪接|^開影片|^解碼掃描|^重建影片|^影片庫|^送出|^複製紀錄|^除錯模式|^====/;
   const mk = o => {
     o = o || {}; const now = o.now || (() => Date.now()), MAX = o.max || 10000, DAYS = o.days || 3, FL = o.flushMs || 1500, idb = o.idb !== undefined ? o.idb : (typeof indexedDB !== "undefined" ? indexedDB : null);
     let en = o.on !== undefined ? !!o.on : (() => { try { return localStorage.getItem("mi-swing-debug") === "1"; } catch (e) { return false; } })(), L = [], seq = 0, lastMs = 0, db = null, dead = !idb, pend = [], timer = null, loaded = false; const rl = new Map();

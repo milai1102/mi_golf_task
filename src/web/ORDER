@@ -25,6 +25,7 @@ swing/decode.js
 swing/live.js
 swing/stand.js
 swing/traj_ui.js
+swing/tilt.js
 swing/camera.js
 swing/open.js
 swing/strobe.js
