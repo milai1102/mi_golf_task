@@ -46,10 +46,11 @@
   const blobs = (G, ts, W, H, i0, bx, by, r, h, fd) => {
     const T = G.length, refs = [0.10, 0.18, 0.26].map(d => G[Math.max(0, i0 - Math.floor(d / fd))]).concat([0.9, 1.05, 1.2].map(d => G[Math.min(T - 1, i0 + Math.floor(d / fd))]));
     const x0 = Math.floor(Math.max(0, bx - 0.7 * h)), x1 = Math.floor(Math.min(W, bx + 0.7 * h)), y0 = Math.floor(Math.max(0, by - 1.5 * h)), y1 = Math.floor(Math.min(H, by + 0.12 * h)), w = x1 - x0, hh = y1 - y0, n = w * hh, out = []; if (w < 12 || hh < 12) return out;
-    const dp = new Float32Array(n), dn = new Float32Array(n), tb = new Float32Array(n), bl = new Float32Array(n), lab = new Uint8Array(n), stk = new Int32Array(n), rsv = new Float64Array(n), rst = new Int32Array(n); let rid = 0;
+    const nb = TJ.fc && TJ.fc.nearInit ? TJ.fc.nearInit(G, W, x0, y0, w, hh, refs) : null, dp = nb ? nb.dp : new Float32Array(n), dn = nb ? nb.dn : new Float32Array(n), tb = new Float32Array(n), bl = new Float32Array(n), lab = new Uint8Array(n), stk = new Int32Array(n), rsv = new Float64Array(n), rst = new Int32Array(n); let rid = 0;
     for (let k = i0; k < Math.min(T, i0 + Math.floor(0.75 / fd)); k++) {
-      const g = G[k], hotP = [], hotN = [];
-      for (let y = 0; y < hh; y++) { const o = (y + y0) * W + x0; for (let x = 0; x < w; x++) { const v = g[o + x]; let mp = 255, mn = 255; for (let q = 0; q < 6; q++) { const d = v - refs[q][o + x]; if (d > 0) { if (d < mp) mp = d; mn = 0; } else { mp = 0; if (-d < mn) mn = -d; } if (!mp && !mn) break; } dp[y * w + x] = mp; dn[y * w + x] = mn; if (mp > 14) hotP.push(y * w + x); if (mn > 14) hotN.push(y * w + x); } }
+      const g = G[k]; let hotP = [], hotN = [], wD = nb && nb.live ? nb.diff(g) : null, wQ = null; if (wD && nb.chk) { wQ = nb.snap(wD); wD = null; }
+      if (wD) { hotP = wD[0]; hotN = wD[1]; } else for (let y = 0; y < hh; y++) { const o = (y + y0) * W + x0; for (let x = 0; x < w; x++) { const v = g[o + x]; let mp = 255, mn = 255; for (let q = 0; q < 6; q++) { const d = v - refs[q][o + x]; if (d > 0) { if (d < mp) mp = d; mn = 0; } else { mp = 0; if (-d < mn) mn = -d; } if (!mp && !mn) break; } dp[y * w + x] = mp; dn[y * w + x] = mn; if (mp > 14) hotP.push(y * w + x); if (mn > 14) hotN.push(y * w + x); } }
+      if (wQ !== null) nb.same(wQ, hotP, hotN);
       for (const [sg, d, hot] of [[1, dp, hotP], [-1, dn, hotN]]) {
         if (!hot.length) continue;
         /* 模糊（σ 1）只算亮點附近 4 像素內：別的地方不可能過門檻 */

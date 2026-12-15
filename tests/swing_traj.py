@@ -10,7 +10,7 @@ async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(channel=browser_channel(), args=["--autoplay-policy=no-user-gesture-required"]); pg = await (await b.new_context(viewport={"width": w, "height": 760 if w < 700 else 800}, color_scheme="dark" if "--dark" in a else "light")).new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)[:300]))
         if "--cpu" in a: cdp = await pg.context.new_cdp_session(pg); await cdp.send("Emulation.setCPUThrottlingRate", {"rate": float(a[a.index("--cpu") + 1])})
-        await pg.goto("http://localhost:8765/reports/swing.html"); await pg.evaluate("d=>{localStorage.setItem('__swing_delegate','CPU'); if(d[0]) localStorage.setItem('__tj_dbg','1'); if(d[1]) localStorage.setItem('__tj_noauto','1'); if(d[2]) localStorage.setItem('__tj_nowk','1')}", ["--dbg" in a, "--auto" not in a, "--nowk" in a]); await pg.reload(); await pg.wait_for_timeout(300)
+        await pg.goto("http://localhost:%s/reports/swing.html" % os.environ.get("SWING_PORT", "8765")); await pg.evaluate("d=>{localStorage.setItem('__swing_delegate','CPU'); if(d[0]) localStorage.setItem('__tj_dbg','1'); if(d[1]) localStorage.setItem('__tj_noauto','1'); if(d[2]) localStorage.setItem('__tj_nowk','1')}", ["--dbg" in a, "--auto" not in a, "--nowk" in a]); await pg.reload(); await pg.wait_for_timeout(300)
         await pg.set_input_files(".sw-wrap input[type=file]", f); await pg.locator(".sw-cf .sw-save").wait_for(timeout=60000); await pg.locator(".sw-cf .sw-save").click()
         for i in range(600):
             await pg.wait_for_timeout(1000)

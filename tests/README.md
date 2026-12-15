@@ -78,6 +78,8 @@ python3 tests/s10.py                                       # 跑單一個測試
 - `node tests/traj_node.js 資料夾… [--auto] [--json 檔]`：純計算的 `SWING.traj`（`src/web/swing/traj*.js`）對 `scripts/traj/dump_bin.py` 倒出來的一桿（原解析度灰階畫格）跑，印每一步花多久、追到幾點、初速、起飛角、距離；`--auto` 不給答案的球位，讓程式自己找。改了算法、拿掉或加上任何一步，都要整組跑過、和上一次比。
 - `python3 tests/swing_traj.py 影片.mp4 [截圖資料夾] [--max N] [--cpu N] [--json 檔]`：在瀏覽器開一段影片、每一桿按「軌跡」，印結果和每一步的時間、截圖（要先開 `python3 -m http.server 8765`；影片用 `data/swing/.acc/` 轉好的）。一段 1–3 分鐘。
 
+- WebAssembly（`traj_wasm.js`）：`node scripts/traj/speed/cmp.js prodj,prod,prodw 倒出來的資料夾/*/` 比 JS／SIMD／純量三種逐桿結果（最後一行「結果不同 0 桿」才算過）；`tests/swing_traj.py` 的 `fc` 欄寫用了哪一種，`--nowk` 測頁面上算的那條路。改 `kern.ts` 後跑 `scripts/traj/speed/wasm/build.sh` 重建、寫回 `traj_wasm.js`。
+
 ## 除錯紀錄留一整天（`tests/dbglog_node.js`、`tests/swing_dbglog.py`）
 
 `node tests/dbglog_node.js [影片.mp4]`：限頻、上限、`since()`（寫進影片檔的那一段）、除錯模式關著不記；給了影片再測 `mp4Cut` 帶紀錄 → `mp4Log` 讀回一致、沒有紀錄不寫 `MIlg`、再剪一次接在後面、影像聲音的範圍不變。

@@ -46,6 +46,7 @@ export function kern(f: usize, pre: usize, a2: usize, b2: usize, c2: usize, d2: 
   store<i32>(cnt, nMv); store<i32>(cnt + 4, nCh); store<i32>(cnt + 8, nZ);
 }
 
+// ==== SIMD ==== 這一行以下要 SIMD；build.sh 做純量版（kern_s.wasm）時只取這一行以上
 // @ts-ignore
 @inline function med4v(a: v128, b: v128, c: v128, e: v128): v128 { const lo = i16x8.min_s(i16x8.min_s(a, b), i16x8.min_s(c, e)), hi = i16x8.max_s(i16x8.max_s(a, b), i16x8.max_s(c, e)); return i16x8.shr_s(i16x8.sub(i16x8.sub(i16x8.add(i16x8.add(a, b), i16x8.add(c, e)), lo), hi), 1); }
 

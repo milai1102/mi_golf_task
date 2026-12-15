@@ -16,6 +16,7 @@ swing/ball_near.js
 swing/traj.js
 swing/traj_phys.js
 swing/traj_near.js
+swing/traj_wasm.js
 swing/clip.js
 swing/dbglog.js
 swing/ui_base.js
