@@ -5,8 +5,8 @@
      偵測到的結果寫進除錯紀錄「站位偵測」和錄影檔的 MIsw.aim.det（之後出錯時拿來查）。
      只在按錄影之前跑（錄影中交給邊錄邊算）；每 0.5 秒一格，用同一個姿勢模型，耗電有限 ---- */
   const STAND = (() => {
-    let on = false, rec = false, v = null, cb = null, tmr = 0, hist = [], cur = null, lostAt = 0, busy = false, seg = null, segP = null;
-    const C = () => Object.assign({ every: 500, need: 3, lost: 2000, tilt: 12, move: 0.03, size: 0.06, recEvery: 700, recNeed: 2, still: 0.03, agree: 0.04 }, (SWING.CFG && SWING.CFG.stand) || {});
+    let on = false, rec = false, v = null, cb = null, tmr = 0, hist = [], cur = null, lostAt = 0, busy = false, seg = null, segP = null, dead = false;
+    const C = () => Object.assign({ every: 220, need: 2, lost: 1500, tilt: 12, move: 0.05, size: 0.1, walk: 0.3, recEvery: 500, recNeed: 2, still: 0.03, agree: 0.04 }, (SWING.CFG && SWING.CFG.stand) || {});
     /* 錄影中（使用者 2026-12-14：每一桿也把人形和球找出來、即時畫出來，先做來實驗）：每 0.7 秒一格、連續 2 格站好就算；球換了位置（超過半顆球）也更新，每一桿站好都重新找一次球；每次偵測的耗時記在除錯紀錄 */
     /* 一格骨架 → 是不是「站好準備擊球」，是的話給人的範圍（畫面比例 0–1）、站姿高度、兩腳中間 */
     const pose = (lm, asp) => {
@@ -81,19 +81,26 @@
         const t1 = performance.now(), asp = shrink(v), r = seg.detect(small), lm = r && r.landmarks && r.landmarks[0], p = lm ? pose(lm, asp) : null, now = performance.now();
         if (p && r.segmentationMasks && r.segmentationMasks[0]) { const M = r.segmentationMasks[0]; try { const m = M.getAsFloat32Array(); p.ol = outline(m, M.width, M.height, p.box); if (p.ol) p.col = pickCol(p.ol, p.box); const pv = hist[hist.length - 1]; p.still = !!(p.stance && pv && pv.stance && Math.hypot(p.hands[0] - pv.hands[0], p.hands[1] - pv.hands[1]) < C().still * p.h && Math.hypot(p.feet[0] - pv.feet[0], p.feet[1] - pv.feet[1]) < C().move); /* 找球只在人站穩的那幾格：準備擊球的姿勢、雙手和腳跟上一格比都沒動（使用者 2026-12-14：人晃來晃去時找球，危險因子很大） */ if (p.still) { p.fb = findBall(p, m, M.width, M.height); const B = p.fb && (p.fb.ball || p.fb.pred); if (B) p.bcol = pickBallCol(B, p.h); } } catch (e) {} }
         try { (r.segmentationMasks || []).forEach(M => M.close()); } catch (e) {}
-        if (p) { hist.push(p); if (hist.length > Math.max(C().need, C().recNeed)) hist.shift(); lostAt = 0; } else { hist = []; if (!lostAt) lostAt = now; }
-        /* 連續 need 格都站好、腳的位置和身高都沒什麼變＝站穩了 */
-        const need = rec ? C().recNeed : C().need, st = hist.length >= need && hist.every(q => Math.hypot(q.feet[0] - hist[0].feet[0], q.feet[1] - hist[0].feet[1]) < C().move && Math.abs(q.h - hist[0].h) < C().size * hist[0].h);
-        if (st) { const q = hist[hist.length - 1], nb = q.fb && q.fb.ball, moved = !cur || (q.stance && !cur.stance) || (q.fb && !cur.pred) || (q.fb && !cur.ball && agreeBall(q, asp)) || Math.hypot(q.feet[0] - cur.feet[0], q.feet[1] - cur.feet[1]) > C().move || Math.abs(q.h - cur.h) > C().size * cur.h || (rec && nb && (!cur.ball || Math.hypot(nb[0] - cur.ball[0], (nb[1] - cur.ball[1]) / cur.asp) > 0.015 * cur.h));
-          if (moved) { cur = { box: q.box.map(x => +x.toFixed(4)), h: +q.h.toFixed(4), feet: q.feet.map(x => +x.toFixed(4)), asp: +asp.toFixed(4), ol: q.ol || null, col: q.col || null, side: q.side, stance: q.stance, pred: q.fb ? q.fb.pred : null, ball: agreeBall(q, asp), bcol: q.bcol || null, nb: q.fb ? q.fb.n || 0 : 0, rec, ms: Math.round(performance.now() - t1) }; dlog("站位偵測", Object.assign({}, cur, { ol: cur.ol ? cur.ol.length : 0 })); cb && cb(cur); } }
+        /* 出現要快、不能晃一下就不見（使用者 2026-12-15：要即時才有互動的感覺；手拿著拍一定會晃）：
+           連續 need 格（約 0.3–0.5 秒）腳和身高差不多＝站好了，馬上出現；出現之後每一格跟著人平滑移動（一半舊的、一半新的）；
+           漏掉幾格、晃一下都不動它，連續 lost 毫秒找不到人才收起來；人真的在走（一秒內腳移動超過 walk 個站姿高度）也收起來，站好再出現 */
+        if (p) { hist.push(p); if (hist.length > 5) hist.shift(); lostAt = 0; } else { if (!lostAt) lostAt = now; if (now - lostAt > 700) hist = []; }
+        const need = rec ? C().recNeed : C().need, dq = (a, b) => Math.hypot((a.feet[0] - b.feet[0]) * asp, a.feet[1] - b.feet[1]);
+        if (p) { const q = p, tail = hist.slice(-need), st = tail.length >= need && tail.every(x => dq(x, tail[0]) < C().move && Math.abs(x.h - tail[0].h) < C().size * tail[0].h), old = hist.length >= 4 ? hist[hist.length - 4] : null, walk = !!old && dq(q, old) > C().walk * q.h && dq(q, hist[hist.length - 2]) > C().move * 0.6; /* 一秒內移動很多、而且這一格還在動才算在走（剛走進來站好的不算） */
+          if (cur && walk) { cur = null; hist = [q]; dlog("站位偵測", { walk: true }); cb && cb(null); }
+          /* 內建的人形是準備擊球的姿勢，所以擺好姿勢（上身前傾、雙手放低）才出現；出現之後只照「擺好姿勢的那幾格」更新位置和大小——上桿時手舉過頭、站直時身高都不一樣，照著變人形會忽大忽小 */ else if (cur || (st && q.stance)) { const k = cur ? 0.5 : 1, fz = !!cur && !q.stance, mix = (a, b) => +(a + (b - a) * k).toFixed(4), ab = agreeBall(q, asp), nb = q.fb && q.fb.ball;
+            const big = !cur || q.stance !== cur.stance || (!!q.fb && !cur.pred) || (!!ab && !cur.ball) || (rec && nb && (!cur.ball || Math.hypot(nb[0] - cur.ball[0], (nb[1] - cur.ball[1]) / asp) > 0.015 * cur.h));
+            const nx = { box: fz ? cur.box : q.box.map((x, i) => (cur ? mix(cur.box[i], x) : +x.toFixed(4))), h: fz ? cur.h : cur ? mix(cur.h, q.h) : +q.h.toFixed(4), feet: fz ? cur.feet : q.feet.map((x, i) => (cur ? mix(cur.feet[i], x) : +x.toFixed(4))), asp: +asp.toFixed(4), ol: q.ol || (cur && cur.ol) || null, col: (cur && cur.col) || q.col || null, side: cur && !q.stance ? cur.side : q.side, stance: q.stance, pred: q.fb ? q.fb.pred : q.stance && cur ? cur.pred : null, ball: ab || (q.stance && cur && !walk && cur.ball && !(rec && nb) ? cur.ball : null), bcol: q.bcol || (cur && cur.bcol) || null, nb: q.fb ? q.fb.n || 0 : 0, rec, k: (cur ? cur.k : 0) + (big ? 1 : 0), ms: Math.round(performance.now() - t1) };
+            const moved = big || !cur || Math.abs(nx.feet[0] - cur.feet[0]) + Math.abs(nx.feet[1] - cur.feet[1]) + Math.abs(nx.h - cur.h) > 0.002; cur = nx; if (big) dlog("站位偵測", Object.assign({}, cur, { ol: cur.ol ? cur.ol.length : 0 })); if (moved) cb && cb(cur); } }
         else if (cur && lostAt && now - lostAt > C().lost) { cur = null; dlog("站位偵測", { lost: true }); cb && cb(null); }
-      } catch (e) { dlog("站位偵測", { err: String(e && e.message || e).slice(0, 60) }); stop(); } finally { busy = false; }
+      } catch (e) { dlog("站位偵測", { err: String(e && e.message || e).slice(0, 60) }); /* 模型出錯之後不能再叫它（會整個卡住）：這次打開網頁就不再偵測 */ dead = true; stop(); } finally { busy = false; }
     };
     const stop = () => { on = false; clearInterval(tmr); tmr = 0; };
     return {
-      start: (video, onChange) => { if (SWING.CFG.stand === false) return; stop(); v = video; cb = onChange; hist = []; cur = null; lostAt = 0; rec = false; on = true; tmr = setInterval(tick, C().every); },
+      start: (video, onChange) => { if (SWING.CFG.stand === false || dead) return; stop(); v = video; cb = onChange; hist = []; cur = null; lostAt = 0; rec = false; on = true; tmr = setInterval(tick, C().every); },
       /* 開始錄影：改成錄影中的節奏（SWING.CFG.stand.inRec === false 就停掉，回到原本錄影中不偵測） */
-      record: () => { if (!on) return; clearInterval(tmr); if ((C().inRec) === false) { stop(); return; } rec = true; hist = []; cur = null; /* 錄影中的畫面是另一層，站好的位置要重新通知一次才畫得出來 */ tmr = setInterval(tick, C().recEvery); },
+      record: () => { if (!on) return; clearInterval(tmr); if ((C().inRec) === false) { stop(); return; } rec = true; hist = []; cur = null; lostAt = 0; /* 錄影中的畫面是另一層，站好的位置要重新通知一次才畫得出來 */ tmr = setInterval(tick, C().recEvery); },
+      /* 一段錄完回到錄影前的節奏（使用者 2026-12-15：錄完留在相機，馬上可以錄下一段） */ preview: () => { if (!v || !cb || SWING.CFG.stand === false || dead) return; clearInterval(tmr); rec = false; hist = []; cur = null; lostAt = 0; on = true; tmr = setInterval(tick, C().every); },
       stop, now: () => cur
     };
   })();
