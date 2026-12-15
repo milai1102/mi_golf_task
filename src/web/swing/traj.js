@@ -40,11 +40,17 @@
   /* 一格的候選點。pre：背景；回傳 [cx, cy, 面積, z, 長, 寬, 正負, 對比, E1, E2, 離「變了一大塊」的地方多遠] */
   const WS = {};
   TJ.frameCands = (G, i, pre, N, W, y1, H, ball, K, S0) => {
-    const n = W * y1; if (WS.n !== n) { WS.n = n; WS.l1 = WS.l2 = WS.l3 = WS.b1 = WS.tb = WS.p2 = WS.cA = WS.cB = WS.cC = null; WS.r2f = new Uint8Array(n); WS.dv = new Float32Array(n); WS.ds = new Uint8Array(n); WS.zb = new Float32Array(n); WS.zm = new Uint8Array(n); WS.lab = new Int32Array(n); WS.mv = new Uint8Array(n); WS.ch = new Uint8Array(n); WS.sat = new Int32Array((W + 1) * (y1 + 1)); WS.sat2 = new Int32Array((W + 1) * (y1 + 1)); WS.stk = new Int32Array(n); WS.sgv = new Int8Array(n); }
-    const { dv, ds, zb, zm, lab, mv, ch, sat, sat2, stk, sgv } = WS, f = G[i], R2 = refsOf(G, i, [-3, -2, 2, 3]), R3 = refsOf(G, i, [-7, -6, 6, 7]), tmp = new Float32Array(4), bx = ball[0], by = ball[1];
+    const n = W * y1; if (WS.n !== n || WS.gen !== (TJ.fc ? TJ.fc.gen : 0)) { WS.n = n; WS.dvF = WS.l1 = WS.l2 = WS.l3 = WS.b1 = WS.tb = WS.p2 = WS.cA = WS.cB = WS.cC = null; WS.r2f = new Uint8Array(n); WS.dv = new Float32Array(n); WS.ds = new Uint8Array(n); WS.zb = new Float32Array(n); WS.zm = new Uint8Array(n); WS.lab = new Int32Array(n); WS.mv = new Uint8Array(n); WS.ch = new Uint8Array(n); WS.sat = new Int32Array((W + 1) * (y1 + 1)); WS.sat2 = new Int32Array((W + 1) * (y1 + 1)); WS.stk = new Int32Array(n); WS.sgv = new Int8Array(n); /* 有 WebAssembly 的核心（traj_wasm.js）就把這幾個工作陣列開在它的記憶體上；要不到就照舊 */ if (TJ.fc) TJ.fc.alloc(WS, n, W, y1); WS.gen = TJ.fc ? TJ.fc.gen : 0; }
+    const { ds, zb, zm, lab, mv, ch, sat, sat2, stk, sgv } = WS, f = G[i], R2 = refsOf(G, i, [-3, -2, 2, 3]), R3 = refsOf(G, i, [-7, -6, 6, 7]), tmp = new Float32Array(4), bx = ball[0], by = ball[1];
     const S = S0 || (W < y1 ? Math.max(y1, W) / 1280 : W / 720), W1 = W + 1; zm.fill(0); mv.fill(0);
     const full = R2.length === 4 && R3.length === 4, a2 = R2[0], b2 = R2[1], c2 = R2[2], d2 = R2[3], a3 = R3[0], b3 = R3[1], c3 = R3[2], d3 = R3[3], mvL = WS.l1 || (WS.l1 = new Int32Array(n)), chL = WS.l2 || (WS.l2 = new Int32Array(n)), zl = WS.l3 || (WS.l3 = new Int32Array(n)), tb = WS.tb && WS.tb.length === n ? WS.tb : (WS.tb = new Float32Array(n));
     let nMv = 0, nCh = 0, nZ = 0; for (let x = 0; x <= W; x++) sat[x] = 0;
+    /* 差分＋模糊＋門檻：有 WebAssembly 就用它算（結果逐位元相同）。每換一種大小的第一格兩種都算、比指紋，不同就關掉（TJ.fc 變成 null，下一格重開陣列） */
+    /* 前後參考格不齊的那幾格（一段的頭尾）差分會有小數：WebAssembly 那邊的 dv 是整數，這幾格另外用一個小數的 */
+    const dv = full || !(WS.dv instanceof Int16Array) ? WS.dv : (WS.dvF || (WS.dvF = new Float32Array(n)));
+    let wC = full && TJ.fc ? TJ.fc.kern(WS, f, pre, N, a2, b2, c2, d2, a3, b3, c3, d3, W, y1, H, bx, by, K08) : null, wH = null; const wF = TJ.fc;
+    if (wC && wF.chk) { wH = wF.sum(WS, wC[0], wC[1], wC[2]); wC = null; zm.fill(0); mv.fill(0); }
+    if (wC) { nMv = wC[0]; nCh = wC[1]; nZ = wC[2]; } else {
     if (full) for (let y = 0; y < y1; y++) {
       const o = y * W, so = (y + 1) * W1 + 1, sp = y * W1 + 1; let run = 0; sat[so - 1] = 0;
       for (let x = 0; x < W; x++) {
@@ -72,6 +78,7 @@
       const o = y * W, inn = y >= 3 && y < y1 - 3, hw = (by - y) + 0.06 * H, okY = y < by + 0.004 * H, W2 = 2 * W, W3 = 3 * W;
       for (let x = 0; x < W; x++) { const p = o + x; let s_; if (inn) s_ = k0 * tb[p] + k1_ * (tb[p - W] + tb[p + W]) + k2_ * (tb[p - W2] + tb[p + W2]) + k3 * (tb[p - W3] + tb[p + W3]); else { s_ = 0; for (let k = -3; k <= 3; k++) s_ += K08[k + 3] * tb[r101(y + k, y1) * W + x]; } zb[p] = s_; if (s_ > 3.75 && okY && s_ > 3.75 + 3.75 * N[p] && Math.abs(x - bx) < hw) { zm[p] = 2; zl[nZ++] = p; } }
     }
+    } if (wH !== null && TJ.fc === wF) wF.same(wH === wF.sum(WS, nMv, nCh, nZ));
     /* 連在一起的一團（8 方向） */
     const comps = (mask, list, nL, val) => {
       const out = [];
