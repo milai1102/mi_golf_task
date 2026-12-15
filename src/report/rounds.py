@@ -62,18 +62,24 @@ def round_parts(fname):
     if len(groups) < 2 or not all(groups): return None, ""
     return per, "＋".join(groups)
 
-def bad_shot(shots, k, med, roles):
-    """明細表裡要圈起來的「打壞」：① 切球（A 杆、54 度）之後還有下一桿，例如連切兩次、A 接 54、A 接 P（切了沒上果嶺）；② 全揮桿的距離不到這支桿常態（中位數）的 70%，
-    而且也不到擊球前離旗桿距離的 70%（本來就只差一點就到的不算）。下水／OB 已經另外標，不重複圈。"""
+def bad_shot(shots, k, med, roles, mode=None):
+    """明細表裡要圈起來的失誤，回傳哪一類（使用者 2026-12-15，issue #240：失誤＝多花了一桿的事，分開算、不混成一個數字）：
+    "pen" 罰桿（下水、OB）；"chip" 切不上（切球 A 杆、54 度之後還有下一桿）；"mis" 打壞——
+    一號木：距離不到常態（中位數）的 70%；鐵桿、鐵木桿（其他全揮桿）：沒有打到正常的距離＝不到眾數的 90%（和「成功」同一個定義）。
+    兩種都要同時不到擊球前離旗桿距離的同一個比例（本來就只差一點就到的不算）。三推另外從每洞的推桿數算。"""
     c, d, sr, wc, hz, pin = shots[k]
-    if hz: return 1                                                 # 下水／OB 本身就是失誤
+    if hz: return "pen"
     chip = lambda x: roles.get(x) == "chip" or x == SAND_CLUB
     if chip(c):
-        return 1 if k + 1 < len(shots) else 0                       # 切了之後還有下一桿（不是推桿）＝沒切上果嶺
-    m = med.get(c)
-    if not m or d is None or roles.get(c) not in ("full", "recovery") and c != DRIVER: return 0
+        return "chip" if k + 1 < len(shots) else 0                  # 切了之後還有下一桿（不是推桿）＝沒切上果嶺
+    if d is None or roles.get(c) not in ("full", "recovery") and c != DRIVER: return 0
     room = pin * 1.09361 if pin else None
-    return 1 if d < MISHIT_RATIO * m and (room is None or d < MISHIT_RATIO * room) else 0
+    if c == DRIVER:
+        m, k_ = med.get(c), MISHIT_RATIO
+    else:
+        m, k_ = (mode or {}).get(c) or med.get(c), SUCCESS
+    if not m: return 0
+    return "mis" if d < k_ * m and (room is None or d < k_ * room) else 0
 
 def round_gps(fname):
     """讀一場的擊球座標；沒有就回傳 None。前九後九是兩張計分卡、兩個球場代碼，洞號會重複，所以每一洞都帶自己的球場代碼和這一場的第幾洞。"""
