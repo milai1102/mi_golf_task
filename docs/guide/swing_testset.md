@@ -50,7 +50,7 @@ python3 scripts/ball_model/acc_score.py data/swing/eval/v<版號> [data/swing/ev
 - `--fast`：進回看就停（第一階段只切揮桿）。要跑第二階段的找球：拿掉 `--fast`，加 `--cfg '{"stage2":true}'`。
 - `--only 名稱片段`、`--dirs iron,hybrid`：只跑一部分。`--cpu 4`：模擬慢 4 倍的手機。
 - 已經有結果的影片會跳過；要重跑就刪掉那個 json。
-- 雲端 2 核一段 40–60 秒；整組 44 段約 40 分鐘。
+- 雲端 2 核一段 40–60 秒；整組 66 段約一小時。
 - `acc_score.py` 最後一張表照球桿印「找到率」「切對率」，每一類都要 ≥ 90%；給兩次以上的結果會多一欄「每次一樣」。
 
 ## 改了找揮桿的算法時
