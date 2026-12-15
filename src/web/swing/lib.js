@@ -15,7 +15,7 @@
     /* 清單：新的在前；順手把「存過相簿、超過 libDays 天」的刪掉。姿勢資料很大，清單不帶（要開那一段時才讀） */
     const list = async () => { let all = []; try { all = await tx(["meta"], "readonly", (t, out) => { const g = t.objectStore("meta").getAll(); g.onsuccess = () => out(g.result || []); }); } catch (e) { all = []; }
       const old = all.filter(m => m.saved && Date.now() - m.saved > days() * 864e5); for (const m of old) await del(m.id); if (old.length) dlog("影片庫清掉", { n: old.length, days: days() });
-      return all.filter(m => old.indexOf(m) < 0).concat(Object.keys(mem).map(k => mem[k].meta)).map(m => { const o = Object.assign({}, m); delete o.live; return o; }).sort((a, b) => b.t - a.t); };
+      return all.filter(m => old.indexOf(m) < 0).concat(Object.keys(mem).map(k => mem[k].meta)).map(m => { const o = Object.assign({}, m); delete o.live; delete o.tj; return o; }).sort((a, b) => b.t - a.t); };
     const meta = id => mem[id] ? Promise.resolve(mem[id].meta) : tx(["meta"], "readonly", (t, out) => { const g = t.objectStore("meta").get(id); g.onsuccess = () => out(g.result || null); }).catch(() => null);
     /* 檔案：只是指到硬碟上那一份（不讀進記憶體）；先拿好放著，按「存到相簿」時才能馬上交給分享選單 */
     const file = id => mem[id] ? Promise.resolve(mem[id].file) : cache[id] || (cache[id] = tx(["meta", "blob"], "readonly", (t, out) => { const g = t.objectStore("blob").get(id), m = t.objectStore("meta").get(id); g.onsuccess = () => { m.onsuccess = () => out(g.result && m.result ? new File([g.result], m.result.name, { type: m.result.type || g.result.type || "video/mp4", lastModified: m.result.t }) : null); }; }).catch(() => null));
@@ -31,11 +31,11 @@
       const qt = /quicktime|\.mov$/i.test((f.type || "") + (f.name || "")), webm = /webm/i.test((f.type || "") + (f.name || "")), name = `swing_${d.getFullYear()}${z(d.getMonth() + 1)}${z(d.getDate())}_${z(d.getHours())}${z(d.getMinutes())}${z(d.getSeconds())}_原始${o.zoom && o.zoom < 0.99 ? "_z" + Math.round(o.zoom * 100) : ""}.${webm ? "webm" : qt ? "mov" : "mp4"}`;
       let out = null, why = ""; try { const H = webm ? null : await headOf(f); if (!H) why = "不是 MP4／MOV"; else { const r = SWING.mp4Cut(H.head, [{ t0: 0, t1: 1e9 }], map => { const m = t => (t == null || !(t === t) ? null : map(t)); return { app: "mi_golf_task", ver: ver ? ver[0] : "", src: o.file.name || "", srcWhen: o.when, zoom: o.zoom || 1, aim: o.aim || null, raw: true, lib: true, shots: shots.map(s => ({ n: s.n, t0: m(s.t0), t1: m(s.t1), addr: m(s.k.addr), top: m(s.k.top), hit: m(s.k.hit), fin: m(s.k.fin), srcHit: s.k.hit != null ? +(+s.k.hit).toFixed(3) : null, chip: s.chip })) }; }); if (r.err) why = r.err; else out = new File([r.head].concat(r.ranges.map(([a, l]) => f.slice(a, a + l))), name, { type: H.qt ? "video/quicktime" : "video/mp4", lastModified: o.when }); } } catch (e) { why = String(e && e.message || e).slice(0, 80); }
       if (!out) out = new File([f], name, { type: f.type || "video/mp4", lastModified: o.when });
-      const m = { id: o.when, t: o.when, name, type: out.type, size: out.size, secs: +o.secs.toFixed(2), zoom: o.zoom || 1, aim: o.aim || null, cuts: o.cuts || [], fps: o.fps || 0, n, hits: shots.map(s => (s.k.hit != null ? +(+s.k.hit).toFixed(2) : null)), thumb: null, saved: 0, live: L || null };
+      const m = { id: o.when, t: o.when, name, type: out.type, size: out.size, secs: +o.secs.toFixed(2), zoom: o.zoom || 1, aim: o.aim || null, cuts: o.cuts || [], fps: o.fps || 0, n, hits: shots.map(s => (s.k.hit != null ? +(+s.k.hit).toFixed(2) : null)), thumb: null, saved: 0, live: L || null, tj: (o.tj || []).slice() };
       let ok = true; try { await tx(["meta", "blob"], "readwrite", t => { t.objectStore("meta").put(m); t.objectStore("blob").put(out, m.id); }); } catch (e) { ok = false; why += " 存不進去：" + String(e && (e.name || e.message) || e).slice(0, 60); m.mem = true; mem[m.id] = { meta: m, file: out }; }
       dlog("影片庫存一段", { ok, n, secs: m.secs, size: m.size, why, ms: Math.round(performance.now() - t0) });
       const src = ok ? await file(m.id) : out; m.thumb = src ? await thumb(src, tT, box) : null; if (m.thumb) await patch(m.id, { thumb: m.thumb });
-      const o2 = Object.assign({}, m); delete o2.live; return o2; };
+      const o2 = Object.assign({}, m); delete o2.live; delete o2.tj; return o2; };
     const usage = async () => { try { const e = await navigator.storage.estimate(); return { used: e.usage || 0, quota: e.quota || 0 }; } catch (e) { return null; } };
     const persist = () => { try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().then(p => dlog("影片庫要求不自動清", p ? "可以" : "沒有答應")).catch(() => {}); } catch (e) {} };
     return { add, list, meta, file, patch, del, usage, persist, days };
@@ -47,7 +47,7 @@
     if (ST.camSuspend) { try { ST.camSuspend(); } catch (e) {} } root.querySelectorAll(".sw-lib").forEach(e => e.remove());
     ST.camSecs = m.secs; ST.camCuts = m.cuts || []; ST.camZoom = m.zoom || 1; ST.camAim = m.aim || null; ST.cam = Object.assign(ST.cam || {}, { fps: m.fps || 30, fpsReal: m.fps || 30 });
     ST.liveRes = m.live && m.live.samples ? Object.assign({}, m.live, { samples: m.live.samples.slice(), gaps: (m.live.gaps || []).map(g => g.slice()) }) : null;
-    ST.replaceAll = true; ST.libCur = id; ST.libOpening = true; dlog("影片庫開一段", { secs: m.secs, n: m.n, live: !!ST.liveRes });
+    ST.tjPre = { id, list: m.tj || [] }; ST.replaceAll = true; ST.libCur = id; ST.libOpening = true; dlog("影片庫開一段", { secs: m.secs, n: m.n, live: !!ST.liveRes });
     try { await open(f, true); } catch (e) { console.error(e); dlog("影片庫開不了", String(e && e.message || e).slice(0, 80)); ST.libOpening = false; libShow(); return false; } ST.libOpening = false;
     if (ST.libCur === id && ST.vids.length) { const n = ST.items.filter(x => !x.whole).length; if (n !== m.n) LIB.patch(id, { n }); } return true; };
 
