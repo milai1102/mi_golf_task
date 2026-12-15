@@ -44,7 +44,7 @@ const open = async (file, direct) => { if (!ST.libOpening) ST.libCur = null; if 
     if (tok.x) return;
     if (SWING.CFG.rescan) { const tR = performance.now(); step("補掃"); const rr = await rescan(video, tok, res.samples, vDur(), p => { stepT = performance.now(); O.fill.style.width = Math.round(p * 100) + "%"; O.txt.textContent = `再確認一次 ${Math.round(p * 100)}%`; }); if (tok.x) return; if (rr.n) res.samples = rr.samples; dlog("補掃", { win: rr.win, n: rr.n, cut: rr.cut || 0, ms: Math.round(performance.now() - tR) }); }
     ST.lastSamples = res.samples; /* 測試集用：找揮桿的輸入留一份，離線可以重跑 SWING.detect */
-    /* 相機錄的：擊球後留多久照錄影前設的目標距離（SWING.postFor） */ const PF = (direct && ST.camAim && SWING.postFor(ST.camAim.d)) || null; if (PF) dlog("片段長度", Object.assign({ d: ST.camAim.d }, PF));
+    /* 相機錄的：擊球後留多久照錄影前設的目標距離（SWING.postFor） */ const PF = (direct && SWING.CFG.aimUi === true && ST.camAim && SWING.postFor(ST.camAim.d)) || null; if (PF) dlog("片段長度", Object.assign({ d: ST.camAim.d }, PF));
     let D = SWING.detect(res.samples, vDur(), PF);
     if (!D.swings.length) { const D2 = SWING.detect(res.samples, vDur(), Object.assign({ relax: true }, PF)); if (D2.swings.length) D = D2; }
     /* 用擊球聲補找姿勢漏掉的揮桿（sound.js，使用者 2026-12-13 20:40：室內短切一桿都沒抓到）。聲音只當錨點（使用者 22:16：練習場的聲音四面八方），一定要看到人站著、球在那一刻離開地上才補。比較用的短片不做 */ if (!ST.cmpWith && file && SWING.CFG.snd !== false) { step("擊球聲"); O.txt.textContent = "聽擊球聲…"; await soundHits(file, res.samples, D, vDur(), ballGoneAt(video, res.fd)); if (tok.x) return; }

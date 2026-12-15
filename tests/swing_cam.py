@@ -28,7 +28,7 @@ async def main():
         t = await pg.locator(".sw-camov .sw-txt").text_content(); check("錄不到 3 秒：不存，寫出原因，人還在相機（使用者 2026-12-15：錄完留在相機）", "太短" in t and await pg.evaluate("()=>document.querySelector('.sw-wrap').classList.contains('sw-camon')"), t)
         await pg.locator(".sw-rec").click(); await pg.wait_for_timeout(2000)
         t = await pg.locator(".sw-camov .sw-txt").text_content(); check("錄影中顯示時間（紅底，只寫時間）、左邊有暫停鍵，錄影鍵變成閃動的紅色方塊（停止）", __import__("re").match(r"^\d+:\d\d", t) and await pg.locator(".sw-pz").is_visible() and await pg.locator(".sw-rec").get_attribute("aria-label") == "停止並分析", t); await pg.screenshot(path=O + "rec.png")
-        check("錄影中直尺收起來、時間旁邊寫目標幾碼（使用者 2026-12-14 14:15）", not await pg.locator(".sw-tctl").is_visible() and "目標" in t, t)
+        check("目標整組收起來（使用者 2026-12-16）：錄影中只寫時間，沒有滾輪", not await pg.locator(".sw-tctl").is_visible() and "目標" not in t, t)
         await pg.wait_for_timeout(7200 if Y4M else 2500); await pg.locator(".sw-rec").click(); await pg.locator(".sw-rec:not(.on):not([disabled])").wait_for(timeout=8000)
         for i in range(120):
             await pg.wait_for_timeout(500)
