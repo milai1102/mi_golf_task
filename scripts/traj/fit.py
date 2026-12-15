@@ -5,7 +5,7 @@ c＝往前速度÷球離相機的距離；e＝重力項（f·g/2Z0，上升力�
 用法：python scripts/traj/fit.py 輸出資料夾 [--only 片段] [--null]"""
 import sys, os, json, numpy as np
 sys.path.insert(0, os.path.dirname(__file__)); from lib import *
-CAND = os.path.join(SW, "eval/traj_cand"); Z0 = 3.5; E1MAX = 0.08; E2MAX = 0.05; DMIN = 14
+CAND = os.path.join(SW, "eval/traj_cand"); T1C = float(os.environ.get("TRAJ_T1", 9)); Z0 = 3.5; E1MAX = 0.08; E2MAX = 0.05; DMIN = 14
 def tau(t, kap): k = np.maximum(kap, 1e-9); return np.where(kap > 1e-6, np.log1p(k * t) / k, t)
 def predict(p, t):
     """p: (...,6) a,b,c,e,kap,dt；t: (F,) → U,Y (...,F)"""
@@ -49,7 +49,7 @@ def on_body(c, name, g, R=0.075):
     return out
 def prep_c(c, m, g, S, fd, K=40, name=None):
     """整理候選點：擊球前也會閃的不要；一格裡擠在一起的（草屑、網子、棚頂）不要；每格留對比最高的 K 個"""
-    bx, by = m["ball"]; c = c[c[:, 8] == 0]; c = c[(c[:, 10] < E1MAX) & (c[:, 11] < E2MAX) & (c[:, 12] > DMIN)]; c = c[np.hypot(c[:, 1] - bx, c[:, 2] - by) > 0.04 * g["h"]];
+    bx, by = m["ball"]; c = c if os.environ.get("NOCLUT") else c[c[:, 8] == 0]; c = c[((c[:, 10] < E1MAX) | bool(os.environ.get("NOE1"))) & ((c[:, 11] < E2MAX) | bool(os.environ.get("NOE2"))) & ((c[:, 12] > DMIN) | bool(os.environ.get("NOD1")))]; c = c[np.hypot(c[:, 1] - bx, c[:, 2] - by) > 0.04 * g["h"]];
     if name: c = c[~on_body(c, name, g)]
     fts = np.unique(c[:, 0]); fts = fts[fts > 0]; out = []
     for t in fts:
@@ -88,7 +88,7 @@ def run_len(mask, gap):
     return best
 def fit(f, seed=0, shuffle=False, nh=5000):
     z = np.load(f, allow_pickle=True); m = json.loads(str(z["meta"])); H, W = [int(v) for v in z["shape"]]; g = geom(m, H); bx, by = m["ball"]; S = max(H, W) / 1280.0; fd = float(np.median(np.diff(z["ts"]))); rng = np.random.default_rng(seed)
-    fts, C = prep_c(z["cand"], m, g, S, fd, name=os.path.basename(f)[:-4])
+    cz = z["cand"]; cz = cz[cz[:, 0] <= T1C]; fts, C = prep_c(cz, m, g, S, fd, name=os.path.basename(f)[:-4])
     if shuffle:
         """對照：把每一格的候選點換到別的時間（雜訊照舊，只有時間順序沒了）"""
         perm = rng.permutation(len(C)); C = [C[i] for i in perm]

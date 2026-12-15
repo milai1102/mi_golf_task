@@ -13,6 +13,9 @@ swing/core.js
 swing/ball.js
 swing/ball_late.js
 swing/ball_near.js
+swing/traj.js
+swing/traj_phys.js
+swing/traj_near.js
 swing/clip.js
 swing/ui_base.js
 swing/sound.js
@@ -20,6 +23,7 @@ swing/analyze.js
 swing/decode.js
 swing/live.js
 swing/stand.js
+swing/traj_ui.js
 swing/camera.js
 swing/camtest.js
 swing/open.js

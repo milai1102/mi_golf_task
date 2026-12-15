@@ -460,3 +460,7 @@
 .sw-lmodal .sw-lok{border:0;background:#16a34a;color:#fff}
 .sw-lmodal .sw-lno{border:1.5px solid var(--border);background:transparent;color:var(--ink)}
 @media (min-width:641px){.sw-lgrid{grid-template-columns:repeat(5,minmax(0,1fr))}}
+/* 軌跡（2026-12-15）：下面那一排多一顆；算出數字的那一桿，第一階段也把資訊列放出來 */
+.sw-acts{grid-template-columns:repeat(auto-fit,minmax(0,1fr));grid-auto-flow:column}
+.sw-s1.sw-tj .sw-ibar{display:grid!important}
+

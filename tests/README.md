@@ -60,3 +60,9 @@ python3 tests/s10.py                                       # 跑單一個測試
 - `node tests/ball_node.js [名稱…]`：離線把 `data/swing/` 的影片餵給找球和追球（要有 `data/swing/ball_model/tracks_*.json`，資料不進版控）。只是近似，驗收以瀏覽器的 `scripts/ball_model/dump_tracks.py` 為準。
 
 - `python3 tests/swing_lens.py`：錄影頁的鏡頭選擇和相機自檢。用假的相機模擬九種手機（沒有變焦、中文／英文／認不得的鏡頭名稱、開相機時就能帶變焦、變焦後畫面被縮小、方向對不上、設變焦出錯），檢查挑到的鏡頭、球的位置、失敗時有沒有退回一般鏡頭。約 1 分鐘。改相機、鏡頭的程式要跑。
+
+## 軌跡（`tests/traj_node.js`、`tests/swing_traj.py`）
+
+- `node tests/traj_node.js 資料夾… [--auto] [--json 檔]`：純計算的 `SWING.traj`（`src/web/swing/traj*.js`）對 `scripts/traj/dump_bin.py` 倒出來的一桿（原解析度灰階畫格）跑，印每一步花多久、追到幾點、初速、起飛角、距離；`--auto` 不給答案的球位，讓程式自己找。改了算法、拿掉或加上任何一步，都要整組跑過、和上一次比。
+- `python3 tests/swing_traj.py 影片.mp4 [截圖資料夾] [--max N] [--cpu N] [--json 檔]`：在瀏覽器開一段影片、每一桿按「軌跡」，印結果和每一步的時間、截圖（要先開 `python3 -m http.server 8765`；影片用 `data/swing/.acc/` 轉好的）。一段 1–3 分鐘。
+
