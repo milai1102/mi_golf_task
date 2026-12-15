@@ -3,7 +3,7 @@
    和離線研究（scripts/traj/track.py、phys.py）對同一桿的結果比。加 --json 檔名 把結果存下來。 */
 const fs = require("fs"), path = require("path");
 global.SWING = {};
-["traj.js", "traj_phys.js", "traj_near.js"].forEach(f => { const p = path.join(__dirname, "../src/web/swing", f); if (fs.existsSync(p)) eval(fs.readFileSync(p, "utf8")); });
+["traj.js", "traj_phys.js", "traj_near.js"].forEach(f => { const p = path.join(process.env.TJ_SRC || path.join(__dirname, "../src/web/swing"), f); if (fs.existsSync(p)) eval(fs.readFileSync(p, "utf8")); });
 if (process.env.TJ_PH) SWING.traj.PH = JSON.parse(process.env.TJ_PH);
 const args = process.argv.slice(2), ai = args.indexOf("--auto"), auto = ai >= 0 ? !!args.splice(ai, 1) : false, ji = args.indexOf("--json"), jf = ji >= 0 ? args.splice(ji, 2)[1] : null, out = [];
 for (const d of args) {
