@@ -1,5 +1,5 @@
 """畫物理曲線：紅線＝飛行模型算出來的整條軌跡（球座 → 落地或出畫面），黃點＝影片裡追到的球（線索）。
-標題：球桿、片段、初速 m/s、起飛角、飛行距離（碼）。每一類球桿一張總表。
+標題：球桿、片段、初速 m/s、起飛角、飛行距離（碼；前面有 ~ ＝這幾個點定不出初速，數字是靠球桿常態給的）。每一類球桿一張總表。
 用法：python scripts/traj/render2.py phys.json所在資料夾 輸出資料夾"""
 import sys, os, json, cv2, numpy as np
 sys.path.insert(0, os.path.dirname(__file__)); from lib import *
@@ -13,7 +13,7 @@ def one(r):
         for (t, x, y), ok in zip(r["pts"], r["inl"]):
             if ok: cv2.circle(im, (int(x), int(y)), max(2, int(2.5 * S)), (0, 255, 255), -1, cv2.LINE_AA)
         if n == len(r["curve"]): cv2.circle(im, tuple(path[-1]), int(7 * S), (40, 40, 255), -1, cv2.LINE_AA)
-    k = 640 / max(H, W); im = cv2.resize(im, (int(W * k), int(H * k))); txt = ("%s %.0fm/s %.0fdeg %.0fyd" % (r["grade"], r["speed"], r["elev"], r["carry_yd"])) if r.get("found") else "--"
+    k = 640 / max(H, W); im = cv2.resize(im, (int(W * k), int(H * k))); txt = ("%s %.0fm/s %.0fdeg %s%.0fyd" % (r["grade"], r["speed"], r["elev"], "~" if r.get("det", 1) < 0.05 else "", r["carry_yd"])) if r.get("found") else "--"
     cv2.rectangle(im, (0, 0), (im.shape[1], 34), (0, 0, 0), -1); cv2.putText(im, f[:-4][-24:], (3, 13), 0, 0.4, (255, 255, 255), 1, cv2.LINE_AA); cv2.putText(im, txt, (3, 29), 0, 0.48, (0, 255, 255), 1, cv2.LINE_AA); cv2.imwrite(os.path.join(OUT, f[:-4] + ".jpg"), im, [1, 86]); return f
 if __name__ == "__main__":
     from multiprocessing import Pool
