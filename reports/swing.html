@@ -674,7 +674,7 @@ section{padding:14px 12px 12px;margin-top:14px;border-radius:10px}section h2{fon
 <pattern id="pTree" width="22" height="22" patternUnits="userSpaceOnUse"><rect width="22" height="22" fill="#14351b"/><circle cx="6" cy="6" r="5.2" fill="#1f5128"/><circle cx="4.8" cy="4.8" r="2.4" fill="#2c6a35"/><circle cx="17" cy="16" r="5.6" fill="#1b4723"/><circle cx="15.8" cy="14.8" r="2.6" fill="#2a6332"/><circle cx="17" cy="4" r="3.2" fill="#193f20"/><circle cx="5" cy="17" r="3.4" fill="#1d4a25"/></pattern>
 </defs></svg><nav id="nav"></nav><main id="main"></main><p class="morelink"><a id="link"></a></p><p class="pmeta" id="meta"></p></div>
 <script>
-const REPORT = {"abbr": {"一號木桿": "1W", "三號木杆": "3W", "鐵木桿": "H", "6鐵": "6i", "7鐵": "7i", "8鐵": "8i", "9鐵": "9i", "P杆": "P", "A杆": "A", "54度": "54°", "60度": "60°", "Putter": "PT"}, "clubs": {"driver": "一號木桿", "fairway": "鐵木桿", "chip": "A杆", "sand": "54度"}, "meta": "v253・41 場（2025-09-02 至 2026-12-15）・2198 桿擊球紀錄・產生時間 2026-12-15 22:34", "title": "MI 高爾夫數據", "link": null, "success": 0.9, "recent_n": 10, "sections": [{"id": "swing", "title": "揮桿", "note": "", "kind": "swing", "data": {"model": "pose_landmarker_lite.task", "cfg": {}}, "table": {"head": [], "rows": []}, "short": "揮桿"}], "tabs": [["index.html", "場次"], ["data.html", "數據"], ["courses.html", "球場"], ["plan.html", "計劃"], ["caddie.html", "桿弟"], ["swing.html", "錄影"]], "tab": null, "page": "swing.html", "geo": {}, "photos": {}};
+const REPORT = {"abbr": {"一號木桿": "1W", "三號木杆": "3W", "鐵木桿": "H", "6鐵": "6i", "7鐵": "7i", "8鐵": "8i", "9鐵": "9i", "P杆": "P", "A杆": "A", "54度": "54°", "60度": "60°", "Putter": "PT"}, "clubs": {"driver": "一號木桿", "fairway": "鐵木桿", "chip": "A杆", "sand": "54度"}, "meta": "v254・41 場（2025-09-02 至 2026-12-15）・2198 桿擊球紀錄・產生時間 2026-12-15 22:57", "title": "MI 高爾夫數據", "link": null, "success": 0.9, "recent_n": 10, "sections": [{"id": "swing", "title": "揮桿", "note": "", "kind": "swing", "data": {"model": "pose_landmarker_lite.task", "cfg": {}}, "table": {"head": [], "rows": []}, "short": "揮桿"}], "tabs": [["index.html", "場次"], ["data.html", "數據"], ["courses.html", "球場"], ["plan.html", "計劃"], ["caddie.html", "桿弟"], ["swing.html", "錄影"]], "tab": null, "page": "swing.html", "geo": {}, "photos": {}};
 const NS = "http://www.w3.org/2000/svg";
 const el = (tag, attrs, parent, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; };
 const h = (tag, cls, parent, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; };
@@ -2279,7 +2279,8 @@ SWING.nearFly = (frames, ts, roi, W, H, hint, o) => {
    輸入：擊球前後的灰階畫格（原解析度）、每一格相對擊球的秒數、球的位置、站姿高度、骨架。
    做法：每一格找「只有這一格才出現在那裡」的小點 → 從球的位置出發，用投影後的拋物線串成一條 → 回原始畫面沿著線往後追、往前補。
    和離線版不同的地方（為了快，結果對過）：候選點只找到擊球後 1.2 秒（之後靠沿線追）；擊球前的背景只算一次；亂數不同。 */
-(() => {
+/* 包成一個函式放進 SWING.tjMods：網頁把這幾段的原始碼丟進 Worker 執行（算的時候畫面不會停住），node 測試照舊直接執行 */
+(SWING.tjMods = SWING.tjMods || []).push(function () {
   const TJ = SWING.traj = {}, E1MAX = 0.08, E2MAX = 0.05, DMIN = 14, Z0F = 3.5, ZC = 5.0, RING = 0.55;
   const rng = seed => () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   const r101 = (i, n) => { if (n === 1) return 0; while (i < 0 || i >= n) i = i < 0 ? -i : 2 * n - 2 - i; return i; };
@@ -2542,11 +2543,13 @@ SWING.nearFly = (frames, ts, roi, W, H, hint, o) => {
     let span = 0, it = 0; pts.forEach((q, i) => { span = Math.max(span, Math.hypot(q[1] - pts[0][1], q[2] - pts[0][2]) / r.g.h); if (q[2] < pts[it][2]) it = i; }); r.span = span; r.t0 = pts[0][0]; r.t1 = pts[pts.length - 1][0]; r.dur = r.t1 - r.t0;
     r.apex = it < pts.length - 3 && pts[pts.length - 1][2] - pts[it][2] > 4 * r.S; r.found = pts.length >= 5 && span >= 0.06; r.grade = r.found ? (r.apex || r.dur >= 0.8 ? "A" : "B") : "-"; return r;
   };
-})();
+});
+SWING.tjMods[SWING.tjMods.length - 1]();
 /* 軌跡的物理曲線（scripts/traj/phys.py 搬過來）：追到的點只是線索，畫出來的是飛行模型（重力＋阻力＋升力）算的整條線。
    相機從後面拍；地平線從畫面找（找不到當相機水平），焦距 0.79×畫面高（廣角 ×0.7），球離相機多遠用站姿高度估（約 1.55 公尺）。
    每一桿回傳初速、起飛角、方向、飛行距離、曲線，和「這個數字能不能信」（trust：meas 量到的／prior 靠球桿常態／none 不給距離）。 */
-(() => {
+/* 包成一個函式放進 SWING.tjMods：網頁把這幾段的原始碼丟進 Worker 執行（算的時候畫面不會停住），node 測試照舊直接執行 */
+(SWING.tjMods = SWING.tjMods || []).push(function () {
   const TJ = SWING.traj, G_ = 9.81, KD = 0.0045, KL0 = 0.003, rad = d => d * Math.PI / 180, deg = r => r * 180 / Math.PI;
   /* 畫面裡的地平線：天空（亮、顏色淡，或偏藍）從上面往下到哪一列為止；取各欄裡偏低的（第 80 百分位）。找不到天空回傳 null。bg 是 RGBA */
   TJ.skyline = (bg, W, H) => {
@@ -2689,13 +2692,15 @@ SWING.nearFly = (frames, ts, roi, W, H, hint, o) => {
   };
   /* 第二段：後面的畫格解出來之後，遠的那條接著追、重新配 */
   TJ.shot2 = (r, G, ts, W, H) => { if (!(r.far && r.far.found)) return r; const f = TJ.farFinish(r.far, G, ts, W, H), q = f.found && TJ.physOf("far", f, { G, ts, W, H, zoom: r.zoom, ball: r.ball, sky: r.sky, prior: r.prior }); if (q && !q.err && q.found) { TJ.trust(q, r.prior, f.S); r.phys = q; } return r; };
-})();
+});
+SWING.tjMods[SWING.tjMods.length - 1]();
 /* 近的球（室內切球、短切；scripts/traj/near.py 搬過來）：球離鏡頭近、大、慢，飛零點幾秒就進網子。
    1. 在球的位置附近找到球座上的球，量它什麼時候不見（姿勢抓的擊球時間切球會差到 1 秒）
    2. 之後每一格和「擊球前」「落地後」的畫面都不同的一團＝在飛的球
    3. 任兩團定一條物理軌跡（從球座出發、重力已知），挑最多格對得上的
    畫格可以只給球附近那一塊（a.nearG、a.nearTs、a.nearOff＝那一塊左上角在整張畫面的位置），要涵蓋擊球前 2 秒到後 1.6 秒。 */
-(() => {
+/* 包成一個函式放進 SWING.tjMods：網頁把這幾段的原始碼丟進 Worker 執行（算的時候畫面不會停住），node 測試照舊直接執行 */
+(SWING.tjMods = SWING.tjMods || []).push(function () {
   const TJ = SWING.traj, G_ = 9.81;
   const pctl = (arr, q) => { const b = Float32Array.from(arr).sort(), n = b.length; if (!n) return 0; const r = q / 100 * (n - 1), lo = Math.floor(r), hi = Math.min(n - 1, lo + 1); return b[lo] + (b[hi] - b[lo]) * (r - lo); };
   const med = a => pctl(a, 50);
@@ -2789,7 +2794,8 @@ SWING.nearFly = (frames, ts, roi, W, H, hint, o) => {
     if (!q) { r.why = "配不出軌跡"; return r; } const sel = q.sel.slice().sort((i, j) => q.t[i] - q.t[j]), pts = sel.map(j => [ts[i0] + Bq[j][1], Bq[j][2] + off[0], Bq[j][3] + off[1], Bq[j][7], Bq[j][6]]); let span = 0; pts.forEach(p => { span = Math.max(span, Math.hypot(p[1] - r.tee[0], p[2] - r.tee[1]) / h); });
     Object.assign(r, { ok: true, pts, p: q.p, dtf: q.dt, n2: pts.length, w: q.w, t0: pts[0][0], t1: pts[pts.length - 1][0], fd, span, dur: pts[pts.length - 1][0] - r.dep, tl: r.dep - (1 + q.dt) * fd, ms: Date.now() - t0 }); r.found = pts.length >= 5 && span >= 0.08 && q.w >= 6; r.grade = r.found ? "B" : "-"; return r;
   };
-})();
+});
+SWING.tjMods[SWING.tjMods.length - 1]();
   /* ---- 剪接（使用者 2026-12-13 21:50–22:20）：存檔不重新壓縮，只把原檔裡那幾段的畫格、聲音原封不動接成一個新的 MP4。
      畫質、解析度、每秒格數、聲音都和原檔一樣；每一桿在新檔案裡的時間寫在 moov/udta/MIsw（JSON），第二階段研究直接讀。
      不重新壓縮的限制：每一段只能從「關鍵格」開始、在下一個關鍵格之前結束（一段最多早 / 晚一個關鍵格間隔，iPhone 約 0.2–0.5 秒）。
@@ -2949,10 +2955,10 @@ DRAW.swing = (sec, host) => {
   /* 影片最上面的資訊列（使用者 2026-12-11 22:22，參考別的 App：右下角的大數字不要了，改成上面一條半透明的：第幾桿、飛行距離、球速、起飛角）。
      回看和存出去的影片用同一份數字（barInfo）。只有量得出球速的那一桿才有後面三格，其他的只寫第幾桿（不給假的數字）。
      飛行距離：球在飛的時候從 0 一路跳到預測的距離（照紅線現在長到哪裡換算，和線的頭同步），擊球前和落地後寫預測的距離 */
-  /* 碼數：30 碼以內寫到 1 碼（室內短切 3、4 碼，5 碼一跳就看不出差別；使用者 2026-12-13 17:23），再遠 5 碼一跳 */ const ydRound = m => { const y = m * 1.09361; return y < 30 ? Math.max(1, Math.round(y)) : Math.round(y / 5) * 5; };
+  /* 碼數：10 碼以內寫到 0.1 碼（使用者 2026-12-15：室內短切要做到極致，3 碼以內整數看不出差別）、30 碼以內 1 碼（使用者 2026-12-13 17:23），再遠 5 碼一跳 */ const ydRound = m => { const y = m * 1.09361; return y < 10 ? Math.max(0.1, Math.round(y * 10) / 10) : y < 30 ? Math.round(y) : Math.round(y / 5) * 5; };
   const barInfo = (it, t, lab) => { const B = it && it.s && it.s.ball, fl = B && B.pts && B.pts.length && B.q && B.q.fl, ok = !!(fl && typeof fl === "object" && fl.tg != null && fl.carry), o = { n: lab != null ? String(lab) : it && it.n != null ? String(it.n) : "", ok }; if (!ok) return o;
     const fin = ydRound(fl.carry); let yd = fin; const Q = B.pts, nQ = Q.length; if (fl.dM && fl.dM.length > 1 && nQ > 2 && t >= Q[0].t && t < Q[nQ - 1].t) { let i2 = 0; while (i2 < nQ - 2 && Q[i2 + 1].t <= t) i2++; const fr = Math.max(0, Math.min(1, (t - Q[i2].t) / Math.max(1e-6, Q[i2 + 1].t - Q[i2].t))), tau = Q[i2].m != null && Q[i2 + 1].m != null ? Q[i2].m + (Q[i2 + 1].m - Q[i2].m) * fr : (i2 + fr) / (nQ - 1) * fl.tEnd, k = tau / 0.25, a2 = Math.min(fl.dM.length - 2, Math.floor(k)), d = fl.dM[a2] + (fl.dM[a2 + 1] - fl.dM[a2]) * Math.min(1, k - a2); yd = Math.min(fin, Math.round(d * 1.09361)); }
-    o.yd = yd; o.v = Math.round(fl.v); o.th = Math.round(fl.th); return o; };
+    o.yd = yd; o.v = fl.v < 10 ? Math.round(fl.v * 10) / 10 : Math.round(fl.v); o.th = Math.round(fl.th); return o; };
   const BAR_NOTE = "相機影像估算"; const NOBALL = "畫質或環境不好，沒有追蹤球";
   /* 存出去的影片畫同一條資訊列（畫在畫布上）；左下角照舊標日期時間 */
   const numPaint = (g, n, x, y, W, H, it, t) => { if (it && whenPaint(g, it.v && it.v.when && t != null ? it.v.when + Math.round(1000 * t) : shotAt(it), x, y, W, H)) numPaint.ts = (numPaint.ts || 0) + 1; if (!n) return 0; const I = barInfo(it, t == null ? 0 : t, n); if (!I.ok) return 0; /* 沒有軌跡的那一桿存出去只有影片（使用者 2026-12-13 16:11） */ const u = Math.min(W, H * 0.62), m = Math.round(u * 0.022), fsL = Math.round(u * 0.03), fsV = Math.round(u * 0.066), fsU = Math.round(u * 0.03), pad = Math.round(u * 0.028), D = "—", cells = [["桿", I.n, ""], ["飛行距離", I.ok ? String(I.yd) : D, I.ok ? "碼" : ""], ["球速", I.ok ? String(I.v) : D, I.ok ? "m/s" : ""], ["起飛角", I.ok ? String(I.th) : D, I.ok ? "°" : ""]], ws = [1, 1, 1, 1];
@@ -3395,25 +3401,48 @@ DRAW.swing = (sec, host) => {
       const frameT = t => { let b = null; for (const k of T.ord) { if (T.P[k] <= t + 1e-6) b = T.P[k]; else break; } return b == null ? t : b; }, pT = poseT.map(frameT), aT = frameT(addr);
       const isP = t => Math.abs(t - aT) < 1e-4 || pT.some(q => Math.abs(q - t) < 1e-4), gray = (g, w, h2, t) => { W = w; H = h2; if (t < hit - back - 0.02) return; G.push(g); ts.push(t - hit); };
       const canvas = (c, t) => { if (isP(t)) { const lm = lmNow(c); if (lm) { if (Math.abs(t - aT) < 1e-4) lmA = lm; else pose.push({ t: t - hit, lm: lmPx(lm, W, H) }); } } if (!bg) bg = c.getContext("2d").getImageData(0, 0, W, H).data; };
-      let r = null, bad = null, n1 = 0, tP = 0;
+      let r = null, bad = null, go = false, tP = 0; const E = engine();
       /* 第一段（解到擊球後 1.5 秒就算）：找球座上的球和它離開的那一格 → 追球、配飛行模型。回傳要不要接著解後面的畫格。
-         切球：姿勢抓的擊球時間會差到 1 秒，所以多解前面 2 秒，找到球離開的時間之後，全部改成以那一刻為準 */
-      const phase1 = () => { tm.decode = Math.round(performance.now() - tA); tm.frames = G.length; const t1 = performance.now(); n1 = G.length; if (G.length < 20) { bad = "畫格讀不出來"; return false; }
+         切球：姿勢抓的擊球時間會差到 1 秒，所以多解前面 2 秒，找到球離開的時間之後，全部改成以那一刻為準。
+         計算丟給 Worker（畫格的記憶體整塊交過去，不複製），畫面不會停住 */
+      const phase1 = async () => { tm.decode = Math.round(performance.now() - tA); tm.frames = G.length; const t1 = performance.now(); if (G.length < 20) { bad = "畫格讀不出來"; return false; }
         const p = lmA && ST.stand.calc.pose(lmA, W / H); if (!p) { bad = "站姿那一格找不到人，算不了軌跡"; return false; } const pred = ST.stand.calc.predBall(p, W / H);
-        const a = { G, ts, W, H, guess: [pred[0] * W, pred[1] * H], h: p.h * H, feet: [p.feet[0] * W, p.feet[1] * H], pose, bg, zoom: S.zoom || 1, chip: !!S.chip, aR: aT - hit }; if (dbgOn()) S.tjDbg = { hit0, aT, back, W, H, guess: a.guess, h: a.h, feet: a.feet, pose: JSON.parse(JSON.stringify(pose)), zoom: a.zoom, chip: a.chip, aR: a.aR, tabs: ts.map(t => +(t + hit).toFixed(5)) };
-        let o; try { o = TJ.shot1(a); } catch (e) { dlog("軌跡出錯", String(e && (e.stack || e.message) || e).slice(0, 300)); bad = "計算出錯"; return false; } tm.tee = o.msTee; if (o.bad) { bad = o.bad; return false; } if (o.shift) { hit += o.shift; tm.shift = +o.shift.toFixed(2); } r = o.r; r.zoom = a.zoom; tm.run = Math.round(performance.now() - t1); tm.parts = r.ms; n1 = G.length; tP = performance.now(); return o.go; };
-      say("算軌跡：讀畫格…"); let did = false; const st = await decodeGray(file, T, { t0: hit0 - back - 0.02, t1: hit0 + 3.2, extra: [aT], gray, canvas, needC: t => !bg || isP(t), mid: { t: hit0 + 1.5, fn: async () => { did = true; say("算軌跡：找球…"); await sleep(20); const go = phase1(); if (go) say("算軌跡：往後追…"); return go; } } });
-      if (!st) return fail("畫格讀不出來"); tm.dec = st; if (!did) phase1(); if (bad) return fail(bad);
-      if (G.length > n1) { try { TJ.shot2(r, G, ts, W, H); } catch (e) { dlog("軌跡往後追出錯", String(e && e.message || e).slice(0, 200)); } tm.more = Math.round(performance.now() - tP); tm.frames = G.length; }
+        const a = { G: G.slice(), ts: ts.slice(), W, H, guess: [pred[0] * W, pred[1] * H], h: p.h * H, feet: [p.feet[0] * W, p.feet[1] * H], pose, bg, zoom: S.zoom || 1, chip: !!S.chip, aR: aT - hit }; if (dbgOn()) S.tjDbg = { hit0, aT, back, W, H, guess: a.guess, h: a.h, feet: a.feet, pose: JSON.parse(JSON.stringify(pose)), zoom: a.zoom, chip: a.chip, aR: a.aR, tabs: ts.map(t => +(t + hit).toFixed(5)) };
+        G.length = 0; ts.length = 0; let o; try { o = await E.shot1(a); } catch (e) { dlog("軌跡出錯", String(e && (e.stack || e.message) || e).slice(0, 300)); bad = "計算出錯"; return false; } tm.tee = o.msTee; tm.wk = E.wk ? 1 : 0; if (o.bad) { bad = o.bad; return false; } if (o.shift) { hit += o.shift; tm.shift = +o.shift.toFixed(2); } r = o.r; tm.run = Math.round(performance.now() - t1); tm.parts = r.ms; tP = performance.now(); go = !!o.go; return go; };
+      say("算軌跡：讀畫格…"); let did = false; const st = await decodeGray(file, T, { t0: hit0 - back - 0.02, t1: hit0 + 3.2, extra: [aT], gray, canvas, needC: t => !bg || isP(t), mid: { t: hit0 + 1.5, fn: async () => { did = true; say("算軌跡：找球…"); const g2 = await phase1(); if (g2) say("算軌跡：往後追…"); return g2; } } });
+      if (!st) { E.drop(); return fail("畫格讀不出來"); } tm.dec = st; if (!did) await phase1(); if (bad) return fail(bad);
+      if (go) { if (G.length) { try { r = await E.shot2(G.slice(), ts.slice()); } catch (e) { dlog("軌跡往後追出錯", String(e && e.message || e).slice(0, 200)); } tm.more = Math.round(performance.now() - tP); tm.frames += G.length; } else E.drop(); }
       const q = r.phys; tm.all = Math.round(performance.now() - tA); if (!q) { const why = r.why || (r.far && r.far.why) || "看不清楚球飛出去"; S.tj = { why, tm, ball: r.ball }; dlog("軌跡", { why, tee: r.tee && r.tee.how, ball: r.ball && r.ball.map(Math.round), near: r.near && (r.near.why || r.near.n2), far: r.far && (r.far.why || r.far.n2), prior: r.prior && r.prior.kind, tm }); return "影片裡" + (r.why ? "找不到球座上的球" : "看不清楚球飛出去") + "，沒有畫軌跡"; }
-      /* 畫成紅線：量到的那一段照模型的位置，之後是模型算的（e），trust＝none 只畫量到的那一段 */
+      /* 畫成紅線：量到的那一段照模型的位置，之後是模型算的（e），trust＝none 只畫量到的那一段。先存在 S.tjBall，使用者按了「軌跡」才放上去（S.ball） */
       const none = q.trust === "none", C = q.curve, step = Math.max(1, Math.floor(C.length / 70)), pts = []; for (let i = 0; i < C.length; i += step) { if (none && C[i][0] > q.tlast + 0.02) break; pts.push({ t: hit + q.t0 + C[i][0], x: C[i][1] / W, y: C[i][2] / H, e: C[i][0] > q.tlast ? 1 : 0 }); } if (!none) { const L = C[C.length - 1]; if (pts[pts.length - 1].t < hit + q.t0 + L[0]) pts.push({ t: hit + q.t0 + L[0], x: L[1] / W, y: L[2] / H, e: 1 }); }
-      S.ball = S.tjBall = { tj: true, pts, src: "tj", gnd: none ? null : { hor: q.yh / H, y0: r.ball[1] / H }, q: none ? {} : { fl: { tg: 1, carry: q.carry_m, v: q.speed, th: q.elev } } };
-      S.tj = { done: true, chip: S.chip ? 1 : 0, trust: q.trust, method: q.method, v: +q.speed.toFixed(1), th: +q.elev.toFixed(1), az: +q.azim.toFixed(1), yd: Math.round(q.carry_yd), det: +q.det.toFixed(2), n: q.nin, seen: +q.tlast.toFixed(2), tm };
+      S.tjBall = { tj: true, pts, src: "tj", gnd: none ? null : { hor: q.yh / H, y0: r.ball[1] / H }, q: none ? {} : { fl: { tg: 1, carry: q.carry_m, v: q.speed, th: q.elev } } };
+      S.tj = { done: true, chip: S.chip ? 1 : 0, trust: q.trust, method: q.method, v: +q.speed.toFixed(1), th: +q.elev.toFixed(1), az: +q.azim.toFixed(1), yd: +q.carry_yd.toFixed(1), det: +q.det.toFixed(2), n: q.nin, seen: +q.tlast.toFixed(2), tm };
       dlog("軌跡", Object.assign({ tee: r.tee && r.tee.how, ball: r.ball.map(Math.round), prior: r.prior && r.prior.kind, typ: q.typ_yd && Math.round(q.typ_yd), sky: r.sky && Math.round(r.sky), W, H }, S.tj));
-      const yd = q.carry_yd < 30 ? Math.round(q.carry_yd) : Math.round(q.carry_yd / 5) * 5; return none ? "只看得到出手那一段，距離定不出來，不寫數字" : "約 " + yd + " 碼・球速 " + Math.round(q.speed) + " m/s・起飛角 " + Math.round(q.elev) + "°" + (q.trust === "prior" ? "（線索少，距離照這種球桿的常態估）" : "");
+      const yd = q.carry_yd < 10 ? Math.max(0.1, Math.round(q.carry_yd * 10) / 10) : q.carry_yd < 30 ? Math.round(q.carry_yd) : Math.round(q.carry_yd / 5) * 5; return none ? "只看得到出手那一段，距離定不出來，不寫數字" : "約 " + yd + " 碼・球速 " + (q.speed < 10 ? q.speed.toFixed(1) : Math.round(q.speed)) + " m/s・起飛角 " + Math.round(q.elev) + "°" + (q.trust === "prior" ? "（線索少，距離照這種球桿的常態估）" : "");
     };
-    return { run };
+    /* 算的地方：Worker（純計算那三段的原始碼直接丟進去）；開不起來就在這一頁算（畫面會停幾秒）。結果只帶畫線和寫數字要的欄位回來 */
+    const pack = r => { const q = r.phys; return { why: r.why, ball: r.ball, sky: r.sky, prior: r.prior && { kind: r.prior.kind }, ms: r.ms, tee: r.tee && { how: r.tee.how }, near: r.near && { why: r.near.why, n2: r.near.n2 }, far: r.far && { why: r.far.why, n2: r.far.n2, found: r.far.found }, phys: q && { trust: q.trust, method: q.method, speed: q.speed, elev: q.elev, azim: q.azim, carry_m: q.carry_m, carry_yd: q.carry_yd, det: q.det, nin: q.nin, tlast: q.tlast, t0: q.t0, yh: q.yh, typ_yd: q.typ_yd, curve: q.curve } }; };
+    const serve = function (TJ, pack, post) { let st = null; return m => { try {
+      if (m.op === "shot1") { const o = TJ.shot1(m.a); st = o.bad || !o.go ? null : { r: o.r, G: m.a.G, ts: m.a.ts, W: m.a.W, H: m.a.H }; post({ id: m.id, bad: o.bad, shift: o.shift, go: o.go, msTee: o.msTee, r: o.r && pack(o.r) }); }
+      else if (m.op === "shot2") { if (!st) return post({ id: m.id, err: "沒有第一段" }); for (let i = 0; i < m.G.length; i++) { st.G.push(m.G[i]); st.ts.push(m.ts[i]); } TJ.shot2(st.r, st.G, st.ts, st.W, st.H); const p = pack(st.r); st = null; post({ id: m.id, r: p }); }
+      else st = null; } catch (e) { st = null; post({ id: m.id, err: String(e && (e.stack || e.message) || e).slice(0, 300) }); } }; };
+    let ENG = null; const engine = () => { if (ENG) return ENG; let w = null, seq = 0; const wait = new Map();
+      try { if (!SWING.tjMods || noWk()) throw 0; const src = "const SWING = {};\n" + SWING.tjMods.map(f => "(" + f.toString() + ")();").join("\n") + "\nconst __h = (" + serve.toString() + ")(SWING.traj, " + pack.toString() + ", m => postMessage(m)); onmessage = e => __h(e.data);"; w = new Worker(URL.createObjectURL(new Blob([src], { type: "text/javascript" })));
+        w.onmessage = e => { const p = wait.get(e.data.id); if (p) { wait.delete(e.data.id); e.data.err ? p[1](new Error(e.data.err)) : p[0](e.data); } }; w.onerror = e => { dlog("軌跡 Worker 出錯", String(e && e.message || e).slice(0, 200)); wait.forEach(p => p[1](new Error("worker"))); wait.clear(); ENG = null; try { w.terminate(); } catch (e2) {} }; } catch (e) { w = null; }
+      if (w) { const call = (m, tr) => new Promise((res, rej) => { m.id = ++seq; wait.set(m.id, [res, rej]); w.postMessage(m, tr || []); }), bufs = L => L.map(g => g.buffer); ENG = { wk: true, shot1: a => call({ op: "shot1", a }, bufs(a.G)), shot2: (G, ts) => call({ op: "shot2", G, ts }, bufs(G)).then(d => d.r), drop: () => w.postMessage({ op: "drop", id: ++seq }) }; }
+      else { let out = null; const h = serve(SWING.traj, pack, m => { out = m; }), call = async m => { await sleep(20); h(m); if (out.err) throw new Error(out.err); return out; }; ENG = { wk: false, shot1: a => call({ op: "shot1", a }), shot2: (G, ts) => call({ op: "shot2", G, ts }).then(d => d.r), drop: () => h({ op: "drop" }) }; }
+      return ENG; }, noWk = () => { try { return !!localStorage.getItem("__tj_nowk"); } catch (e) { return false; } };
+    /* 一次只算一桿，排隊。偷時間（使用者 2026-12-15：按下去才開始算怎麼加速都很喘）：進回看之後就在背景一桿一桿先算好（正在看的那一桿先），
+       按「軌跡」時算好的直接出來，還沒算到的才等。alive() 回傳 false（離開回看）就停 */
+    let chain = Promise.resolve(); const ensure = (V, S, say) => { if (S.tj) return Promise.resolve(S.tjMsg || ""); if (!S.tjP) S.tjP = chain = chain.then(() => S.tj ? S.tjMsg || "" : run(V, S, say || (() => {}))).then(m => { S.tjP = null; S.tjMsg = m; return m; }, e => { S.tjP = null; S.tj = S.tj || { why: "計算出錯" }; dlog("軌跡出錯", String(e && (e.stack || e.message) || e).slice(0, 300)); return S.tjMsg = "軌跡出錯"; }); return S.tjP; };
+    const auto = async (V, list, alive, onOne) => { const t0 = performance.now(); let n = 0; for (const S of list) { if (!alive() || document.hidden) break; if (S.tj || !S.keys) continue; await ensure(V, S); n++; sib(list); if (alive() && onOne) onOne(S); await sleep(150); } if (n) dlog("軌跡先算好", { n, ms: Math.round(performance.now() - t0) }); };
+    /* 備用算法（使用者 2026-12-15：知道不合理就換一個算法，讓它只是誤差大、不是離譜）：線索少（prior）的那一桿，球速和同一段影片裡「量到的」幾桿差四成以上，
+       就不信站姿推的常態，改用那幾桿的中位數（同一段影片多半是同一支桿）；線只畫量到的那一段 */
+    const med = L => { const v = L.slice().sort((x, y) => x - y); return v.length % 2 ? v[v.length >> 1] : (v[v.length / 2 - 1] + v[v.length / 2]) / 2; };
+    const sib = list => { let n = 0; for (const S of list) { const t = S.tj; if (!t || !t.done || t.trust !== "prior" || t.sib) continue; const M = list.filter(x => x !== S && x.tj && x.tj.done && x.tj.trust === "meas" && x.tj.method === t.method && x.tj.chip === t.chip).map(x => x.tj); if (!M.length) continue; const v = med(M.map(x => x.v)); if (t.v < 1.4 * v && t.v > 0.6 * v) continue;
+        const yd = med(M.map(x => x.yd)), th = med(M.map(x => x.th)); t.sib = { v0: t.v, yd0: t.yd, n: M.length }; t.v = v; t.yd = yd; t.th = th; const B = S.tjBall; if (B) { B.pts = B.pts.filter(p => !p.e); B.gnd = null; B.q = { fl: { tg: 1, carry: yd / 1.09361, v, th } }; } S.tjMsg = "約 " + (yd < 30 ? Math.round(yd) : Math.round(yd / 5) * 5) + " 碼（線索少，照這段影片其他 " + M.length + " 桿估）"; dlog("軌跡備用", { v0: t.sib.v0, yd0: t.sib.yd0, v, yd, n: M.length }); n++; } return n; };
+    return { run, ensure, auto, sib };
+
   })();
   /* ---- 畫面：還沒有影片 ---- */
   /* 入口畫面（使用者 2026-12-09 12:26、12:42：這是入口，主要功能在最上面，輔助的資訊放在下面）：
@@ -4134,8 +4163,11 @@ const open = async (file, direct) => { if (!ST.libOpening) ST.libCur = null;
     if (ST.stb) { bStb.classList.add("on"); setTimeout(stbRun, 0); }
     /* 軌跡（使用者 2026-12-15）：按了才算這一桿；算過的再按＝收起來／再顯示 */
     const tjMark = () => { const S = cur(); bTj.classList.toggle("on", !!(S && S.ball && S.ball.tj)); root.classList.toggle("sw-tj", !!(S && S.ball && S.ball.tj && S.ball.q && S.ball.q.fl)); }; tjMark();
-    bTj.addEventListener("click", async () => { const S = cur(), V = A().v; if (A().whole || !S.keys) return flash("這一桿找不到擊球，算不了軌跡"); if (ST.tjBusy) return; if (S.tj && S.tj.done) { S.ball = S.ball ? null : S.tjBall; tjMark(); layout(); return; }
-      ST.tjBusy = true; pause(); root.classList.add("sw-busy"); flash("算軌跡中…", 120000); await sleep(40); let msg = ""; try { msg = await TRAJ.run(V, S, t => flash(t, 120000)); } catch (e) { msg = "軌跡出錯"; dlog("軌跡出錯", String(e && (e.stack || e.message) || e).slice(0, 300)); } ST.tjBusy = false; root.classList.remove("sw-busy"); if (dead) return; flash(msg, 5000); if (cur() === S) { tjMark(); layout(); if (S.ball) seekTo(vidA(), Math.max(S.keys.hit + 0.3, Math.min(S.t1 - 0.1, S.ball.pts[S.ball.pts.length - 1].t))).then(() => { drawBall(); paint(); }); } });
+    /* 進回看就在背景先算（正在看的那一桿先）；swing_cfg.tjAuto: false 關掉 */
+    if (SWING.CFG.tjAuto !== false && !localStorage.getItem("__tj_noauto") && !A().whole) { const V0 = A().v, c0 = cur(), L = ST.items.filter(it => it.v === V0 && !it.whole && it.s && it.s.keys).map(it => it.s); L.sort((x, y) => (x === c0 ? -1 : 0) - (y === c0 ? -1 : 0)); setTimeout(() => { if (!dead) TRAJ.auto(V0, L, () => !dead); }, 1200); }
+    const tjSeek = S => seekTo(vidA(), Math.max(S.keys.hit + 0.3, Math.min(S.t1 - 0.1, S.ball.pts[S.ball.pts.length - 1].t))).then(() => { if (dead) return; drawBall(); paint(); });
+    bTj.addEventListener("click", async () => { const S = cur(), V = A().v; if (A().whole || !S.keys) return flash("這一桿找不到擊球，算不了軌跡"); if (ST.tjBusy) return; if (S.tj && S.tj.done) { S.ball = S.ball ? null : S.tjBall; tjMark(); layout(); if (S.ball) { pause(); tjSeek(S); if (S.tjMsg) flash(S.tjMsg, 4000); } return; }
+      ST.tjBusy = true; pause(); root.classList.add("sw-busy"); flash("算軌跡中…", 120000); await sleep(40); let msg = ""; try { msg = await TRAJ.ensure(V, S, t => flash(t, 120000)); } catch (e) { msg = "軌跡出錯"; dlog("軌跡出錯", String(e && (e.stack || e.message) || e).slice(0, 300)); } ST.tjBusy = false; root.classList.remove("sw-busy"); if (dead) return; TRAJ.sib(ST.items.filter(it => it.v === V && !it.whole && it.s).map(it => it.s)); msg = S.tjMsg || msg; flash(msg, 5000); if (S.tjBall) S.ball = S.tjBall; if (cur() === S) { tjMark(); layout(); if (S.ball) tjSeek(S); } });
     bAn.addEventListener("click", () => { if (ST.stb) stbOff(); ST.sheet = !ST.sheet; bAn.classList.toggle("on", ST.sheet); ST.full = false; showSheet(); drawAnn(); drawBall(); if (ST.sheet && !A().whole) { try { bgStart(A().v); } catch (e) {} } try { ST.bgPaint(); } catch (e) {} });
     /* 一進來先不開分析（使用者 2026-12-10 12:26）：先看揮桿，分析還在背景算；打開以後在這段影片裡換桿子維持開著，換新的影片又從關的開始 */ if (ST.sheet == null) ST.sheet = false; bAn.classList.toggle("on", !!ST.sheet); showSheet();
 

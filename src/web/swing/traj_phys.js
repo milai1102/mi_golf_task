@@ -1,7 +1,8 @@
 /* 軌跡的物理曲線（scripts/traj/phys.py 搬過來）：追到的點只是線索，畫出來的是飛行模型（重力＋阻力＋升力）算的整條線。
    相機從後面拍；地平線從畫面找（找不到當相機水平），焦距 0.79×畫面高（廣角 ×0.7），球離相機多遠用站姿高度估（約 1.55 公尺）。
    每一桿回傳初速、起飛角、方向、飛行距離、曲線，和「這個數字能不能信」（trust：meas 量到的／prior 靠球桿常態／none 不給距離）。 */
-(() => {
+/* 包成一個函式放進 SWING.tjMods：網頁把這幾段的原始碼丟進 Worker 執行（算的時候畫面不會停住），node 測試照舊直接執行 */
+(SWING.tjMods = SWING.tjMods || []).push(function () {
   const TJ = SWING.traj, G_ = 9.81, KD = 0.0045, KL0 = 0.003, rad = d => d * Math.PI / 180, deg = r => r * 180 / Math.PI;
   /* 畫面裡的地平線：天空（亮、顏色淡，或偏藍）從上面往下到哪一列為止；取各欄裡偏低的（第 80 百分位）。找不到天空回傳 null。bg 是 RGBA */
   TJ.skyline = (bg, W, H) => {
@@ -144,4 +145,5 @@
   };
   /* 第二段：後面的畫格解出來之後，遠的那條接著追、重新配 */
   TJ.shot2 = (r, G, ts, W, H) => { if (!(r.far && r.far.found)) return r; const f = TJ.farFinish(r.far, G, ts, W, H), q = f.found && TJ.physOf("far", f, { G, ts, W, H, zoom: r.zoom, ball: r.ball, sky: r.sky, prior: r.prior }); if (q && !q.err && q.found) { TJ.trust(q, r.prior, f.S); r.phys = q; } return r; };
-})();
+});
+SWING.tjMods[SWING.tjMods.length - 1]();

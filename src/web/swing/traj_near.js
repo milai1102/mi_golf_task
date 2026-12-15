@@ -3,7 +3,8 @@
    2. 之後每一格和「擊球前」「落地後」的畫面都不同的一團＝在飛的球
    3. 任兩團定一條物理軌跡（從球座出發、重力已知），挑最多格對得上的
    畫格可以只給球附近那一塊（a.nearG、a.nearTs、a.nearOff＝那一塊左上角在整張畫面的位置），要涵蓋擊球前 2 秒到後 1.6 秒。 */
-(() => {
+/* 包成一個函式放進 SWING.tjMods：網頁把這幾段的原始碼丟進 Worker 執行（算的時候畫面不會停住），node 測試照舊直接執行 */
+(SWING.tjMods = SWING.tjMods || []).push(function () {
   const TJ = SWING.traj, G_ = 9.81;
   const pctl = (arr, q) => { const b = Float32Array.from(arr).sort(), n = b.length; if (!n) return 0; const r = q / 100 * (n - 1), lo = Math.floor(r), hi = Math.min(n - 1, lo + 1); return b[lo] + (b[hi] - b[lo]) * (r - lo); };
   const med = a => pctl(a, 50);
@@ -97,4 +98,5 @@
     if (!q) { r.why = "配不出軌跡"; return r; } const sel = q.sel.slice().sort((i, j) => q.t[i] - q.t[j]), pts = sel.map(j => [ts[i0] + Bq[j][1], Bq[j][2] + off[0], Bq[j][3] + off[1], Bq[j][7], Bq[j][6]]); let span = 0; pts.forEach(p => { span = Math.max(span, Math.hypot(p[1] - r.tee[0], p[2] - r.tee[1]) / h); });
     Object.assign(r, { ok: true, pts, p: q.p, dtf: q.dt, n2: pts.length, w: q.w, t0: pts[0][0], t1: pts[pts.length - 1][0], fd, span, dur: pts[pts.length - 1][0] - r.dep, tl: r.dep - (1 + q.dt) * fd, ms: Date.now() - t0 }); r.found = pts.length >= 5 && span >= 0.08 && q.w >= 6; r.grade = r.found ? "B" : "-"; return r;
   };
-})();
+});
+SWING.tjMods[SWING.tjMods.length - 1]();
