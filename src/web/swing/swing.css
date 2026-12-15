@@ -373,6 +373,7 @@
 /* 除錯卡片關著時只有一排：標題列裡的「複製紀錄」小字；存檔選單最下面的「複製除錯紀錄」小字（使用者 2026-12-14） */
 .sw-dk .sw-dkc{font:inherit;font-size:13px;color:var(--muted);background:transparent;border:0;padding:6px 4px;margin-right:4px;cursor:pointer;white-space:nowrap;text-decoration:underline;text-underline-offset:3px}
 .sw-dk .sw-dkc[hidden]{display:none}
+.sw-dk .sw-dkh b{white-space:nowrap}.sw-dk .sw-dkc{white-space:nowrap;font-size:12px;padding:6px 2px;margin-right:2px}
 .sw-menu .sw-mlink{display:block;margin:10px auto 0;padding:8px 12px;background:transparent;border:0;color:rgba(255,255,255,.75);font:inherit;font-size:14px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 /* 錄影：球圈外面一圈往外擴散（2026-12-14） */
 .sw-guide .sw-gpulse{transform-box:fill-box;transform-origin:center;animation:swGP 1.6s ease-out infinite}
