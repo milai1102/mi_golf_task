@@ -1,0 +1,28 @@
+"""錄影頁「軌跡」的測試：開一段影片 → 進回看 → 每一桿按「軌跡」→ 印出結果、每一步花多久，截圖。
+用法：python3 tests/swing_traj.py 影片.mp4 [輸出資料夾] [--cpu N] [--w 393] [--max 桿數] [--dark] [--json 結果檔]
+要先在 repo 根目錄開 python3 -m http.server 8765。影片用 data/swing/.acc/ 裡轉好的（headless Chromium 解不了 HEVC）。"""
+import asyncio, json, os, sys, time
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../scripts/ball_model"))
+from local_server import browser_channel
+from playwright.async_api import async_playwright
+async def main():
+    a = sys.argv; f = a[1]; out = a[2] if len(a) > 2 and not a[2].startswith("--") else None; w = int(a[a.index("--w") + 1]) if "--w" in a else 393; mx = int(a[a.index("--max") + 1]) if "--max" in a else 99
+    async with async_playwright() as p:
+        b = await p.chromium.launch(channel=browser_channel(), args=["--autoplay-policy=no-user-gesture-required"]); pg = await (await b.new_context(viewport={"width": w, "height": 760 if w < 700 else 800}, color_scheme="dark" if "--dark" in a else "light")).new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)[:300]))
+        if "--cpu" in a: cdp = await pg.context.new_cdp_session(pg); await cdp.send("Emulation.setCPUThrottlingRate", {"rate": float(a[a.index("--cpu") + 1])})
+        await pg.goto("http://localhost:8765/reports/swing.html"); await pg.evaluate("()=>{localStorage.setItem('__swing_delegate','CPU')}"); await pg.reload(); await pg.wait_for_timeout(300)
+        await pg.set_input_files(".sw-wrap input[type=file]", f); await pg.locator(".sw-cf .sw-save").wait_for(timeout=60000); await pg.locator(".sw-cf .sw-save").click()
+        for i in range(600):
+            await pg.wait_for_timeout(1000)
+            if await pg.evaluate("()=>window.__swing.items.length>0 && !document.querySelector('.sw-ov')"): break
+        n = await pg.evaluate("()=>window.__swing.items.filter(x=>!x.whole).length"); print("桿數", n, flush=True); R = []
+        for k in range(min(n, mx)):
+            await pg.evaluate("k=>{const b=document.querySelectorAll('.sw-list button')[k]; b&&b.click()}", k); await pg.wait_for_timeout(500); t0 = time.time(); await pg.locator(".sw-acts button", has_text="軌跡").click()
+            for i in range(300):
+                await pg.wait_for_timeout(500)
+                if await pg.evaluate("()=>!window.__swing.tjBusy"): break
+            r = await pg.evaluate("()=>{const S=window.__swing.items[window.__swing.k].s; return {hit:S.keys&&S.keys.hit, tj:S.tj, ball:!!S.ball, npts:S.ball&&S.ball.pts.length}}"); r["sec"] = round(time.time() - t0, 1); R.append(r); print(k + 1, json.dumps(r, ensure_ascii=False), flush=True)
+            if out: os.makedirs(out, exist_ok=True); await pg.wait_for_timeout(900); await pg.screenshot(path=os.path.join(out, "%s_%d_w%d.png" % (os.path.basename(f)[:-4][-24:], k + 1, w)))
+        print("errors", errs); await b.close()
+        if "--json" in a: json.dump(dict(file=f, n=n, shots=R, errors=errs), open(a[a.index("--json") + 1], "w"), ensure_ascii=False)
+asyncio.run(main())

@@ -101,7 +101,7 @@
       /* 開始錄影：改成錄影中的節奏（SWING.CFG.stand.inRec === false 就停掉，回到原本錄影中不偵測） */
       record: () => { if (!on) return; clearInterval(tmr); if ((C().inRec) === false) { stop(); return; } rec = true; hist = []; cur = null; lostAt = 0; /* 錄影中的畫面是另一層，站好的位置要重新通知一次才畫得出來 */ tmr = setInterval(tick, C().recEvery); },
       /* 一段錄完回到錄影前的節奏（使用者 2026-12-15：錄完留在相機，馬上可以錄下一段） */ preview: () => { if (!v || !cb || SWING.CFG.stand === false || dead) return; clearInterval(tmr); rec = false; hist = []; cur = null; lostAt = 0; on = true; tmr = setInterval(tick, C().every); },
-      stop, now: () => cur
+      stop, now: () => cur, calc: { pose, predBall }
     };
   })();
   ST.stand = STAND;

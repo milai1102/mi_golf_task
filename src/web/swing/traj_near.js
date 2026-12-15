@@ -1,0 +1,98 @@
+/* 近的球（室內切球、短切；scripts/traj/near.py 搬過來）：球離鏡頭近、大、慢，飛零點幾秒就進網子。
+   1. 在球的位置附近找到球座上的球，量它什麼時候不見（姿勢抓的擊球時間切球會差到 1 秒）
+   2. 之後每一格和「擊球前」「落地後」的畫面都不同的一團＝在飛的球
+   3. 任兩團定一條物理軌跡（從球座出發、重力已知），挑最多格對得上的
+   畫格可以只給球附近那一塊（a.nearG、a.nearTs、a.nearOff＝那一塊左上角在整張畫面的位置），要涵蓋擊球前 2 秒到後 1.6 秒。 */
+(() => {
+  const TJ = SWING.traj, G_ = 9.81;
+  const pctl = (arr, q) => { const b = Float32Array.from(arr).sort(), n = b.length; if (!n) return 0; const r = q / 100 * (n - 1), lo = Math.floor(r), hi = Math.min(n - 1, lo + 1); return b[lo] + (b[hi] - b[lo]) * (r - lo); };
+  const med = a => pctl(a, 50);
+  /* 球座上的球：中心比外圈亮（或暗）的對比隨時間；回傳修正的位置、離開的那一格 */
+  const tee = (G, ts, W, H, bx, by, r) => {
+    let best = null; const R3 = 3 * r, inn = [], out = [];
+    for (let dy = -R3; dy <= R3; dy++) for (let dx = -R3; dx <= R3; dx++) { const rr = Math.hypot(dx, dy); if (rr <= 0.7 * r) inn.push(dy * W + dx); else if (rr > 1.6 * r && rr < 3 * r) out.push(dy * W + dx); }
+    for (let dy = -2 * r; dy <= 2 * r; dy += 2) for (let dx = -2 * r; dx <= 2 * r; dx += 2) {
+      const x0 = Math.trunc(bx) + dx, y0 = Math.trunc(by) + dy; if (x0 - R3 < 0 || y0 - R3 < 0 || x0 + R3 >= W || y0 + R3 >= H) continue; const c = new Float32Array(G.length), p0 = y0 * W + x0;
+      for (let i = 0; i < G.length; i++) { const g = G[i]; let a = 0, b = 0; for (const o of inn) a += g[p0 + o]; for (const o of out) b += g[p0 + o]; c[i] = a / inn.length - b / out.length; }
+      const sp = pctl(c.map(Math.abs), 92); if (!best || sp > best[0]) best = [sp, x0, y0, c];
+    }
+    if (!best) return null; let c = best[3]; const sg = pctl(c, 92) >= -pctl(c, 8) ? 1 : -1; c = c.map(v => v * sg); const hi = pctl(c, 92), lo = pctl(c, 8); if (hi - lo < 20) return null;
+    const on = Array.from(c).map(v => v > (hi + lo) / 2), d = []; for (let i = 1; i < ts.length; i++) d.push(ts[i] - ts[i - 1]); const fd = med(d), n = Math.max(3, Math.floor(0.15 / fd)), cand = [];
+    for (let i = n; i < c.length - n; i++) { let a = 0, b = false; for (let k = i - n; k < i; k++) if (on[k]) a++; for (let k = i; k < i + n; k++) if (on[k]) b = true; if (a / n > 0.8 && !b) cand.push(i); }
+    if (!cand.length) return null; let i = cand[0]; cand.forEach(k => { if (Math.abs(ts[k]) < Math.abs(ts[i])) i = k; }); return { x0: best[1], y0: best[2], i0: i, sg, con: hi - lo };
+  };
+  TJ.tee = tee;
+  /* 自動找球座上的球（網頁沒有人工標的球位）：guess＝從站姿推的位置。「擊球前有、擊球後 1 秒不見了」的一小團（中心圓減外圈），離推的位置越近越好；
+     再和錄影前找到的球（alt）一起，用「那裡的對比有沒有在擊球前後消失」確認，取明顯的。離線對 79 桿：87% 落在球上（0.03 個站姿高度內） */
+  TJ.teeFind = (G, ts, W, H, guess, h, alt, o) => {
+    /* o（切球：姿勢抓的擊球時間會差到 1 秒）：pre＝站姿那一格前後的時間範圍、post＝拿來比的「之後」、dep＝球離開的時間可以落在哪個範圍 */
+    o = o || {}; const pr = o.pre || [-0.6, -0.3], tp = o.post == null ? 1.0 : o.post, dr = o.dep || [-0.6, 1.0], pre = [], iPost = []; let jb = -1, bd = 1e9; ts.forEach((t, i) => { if (!G[i]) return; if (t > pr[0] && t < pr[1]) pre.push(i); if (Math.abs(t - tp) < bd) { bd = Math.abs(t - tp); jb = i; } }); const P = pre.slice(-6); if (P.length < 2 || jb < 0 || ts[jb] < tp - 0.5) return null; [jb - 1, jb, jb + 1].forEach(i => { if (i >= 0 && i < G.length && G[i]) iPost.push(i); });
+    const rb = Math.max(3, 0.011 * h), R = Math.floor(0.22 * h), k1 = Math.ceil(rb), x0 = Math.trunc(guess[0]), y0 = Math.trunc(guess[1]), M = 3 * k1, xa = Math.max(0, x0 - R - M), xb = Math.min(W, x0 + R + M + 1), ya = Math.max(0, y0 - R - M), yb = Math.min(H, y0 + R + M + 1), w = xb - xa, hh = yb - ya; if (w < 4 * M || hh < 4 * M) return null;
+    const D = new Float32Array(w * hh), v = new Float32Array(8), m5 = (L, p) => { const n = L.length; for (let k = 0; k < n; k++) v[k] = G[L[k]][p]; for (let i = 1; i < n; i++) { const x = v[i]; let j = i - 1; while (j >= 0 && v[j] > x) { v[j + 1] = v[j]; j--; } v[j + 1] = x; } return n & 1 ? v[n >> 1] : (v[(n >> 1) - 1] + v[n >> 1]) / 2; };
+    for (let y = 0; y < hh; y++) for (let x = 0; x < w; x++) { const p = (y + ya) * W + x + xa; D[y * w + x] = Math.abs(m5(P, p) - m5(iPost, p)); }
+    const inn = [], out = []; for (let dy = -M; dy <= M; dy++) for (let dx = -M; dx <= M; dx++) { const rr = Math.hypot(dx, dy); if (rr <= 0.8 * rb) inn.push(dy * w + dx); else if (rr > 1.6 * rb && rr < 3 * rb) out.push(dy * w + dx); }
+    let best = null; for (let y = M; y < hh - M; y++) for (let x = M; x < w - M; x++) { const gx = x + xa, gy = y + ya, dd = Math.hypot(gx - guess[0], gy - guess[1]); if (dd > R) continue; const p = y * w + x; let a = 0, b = 0; for (const o of inn) a += D[p + o]; for (const o of out) b += D[p + o]; const c = a / inn.length - b / out.length, sc = c * Math.exp(-0.5 * Math.pow(dd / h / 0.12, 2)); if (!best || sc > best[2]) best = [gx, gy, sc, c]; }
+    if (!best) return null; const res = { ball: [best[0], best[1]], how: "loc", con: best[3], dep: null }, cands = [["loc", best[0], best[1]]]; if (alt) cands.push(["found", alt[0], alt[1]]); let bt = null;
+    for (const [nm, x, y] of cands) { const q = tee(G, ts, W, H, x, y, Math.floor(rb)); if (q && ts[q.i0] > dr[0] && ts[q.i0] < dr[1] && (!bt || q.con > bt[1].con)) bt = [nm, q]; }
+    if (bt) { res.q = bt[1]; res.ball = [bt[1].x0, bt[1].y0]; res.how = bt[0] + "+tee"; res.dep = ts[bt[1].i0]; res.teeCon = bt[1].con; } return res;
+  };
+  const K10 = (() => { const k = 9, a = new Float32Array(k); let s = 0; for (let i = 0; i < k; i++) { a[i] = Math.exp(-(i - 4) * (i - 4) / 2); s += a[i]; } return a.map(v => v / s); })();
+  const r101 = (i, n) => { while (i < 0 || i >= n) i = i < 0 ? -i : 2 * n - 2 - i; return i; };
+  /* 離開之後每一格的候選：和擊球前、落地後的參考畫面都不同的一團。每列 格、t、x、y、面積、長寬比、正負、峰值 */
+  const blobs = (G, ts, W, H, i0, bx, by, r, h, fd) => {
+    const T = G.length, refs = [0.10, 0.18, 0.26].map(d => G[Math.max(0, i0 - Math.floor(d / fd))]).concat([0.9, 1.05, 1.2].map(d => G[Math.min(T - 1, i0 + Math.floor(d / fd))]));
+    const x0 = Math.floor(Math.max(0, bx - 0.7 * h)), x1 = Math.floor(Math.min(W, bx + 0.7 * h)), y0 = Math.floor(Math.max(0, by - 1.5 * h)), y1 = Math.floor(Math.min(H, by + 0.12 * h)), w = x1 - x0, hh = y1 - y0, n = w * hh, out = []; if (w < 12 || hh < 12) return out;
+    const dp = new Float32Array(n), dn = new Float32Array(n), tb = new Float32Array(n), bl = new Float32Array(n), lab = new Uint8Array(n), stk = new Int32Array(n);
+    for (let k = i0; k < Math.min(T, i0 + Math.floor(0.75 / fd)); k++) {
+      const g = G[k], hotP = [], hotN = [];
+      for (let y = 0; y < hh; y++) { const o = (y + y0) * W + x0; for (let x = 0; x < w; x++) { const v = g[o + x]; let mp = 255, mn = 255; for (let q = 0; q < 6; q++) { const d = v - refs[q][o + x]; if (d > 0) { if (d < mp) mp = d; mn = 0; } else { mp = 0; if (-d < mn) mn = -d; } if (!mp && !mn) break; } dp[y * w + x] = mp; dn[y * w + x] = mn; if (mp > 14) hotP.push(y * w + x); if (mn > 14) hotN.push(y * w + x); } }
+      for (const [sg, d, hot] of [[1, dp, hotP], [-1, dn, hotN]]) {
+        if (!hot.length) continue;
+        /* 模糊（σ 1）只算亮點附近 4 像素內：別的地方不可能過門檻 */
+        const L = [], todo = []; for (const p of hot) { const y = (p / w) | 0, x = p - y * w; for (let yy = Math.max(0, y - 4); yy <= Math.min(hh - 1, y + 4); yy++) for (let xx = Math.max(0, x - 4); xx <= Math.min(w - 1, x + 4); xx++) { const q = yy * w + xx; if (lab[q] !== 9) { lab[q] = 9; todo.push(q); } } }
+        for (const q of todo) { const y = (q / w) | 0, x = q - y * w; let s = 0; for (let ky = -4; ky <= 4; ky++) { const yo = r101(y + ky, hh) * w; let rs = 0; for (let kx = -4; kx <= 4; kx++) rs += K10[kx + 4] * d[yo + r101(x + kx, w)]; s += K10[ky + 4] * rs; } bl[q] = s; if (s > 14) { lab[q] = 1; L.push(q); } else lab[q] = 0; }
+        for (const p0 of L) {
+          if (lab[p0] !== 1) continue; let sp = 0, a = 0, sx = 0, sy = 0, bx0 = w, bx1 = 0, by0 = hh, by1 = 0, pk = 0; stk[sp++] = p0; lab[p0] = 2;
+          while (sp) { const p = stk[--sp], y = (p / w) | 0, x = p - y * w; a++; sx += x; sy += y; if (x < bx0) bx0 = x; if (x > bx1) bx1 = x; if (y < by0) by0 = y; if (y > by1) by1 = y; if (bl[p] > pk) pk = bl[p]; for (let dy = -1; dy <= 1; dy++) { const yy = y + dy; if (yy < 0 || yy >= hh) continue; for (let dx = -1; dx <= 1; dx++) { const xx = x + dx; if (xx < 0 || xx >= w) continue; const q = yy * w + xx; if (lab[q] === 1) { lab[q] = 2; stk[sp++] = q; } } } }
+          const bw = bx1 - bx0 + 1, bh = by1 - by0 + 1; if (a < 5 || a > 12 * Math.PI * r * r || Math.max(bw, bh) > 9 * r) continue; out.push([k, ts[k] - ts[i0], sx / a + x0, sy / a + y0, a, Math.max(bw, bh) / Math.max(1, Math.min(bw, bh)), sg, pk]);
+        }
+      }
+    }
+    return out;
+  };
+  const pred = (p, t, e) => { const den = 1 + p[2] * t; return [p[0] * t / den, (p[1] * t + e * t * t) / den]; };
+  /* B：候選（座標相對球座）[格, t, U, Y, 面積, 長寬比, 峰值]。回傳最好的 (a,b,c)、對得上的候選 */
+  const ransac = (B, e, fd, r, h, rand) => {
+    let best = null; const n = B.length, tol0 = Math.max(4, 0.7 * r), RB = B.map(b => Math.sqrt(b[4] / Math.PI)), WT = B.map(b => Math.min(2, Math.max(0.3, b[6] / 40))), fr = B.map(b => b[0] | 0), fmax = Math.max(...fr) + 1, ww = new Float32Array(fmax), st = new Int32Array(fmax), es = new Uint8Array(fmax), U = Float64Array.from(B, b => b[2]), Y = Float64Array.from(B, b => b[3]), AS = Float64Array.from(B, b => b[5]), tol2 = tol0 * tol0; let stamp = 0;
+    const okAt = (p, t, j) => { const den = 1 + p[2] * t[j], u = p[0] * t[j] / den, y = (p[1] * t[j] + e * t[j] * t[j]) / den; if (Math.hypot(u - B[j][2], y - B[j][3]) >= tol0) return false; const rat = RB[j] / (r / den); return rat > 0.45 && rat < (t[j] < 0.1 ? 5 : 3) && (t[j] < 0.12 || B[j][5] < 2.1); };
+    for (const dt of [-1, -0.5, 0]) {
+      const t = B.map(b => b[1] + (1 + dt) * fd), tA = Float64Array.from(t); let pr = []; for (let i = 0; i < n; i++) { if (t[i] >= 0.3) continue; for (let j = 0; j < n; j++) { const d = t[j] - t[i]; if (d > 1.5 * fd && d < 0.3) pr.push(i * 65536 + j); } }
+      if (!pr.length) continue; const MAXP = 6000; if (pr.length > MAXP) { for (let i = 0; i < MAXP; i++) { const j = i + Math.floor(rand() * (pr.length - i)), x = pr[i]; pr[i] = pr[j]; pr[j] = x; } pr = pr.slice(0, MAXP); }
+      for (const q of pr) {
+        const I = (q / 65536) | 0, J = q % 65536, rows = [], y = []; for (const K of [I, J]) { rows.push([-t[K], 0, B[K][2] * t[K]]); y.push(-B[K][2]); rows.push([0, -t[K], B[K][3] * t[K]]); y.push(e * t[K] * t[K] - B[K][3]); }
+        const p = TJ.lstsq(rows, y, 3, 1e-6); if (!p || !(p[2] > 0.05 && p[2] < 12 && p[1] < -0.15 * h && Math.abs(p[0]) < 1.3 * Math.abs(p[1]))) continue;
+        /* 大小要對：球越遠越小；一格只算一次；要從很早就對得上（頭 0.12 秒內至少兩格） */
+        let nf = 0, ne = 0, sc = 0; const pa = p[0], pb = p[1], pc = p[2]; stamp++;
+        for (let j = 0; j < n; j++) { const tj = tA[j], den = 1 + pc * tj, du = pa * tj / den - U[j]; if (du >= tol0 || du <= -tol0) continue; const dy = (pb * tj + e * tj * tj) / den - Y[j]; if (du * du + dy * dy >= tol2) continue; const rat = RB[j] * den / r; if (!(rat > 0.45 && rat < (tj < 0.1 ? 5 : 3) && (tj < 0.12 || AS[j] < 2.1))) continue; const f = fr[j]; if (st[f] !== stamp) { st[f] = stamp; ww[f] = 0; nf++; es[f] = 0; } if (WT[j] > ww[f]) { sc += WT[j] - ww[f]; ww[f] = WT[j]; } if (tj < 0.13 && !es[f]) { es[f] = 1; ne++; } }
+        if (nf < 4 || ne < 2) continue; if (!best || sc > best[0]) best = [sc, p, dt];
+      }
+    }
+    if (!best) return null; let p = best[1]; const dt = best[2], t = B.map(b => b[1] + (1 + dt) * fd); let sel = [];
+    for (let it = 0; it < 3; it++) {
+      const byF = new Map(); for (let j = 0; j < n; j++) { const q = pred(p, t[j], e), d = Math.hypot(q[0] - B[j][2], q[1] - B[j][3]), c = byF.get(fr[j]); if (!c || d < c[0]) byF.set(fr[j], [d, j]); }
+      sel = []; Array.from(byF.keys()).sort((a, b) => a - b).forEach(f => { const j = byF.get(f)[1]; if (okAt(p, t, j)) sel.push(j); }); if (sel.length < 4) return null;
+      const rows = [], y = []; sel.forEach(j => { rows.push([-t[j], 0, B[j][2] * t[j]]); y.push(-B[j][2]); rows.push([0, -t[j], B[j][3] * t[j]]); y.push(e * t[j] * t[j] - B[j][3]); }); const s = TJ.lstsq(rows, y, 3, 1e-12); if (!s) return null; p = s;
+    }
+    let w = 0; sel.forEach(j => { w += WT[j]; }); return { p, dt, sel, t, w };
+  };
+  TJ.near = a => {
+    const G = a.nearG || a.G, ts = a.nearTs || a.ts, off = a.nearOff || [0, 0], W = a.nearW || a.W, H = a.nearH || a.H, r = { method: "near", found: false, grade: "-", ok: false, pts: [], S: Math.max(a.W, a.H) / 1280 }, t0 = Date.now();
+    if (!a.h || !a.ball) { r.why = "沒有站姿"; return r; } const h = a.h; r.g = { h, pxm: h / 1.55 }; const d = []; for (let i = 1; i < ts.length; i++) d.push(ts[i] - ts[i - 1]); const fd = med(d), rb = Math.floor(Math.max(3, 0.011 * h)), bx = a.ball[0] - off[0], by = a.ball[1] - off[1];
+    const tq = (a.teeQ && !a.nearG) ? a.teeQ : tee(G, ts, W, H, bx, by, rb); if (!tq) { r.why = "球座上找不到球"; return r; } if (tq.i0 + Math.floor(0.5 / fd) >= G.length) { r.why = "球離開之後的畫格不夠"; r.dep = ts[tq.i0]; return r; }
+    const x0 = tq.x0, y0 = tq.y0, i0 = tq.i0; r.dep = ts[i0]; r.tee = [x0 + off[0], y0 + off[1]]; let B = blobs(G, ts, W, H, i0, x0, y0, rb, h, fd); r.nb = B.length; if (B.length < 4) { r.why = "沒有候選"; return r; }
+    B = B.filter(b => Math.hypot(b[2] - x0, b[3] - y0) > 2 * rb); const e = 0.5 * G_ * r.g.pxm; let q = null, Bq = null, seed = 1; const rand = () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+    for (const sgn of [1, -1]) { const Bs = B.filter(b => b[6] === sgn); if (Bs.length < 4) continue; const qq = ransac(Bs.map(b => [b[0], b[1], b[2] - x0, b[3] - y0, b[4], b[5], b[7]]), e, fd, rb, h, rand); if (qq && (!q || qq.w > q.w)) { q = qq; Bq = Bs; } }
+    if (!q) { r.why = "配不出軌跡"; return r; } const sel = q.sel.slice().sort((i, j) => q.t[i] - q.t[j]), pts = sel.map(j => [ts[i0] + Bq[j][1], Bq[j][2] + off[0], Bq[j][3] + off[1], Bq[j][7], Bq[j][6]]); let span = 0; pts.forEach(p => { span = Math.max(span, Math.hypot(p[1] - r.tee[0], p[2] - r.tee[1]) / h); });
+    Object.assign(r, { ok: true, pts, p: q.p, dtf: q.dt, n2: pts.length, w: q.w, t0: pts[0][0], t1: pts[pts.length - 1][0], fd, span, dur: pts[pts.length - 1][0] - r.dep, tl: r.dep - (1 + q.dt) * fd, ms: Date.now() - t0 }); r.found = pts.length >= 5 && span >= 0.08 && q.w >= 6; r.grade = r.found ? "B" : "-"; return r;
+  };
+})();
