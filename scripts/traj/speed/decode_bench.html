@@ -1,0 +1,34 @@
+<!doctype html><meta charset="utf-8"><title>軌跡：解碼那一段各花多久</title>
+<body><pre id="o">跑 decode_bench.py（需要 clip.js 和影片放在同一個資料夾）</pre>
+<script>
+/* 量「把擊球前後的畫格從檔案解出來」每一步花多久（WebCodecs）。bench(file, hit, opt) 回傳一張表。
+   做法都是從前一個關鍵格解到要的最後一格：
+   dec     只解碼，畫格拿到就丟（解碼本身的成本，含為了關鍵格多解的格數）
+   full    要的格 copyTo 整張（Y、U、V 都抄）
+   yonly   要的格 copyTo 只抄 Y 那一層的一塊（rect＋layout）；roi＝球附近那一塊（寬不變、高 0.93）
+   gray    full 之後照網頁現在的做法轉成灰階（查表、轉正）；gray2＝轉正改成一塊一塊做（結果相同）
+   在主執行緒和 Worker 各跑一次。 */
+const core = async (u8, hit, o) => {
+  const u32 = p => ((u8[p] << 24) | (u8[p + 1] << 16) | (u8[p + 2] << 8) | u8[p + 3]) >>> 0, ty = p => String.fromCharCode(u8[p + 4], u8[p + 5], u8[p + 6], u8[p + 7]), parts = []; for (let p = 0; p + 8 <= u8.length;) { let z = u32(p); if (z === 1) z = u32(p + 12) + u32(p + 8) * 4294967296; else if (!z) z = u8.length - p; if (ty(p) === "ftyp" || ty(p) === "moov") parts.push(u8.subarray(p, p + z)); p += z; }
+  const head = new Uint8Array(parts.reduce((a, b) => a + b.length, 0)); let q = 0; parts.forEach(b => { head.set(b, q); q += b.length; }); const T = SWING.mp4Track(head), S = T.S, hx = v => v.toString(16).padStart(2, "0"), conf = { codec: "avc1." + hx(T.cfg.raw[1]) + hx(T.cfg.raw[2]) + hx(T.cfg.raw[3]), description: T.cfg.raw, optimizeForLatency: true };
+  const P = Array.from({ length: S.N }, (_, i) => T.pres(i)), want = new Set(); let kLast = -1, k0 = 1e9; for (let k = 0; k < S.N; k++) if (P[k] >= hit - 0.62 && P[k] <= hit + (o.t1 || 1.5)) { want.add(Math.round(P[k] * 1e6)); kLast = Math.max(kLast, k); k0 = Math.min(k0, k); } const kW = k0; while (k0 > 0 && S.sync && !S.sync[k0]) k0--;
+  const lut = new Uint8Array(256); for (let v = 0; v < 256; v++) lut[v] = Math.max(0, Math.min(255, Math.round((v - 16) * 255 / 219)));
+  const run = async mode => { let nDec = 0, nW = 0, buf = null, msCopy = 0, msGray = 0, chk = 0, err = null, fmt = null, dims = null; const frames = [], t0 = performance.now(), dec = new VideoDecoder({ output: fr => frames.push(fr), error: e => { err = String(e); } }); dec.configure(conf);
+    const one = async fr => { nDec++; if (mode === "dec" || !want.has(fr.timestamp)) return; nW++; const vr = fr.visibleRect, w0 = vr.width, h0 = vr.height, rot = T.rot, ta = performance.now(); fmt = fr.format; dims = [w0, h0, rot]; let y, st, off = 0, cw = w0, chh = h0;
+      if (mode === "yonly" || mode === "roi") { /* 轉正之前的座標：直式的影片存成橫的（rot 90／270），上下的裁切變成左右 */ const cut = mode === "roi" ? 0.07 : 0; let rx = vr.x, ry = vr.y; if (rot % 180) { cw = (Math.round(w0 * (1 - cut)) >> 1) << 1; if (rot === 90) rx += w0 - cw; } else { chh = (Math.round(h0 * (1 - cut)) >> 1) << 1; }
+        const need = cw * chh + 2 * (cw >> 1) * (chh >> 1) + 64; if (!buf || buf.length < need) buf = new Uint8Array(need); const lay = /^NV/.test(fr.format) ? [{ offset: 0, stride: cw }, { offset: cw * chh, stride: cw }] : [{ offset: 0, stride: cw }, { offset: cw * chh, stride: cw >> 1 }, { offset: cw * chh + (cw >> 1) * (chh >> 1), stride: cw >> 1 }]; await fr.copyTo(buf, { rect: { x: rx, y: ry, width: cw, height: chh }, layout: lay }); st = cw; }
+      else { const need = fr.allocationSize(); if (!buf || buf.length < need) buf = new Uint8Array(need); const lay = await fr.copyTo(buf); st = lay[0].stride; off = lay[0].offset; }
+      const tb = performance.now(); msCopy += tb - ta;
+      if (mode === "gray" || mode === "gray2") { const Wd = rot % 180 ? h0 : w0, Hd = rot % 180 ? w0 : h0, g = new Uint8Array(Wd * Hd);
+        if (mode === "gray" || !rot) { for (let sy = 0; sy < h0; sy++) { let j = off + sy * st, oo, d; if (!rot) { oo = sy * Wd; d = 1; } else if (rot === 90) { oo = h0 - 1 - sy; d = Wd; } else if (rot === 270) { oo = (Hd - 1) * Wd + sy; d = -Wd; } else { oo = (h0 - 1 - sy) * Wd + w0 - 1; d = -1; } for (let sx = 0; sx < w0; sx++, j++, oo += d) g[oo] = lut[buf[j]]; } }
+        else { /* 一次處理 16 列來源（轉正後是 16 欄），照目的地的列往下寫：每次只碰 16 條來源列，快取裝得下 */ const B = 16; for (let s0 = 0; s0 < h0; s0 += B) { const s1 = Math.min(h0, s0 + B); for (let sx = 0; sx < w0; sx++) { if (rot === 90) { const orow = sx * Wd; for (let sy = s0; sy < s1; sy++) g[orow + h0 - 1 - sy] = lut[buf[off + sy * st + sx]]; } else if (rot === 270) { const orow = (Hd - 1 - sx) * Wd; for (let sy = s0; sy < s1; sy++) g[orow + sy] = lut[buf[off + sy * st + sx]]; } else { for (let sy = s0; sy < s1; sy++) g[(h0 - 1 - sy) * Wd + w0 - 1 - sx] = lut[buf[off + sy * st + sx]]; } } } }
+        let c = 0; for (let i = 0; i < g.length; i += 997) c = (c * 31 + g[i]) >>> 0; chk = (chk + c) >>> 0; msGray += performance.now() - tb; } else { let c = 0; for (let i = 0; i < cw * chh; i += 997) c = (c * 31 + buf[off + i]) >>> 0; chk = (chk + c) >>> 0; } };
+    const drain = async all => { frames.sort((a, b) => a.timestamp - b.timestamp); while (frames.length > (all ? 0 : 4)) { const fr = frames.shift(); try { await one(fr); } finally { fr.close(); } } };
+    for (let k = k0; k <= kLast && !err; k++) { dec.decode(new EncodedVideoChunk({ type: !S.sync || S.sync[k] ? "key" : "delta", timestamp: Math.round(P[k] * 1e6), duration: Math.round(S.dur[k] / S.ts * 1e6), data: u8.subarray(S.off[k], S.off[k] + S.size[k]) })); while (dec.decodeQueueSize > 12 && !err) await new Promise(r => setTimeout(r, 0)); await drain(false); }
+    await dec.flush(); await drain(true); dec.close(); return { mode, ms: Math.round(performance.now() - t0), 解了: nDec, 要的: nW, 抄: Math.round(msCopy), 轉灰階: Math.round(msGray), chk, fmt, dims, err }; };
+  const out = []; for (const m of o.modes || ["dec", "full", "yonly", "roi", "gray", "gray2"]) { try { out.push(await run(m)); } catch (e) { out.push({ mode: m, err: String(e) }); } } return { keyGap: kW - k0, rows: out };
+};
+window.bench = async (file, hit, o) => { o = o || {}; const src = await (await fetch("clip.js")).text(); window.SWING = {}; (0, eval)(src); const u8 = new Uint8Array(await (await fetch(file)).arrayBuffer()), res = { main: await core(u8, hit, o) };
+  try { const code = "const SWING = {}; " + src + "\nconst core = " + core.toString() + "; onmessage = async e => { try { postMessage({ r: await core(e.data.u8, e.data.hit, e.data.o) }); } catch (x) { postMessage({ err: String(x) }); } };", w = new Worker(URL.createObjectURL(new Blob([code], { type: "text/javascript" }))); res.worker = await new Promise(r => { w.onmessage = e => r(e.data.r || { err: e.data.err }); w.onerror = e => r({ err: String(e.message || e) }); w.postMessage({ u8, hit, o }); }); w.terminate(); } catch (e) { res.worker = { err: String(e) }; }
+  return res; };
+</script>
