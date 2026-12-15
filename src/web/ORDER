@@ -24,7 +24,7 @@ swing/camera.js
 swing/camtest.js
 swing/open.js
 swing/strobe.js
-swing/save.js
+swing/save.js swing/lib.js
 swing/review.js
 boot.js
 page_tail.html

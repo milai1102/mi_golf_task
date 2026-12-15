@@ -402,3 +402,61 @@
 .sw-tsz button.on{background:#fff;color:#14532d}
 .sw-camrec .sw-tctl{display:none}
 .sw-wrap.sw-campz .sw-tctl{display:flex}
+
+/* 影片庫、錄完留在相機、暫停時的字（使用者 2026-12-15） */
+.sw-lthumb{grid-column:1;grid-row:1;justify-self:start;position:relative;width:58px;height:58px;padding:0;border-radius:12px;border:2px solid #fff;background:#2a2a2c;overflow:visible;cursor:pointer;touch-action:manipulation}
+.sw-lthumb[hidden]{display:none}
+.sw-lthumb img,.sw-lthumb>i{display:block;width:100%;height:100%;object-fit:cover;border-radius:10px}
+.sw-lthumb em{position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:4px;font-style:normal;font-size:13px;font-weight:800;color:#fff;white-space:nowrap}
+.sw-lthumb em.busy{color:#ffd60a}
+.sw-lthumb b{position:absolute;right:-8px;top:-8px;min-width:22px;height:22px;padding:0 5px;box-sizing:border-box;border-radius:11px;background:#ff3b30;color:#fff;font-size:13px;line-height:22px;text-align:center}
+.sw-camrec .sw-camov .sw-lthumb{display:none}
+.sw-cbot .sw-pz{grid-column:1;grid-row:1}
+.sw-cbot .sw-rec{grid-column:2;grid-row:1}
+.sw-cbot .sw-cxl{grid-column:3;grid-row:1}
+.sw-pend{grid-column:3;grid-row:1;justify-self:center;display:none;font:inherit;font-size:17px;font-weight:800;height:46px;padding:0 20px;border-radius:12px;border:2px solid #fff;background:transparent;color:#fff;cursor:pointer;touch-action:manipulation}
+.sw-campz .sw-camov .sw-pend{display:block}
+.sw-campz .sw-camov .sw-pz{visibility:hidden}
+.sw-campz .sw-camov .sw-rec.on i{width:62px;height:62px;border-radius:50%}
+.sw-camrec .sw-camov .sw-pz::after,.sw-camrec .sw-camov .sw-rec::after{position:absolute;left:50%;top:100%;transform:translateX(-50%);margin-top:6px;font-size:14px;font-weight:800;color:#fff;white-space:nowrap}
+.sw-camrec .sw-camov .sw-pz::after{content:"暫停"}
+.sw-camrec .sw-camov .sw-rec::after{content:"停止"}
+.sw-campz .sw-camov .sw-rec::after{content:"繼續錄影";font-size:17px;color:#ffd60a}
+.sw-lib{grid-column:1/3;width:100%;max-width:760px;margin:0 auto;box-sizing:border-box;padding:10px 12px 110px;position:relative}
+.sw-lhd{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;margin-bottom:6px}
+.sw-lhd>b{font-size:18px;font-weight:800;color:var(--ink)}
+.sw-lback{white-space:nowrap;justify-self:start;display:inline-flex;align-items:center;gap:4px;height:42px;padding:0 14px 0 8px;border-radius:999px;border:1.5px solid var(--border);background:var(--surface);color:var(--ink);font:inherit;font-size:15px;font-weight:700;cursor:pointer}
+.sw-lsel{justify-self:end;height:42px;padding:0 16px;border-radius:999px;border:1.5px solid var(--border);background:var(--surface);color:var(--ink);font:inherit;font-size:15px;font-weight:700;cursor:pointer}
+.sw-linfo{margin:0 2px 8px;font-size:13px;line-height:1.5;color:var(--ink2)}
+.sw-linfo.warn{color:#dc2626;font-weight:700}
+.sw-lgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.sw-lday{grid-column:1/-1;margin:10px 2px 2px;font-size:15px;font-weight:800;color:var(--ink)}
+.sw-lnone{grid-column:1/-1;margin:40px 8px;text-align:center;font-size:15px;line-height:1.6;color:var(--ink2)}
+.sw-lcard{position:relative;aspect-ratio:3/4;padding:0;border:0;border-radius:10px;overflow:hidden;background:#2a2a2c;cursor:pointer;touch-action:manipulation}
+.sw-lcard img,.sw-lcard .sw-lph{display:block;width:100%;height:100%;object-fit:cover}
+.sw-lcard .sw-ltx{position:absolute;left:0;right:0;bottom:0;display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:16px 7px 6px;background:linear-gradient(transparent,rgba(0,0,0,.78));color:#fff;text-align:left}
+.sw-lcard .sw-ltx b{font-size:15px;font-weight:800;font-variant-numeric:tabular-nums}
+.sw-lcard .sw-ltx small{font-size:12.5px;font-weight:700;white-space:nowrap}
+.sw-lcard em{position:absolute;left:6px;top:6px;padding:2px 7px;border-radius:999px;background:#f59e0b;color:#111;font-style:normal;font-size:12px;font-weight:800}
+.sw-lcard em.ok{background:rgba(0,0,0,.55);color:#fff}
+.sw-lcard .sw-lck{display:none;position:absolute;right:6px;top:6px;width:24px;height:24px;border-radius:50%;border:2px solid #fff;background:rgba(0,0,0,.35);box-sizing:border-box}
+.sw-lib.sel .sw-lck{display:block}
+.sw-lcard.on{outline:3px solid #16a34a;outline-offset:-3px}
+.sw-lcard.on .sw-lck{background:#16a34a}
+.sw-lcard.on .sw-lck::after{content:"";position:absolute;left:6px;top:2px;width:6px;height:11px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg)}
+.sw-lcard.busy{opacity:.55}
+.sw-lbar{position:fixed;left:0;right:0;bottom:0;z-index:50;display:flex;gap:10px;padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));background:var(--surface);border-top:1px solid var(--border)}
+.sw-lbar[hidden]{display:none}
+.sw-lbar button{flex:1;height:50px;border-radius:12px;border:0;font:inherit;font-size:16px;font-weight:800;cursor:pointer}
+.sw-lbar button:disabled{opacity:.4}
+.sw-lsv{background:#16a34a;color:#fff}
+.sw-ldl{background:transparent;color:#dc2626;border:1.5px solid #dc2626 !important}
+.sw-ldl.sure{background:#dc2626;color:#fff}
+.sw-ltoast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:70;max-width:86vw;padding:10px 16px;border-radius:12px;background:rgba(0,0,0,.86);color:#fff;font-size:15px;font-weight:700;text-align:center}
+.sw-lmodal{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(0,0,0,.62)}
+.sw-lmodal>div{display:flex;flex-direction:column;gap:12px;width:100%;max-width:340px;padding:22px 18px 16px;border-radius:18px;background:var(--surface);color:var(--ink);text-align:center}
+.sw-lmodal b{font-size:19px;font-weight:800;line-height:1.4;margin-bottom:4px}
+.sw-lmodal button{height:52px;border-radius:13px;font:inherit;font-size:17px;font-weight:800;cursor:pointer}
+.sw-lmodal .sw-lok{border:0;background:#16a34a;color:#fff}
+.sw-lmodal .sw-lno{border:1.5px solid var(--border);background:transparent;color:var(--ink)}
+@media (min-width:641px){.sw-lgrid{grid-template-columns:repeat(5,minmax(0,1fr))}}
