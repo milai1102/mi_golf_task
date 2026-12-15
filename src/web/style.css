@@ -87,4 +87,7 @@ body.tabs-top{padding-bottom:0!important}body.tabs-top .ptabs{position:sticky;to
 /* 明細表（issue #252）：桿數用和計分卡一樣的記號，爆桿整列淡紅，Double 的 ± 橘紅 */
 .rt .m.mk{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;font-size:13px;font-weight:600;margin:2px 0}
 .rt .m.mk.par{color:#0c8a0c}.rt tr.blowrow td{background:color-mix(in srgb,var(--down) 11%,transparent)}.rt td.dbl2{color:var(--down);font-weight:600}
+/* 桿弟的成績表（照打的順序）也用同一套記號（使用者 2026-12-15） */
+.cad-t .m.mk{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;font-size:14px;font-weight:600;margin:2px 0}.cad-t .m.mk.par{color:#0c8a0c}
+.cad-t tr.blowrow td{background:color-mix(in srgb,var(--down) 11%,transparent)}.cad-t td.dbl2,.cad-t td.bad{color:var(--down);font-weight:600}.cad-t td.good{color:#0c8a0c;font-weight:600}
 
