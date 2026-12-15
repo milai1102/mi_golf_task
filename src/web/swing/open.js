@@ -1,6 +1,6 @@
   /* ---- 選了影片：分析後加進清單（可以再加第二段影片，拿來和第一段比較） ---- */
   const fileZoom = f => { const m = /_z(\d{2,3})(?=[._])/.exec((f && f.name) || ""); const z = m ? +m[1] / 100 : 1; return z > 0.3 && z < 1 ? z : 1; };
-const open = async (file, direct) => { if (!ST.libOpening) ST.libCur = null;
+const open = async (file, direct) => { if (!ST.libOpening) ST.libCur = null; if (!direct) ST.logMark = MILOG.mark();
     if (ST.camStop && !direct) { try { ST.camStop(); } catch (e) {} } if (!direct) ST.rawRec = null; ST.vids.forEach(v => { if (v.bg && !ST.cmpWith) v.bg.x = true; }); ST.tok.x = true; const tok = ST.tok = { x: false }; halt();
     /* 從主畫面選了新的影片（或錄了新的）：先把舊影片整個放掉再開始。手機同時開著好幾支影片，新的那一支可能解不出來、分析到一半出錯，
        結果畫面又回到舊影片（使用者 2026-12-08 20:25：先處理 3 秒那段，回主畫面選第二段，出來的還是原來那 3 秒）。放掉之後不管成功失敗，都不可能再看到舊的 */

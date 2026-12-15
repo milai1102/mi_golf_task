@@ -10,7 +10,7 @@ Y4M = sys.argv[1]; SECS = float(sys.argv[2]); WANT = int(sys.argv[3]); CPU = flo
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(args=["--autoplay-policy=no-user-gesture-required", "--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream", "--use-file-for-fake-video-capture=" + Y4M])
-        ctx = await b.new_context(viewport={"width": 393, "height": 740}, permissions=["camera"]); pg = await ctx.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)[:200]))
+        ctx = await b.new_context(viewport={"width": 393, "height": 740}, permissions=["camera"]); await ctx.add_init_script("try{localStorage.setItem('mi-swing-debug','1')}catch(e){}"); pg = await ctx.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)[:200]))
         await pg.goto("http://localhost:8765/reports/swing.html"); await pg.evaluate("o=>{localStorage.setItem('__swing_delegate','CPU');localStorage.setItem('__tj_noauto','1');if(location.hash!=='#x')localStorage.setItem('__tj_dbg','1');if(o)localStorage.setItem('__tj_norec','1')}", OFF); await pg.reload(); await pg.wait_for_timeout(1500)
         if CPU > 1:
             cdp = await ctx.new_cdp_session(pg); await cdp.send("Emulation.setCPUThrottlingRate", {"rate": CPU})

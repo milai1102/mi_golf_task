@@ -2,7 +2,7 @@
      畫質、解析度、每秒格數、聲音都和原檔一樣；每一桿在新檔案裡的時間寫在 moov/udta/MIsw（JSON），第二階段研究直接讀。
      不重新壓縮的限制：每一段只能從「關鍵格」開始、在下一個關鍵格之前結束（一段最多早 / 晚一個關鍵格間隔，iPhone 約 0.2–0.5 秒）。
      第一格一律放在第 0 秒（原檔「先空 0.04 秒」的編輯清單會讓播放器、照片的縮圖一開頭是黑的，使用者 2026-12-13 23:16）。
-     SWING.mp4Cut(head, segs, meta) 是純計算：head＝檔案開頭到 moov 結束之前用得到的盒子（ftyp、moov 的位元組），segs＝[{t0,t1}]（原檔的秒），
+     SWING.mp4Cut(head, segs, meta, log) 是純計算（log＝要寫進 moov/udta/MIlg 的除錯紀錄文字，可以不給）：head＝檔案開頭到 moov 結束之前用得到的盒子（ftyp、moov 的位元組），segs＝[{t0,t1}]（原檔的秒），
      回傳 { head: Uint8Array（新檔的 ftyp+moov+mdat 頭）, ranges: [[原檔位移, 長度]…]（照順序接在 head 後面）, segs: [{s0, s1, at, d}] } ----
      node 測試：node tests/clip_cut.js 原檔 輸出 t0-t1,t0-t1 */
   let track = null;
@@ -37,7 +37,7 @@
       for (const t of moov.kids.filter(k => k.t === "trak")) { const S = samples(t); if (!S || S.type !== "vide" || !S.N) continue; const stsd = kid(kid(kid(kid(t, "mdia"), "minf"), "stbl"), "stsd").raw, tk = kid(t, "tkhd").raw, TK = R(tk), m0 = tk[0] === 1 ? 52 : 40, a = TK.i32(m0) / 65536, b = TK.i32(m0 + 4) / 65536;
         const fmt = String.fromCharCode(stsd[12], stsd[13], stsd[14], stsd[15]); let cfg = null; for (let p = 16; p + 8 < stsd.length; p++) { const ty = String.fromCharCode(stsd[p + 4], stsd[p + 5], stsd[p + 6], stsd[p + 7]); if (ty === "avcC" || ty === "hvcC" || ty === "vpcC") { const sz = R(stsd).u32(p); cfg = { type: ty, raw: stsd.slice(p + 8, p + sz) }; break; } }
         const pres = i => (S.dts[i] + S.cto[i] - S.mt) / S.ts + (S.emptyMv || 0) / mts; return { S, fmt, cfg, rot: Math.round(Math.atan2(b, a) * 180 / Math.PI / 90) * 90 % 360, pres }; } return null; };
-    return (head, segs, meta) => {
+    return (head, segs, meta, log, logMax) => {
       const top = tree(head, 0, head.length), ftyp = top.find(n => n.t === "ftyp"), moov = top.find(n => n.t === "moov"); if (!moov) return { err: "找不到 moov" };
       const mvhd = kid(moov, "mvhd"), MV = R(mvhd.raw), mts = mvhd.raw[0] === 1 ? MV.u32(20) : MV.u32(12);
       const traks = moov.kids.filter(k => k.t === "trak").map(t => ({ t, S: samples(t) })).filter(x => x.S && (x.S.type === "vide" || x.S.type === "soun"));
@@ -74,6 +74,9 @@
       const map = t => { for (const sg of outSeg) if (t >= sg.s0 - 1e-3 && t <= sg.s1 + 1e-3) return +(sg.at + t - sg.s0).toFixed(3); return null; };
       const info = Object.assign({ v: 1, segs: outSeg.map(sg => ({ at: +sg.at.toFixed(3), d: +sg.d.toFixed(3), src: +sg.s0.toFixed(3) })) }, meta && meta(map) || {});
       const js = new TextEncoder().encode(JSON.stringify(info)); let ud = kid(moov, "udta"); if (!ud) { ud = { t: "udta", kids: [] }; moov.kids.push(ud); } ud.kids = ud.kids.filter(c => c.t !== "MIsw"); ud.kids.push({ t: "MIsw", raw: js });
+      /* 除錯紀錄寫在旁邊的 MIlg（UTF-8 文字；使用者 2026-12-16：存檔時就寫進檔案，上傳影片就一起到）。原檔已經有的接在前面，最多 logMax 個位元組（留後面的）；沒有紀錄就不寫 */
+      if (log) { const old = ud.kids.find(c => c.t === "MIlg"), enc = new TextEncoder().encode(String(log)), lim = logMax || 200000; let b = enc; if (old && old.raw && old.raw.length) { b = new Uint8Array(old.raw.length + 1 + enc.length); b.set(old.raw, 0); b[old.raw.length] = 10; b.set(enc, old.raw.length + 1); }
+        if (b.length > lim) { let c = b.length - lim; while (c < b.length && b[c] !== 10) c++; b = b.subarray(Math.min(c + 1, b.length)); } ud.kids = ud.kids.filter(c => c.t !== "MIlg"); if (b.length) ud.kids.push({ t: "MIlg", raw: b }); }
       moov.kids = moov.kids.filter(c => c.t !== "trak" || traks.some(x => x.t === c)).filter(c => c.t !== "mvex");
       const parts = [ftyp, moov].filter(Boolean), hl = parts.reduce((a, n) => a + size(n), 0) + 8, base = hl;
       traks.forEach(x => { const r = x.stco.raw, w = R(r), n = w.u32(4); for (let j = 0; j < n; j++) { const v = w.u32(8 + 4 * j) + base, q = 8 + 4 * j; r[q] = v >>> 24; r[q + 1] = (v >>> 16) & 255; r[q + 2] = (v >>> 8) & 255; r[q + 3] = v & 255; } });
@@ -84,4 +87,6 @@
   })();
   /* 讀檔案裡寫的 MIsw（剪接過的檔案、第二階段用） */
   const mp4Info = head => { const b = head; for (let i = 4; i + 4 < b.length; i++) if (b[i] === 77 && b[i + 1] === 73 && b[i + 2] === 115 && b[i + 3] === 119) { const sz = ((b[i - 4] << 24) | (b[i - 3] << 16) | (b[i - 2] << 8) | b[i - 1]) >>> 0; try { return JSON.parse(new TextDecoder().decode(b.subarray(i + 4, i - 4 + sz))); } catch (e) { return null; } } return null; };
-  Object.assign(SWING, { mp4Cut, mp4Info, mp4Track: h => track(h) });
+  /* 讀檔案裡寫的 MIlg（除錯紀錄的文字），沒有就 null */
+  const mp4Log = head => { const b = head; for (let i = 4; i + 4 < b.length; i++) if (b[i] === 77 && b[i + 1] === 73 && b[i + 2] === 108 && b[i + 3] === 103) { const sz = ((b[i - 4] << 24) | (b[i - 3] << 16) | (b[i - 2] << 8) | b[i - 1]) >>> 0; if (sz < 8 || i - 4 + sz > b.length) continue; try { return new TextDecoder().decode(b.subarray(i + 4, i - 4 + sz)); } catch (e) { return null; } } return null; };
+  Object.assign(SWING, { mp4Log, mp4Cut, mp4Info, mp4Track: h => track(h) });

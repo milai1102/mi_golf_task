@@ -55,6 +55,7 @@
 | 「顏色改一下」 | `src/web/style.css`（深色模式的變數在 `@media (prefers-color-scheme:dark)` 和 `:root[data-theme=dark]` 兩處，要一起改） |
 | 「球場名字顯示英文」 | `data/raw/course_names.csv` 加一列：`Garmin 英文名,中文全名,簡稱` |
 | 「我想加一張新的圖」 | 在 `src/report/stats.py` 寫一個 `section_xxx(con)`，回傳 `{id, title, note, kind, data, table}`；`kind` 用現有的畫法（`trend`、`stack`、`rate`、`pair`、`heat`…，在 `src/web/charts.js` 的 `DRAW`）；加進 `src/report/pages.py` 的清單和 `NAV_SHORT`。新圖先放 `MORE`，使用者看過說重要才移到 `DATA` |
+| 「把錄影頁的除錯紀錄送到自己的伺服器」 | 不用改程式。伺服器準備一個上傳頁（https，例如 `https://你的網域/u?k=token`）和同一個來源的 `POST /log?k=token`（收純文字，要回 `Access-Control-Allow-Origin` 允許你的網站）；把錄影頁的網址後面加上 `#up=` ＋ 編碼過的上傳頁網址（`encodeURIComponent`）當成連結。手機的除錯模式開著時，點這個連結會先把保留的全部紀錄送到 `/log`，再跳到上傳頁；沒開就只跳過去。程式在 `src/web/swing/dbglog.js` 的 `MILOG.up`，不寫死任何網域 |
 | 「我不需要桿弟」 | `src/build_report.py` 的 `pages` 和 `tabs` 拿掉 `caddie.html` |
 
 ## 不要做的事

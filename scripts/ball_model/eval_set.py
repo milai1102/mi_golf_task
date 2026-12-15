@@ -35,7 +35,7 @@ GRAB = """()=>({w:window.__swing.video?window.__swing.video.videoWidth:0,h:windo
 
 
 async def one(b, f):
-    pg = await (await b.new_context(viewport={"width": 393, "height": 760})).new_page()
+    ctx = await b.new_context(viewport={"width": 393, "height": 760}); await ctx.add_init_script("try{localStorage.setItem('mi-swing-debug','1')}catch(e){}"); pg = await ctx.new_page()
     errs = []
     pg.on("pageerror", lambda e: errs.append(str(e)[:200]))
     if "--cpu" in sys.argv:  # 模擬比較慢的手機：CPU 慢 N 倍（Chrome DevTools 的節流）
