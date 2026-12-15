@@ -63,9 +63,10 @@
   const pred = (p, t, e) => { const den = 1 + p[2] * t; return [p[0] * t / den, (p[1] * t + e * t * t) / den]; };
   /* B：候選（座標相對球座）[格, t, U, Y, 面積, 長寬比, 峰值]。回傳最好的 (a,b,c)、對得上的候選 */
   const ransac = (B, e, fd, r, h, rand) => {
-    let best = null; const n = B.length, tol0 = Math.max(4, 0.7 * r), RB = B.map(b => Math.sqrt(b[4] / Math.PI)), WT = B.map(b => Math.min(2, Math.max(0.3, b[6] / 40))), fr = B.map(b => b[0] | 0), fmax = Math.max(...fr) + 1, ww = new Float32Array(fmax), st = new Int32Array(fmax), es = new Uint8Array(fmax), U = Float64Array.from(B, b => b[2]), Y = Float64Array.from(B, b => b[3]), AS = Float64Array.from(B, b => b[5]), tol2 = tol0 * tol0; let stamp = 0;
-    const okAt = (p, t, j) => { const den = 1 + p[2] * t[j], u = p[0] * t[j] / den, y = (p[1] * t[j] + e * t[j] * t[j]) / den; if (Math.hypot(u - B[j][2], y - B[j][3]) >= tol0) return false; const rat = RB[j] / (r / den); return rat > 0.45 && rat < (t[j] < 0.1 ? 5 : 3) && (t[j] < 0.12 || B[j][5] < 2.1); };
-    for (const dt of [-1, -0.5, 0]) {
+    let best = null; const n = B.length, tol0 = Math.max(4, 0.7 * r, fd > 0.025 ? 0.014 * h : 0), RB = B.map(b => Math.sqrt(b[4] / Math.PI)), WT = B.map(b => Math.min(2, Math.max(0.3, b[6] / 40))), fr = B.map(b => b[0] | 0), fmax = Math.max(...fr) + 1, ww = new Float32Array(fmax), st = new Int32Array(fmax), es = new Uint8Array(fmax), U = Float64Array.from(B, b => b[2]), Y = Float64Array.from(B, b => b[3]), AS = Float64Array.from(B, b => b[5]), TL = Float64Array.from(B, b => Math.max(tol0, 0.03 * Math.hypot(b[2], b[3]))); let stamp = 0; /* 容許的誤差跟著離球座的距離放寬：簡化的式子（沒有阻力、尺度照人估）飛遠了會差到十幾像素 */
+    const okAt = (p, t, j) => { const den = 1 + p[2] * t[j], u = p[0] * t[j] / den, y = (p[1] * t[j] + e * t[j] * t[j]) / den; if (Math.hypot(u - B[j][2], y - B[j][3]) >= TL[j]) return false; const rat = RB[j] / (r / den); return rat > 0.45 && rat < (t[j] < 0.1 ? 5 : 3) && (t[j] < 0.12 || B[j][5] < 2.1); };
+    /* 每秒 30 格時球第一格就飛了上百像素，離開的時間差四分之一格就對不上，所以切細一點 */
+    for (const dt of (fd > 0.025 ? [-1, -0.75, -0.5, -0.25, 0] : [-1, -0.5, 0])) {
       const t = B.map(b => b[1] + (1 + dt) * fd), tA = Float64Array.from(t); let pr = []; for (let i = 0; i < n; i++) { if (t[i] >= 0.3) continue; for (let j = 0; j < n; j++) { const d = t[j] - t[i]; if (d > 1.5 * fd && d < 0.3) pr.push(i * 65536 + j); } }
       if (!pr.length) continue; const MAXP = 6000; if (pr.length > MAXP) { for (let i = 0; i < MAXP; i++) { const j = i + Math.floor(rand() * (pr.length - i)), x = pr[i]; pr[i] = pr[j]; pr[j] = x; } pr = pr.slice(0, MAXP); }
       for (const q of pr) {
@@ -73,7 +74,7 @@
         const p = TJ.lstsq(rows, y, 3, 1e-6); if (!p || !(p[2] > 0.05 && p[2] < 12 && p[1] < -0.15 * h && Math.abs(p[0]) < 1.3 * Math.abs(p[1]))) continue;
         /* 大小要對：球越遠越小；一格只算一次；要從很早就對得上（頭 0.12 秒內至少兩格） */
         let nf = 0, ne = 0, sc = 0; const pa = p[0], pb = p[1], pc = p[2]; stamp++;
-        for (let j = 0; j < n; j++) { const tj = tA[j], den = 1 + pc * tj, du = pa * tj / den - U[j]; if (du >= tol0 || du <= -tol0) continue; const dy = (pb * tj + e * tj * tj) / den - Y[j]; if (du * du + dy * dy >= tol2) continue; const rat = RB[j] * den / r; if (!(rat > 0.45 && rat < (tj < 0.1 ? 5 : 3) && (tj < 0.12 || AS[j] < 2.1))) continue; const f = fr[j]; if (st[f] !== stamp) { st[f] = stamp; ww[f] = 0; nf++; es[f] = 0; } if (WT[j] > ww[f]) { sc += WT[j] - ww[f]; ww[f] = WT[j]; } if (tj < 0.13 && !es[f]) { es[f] = 1; ne++; } }
+        for (let j = 0; j < n; j++) { const tj = tA[j], den = 1 + pc * tj, du = pa * tj / den - U[j], tl = TL[j]; if (du >= tl || du <= -tl) continue; const dy = (pb * tj + e * tj * tj) / den - Y[j]; if (du * du + dy * dy >= tl * tl) continue; const rat = RB[j] * den / r; if (!(rat > 0.45 && rat < (tj < 0.1 ? 5 : 3) && (tj < 0.12 || AS[j] < 2.1))) continue; const f = fr[j]; if (st[f] !== stamp) { st[f] = stamp; ww[f] = 0; nf++; es[f] = 0; } if (WT[j] > ww[f]) { sc += WT[j] - ww[f]; ww[f] = WT[j]; } if (tj < 0.13 && !es[f]) { es[f] = 1; ne++; } }
         if (nf < 4 || ne < 2) continue; if (!best || sc > best[0]) best = [sc, p, dt];
       }
     }
@@ -91,7 +92,8 @@
     const tq = (a.teeQ && !a.nearG) ? a.teeQ : tee(G, ts, W, H, bx, by, rb); if (!tq) { r.why = "球座上找不到球"; return r; } if (tq.i0 + Math.floor(0.5 / fd) >= G.length) { r.why = "球離開之後的畫格不夠"; r.dep = ts[tq.i0]; return r; }
     const x0 = tq.x0, y0 = tq.y0, i0 = tq.i0; r.dep = ts[i0]; r.tee = [x0 + off[0], y0 + off[1]]; let B = blobs(G, ts, W, H, i0, x0, y0, rb, h, fd); r.nb = B.length; if (B.length < 4) { r.why = "沒有候選"; return r; }
     B = B.filter(b => Math.hypot(b[2] - x0, b[3] - y0) > 2 * rb); const e = 0.5 * G_ * r.g.pxm; let q = null, Bq = null, seed = 1; const rand = () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
-    for (const sgn of [1, -1]) { const Bs = B.filter(b => b[6] === sgn); if (Bs.length < 4) continue; const qq = ransac(Bs.map(b => [b[0], b[1], b[2] - x0, b[3] - y0, b[4], b[5], b[7]]), e, fd, rb, h, rand); if (qq && (!q || qq.w > q.w)) { q = qq; Bq = Bs; } }
+    /* 亮的、暗的各配一次，再混在一起配一次，取對得上最多的（球從深色的背景飛進天空，會從比背景亮變成比背景暗） */
+    for (const sgn of [1, -1, 0]) { const Bs = sgn ? B.filter(b => b[6] === sgn) : B; if (Bs.length < 4) continue; const qq = ransac(Bs.map(b => [b[0], b[1], b[2] - x0, b[3] - y0, b[4], b[5], b[7]]), e, fd, rb, h, rand); if (qq && (!q || qq.w > q.w)) { q = qq; Bq = Bs; } }
     if (!q) { r.why = "配不出軌跡"; return r; } const sel = q.sel.slice().sort((i, j) => q.t[i] - q.t[j]), pts = sel.map(j => [ts[i0] + Bq[j][1], Bq[j][2] + off[0], Bq[j][3] + off[1], Bq[j][7], Bq[j][6]]); let span = 0; pts.forEach(p => { span = Math.max(span, Math.hypot(p[1] - r.tee[0], p[2] - r.tee[1]) / h); });
     Object.assign(r, { ok: true, pts, p: q.p, dtf: q.dt, n2: pts.length, w: q.w, t0: pts[0][0], t1: pts[pts.length - 1][0], fd, span, dur: pts[pts.length - 1][0] - r.dep, tl: r.dep - (1 + q.dt) * fd, ms: Date.now() - t0 }); r.found = pts.length >= 5 && span >= 0.08 && q.w >= 6; r.grade = r.found ? "B" : "-"; return r;
   };
