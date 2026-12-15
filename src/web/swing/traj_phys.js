@@ -102,7 +102,7 @@
   TJ.physOf = (how, r, env) => {
     const t0 = Date.now(), R = { W: env.W, H: env.H, zoom: env.zoom, g: r.g, S: r.S || 1, tee: r.tee || env.ball, sky: env.sky }; let pts = r.pts.map(p => p.slice());
     if (how === "far") { const idx = []; pts.forEach(p => { let b = -1, bd = 1e9; env.ts.forEach((t, i) => { if (env.G[i] && Math.abs(t - p[0]) < bd) { bd = Math.abs(t - p[0]); b = i; } }); idx.push(b); }); const sh = TJ.shake(env.G, env.ts, env.W, env.H, env.sky || env.H / 2, idx); if (sh.size >= 0.5 * idx.length) { let last = null; const got = idx.map(i => sh.get(i) || null); for (let i = 0; i < got.length; i++) { if (got[i]) last = got[i]; else { let nx = null; for (let j = i + 1; j < got.length; j++) if (got[j]) { nx = got[j]; break; } got[i] = last || nx || [0, 0]; } } pts = pts.map((p, i) => [p[0], p[1] - got[i][0], p[2] - got[i][1]]); } const k = moving(pts, R.S); pts = pts.filter((p, i) => k[i]); }
-    if (pts.length < 4) return null; let q; try { q = how === "near" ? TJ.fitPhys(R, pts, r.tl, false) : TJ.fitPhys(R, pts, -0.03, true, env.prior, 0.03); } catch (e) { return { err: String(e) }; }
+    if (pts.length < 4) return null; let q; try { if (how === "near") { q = TJ.fitPhys(R, pts, r.tl, false); /* 每秒 30 格時球離開的時間只知道到半格，固定住會配出很怪的解：配不好就讓時間自己動、用切球的常態拉住 */ if (r.fd > 0.025 && (!good(q) || q.frac < 0.8 || q.speed < 4)) { const q2 = TJ.fitPhys(R, pts.map(p => [p[0] - r.dep, p[1], p[2]]), -0.03, true, env.prior, 0.03); q2.t0 += r.dep; q2.tlast += 0; if (good(q2) && (!good(q) || q2.nin > q.nin || q.speed < 4)) q = q2; } } else q = TJ.fitPhys(R, pts, -0.03, true, env.prior, 0.03); } catch (e) { return { err: String(e) }; }
     q.method = how; q.found = good(q); q.prior = env.prior || null; q.sky = env.sky; q.ms = Date.now() - t0; return q;
   };
   /* 不出離譜的數字（使用者 2026-12-15：能不能給別人用，關鍵是會不會出現太離譜的錯；差一兩成沒關係） */
@@ -110,7 +110,7 @@
     q.trust = q.det >= 0.05 ? "meas" : "prior";
     if (prior && prior.kind === "full") { const typ = TJ.typYd(prior), ra = q.carry_yd / typ; q.typ_yd = typ; if ((typ >= 170 && ra < 0.35) || ra > 1.35 || (ra < 0.6 && q.det < 0.3 && q.tlast < 0.8)) q.trust = "none"; }
     /* 切球不會飛超過 75 碼；起飛角不到 5° 的是認錯的東西（桿頭、地上滾的） */
-    if ((prior && prior.kind === "chip" && q.carry_yd > 75) || q.elev < 5 || q.carry_yd < 1) q.trust = "none";
+    if ((prior && prior.kind === "chip" && q.carry_yd > 75) || (q.method === "far" && q.elev < 5)) q.trust = "none";
     const P = q.pts.filter((p, i) => q.inl[i]); let it = 0; P.forEach((p, i) => { if (p[2] < P[it][2]) it = i; }); const apex = it < P.length - 3 && P[P.length - 1][2] - P[it][2] > 4 * (S || 1); q.grade = apex || q.tlast >= 0.8 ? "A" : "B"; q.seen = q.tlast; return q;
   };
   /* 一桿從頭到尾。a：G（灰階畫格）、ts（相對擊球的秒）、W、H、ball、h（站姿高度）、feet（兩腳的 x，算站多遠）、pose、bg（RGBA，找地平線）、zoom */
@@ -129,4 +129,19 @@
     let best = null; cands.forEach(q => { if (!best || (q.found ? 1 : 0) > (best.found ? 1 : 0) || (q.found === best.found && q.nin > best.nin)) best = q; }); const nq = cands.find(q => q.method === "near" && q.found), fq = cands.find(q => q.method === "far" && q.found); if (nq && !(fq && fq.tlast >= 0.8)) best = nq;
     if (best && best.found) { TJ.trust(best, prior, (out.far && out.far.S) || 1); out.phys = best; } else out.cand = best; out.ms.all = Date.now() - t0; return out;
   };
+  /* 一桿的第一段（畫格到擊球後 1.5 秒）：找球座上的球和它離開的那一格 → 追球、配飛行模型。a 另外要 guess（骨架推的球位）、chip、aR（站姿那一格相對擊球的秒）。
+     切球：姿勢抓的擊球時間會差到 1 秒，所以畫格多帶前面 2 秒，找到球離開的時間之後，ts 整個改成以那一刻為準（shift），太早的畫格丟掉。
+     回傳 { r, go（要不要接著解後面的畫格）, shift, bad } */
+  TJ.shot1 = a => {
+    const G = a.G, ts = a.ts, t0 = Date.now(), out = { shift: 0 }; let tf = null;
+    /* 切球：球可能比姿勢抓的擊球時間早 1 秒就打出去了（那時「站姿那一格」球已經不在），打完 1 秒多又撥下一顆過來。
+       所以「之前」用最前面的畫格，「之後」從早到晚試幾個時間，第一個確認得到（那裡的對比真的消失）的就用 */
+    if (a.chip) { const last = ts[ts.length - 1] - 0.03; let first = null; for (const tp of [-0.3, 0.4, 1.0, last]) { if (tp > last + 1e-6) continue; const r1 = TJ.teeFind(G, ts, a.W, a.H, a.guess, a.h, null, { pre: [ts[0] - 0.01, ts[0] + 0.3], post: tp, dep: [-2.0, Math.min(1.0, tp)] }); if (r1 && !first) first = r1; if (r1 && r1.q) { tf = r1; break; } } tf = tf || first; }
+    else tf = TJ.teeFind(G, ts, a.W, a.H, a.guess, a.h, null, null); out.msTee = Date.now() - t0; if (!tf) { out.bad = "找不到球座上的球"; return out; }
+    if (a.chip && tf.q) { const sh = ts[Math.max(0, tf.q.i0 - 1)]; if (Math.abs(sh) > 0.03) { for (let i = 0; i < ts.length; i++) ts[i] -= sh; (a.pose || []).forEach(q => { q.t -= sh; }); let k0 = 0; while (k0 < ts.length - 20 && ts[k0] < -0.62) k0++; if (k0) { G.splice(0, k0); ts.splice(0, k0); tf.q.i0 -= k0; } out.shift = sh; } }
+    const r = out.r = TJ.run(Object.assign({}, a, { ball: tf.ball, teeQ: tf.q })); r.tee = tf; r.zoom = a.zoom;
+    out.go = !!(r.far && r.far.found && r.far.t1 > ts[ts.length - 1] - 0.3 && (!r.phys || r.phys.method === "far")); return out;
+  };
+  /* 第二段：後面的畫格解出來之後，遠的那條接著追、重新配 */
+  TJ.shot2 = (r, G, ts, W, H) => { if (!(r.far && r.far.found)) return r; const f = TJ.farFinish(r.far, G, ts, W, H), q = f.found && TJ.physOf("far", f, { G, ts, W, H, zoom: r.zoom, ball: r.ball, sky: r.sky, prior: r.prior }); if (q && !q.err && q.found) { TJ.trust(q, r.prior, f.S); r.phys = q; } return r; };
 })();
