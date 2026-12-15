@@ -1,5 +1,5 @@
 """錄影頁「軌跡」的測試：開一段影片 → 進回看 → 每一桿按「軌跡」→ 印出結果、每一步花多久，截圖。
-用法：python3 tests/swing_traj.py 影片.mp4 [輸出資料夾] [--cpu N] [--w 393] [--max 桿數] [--dark] [--dbg] [--json 結果檔]（--dbg：結果檔多帶每一桿的輸入，給 scripts/traj/dump_web.py 倒成 node 可以重跑的畫格）
+用法：python3 tests/swing_traj.py 影片.mp4 [輸出資料夾] [--cpu N] [--w 393] [--max 桿數] [--dark] [--auto] [--nowk] [--dbg] [--json 結果檔]（預設關掉背景先算、一桿一桿按；--auto：讓背景先算完再按；--nowk：不用 Worker；--dbg：結果檔多帶每一桿的輸入，給 scripts/traj/dump_web.py 倒成 node 可以重跑的畫格）
 要先在 repo 根目錄開 python3 -m http.server 8765。影片用 data/swing/.acc/ 裡轉好的（headless Chromium 解不了 HEVC）。"""
 import asyncio, json, os, sys, time
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../scripts/ball_model"))
@@ -10,12 +10,18 @@ async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(channel=browser_channel(), args=["--autoplay-policy=no-user-gesture-required"]); pg = await (await b.new_context(viewport={"width": w, "height": 760 if w < 700 else 800}, color_scheme="dark" if "--dark" in a else "light")).new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)[:300]))
         if "--cpu" in a: cdp = await pg.context.new_cdp_session(pg); await cdp.send("Emulation.setCPUThrottlingRate", {"rate": float(a[a.index("--cpu") + 1])})
-        await pg.goto("http://localhost:8765/reports/swing.html"); await pg.evaluate("d=>{localStorage.setItem('__swing_delegate','CPU'); if(d) localStorage.setItem('__tj_dbg','1')}", "--dbg" in a); await pg.reload(); await pg.wait_for_timeout(300)
+        await pg.goto("http://localhost:8765/reports/swing.html"); await pg.evaluate("d=>{localStorage.setItem('__swing_delegate','CPU'); if(d[0]) localStorage.setItem('__tj_dbg','1'); if(d[1]) localStorage.setItem('__tj_noauto','1'); if(d[2]) localStorage.setItem('__tj_nowk','1')}", ["--dbg" in a, "--auto" not in a, "--nowk" in a]); await pg.reload(); await pg.wait_for_timeout(300)
         await pg.set_input_files(".sw-wrap input[type=file]", f); await pg.locator(".sw-cf .sw-save").wait_for(timeout=60000); await pg.locator(".sw-cf .sw-save").click()
         for i in range(600):
             await pg.wait_for_timeout(1000)
             if await pg.evaluate("()=>window.__swing.items.length>0 && !document.querySelector('.sw-ov')"): break
         n = await pg.evaluate("()=>window.__swing.items.filter(x=>!x.whole).length"); print("桿數", n, flush=True); R = []
+        if "--auto" in a:  # 背景先算：等全部算完，再按「軌跡」，量按下去到出現要多久
+            t0 = time.time()
+            for i in range(900):
+                await pg.wait_for_timeout(500)
+                if await pg.evaluate("()=>window.__swing.items.filter(x=>!x.whole).every(x=>x.s.tj)"): break
+            print("背景全部算完 %.1f 秒" % (time.time() - t0), flush=True)
         for k in range(min(n, mx)):
             await pg.evaluate("k=>{const b=document.querySelectorAll('.sw-list button')[k]; b&&b.click()}", k); await pg.wait_for_timeout(500); t0 = time.time(); await pg.locator(".sw-acts button", has_text="軌跡").click()
             for i in range(300):

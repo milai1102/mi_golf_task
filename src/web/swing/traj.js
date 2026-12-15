@@ -2,7 +2,8 @@
    輸入：擊球前後的灰階畫格（原解析度）、每一格相對擊球的秒數、球的位置、站姿高度、骨架。
    做法：每一格找「只有這一格才出現在那裡」的小點 → 從球的位置出發，用投影後的拋物線串成一條 → 回原始畫面沿著線往後追、往前補。
    和離線版不同的地方（為了快，結果對過）：候選點只找到擊球後 1.2 秒（之後靠沿線追）；擊球前的背景只算一次；亂數不同。 */
-(() => {
+/* 包成一個函式放進 SWING.tjMods：網頁把這幾段的原始碼丟進 Worker 執行（算的時候畫面不會停住），node 測試照舊直接執行 */
+(SWING.tjMods = SWING.tjMods || []).push(function () {
   const TJ = SWING.traj = {}, E1MAX = 0.08, E2MAX = 0.05, DMIN = 14, Z0F = 3.5, ZC = 5.0, RING = 0.55;
   const rng = seed => () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   const r101 = (i, n) => { if (n === 1) return 0; while (i < 0 || i >= n) i = i < 0 ? -i : 2 * n - 2 - i; return i; };
@@ -265,4 +266,5 @@
     let span = 0, it = 0; pts.forEach((q, i) => { span = Math.max(span, Math.hypot(q[1] - pts[0][1], q[2] - pts[0][2]) / r.g.h); if (q[2] < pts[it][2]) it = i; }); r.span = span; r.t0 = pts[0][0]; r.t1 = pts[pts.length - 1][0]; r.dur = r.t1 - r.t0;
     r.apex = it < pts.length - 3 && pts[pts.length - 1][2] - pts[it][2] > 4 * r.S; r.found = pts.length >= 5 && span >= 0.06; r.grade = r.found ? (r.apex || r.dur >= 0.8 ? "A" : "B") : "-"; return r;
   };
-})();
+});
+SWING.tjMods[SWING.tjMods.length - 1]();
