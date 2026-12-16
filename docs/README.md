@@ -7,6 +7,7 @@
 | [guide/使用說明.md](guide/使用說明.md) | 桿弟的使用說明：預覽／正式／補登三種模式、三個情境、讓輸入沒有壓力 |
 | [guide/SETUP.md](guide/SETUP.md) | 給 AI 的操作手冊：把專案換成新使用者自己的 Garmin 資料 |
 | [guide/CUSTOMIZE.md](guide/CUSTOMIZE.md) | 給 AI 的修改手冊：使用者想改網站的哪裡，要改哪個檔 |
+| [guide/open_use.md](guide/open_use.md) | 讓一般球友在網站上用自己的資料：資料留在手機、Garmin 匯入、分階段計畫與可行性（2026-12-16，還沒動工） |
 | [guide/requirements.md](guide/requirements.md) | 要回答的問題、清理規則、各指標目前的定義與理由、待定義 |
 | [guide/findings.md](guide/findings.md) | 已確定的分析結論（對應的圖已移到「更多分析」） |
 | [guide/ai_caddie.md](guide/ai_caddie.md) | AI 桿弟的設計：攻略引擎、路線、落點、記桿 |

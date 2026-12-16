@@ -8,4 +8,6 @@
 
 不確定就把 `check_setup.py` 的結果給使用者看，問他是哪一種。
 
+這條「換成自己的資料、架自己的網站」的路是給會用 AI 助理的人。專案的主要使用者是**一般球友**，他們直接用 GitHub Pages 的網站，不會走到這裡；讓一般球友在網站上放自己資料的設計在 `docs/guide/open_use.md`。
+
 共同規則：資料單向流動 `data/raw → data/rounds → data/processed → reports`，只能改 `data/rounds/` 和設定檔；不代填密碼；不把金鑰或密碼寫進檔案。
