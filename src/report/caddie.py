@@ -6,7 +6,7 @@ from .rounds import _geofit, _inside
 CADDIE_BAG = CFG.get("bag", [])     # 一號木只在發球台、54 度只在沙坑（JS 端判斷）
 CADDIE_EDGES = [0, 10, 20, 30, 40, 60, 80, 100, 125, 150, 175, 200, 250, 300, 350, 400, 450, 700]   # 離旗桿（碼）的分組
 # 「我設定的距離」（使用者 2026-12-16：一般球友打開桿弟就能用、也能試「照目標打會怎樣」）：可以選的球桿、預設距離（碼）、預設帶不帶。
-# config 的 caddie_ref 可覆寫：{"clubs": [[名稱, 簡寫, 預設碼數, 預設帶(1/0)], …], "big": 範圍大的放大倍數}
+# config 的 caddie_ref 可覆寫：{"clubs": [[名稱, 簡寫, 預設碼數, 預設帶(1/0)], …], "big": 範圍大的放大倍數, "reach": 依設定時「拼」上果嶺最多比設定值遠幾成（預設 0.10）}
 REF_CLUBS = [["一號木桿", "1W", 200, 1], ["三號木杆", "3W", 180, 0], ["五號木桿", "5W", 170, 0], ["鐵木桿", "H", 160, 1], ["5鐵", "5i", 150, 0], ["6鐵", "6i", 140, 1], ["7鐵", "7i", 130, 1],
              ["8鐵", "8i", 120, 1], ["9鐵", "9i", 110, 1], ["P杆", "P", 100, 1], ["A杆", "A", 85, 1], ["54度", "54°", 70, 1], ["60度", "60°", 55, 0]]
 RECENT_HALF = 10    # 近期為重的半衰期（打球日）；可用 config 的 caddie_recent_half 改，0＝不加權
@@ -376,7 +376,7 @@ def section_caddie(con):
     print("落點範圍倍率 [內圈 %d%%, 外圈 %d%%]:" % (COVER_IN * 100, COVER_OUT * 100), m["cov"], "全部:", m["covr"], "（原本的橢圓涵蓋 %.0f%%）" % (100 * sum(1 for r in allr if r <= 1) / max(1, len(allr))))
     rc = CFG.get("caddie_ref", {}); roles = club_roles()
     m["lie"] = dict(CADDIE_LIE_DEF, **CFG.get("caddie_lie", {}))
-    m["ref"] = {"cat": rc.get("clubs", REF_CLUBS), "big": rc.get("big", 1.8), "chip": sorted(c for c, r in roles.items() if r == "chip"), "rec": sorted(c for c, r in roles.items() if r == "recovery")}
+    m["ref"] = {"cat": rc.get("clubs", REF_CLUBS), "big": rc.get("big", 1.8), "reach": rc.get("reach", 0.10), "chip": sorted(c for c, r in roles.items() if r == "chip"), "rec": sorted(c for c, r in roles.items() if r == "recovery")}
     note = ("在圖上點一下，當成球現在的位置。系統算出離旗桿幾碼、判斷球位，再用你的歷史紀錄估計「用每一支桿，預期還要幾桿進洞」，建議數字最小的那一支。"
             "做法：①「還要幾桿」的表：你每一筆擊球之前的位置（離旗桿幾碼、什麼球位）→ 那一洞從這一桿起實際又用了幾桿，分組取平均並修成不遞減。"
             "② 每支桿的結果直接取你用這支桿打過的球：離旗桿在這支桿打得到的範圍內，取起點距離相近（±25%）的那些球實際的結果；超出範圍就取全揮桿的前進距離，算出落點再查表。"
