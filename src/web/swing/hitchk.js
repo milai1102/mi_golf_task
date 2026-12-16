@@ -1,0 +1,60 @@
+  /* ---- 切球要真的打到球才算一桿（使用者 2026-12-16：切球之前的試揮、對準時的晃桿、撥球、擦臉都不算；切球不保留空揮的情況）。
+     只看切球那幾條（2c 切球、2d 送桿式、2e 橫推，S.chip）；全揮桿、空揮的測試集照舊。
+     做法：從檔案解出站姿前 0.1 秒到擊球後 0.9 秒（每秒 15 格，只畫推的球位附近一塊、灰階；解碼最花時間，所以盡量少解，送桿式的擊球時間抓早了才往後再解一段）。
+     站姿那幾格裡找像一顆球的小團（中心比外圈亮、離推的位置越近越好，取前五名），看它的亮度差隨時間：
+     站姿到擊球大致一直在（桿頭晃過去擋住一下沒關係）、站姿 0.1 秒以後才不見（橫推小切抓的站姿會晚，2026-12-14 1348 第 2 桿球在站姿後 0.16 秒就走了）、不見之後 0.8 秒都沒回來、而且附近（0.12 個站姿高度內，兩腳附近不算）沒有多出一顆之前沒有的球
+     （撥球、把球推到位置上是球移了十幾公分，還在畫面裡）＝球被打走了。找不到這樣的一團就不算這一桿。
+     解不了檔案、站姿那一格沒有腳的位置（舊的樣本）就照舊留著，不因為量不到而刪掉真的揮桿。結果寫在除錯紀錄「切球有沒有打到球」。 ---- */
+  SWING.hitJudge = (F, ts, cw, ch, gx, gy, hb, o) => {
+    /* 純計算（tests/hitchk_node.js）：F＝每一格的灰階小塊（cw×ch），ts＝秒，(gx,gy)＝推的球位（小塊裡的像素），hb＝站姿高度（像素），o＝{ addr, feet（兩腳中間，小塊裡的像素）, cfg } */
+    const C = Object.assign({ cmin: 30, on: 0.5, after: 0.1, offS: 0.35, fr: 0.5, back: 0.8, newC: 0.6, mv: 0.12, foot: 0.18, nCand: 5, R: 0.22 }, o.cfg || {}), n = F.length, rb = Math.max(3, 0.011 * hb), ri = Math.max(1, Math.round(0.7 * rb)), rg = Math.max(ri + 1, Math.round(1.6 * rb)), ro = Math.max(rg + 2, Math.round(3 * rb)), R = C.R * hb;
+    const pre = []; for (let k = 0; k < n; k++) if (ts[k] <= o.addr + 0.15) pre.push(k); if (pre.length < 2 || n < 10) return { ok: null, why: "畫格太少" };
+    const med = L => { const M = new Float32Array(cw * ch), v = new Float32Array(L.length); for (let p = 0; p < M.length; p++) { for (let k = 0; k < L.length; k++) v[k] = F[L[k]][p]; v.sort(); M[p] = L.length & 1 ? v[L.length >> 1] : (v[(L.length >> 1) - 1] + v[L.length >> 1]) / 2; } return M; };
+    const w1 = cw + 1, integ = M => { const I = new Float64Array(w1 * (ch + 1)); for (let y = 0; y < ch; y++) { let s = 0; for (let x = 0; x < cw; x++) { s += M[y * cw + x]; I[(y + 1) * w1 + x + 1] = I[y * w1 + x + 1] + s; } } return I; };
+    const ai = (2 * ri + 1) ** 2, ag = (2 * rg + 1) ** 2, ao = (2 * ro + 1) ** 2 - ag, con = I => { const bx = (x0, y0, x1, y1) => I[y1 * w1 + x1] - I[y0 * w1 + x1] - I[y1 * w1 + x0] + I[y0 * w1 + x0]; return (x, y) => bx(x - ri, y - ri, x + ri + 1, y + ri + 1) / ai - (bx(x - ro, y - ro, x + ro + 1, y + ro + 1) - bx(x - rg, y - rg, x + rg + 1, y + rg + 1)) / ao; };
+    const conF = (f, x, y) => { let si = 0, so = 0; for (let yy = y - ro; yy <= y + ro; yy++) { const r = yy * cw, dy = Math.abs(yy - y); for (let xx = x - ro; xx <= x + ro; xx++) { const g = f[r + xx], dx = Math.abs(xx - x); if (dx <= ri && dy <= ri) si += g; if (dx > rg || dy > rg) so += g; } } return si / ai - so / ao; };
+    const cA = con(integ(med(pre.slice(-4)))), cands = [];
+    for (let y = ro; y < ch - ro - 1; y++) for (let x = ro; x < cw - ro - 1; x++) { const d = Math.hypot(x - gx, y - gy); if (d > R) continue; const c = cA(x, y); if (c < C.cmin) continue; cands.push([c * Math.exp(-0.5 * Math.pow(d / hb / 0.12, 2)), x, y, c]); }
+    cands.sort((a, b) => b[0] - a[0]); const top = []; for (const q of cands) { if (top.length >= C.nCand) break; if (top.every(p => Math.hypot(p[1] - q[1], p[2] - q[2]) > 3 * rb)) top.push(q); }
+    const tries = []; let best = null, more = 0; /* more：畫格不夠看到不見之後 back 秒（擊球時間抓早了），要再解到這個時間 */
+    for (const [, x, y, c0] of top) {
+      const c = F.map(f => conF(f, x, y)), on = c.map(q => q > C.on * c0), tr = { x, y, c: +c0.toFixed(1), s: c.map(v => Math.round(v)) }; tries.push(tr);
+      let dep = -1; for (let k = 1; k < n; k++) { if (on[k] || !on[k - 1] || ts[k] < o.addr + C.after) continue; if (ts[n - 1] < ts[k] + C.back - 0.07) { more = Math.max(more, ts[k] + C.back + 0.1); dep = -2; break; } let m = k, off = true, nn = 0; while (m < n && ts[m] < ts[k] + C.offS) { if (on[m]) { off = false; break; } m++; nn++; } if (!off || nn < 3 || ts[m - 1] < ts[k] + C.offS - 0.12) continue; let a = 0, b = 0; for (let j = 0; j < k; j++) if (ts[j] >= o.addr - 0.05) { b++; if (on[j]) a++; } if (!b || a / b < C.fr) continue; dep = k; break; }
+      if (dep === -2) { tr.why = !o.last || o.atEnd ? "畫格不夠" : "太晚才不見"; if (!o.last) break; continue; } if (dep < 0) { tr.why = "一直在"; continue; } const td = ts[dep]; tr.td = +td.toFixed(2);
+      let back = false; for (let k = dep; k < n && ts[k] < td + C.back; k++) if (on[k]) back = true; if (back) { tr.why = "又出現"; continue; }
+      /* 撥球、把球推到位置上：球移了一點、還在畫面裡（不見之後 0.3–0.8 秒，原本那裡附近多出一顆之前沒有的球；兩腳附近的不算，白鞋子會動） */ const L = []; for (let k = dep; k < n; k++) if (ts[k] >= td + 0.3 && ts[k] <= td + 0.8) L.push(k);
+      if (L.length) { const cB = con(integ(med(L))), fr = []; for (let yy = ro; yy < ch - ro - 1; yy += 2) for (let xx = ro; xx < cw - ro - 1; xx += 2) { const dd = Math.hypot(xx - x, yy - y); if (dd <= 2 * rb || dd > C.mv * hb) continue; if (o.feet && Math.hypot(xx - o.feet[0], yy - o.feet[1]) < C.foot * hb) continue; const b = cB(xx, yy); if (b < Math.max(C.cmin, C.newC * c0) || cA(xx, yy) > 0.35 * b) continue; fr.push([xx, yy, +b.toFixed(0)]); } if (fr.length) { tr.why = "移到旁邊"; tr.to = fr.slice(0, 3); continue; } }
+      tr.ok = 1; best = tr; break;
+    }
+    const g = { gx: Math.round(gx), gy: Math.round(gy), hb: Math.round(hb), ts: ts.map(t => +t.toFixed(2)) }; return best ? Object.assign({ ok: true, x: best.x, y: best.y, c: best.c, td: best.td, tries }, g) : tries.some(t => t.why === "畫格不夠") ? Object.assign({ ok: null, why: "畫格不夠", tries, more }, g) : Object.assign({ ok: false, why: top.length ? tries.map(t => t.why).join("、") : "找不到像球的", tries, more }, g);
+  };
+  const HITCHK = (() => {
+    const memo = new Map();
+    /* 站姿那一格的球位：兩腳、雙手、骨架最高點 → stand.js 同一條推球位置的直線 */
+    const guessOf = (samples, t, asp) => { let b = null; for (const s of samples) if (s && s.ft && Math.abs(s.t - t) < 0.45 && (!b || Math.abs(s.t - t) < Math.abs(b.t - t))) b = s; if (!b) return null;
+      const fy = b.ft[1], hg = fy - b.tp, y0 = Math.max(0, b.tp - 0.07 * hg), p = { h: fy - y0, feet: b.ft, side: b.wd[0] >= b.ft[0] ? 1 : -1, hands: [b.wd[0] * asp, b.wd[1]] }; if (!(p.h > 0.08)) return null; const g = ST.stand.calc.predBall(p, asp); return { x: g[0], y: g[1], h: p.h, fx: b.ft[0], fy: b.ft[1] }; };
+    /* 先解站姿前 0.1 秒到擊球後 0.9 秒（解碼最花時間，盡量少解）；球不見得晚（送桿式的擊球時間會抓早半秒），畫格不夠判斷才往後再解一段 */
+    const one = async (file, S, samples, dur) => {
+      const K = S.keys, addr = K.addr != null ? K.addr : K.hit - 0.8, hz = 15, lim = (dur || 1e9) - 0.05, end1 = Math.min(lim, Math.max(K.hit, K.top != null ? K.top : K.hit) + 0.9), grid = (a, b) => { const o = []; for (let t = a; t <= b + 1e-6; t += 1 / hz) o.push(+t.toFixed(4)); return o; };
+      let G = null, W = 0, H = 0, box = null, dec = 0, msD = 0; const F = [], ts = [];
+      const crop = (sw, sh) => { if (!W) { W = sw; H = sh; G = guessOf(samples, addr, W / H); if (G) { const hb = G.h * H, r = Math.round(0.3 * hb) + Math.round(3 * Math.max(3, 0.011 * hb)) + 2, x0 = Math.max(0, Math.round(G.x * W) - r), y0 = Math.max(0, Math.round(G.y * H) - r), x1 = Math.min(W, Math.round(G.x * W) + r), y1 = Math.min(H, Math.round(G.y * H) + r); box = x1 - x0 >= 20 && y1 - y0 >= 20 ? [x0, y0, x1 - x0, y1 - y0] : null; } } return box || [0, 0, 2, 2]; };
+      const grab = async times => { const ok = await decodeEach(file, times, (c, t) => { if (!box || (ts.length && t <= ts[ts.length - 1] + 1e-4)) return; const d = c.getContext("2d").getImageData(0, 0, box[2], box[3]).data, g = new Uint8Array(box[2] * box[3]); for (let i = 0, j = 0; i < g.length; i++, j += 4) g[i] = (d[j] * 77 + d[j + 1] * 150 + d[j + 2] * 29) >> 8; F.push(g); ts.push(t); }, null, crop); if (ST.decStat) { dec += ST.decStat.dec || 0; msD += ST.decStat.ms || 0; } return ok; };
+      const judge = last => SWING.hitJudge(F, ts, box[2], box[3], G.x * W - box[0], G.y * H - box[1], G.h * H, { addr, last, atEnd: ts.length && ts[ts.length - 1] >= lim - 0.1, feet: [G.fx * W - box[0], G.fy * H - box[1]], cfg: SWING.CFG.hitCfg });
+      if (!(await grab(grid(Math.max(0, addr - 0.1), end1)))) return { ok: null, why: "解不了" }; if (!G) return { ok: null, why: "站姿沒有腳的位置" }; if (!box) return { ok: null, why: "球位在畫面外" };
+      let r = judge(), more = 0; if (r.ok !== true && r.more > end1 + 0.05 && end1 < lim) { more = Math.min(lim, r.more); if (await grab(grid(end1 + 1 / hz, more))) r = judge(true); } else if (r.more) r = judge(true);
+      r.dec = dec; r.msD = Math.round(msD); r.n = F.length; if (more) r.ext = +(more - end1).toFixed(2); return r; };
+    /* D＝SWING.detect 的結果（就地改）；確定沒打到球的切球移到 D.rejected。同一段影片同一桿（站姿、擊球時間一樣）算過就用上次的結果 */
+    const run = async (file, D, samples, dur, tag) => {
+      if (SWING.CFG.hitChk === false || !file || !window.VideoDecoder || !D || !D.swings.some(S => S.chip && S.keys)) return; const t0 = performance.now(), out = [];
+      for (const S of D.swings.slice()) { if (!S.chip || !S.keys) continue; const key = [(+S.keys.addr || 0).toFixed(3), (+S.keys.hit).toFixed(3)].join("|"); let r = memo.get(key); const ta = performance.now();
+        if (!r) { try { r = await one(file, S, samples, dur); } catch (e) { r = { ok: null, why: "出錯 " + String(e && e.message || e).slice(0, 60) }; } r.ms = Math.round(performance.now() - ta); memo.set(key, r); }
+        out.push({ hit: +S.keys.hit.toFixed(2), ok: r.ok, why: r.why, c: r.c, ms: r.ms, msD: r.msD, dec: r.dec, ext: r.ext, td: r.td, n: r.n, g: [r.gx, r.gy, r.hb], tsr: r.ts, tries: (r.tries || []).map(q => [q.x, q.y, q.c, q.td || 0, q.why || "ok", q.to || null, q.s]) });
+        if (r.ok === false) { D.swings.splice(D.swings.indexOf(S), 1); D.rejected.push({ t: S.keys.hit, why: "切：沒有打到球（" + r.why + "）" }); } }
+      ST.hitLog = out; dlog("切球有沒有打到球", { tag, n: out.length, drop: out.filter(q => q.ok === false).length, ms: Math.round(performance.now() - t0), each: out.map(q => ({ hit: q.hit, ok: q.ok, why: q.why, td: q.td, c: q.c, ms: q.ms, msD: q.msD, dec: q.dec, ext: q.ext })) }); };
+    return { run };
+  })();
+  /* 切球的軌跡看得出來是錯的（traj_ui.js 用；使用者 2026-12-16：看得出來錯就不給答案，什麼都不畫、不寫數字）：q＝物理曲線（p0＝量到的第一個點 [秒, x, y]），ball＝球座上的球（像素），h＝站姿高度（像素）。回傳 null＝沒看出問題。
+     球速超過 chipV、距離超過 chipYd 就不給。量到的第一個點離球多遠（q.d0，個站姿高度）只記下來：遠的方法（far）第一個點本來就在 0.6–0.8 個站姿高度，真的切球和認錯的分不開（2026-12-16 測過），chipD 預設 0＝不用 */
+  SWING.tjOdd = (q, ball, h) => { const C = Object.assign({ chipV: 30, chipYd: 75, chipD: 0 }, SWING.CFG.hitCfg || {});
+    if (q.speed > C.chipV) return { why: "球速超出切球的範圍", v: +q.speed.toFixed(1) }; if (q.carry_yd > C.chipYd) return { why: "距離超出切球的範圍", yd: Math.round(q.carry_yd) };
+    const P = q.p0 ? [q.p0] : q.pts && q.inl ? q.pts.filter((p, i) => q.inl[i]) : []; if (ball && h > 0 && P.length) { const d = Math.hypot(P[0][1] - ball[0], P[0][2] - ball[1]) / h; q.d0 = +d.toFixed(2); q.t0p = +P[0][0].toFixed(2); if (C.chipD && d > C.chipD) return { why: "線沒有從球出發", d: +d.toFixed(2) }; } return null; };

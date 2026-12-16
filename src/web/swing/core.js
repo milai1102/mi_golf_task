@@ -58,7 +58,9 @@ const SWING = (() => {
     const hx = (lm[15].x * wa + lm[16].x * wb) / (wa + wb) * asp, hy = (lm[15].y * wa + lm[16].y * wb) / (wa + wb);
     const r4 = v => Math.round(v * 1e4) / 1e4;
     const yt = Math.min(lm[15].y, lm[16].y, lm[0].y), av = Math.max(vis(27), vis(28)), yb = av > 0.3 ? Math.max(lm[27].y, lm[28].y, lm[29] ? lm[29].y : 0, lm[30] ? lm[30].y : 0) : NaN, xs = [11, 12, 15, 16, 23, 24].map(i => lm[i].x);
-    return { t: Math.round(t * 1000) / 1000, h: r4((py - hy) / tor), x: r4((hx - px) / tor), tor: r4(tor), c: r4(Math.max(vis(15), vis(16))), yt: r4(yt), yb: r4(yb), ny: r4(lm[0].y), xl: r4(Math.min(...xs)), xr: r4(Math.max(...xs)), cx: r4((sx + px) / 2 / asp), bx: r4((sx + px) / 2) };
+    const o = { t: Math.round(t * 1000) / 1000, h: r4((py - hy) / tor), x: r4((hx - px) / tor), tor: r4(tor), c: r4(Math.max(vis(15), vis(16))), yt: r4(yt), yb: r4(yb), ny: r4(lm[0].y), xl: r4(Math.min(...xs)), xr: r4(Math.max(...xs)), cx: r4((sx + px) / 2 / asp), bx: r4((sx + px) / 2) };
+    /* 推球在哪裡要的幾個點（和 stand.js 的 pose 同一套，畫面比例）：兩腳 ft、雙手 wd、骨架最高 tp。切球要確認「球真的被打走」時用（hitchk.js，2026-12-16） */ const fo = [27, 28, 29, 30, 31, 32].filter(i => lm[i] && vis(i) > 0.3); if (fo.length) { const ys = [0, 2, 5, 7, 8, 11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32].filter(i => lm[i] && vis(i) > 0.3).map(i => lm[i].y); o.ft = [r4(fo.reduce((a, i) => a + lm[i].x, 0) / fo.length), r4(Math.max(...fo.map(i => lm[i].y)))]; o.wd = [r4((lm[15].x + lm[16].x) / 2), r4((lm[15].y + lm[16].y) / 2)]; o.tp = r4(Math.min(...ys)); }
+    return o;
   };
 
   /* 不等間隔的樣本 → 等間隔（沒抓到人的地方是 NaN），再做三點中位數去掉單格的跳動 */
@@ -139,7 +141,7 @@ const SWING = (() => {
     runs.forEach(B => { if (usedB.has(B[0]) || usedA.has(B[0])) return; let lo = -1; for (let i = Math.max(0, B[0] - C.hz); i < B[0]; i++) if (h[i] === h[i] && (lo < 0 || h[i] <= h[lo])) lo = i; if (lo < 1) return; let pa = -1; for (let i = Math.max(0, lo - Math.round(C.downMax * C.hz)); i < lo; i++) if (h[i] === h[i] && (pa < 0 || h[i] > h[pa])) pa = i; if (pa < 0 || h[pa] >= C.fin) return; pair([pa, pa], B, true); });
     /* 2c. 切球、小劈起桿（2026-12-08，issue #81）：雙手只上到腰或胸口，整個過程都到不了「雙手舉高」的門檻，上面兩輪一段都看不到。
        不看絕對高度，只看形狀：站好不動 → 手比站姿高出 riseChip（上桿）→ downChip 秒內掉回站姿附近（擊球）→ thruChip 秒內又升高 riseChip（送桿）。
-       試揮和真的打分不出來，一樣會收（使用者可以刪） */
+       試揮和真的打姿勢分不出來，之後由 hitchk.js 看球有沒有被打走（沒有就不收） */
     if (C.chip !== false) { const hzr = C.hz, W2 = Math.round(2 * hzr), dn = Math.max(2, Math.round(C.downChip * hzr)), th = Math.max(2, Math.round(C.thruChip * hzr)), need = Math.max(2, Math.round(C.stillMin * hzr)), cw = (i, x) => rejected.push({ t: T(i), why: x }), inOld = ti => out.some(o => ti >= o.keys.take - 0.3 && ti <= o.keys.fin + 0.3);
       for (let pa = 2; pa < n - 3; pa++) { if (!(h[pa] === h[pa]) || !(h[pa] >= h[pa - 1] && h[pa] >= h[pa + 1]) || h[pa] >= C.top) continue;
         const w = []; for (let i = Math.max(0, pa - W2); i < pa; i++) if (h[i] === h[i]) w.push(h[i]); if (w.length < 5) continue; w.sort((p, q) => p - q); const base = w[Math.floor(w.length * 0.2)]; if (!(h[pa] - base >= C.riseChip)) continue;
