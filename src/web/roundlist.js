@@ -1,8 +1,7 @@
 DRAW.roundlist = (sec0, host) => {
   /* 讀誰的資料（使用者 2026-12-16，docs/guide/open_use.md 第二步）：我的＝這支手機上桿弟記的每一場（myrounds.js）、範例＝網站上作者的；只換讀的來源，不刪資料 */
   const SRC = typeof MYR !== "undefined" && REPORT.cc ? MYR.src() : "demo", MINE = SRC === "mine" ? MYR.rounds() : null;
-  if (typeof MYR !== "undefined" && REPORT.cc) { const sw = h("div", "srcsw", host); sw.setAttribute("role", "tablist");
-    [["mine", "我的"], ["demo", "範例"]].forEach(([k, t]) => { const b = h("button", k === SRC ? "on" : "", sw, t); b.type = "button"; b.setAttribute("role", "tab"); b.setAttribute("aria-selected", k === SRC ? "true" : "false"); b.addEventListener("click", () => { if (k === SRC) return; MYR.setSrc(k); render(); }); }); }
+  if (!render.hooked) { render.hooked = 1; addEventListener("mi-src", () => render()); }   /* 「我的｜範例」在最上面「場次｜數據｜球場」那一排的右邊（myrounds.js） */
   if (MINE && !MINE.length) { const e = h("div", "srcempty", host); h("b", "", e, "用桿弟記完一場、按「儲存這一場」，這裡就會出現"); const a = h("a", "", e, "打開桿弟 ›"); a.href = "caddie.html"; return; }
   const sec = MINE ? Object.assign({}, sec0, { data: MINE }) : sec0;
   const cats = [["full", "完整", true], ["short", "小九洞", false], ["partial", "未完成", false]];
