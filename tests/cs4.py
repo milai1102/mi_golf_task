@@ -11,7 +11,7 @@ async def main():
         for nm in ["南一","大衛營","第一"]:
             await pg.click(".combo .cname"); await pg.wait_for_timeout(200)
             if nm=="南一": await pg.screenshot(path="/tmp/golf_tests/cs_list.png")
-            await pg.locator(f'.clist .cr:has-text("{nm}")').click(); await pg.wait_for_timeout(300)
+            await pg.locator(f'.clist .cr:has-text("{nm}")').first.click(); await pg.wait_for_timeout(300)
             print(nm, (await pg.locator(".combo").inner_text()).replace("\n"," "))
             await pg.screenshot(path=f"/tmp/golf_tests/cs_{nm}.png")
         print(errs)

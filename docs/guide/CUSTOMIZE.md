@@ -44,6 +44,7 @@
 | 「圖上的球桿簡寫改成…」 | `data/config.json` 的 `abbr` |
 | 「桿弟不要建議某一支桿」「我的球袋是…」 | `data/config.json` 的 `bag`（由遠到近） |
 | 「某支桿是救球用／還在練習」 | `data/club_roles.csv` |
+| 「桿弟『我設定的距離』能選的球桿、預設碼數改成…」 | `data/config.json` 加 `"caddie_ref": {"clubs": [["一號木桿", "1W", 200, 1], …], "big": 1.8}`（名稱、簡寫、預設碼數、預設帶不帶；`big`＝範圍大的倍數）；預設在 `src/report/caddie.py` 的 `REF_CLUBS` |
 | 「我也要計劃頁」 | `data/config.json` 的 `plan` 改成 `true`，**再和使用者討論後改寫 `src/report/plan.py` 的 `PLAN_*`**（原本的內容是原作者個人的目標和練習項目，不能直接用） |
 | （打開計劃頁後 `update.py` 最後出現「⚠️ … section_plan 略過」） | 正常：`PLAN_*` 裡還是原作者的球桿名稱和目標，照上一列和使用者討論後改寫就會出現 |
 | 「不要計劃頁」 | `plan` 改成 `false` |

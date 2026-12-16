@@ -20,8 +20,8 @@ async def main():
         print('edit btn visible:', await pg.locator('.cad-edit').is_visible())
         await shot(1)
         # tap map: should not move
-        m = await pg.locator(".cad-map > svg").bounding_box(); before = await pg.locator('.hud.tl b').inner_text()
-        await pg.mouse.click(m["x"]+60, m["y"]+120); await pg.wait_for_timeout(400); print('tap changed:', before, await pg.locator('.hud.tl b').inner_text())
+        m = await pg.locator(".cad-map > svg").bounding_box(); before = await pg.locator('.hud.tl').inner_text()
+        await pg.mouse.click(m["x"]+60, m["y"]+120); await pg.wait_for_timeout(400); print('tap changed:', before, await pg.locator('.hud.tl').inner_text())
         await pg.click(".cad-finb"); await pg.wait_for_timeout(300)
         await pg.click('.cad-sheet .nums >> nth=0 >> text="3"'); await pg.wait_for_timeout(150)
         await pg.click('.cad-sheet .nums >> nth=1 >> text="2"'); await pg.wait_for_timeout(150)
