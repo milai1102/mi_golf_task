@@ -39,7 +39,7 @@ async def main():
         ctx = await b.new_context(viewport={"width": W, "height": 800}, device_scale_factor=2, color_scheme=SCH, timezone_id="Asia/Taipei", accept_downloads=True)
         pg = await ctx.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
         await pg.goto(BASE + "/about.html"); await pg.evaluate(SETLS, {**SEED, **SKIPPED}); await pg.reload(); await pg.wait_for_timeout(600)
-        check("關於頁最下面有「資料與備份」、兩顆鍵、還沒備份過", await pg.locator(".bk-box .bk-b").count() == 2 and (await pg.locator(".bk-last").text_content()) == "還沒備份過")
+        check("關於頁最上面是「資料與備份」（使用者 2026-12-16：備份、除錯模式、自我介紹）、兩顆鍵、還沒備份過", await pg.locator(".bk-box .bk-b").count() == 2 and (await pg.locator(".bk-last").text_content()) == "還沒備份過")
         hb = await pg.evaluate("()=>[...document.querySelectorAll('.bk-box .bk-b')].map(e=>e.getBoundingClientRect().height)")
         check(f"按鍵夠大（{hb}）", all(x >= 44 for x in hb), hb)
         await pg.locator(".bk-box").scroll_into_view_if_needed(); await pg.screenshot(path=O + "01about.png")
