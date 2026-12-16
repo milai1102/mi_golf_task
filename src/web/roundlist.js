@@ -4,8 +4,6 @@ DRAW.roundlist = (sec0, host) => {
   if (!render.hooked) { render.hooked = 1; addEventListener("mi-src", () => render()); }   /* 「我的｜範例」在最上面「場次｜數據｜球場」那一排的右邊（myrounds.js） */
   if (MINE && !MINE.length) { const e = h("div", "srcempty", host); h("b", "", e, "用桿弟記完一場、按「儲存這一場」，這裡就會出現"); const a = h("a", "", e, "打開桿弟 ›"); a.href = "caddie.html"; return; }
   const sec = MINE ? Object.assign({}, sec0, { data: MINE }) : sec0;
-  const cats = [["full", "完整", true], ["short", "小九洞", false], ["partial", "未完成", false]];
-  const on = Object.fromEntries(cats.map(c => [c[0], c[2] || !!MINE])); let all = false;   /* 我的：記的每一場都列出來（九洞、沒打完的也要馬上看得到） */
 
   // 計分卡：一眼看出每一洞的結果。框的畫法照一般計分卡：圓圈 Birdie、單框 Bogey、雙框 Double、+3 以上塗滿；下面的點是推桿數
   const mark = dv => dv <= -2 ? "eagle" : dv === -1 ? "birdie" : dv === 0 ? "" : dv === 1 ? "bogey" : dv === 2 ? "dbl" : "blow";
@@ -153,7 +151,7 @@ DRAW.roundlist = (sec0, host) => {
   const WIDE = innerWidth >= 900; let sel = null;
   const head = h("div", "rhd", host), bar2 = h("div", "filters", host), wrap = h("div", WIDE ? "r2" : "r1", host), list = h("div", "rlist", wrap), pane = WIDE ? h("div", "rpane", wrap) : null;
   const draw = () => { list.replaceChildren(); if (pane) pane.replaceChildren();
-    const rows = sec.data.filter(r => on[r.cat]); let month = "";
+    const rows = sec.data; let month = "";
     const pick = (r, c) => { if (WIDE) { list.querySelectorAll(".rcard.on").forEach(x => x.classList.remove("on")); c.classList.add("on"); sel = r; pane.replaceChildren(); pane.appendChild(detail(r)); pane.scrollTop = 0; return; }
       const nx = c.nextSibling, was = nx && nx.classList.contains("rdet"); const top0 = c.getBoundingClientRect().top;
       list.querySelectorAll(".rdet").forEach(d => d.remove()); list.querySelectorAll(".rcard.on").forEach(x => x.classList.remove("on"));
@@ -165,8 +163,7 @@ DRAW.roundlist = (sec0, host) => {
       c.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(r, c); } const dir = e.key === "ArrowDown" ? 1 : e.key === "ArrowUp" ? -1 : 0; if (!dir) return; e.preventDefault(); const cs = [...list.querySelectorAll(".rcard")], t2 = cs[cs.indexOf(c) + dir]; if (t2) { t2.focus(); if (WIDE) t2.click(); } }); });
     if (WIDE && rows.length) { const cs = [...list.querySelectorAll(".rcard")], i = Math.max(0, rows.indexOf(sel)); pick(rows[i], cs[i]); } };
   head.remove();
-  cats.forEach(([key, label]) => { const n = sec.data.filter(r => r.cat === key).length; if (MINE && !n) return; const b = h("button", "fchip" + (on[key] ? " on" : ""), bar2, `${label} ${n}`);
-    b.addEventListener("click", () => { on[key] = !on[key]; b.classList.toggle("on", on[key]); draw(); }); });
+  /* 不再分「完整／小九洞／未完成」（使用者 2026-12-16：要不要再區分？那排膠囊和上面風格不一致）：全部照日期列，卡片上本來就寫「小九洞」「未完成」 */ bar2.remove();
   { const lg = h("div", "rlg", host); [["b", "Birdie", "−1"], ["p", "Par", "●"], ["g", "Bogey", "1"], ["d", "Double", "2"], ["x", "爆桿（+3 以上）", "3"]].forEach(([k, t, n]) => { const sp = h("span", "", lg); h("span", "k " + k, sp, n); sp.append(t); }); h("span", "", lg, "上面的小字是標準桿，＋ 那一列是超出標準桿幾桿　• 推桿數（紅色＝三推以上）"); if (AVG5 != null) { const s3 = h("span", "", lg); h("b", "dn", s3, "▼"); s3.append(" 比最近 " + F5.length + " 場平均少　"); h("b", "up", s3, "▲"); s3.append(" 多（差 " + FLAT + " 桿以內不標）"); } }
   draw();
 };
