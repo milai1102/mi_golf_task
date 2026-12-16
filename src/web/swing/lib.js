@@ -107,17 +107,17 @@
     const desk = !!(window.matchMedia && matchMedia("(hover: hover) and (pointer: fine)").matches);
     const dl1 = f => { const a = document.createElement("a"), u = URL.createObjectURL(f); a.href = u; a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); };
     const mark = ms2 => { const now = Date.now(); ms2.forEach(m => { LIB.patch(m.id, { saved: now }); m.saved = now; }); doneN += ms2.length; q = q.filter(m => ms2.indexOf(m) < 0); };
-    const end = () => fin(doneN === total ? `已存 ${doneN} 段` : doneN ? `已存 ${doneN} 段，其他沒有存` : "沒有存");
+    const end = () => (ST.crumb("完成"), fin)(doneN === total ? `已存 ${doneN} 段` : doneN ? `已存 ${doneN} 段，其他沒有存` : "沒有存");
     if (desk || !navigator.share) { (async () => { for (const m of q.slice()) { const f = await LIB.file(m.id); if (f) { dl1(f); mark([m]); await new Promise(r => setTimeout(r, 500)); } } dlog("存到相簿", { dl: doneN }); end(); })(); return; }
     const batch = async () => { if (!q.length) return end(); const cap = libMemMB() * MB, pick = []; let sum = 0;
       for (const m of q) { const sz = m.size || 0; if (pick.length && sum + sz > cap) break; pick.push(m); sum += sz; }
-      const files = [], got = [], t0 = performance.now();
+      const files = [], got = [], t0 = performance.now(); ST.crumb("開始存檔", Math.round(sum / MB)); freeMem();
       for (let i = 0; i < pick.length; i++) { const m = pick[i]; if (note) note(`讀取中（${i + 1}／${pick.length} 段・${Math.round(sum / MB)} MB）…`);
-        try { const src = await LIB.file(m.id); if (src) { files.push(await toMem(src)); got.push(m); } else q = q.filter(x => x !== m); } catch (e) { dlog("讀進記憶體失敗", String(e && (e.name || e.message) || e).slice(0, 60)); q = q.filter(x => x !== m); } }
+        try { const src = await LIB.file(m.id); if (src) { files.push(await toMem(src)); got.push(m); ST.crumb("讀進記憶體", i + 1); } else q = q.filter(x => x !== m); } catch (e) { dlog("讀進記憶體失敗", String(e && (e.name || e.message) || e).slice(0, 60)); q = q.filter(x => x !== m); } }
       if (note) note(""); const mb = Math.round(files.reduce((x, f) => x + f.size, 0) / MB); dlog("讀進記憶體", { n: files.length, mb, ms: Math.round(performance.now() - t0), cap: libMemMB() });
       if (!files.length) return q.length ? batch() : end();
       const rest = q.length - got.length, lab = rest ? `${files.length} 段準備好了（${mb} MB）・之後還有 ${rest} 段` : `${files.length} 段準備好了（${mb} MB）`;
-      ask(lab, "存到相簿", () => { const t = performance.now(); navigator.share({ files }).then(() => { dlog("存到相簿", { ok: files.length, mb, mem: 1, ms: Math.round(performance.now() - t) }); files.length = 0; mark(got); batch(); }, e => { const nm = String(e && e.name || e), ms2 = Math.round(performance.now() - t); dlog("存到相簿", { err: nm, n: files.length, mb, mem: 1, ms: ms2 }); files.length = 0;
+      ask(lab, "存到相簿", () => { const t = performance.now(); ST.crumb("交給分享", files.length); navigator.share({ files }).then(() => { ST.crumb("完成"); dlog("存到相簿", { ok: files.length, mb, mem: 1, ms: Math.round(performance.now() - t) }); files.length = 0; mark(got); batch(); }, e => { const nm = String(e && e.name || e), ms2 = Math.round(performance.now() - t); ST.crumb("完成"); dlog("存到相簿", { err: nm, n: files.length, mb, mem: 1, ms: ms2 }); files.length = 0;
         if (got.length > 1 && !(nm === "AbortError" && ms2 > 20000)) { const n2 = Math.max(50, Math.floor(libMemMB() / 2)); try { localStorage.setItem("mi-swing-memmb", String(n2)); } catch (x) {} return ask(`一次存不了 ${got.length} 段，改成少一點`, "繼續", batch); }
         end(); }); }); };
     batch(); };
@@ -131,7 +131,7 @@
     bk.addEventListener("click", () => { box.remove(); libOrigin(); });
     let all = [], sel = null, sure = 0; const pick = new Set();
     const toast = t => { box.querySelectorAll(".sw-ltoast").forEach(e => e.remove()); if (!t) return; const e = h("div", "sw-ltoast", box, t); setTimeout(() => e.remove(), 3500); };
-    const modal = (title, okT, onOk, noT) => { box.querySelectorAll(".sw-lmodal").forEach(e => e.remove()); const mo = h("div", "sw-lmodal", box), c = h("div", "", mo); h("b", "", c, title); const ok = h("button", "sw-lok", c, okT), no = h("button", "sw-lno", c, noT || "稍後"); ok.type = no.type = "button"; ok.addEventListener("click", () => { mo.remove(); onOk(); }); no.addEventListener("click", () => mo.remove()); return mo; };
+    const modal = (title, okT, onOk, noT) => { box.querySelectorAll(".sw-lmodal").forEach(e => e.remove()); const mo = h("div", "sw-lmodal", box), c = h("div", "", mo); h("b", "", c, title); const ok = h("button", "sw-lok", c, okT), no = h("button", "sw-lno", c, noT || "稍後"); ok.type = no.type = "button"; ok.addEventListener("click", () => { mo.remove(); onOk(); }); no.addEventListener("click", () => { mo.remove(); ST.crumb("完成"); }); return mo; };
     const doSave = ms => { if (!ms.length) return; libSave(ms, (t, okT, go) => modal(t, okT, go, "先這樣"), msg => { toast(msg); sel = null; pick.clear(); load(); }, toast); };
     /* 最下面那一條：選取時是「存到相簿（N）／刪除（N）」；平常只要有還沒存的就是一顆「全部存到相簿（N 段）」（使用者 2026-12-16），都存過就收起來 */ const paintBar = () => { const un = all.filter(m => !m.saved).length; bar.hidden = !sel; bSv.hidden = bDl.hidden = !sel; bAll.hidden = true; bAll.textContent = `全部存到相簿（${un} 段）`; bSel.textContent = sel ? "完成" : "選取"; box.classList.toggle("sel", !!sel); bSv.textContent = `存到相簿（${pick.size}）`; bDl.textContent = sure ? `確定刪除 ${pick.size} 段` : `刪除（${pick.size}）`; bDl.classList.toggle("sure", !!sure); bSv.disabled = bDl.disabled = !pick.size; grid.querySelectorAll(".sw-lcard").forEach(c => c.classList.toggle("on", pick.has(+c.dataset.id))); };
     const paint = () => { grid.replaceChildren(); let day = ""; const z = x => String(x).padStart(2, "0"), wk = "日一二三四五六";
