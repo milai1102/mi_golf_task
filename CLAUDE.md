@@ -1,8 +1,9 @@
 # mi_golf_task — 工作規則
 
-個人高爾夫數據系統。資料來源是 Garmin Fenix 8（Garmin Connect）和自己做的桿弟網頁。
-目的：找到「接下來該練什麼」，並在場上給出選桿和路線的建議。
-使用者是統計專家、高爾夫新手，用繁體中文溝通，距離用「碼」。
+高爾夫數據系統，開源，網站在 GitHub Pages。資料來源是 Garmin Fenix 8（Garmin Connect）和自己做的桿弟網頁。
+目的：找到「接下來該練什麼」，在場上給出選桿和路線的建議，並用手機錄影切出每一桿、畫出軌跡。
+**第一批使用者是一般球友**（2026-12-16）：不會寫程式、只會打開網址，要能馬上用錄影和桿弟；網站上現在的場次、數據、計劃是原作者的資料。
+原作者（這份檔案的使用者）是統計專家、高爾夫新手，用繁體中文溝通，距離用「碼」。
 
 這份檔案只放**原則和現行規則**。每一次改版的來龍去脈、當時的數字和討論，都在 `docs/YYYY-MM/YYYY-MM-DD_主題.md`；要知道某個設計「為什麼這樣」時去那裡查。新的改版紀錄也寫在那裡，不要再把細節堆進這份檔案（見最後一節）。
 
@@ -29,7 +30,7 @@
 | `archive/` | 不再使用的實驗與舊測試，留著參考 |
 | `data/` | 資料。可以手改的：`rounds/`、`config.json`、`club_roles.csv`、`raw/course_names.csv`、`course_ratings.csv`、`layout_names.csv`、`shot_fixes.csv`、`course_build/` |
 | `reports/` | 產生出來的網站（GitHub Pages） |
-| `docs/guide/` | 常駐文件，跟著程式更新：`SETUP.md`（新使用者）、`ai_caddie.md`（桿弟設計）、`requirements.md`（需求與定義）、`findings.md`（已確定的結論）、`swing_testset.md`（錄影測試集：放哪裡、怎麼加影片、怎麼整組跑） |
+| `docs/guide/` | 常駐文件，跟著程式更新：`SETUP.md`（新使用者）、`ai_caddie.md`（桿弟設計）、`requirements.md`（需求與定義）、`findings.md`（已確定的結論）、`open_use.md`（讓一般球友在網站上用自己的資料）、`swing_testset.md`（錄影測試集：放哪裡、怎麼加影片、怎麼整組跑） |
 | `docs/YYYY-MM/` | 開發紀錄，一個主題一個檔：`YYYY-MM-DD_主題.md` |
 
 ## 場次檔格式
@@ -157,7 +158,8 @@ python3 src/check_setup.py     # 檢查還缺什麼（開源用）
 
 ## 開源與資安
 
-- 整個專案公開。其他人的 AI 從 `AGENTS.md` → `docs/guide/SETUP.md` 接手，把資料換成自己的；之後照 `docs/guide/CUSTOMIZE.md` 改成自己想要的樣子。新增個人化的東西時，盡量做成 `data/config.json` 的欄位（預設值＝原作者現在的行為），並更新這兩份文件。
+- 整個專案公開。**主要的使用者是一般球友，用的是 GitHub Pages 上的同一個網站**：錄影現在就能用；桿弟、場次、數據、計劃要讓他們在網頁上設定、上傳自己的資料，資料只留在自己的手機、不經過任何伺服器（設計在 `docs/guide/open_use.md`）。資料來源的優先順序是「自己設定的 ＞ 自己的紀錄 ＞ 系統預設」；切換「看範例（作者的資料）／用我自己的」只換讀的來源、不刪資料，不用「恢復預設」這類會讓人以為要清資料的字。新功能要想到沒有作者資料的訪客打開時看到什麼。
+- 會用 AI 助理的人另有一條路：他的 AI 從 `AGENTS.md` → `docs/guide/SETUP.md` 接手，把資料換成自己的、架自己的網站；之後照 `docs/guide/CUSTOMIZE.md` 改成自己想要的樣子。新增個人化的東西時，盡量做成 `data/config.json` 的欄位（預設值＝原作者現在的行為），並更新這兩份文件。
 - `src/new_user.py` 清掉的是「原作者個人的資料」，保留「可以共用的球場資料」；新增資料夾時要決定它屬於哪一種，並更新 `new_user.py`。
 - **`src/new_user.py` 在原作者的正本上絕對不要執行**（會清掉資料）。
 - 密碼、金鑰、token、使用者 email 不進版控；金鑰只放伺服器的 `.env`。前端網頁永遠不放金鑰。
