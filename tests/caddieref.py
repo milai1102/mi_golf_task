@@ -51,7 +51,7 @@ async def main():
         await pg.click(".cad-mode"); await pg.click(".md-ref .rr-ed"); await pg.wait_for_timeout(200)
         check("改距離面板打開時停在「我設定的距離」", await pg.evaluate("()=>document.querySelector('.rfbox .rf-seg button.on').textContent==='我設定的距離'"))
         # 鐵木桿 +25 碼、6 鐵改成一般
-        await pg.evaluate("()=>{const rows=[...document.querySelectorAll('.rfbox .rf-row')];const r=rows.find(x=>x.querySelector('.rf-c').textContent==='H');for(let k=0;k<5;k++)r.querySelectorAll('.rf-pm')[1].click();}")
+        await pg.evaluate("()=>{const rows=[...document.querySelectorAll('.rfbox .rf-row')];const r=rows.find(x=>x.querySelector('.rf-c').firstChild.textContent==='H');for(let k=0;k<5;k++)r.querySelectorAll('.rf-pm')[1].click();}")
         await pg.screenshot(path=O + "panel.png")
         await pg.click(".cad-sheet .finbar .ok"); await pg.wait_for_timeout(800)
         R1 = await pg.evaluate("()=>window.__cadRef()"); a1 = await pg.evaluate(EV); x1 = await pg.evaluate(EX); e1 = await pg.evaluate("()=>JSON.stringify(window.__cadE)")
