@@ -488,3 +488,4 @@
 .sw-stage .sw-sdel svg{width:15px;height:15px;flex:none;display:block}.sw-sdel span{white-space:nowrap}
 .sw-stage.sbar .sw-ibar{top:46px;grid-template-columns:repeat(3,minmax(0,1fr))}
 .sw-stage.sbar .sw-ibar .c1{display:none}
+.sw-ibar.pre{visibility:hidden!important}
