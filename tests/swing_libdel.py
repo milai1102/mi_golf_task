@@ -26,7 +26,7 @@ async def main():
         gone = await pg.evaluate("async id=>({meta:!!(await window.__swing.lib.meta(id)),file:!!(await window.__swing.lib.file(id)),n:(await window.__swing.lib.list()).length,dead:window.__swing.lib.dead(id)})", id1)
         check("還在背景算的那一段被刪掉：沒有被寫回來、沒有出錯", not gone["meta"] and not gone["file"] and gone["n"] == 0 and gone["dead"] and not errs, (gone, errs))
         await rec(4, 2); await rec(4, 3); await rec(4, 4); await pg.wait_for_timeout(800)
-        await pg.locator(".sw-lthumb").click(); await pg.locator(".sw-lcard").first.wait_for(timeout=8000); await pg.wait_for_timeout(300)
+        await pg.locator(".sw-lthumb").click(); await pg.locator(".sw-nall").wait_for(timeout=120000); await pg.locator(".sw-nall").click(); await pg.locator(".sw-lcard").first.wait_for(timeout=8000); await pg.wait_for_timeout(300)
         if await pg.locator(".sw-lmodal").count(): await pg.locator(".sw-lmodal .sw-lno").click()
         check("瀏覽頁：三張卡片", await cards() == 3, await cards())
         box = await pg.locator(".sw-lcard").first.bounding_box(); cx, cy = box["x"] + box["width"] / 2, box["y"] + box["height"] / 2
@@ -47,18 +47,21 @@ async def main():
         await pg.locator(".sw-lsel").click(); box = await pg.locator(".sw-lcard").first.bounding_box(); await pg.mouse.move(box["x"] + 30, box["y"] + 30); await pg.mouse.down(); await pg.wait_for_timeout(700); await pg.mouse.up(); await pg.wait_for_timeout(200)
         check("選取模式：長按不跳確認框（照舊勾選）", await pg.locator(".sw-lmodal").count() == 0); await pg.locator(".sw-lsel").click()
         # 存過相簿的：沒有那一行提醒
-        await pg.evaluate("async()=>{const L=window.__swing.lib,a=await L.list();await L.patch(a[0].id,{saved:Date.now()})}"); await pg.locator(".sw-lback").click(); await pg.locator(".sw-rec:not([disabled])").wait_for(timeout=15000); await pg.wait_for_timeout(600); await pg.locator(".sw-lthumb").click(); await pg.locator(".sw-lcard").first.wait_for(timeout=8000); await pg.wait_for_timeout(300)
+        await pg.evaluate("async()=>{const L=window.__swing.lib,a=await L.list();await L.patch(a[0].id,{saved:Date.now()})}"); await pg.locator(".sw-lback").click(); await pg.locator(".sw-rec:not([disabled])").wait_for(timeout=15000); await pg.wait_for_timeout(600); await pg.locator(".sw-lthumb").click(); await pg.locator(".sw-nall").wait_for(timeout=120000); await pg.locator(".sw-nall").click(); await pg.locator(".sw-lcard").first.wait_for(timeout=8000); await pg.wait_for_timeout(300)
         if await pg.locator(".sw-lmodal").count(): await pg.locator(".sw-lmodal .sw-lno").click()
         await pg.locator(".sw-lcard.saved").first.click(button="right"); await pg.wait_for_timeout(300); tx = await pg.locator(".sw-lmodal").inner_text(); check("已經存到相簿的：不寫「刪了就沒有了」", "確定刪除" in tx and "刪了就沒有了" not in tx, tx); await pg.locator(".sw-lmodal .sw-lno").click()
-        # 回看的「刪除影片」
+        # 回看的垃圾桶：好幾桿時先問「這一桿／整段影片」，選整段＝同一個確認框
+        async def TRASH():
+            await pg.locator(".sw-nav .sw-ntrash").click(); await pg.wait_for_timeout(200)
+            if await pg.locator(".sw-dq").count(): await pg.locator(".sw-dq .sw-dyes", has_text="整段影片").click()
         await pg.locator(".sw-lcard").last.click(); await pg.locator(".sw-acts").wait_for(timeout=120000); await pg.wait_for_timeout(800)
         acts = await pg.evaluate("()=>[...document.querySelectorAll('.sw-acts button')].filter(b=>b.style.display!=='none').map(b=>({t:b.textContent,ok:b.scrollWidth<=b.clientWidth+1&&b.scrollHeight<=b.clientHeight+1,r:b.getBoundingClientRect().right<=innerWidth}))")
-        check("回看最下面那一排：最後是「返回」「刪除影片」，每一顆的字都沒有被截斷、沒有超出畫面", [a["t"] for a in acts][-2:] == ["返回", "刪除影片"] and all(a["ok"] and a["r"] for a in acts), acts); await pg.screenshot(path=O + "review.png")
-        check("「刪除影片」不在影片上（影片上的是「刪除揮桿」）", await pg.evaluate("()=>!document.querySelector('.sw-stage .sw-vdel')&&!!document.querySelector('.sw-acts .sw-vdel')"))
-        await pg.locator(".sw-vdel").click(); await pg.wait_for_timeout(300); tx = await pg.locator(".sw-lmodal").inner_text(); await pg.screenshot(path=O + "review_ask.png")
-        check("按「刪除影片」：同一個確認框", "確定刪除這段影片嗎" in tx and "還沒存到相簿" in tx, tx); await pg.locator(".sw-lmodal .sw-lno").click(); await pg.wait_for_timeout(200)
+        check("回看最下面那一排只剩工具（沒有返回、刪除），每一顆的字都沒有被截斷、沒有超出畫面", not any(a["t"] in ("返回", "刪除影片", "全部影片") for a in acts) and all(a["ok"] and a["r"] for a in acts), acts); await pg.screenshot(path=O + "review.png")
+        check("垃圾桶在影片上方的細列", await pg.locator(".sw-nav .sw-ntrash").is_visible())
+        await TRASH(); await pg.wait_for_timeout(300); tx = await pg.locator(".sw-lmodal").inner_text(); await pg.screenshot(path=O + "review_ask.png")
+        check("垃圾桶 → 整段影片：同一個確認框", "確定刪除這段影片嗎" in tx and "還沒存到相簿" in tx, tx); await pg.locator(".sw-lmodal .sw-lno").click(); await pg.wait_for_timeout(200)
         check("取消：還在回看、沒刪", await pg.locator(".sw-acts").is_visible() and await nlib() == 2)
-        await pg.locator(".sw-vdel").click(); await pg.wait_for_timeout(200); await pg.locator(".sw-lmodal .sw-lok").click(); await pg.locator(".sw-lib").wait_for(timeout=8000); await pg.wait_for_timeout(700)
+        await TRASH(); await pg.wait_for_timeout(200); await pg.locator(".sw-lmodal .sw-lok").click(); await pg.locator(".sw-lib").wait_for(timeout=8000); await pg.wait_for_timeout(700)
         t = await pg.locator(".sw-ltoast").text_content() if await pg.locator(".sw-ltoast").count() else ""; await pg.screenshot(path=O + "after.png")
         check("確定：回到瀏覽頁、清單少一張、寫「刪了 1 段」、不再問存相簿", await cards() == 1 and await nlib() == 1 and "刪了 1 段" in t and await pg.locator(".sw-lmodal").count() == 0, (await cards(), t))
         live = await pg.evaluate("()=>!!(window.__swing.camKeep&&window.__swing.camKeep.stream.getVideoTracks().some(t=>t.readyState==='live'))"); await pg.locator(".sw-lback").click(); await pg.locator(".sw-rec:not([disabled])").wait_for(timeout=15000)
