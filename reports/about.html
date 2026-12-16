@@ -168,6 +168,8 @@ section#about{background:none;border:0;padding:0;margin-top:6px}#about>h2{displa
 .ab-src{margin:12px 0 0;font-size:14px}.ab-src a{color:var(--series);text-decoration:none;font-weight:600}
 @media (max-width:640px){.ab-box{padding:18px 16px 16px;border-radius:12px}.ab-top{gap:14px}.ab-photo{width:104px;height:104px}.ab-name{font-size:24px}.ab-nick{font-size:16px}.ab-suf{font-size:15px}.ab-title{font-size:15px}}
 @media (max-width:370px){.ab-photo{width:92px;height:92px}.ab-name{font-size:22px}}
+.ab-dbg .ab-dh{display:flex;align-items:center;justify-content:space-between;gap:12px}.ab-dbg .ab-dt{display:flex;align-items:baseline;gap:10px}.ab-dbg .ab-dt .bk-h{margin:0}.ab-dbg .ab-dv{font-size:13px;color:var(--muted)}.ab-sw{position:relative;flex:0 0 auto;width:56px;height:34px;border:0;border-radius:999px;background:var(--axis);cursor:pointer;padding:0}.ab-sw i{position:absolute;top:3px;left:3px;width:28px;height:28px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:left .15s}.ab-sw.on{background:#17a34a}.ab-sw.on i{left:25px}.ab-dbg .ab-cp{margin-top:12px;width:100%}
+.ab-dbg{max-width:620px;margin:16px auto 0;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:18px 20px 16px}.ab-dbg .ab-cp{font:inherit;display:block;min-height:50px;border:1px solid var(--border);border-radius:12px;background:var(--page);color:var(--ink);font-size:17px;font-weight:700;cursor:pointer;padding:0 10px}
 /*r4end*/
 nav{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 8px}
 nav a{font-size:13px;color:var(--ink2);text-decoration:none;border:1px solid var(--border);border-radius:999px;padding:4px 12px;background:var(--surface)}
@@ -283,7 +285,7 @@ section{padding:14px 12px 12px;margin-top:14px;border-radius:10px}section h2{fon
 <pattern id="pTree" width="22" height="22" patternUnits="userSpaceOnUse"><rect width="22" height="22" fill="#14351b"/><circle cx="6" cy="6" r="5.2" fill="#1f5128"/><circle cx="4.8" cy="4.8" r="2.4" fill="#2c6a35"/><circle cx="17" cy="16" r="5.6" fill="#1b4723"/><circle cx="15.8" cy="14.8" r="2.6" fill="#2a6332"/><circle cx="17" cy="4" r="3.2" fill="#193f20"/><circle cx="5" cy="17" r="3.4" fill="#1d4a25"/></pattern>
 </defs></svg><nav id="nav"></nav><main id="main"></main><p class="morelink"><a id="link"></a></p><p class="pmeta" id="meta"></p></div>
 <script>
-const REPORT = {"abbr": {"一號木桿": "1W", "三號木杆": "3W", "鐵木桿": "H", "6鐵": "6i", "7鐵": "7i", "8鐵": "8i", "9鐵": "9i", "P杆": "P", "A杆": "A", "54度": "54°", "60度": "60°", "Putter": "PT"}, "clubs": {"driver": "一號木桿", "fairway": "鐵木桿", "chip": "A杆", "sand": "54度"}, "meta": "v293・41 場（2025-09-02 至 2026-12-15）・2198 桿擊球紀錄・產生時間 2026-12-16 12:45", "ver": "293", "built": "12/16 12:45", "title": "MI 高球實驗室", "link": null, "success": 0.9, "recent_n": 10, "backup_days": 7, "sections": [{"id": "about", "title": "關於", "note": "", "kind": "about", "data": {"name": "賴明佑", "nick": "MI", "suffix": "博士", "title": "企業 AI 顧問・高爾夫新手", "photo": "about/me.jpg", "intro": "在研發第一線 25 年，從天線、機器人做到 AI。現在幫企業導入 AI，也用 AI 幫自己打好高爾夫。", "career": ["台大電信所 博士", "高科大電機系 兼任助理教授"], "url": "https://milai.notion.site/", "source": "https://github.com/milai1102/mi_golf_task", "m": "bW9jLmxpYW1nQGlhbGltLm5pdmFn"}, "table": {"head": [], "rows": []}, "short": "關於"}], "tabs": [["index.html", "成績"], ["caddie.html", "桿弟"], ["swing.html", "錄影"], ["about.html", "關於"]], "tab": null, "sub": [["index.html", "場次"], ["data.html", "數據"], ["courses.html", "球場"]], "subon": null, "page": "about.html", "geo": {}, "photos": {}};
+const REPORT = {"abbr": {"一號木桿": "1W", "三號木杆": "3W", "鐵木桿": "H", "6鐵": "6i", "7鐵": "7i", "8鐵": "8i", "9鐵": "9i", "P杆": "P", "A杆": "A", "54度": "54°", "60度": "60°", "Putter": "PT"}, "clubs": {"driver": "一號木桿", "fairway": "鐵木桿", "chip": "A杆", "sand": "54度"}, "meta": "v293・41 場（2025-09-02 至 2026-12-15）・2198 桿擊球紀錄・產生時間 2026-12-16 12:58", "ver": "293", "built": "12/16 12:58", "title": "MI 高球實驗室", "link": null, "success": 0.9, "recent_n": 10, "backup_days": 7, "sections": [{"id": "about", "title": "關於", "note": "", "kind": "about", "data": {"name": "賴明佑", "nick": "MI", "suffix": "博士", "title": "企業 AI 顧問・高爾夫新手", "photo": "about/me.jpg", "intro": "在研發第一線 25 年，從天線、機器人做到 AI。現在幫企業導入 AI，也用 AI 幫自己打好高爾夫。", "career": ["台大電信所 博士", "高科大電機系 兼任助理教授"], "url": "https://milai.notion.site/", "source": "https://github.com/milai1102/mi_golf_task", "m": "bW9jLmxpYW1nQGlhbGltLm5pdmFn"}, "table": {"head": [], "rows": []}, "short": "關於"}], "tabs": [["index.html", "成績"], ["caddie.html", "桿弟"], ["swing.html", "錄影"], ["about.html", "關於"]], "tab": null, "sub": [["index.html", "場次"], ["data.html", "數據"], ["courses.html", "球場"]], "subon": null, "page": "about.html", "geo": {}, "photos": {}};
 const NS = "http://www.w3.org/2000/svg";
 const el = (tag, attrs, parent, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; };
 const h = (tag, cls, parent, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; };
@@ -1500,8 +1502,60 @@ const MIBK = (() => {
   return { export: doExport, card, check, apply, askOnce, mergers, nag, nagDue, SKIP, keys };
 })();
 window.MIBK = MIBK;
+/* 除錯紀錄的保存（使用者 2026-12-16：錄一整天，最後複製一次；一萬行也沒關係，重點是重要的東西要記到）。
+   每一行存在記憶體，另外批次寫進 IndexedDB（mi-swing-log），重新整理、關掉再開都還在；超過 logDays 天或 logMax 行的舊資料自動清。
+   存不進去（無痕、空間滿）就只留記憶體，任何錯都不往外丟。每次打開網頁先寫一行分隔（時間、版本、瀏覽器）。
+   高頻的同一類紀錄一分鐘最多 8 行，多的合成一行「另外 N 行省略」；錯誤和重要的行（錄影、軌跡、相機自檢…）不限。
+   除錯模式（mi-swing-debug）是唯一的開關（使用者 2026-12-16）：關著時 add 直接回去、什麼都不記不存，已經存的留著等過期。
+   MILOG.mk(o) 可以帶 { idb, now, max, days, flushMs } 給測試用 */
+const MILOG = (() => {
+  const KEEP = /錯|失敗|ERROR|REJECT|不行|卡住|斷了|沒反應|沒有回應|停掉|^錄影|^邊錄邊算結果|^補算|^停止|^軌跡|^相機能力|^相機傾角|^相機自檢|^相機鏡頭|^換鏡頭|^存到相簿|^存檔|^剪接|^開影片|^解碼掃描|^重建影片|^影片庫|^送出|^複製紀錄|^除錯模式|^====/;
+  const mk = o => {
+    o = o || {}; const now = o.now || (() => Date.now()), MAX = o.max || 10000, DAYS = o.days || 3, FL = o.flushMs || 1500, idb = o.idb !== undefined ? o.idb : (typeof indexedDB !== "undefined" ? indexedDB : null);
+    let en = o.on !== undefined ? !!o.on : (() => { try { return localStorage.getItem("mi-swing-debug") !== "0"; } catch (e) { return false; } })(), L = [], seq = 0, lastMs = 0, db = null, dead = !idb, pend = [], timer = null, loaded = false; const rl = new Map();
+    const key = () => { lastMs = Math.max(lastMs + 1, now() * 1000); return lastMs; };
+    const p2 = n => (n < 10 ? "0" : "") + n, clock = t => { const d = new Date(t); return p2(d.getHours()) + ":" + p2(d.getMinutes()) + ":" + p2(d.getSeconds()) + "." + Math.floor(d.getMilliseconds() / 100); };
+    const req = r => new Promise((res, rej) => { r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+    const flush = () => { timer = null; if (dead || !db || !pend.length) return Promise.resolve(); const b = pend; pend = [];
+      return new Promise(res => { try { const tx = db.transaction("l", "readwrite"), st = tx.objectStore("l"); for (const r of b) st.put(r); tx.oncomplete = () => res(); tx.onerror = tx.onabort = () => { dead = true; res(); }; } catch (e) { dead = true; res(); } }); };
+    const sched = () => { if (dead || timer) return; try { timer = setTimeout(flush, FL); } catch (e) {} };
+    const put = s => { const r = { k: key(), s }; L.push(r); if (L.length > MAX) L.splice(0, L.length - MAX); if (!dead) { pend.push(r); if (pend.length > MAX) pend.splice(0, pend.length - MAX); if (/錯|失敗|ERROR|REJECT/.test(s) && db) flush(); else sched(); } return r.k; };
+    const add = (...a) => { if (!en) return 0; try { const head = typeof a[0] === "string" ? a[0] : "", t = now(), body = a.map(x => (typeof x === "string" ? x : JSON.stringify(x))).join(" ").slice(0, 400);
+      if (head && !KEEP.test(head)) { let w = rl.get(head); if (!w || t - w.t0 >= 60000) { if (w && w.skip) put(clock(t) + " " + head + "（一分鐘內另外 " + w.skip + " 行省略）"); w = { t0: t, n: 0, skip: 0 }; rl.set(head, w); } if (++w.n > 8) { w.skip++; return 0; } }
+      return put(clock(t) + " " + body); } catch (e) { return 0; } };
+    /* 打開時：讀回以前的、清掉太舊和太多的 */
+    const init = async () => { try { if (!idb) throw 0; const rq = idb.open("mi-swing-log", 1); rq.onupgradeneeded = () => { try { rq.result.createObjectStore("l", { keyPath: "k" }); } catch (e) {} }; db = await req(rq);
+        const old = await req(db.transaction("l").objectStore("l").getAll()), cut = (now() - DAYS * 864e5) * 1000, keepN = Math.max(0, MAX - 200), fresh = old.filter(r => r.k >= cut), kept = fresh.slice(Math.max(0, fresh.length - keepN));
+        if (kept.length < old.length && old.length) { const lim = kept.length ? kept[0].k : old[old.length - 1].k + 1; try { const tx = db.transaction("l", "readwrite"); tx.objectStore("l").delete(IDBKeyRange.upperBound(lim, true)); await new Promise(res => { tx.oncomplete = tx.onerror = tx.onabort = () => res(); }); } catch (e) {} }
+        const mine = new Set(L.map(r => r.k)); L = kept.filter(r => !mine.has(r.k)).concat(L); if (L.length > MAX) L.splice(0, L.length - MAX);
+      } catch (e) { dead = true; db = null; pend = []; } loaded = true; flush(); };
+    const P = init();
+    try { if (typeof document !== "undefined") { document.addEventListener("visibilitychange", () => { if (document.hidden) flush(); }); window.addEventListener("pagehide", () => { flush(); }); } } catch (e) {}
+    const isErr = s => /錯|失敗|ERROR|REJECT/.test(s);
+    return { add, on: v => { if (v !== undefined) en = !!v; return en; }, flush: () => P.then(flush), ready: () => P, count: () => L.length, stored: () => !dead, mark: () => (L.length ? L[L.length - 1].k : 0), lines: () => L.map(r => r.s), text: () => L.map(r => r.s).join("\n"),
+      /* 從某個記號之後的紀錄（寫進影片檔用）：前面補上最近一次打開網頁的那一行；超過 maxB 個位元組就留最新的和錯誤的行 */
+      since: (k0, maxB) => { if (!en) return ""; maxB = maxB || 200000; let a = L.filter(r => r.k > k0); if (!a.length) return ""; let hd = null; for (let i = L.length - 1; i >= 0; i--) if (/^\S+ ====/.test(L[i].s)) { hd = L[i]; break; } if (hd && hd.k <= k0) a = [hd].concat(a);
+        const size = s => s.length * 3 + 1; let tot = 0; a.forEach(r => { tot += size(r.s); }); if (tot <= maxB) return a.map(r => r.s).join("\n");
+        const keep = new Uint8Array(a.length); let used = 0; if (hd && a[0] === hd) { keep[0] = 1; used += size(hd.s); } for (let i = a.length - 1; i >= 0; i--) if (!keep[i] && isErr(a[i].s) && used + size(a[i].s) <= maxB * 0.3) { keep[i] = 1; used += size(a[i].s); }
+        for (let i = a.length - 1; i >= 0; i--) { if (keep[i]) continue; if (used + size(a[i].s) > maxB) break; keep[i] = 1; used += size(a[i].s); }
+        const out = []; let gap = 0; a.forEach((r, i) => { if (keep[i]) { if (gap) { out.push("…（省略 " + gap + " 行）"); gap = 0; } out.push(r.s); } else gap++; }); return out.join("\n"); } };
+  };
+  const M = mk(typeof localStorage === "undefined" ? { on: true } : undefined); M.mk = mk;
+  /* 把紀錄送到自己的伺服器（使用者 2026-12-16：只負責錄影跟上傳，不要再叫我複製 log）：網址帶 #up=<編碼過的上傳頁網址（含 ?k=token）> 時，
+     這台裝置的除錯模式開著才把保留的全部紀錄 POST 到那個網址同一個來源的 /log?k=同一個 token（純文字），成功、失敗、逾時 8 秒都接著導到上傳頁；
+     只接受 https（本機測試的 localhost 例外）；除錯模式沒開就不送、直接導過去。不寫死任何網域 */
+  M.up = async () => { try { const m = /[#&]up=([^&]+)/.exec(location.hash || ""); if (!m) return false; let u = null; try { u = new URL(decodeURIComponent(m[1])); } catch (e) {}
+      try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {} if (!u || !(u.protocol === "https:" || (u.protocol === "http:" && /^(localhost|127\.0\.0\.1)$/.test(u.hostname)))) { M.add("送出紀錄", { skip: "網址不是 https" }); return false; }
+      if (M.on()) { await Promise.race([M.ready(), new Promise(r => setTimeout(r, 2000))]); const body = M.text(), t0 = Date.now(); let res = null;
+        try { const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 8000), r = await fetch(u.origin + "/log?k=" + encodeURIComponent(u.searchParams.get("k") || ""), { method: "POST", body, headers: { "Content-Type": "text/plain" }, signal: ac.signal }); clearTimeout(tm); res = { ok: r.ok, status: r.status }; } catch (e) { res = { ok: false, err: String(e && e.name || e).slice(0, 40) }; }
+        res.lines = M.count(); res.chars = body.length; res.ms = Date.now() - t0; M.add("送出紀錄", res); await Promise.race([M.flush(), new Promise(r => setTimeout(r, 1000))]); }
+      location.href = u.href; return true; } catch (e) { return false; } };
+  try { if (typeof location !== "undefined" && typeof document !== "undefined" && /[#&]up=/.test(location.hash || "")) M.up(); } catch (e) {}
+  return M;
+})();
+if (typeof module !== "undefined") module.exports = MILOG;
 DRAW.about = (sec, host) => {
-  const d = sec.data || {}; if (!d.name && !d.intro) { MIBK.card(host); return; } const box = h("div", "ab-box", host);
+  const d = sec.data || {}; MIBK.card(host); dbgCard(host); if (!d.name && !d.intro) return; const box = h("div", "ab-box", host);
   const unmail = s => { try { return new TextDecoder().decode(Uint8Array.from(atob(s), c => c.charCodeAt(0))).split("").reverse().join(""); } catch (e) { return ""; } };
   const top = h("div", "ab-top", box);
   if (d.photo) { const im = h("img", "ab-photo", top); im.src = d.photo; im.alt = d.name || ""; im.width = 132; im.height = 132; }
@@ -1518,8 +1572,16 @@ DRAW.about = (sec, host) => {
   if (d.url) row("🔗", "個人網站", d.url.replace(/^https?:\/\//, "").replace(/\/$/, ""), d.url);
   if (d.site_why) { h("h3", "ab-h", box, "這個網站"); h("p", "ab-why", box, d.site_why); }
   if (d.source) { const p = h("p", "ab-src", box), a = h("a", "", p, "原始碼（GitHub）›"); a.href = d.source; a.target = "_blank"; a.rel = "noopener"; }
-  MIBK.card(host);
 };
+/* 「關於」頁的順序（使用者 2026-12-16）：資料與備份 → 除錯模式 → 自我介紹。除錯模式預設打開（mi-swing-debug 不是 "0" 就是開），關掉才存 "0"；紀錄本身在錄影頁記（MILOG） */
+function dbgCard(host) { const on = () => { try { return localStorage.getItem("mi-swing-debug") !== "0"; } catch (e) { return true; } };
+  const box = h("div", "ab-dbg", host), hd = h("div", "ab-dh", box), t = h("div", "ab-dt", hd); h("h3", "bk-h", t, "除錯模式"); h("span", "ab-dv", t, "版本 v" + (REPORT.ver || "")); const sw = h("button", "ab-sw", hd); sw.type = "button"; sw.setAttribute("role", "switch"); sw.setAttribute("aria-label", "除錯模式"); h("i", "", sw);
+  const cp = h("button", "ab-cp", box); cp.type = "button";
+  const cnt = () => { cp.textContent = "複製除錯紀錄・" + MILOG.count() + " 行"; };
+  const paint = () => { const v = on(); sw.classList.toggle("on", v); sw.setAttribute("aria-checked", v ? "true" : "false"); cp.hidden = !v; if (v) cnt(); };
+  sw.addEventListener("click", () => { try { if (on()) localStorage.setItem("mi-swing-debug", "0"); else localStorage.removeItem("mi-swing-debug"); } catch (e) {} MILOG.on(on()); if (on()) MILOG.add("==== 除錯模式打開（關於頁） v" + REPORT.ver + " " + navigator.userAgent); paint(); });
+  cp.addEventListener("click", async () => { const txt = ["mi_golf 除錯紀錄", new Date().toISOString(), "v" + REPORT.ver, navigator.userAgent, "", MILOG.text()].join("\n"); let ok = false; try { await navigator.clipboard.writeText(txt); ok = true; } catch (e) { try { const ta = document.createElement("textarea"); ta.value = txt; ta.style.cssText = "position:fixed;left:0;top:0;opacity:0"; document.body.appendChild(ta); ta.select(); ok = document.execCommand("copy"); ta.remove(); } catch (e2) {} } cp.textContent = ok ? "已複製 " + MILOG.count() + " 行" : "複製失敗"; setTimeout(cnt, 2500); });
+  paint(); MILOG.ready().then(() => { if (on()) cnt(); }); }
 document.getElementById("meta").textContent = REPORT.meta;
 { const M = [["", "◐", "自動"], ["light", "☀", "淺色"], ["dark", "☾", "深色"]], k0 = Math.max(0, M.findIndex(m => m[0] === THEME)), b = h("button", "thb", document.getElementById("thm")); b.type = "button"; b.title = "深淺色：" + M[k0][2] + "（點一下換）"; { const ic = h("span", "ic", b); ic.innerHTML = ({ "◐": '<svg viewBox="0 0 20 20" width="18" height="18"><circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 2.5a7.5 7.5 0 0 1 0 15z" fill="currentColor"/></svg>', "☀": '<svg viewBox="0 0 20 20" width="18" height="18"><circle cx="10" cy="10" r="4" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M10 1.5v2M10 16.5v2M1.5 10h2M16.5 10h2M4 4l1.4 1.4M14.6 14.6L16 16M4 16l1.4-1.4M14.6 5.4L16 4"/></g></svg>', "☾": '<svg viewBox="0 0 20 20" width="18" height="18"><path d="M16 12.6A7 7 0 0 1 7.4 4a7 7 0 1 0 8.6 8.6z" fill="currentColor"/></svg>' })[M[k0][1]]; } h("span", "tx", b, M[k0][2]); b.addEventListener("click", () => { const k = M[(k0 + 1) % 3][0]; try { if (k) localStorage.setItem("mi-theme", k); else localStorage.removeItem("mi-theme"); } catch (e) {} location.reload(); }); }
 { const t1 = document.getElementById("h1"); t1.textContent = REPORT.title; { const ic = document.createElement("img"); ic.className = "logo"; ic.src = "app/icon-192.png"; ic.alt = ""; t1.prepend(ic); } if (REPORT.ver) { const vb = h("button", "ver", t1), vSet = v => { vb.replaceChildren(); h("b", "", vb, "v" + v + " ↻"); }; vSet(REPORT.ver, REPORT.built); vb.type = "button"; vb.title = "重新載入"; vb.addEventListener("click", () => { try { sessionStorage.setItem("mi-upd", REPORT.ver); } catch (e) {} vb.textContent = "更新中…"; location.replace(location.pathname + "?r=" + Date.now() + location.hash); }); const chk = () => { if (document.hidden || !/^https?:/.test(location.protocol)) return; fetch(location.pathname + "?r=" + Date.now(), { cache: "no-store" }).then(r => r.ok ? r.text() : "").then(t => { const m = /"ver": "(\d+)"/.exec(t), md = /"built": "([^"]+)"/.exec(t); if (m && +m[1] > +REPORT.ver) { vSet(m[1]); vb.firstChild.textContent = "有新版 " + vb.firstChild.textContent; vb.classList.add("new"); } }).catch(() => {}); }; setTimeout(chk, 4000); document.addEventListener("visibilitychange", chk); } } document.title = REPORT.title;

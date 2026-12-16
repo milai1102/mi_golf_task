@@ -15,7 +15,8 @@ WEB = os.path.join(os.path.dirname(os.path.abspath(__file__)), "web")
 _ORDER = open(os.path.join(WEB, "ORDER"), encoding="utf-8").read().split()
 _read = lambda n: open(os.path.join(WEB, n), encoding="utf-8", newline="").read()
 _OWN = {"swing.html": "swing/", "about.html": "about/"}                           # 只有那一頁用的片段放在自己的資料夾，其他頁不帶（issue #147：原本每一頁都多載入錄影頁的 24 萬字）
-_page = lambda fname: "".join(_read(n) for n in _ORDER if not any(n.startswith(d) for f, d in _OWN.items() if f != fname))
+_ALSO = {"about.html": {"swing/dbglog.js"}}                                       # 關於頁的除錯模式卡片要讀錄影頁的除錯紀錄（使用者 2026-12-16）
+_page = lambda fname: "".join(_read(n) for n in _ORDER if n in _ALSO.get(fname, ()) or not any(n.startswith(d) for f, d in _OWN.items() if f != fname))
 
 def main():
     tmp = os.path.join(tempfile.mkdtemp(), "g.db"); shutil.copyfile(DB, tmp)   # 掛載資料夾上直接開 SQLite 會出錯

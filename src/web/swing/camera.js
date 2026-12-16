@@ -22,11 +22,8 @@
     /* 除錯模式卡片（使用者 2026-12-13 20:08：下面那一塊越畫越難看，雖然是除錯也要做好）：和 iPhone 設定一樣的分組清單——
        第一列「除錯模式」＋版本＋開關；下面每一列左邊是項目、右邊是狀態或「›」，列和列之間一條細線。「複製紀錄」只在除錯模式開著時出現（使用者 2026-12-16：除錯模式是唯一的開關），
        「相機測試」「錄影畫質」兩列都拿掉了（使用者 2026-12-15 深夜：暫時不需要，UI 越簡單越好；錄影一律 1080p），卡片開不開都只有標題那一排 */
-    const foot = h("div", "sw-efoot", box); { const card = h("div", "sw-dcard sw-dk", foot), hd = h("div", "sw-dkh", card), v = ((document.querySelector(".pmeta") || {}).textContent || "").match(/^v\d+/); h("b", "", hd, "除錯模式"); if (v) h("span", "sw-ver", hd, v[0]); h("i", "sw-dkg", hd); /* 關著的時候卡片只有一排（使用者 2026-12-14 02:30）：複製紀錄縮成標題列裡的小字，開關打開才展開成清單 */ const hc = h("button", "sw-dkc", hd, "複製紀錄"); hc.type = "button"; hc.addEventListener("click", () => dbgCopy(hc)); dbgCount(); MILOG.ready().then(dbgCount); const sw = h("button", "sw-dsw", hd); sw.type = "button"; sw.setAttribute("role", "switch"); sw.setAttribute("aria-label", "除錯模式"); h("i", "", sw);
-      const row = (cls, label) => { const b = h("button", "sw-dkr " + cls, card); b.type = "button"; h("span", "sw-dkl", b, label); const r = h("span", "sw-dkv", b); return { b, r }; };
-      const C1 = row("sw-dbg", "複製除錯紀錄"); C1.r.textContent = "›"; const cp = C1.r;
-      const paint = () => { const on = dbgOn(); C1.b.hidden = true; /* 複製紀錄一律在標題列（使用者 2026-12-14 02:36：少一列） */ card.classList.toggle("on", on); sw.classList.toggle("on", on); sw.setAttribute("aria-checked", on ? "true" : "false"); };
-      sw.addEventListener("click", () => { try { if (dbgOn()) localStorage.removeItem("mi-swing-debug"); else localStorage.setItem("mi-swing-debug", "1"); } catch (e) {} MILOG.on(dbgOn()); if (dbgOn()) logHead(); paint(); dbgCount(); }); C1.b.addEventListener("click", () => dbgCopy(cp)); paint(); if (msg) dlog("主畫面訊息", msg); }
+    /* 除錯模式的開關搬到「關於」頁（使用者 2026-12-16：預設打開；關於頁依序是資料與備份、除錯模式、自我介紹） */
+    if (msg) dlog("主畫面訊息", msg);
     /* 上次的錄影沒存進影片庫（停止時網頁被關掉、還沒整理完就離開）：打開就自己放進影片庫（2026-12-16 使用者：重開也要進影片庫，不要再走舊的「分析→回看→主畫面」），找揮桿、縮圖和剛錄完一樣；好了按「去看」進瀏覽 */
     REC.pending().then(m => { if (!m || !box.isConnected || box.querySelector(".sw-keep")) return; const d = new Date(m.t || 0), z = n => String(n).padStart(2, "0"), k = h("div", "sw-keep", aux); aux.insertBefore(k, aux.firstChild); const hd = h("b", "", k, `上次 ${z(d.getHours())}:${z(d.getMinutes())} 的錄影（${(m.size / 1048576).toFixed(0)} MB）放進影片庫…`), r = h("div", "", k);
       recFix(m, p => { if (k.isConnected) hd.textContent = `上次 ${z(d.getHours())}:${z(d.getMinutes())} 的錄影放進影片庫… ${p}%`; }).then(o => { if (!k.isConnected) return; if (!o) { hd.textContent = "上次的錄影讀不出來"; const no = h("button", "", r, "丟掉"); no.type = "button"; no.addEventListener("click", async () => { await REC.clear(); k.remove(); }); return; }

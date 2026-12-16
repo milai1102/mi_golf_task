@@ -1,5 +1,5 @@
 DRAW.about = (sec, host) => {
-  const d = sec.data || {}; if (!d.name && !d.intro) { MIBK.card(host); return; } const box = h("div", "ab-box", host);
+  const d = sec.data || {}; MIBK.card(host); dbgCard(host); if (!d.name && !d.intro) return; const box = h("div", "ab-box", host);
   const unmail = s => { try { return new TextDecoder().decode(Uint8Array.from(atob(s), c => c.charCodeAt(0))).split("").reverse().join(""); } catch (e) { return ""; } };
   const top = h("div", "ab-top", box);
   if (d.photo) { const im = h("img", "ab-photo", top); im.src = d.photo; im.alt = d.name || ""; im.width = 132; im.height = 132; }
@@ -16,5 +16,13 @@ DRAW.about = (sec, host) => {
   if (d.url) row("🔗", "個人網站", d.url.replace(/^https?:\/\//, "").replace(/\/$/, ""), d.url);
   if (d.site_why) { h("h3", "ab-h", box, "這個網站"); h("p", "ab-why", box, d.site_why); }
   if (d.source) { const p = h("p", "ab-src", box), a = h("a", "", p, "原始碼（GitHub）›"); a.href = d.source; a.target = "_blank"; a.rel = "noopener"; }
-  MIBK.card(host);
 };
+/* 「關於」頁的順序（使用者 2026-12-16）：資料與備份 → 除錯模式 → 自我介紹。除錯模式預設打開（mi-swing-debug 不是 "0" 就是開），關掉才存 "0"；紀錄本身在錄影頁記（MILOG） */
+function dbgCard(host) { const on = () => { try { return localStorage.getItem("mi-swing-debug") !== "0"; } catch (e) { return true; } };
+  const box = h("div", "ab-dbg", host), hd = h("div", "ab-dh", box), t = h("div", "ab-dt", hd); h("h3", "bk-h", t, "除錯模式"); h("span", "ab-dv", t, "版本 v" + (REPORT.ver || "")); const sw = h("button", "ab-sw", hd); sw.type = "button"; sw.setAttribute("role", "switch"); sw.setAttribute("aria-label", "除錯模式"); h("i", "", sw);
+  const cp = h("button", "ab-cp", box); cp.type = "button";
+  const cnt = () => { cp.textContent = "複製除錯紀錄・" + MILOG.count() + " 行"; };
+  const paint = () => { const v = on(); sw.classList.toggle("on", v); sw.setAttribute("aria-checked", v ? "true" : "false"); cp.hidden = !v; if (v) cnt(); };
+  sw.addEventListener("click", () => { try { if (on()) localStorage.setItem("mi-swing-debug", "0"); else localStorage.removeItem("mi-swing-debug"); } catch (e) {} MILOG.on(on()); if (on()) MILOG.add("==== 除錯模式打開（關於頁） v" + REPORT.ver + " " + navigator.userAgent); paint(); });
+  cp.addEventListener("click", async () => { const txt = ["mi_golf 除錯紀錄", new Date().toISOString(), "v" + REPORT.ver, navigator.userAgent, "", MILOG.text()].join("\n"); let ok = false; try { await navigator.clipboard.writeText(txt); ok = true; } catch (e) { try { const ta = document.createElement("textarea"); ta.value = txt; ta.style.cssText = "position:fixed;left:0;top:0;opacity:0"; document.body.appendChild(ta); ta.select(); ok = document.execCommand("copy"); ta.remove(); } catch (e2) {} } cp.textContent = ok ? "已複製 " + MILOG.count() + " 行" : "複製失敗"; setTimeout(cnt, 2500); });
+  paint(); MILOG.ready().then(() => { if (on()) cnt(); }); }
