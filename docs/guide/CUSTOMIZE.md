@@ -37,6 +37,7 @@
 | 「網站標題改成…」 | `data/config.json` 的 `site_title` |
 | 「桿弟走到下一洞自動換洞」 | `data/config.json` 加 `"caddie_auto_hole": true` |
 | 「桿弟的距離不要偏重近期／改偏重程度」 | `data/config.json` 加 `"caddie_recent_half": 0`（不加權）或打球日數（預設 10：每往前 10 個打球日權重減半） |
+| 「桿弟在樹林、離球道很遠的長草時更保守／更敢打」 | `data/config.json` 加 `"caddie_lie": {"bad_long": 0.25, "far": 15, "punch_k": 0.8, "punch_miss": 0.3, "tie_max": 0.25, "rough_k": 0.94}`（只寫要改的鍵；`bad_long` 越大越不用長桿，`tie_max` 越大越常建議推回球道；各鍵的意思在 `docs/guide/ai_caddie.md` 的「球位」） |
 | 「哪些桿要參考今天的狀況」 | `data/config.json` 的 `full_clubs`（長桿；A 桿、挖起桿不要放） |
 | 「不要揮桿頁」／「揮桿抓得太鬆或太嚴」 | `data/config.json` 加 `"swing_page": false`；或 `"swing_cfg": {"top": 0.8, "fin": 0.65, ...}` 覆寫 `src/web/swing/core.js` 裡 `SWING.CFG` 的門檻；`"swing_model": "pose_landmarker_full.task"` 換成比較準、比較慢的模型 |
 | 「錄影時想設目標距離、看目標框」 | `"swing_cfg": {"aimUi": true}`：相機畫面恢復目標框、小旗、距離滾輪和大／中／小，片段長度照目標距離（預設收起來） |
