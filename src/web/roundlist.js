@@ -1,6 +1,12 @@
-DRAW.roundlist = (sec, host) => {
+DRAW.roundlist = (sec0, host) => {
+  /* 讀誰的資料（使用者 2026-12-16，docs/guide/open_use.md 第二步）：我的＝這支手機上桿弟記的每一場（myrounds.js）、範例＝網站上作者的；只換讀的來源，不刪資料 */
+  const SRC = typeof MYR !== "undefined" && REPORT.cc ? MYR.src() : "demo", MINE = SRC === "mine" ? MYR.rounds() : null;
+  if (typeof MYR !== "undefined" && REPORT.cc) { const sw = h("div", "srcsw", host); sw.setAttribute("role", "tablist");
+    [["mine", "我的"], ["demo", "範例"]].forEach(([k, t]) => { const b = h("button", k === SRC ? "on" : "", sw, t); b.type = "button"; b.setAttribute("role", "tab"); b.setAttribute("aria-selected", k === SRC ? "true" : "false"); b.addEventListener("click", () => { if (k === SRC) return; MYR.setSrc(k); render(); }); }); }
+  if (MINE && !MINE.length) { const e = h("div", "srcempty", host); h("b", "", e, "用桿弟記完一場、按「儲存這一場」，這裡就會出現"); const a = h("a", "", e, "打開桿弟 ›"); a.href = "caddie.html"; return; }
+  const sec = MINE ? Object.assign({}, sec0, { data: MINE }) : sec0;
   const cats = [["full", "完整", true], ["short", "小九洞", false], ["partial", "未完成", false]];
-  const on = Object.fromEntries(cats.map(c => [c[0], c[2]])); let all = false;
+  const on = Object.fromEntries(cats.map(c => [c[0], c[2] || !!MINE])); let all = false;   /* 我的：記的每一場都列出來（九洞、沒打完的也要馬上看得到） */
 
   // 計分卡：一眼看出每一洞的結果。框的畫法照一般計分卡：圓圈 Birdie、單框 Bogey、雙框 Double、+3 以上塗滿；下面的點是推桿數
   const mark = dv => dv <= -2 ? "eagle" : dv === -1 ? "birdie" : dv === 0 ? "" : dv === 1 ? "bogey" : dv === 2 ? "dbl" : "blow";
@@ -157,7 +163,7 @@ DRAW.roundlist = (sec, host) => {
       c.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(r, c); } const dir = e.key === "ArrowDown" ? 1 : e.key === "ArrowUp" ? -1 : 0; if (!dir) return; e.preventDefault(); const cs = [...list.querySelectorAll(".rcard")], t2 = cs[cs.indexOf(c) + dir]; if (t2) { t2.focus(); if (WIDE) t2.click(); } }); });
     if (WIDE && rows.length) { const cs = [...list.querySelectorAll(".rcard")], i = Math.max(0, rows.indexOf(sel)); pick(rows[i], cs[i]); } };
   head.remove();
-  cats.forEach(([key, label]) => { const n = sec.data.filter(r => r.cat === key).length, b = h("button", "fchip" + (on[key] ? " on" : ""), bar2, `${label} ${n}`);
+  cats.forEach(([key, label]) => { const n = sec.data.filter(r => r.cat === key).length; if (MINE && !n) return; const b = h("button", "fchip" + (on[key] ? " on" : ""), bar2, `${label} ${n}`);
     b.addEventListener("click", () => { on[key] = !on[key]; b.classList.toggle("on", on[key]); draw(); }); });
   { const lg = h("div", "rlg", host); [["b", "Birdie", "−1"], ["p", "Par", "●"], ["g", "Bogey", "1"], ["d", "Double", "2"], ["x", "爆桿（+3 以上）", "3"]].forEach(([k, t, n]) => { const sp = h("span", "", lg); h("span", "k " + k, sp, n); sp.append(t); }); h("span", "", lg, "上面的小字是標準桿，＋ 那一列是超出標準桿幾桿　• 推桿數（紅色＝三推以上）"); if (AVG5 != null) { const s3 = h("span", "", lg); h("b", "dn", s3, "▼"); s3.append(" 比最近 " + F5.length + " 場平均少　"); h("b", "up", s3, "▲"); s3.append(" 多（差 " + FLAT + " 桿以內不標）"); } }
   draw();

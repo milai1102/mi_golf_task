@@ -9,22 +9,41 @@
 """
 import csv, glob, json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from ingest_caddie import caddie_courses, px_to_ll
+from ingest_caddie import caddie_courses, caddie_holes, px_to_ll
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 HEADER = ["date", "course", "layout", "tee", "seq", "hole", "par", "hole_strokes", "putts", "putts_source", "penalties", "fairway", "hole_length_m",
           "shot_no", "club", "shot_type", "start_lie", "end_lie", "distance_m", "to_pin_start_m", "to_pin_end_m", "garmin_scorecard_id",
           "strokes_to_green", "first_putt_steps", "site_key", "pin_lat", "pin_lon"]
 
+def gps_layouts():
+    """球場代碼 → Garmin 的分區名稱（手錶的座標檔第一行）。"""
+    lay = {}
+    for p in glob.glob(os.path.join(ROOT, "data/raw/gps", "*.txt")):
+        c = open(p, encoding="utf-8").readline().rstrip("\n").split("|")
+        if c[0] == "C" and "/" not in c[2]: lay.setdefault(c[1], c[2])
+    return lay
+
+def layout_name(cid, Lx, nm, lay):
+    """場次檔 layout 欄寫的分區名稱。"""
+    return lay.get(cid) or f"{nm['garmin_name']} ~ {Lx.get('label') or ''}".rstrip(" ~")
+
+def hole_pin(H):
+    """旗桿經緯度（場次檔寫到小數 7 位）。"""
+    pin = (H["pll"][0], H["pll"][1]) if H.get("pll") else px_to_ll(H["ll"], *H["pin"]) if H.get("ll") else None
+    return (round(pin[0], 7), round(pin[1], 7)) if pin else None
+
+def hole_len_m(H):
+    """洞長（公尺）：球洞圖上發球台到旗桿的距離。"""
+    yd = ((H["pin"][0] - H["tee"][0]) ** 2 + (H["pin"][1] - H["tee"][1]) ** 2) ** 0.5 * H["k"] if H.get("tee") and H.get("k") else None
+    return round(yd / 1.09361) if yd else None
+
 def main():
     if not os.path.exists(os.path.join(ROOT, "reports/caddie.html")): print("還沒有 reports/caddie.html，略過"); return
     names = list(csv.DictReader(open(os.path.join(ROOT, "data/raw/course_names.csv"), encoding="utf-8")))
     zh = {r.get("short") or r["name_zh"]: r for r in names}
-    lay = {}                                                     # 球場代碼 → Garmin 的分區名稱
-    for p in glob.glob(os.path.join(ROOT, "data/raw/gps", "*.txt")):
-        c = open(p, encoding="utf-8").readline().rstrip("\n").split("|")
-        if c[0] == "C" and "/" not in c[2]: lay.setdefault(c[1], c[2])
-    C = caddie_courses(); made = 0
+    lay = gps_layouts()                                          # 球場代碼 → Garmin 的分區名稱
+    C = caddie_courses(); AH = caddie_holes(); made = 0
     for p in sorted(glob.glob(os.path.join(ROOT, "data/raw/caddie", "*.json"))):
         d = json.load(open(p, encoding="utf-8")); short = d["course_short"]; nm = zh.get(short)
         if not nm: print(f"course_names.csv 找不到簡稱 {short}，略過 {os.path.basename(p)}"); continue
@@ -34,7 +53,7 @@ def main():
             if any(r["garmin_scorecard_id"] for r in rows): continue        # 手錶的資料已經在了
         course = C.get(short)
         if not course: print(f"桿弟頁沒有 {short} 的球場資料，略過"); continue
-        Hs = {(Lx["cid"], x["h"]): (Lx, x) for Lx in course["layouts"] for x in Lx["holes"]}
+        Hs = {k: (Lx, x) for k, (c, Lx, x) in AH.items() if c["short"] == short}          # 同一個簡稱可能有兩筆（第一：打過的＋預覽的），每一筆的洞都要找
         def t0(v): return min([s["t"] for s in v.get("shots", []) if s.get("t")] + ([v["st"]] if v.get("st") else []) or [0])
         done = [(k, v) for k, v in d["holes"].items() if v.get("putts") is not None and v.get("on") is not None]
         done.sort(key=lambda kv: (t0(kv[1]) or 9e15))
@@ -42,12 +61,11 @@ def main():
         for seq, (k, v) in enumerate(done, 1):
             cid, h = k.split("_"); h = int(h); Lx, H = Hs.get((cid, h), (None, None))
             if not H: print(f"{os.path.basename(p)}：找不到 {k} 的球洞資料，略過這一洞"); continue
-            pin = (H["pll"][0], H["pll"][1]) if H.get("pll") else px_to_ll(H["ll"], *H["pin"]) if H.get("ll") else None
-            yd = ((H["pin"][0] - H["tee"][0]) ** 2 + (H["pin"][1] - H["tee"][1]) ** 2) ** 0.5 * H["k"] if H.get("tee") and H.get("k") else None
+            pin = hole_pin(H); m = hole_len_m(H)
             pen = sum(s.get("pen") or 0 for s in v.get("shots", []))
-            rows.append([d["date"], name, lay.get(cid) or f"{nm['garmin_name']} ~ {Lx.get('label') or ''}".rstrip(" ~"), "", seq, h, H["par"], v["on"] + v["putts"],
-                         v["putts"], "manual", pen or "", "", round(yd / 1.09361) if yd else "", "", "", "", "", "", "", "", "", "",
-                         v["on"], v.get("steps", ""), f"{cid}_{h}", round(pin[0], 7) if pin else "", round(pin[1], 7) if pin else ""])
+            rows.append([d["date"], name, layout_name(cid, Lx, nm, lay), "", seq, h, H["par"], v["on"] + v["putts"],
+                         v["putts"], "manual", pen or "", "", m or "", "", "", "", "", "", "", "", "", "",
+                         v["on"], v.get("steps", ""), f"{cid}_{h}", pin[0] if pin else "", pin[1] if pin else ""])
         if not rows: continue
         with open(path, "w", newline="", encoding="utf-8-sig") as f:
             w = csv.writer(f); w.writerow(HEADER); w.writerows(rows)
