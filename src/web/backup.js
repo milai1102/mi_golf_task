@@ -14,7 +14,7 @@ const MIBK = (() => {
   const now = () => Date.now() + (+(() => { try { return localStorage.getItem("__bk_skew"); } catch (e) { return 0; } })() || 0);
   const get = k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, put = (k, v) => { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } };
   const J = s => { try { return s == null ? null : JSON.parse(s); } catch (e) { return null; } };
-  const keys = () => { const a = []; try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith("mi-") && !(k in SKIP)) a.push(k); } } catch (e) {} return a.sort(); };
+  const keys = () => { const a = []; try { if (typeof window.__cadLogFlush === "function") window.__cadLogFlush(); } catch (e) {} try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith("mi-") && !(k in SKIP)) a.push(k); } } catch (e) {} return a.sort(); };
   const p2 = v => String(v).padStart(2, "0"), ymd = d => d.getFullYear() + "-" + p2(d.getMonth() + 1) + "-" + p2(d.getDate()), md = t => { const d = new Date(t); return (d.getMonth() + 1) + "/" + d.getDate(); };
   const isRound = r => !!r && typeof r === "object" && r.holes && typeof r.holes === "object";
   const stamp = r => { let m = 0; Object.values(r.holes || {}).forEach(x => { if (!x) return; m = Math.max(m, +x.st || 0); (Array.isArray(x.s) ? x.s : []).forEach(s => { m = Math.max(m, s && +s.t || 0); }); }); return m; };

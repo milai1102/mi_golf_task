@@ -32,6 +32,7 @@ python3 tests/s10.py                                       # 跑單一個測試
 | 揮桿頁：找揮桿的算法（合成曲線 8 種情況）、空白畫面、頁籤；給影片時實際跑一次：桿數、五個關鍵畫面、逐格、滾輪、慢動作、只播這一桿、換桿、存一桿、全部合成、白話建議（合成數字 7 種情況、影片上的線和結論、手機疊在影片上）、骨架（含存檔裡有骨架）、左右比較（含對時間）、存並排、加第二段影片跨影片比較、移除影片、改視窗寬度影片還在；選影片後的確認畫面 | `swing.py dark 393`（約 10 秒）、`swing.py dark 393 data/swing/<影片>.webm <桿數> [第二段.webm]`（一分鐘的影片約 8 分鐘；影片要先用 ffmpeg 轉成 webm，做法寫在檔案開頭） |
 | 桿弟：修改面板開著時 GPS 一直進來也改得成（球桿、結果、取消還原）、發球台離圖上的幾十碼照樣建議一號木、不建議長桿打小半桿、果嶺上按＋預選切桿、成績面板和背景分得開 | `editgps.py dark 393`、`editgps.py light 360` |
 | 桿弟：各桿距離的依據（我的紀錄／我設定的距離：沒有任何紀錄照樣有建議和落點圈、切換後建議跟著變、切回來一模一樣、存在 `mi-caddie-ref`；用一般球友的預設距離四個球場每一洞發球台不落沙坑水、不用長桿打小半桿） | `caddieref.py dark 393`、`caddieref.py light 360`、`hazard.py dark 393 set` |
+| 桿弟：使用者的選擇重新載入還在（球場、前後九、九洞組合、模式、照片、球桿距離；隔天、球場順序變了、同簡稱兩筆、localStorage 滿了） | `caddiepersist.py dark 393`、`caddiepersist.py light 360` |
 | 成績→我的（桿弟記的場次）：和 Python 逐洞一致、「我的｜範例」切換、桿弟「成績明細」的「儲存這一場」 | `python3 tests/myrounds_ref.py > /tmp/ref.json && node tests/myrounds_node.js /tmp/ref.json`、`MYR_URL=http://127.0.0.1:埠/reports/ myrounds.py dark 393`（360、1280、light 也跑） |
 | 資料與備份（匯出包了哪些鍵、清空再匯入一模一樣、桿弟場次合併、壞檔不動、定期提醒的時機、桿弟記完最後一洞問一次） | `BK_URL=http://127.0.0.1:PORT/reports backup.py dark 393`、`… light 360`、`… light 1280` |
 | 桿弟：長草、樹林出發（樹林、離球道很遠的長草不用長桿硬幹、推回球道寫在右下、面板預選推回的桿、球道照舊、沒有紀錄時長草長桿打折） | `CAD_URL=http://127.0.0.1:埠/reports/caddie.html punch.py dark 393`、`… light 360` |
