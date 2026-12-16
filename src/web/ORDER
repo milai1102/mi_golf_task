@@ -29,6 +29,7 @@ swing/analyze.js
 swing/decode.js
 swing/live.js
 swing/stand.js
+swing/hitchk.js
 swing/traj_ui.js
 swing/tilt.js
 swing/camera.js

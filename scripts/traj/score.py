@@ -21,7 +21,7 @@ import json, glob, os, re, sys, collections
 SRC = ["網頁 1080p", "網頁 720p60", "iPhone 相機", "其他"]
 CLUBS = ["室內切球", "練習場切球", "鐵桿", "一號木", "鐵木桿", "混合", "空揮"]
 def source(n):
-    if re.search(r"(camera|swing)_20\d{6}_\d{4}b?(_z\d+)?$", n): return SRC[0] if "1080" in n else SRC[1]
+    if re.search(r"(camera|swing)_20\d{6}_\d{4}(\d{2})?b?(_z\d+)?$", n): return SRC[0] if "1080" in n else SRC[1]
     if "IMG_" in n and "7197" not in n: return SRC[2]
     return SRC[3]
 def club(n):
