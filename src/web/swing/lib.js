@@ -119,8 +119,8 @@
   const libShow = async (from, note) => { if (from) ST.libFrom = from; ST.libCur = null; ST.tok.x = true; ST.tok = { x: false }; try { halt(); } catch (e) {} ST.vids.forEach(v => { if (v.bg) v.bg.x = true; }); root.classList.remove("an");
     root.querySelectorAll(".sw-empty,.sw-lib,.sw-lmodal").forEach(e => e.remove()); stage.style.display = panel.style.display = sheet.style.display = "none"; root.querySelectorAll(".sw-nav").forEach(e => e.remove());
     const camOn = libCamOn;
-    const box = h("div", "sw-lib", root), hd = h("div", "sw-lhd", box), bk = h("button", "sw-lback", hd); bk.type = "button"; bk.innerHTML = ICO.back; h("span", "", bk, ST.libFrom === "cam" && camOn() ? "相機" : "主畫面"); h("b", "", hd, "暫存區"); const bSel = h("button", "sw-lsel", hd, "選取"); bSel.type = "button";
-    const info = h("p", "sw-linfo", box, "讀取中…"), grid = h("div", "sw-lgrid", box), bar = h("div", "sw-lbar", box), bSv = h("button", "sw-lsv", bar, "存到相簿"), bDl = h("button", "sw-ldl", bar, "刪除"), bAll = h("button", "sw-lsv sw-lall", bar, "全部存到相簿"); bSv.type = bDl.type = bAll.type = "button"; bar.hidden = true;
+    const box = h("div", "sw-lib", root), ltop = h("div", "sw-ltop", box), hd = h("div", "sw-lhd", ltop), bk = h("button", "sw-lback", hd); bk.type = "button"; bk.innerHTML = ICO.back; h("span", "", bk, ST.libFrom === "cam" && camOn() ? "相機" : "主畫面"); h("b", "", hd, "暫存區"); const bSel = h("button", "sw-lsel", hd, "選取"); bSel.type = "button";
+    const info = h("p", "sw-linfo", ltop, "讀取中…"), grid = h("div", "sw-lgrid", box), bar = h("div", "sw-lbar", box), bSv = h("button", "sw-lsv", bar, "存到相簿"), bDl = h("button", "sw-ldl", bar, "刪除"), bAll = h("button", "sw-lsv sw-lall", bar, "全部存到相簿"); bSv.type = bDl.type = bAll.type = "button"; bar.hidden = true;
     bk.addEventListener("click", () => { box.remove(); libOrigin(); });
     let all = [], sel = null, sure = 0; const pick = new Set();
     const toast = t => { box.querySelectorAll(".sw-ltoast").forEach(e => e.remove()); if (!t) return; const e = h("div", "sw-ltoast", box, t); setTimeout(() => e.remove(), 3500); };

@@ -478,4 +478,11 @@
 .sw-nav .sw-ntrash{width:auto;padding:0 12px;display:inline-flex;align-items:center;gap:4px;font-weight:700}.sw-nav .sw-ntrash svg{width:18px;height:18px}.sw-nav .sw-ntrash span{white-space:nowrap}
 .sw-del1{color:#fff;background:rgba(185,28,28,.72);border-color:rgba(255,255,255,.55)}
 .sw-tjno{position:absolute;left:8px;top:8px;z-index:2;font-size:12px;font-weight:700;color:rgba(255,255,255,.75);background:rgba(0,0,0,.28);padding:3px 8px;border-radius:7px;pointer-events:none}
-.sw-s1 .sw-stage .sw-del1{top:8px}
+.sw-ltop{position:sticky;top:var(--tabh,0px);z-index:6;background:var(--page);margin:-10px -12px 0;padding:10px 12px 2px}
+.sw-shotbar{position:absolute;left:0;right:0;top:0;z-index:3;display:flex;align-items:center;gap:8px;padding:8px 10px;background:linear-gradient(rgba(0,0,0,.45),rgba(0,0,0,0));pointer-events:none;border-radius:inherit}
+.sw-shotbar b{color:#fff;font-size:15px;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.sw-sdel{pointer-events:auto;font:inherit;font-size:13px;font-weight:700;height:30px;padding:0 10px 0 8px;display:inline-flex;align-items:center;gap:4px;border-radius:15px;border:1px solid rgba(255,255,255,.6);background:rgba(0,0,0,.18);color:#fff;cursor:pointer}
+.sw-sdel svg{width:15px;height:15px}
+.sw-stage .sw-tjno{left:auto;right:8px}
+.sw-stage.x-menu .sw-shotbar,.sw-stage.x-full .sw-shotbar,.sw-stage.x-ov .sw-shotbar{display:none}
+.sw-stage .sw-sdel svg{width:15px;height:15px;flex:none;display:block}.sw-sdel span{white-space:nowrap}
