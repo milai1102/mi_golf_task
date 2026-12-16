@@ -3,7 +3,7 @@
 用法：python3 src/new_user.py --yes
 會做的事：
   1. 刪除原作者的資料：data/raw/parts、data/raw/gps、data/raw/caddie（桿弟網頁的紀錄）、data/rounds、data/processed、
-     data/config.json、data/club_roles.csv、data/course_ratings.csv、data/shot_fixes.csv、reports/*.html、data/swing（揮桿影片，本來就不進版控）
+     data/config.json、data/about.json（關於頁的自我介紹）與 reports/about/（照片）、data/club_roles.csv、data/course_ratings.csv、data/shot_fixes.csv、reports/*.html、data/swing（揮桿影片，本來就不進版控）
   2. 保留可以共用的球場資料：data/course_geo（球洞輪廓）、data/course_preview 與 data/course_build（還沒打過的球場）、
      data/photos 與 data/areas（公開的空拍照片）、reports/vendor（姿勢辨識程式庫）、data/raw/course_names.csv（球場中文名）、data/layout_names.csv、全部程式
   3. 把原作者的工作紀錄 CLAUDE.md 搬到 docs/original_author_CLAUDE.md，換上給新使用者的簡短版（docs/templates/CLAUDE.new_user.md）
@@ -25,9 +25,10 @@ def main(argv):
     for pat in ("data/raw/parts/*", "data/raw/gps/*", "data/raw/caddie/*", "data/rounds/*", "data/swing/*", "reports/*.html", "*.png"):
         for p in glob.glob(J(pat)):
             if os.path.isfile(p): os.remove(p); removed += 1
-    for p in ("data/config.json", "data/club_roles.csv", "data/course_ratings.csv", "data/shot_fixes.csv"):
+    for p in ("data/config.json", "data/about.json", "data/club_roles.csv", "data/course_ratings.csv", "data/shot_fixes.csv"):
         if os.path.exists(J(p)): os.remove(J(p)); removed += 1
     shutil.rmtree(J("data/processed"), ignore_errors=True)
+    shutil.rmtree(J("reports/about"), ignore_errors=True)
     for d in ("data/raw/parts", "data/raw/gps", "data/raw/caddie", "data/rounds", "reports"):
         os.makedirs(J(d), exist_ok=True); open(J(d, ".gitkeep"), "w").close()
     if os.path.exists(J("CLAUDE.md")) and not os.path.exists(J("docs/original_author_CLAUDE.md")):

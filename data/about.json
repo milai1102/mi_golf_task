@@ -1,0 +1,15 @@
+{
+  "name": "賴明佑",
+  "nick": "MI",
+  "suffix": "博士",
+  "title": "企業 AI 顧問・高爾夫新手",
+  "photo": "about/me.jpg",
+  "intro": "在研發第一線 25 年，從天線、機器人做到 AI。現在幫企業導入 AI，也用 AI 幫自己打好高爾夫。",
+  "career": [
+    "台大電信所 博士",
+    "高科大電機系 兼任助理教授"
+  ],
+  "email": "gavin.milai@gmail.com",
+  "url": "https://milai.notion.site/",
+  "source": "https://github.com/milai1102/mi_golf_task"
+}
