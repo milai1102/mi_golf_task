@@ -47,8 +47,8 @@
     const acts = h("div", "sw-acts", panel), bCmp = h("button", "", acts, "比較"), bSk = h("button", "", acts, "骨架"), bAn = h("button", "", acts, "分析"), bStb = h("button", "", acts, "頻閃"), bTj = h("button", "", acts, "軌跡"), bSave = h("button", "", acts, "存檔");
     /* 導覽和刪除放在影片上方一條細列（使用者 2026-12-16：下面一排塞了返回、刪除、全部影片太擠、太亂）：左邊「‹ 回到哪裡」，右邊「全部影片」（從相機縮圖直接打開時才有，其他時候返回就是清單）和垃圾桶；下面只留工具 */
     root.querySelectorAll(".sw-nav").forEach(e => e.remove()); const nav = h("div", "sw-nav"); if (matchMedia("(min-width:900px)").matches) panel.prepend(nav); else stage.parentNode.insertBefore(nav, stage);
-    const fromLib = ST.libCur != null, backTo = !fromLib ? "主畫面" : ST.libVia === "list" ? "全部影片" : ST.libFrom === "cam" ? "相機" : "主畫面", bAdd = h("button", "sw-nback", nav); bAdd.innerHTML = ICO.back; h("span", "", bAdd, backTo); h("i", "sw-nsp", nav);
-    const bAll = fromLib && ST.libVia !== "list" ? h("button", "sw-nall", nav, "全部影片") : null; if (bAll) bAll.addEventListener("click", () => { ST.vids.forEach(v => { if (v.bg) v.bg.x = true; }); pause(); ST.replaceAll = true; root.classList.remove("an"); libShow(); });
+    const fromLib = ST.libCur != null, backTo = !fromLib ? "主畫面" : ST.libVia === "list" ? "暫存區" : ST.libFrom === "cam" ? "相機" : "主畫面", bAdd = h("button", "sw-nback", nav); bAdd.innerHTML = ICO.back; h("span", "", bAdd, backTo); h("i", "sw-nsp", nav);
+    const bAll = fromLib && ST.libVia !== "list" ? h("button", "sw-nall", nav, "暫存區") : null; if (bAll) bAll.addEventListener("click", () => { ST.vids.forEach(v => { if (v.bg) v.bg.x = true; }); pause(); ST.replaceAll = true; root.classList.remove("an"); libShow(); });
     const bTrash = h("button", "sw-ntrash", nav); bTrash.innerHTML = ICO.trash; bTrash.setAttribute("aria-label", "刪除");
 /* 從瀏覽頁面點進來的：這顆是「返回」，退回瀏覽（一層一層退，使用者 2026-12-15） */ /* 比較先暫停（使用者 2026-12-13 22:08）；第一階段只看切揮桿，資訊列（球的數字）也收起來 */ bCmp.style.display = "none"; root.classList.toggle("sw-s1", !SWING.CFG.stage2);
     /* 刪掉不要的一桿（打壞的、認錯的）：按兩下才刪，刪了可以復原；剩下的才算平均、才會存進「全部合成」 */

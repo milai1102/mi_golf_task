@@ -10,7 +10,7 @@
     const go = h("div", "sw-start", box);
     bigBtn(go, "sw-pick sw-pcam", ICO.cam, "開相機錄", "架好手機，錄完自動找出每一桿").addEventListener("click", () => { TILT.ask(); camera(); });
     bigBtn(go, "sw-pick need", ICO.pick, "選影片", "從相簿選錄好的揮桿影片").addEventListener("click", () => pick());
-    /* 第三顆：瀏覽影片（使用者 2026-12-15：隔天打開也要看得到昨天錄的）＝相機左下角進去的同一頁 */ { const b = bigBtn(go, "sw-pick need sw-plib", ICO.lib, "瀏覽影片", "看錄過的每一段、存到相簿"); b.addEventListener("click", () => libShow("home")); LIB.list().then(a => { const sm = b.querySelector("small"); if (sm && a.length) sm.textContent = `${a.length} 段` + (a.some(x => !x.saved) ? `・${a.filter(x => !x.saved).length} 段還沒存到相簿` : ""); }).catch(() => {}); }
+    /* 第三顆：瀏覽影片（使用者 2026-12-15：隔天打開也要看得到昨天錄的）＝相機左下角進去的同一頁 */ { const b = bigBtn(go, "sw-pick need sw-plib", ICO.lib, "暫存區", "錄好的影片先放這裡，選了再存到相簿"); b.addEventListener("click", () => libShow("home")); LIB.list().then(a => { const sm = b.querySelector("small"); if (sm && a.length) sm.textContent = `${a.length} 段` + (a.some(x => !x.saved) ? `・${a.filter(x => !x.saved).length} 段還沒存到相簿` : ""); }).catch(() => {}); }
     /* 不上傳的說明緊接在兩顆大按鍵下面，一進來就看得到（使用者 2026-12-11 22:27） */ h("p", "sw-note", go, "影片只在這台裝置上分析，不會上傳");
     const aux = h("div", "sw-aux", box);
     /* 從回看按「主畫面」回來：剛才那一段還在，可以直接回去；選了新的影片或錄了新的才換掉 */
