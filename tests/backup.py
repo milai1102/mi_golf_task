@@ -26,6 +26,9 @@ SEED = {
     "mi-caddie-log": json.dumps([{"t": "2026-12-10T01:00:00.000Z", "ev": "score", "c": "楊梅"}]),
     "mi-swing-hand": "L", "mi-swing-lens": "1", "mi-swing-debug": "1", "mi-swing-tgt2": json.dumps({"d": 150, "sz": "中"}),
     "mi-theme": "dark" if SCH == "dark" else "light",
+    "mi-caddie-rounds": json.dumps({f"{D(5)}|楊梅": {"date": D(5), "course_short": "楊梅", "holes": {"1": {"on": 2, "putts": 2, "st": T(5), "shots": [{"t": T(5)}]}}}, f"{D(3)}|楊梅": {"date": D(3), "course_short": "楊梅", "holes": {"1": {"on": 3, "putts": 2, "st": T(3), "shots": [{"t": T(3)}]}}}}),
+    "mi-caddie-saved": json.dumps({f"{D(5)}|楊梅": "2026-12-11T10:00:00.000Z"}),
+    "mi-src": "mine",
 }
 SKIPPED = {"mi-caddie-mode": json.dumps({"day": TODAY.isoformat(), "mode": "live"}), "mi-res": "data.html", "mi-swing-crumb": "{}", "mi-swing-sharen": "5", "mi-persist": "1", "mi-caddie-view": json.dumps({"day": TODAY.isoformat(), "holes": {}})}
 SETLS = "o=>{localStorage.clear();for(const k in o)localStorage.setItem(k,o[k]);}"
@@ -56,7 +59,7 @@ async def main():
         await (await fc.value).set_files(fp); await pg.wait_for_timeout(400)
         items = await pg.evaluate("()=>[...document.querySelectorAll('.bk-list li')].map(e=>e.textContent)")
         print("   檔案裡有", items, await pg.locator(".bk-ct").text_content())
-        check("匯入前列出內容（各桿距離、2 場桿弟紀錄、錄影設定）", "各桿距離" in items and "2 場桿弟紀錄" in items and "錄影設定" in items, items)
+        check("匯入前列出內容（各桿距離、2 場成績、2 場桿弟紀錄、錄影設定）", "各桿距離" in items and "2 場成績" in items and "2 場桿弟紀錄" in items and "錄影設定" in items, items)
         await pg.screenshot(path=O + "02confirm.png")
         check("按「放回來」之前什麼都沒動", await pg.evaluate("()=>localStorage.getItem('mi-caddie-ref')") is None)
         await pg.locator(".bk-conf .bk-b.go").click(); await pg.wait_for_timeout(1500)
@@ -64,7 +67,7 @@ async def main():
         check("放回來後每一個鍵都和原本一樣", all(L.get(k) == v for k, v in SEED.items()), [k for k, v in SEED.items() if L.get(k) != v])
         # ③ 合併：手機有第 3 場（正式，昨天），檔案有第 1、2 場；第 2 場手機上也有但比較舊
         R2old = rnd(D(3), T(3) - 3600000, 1)
-        await pg.evaluate(SETLS, {"mi-caddie-days": json.dumps({D(1): R3}), "mi-caddie-post": json.dumps({D(3): R2old}), "mi-caddie-shots": json.dumps({"day": TODAY.isoformat(), "holes": {}}), "mi-caddie-log": json.dumps([{"t": "2026-12-12T01:00:00.000Z", "ev": "vis"}])})
+        await pg.evaluate(SETLS, {"mi-caddie-days": json.dumps({D(1): R3}), "mi-caddie-post": json.dumps({D(3): R2old}), "mi-caddie-shots": json.dumps({"day": TODAY.isoformat(), "holes": {}}), "mi-caddie-log": json.dumps([{"t": "2026-12-12T01:00:00.000Z", "ev": "vis"}]), "mi-caddie-rounds": json.dumps({f"{D(1)}|楊梅": {"date": D(1), "course_short": "楊梅", "holes": {"1": {"st": T(1)}}}, f"{D(3)}|楊梅": {"date": D(3), "course_short": "楊梅", "holes": {"1": {"st": T(3) - 3600000}}}}), "mi-caddie-saved": json.dumps({f"{D(1)}|楊梅": "2026-12-15T10:00:00.000Z"})})
         await pg.reload(); await pg.wait_for_timeout(400)
         async with pg.expect_file_chooser() as fc: await pg.locator(".bk-box .bk-b:not(.go)").click()
         await (await fc.value).set_files(fp); await pg.wait_for_timeout(400); await pg.locator(".bk-conf .bk-b.go").click(); await pg.wait_for_timeout(1500)
@@ -72,6 +75,9 @@ async def main():
         check("合併：三場都在（第 1、3 場正式、第 2 場補登）", D(5) in dy and D(1) in dy and D(3) in ps and dy[D(1)] == R3 and dy[D(5)] == R1, (list(dy), list(ps)))
         check("合併：同一場兩邊都有，留新的（檔案的 3 洞）", ps[D(3)] == R2, len(ps[D(3)]["holes"]))
         check("合併：測試紀錄兩邊都留", len(json.loads(L["mi-caddie-log"])) == 2)
+        rr = json.loads(L["mi-caddie-rounds"]); sv = json.loads(L["mi-caddie-saved"])
+        check("合併：成績場次（mi-caddie-rounds）三場都在、同一場留新的", len(rr) == 3 and rr[f"{D(3)}|楊梅"]["holes"]["1"].get("on") == 3 and f"{D(1)}|楊梅" in rr, list(rr))
+        check("合併：按過儲存的兩邊都留", len(sv) == 2, sv)
         # 反過來：手機上的比較新就留手機的
         R2new = rnd(D(3), T(3) + 7200000, 5)
         await pg.evaluate(SETLS, {"mi-caddie-post": json.dumps({D(3): R2new})}); await pg.reload(); await pg.wait_for_timeout(400)

@@ -38,7 +38,11 @@ const MIBK = (() => {
     return out; };
   /* 桿弟測試紀錄：兩邊的事件合起來、照時間排，最多 8000 筆（和桿弟自己的上限一樣） */
   const mergeLog = (a, b) => { const A = J(a), B = J(b); if (!Array.isArray(A)) return b; if (!Array.isArray(B)) return a; const seen = new Set(), all = []; A.concat(B).forEach(e => { const s = JSON.stringify(e); if (seen.has(s)) return; seen.add(s); all.push(e); }); all.sort((x, y) => String(x && x.t || "").localeCompare(String(y && y.t || ""))); return JSON.stringify(all.slice(-8000)); };
-  const mergers = { "mi-caddie-log": mergeLog };
+  /* 成績頁用的場次（#287 myrounds.js 的 mi-caddie-rounds：{"日期|球場": {date, course_short, holes: {洞: {st, shots: [{t…}]}}}}）：以場次 key 合併，兩邊都有的取最後記錄時間新的；
+     按過儲存的時間（mi-caddie-saved：{"日期|球場": ISO}）兩邊合起來、取晚的 */
+  const rStamp = r => { let m = 0; Object.values((r && r.holes) || {}).forEach(x => { if (!x) return; m = Math.max(m, +x.st || 0); (Array.isArray(x.shots) ? x.shots : Array.isArray(x.s) ? x.s : []).forEach(z => { m = Math.max(m, z && +z.t || 0); }); }); return m; };
+  const byKey = pick => (a, b) => { const A = J(a), B = J(b); if (!A || typeof A !== "object" || Array.isArray(A)) return b; if (!B || typeof B !== "object" || Array.isArray(B)) return a; const o = Object.assign({}, A); Object.keys(B).forEach(k => { o[k] = k in A ? pick(A[k], B[k]) : B[k]; }); return JSON.stringify(o); };
+  const mergers = { "mi-caddie-log": mergeLog, "mi-caddie-rounds": byKey((a, b) => rStamp(b) > rStamp(a) || (rStamp(b) === rStamp(a) && Object.keys((b && b.holes) || {}).length > Object.keys((a && a.holes) || {}).length) ? b : a), "mi-caddie-saved": byKey((a, b) => String(b || "") > String(a || "") ? b : a) };
   const uaShort = () => { const u = navigator.userAgent || "", dev = /iPhone/.test(u) ? "iPhone" : /iPad/.test(u) ? "iPad" : /Android/.test(u) ? "Android" : /Mac/.test(u) ? "Mac" : /Windows/.test(u) ? "Windows" : /Linux/.test(u) ? "Linux" : "其他", br = /CriOS|Chrome/.test(u) && !/Edg/.test(u) ? "Chrome" : /Edg/.test(u) ? "Edge" : /FxiOS|Firefox/.test(u) ? "Firefox" : /Safari/.test(u) ? "Safari" : "其他", os = (/OS (\d+)[_.](\d+)/.exec(u) || /Android (\d+)/.exec(u) || []).slice(1).join("."); return dev + (os ? " " + os : "") + " " + br; };
   const sigNow = () => { const R = roundsOf(get), a = []; Object.keys(R.live).sort().forEach(d => { if (nHoles(R.live[d])) a.push("L" + d + ":" + stamp(R.live[d]) + ":" + nHoles(R.live[d])); }); Object.keys(R.post).sort().forEach(d => { if (nHoles(R.post[d])) a.push("P" + d + ":" + stamp(R.post[d]) + ":" + nHoles(R.post[d])); }); return { n: a.length, s: a.join("|") + "#" + (get("mi-caddie-ref") || "") + "#" + (get("mi-caddie-route") || "") }; };
   const state = () => J(get(STATE)) || {}, setState = o => put(STATE, JSON.stringify(o));
@@ -56,6 +60,7 @@ const MIBK = (() => {
     const items = [], has = k => k in K, R = roundsOf(k => K[k] == null ? null : K[k]), nR = countRounds(R); let rest = Object.keys(K).length;
     const take = (cond, txt2, ks) => { if (!cond) return; items.push(txt2); rest -= ks.filter(has).length; };
     take(has("mi-caddie-ref"), "各桿距離", ["mi-caddie-ref"]);
+    { const a = J(K["mi-caddie-rounds"]); take(has("mi-caddie-rounds"), (a && typeof a === "object" ? Object.keys(a).length : 0) + " 場成績", ["mi-caddie-rounds", "mi-caddie-saved", "mi-src"]); }
     take(ROUNDS.some(has), nR + " 場桿弟紀錄", ROUNDS);
     take(has("mi-caddie-route"), "桿弟預設路線", ["mi-caddie-route"]);
     take(has("mi-caddie-photo"), "桿弟設定", ["mi-caddie-photo"]);
