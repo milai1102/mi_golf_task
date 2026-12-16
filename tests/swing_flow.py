@@ -59,7 +59,7 @@ async def main():
         newest = await pg.evaluate("async()=>(await window.__swing.lib.list())[0].id")
         await pg.wait_for_timeout(1500); await pg.locator(".sw-lthumb").click(); await pg.locator(".sw-acts").wait_for(timeout=120000); await pg.wait_for_timeout(600)
         rv0 = await pg.evaluate("()=>({cur:window.__swing.libCur,nav:[...document.querySelectorAll('.sw-nav button')].filter(b=>b.style.display!=='none').map(b=>b.textContent),acts:[...document.querySelectorAll('.sw-acts button')].filter(b=>b.style.display!=='none').map(b=>b.textContent)})")
-        check("相機點縮圖：直接進最新那一段的回看，上方細列「‹ 相機」「暫存區」垃圾桶，下面只剩工具", rv0["cur"] == newest and rv0["nav"] == ["相機", "暫存區", ""] and not any(t in rv0["acts"] for t in ("返回", "主畫面", "暫存區")), (rv0, newest)); await pg.screenshot(path=O + "thumb_review.png")
+        check("相機點縮圖：直接進最新那一段的回看，上方細列「‹ 相機」「暫存區」垃圾桶，下面只剩工具", rv0["cur"] == newest and rv0["nav"] == ["相機", "暫存區", "刪除整段"] and not any(t in rv0["acts"] for t in ("返回", "主畫面", "暫存區")), (rv0, newest)); await pg.screenshot(path=O + "thumb_review.png")
         await pg.locator(".sw-nback").click(); await pg.locator(".sw-rec:not([disabled])").wait_for(timeout=15000); await pg.wait_for_timeout(800)
         check("縮圖進來的回看按「返回」：回到相機（不是清單），沒有重新要權限", await gum() == g0 and (await cam())["state"] == "ready" and await pg.locator(".sw-lib").count() == 0, (g0, await gum()))
         # 路線二：相機 → 縮圖 → 回看「全部影片」（換成清單）→ 點一段 → 返回＝清單 → 返回＝相機
@@ -83,7 +83,7 @@ async def main():
         # 點卡片 → 回看
         await pg.locator(".sw-lcard").last.click(); await pg.locator(".sw-acts").wait_for(timeout=120000); await pg.wait_for_timeout(800)
         rv = await pg.evaluate("()=>({n:window.__swing.items.filter(x=>!x.whole).length,nav:[...document.querySelectorAll('.sw-nav button')].filter(b=>b.style.display!=='none').map(b=>b.textContent),acts:[...document.querySelectorAll('.sw-acts button')].filter(b=>b.style.display!=='none').map(b=>b.textContent),lib:window.__swing.libCur!=null,log:window.__swing.log||[]})")
-        check("點卡片：進原本的回看，用錄影中算好的姿勢（不重掃），上方細列「‹ 暫存區」＋垃圾桶", rv["lib"] and rv["nav"] == ["暫存區", ""] and not any(t in rv["acts"] for t in ("返回", "主畫面", "暫存區")) and "用錄影中算好的姿勢" in rv["log"], rv); await pg.screenshot(path=O + "review.png")
+        check("點卡片：進原本的回看，用錄影中算好的姿勢（不重掃），上方細列「‹ 暫存區」＋垃圾桶", rv["lib"] and rv["nav"] == ["暫存區", "刪除整段"] and not any(t in rv["acts"] for t in ("返回", "主畫面", "暫存區")) and "用錄影中算好的姿勢" in rv["log"], rv); await pg.screenshot(path=O + "review.png")
         if rv["n"]:
             await pg.locator(".sw-acts button", has_text="存檔").click(); await pg.wait_for_timeout(300); mb = await pg.locator(".sw-menu button").all_inner_texts(); check("回看的存檔只剩這一桿／全部 N 桿，沒有「原始檔」", "原始檔" not in mb and "這一桿" in mb, mb); await pg.locator(".sw-menu button", has_text="取消").click(); await pg.wait_for_timeout(200)
         print("     這一段在回看找到", rv["n"], "桿")

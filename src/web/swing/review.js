@@ -27,7 +27,7 @@
     mkPane(A(), vidA()); if (B()) mkPane(B(), vidB()); stage.classList.toggle("cmp", panes.length > 1);
     /* 人有時近有時遠：單獨看一桿也照人的範圍放大，每一桿人一樣大；右上角可以切回原始畫面 */
     /* 按鈕寫「按了會變成什麼」，前面加圖示（使用者 2026-12-10 12:27：「原始畫面」看不懂）：放大時寫「看全景」（往外擴的箭頭），全景時寫「放大到人」（往內縮的箭頭） */
-    if (panes.length === 1 && !A().whole && cur().box) { const zb = h("button", "sw-zm", stage); zb.type = "button"; const zl = () => { zb.innerHTML = (ST.zoom ? ICO.zoomOut : ICO.zoomIn) + "<span>" + (ST.zoom ? "看全景" : "放大到人") + "</span>"; zb.setAttribute("aria-label", ST.zoom ? "看全景" : "放大到人"); }; zl(); zb.addEventListener("click", e => { e.stopPropagation(); ST.zoom = !ST.zoom; zl(); layout(); drawSkel(); drawAnn(); }); }
+    /* 「看全景／放大到人」拿掉（使用者 2026-12-16：已經沒有必要）：一律放大到人 */ ST.zoom = true;
 
     /* 整段（找不到揮桿）的說明疊在影片上面，不佔下面的位置（使用者 2026-12-14 01:46：說明卡把「存檔」「主畫面」擠到畫面外，離不開也存不了） */ if (ST.note) h("p", "sw-err sw-onv", stage, ST.note);
     const msg = h("p", "sw-msg", panel); msg.style.display = "none"; let msgT = 0; flash = (t, ms) => { msg.textContent = t; msg.style.display = t ? "" : "none"; clearTimeout(msgT); if (t && !ST.picking) msgT = setTimeout(() => (msg.style.display = "none"), ms || 3500); };
@@ -49,16 +49,18 @@
     root.querySelectorAll(".sw-nav").forEach(e => e.remove()); const nav = h("div", "sw-nav"); if (matchMedia("(min-width:900px)").matches) panel.prepend(nav); else stage.parentNode.insertBefore(nav, stage);
     const fromLib = ST.libCur != null, backTo = !fromLib ? "主畫面" : ST.libVia === "list" ? "暫存區" : ST.libFrom === "cam" ? "相機" : "主畫面", bAdd = h("button", "sw-nback", nav); bAdd.innerHTML = ICO.back; h("span", "", bAdd, backTo); h("i", "sw-nsp", nav);
     const bAll = fromLib && ST.libVia !== "list" ? h("button", "sw-nall", nav, "暫存區") : null; if (bAll) bAll.addEventListener("click", () => { ST.vids.forEach(v => { if (v.bg) v.bg.x = true; }); pause(); ST.replaceAll = true; root.classList.remove("an"); libShow(); });
-    const bTrash = h("button", "sw-ntrash", nav); bTrash.innerHTML = ICO.trash; bTrash.setAttribute("aria-label", "刪除");
+    const bTrash = h("button", "sw-ntrash", nav); bTrash.innerHTML = ICO.trash + "<span>刪除整段</span>"; bTrash.setAttribute("aria-label", "刪除整段影片");
 /* 從瀏覽頁面點進來的：這顆是「返回」，退回瀏覽（一層一層退，使用者 2026-12-15） */ /* 比較先暫停（使用者 2026-12-13 22:08）；第一階段只看切揮桿，資訊列（球的數字）也收起來 */ bCmp.style.display = "none"; root.classList.toggle("sw-s1", !SWING.CFG.stage2);
     /* 刪掉不要的一桿（打壞的、認錯的）：按兩下才刪，刪了可以復原；剩下的才算平均、才會存進「全部合成」 */
     ST.trash = (ST.trash || []).filter(x => ST.vids.indexOf(x.v) >= 0); const nKeep = ST.items.filter(x => !x.whole && x.v === A().v).length, nGone = ST.trash.filter(x => x.v === A().v).length;
     /* 刪除放在影片上、寫清楚是刪「揮桿」（使用者 2026-12-08：放在下面那一列會誤會是刪什麼）；按了先問一次 */
     /* 垃圾桶：一段影片裡有好幾桿時問「刪除這一桿／刪除整段影片」，只有一桿或整段時直接問整段；選影片進來的（不在影片庫）只能刪一桿 */
-    const canOne = !ST.whole && ST.cmp < 0 && !ST.picking && nKeep > 1; if (!canOne && !fromLib) bTrash.style.display = "none";
+    const canOne = !ST.whole && ST.cmp < 0 && !ST.picking && nKeep > 1; if (!fromLib) bTrash.style.display = "none";
+    /* 兩顆刪除各寫清楚刪什麼（使用者 2026-12-16：一顆垃圾桶不知道刪這一段還是這一桿，不敢按）：上方細列「刪除整段」、影片右上角「刪除這一桿」 */
+    if (canOne && panes.length === 1) { const d1 = h("button", "sw-zm sw-del1", stage); d1.type = "button"; d1.innerHTML = ICO.trash + "<span>刪除這一桿</span>"; d1.addEventListener("click", e => { e.stopPropagation(); pause(); delOne(); }); }
     const delOne = () => { stage.querySelectorAll(".sw-ov,.sw-menu").forEach(x => x.remove()); const ov = h("div", "sw-ov sw-dq", stage); h("div", "sw-txt", ov, `確定要刪除第 ${shotNo(A())} 桿這個揮桿片段嗎？`); const yes = h("button", "sw-save sw-dyes", ov, "刪除"), no = h("button", "sw-cxl", ov, "取消"); yes.type = no.type = "button"; no.addEventListener("click", () => ov.remove());
       yes.addEventListener("click", () => { const it = A(); ST.trash.push(it); ST.items.splice(ST.k, 1); let k = ST.items.findIndex((x, i) => i >= ST.k && x.v === it.v && !x.whole); if (k < 0) k = ST.items.map(x => x.v === it.v && !x.whole).lastIndexOf(true); ST.k = Math.max(0, k); ST.full = false; build(); }); };
-    bTrash.addEventListener("click", e => { e.stopPropagation(); pause(); if (!canOne) { ST.libDelCur(); return; } if (!fromLib) { delOne(); return; } stage.querySelectorAll(".sw-ov,.sw-menu").forEach(x => x.remove()); const ov = h("div", "sw-ov sw-dq", stage); h("div", "sw-txt", ov, "要刪除什麼？"); const b1 = h("button", "sw-save sw-dyes", ov, `這一桿（第 ${shotNo(A())} 桿）`), b2 = h("button", "sw-save sw-dyes", ov, "整段影片"), no = h("button", "sw-cxl", ov, "取消"); [b1, b2, no].forEach(b => (b.type = "button")); no.addEventListener("click", () => ov.remove()); b1.addEventListener("click", delOne); b2.addEventListener("click", () => { ov.remove(); ST.libDelCur(); }); });
+    bTrash.addEventListener("click", e => { e.stopPropagation(); pause(); ST.libDelCur(); });
     const foot = h("div", "sw-foot", panel), fc = h("span", "", foot, ST.whole ? "整段影片" : nGone ? `共 ${nKeep} 桿・刪了 ${nGone} 桿` : "");
     if (nGone && !ST.whole) { const ub = h("button", "sw-undo", fc, "復原"); ub.type = "button"; ub.addEventListener("click", () => { const i = ST.trash.map(x => x.v === A().v).lastIndexOf(true); if (i < 0) return; const it = ST.trash.splice(i, 1)[0], curIt = A(); let at = ST.items.findIndex(x => x.v === it.v && !x.whole && x.n > it.n); if (at < 0) { at = ST.items.map(x => x.v === it.v).lastIndexOf(true) + 1; } ST.items.splice(at, 0, it); ST.k = ST.items.indexOf(it); ST.cmp = -1; ST.picking = false; build(); }); } if (!foot.textContent) foot.style.display = "none";
     root.querySelectorAll("button").forEach(b => (b.type = "button")); bRate.classList.toggle("on", ST.rate !== 1); bSk.classList.toggle("on", ST.skel); bCmp.classList.toggle("on", ST.cmp >= 0 || ST.picking); if (ST.cmp >= 0 || ST.picking) bCmp.textContent = "結束比較"; bCmp.classList.add("sm");
@@ -176,13 +178,17 @@
     bStb.addEventListener("click", () => { if (ST.stb) return stbOff(); ST.stb = true; if (ST.sheet) { ST.sheet = false; bAn.classList.remove("on"); ST.full = false; showSheet(); drawAnn(); drawBall(); } if (ST.skel) { ST.skel = false; bSk.classList.remove("on"); drawSkel(); } stbRun(); });
     if (ST.stb) { bStb.classList.add("on"); setTimeout(stbRun, 0); }
     /* 軌跡（使用者 2026-12-15）：按了才算這一桿；算過的再按＝收起來／再顯示 */
-    const tjMark = () => { const S = cur(); bTj.classList.toggle("on", !!(S && S.ball && S.ball.tj)); root.classList.toggle("sw-tj", !!(S && S.ball && S.ball.tj && S.ball.q && S.ball.q.fl)); }; tjMark();
+    const tjNo = h("div", "sw-tjno", stage, "沒有軌跡"); tjNo.style.display = "none"; const tjMark = () => { const S = cur(); bTj.classList.toggle("on", !!ST.tjOn); tjNo.style.display = ST.tjOn && S && S.tj && S.tj.done && !S.tjBall ? "" : "none"; root.classList.toggle("sw-tj", !!(S && S.ball && S.ball.tj && S.ball.q && S.ball.q.fl)); }; tjMark();
     /* 進回看就在背景先算（正在看的那一桿先）；swing_cfg.tjAuto: false 關掉 */
     /* 錄影中、停止後先算好的軌跡（traj_rec.js）先配上去，剩下的才在背景算 */ if (ST.libCur && ST.tjPre && ST.tjPre.id === ST.libCur) { try { TJREC.adopt(ST.items.filter(it => !it.whole && it.s && it.s.keys).map(it => it.s), ST.libCur, ST.tjPre.list); } catch (e) { dlog("軌跡用先算好的", { err: String(e && e.message || e).slice(0, 80) }); } }
     if (SWING.CFG.tjAuto !== false && !localStorage.getItem("__tj_noauto") && !A().whole) { const V0 = A().v, c0 = cur(), L = ST.items.filter(it => it.v === V0 && !it.whole && it.s && it.s.keys).map(it => it.s); L.sort((x, y) => (x === c0 ? -1 : 0) - (y === c0 ? -1 : 0)); setTimeout(() => { if (!dead) TRAJ.auto(V0, L, () => !dead); }, 1200); }
     const tjSeek = S => seekTo(vidA(), Math.max(S.keys.hit + 0.3, Math.min(S.t1 - 0.1, S.ball.pts[S.ball.pts.length - 1].t))).then(() => { if (dead) return; drawBall(); paint(); });
-    bTj.addEventListener("click", async () => { const S = cur(), V = A().v; if (A().whole || !S.keys) return flash("這一桿找不到擊球，算不了軌跡"); if (ST.tjBusy) return; if (S.tj && S.tj.done) { S.ball = S.ball ? null : S.tjBall; tjMark(); layout(); if (S.ball) { pause(); tjSeek(S); if (S.tjMsg) flash(S.tjMsg, 4000); } return; }
-      ST.tjBusy = true; pause(); root.classList.add("sw-busy"); flash("算軌跡中…", 120000); await sleep(40); let msg = ""; try { msg = await TRAJ.ensure(V, S, t => flash(t, 120000)); } catch (e) { msg = "軌跡出錯"; dlog("軌跡出錯", String(e && (e.stack || e.message) || e).slice(0, 300)); } ST.tjBusy = false; root.classList.remove("sw-busy"); if (dead) return; TRAJ.sib(ST.items.filter(it => it.v === V && !it.whole && it.s).map(it => it.s)); msg = S.tjMsg || msg; flash(msg, 5000); if (S.tjBall) S.ball = S.tjBall; if (cur() === S) { tjMark(); layout(); if (S.ball) tjSeek(S); } });
+    /* 軌跡是一個開關（使用者 2026-12-16）：打開之後換到別的一桿也一直開著、自己算；畫不出來的那一桿只在影片角落寫淡淡的「沒有軌跡」，不跳訊息（不自曝其短） */
+    const tjShow = async S => { if (!ST.tjOn || !S || A().whole || !S.keys) { tjMark(); return; } const V = A().v;
+      if (!(S.tj && S.tj.done)) { if (ST.tjBusy) return; ST.tjBusy = true; flash("算軌跡中…", 120000); await sleep(40); try { await TRAJ.ensure(V, S, () => {}); } catch (e) { dlog("軌跡出錯", String(e && (e.stack || e.message) || e).slice(0, 300)); } ST.tjBusy = false; if (dead) return; flash(""); TRAJ.sib(ST.items.filter(it => it.v === V && !it.whole && it.s).map(it => it.s)); }
+      if (cur() !== S || !ST.tjOn) return; S.ball = S.tjBall || null; tjMark(); layout(); if (S.ball) { pause(); tjSeek(S); } else { drawBall(); paint(); } };
+    bTj.addEventListener("click", () => { if (A().whole || !cur().keys) return flash("這一桿找不到擊球，算不了軌跡"); ST.tjOn = !ST.tjOn; if (!ST.tjOn) { ST.items.forEach(it => { if (it.s && it.s.tjBall && it.s.ball === it.s.tjBall) it.s.ball = null; }); tjMark(); layout(); drawBall(); paint(); return; } tjShow(cur()); });
+    if (ST.tjOn) setTimeout(() => { if (!dead) tjShow(cur()); }, 0);
     bAn.addEventListener("click", () => { if (ST.stb) stbOff(); ST.sheet = !ST.sheet; bAn.classList.toggle("on", ST.sheet); ST.full = false; showSheet(); drawAnn(); drawBall(); if (ST.sheet && !A().whole) { try { bgStart(A().v); } catch (e) {} } try { ST.bgPaint(); } catch (e) {} });
     /* 一進來先不開分析（使用者 2026-12-10 12:26）：先看揮桿，分析還在背景算；打開以後在這段影片裡換桿子維持開著，換新的影片又從關的開始 */ if (ST.sheet == null) ST.sheet = false; bAn.classList.toggle("on", !!ST.sheet); showSheet();
 
