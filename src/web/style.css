@@ -104,3 +104,4 @@ body.tabs-top{padding-bottom:0!important}body.tabs-top .ptabs{position:sticky;to
 .rfbox .rf-list.ro .rf-row{justify-content:flex-start}.rfbox .rf-list.ro .rf-v{flex:0 0 auto;min-width:96px;text-align:right}.rfbox .rf-n{font-size:14px;color:var(--ink2);margin-left:auto}
 .rfbox .finbar .ok.dim{opacity:.55}
 .cad-map .hud.br .refb{font-size:12px;font-weight:600;color:rgba(255,255,255,.62);margin-top:4px;text-align:right}.refb.set{color:#ffd23f}
+html{touch-action:manipulation}
