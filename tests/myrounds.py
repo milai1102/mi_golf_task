@@ -47,7 +47,7 @@ async def main():
         await pg.goto(BASE + "index.html"); await pg.evaluate("()=>localStorage.clear()"); await pg.reload(); await pg.wait_for_selector(".srcsw2 button"); await pg.wait_for_timeout(300)
         on = await pg.evaluate("()=>[...document.querySelectorAll('.srcsw2 button')].map(b=>b.textContent+(b.classList.contains('on')?'*':''))")
         check("沒有紀錄：預設範例", on == ["我的", "範例*"], on)
-        n0 = await pg.evaluate(cards); full = len([r for r in SITE if r["cat"] == "full"])
+        n0 = await pg.evaluate(cards); full = len(SITE)  # 2026-12-16 起不分完整、小九洞、未完成，全部列出
         check("範例＝網站上的場次", n0 == full, (n0, full))
         await pg.screenshot(path=O + "1demo.png")
         await pg.click(".srcsw2 button:first-child"); await pg.wait_for_timeout(300)
