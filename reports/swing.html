@@ -740,7 +740,7 @@ section{padding:14px 12px 12px;margin-top:14px;border-radius:10px}section h2{fon
 <pattern id="pTree" width="22" height="22" patternUnits="userSpaceOnUse"><rect width="22" height="22" fill="#14351b"/><circle cx="6" cy="6" r="5.2" fill="#1f5128"/><circle cx="4.8" cy="4.8" r="2.4" fill="#2c6a35"/><circle cx="17" cy="16" r="5.6" fill="#1b4723"/><circle cx="15.8" cy="14.8" r="2.6" fill="#2a6332"/><circle cx="17" cy="4" r="3.2" fill="#193f20"/><circle cx="5" cy="17" r="3.4" fill="#1d4a25"/></pattern>
 </defs></svg><nav id="nav"></nav><main id="main"></main><p class="morelink"><a id="link"></a></p><p class="pmeta" id="meta"></p></div>
 <script>
-const REPORT = {"abbr": {"一號木桿": "1W", "三號木杆": "3W", "鐵木桿": "H", "6鐵": "6i", "7鐵": "7i", "8鐵": "8i", "9鐵": "9i", "P杆": "P", "A杆": "A", "54度": "54°", "60度": "60°", "Putter": "PT"}, "clubs": {"driver": "一號木桿", "fairway": "鐵木桿", "chip": "A杆", "sand": "54度"}, "meta": "v308・41 場（2025-09-02 至 2026-12-15）・2198 桿擊球紀錄・產生時間 2026-12-16 18:30", "ver": "308", "built": "12/16 18:30", "title": "MI 高球實驗室", "link": null, "success": 0.9, "recent_n": 10, "backup_days": 7, "sections": [{"id": "swing", "title": "揮桿", "note": "", "kind": "swing", "data": {"model": "pose_landmarker_lite.task", "cfg": {}}, "table": {"head": [], "rows": []}, "short": "揮桿"}], "tabs": [["index.html", "成績"], ["caddie.html", "桿弟"], ["swing.html", "影片"], ["about.html", "關於"]], "tab": null, "sub": [["index.html", "場次"], ["data.html", "數據"], ["courses.html", "球場"]], "subon": null, "page": "swing.html", "geo": {}, "photos": {}};
+const REPORT = {"abbr": {"一號木桿": "1W", "三號木杆": "3W", "鐵木桿": "H", "6鐵": "6i", "7鐵": "7i", "8鐵": "8i", "9鐵": "9i", "P杆": "P", "A杆": "A", "54度": "54°", "60度": "60°", "Putter": "PT"}, "clubs": {"driver": "一號木桿", "fairway": "鐵木桿", "chip": "A杆", "sand": "54度"}, "meta": "v309・41 場（2025-09-02 至 2026-12-15）・2198 桿擊球紀錄・產生時間 2026-12-16 18:51", "ver": "309", "built": "12/16 18:51", "title": "MI 高球實驗室", "link": null, "success": 0.9, "recent_n": 10, "backup_days": 7, "sections": [{"id": "swing", "title": "揮桿", "note": "", "kind": "swing", "data": {"model": "pose_landmarker_lite.task", "cfg": {}}, "table": {"head": [], "rows": []}, "short": "揮桿"}], "tabs": [["index.html", "成績"], ["caddie.html", "桿弟"], ["swing.html", "影片"], ["about.html", "關於"]], "tab": null, "sub": [["index.html", "場次"], ["data.html", "數據"], ["courses.html", "球場"]], "subon": null, "page": "swing.html", "geo": {}, "photos": {}};
 const NS = "http://www.w3.org/2000/svg";
 const el = (tag, attrs, parent, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; };
 const h = (tag, cls, parent, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; };
@@ -4576,21 +4576,30 @@ const open = async (file, direct) => { if (!ST.libOpening) ST.libCur = null; if 
   const libBack = () => { if (ST.libVia === "list") libShow(); else libOrigin(); };
   ST.libBack = libBack; ST.libOrigin = libOrigin;
 
-  /* 存到相簿：一次交給分享選單（電腦直接下載）。一次交太多被系統拒絕就自己減半再試（記在這台裝置 mi-swing-sharen），每一批都要使用者按一下（系統規定分享要跟在一次點按後面） */
-  const libShareN = () => { let n = 10; try { n = +localStorage.getItem("mi-swing-sharen") || 10; } catch (e) {} return Math.max(1, Math.min(30, n)); };
-  /* 存到相簿：一段一段來。先把那一段讀進記憶體（toMem，IndexedDB 裡的大檔直接交給分享選單會閃一下就關掉），讀好了跳「存到相簿」讓使用者按（分享要跟在點按後面），存好再讀下一段。電腦直接下載 */
-  const libSave = (ms, ask, fin, note) => { const total = ms.length; let q = ms.slice(), doneN = 0; const MB = 1048576;
-    const desk = !!(window.matchMedia && matchMedia("(hover: hover) and (pointer: fine)").matches);
+  /* 存到相簿：選了幾段就一次交給分享選單（使用者 2026-12-16：選七段就要按一次）。檔案在進暫存區時就先讀好（長胖的先修好，LIB.fileNow），點按時同步交出去；
+     還沒好就說還在準備。一次交太多被拒絕就減半（mi-swing-sharen），剩下的再按一次；只剩一段還是不行，才把那一段讀進記憶體再交（toMem，要再按一次） */
+  const libShareN = () => { let n = 30; try { n = +localStorage.getItem("mi-swing-sharen") || 30; } catch (e) {} return Math.max(1, Math.min(30, n)); };
+  const libSave = (ms, ask, fin, note) => { const total = ms.length; let q = ms.slice(), doneN = 0; const MB = 1048576; q.forEach(m => LIB.file(m.id));
+    const desk = !!(window.matchMedia && matchMedia("(hover: hover) and (pointer: fine)").matches), setN = n => { try { localStorage.setItem("mi-swing-sharen", String(n)); } catch (e) {} };
     const dl1 = f => { const a = document.createElement("a"), u = URL.createObjectURL(f); a.href = u; a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); };
-    const mark = m => { const now = Date.now(); LIB.patch(m.id, { saved: now }); m.saved = now; doneN++; };
-    if (desk || !navigator.share) { (async () => { for (const m of q) { const f = await LIB.file(m.id); if (f) { dl1(f); mark(m); await new Promise(r => setTimeout(r, 500)); } } dlog("存到相簿", { dl: doneN }); fin(`已存 ${doneN} 段`); })(); return; }
-    const next = async () => { if (!q.length) return fin(`已存 ${doneN} 段`); const m = q[0], k = doneN + 1, lab = total > 1 ? `第 ${k}／${total} 段` : "這一段", tm = performance.now(); let f = null;
-      if (note) note(`${lab}讀取中（${Math.round((m.size || 0) / MB)} MB）…`);
-      try { const src = await LIB.file(m.id); if (src) f = await toMem(src); } catch (e) { dlog("讀進記憶體失敗", String(e && (e.name || e.message) || e).slice(0, 60)); }
-      if (note) note(""); if (!f) { q.shift(); return q.length ? ask(`${lab}讀不到，跳過`, "下一段", next) : fin(doneN ? `已存 ${doneN} 段，有一段讀不到` : "讀不到影片"); }
-      dlog("讀進記憶體", { mb: Math.round(f.size / MB), ms: Math.round(performance.now() - tm) });
-      ask(`${lab}準備好了（${Math.round(f.size / MB)} MB）`, "存到相簿", () => { const t = performance.now(); navigator.share({ files: [f] }).then(() => { dlog("存到相簿", { ok: 1, mb: Math.round(f.size / MB), ms: Math.round(performance.now() - t) }); f = null; mark(m); q.shift(); next(); }, e => { const nm = String(e && e.name || e); dlog("存到相簿", { err: nm, mb: Math.round(f.size / MB), ms: Math.round(performance.now() - t) }); f = null; if (nm === "AbortError") return fin(doneN ? `已存 ${doneN} 段，其他沒有存` : "沒有存"); ask(`${lab}存不了（${nm.slice(0, 30)}）`, "再試一次", next); }); }); };
-    next(); };
+    const mark = ms2 => { const now = Date.now(); ms2.forEach(m => { LIB.patch(m.id, { saved: now }); m.saved = now; }); doneN += ms2.length; q = q.filter(m => ms2.indexOf(m) < 0); };
+    const more = () => (q.length ? ask(`已存 ${doneN}／${total} 段`, `存剩下的 ${q.length} 段`, step) : fin(`已存 ${doneN} 段`));
+    const one = async () => { const m = q[0]; if (note) note(`讀取中（${Math.round((m.size || 0) / MB)} MB）…`); let f = null; try { const src = await LIB.file(m.id); if (src) f = await toMem(src); } catch (e) { dlog("讀進記憶體失敗", String(e && (e.name || e.message) || e).slice(0, 60)); } if (note) note("");
+      if (!f) { q.shift(); return q.length ? ask("有一段讀不到，跳過", "繼續", step) : fin(doneN ? `已存 ${doneN} 段，有一段讀不到` : "讀不到影片"); }
+      ask(`這一段準備好了（${Math.round(f.size / MB)} MB）`, "存到相簿", () => { navigator.share({ files: [f] }).then(() => { dlog("存到相簿", { ok: 1, mem: 1, mb: Math.round(f.size / MB) }); mark([m]); more(); }, e => { dlog("存到相簿", { err: String(e && e.name || e), mem: 1 }); fin(doneN ? `已存 ${doneN} 段，其他沒有存` : "沒有存"); }); }); };
+    /* step 一定是在點按裡直接叫的，到 navigator.share 之前不能有 await */
+    const step = () => { if (!q.length) return fin(`已存 ${doneN} 段`);
+      const fs = q.map(m => LIB.fileNow(m.id)), wait = fs.filter(f => f === undefined).length;
+      if (wait) { dlog("存到相簿", { wait, of: q.length }); return ask(`還在準備影片（${q.length - wait}／${q.length} 段好了）`, "再按一次", step); }
+      const okM = q.filter((m, i) => fs[i]), bad = q.length - okM.length; if (bad) { dlog("存到相簿", { unreadable: bad }); q = okM; if (!q.length) return fin(doneN ? `已存 ${doneN} 段，其他讀不到` : "讀不到影片"); }
+      if (desk || !navigator.share) { q.forEach((m, i) => setTimeout(() => dl1(LIB.fileNow(m.id)), i * 500)); const all = q.slice(); mark(all); dlog("存到相簿", { dl: all.length }); return fin(`已存 ${doneN} 段`); }
+      const part = q.slice(0, libShareN()), files = part.map(m => LIB.fileNow(m.id)), mb = Math.round(files.reduce((x, f) => x + f.size, 0) / MB), t = performance.now();
+      if (note) note(`正在打開分享選單（${files.length} 段・${mb} MB）…`);
+      navigator.share({ files }).then(() => { if (note) note(""); dlog("存到相簿", { ok: files.length, mb, ms: Math.round(performance.now() - t) }); mark(part); more(); }, e => { if (note) note(""); const nm = String(e && e.name || e), ms = Math.round(performance.now() - t); dlog("存到相簿", { err: nm, n: files.length, mb, ms });
+        if (nm === "AbortError" && ms > 20000) return fin(doneN ? `已存 ${doneN} 段，其他沒有存` : "沒有存");
+        if (files.length > 1) { const n2 = Math.max(1, files.length >> 1); setN(n2); return ask(`一次存不了 ${files.length} 段，改成一次 ${n2} 段`, "繼續", step); }
+        if (nm === "AbortError" && ms > 3000) return fin(doneN ? `已存 ${doneN} 段，其他沒有存` : "沒有存"); one(); }); };
+    step(); };
 
   /* 瀏覽頁面。from＝"cam"（相機左下角進來，返回＝回相機，相機一直開著）或 "home"（主畫面進來）；從回看返回時不帶，照上次的 */
   const libShow = async (from, note) => { if (from) ST.libFrom = from; ST.libCur = null; ST.tok.x = true; ST.tok = { x: false }; try { halt(); } catch (e) {} ST.vids.forEach(v => { if (v.bg) v.bg.x = true; }); root.classList.remove("an");
@@ -4620,7 +4629,7 @@ const open = async (file, direct) => { if (!ST.libOpening) ST.libCur = null; if 
     bSel.addEventListener("click", () => { sel = sel ? null : true; pick.clear(); sure = 0; paintBar(); });
     bSv.addEventListener("click", () => doSave(all.filter(m => pick.has(m.id)))); bAll.addEventListener("click", () => doSave(all.filter(m => !m.saved)));
     bDl.addEventListener("click", async () => { if (!pick.size) return; if (!sure) { sure = 1; paintBar(); setTimeout(() => { if (sure) { sure = 0; paintBar(); } }, 3500); return; } sure = 0; const n = pick.size; for (const id of pick) await LIB.del(id); pick.clear(); sel = null; toast(`刪了 ${n} 段`); load(); });
-    await load(); if (!box.isConnected) return; LIB.persist(); if (note) toast(note);
+    await load(); if (!box.isConnected) return; LIB.persist(); (async () => { for (const m of all) if (!m.saved) { await LIB.file(m.id); if (!box.isConnected) return; } })(); if (note) toast(note);
     /* 進來時不再跳「N 段還沒存到相簿」的詢問框（使用者 2026-12-16：和最下面那一條做同一件事，還會擋住正在看的東西）；分享選單要跟在一次點按後面，那一次點按就是最下面的「全部存到相簿」 */ };
   ST.libShow = libShow;
   /* ---- 錄影中先算軌跡（使用者 2026-12-15 深夜：「錄了 15 秒就有 15 秒的運算時間，不拿來算就是浪費」「步驟要一直往前移，算出來先存起來」）----
