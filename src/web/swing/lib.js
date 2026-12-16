@@ -5,6 +5,24 @@
      瀏覽頁面（相機左下角的縮圖、主畫面的「瀏覽影片」進來）：一張一張卡片，點了進原本的回看；進來時有還沒存到相簿的就問一次，一次交給分享選單。
      網頁讀不到相簿，所以瀏覽只看得到網頁自己這一份：存到相簿的過 libDays 天（預設 3）自動刪掉這一份，還沒存的不自動刪（刪了就真的沒了）。
      存不進去（無痕模式、空間滿了）不能弄丟剛錄的：先留在記憶體裡（卡片標「只在記憶體」），這次打開網頁的期間照樣看得到、存得了 ---- */
+  /* ---- 影片庫的檔「長胖了」要修（使用者的 iPhone 2026-12-16 18:09 除錯紀錄）----
+     存進 IndexedDB 的是「剪接頭＋原始錄影的很多小片段」組成的檔；iPhone 存的時候每一個小片段都存成它所在的那一整塊錄影（約 1 秒、3.6 MB），
+     所以 431 MB 的一段讀回來變成 2517 MB（＝705 個片段 × 3.6 MB），照剪接頭的位置去讀全都錯位：分享選單收不了、切出來的不能看、讀進記憶體就把網頁撐掉。
+     檔案裡其實還是「原始錄影的每一塊」（有重複）：跳過剪接頭，一個一個盒子往下讀，留第一個 ftyp＋moov（錄影的開頭）和每一個 moof＋mdat（照 mfhd 的序號，重複的只留一份），
+     接成原本的分段錄影，再用同一套 unfrag 重排成一般的 MP4。只讀盒子的開頭，不把整個檔讀進記憶體 */
+  const fixBloat = async (f, want) => { const t0 = performance.now(), N = f.size, rd = async (a, n) => new Uint8Array(await f.slice(a, Math.min(N, a + n)).arrayBuffer()), u32 = (b, i) => ((b[i] << 24) | (b[i + 1] << 16) | (b[i + 2] << 8) | b[i + 3]) >>> 0, tag = (b, i) => String.fromCharCode(b[i], b[i + 1], b[i + 2], b[i + 3]), OK = /^(ftyp|moov|moof|mdat|free|skip|wide|uuid|styp|sidx|mfra|meta|udta)$/;
+    try { let p = 0, k = 0, init0 = -1, init = null, cur = null, dup = 0, sync = 0; const frags = new Map();
+      for (let i = 0; i < 4 && p + 8 <= N; i++) { const b = await rd(p, 16), t = tag(b, 4); let sz = u32(b, 0), hd = 8; if (sz === 1) { sz = u32(b, 8) * 4294967296 + u32(b, 12); hd = 16; } if (t === "mdat") { p += hd; break; } if (!OK.test(t) || sz < 8) return null; p += sz; }
+      while (p + 8 <= N && k++ < 200000) { const b = await rd(p, 32), t = tag(b, 4); let sz = u32(b, 0); if (sz === 1) sz = u32(b, 8) * 4294967296 + u32(b, 12);
+        if (!OK.test(t) || sz < 8 || p + sz > N) { const w = await rd(p + 1, 8 << 20); let q = -1; for (let i = 4; i + 4 <= w.length; i++) if (w[i] === 109 && w[i + 1] === 111 && w[i + 2] === 111 && w[i + 3] === 102) { q = i - 4; break; } sync++; if (q < 0) { p += 1 + Math.max(1, w.length - 8); continue; } p = p + 1 + q; cur = null; continue; }
+        if (t === "ftyp" && !init) init0 = p; else if (t === "moov" && !init && init0 >= 0) init = [init0, p + sz];
+        else if (t === "moof") cur = { seq: tag(b, 12) === "mfhd" ? u32(b, 20) : -1, a: p }; else if (t === "mdat" && cur) { if (frags.has(cur.seq)) dup++; else frags.set(cur.seq, { a: cur.a, e: p + sz }); cur = null; }
+        p += sz; }
+      const seqs = [...frags.keys()].sort((a, b) => a - b), gaps = seqs.length ? seqs[seqs.length - 1] - seqs[0] + 1 - seqs.length : 0;
+      const info = { in: Math.round(N / 1048576), want: Math.round(want / 1048576), init: !!init, frags: seqs.length, dup, gaps, sync };
+      if (!init || !seqs.length) { dlog("影片庫修檔", Object.assign(info, { ok: false })); return null; }
+      const raw = new File([f.slice(init[0], init[1])].concat(seqs.map(s => f.slice(frags.get(s).a, frags.get(s).e))), f.name, { type: "video/mp4", lastModified: f.lastModified }), out = await unfrag(raw), ok = out !== raw && Math.abs(out.size - want) < want * 0.05 + 2e6;
+      dlog("影片庫修檔", Object.assign(info, { raw: Math.round(raw.size / 1048576), out: Math.round(out.size / 1048576), ok, ms: Math.round(performance.now() - t0) })); return out !== raw ? new File([out], f.name, { type: "video/mp4", lastModified: f.lastModified }) : null; } catch (e) { dlog("影片庫修檔", { ok: false, err: String(e && e.message || e).slice(0, 80) }); return null; } };
   const LIB = (() => {
     let dbp = null; const cache = {}, mem = {};
     const db = () => dbp || (dbp = new Promise((res, rej) => { try { const q = indexedDB.open("mi-swing-lib", 1); q.onupgradeneeded = () => { const d = q.result; if (!d.objectStoreNames.contains("meta")) d.createObjectStore("meta", { keyPath: "id" }); if (!d.objectStoreNames.contains("blob")) d.createObjectStore("blob"); }; q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); } catch (e) { rej(e); } }));
@@ -20,7 +38,7 @@
     /* 檔案：只是指到硬碟上那一份（不讀進記憶體）；先拿好放著，按「存到相簿」時才能馬上交給分享選單 */
     /* got：已經讀好的檔（null＝讀不到），存到相簿時要「不等待」直接交給分享選單：iPhone 規定分享要緊跟在點按後面，先等讀檔就被拒絕（2026-12-16 七段都存不了） */
     const got = {};
-    const file = id => mem[id] ? Promise.resolve(mem[id].file) : cache[id] || (cache[id] = tx(["meta", "blob"], "readonly", (t, out) => { const g = t.objectStore("blob").get(id), m = t.objectStore("meta").get(id); g.onsuccess = () => { m.onsuccess = () => out(g.result && m.result ? new File([g.result], m.result.name, { type: m.result.type || g.result.type || "video/mp4", lastModified: m.result.t }) : null); }; }).catch(e => { dlog("影片庫讀檔失敗", String(e && (e.name || e.message) || e).slice(0, 60)); return null; }).then(f => { got[id] = f; if (!f) delete cache[id]; return f; }));
+    const file = id => mem[id] ? Promise.resolve(mem[id].file) : cache[id] || (cache[id] = tx(["meta", "blob"], "readonly", (t, out) => { const g = t.objectStore("blob").get(id), m = t.objectStore("meta").get(id); g.onsuccess = () => { m.onsuccess = () => out(g.result && m.result ? { f: new File([g.result], m.result.name, { type: m.result.type || g.result.type || "video/mp4", lastModified: m.result.t }), sz: m.result.size || 0 } : null); }; }).catch(e => { dlog("影片庫讀檔失敗", String(e && (e.name || e.message) || e).slice(0, 60)); return null; }).then(async x => { let f = x && x.f; if (f && x.sz && f.size > x.sz * 1.15 + 2e6) { const r = await fixBloat(f, x.sz); if (r) f = r; else f = null; } got[id] = f; if (!f) delete cache[id]; return f; }));
     const fileNow = id => (mem[id] ? mem[id].file : got[id]);
     /* 縮圖：跳到那一格、照人的範圍裁成 3:4（沒有人的範圍就裁中間） */
     const thumb = async (f, t, box) => { const u = URL.createObjectURL(f), v = mkVideo(u); try { await within(ready(v), 8000); await within(seekTo(v, Math.max(0.05, t)), 6000); try { await within(frameReady(v), 2500); } catch (e) {} const vw = v.videoWidth, vh = v.videoHeight; if (!vw || !vh) return null;
