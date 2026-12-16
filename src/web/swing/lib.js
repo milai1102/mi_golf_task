@@ -18,7 +18,10 @@
       return all.filter(m => old.indexOf(m) < 0).concat(Object.keys(mem).map(k => mem[k].meta)).map(m => { const o = Object.assign({}, m); delete o.live; delete o.tj; return o; }).sort((a, b) => b.t - a.t); };
     const meta = id => mem[id] ? Promise.resolve(mem[id].meta) : tx(["meta"], "readonly", (t, out) => { const g = t.objectStore("meta").get(id); g.onsuccess = () => out(g.result || null); }).catch(() => null);
     /* 檔案：只是指到硬碟上那一份（不讀進記憶體）；先拿好放著，按「存到相簿」時才能馬上交給分享選單 */
-    const file = id => mem[id] ? Promise.resolve(mem[id].file) : cache[id] || (cache[id] = tx(["meta", "blob"], "readonly", (t, out) => { const g = t.objectStore("blob").get(id), m = t.objectStore("meta").get(id); g.onsuccess = () => { m.onsuccess = () => out(g.result && m.result ? new File([g.result], m.result.name, { type: m.result.type || g.result.type || "video/mp4", lastModified: m.result.t }) : null); }; }).catch(() => null));
+    /* got：已經讀好的檔（null＝讀不到），存到相簿時要「不等待」直接交給分享選單：iPhone 規定分享要緊跟在點按後面，先等讀檔就被拒絕（2026-12-16 七段都存不了） */
+    const got = {};
+    const file = id => mem[id] ? Promise.resolve(mem[id].file) : cache[id] || (cache[id] = tx(["meta", "blob"], "readonly", (t, out) => { const g = t.objectStore("blob").get(id), m = t.objectStore("meta").get(id); g.onsuccess = () => { m.onsuccess = () => out(g.result && m.result ? new File([g.result], m.result.name, { type: m.result.type || g.result.type || "video/mp4", lastModified: m.result.t }) : null); }; }).catch(e => { dlog("影片庫讀檔失敗", String(e && (e.name || e.message) || e).slice(0, 60)); return null; }).then(f => { got[id] = f; if (!f) delete cache[id]; return f; }));
+    const fileNow = id => (mem[id] ? mem[id].file : got[id]);
     /* 縮圖：跳到那一格、照人的範圍裁成 3:4（沒有人的範圍就裁中間） */
     const thumb = async (f, t, box) => { const u = URL.createObjectURL(f), v = mkVideo(u); try { await within(ready(v), 8000); await within(seekTo(v, Math.max(0.05, t)), 6000); try { await within(frameReady(v), 2500); } catch (e) {} const vw = v.videoWidth, vh = v.videoHeight; if (!vw || !vh) return null;
         let ch = vh, cw = Math.min(vw, vh * 0.75), cx = vw / 2, cy = vh / 2; if (box) { ch = Math.min(vh, Math.max((box[3] - box[2]) * vh * 1.25, vh * 0.3)); cw = Math.min(vw, ch * 0.75); ch = cw / 0.75; cx = (box[0] + box[1]) / 2 * vw; cy = (box[2] + box[3]) / 2 * vh; }
@@ -38,7 +41,7 @@
       const o2 = Object.assign({}, m); delete o2.live; delete o2.tj; return o2; };
     const usage = async () => { try { const e = await navigator.storage.estimate(); return { used: e.usage || 0, quota: e.quota || 0 }; } catch (e) { return null; } };
     const persist = () => { try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().then(p => dlog("影片庫要求不自動清", p ? "可以" : "沒有答應")).catch(() => {}); } catch (e) {} };
-    return { add, list, meta, file, patch, del, usage, persist, days, dead: id => dead.has(id) };
+    return { add, list, meta, file, fileNow, patch, del, usage, persist, days, dead: id => dead.has(id) };
   })();
   ST.lib = LIB;
 
@@ -67,15 +70,21 @@
 
   /* 存到相簿：一次交給分享選單（電腦直接下載）。一次交太多被系統拒絕就自己減半再試（記在這台裝置 mi-swing-sharen），每一批都要使用者按一下（系統規定分享要跟在一次點按後面） */
   const libShareN = () => { let n = 10; try { n = +localStorage.getItem("mi-swing-sharen") || 10; } catch (e) {} return Math.max(1, Math.min(30, n)); };
-  const libSave = async (ms, ask, fin) => { const total = ms.length; let q = ms.slice(), doneN = 0; const fs = {}; for (const m of q) fs[m.id] = await LIB.file(m.id);
+  const libSave = (ms, ask, fin, note) => { const total = ms.length; let q = ms.slice(), doneN = 0; ms.forEach(m => LIB.file(m.id));
     const desk = !!(window.matchMedia && matchMedia("(hover: hover) and (pointer: fine)").matches), can = a => { try { return !!(navigator.canShare && navigator.canShare({ files: a })); } catch (e) { return false; } }, setN = n => { try { localStorage.setItem("mi-swing-sharen", String(n)); } catch (e) {} };
     const dl1 = f => { const a = document.createElement("a"), u = URL.createObjectURL(f); a.href = u; a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); };
-    const step = async () => { const N = libShareN(), part = q.slice(0, N).filter(m => fs[m.id]), files = part.map(m => fs[m.id]); if (!files.length) return fin(doneN ? `已存 ${doneN} 段` : "讀不到影片");
-      if (desk || !navigator.share) { files.forEach((f, i) => setTimeout(() => dl1(f), i * 500)); }
-      else if (!can(files)) { if (files.length > 1 && can([files[0]])) { const n2 = Math.max(1, files.length >> 1); setN(n2); dlog("存到相簿", { cant: files.length, to: n2 }); return ask(`一次存不了 ${files.length} 段，改成一次 ${n2} 段`, "繼續", step); } files.forEach((f, i) => setTimeout(() => dl1(f), i * 500)); }
-      else { try { await navigator.share({ files }); } catch (e) { const nm = String(e && e.name || e); dlog("存到相簿", { err: nm, n: files.length }); if (nm === "AbortError") return fin(doneN ? `已存 ${doneN} 段，其他沒有存` : "沒有存"); if (files.length > 1) { const n2 = Math.max(1, files.length >> 1); setN(n2); return ask(`一次存不了 ${files.length} 段，改成一次 ${n2} 段`, "繼續", step); } return fin("這一段存不了（" + nm.slice(0, 30) + "）"); } }
-      const now = Date.now(); for (const m of part) { await LIB.patch(m.id, { saved: now }); m.saved = now; } doneN += part.length; q = q.slice(N); dlog("存到相簿", { ok: part.length, left: q.length });
-      if (q.length) return ask(`已存 ${doneN}／${total} 段`, "繼續存下一批", step); fin(`已存 ${doneN} 段`); };
+    const MB = 1048576, CAP = ((SWING.CFG && SWING.CFG.shareMB) || 600) * MB;
+    const done = part => { const now = Date.now(); part.forEach(m => { LIB.patch(m.id, { saved: now }); m.saved = now; }); doneN += part.length; q = q.filter(m => part.indexOf(m) < 0); dlog("存到相簿", { ok: part.length, left: q.length }); if (q.length) return ask(`已存 ${doneN}／${total} 段`, "繼續存下一批", step); fin(`已存 ${doneN} 段`); };
+    /* step 一定是在點按裡直接叫的，到 navigator.share 之前不能有 await */
+    const step = () => { const N = libShareN(), part = [], files = []; let sz = 0;
+      for (const m of q) { const f = LIB.fileNow(m.id); if (f === undefined) break; if (f === null) continue; if (part.length && (part.length >= N || sz + f.size > CAP)) break; part.push(m); files.push(f); sz += f.size; }
+      dlog("存到相簿", { tap: 1, n: files.length, mb: Math.round(sz / MB), left: q.length, share: !!navigator.share, can: files.length ? can(files) : null });
+      if (!files.length) { if (q.some(m => LIB.fileNow(m.id) === undefined)) return ask("影片還在讀取，等一下再按", "再試一次", step); return fin(doneN ? `已存 ${doneN} 段` : "讀不到影片"); }
+      if (desk || !navigator.share) { files.forEach((f, i) => setTimeout(() => dl1(f), i * 500)); return done(part); }
+      if (!can(files)) { if (files.length > 1) { const n2 = Math.max(1, files.length >> 1); setN(n2); return ask(`一次存不了 ${files.length} 段，改成一次 ${n2} 段`, "繼續", step); } return fin(`這台裝置的分享選單不收這段（${Math.round(sz / MB)} MB）`); }
+      /* iPhone 一次交太大（2026-12-16 七段 2 GB）分享選單可能根本不出來、也不回報：先寫「正在打開分享選單」，15 秒還沒有結果就改成一次一段 */
+      if (note) note(`正在打開分享選單（${files.length} 段・${Math.round(sz / MB)} MB）…`); let st = 0; const hang = setTimeout(() => { if (st) return; dlog("存到相簿", { hang: 1, n: files.length, mb: Math.round(sz / MB) }); if (files.length > 1) setN(1); if (note) note("分享選單沒有出來的話，再按一次（改成一次一段）"); }, 15000);
+      navigator.share({ files }).then(() => { st = 1; clearTimeout(hang); if (note) note(""); done(part); }, e => { st = 1; clearTimeout(hang); if (note) note(""); const nm = String(e && e.name || e); dlog("存到相簿", { err: nm, n: files.length, mb: Math.round(sz / MB) }); if (nm === "AbortError") return fin(doneN ? `已存 ${doneN} 段，其他沒有存` : "沒有存"); if (files.length > 1) { const n2 = Math.max(1, files.length >> 1); setN(n2); return ask(`一次存不了 ${files.length} 段，改成一次 ${n2} 段`, "繼續", step); } return ask("這一段存不了（" + nm.slice(0, 30) + "）", "再試一次", step); }); };
     return step(); };
 
   /* 瀏覽頁面。from＝"cam"（相機左下角進來，返回＝回相機，相機一直開著）或 "home"（主畫面進來）；從回看返回時不帶，照上次的 */
@@ -88,7 +97,7 @@
     let all = [], sel = null, sure = 0; const pick = new Set();
     const toast = t => { box.querySelectorAll(".sw-ltoast").forEach(e => e.remove()); if (!t) return; const e = h("div", "sw-ltoast", box, t); setTimeout(() => e.remove(), 3500); };
     const modal = (title, okT, onOk, noT) => { box.querySelectorAll(".sw-lmodal").forEach(e => e.remove()); const mo = h("div", "sw-lmodal", box), c = h("div", "", mo); h("b", "", c, title); const ok = h("button", "sw-lok", c, okT), no = h("button", "sw-lno", c, noT || "稍後"); ok.type = no.type = "button"; ok.addEventListener("click", () => { mo.remove(); onOk(); }); no.addEventListener("click", () => mo.remove()); return mo; };
-    const doSave = ms => { if (!ms.length) return; libSave(ms, (t, okT, go) => modal(t, okT, go, "先這樣"), msg => { toast(msg); sel = null; pick.clear(); load(); }); };
+    const doSave = ms => { if (!ms.length) return; libSave(ms, (t, okT, go) => modal(t, okT, go, "先這樣"), msg => { toast(msg); sel = null; pick.clear(); load(); }, toast); };
     /* 最下面那一條：選取時是「存到相簿（N）／刪除（N）」；平常只要有還沒存的就是一顆「全部存到相簿（N 段）」（使用者 2026-12-16），都存過就收起來 */ const paintBar = () => { const un = all.filter(m => !m.saved).length; bar.hidden = !sel && !un; bSv.hidden = bDl.hidden = !sel; bAll.hidden = !!sel || !un; bAll.textContent = `全部存到相簿（${un} 段）`; bSel.textContent = sel ? "完成" : "選取"; box.classList.toggle("sel", !!sel); bSv.textContent = `存到相簿（${pick.size}）`; bDl.textContent = sure ? `確定刪除 ${pick.size} 段` : `刪除（${pick.size}）`; bDl.classList.toggle("sure", !!sure); bSv.disabled = bDl.disabled = !pick.size; grid.querySelectorAll(".sw-lcard").forEach(c => c.classList.toggle("on", pick.has(+c.dataset.id))); };
     const paint = () => { grid.replaceChildren(); let day = ""; const z = x => String(x).padStart(2, "0"), wk = "日一二三四五六";
       if (!all.length) h("p", "sw-lnone", grid, "還沒有影片。用「開相機錄」錄的每一段都會出現在這裡");
