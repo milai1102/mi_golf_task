@@ -140,10 +140,13 @@ DRAW.roundlist = (sec0, host) => {
     const s2 = h("div", "rstk", top); stat(s2, "推桿", r.putts, full(r) && r.putts != null && r.putts <= T.putts);
     const R = h("div", "rtot", top); const dir = full(r) && AVG5 != null && Math.abs(r.strokes - AVG5) > FLAT ? (r.strokes < AVG5 ? "dn" : "up") : "";
     h("b", dir, R, r.strokes); h("i", dir, R, dir ? (dir === "dn" ? "▼" : "▲") : "");
-    const sc = h("div", "rsc", c); { const lb = h("div", "lb", sc); h("u", "", lb, "\u00a0"); h("b", "", lb, "+"); }
-    r.holes.forEach((x, i) => { const dv = x[6] - x[1], cell = h("div", "c" + (i && i % 9 === 0 ? " gap" : ""), sc); h("u", "", cell, x[1]); h("b", lvl(dv), cell, dv > 0 ? dv : dv === 0 ? "●" : "−" + (-dv)); h("i", x[4] >= 3 ? "t" : "", cell, x[4] == null ? "" : "•".repeat(Math.min(x[4], 4))); });
-    const ft = h("div", "rsum", c), two = r.holes.length > 9 && r.holes.length <= 18, sub = i => { const part = r.holes.slice(i, i + 9), sp = h("span", "rs", ft, (r.parts && r.parts[i] ? r.parts[i] : (part[0] ? nineLab(part[0][0], part[part.length - 1][0]) : "")) + " "); h("b", "", sp, part.reduce((a, x) => a + x[6], 0)); };
-    if (two) sub(0); else h("span", "rs", ft);
+    /* 一列九洞（使用者 2026-12-16：球友多半有點年紀，字要大；前九一列、後九一列，左邊寫是哪九洞、右邊是這九洞的桿數） */
+    const nineOf = i => { const part = r.holes.slice(i, i + 9); return r.parts && r.parts[i] ? r.parts[i] : (part[0] ? nineLab(part[0][0], part[part.length - 1][0]) : ""); };
+    for (let i0 = 0; i0 < r.holes.length; i0 += 9) { const part = r.holes.slice(i0, i0 + 9), sc = h("div", "rsc rsc9", c), many = r.holes.length > 9; { const lb = h("div", "lb", sc); h("u", "", lb, many ? nineOf(i0) : "\u00a0"); h("b", "", lb, "+"); }
+      part.forEach(x => { const dv = x[6] - x[1], cell = h("div", "c", sc); h("u", "", cell, x[1]); h("b", lvl(dv), cell, dv > 0 ? dv : dv === 0 ? "●" : "−" + (-dv)); h("i", x[4] >= 3 ? "t" : "", cell, x[4] == null ? "" : "•".repeat(Math.min(x[4], 4))); });
+      for (let k = part.length; k < 9; k++) h("div", "c", sc); const tt = h("div", "tt", sc); h("u", "", tt, "\u00a0"); h("b", "", tt, many ? part.reduce((a, x) => a + x[6], 0) : ""); }
+    const ft = h("div", "rsum", c), two = false, sub = () => {};
+    h("span", "rs", ft);
     const mid = h("span", "mid", ft); { const nb = r.holes.filter(x => x[6] < x[1]).length; if (nb) { const d = h("div", "", mid); h("b", "bd", d, "★"); h("b", "", d, " " + nb); } } stat(mid, "Par", r.holes.filter(x => x[6] === x[1]).length, false, "pd"); stat(mid, "爆桿", blowOf(r), full(r) && blowOf(r) <= T.blow, "sq"); if (r.site) stat(mid, "失誤", mistOf(r.holes).n, false, "mx");
     if (two) sub(9); else h("span", "rs", ft);
     return c; };

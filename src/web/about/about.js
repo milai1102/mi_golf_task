@@ -1,5 +1,5 @@
 DRAW.about = (sec, host) => {
-  const d = sec.data || {}; MIBK.card(host); dbgCard(host); if (!d.name && !d.intro) return; const box = h("div", "ab-box", host);
+  const d = sec.data || {}; MIBK.card(host); dbgCard(host); if (!d.name && !d.intro) return; const box = h("div", "ab-box", host); h("h3", "bk-h ab-who", box, "關於作者");
   const unmail = s => { try { return new TextDecoder().decode(Uint8Array.from(atob(s), c => c.charCodeAt(0))).split("").reverse().join(""); } catch (e) { return ""; } };
   const top = h("div", "ab-top", box);
   if (d.photo) { const im = h("img", "ab-photo", top); im.src = d.photo; im.alt = d.name || ""; im.width = 132; im.height = 132; }
