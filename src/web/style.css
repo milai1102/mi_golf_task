@@ -119,16 +119,4 @@ header h1 .ver{flex-direction:column;justify-content:center;line-height:1.1;gap:
 .rfbox .rf-row.off{background:rgba(128,128,128,.22);border-radius:12px;margin:0 -4px;padding:3px 4px}.rfbox .rf-row.off .rf-v{color:var(--muted)}
 .srcsw{display:inline-flex;gap:0;border:1px solid var(--axis);border-radius:10px;overflow:hidden;margin:0 0 12px}.srcsw button{font:inherit;font-size:15px;font-weight:700;min-width:76px;height:38px;padding:0 16px;border:0;background:var(--surface);color:var(--ink2);cursor:pointer}.srcsw button+button{border-left:1px solid var(--axis)}.srcsw button.on{background:var(--ink);color:var(--page)}.srcempty{display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding:22px 18px;border:1px dashed var(--axis);border-radius:12px;background:var(--surface)}.srcempty b{font-size:18px}.srcempty a{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:10px;background:#1f7a3a;color:#fff;font-weight:700;text-decoration:none}.srcdemo{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin:12px 0 0;padding:8px 12px;border-radius:10px;background:var(--surface);border:1px solid var(--border);font-size:14px;color:var(--ink2)}.srcdemo b{background:#ffd23f;color:#111;border-radius:6px;padding:1px 8px;font-size:13px}.srcdemo a{color:var(--ink);font-weight:700}
 .cad-log button.mysave{background:#1f7a3a;border-color:#1f7a3a;color:#fff;font-weight:700}.cad-log .lm .mybk{margin-left:10px;padding:4px 10px}
-/* 資料與備份（backup.js）：關於頁最下面的卡片、成績／關於頁的定期提醒小卡（樣子和更新後的對話框 .upd-box 一致，但不蓋住畫面） */
-.bk-box{max-width:620px;margin:16px auto 0;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:18px 20px 16px}
-.bk-h{margin:0 0 12px;font-size:15px;color:var(--muted);font-weight:700;letter-spacing:.05em}
-.bk-row{display:flex;gap:10px}
-.bk-b{font:inherit;flex:1;min-height:50px;border:1px solid var(--border);border-radius:12px;background:var(--page);color:var(--ink);font-size:17px;font-weight:700;cursor:pointer;padding:0 10px}
-.bk-b.go{background:#17a34a;border-color:#17a34a;color:#fff;font-weight:800}
-.bk-last{margin-top:10px;font-size:13px;color:var(--muted)}
-.bk-msg{margin-top:6px;font-size:14px;color:var(--ink2);white-space:pre-line;overflow-wrap:anywhere}.bk-msg:empty{display:none}.bk-msg.bad{color:var(--down)}
-.bk-conf{margin-top:14px;padding-top:12px;border-top:1px solid var(--grid)}
-.bk-ct{font-size:15px;font-weight:700;color:var(--ink)}
-.bk-list{margin:6px 0 12px;padding-left:20px;font-size:15px;line-height:1.7;color:var(--ink)}
-.bk-nag{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:900;width:min(340px,calc(100% - 24px));background:var(--surface);color:var(--ink);border:1px solid var(--border);border-radius:18px;padding:16px 16px 14px;box-shadow:0 10px 40px rgba(0,0,0,.35);text-align:center}
-.bk-nt{font-size:18px;font-weight:900;margin-bottom:12px}
+.hud.tl.fb .fbm{display:flex;align-items:center;justify-content:center;gap:8px}.hud.tl.fb .fbm>b{font-size:40px!important;line-height:1!important}.hud.tl.fb .fbs{text-align:left}.hud.tl.fb .fbs .fbr{font-size:18px;line-height:1.1}.hud.tl.fb .fbs .fbr i{font-size:12px;margin-right:3px}.hud.tl.fb>span{font-size:13px}
