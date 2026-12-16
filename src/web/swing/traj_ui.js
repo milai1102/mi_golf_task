@@ -68,7 +68,7 @@
     let ENG = null; const engine = () => { if (ENG) return ENG; let w = null, seq = 0; const wait = new Map();
       try { if (!SWING.tjMods || noWk()) throw 0; const src = "const SWING = {};\n" + SWING.tjMods.map(f => "(" + f.toString() + ")();").join("\n") + "\nif (SWING.traj.fcSetup) SWING.traj.fcSetup(" + (SWING.CFG.tjWasm === false ? "false" : "true") + ");\nconst __h = (" + serve.toString() + ")(SWING.traj, " + pack.toString() + ", m => postMessage(m)); onmessage = e => __h(e.data);"; w = new Worker(URL.createObjectURL(new Blob([src], { type: "text/javascript" })));
         w.onmessage = e => { const p = wait.get(e.data.id); if (p) { wait.delete(e.data.id); e.data.err ? p[1](new Error(e.data.err)) : p[0](e.data); } }; w.onerror = e => { dlog("軌跡 Worker 出錯", String(e && e.message || e).slice(0, 200)); wait.forEach(p => p[1](new Error("worker"))); wait.clear(); ENG = null; try { w.terminate(); } catch (e2) {} }; } catch (e) { w = null; }
-      if (w) { const call = (m, tr) => new Promise((res, rej) => { m.id = ++seq; wait.set(m.id, [res, rej]); w.postMessage(m, tr || []); }), bufs = L => L.map(g => g.buffer); ENG = { wk: true, shot1: a => call({ op: "shot1", a }, bufs(a.G)), shot2: (G, ts) => call({ op: "shot2", G, ts }, bufs(G)).then(d => d.r), drop: () => w.postMessage({ op: "drop", id: ++seq }) }; }
+      if (w) { const call = (m, tr) => new Promise((res, rej) => { m.id = ++seq; wait.set(m.id, [res, rej]); w.postMessage(m, tr || []); }), bufs = L => L.map(g => g.buffer); ENG = { wk: true, shot1: a => call({ op: "shot1", a }, bufs(a.G)), shot2: (G, ts) => call({ op: "shot2", G, ts }, bufs(G)).then(d => d.r), drop: () => w.postMessage({ op: "drop", id: ++seq }), kill: () => { try { w.terminate(); } catch (e) {} wait.forEach(p => p[1](new Error("worker"))); wait.clear(); } }; }
       else { let out = null; if (SWING.traj.fcSetup) SWING.traj.fcSetup(SWING.CFG.tjWasm !== false); const h = serve(SWING.traj, pack, m => { out = m; }), call = async m => { await sleep(20); if (SWING.traj.fcP) { try { await SWING.traj.fcP; } catch (e) {} } h(m); if (out.err) throw new Error(out.err); return out; }; ENG = { wk: false, shot1: a => call({ op: "shot1", a }), shot2: (G, ts) => call({ op: "shot2", G, ts }).then(d => d.r), drop: () => h({ op: "drop" }) }; }
       return ENG; }, noWk = () => { try { return !!localStorage.getItem("__tj_nowk"); } catch (e) { return false; } };
     /* 一次只算一桿，排隊。偷時間（使用者 2026-12-15：按下去才開始算怎麼加速都很喘）：進回看之後就在背景一桿一桿先算好（正在看的那一桿先），
@@ -80,6 +80,9 @@
     const med = L => { const v = L.slice().sort((x, y) => x - y); return v.length % 2 ? v[v.length >> 1] : (v[v.length / 2 - 1] + v[v.length / 2]) / 2; };
     const sib = list => { let n = 0; for (const S of list) { const t = S.tj; if (!t || !t.done || t.trust !== "prior" || t.sib) continue; const M = list.filter(x => x !== S && x.tj && x.tj.done && x.tj.trust === "meas" && x.tj.method === t.method && x.tj.chip === t.chip).map(x => x.tj); if (!M.length) continue; const v = med(M.map(x => x.v)); if (t.v < 1.4 * v && t.v > 0.6 * v) continue;
         const yd = med(M.map(x => x.yd)), th = med(M.map(x => x.th)); t.sib = { v0: t.v, yd0: t.yd, n: M.length }; t.v = v; t.yd = yd; t.th = th; const B = S.tjBall; if (B) { B.pts = B.pts.filter(p => !p.e); B.gnd = null; B.q = { fl: { tg: 1, carry: yd / 1.09361, v, th } }; } S.tjMsg = "約 " + (yd < 30 ? Math.round(yd) : Math.round(yd / 5) * 5) + " 碼（線索少，照這段影片其他 " + M.length + " 桿估）"; dlog("軌跡備用", { v0: t.sib.v0, yd0: t.sib.yd0, v, yd, n: M.length }); n++; } return n; };
-    return { run, ensure, auto, sib };
+    /* 放掉算軌跡的 Worker（2026-12-16：一桿算完 Worker 裡還留著幾百 MB——畫格、WebAssembly 的記憶體只會長不會縮）。錄影中先算每一桿算完就放掉，下一桿再開一個新的（開一個約幾十毫秒）。
+       排在同一條隊伍裡做，不會放掉正在算的 */
+    const release = () => (chain = chain.then(() => { if (ENG && ENG.kill) { ENG.kill(); ENG = null; } }, () => {}));
+    return { run, ensure, auto, sib, release };
 
   })();

@@ -40,7 +40,7 @@ async def main():
         b = await p.chromium.launch(args=["--autoplay-policy=no-user-gesture-required"])
         ctx = await b.new_context(viewport={"width": W, "height": 740}, device_scale_factor=2, color_scheme=SCH)
         pg = await ctx.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)[:300]))
-        await pg.goto("http://localhost:8765/reports/swing.html"); await pg.wait_for_timeout(400)
+        await pg.goto(("http://localhost:%s/reports/swing.html" % __import__("os").environ.get("SWING_PORT", "8765"))); await pg.wait_for_timeout(400)
         check("空白畫面有「選影片」「開相機錄」「瀏覽影片」和不上傳的說明", await pg.locator(".sw-pick.need").count() == 2 and await pg.locator(".sw-pcam").count() == 1 and "不會上傳" in await pg.locator(".sw-note").text_content())
         dz = await pg.evaluate("()=>{const n=document.querySelector('.sw-start .sw-note'),c=document.querySelector('.sw-dcard'),r=c&&c.getBoundingClientRect();return {note:!!n,card:!!c,fit:!!r&&r.left>=0&&r.right<=innerWidth,ver:c?c.querySelector('.sw-ver').textContent:'',copy:(()=>{const k=document.querySelector('.sw-dcard .sw-dkc');return k&&!k.hidden?'link':'none'})(),tests:document.querySelectorAll('.sw-dcard .sw-ctest,.sw-dcard .sw-camq').length===0,files:window.__swing.dbgFiles().length}}")
         check("不上傳的說明在兩顆大按鍵下面；最下面是「除錯模式」卡片（寫版本），預設關、關著只有標題和開關（使用者 2026-12-16：除錯模式是唯一的開關，關著不記、也沒有「複製紀錄」）、沒有相機測試和畫質切換（2026-12-15 拿掉）、沒有多的檔", dz["note"] and dz["card"] and dz["fit"] and dz["ver"].startswith("v") and dz["copy"] == "none" and dz["tests"] and dz["files"] == 0, str(dz))

@@ -16,7 +16,7 @@ async def main():
         args = ["--autoplay-policy=no-user-gesture-required", "--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream"] + (["--use-file-for-fake-video-capture=" + Y4M] if Y4M else [])
         b = await p.chromium.launch(args=args); ctx = await b.new_context(viewport={"width": 393, "height": 740}, device_scale_factor=2, color_scheme="dark", permissions=["camera"])
         pg = await ctx.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)[:300]))
-        await pg.goto("http://localhost:8765/reports/swing.html"); await pg.evaluate("()=>localStorage.setItem('__swing_delegate','CPU')"); await pg.reload(); await pg.wait_for_timeout(400)
+        await pg.goto(("http://localhost:%s/reports/swing.html" % __import__("os").environ.get("SWING_PORT", "8765"))); await pg.evaluate("()=>localStorage.setItem('__swing_delegate','CPU')"); await pg.reload(); await pg.wait_for_timeout(400)
         await pg.locator(".sw-pcam").click(); await pg.locator(".sw-rec:not([disabled])").wait_for(timeout=15000)
         cam = await pg.evaluate("()=>window.__swing.cam"); inf = await pg.locator(".sw-camov small").text_content()
         check("開相機：有預覽，寫出解析度和每秒幾格", cam["state"] == "ready" and cam["fps"] > 0 and "格" in inf, (cam, inf)); check("相機有收音（錄下來的影片有聲音）", cam.get("audio") is True, cam)
@@ -35,7 +35,7 @@ async def main():
             if await pg.evaluate("()=>!!window.__swing.lastClip&&!document.querySelector('.sw-lthumb em.busy')"): break
         cam = await pg.evaluate("()=>window.__swing.cam"); check("停止後留在相機、這一段存進影片庫，錄到的檔案有長度", cam["state"] == "ready" and cam.get("last") == "done" and cam["size"] > 20000 and await pg.locator(".sw-lthumb").is_visible(), cam)
         check("存進影片庫後，暫存的錄影清掉了", await pg.evaluate("async()=>!(await window.__swing.rec.pending())")); await pg.screenshot(path=O + "done.png")
-        await pg.locator(".sw-lthumb").click(); await pg.locator(".sw-lcard").first.wait_for(timeout=8000)
+        await pg.locator(".sw-lallc").click(); await pg.locator(".sw-lcard").first.wait_for(timeout=8000)
         if await pg.locator(".sw-lmodal").count(): await pg.locator(".sw-lmodal .sw-lno").click()
         await pg.locator(".sw-lcard").first.click(); await pg.locator(".sw-acts").wait_for(timeout=400000); await pg.wait_for_timeout(600)
         n = await pg.evaluate("()=>window.__swing.items.filter(x=>!x.whole).length")
@@ -52,15 +52,18 @@ async def main():
             await pg.locator(".sw-ov button", has_text="關閉").click(); await pg.wait_for_timeout(300)
             df = await pg.evaluate("()=>{localStorage.setItem('mi-swing-debug','1');const f=window.__swing.dbgFiles().map(x=>x.name);localStorage.removeItem('mi-swing-debug');return f}"); check("存檔不帶除錯紀錄的檔案（用「複製除錯紀錄」，使用者 2026-12-14 02:00）", len(df) == 0, df)
         await pg.locator(".sw-acts button", has_text="返回").click(); await pg.locator(".sw-lcard").first.wait_for(timeout=8000); check("回看按「返回」：回到瀏覽頁面", await pg.locator(".sw-lib").count() == 1)
-        # 保險：錄到一半網頁被關掉（重新載入）→ 下次打開問要不要繼續。暫停、連錄、存到相簿在 tests/swing_flow.py
-        await pg.goto("http://localhost:8765/reports/swing.html"); await pg.wait_for_timeout(600)
+        # 保險：錄到一半網頁被關掉（重新載入）→ 下次打開自己放進影片庫（2026-12-16，不再問「繼續分析」）。暫停、連錄、存到相簿、返回的層次在 tests/swing_flow.py
+        await pg.goto(("http://localhost:%s/reports/swing.html" % __import__("os").environ.get("SWING_PORT", "8765"))); await pg.wait_for_timeout(600)
         await pg.locator(".sw-pcam").click(); await pg.locator(".sw-rec:not([disabled])").wait_for(timeout=15000); await pg.locator(".sw-rec").click(); await pg.wait_for_timeout(14000); await pg.reload(); await pg.wait_for_timeout(800)
+        for i in range(240):
+            await pg.wait_for_timeout(500)
+            if await pg.locator(".sw-keep .sw-kgo").count(): break
         kp = await pg.evaluate("()=>{const k=document.querySelector('.sw-keep');if(!k)return null;const r=k.getBoundingClientRect();return {t:k.querySelector('b').textContent,fit:r.left>=0&&r.right<=innerWidth&&[...k.querySelectorAll('button')].every(b=>b.scrollWidth<=b.clientWidth+1)}}")
-        check("錄到一半網頁被關掉：重新打開，問「上次有一段錄影還沒分析完」", bool(kp) and "還沒分析完" in kp["t"] and kp["fit"], kp); await pg.screenshot(path=O + "keep.png")
-        await pg.locator(".sw-kgo").click(); await pg.wait_for_timeout(1500)
+        check("錄到一半網頁被關掉：重新打開，自己放進影片庫", bool(kp) and "已放進影片庫" in kp["t"] and kp["fit"], kp); await pg.screenshot(path=O + "keep.png")
+        await pg.locator(".sw-kgo").click(); await pg.locator(".sw-lcard").first.wait_for(timeout=8000); await pg.locator(".sw-lcard").first.click()
         for i in range(300):
             await pg.wait_for_timeout(1000)
-            if not await pg.locator(".sw-ov").count() or await pg.locator(".sw-err").count(): break
-        rv = await pg.evaluate("()=>({log:(window.__swing.log||[]),n:window.__swing.vids.length,err:(document.querySelector('.sw-err')||{}).textContent||''})"); check("按「繼續分析」：救回來的錄影打得開、走完同一套分析", "找揮桿" in rv["log"] and "打不開" not in rv["err"], rv)
+            if (await pg.locator(".sw-acts").count() and not await pg.locator(".sw-ov").count()) or await pg.locator(".sw-err").count(): break
+        rv = await pg.evaluate("()=>({log:(window.__swing.log||[]),n:window.__swing.vids.length,err:(document.querySelector('.sw-err')||{}).textContent||'',back:[...document.querySelectorAll('.sw-acts button')].some(b=>b.textContent==='返回')})"); check("救回來的那一段從影片庫打開：走完同一套分析，右下是「返回」", rv["n"] == 1 and rv["back"] and "打不開" not in rv["err"], rv)
         check("沒有程式錯誤", not errs, errs); print("全部通過" if not fails else f"失敗 {len(fails)} 項：{fails}"); await b.close()
 asyncio.run(main())

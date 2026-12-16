@@ -25,7 +25,7 @@
         const x0 = Math.max(0, Math.min(vw - cw, cx - cw / 2)), y0 = Math.max(0, Math.min(vh - ch, cy - ch / 2)), c = document.createElement("canvas"); c.width = 240; c.height = 320; c.getContext("2d").drawImage(v, x0, y0, cw, ch, 0, 0, 240, 320); return c.toDataURL("image/jpeg", 0.72); } catch (e) { dlog("縮圖做不出來", String(e && e.message || e).slice(0, 60)); return null; } finally { try { v.removeAttribute("src"); v.load(); } catch (e) {} URL.revokeObjectURL(u); } };
     /* 收一段剛錄好的：o＝{ file, when, secs, zoom, aim, cuts, live（錄影中算的姿勢）, fps, pf }。回傳清單用的那一筆 */
     const add = async o => { const t0 = performance.now(), d = new Date(o.when), z = x => String(x).padStart(2, "0"), ver = ((document.querySelector(".pmeta") || {}).textContent || "").match(/^v\d+/);
-      let f = o.file; try { f = await unfrag(o.file); } catch (e) {}
+      ST.crumb("影片庫開始"); let f = o.file; try { f = await unfrag(o.file); } catch (e) {}
       let n = null, shots = [], tT = Math.min(1, o.secs / 2), box = null; const L = o.live;
       if (L && L.samples) { try { let D = SWING.detect(L.samples, o.secs, o.pf || null); if (!D.swings.length) { const D2 = SWING.detect(L.samples, o.secs, Object.assign({ relax: true }, o.pf || {})); if (D2.swings.length) D = D2; } n = D.swings.length; shots = D.swings.map((S, i) => ({ n: i + 1, t0: S.t0, t1: S.t1, k: S.keys || {}, chip: !!S.chip })); if (n) { const S = D.swings[0]; tT = S.keys && S.keys.top === S.keys.top ? S.keys.top : (S.t0 + S.t1) / 2; box = SWING.bbox(L.samples, S); } } catch (e) { dlog("影片庫找揮桿出錯", String(e && e.message || e).slice(0, 80)); } }
       const qt = /quicktime|\.mov$/i.test((f.type || "") + (f.name || "")), webm = /webm/i.test((f.type || "") + (f.name || "")), name = `swing_${d.getFullYear()}${z(d.getMonth() + 1)}${z(d.getDate())}_${z(d.getHours())}${z(d.getMinutes())}${z(d.getSeconds())}_原始${o.zoom && o.zoom < 0.99 ? "_z" + Math.round(o.zoom * 100) : ""}.${webm ? "webm" : qt ? "mov" : "mp4"}`;
@@ -33,8 +33,8 @@
       if (!out) out = new File([f], name, { type: f.type || "video/mp4", lastModified: o.when });
       const m = { id: o.when, t: o.when, name, type: out.type, size: out.size, secs: +o.secs.toFixed(2), zoom: o.zoom || 1, aim: o.aim || null, tilt: o.tilt || null, cuts: o.cuts || [], fps: o.fps || 0, n, hits: shots.map(s => (s.k.hit != null ? +(+s.k.hit).toFixed(2) : null)), thumb: null, saved: 0, live: L || null, tj: (o.tj || []).slice() };
       let ok = true; try { await tx(["meta", "blob"], "readwrite", t => { t.objectStore("meta").put(m); t.objectStore("blob").put(out, m.id); }); } catch (e) { ok = false; why += " 存不進去：" + String(e && (e.name || e.message) || e).slice(0, 60); m.mem = true; mem[m.id] = { meta: m, file: out }; }
-      dlog("影片庫存一段", { ok, n, secs: m.secs, size: m.size, why, ms: Math.round(performance.now() - t0) });
-      const src = ok ? await file(m.id) : out; m.thumb = src ? await thumb(src, tT, box) : null; if (m.thumb) await patch(m.id, { thumb: m.thumb });
+      ST.crumb("影片庫存好", ok ? 1 : 0); dlog("影片庫存一段", { ok, n, secs: m.secs, size: m.size, why, ms: Math.round(performance.now() - t0) });
+      const src = ok ? await file(m.id) : out; m.thumb = src ? await thumb(src, tT, box) : null; ST.crumb("縮圖好了", m.thumb ? 1 : 0); if (m.thumb) await patch(m.id, { thumb: m.thumb });
       const o2 = Object.assign({}, m); delete o2.live; delete o2.tj; return o2; };
     const usage = async () => { try { const e = await navigator.storage.estimate(); return { used: e.usage || 0, quota: e.quota || 0 }; } catch (e) { return null; } };
     const persist = () => { try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().then(p => dlog("影片庫要求不自動清", p ? "可以" : "沒有答應")).catch(() => {}); } catch (e) {} };
@@ -57,7 +57,13 @@
     const ok = h("button", "sw-lok", c, "刪除"), no = h("button", "sw-lno", c, "取消"); ok.type = no.type = "button"; no.addEventListener("click", () => mo.remove());
     ok.addEventListener("click", async () => { ok.disabled = no.disabled = true; try { await LIB.del(m.id); if (ST.tjPre && ST.tjPre.id === m.id) ST.tjPre = null; dlog("影片庫", { del: 1, saved: !!m.saved }); } catch (e) { dlog("影片庫刪不掉", String(e && e.message || e).slice(0, 80)); } mo.remove(); done(); }); return mo; };
   /* 回看的「刪除影片」：刪掉正在看的這一段（從影片庫進來的才有），回到瀏覽 */
-  ST.libDelCur = async () => { const id = ST.libCur; if (id == null) return; const m = (await LIB.meta(id)) || { id, saved: 0 }; libDelAsk(root, m, () => { if (ST.libCur === id) libShow(null, "刪了 1 段"); }); };
+  ST.libDelCur = async () => { const id = ST.libCur; if (id == null) return; const m = (await LIB.meta(id)) || { id, saved: 0 }; libDelAsk(root, m, () => { if (ST.libCur === id) { if (ST.libVia === "list") libShow(null, "刪了 1 段"); else libOrigin(); } }); };
+  /* 返回＝回到上一層，從哪裡來就回哪裡（使用者 2026-12-16：所有的邏輯行為必須很一致）。ST.libFrom＝最外層（"cam" 相機／"home" 主畫面），ST.libVia＝回看是從哪裡打開的（"list" 瀏覽清單／"direct" 相機左下角的縮圖）。
+     回看的「全部影片」是把回看換成清單（不是再疊一層），所以清單的返回回到最外層 */
+  const libCamOn = () => !!(ST.camKeep && ST.camKeep.stream && ST.camKeep.stream.getVideoTracks().some(t => t.readyState === "live"));
+  const libOrigin = () => { ST.libCur = null; root.querySelectorAll(".sw-lib,.sw-lmodal").forEach(e => e.remove()); if (ST.libFrom === "cam" && libCamOn()) camera(); else empty(); };
+  const libBack = () => { if (ST.libVia === "list") libShow(); else libOrigin(); };
+  ST.libBack = libBack; ST.libOrigin = libOrigin;
 
   /* 存到相簿：一次交給分享選單（電腦直接下載）。一次交太多被系統拒絕就自己減半再試（記在這台裝置 mi-swing-sharen），每一批都要使用者按一下（系統規定分享要跟在一次點按後面） */
   const libShareN = () => { let n = 10; try { n = +localStorage.getItem("mi-swing-sharen") || 10; } catch (e) {} return Math.max(1, Math.min(30, n)); };
@@ -75,10 +81,10 @@
   /* 瀏覽頁面。from＝"cam"（相機左下角進來，返回＝回相機，相機一直開著）或 "home"（主畫面進來）；從回看返回時不帶，照上次的 */
   const libShow = async (from, note) => { if (from) ST.libFrom = from; ST.libCur = null; ST.tok.x = true; ST.tok = { x: false }; try { halt(); } catch (e) {} ST.vids.forEach(v => { if (v.bg) v.bg.x = true; }); root.classList.remove("an");
     root.querySelectorAll(".sw-empty,.sw-lib,.sw-lmodal").forEach(e => e.remove()); stage.style.display = panel.style.display = sheet.style.display = "none";
-    const camOn = () => !!(ST.camKeep && ST.camKeep.stream && ST.camKeep.stream.getVideoTracks().some(t => t.readyState === "live"));
+    const camOn = libCamOn;
     const box = h("div", "sw-lib", root), hd = h("div", "sw-lhd", box), bk = h("button", "sw-lback", hd); bk.type = "button"; bk.innerHTML = ICO.back; h("span", "", bk, ST.libFrom === "cam" && camOn() ? "相機" : "主畫面"); h("b", "", hd, "影片"); const bSel = h("button", "sw-lsel", hd, "選取"); bSel.type = "button";
     const info = h("p", "sw-linfo", box, "讀取中…"), grid = h("div", "sw-lgrid", box), bar = h("div", "sw-lbar", box), bSv = h("button", "sw-lsv", bar, "存到相簿"), bDl = h("button", "sw-ldl", bar, "刪除"), bAll = h("button", "sw-lsv sw-lall", bar, "全部存到相簿"); bSv.type = bDl.type = bAll.type = "button"; bar.hidden = true;
-    bk.addEventListener("click", () => { box.remove(); if (ST.libFrom === "cam" && camOn()) camera(); else empty(); });
+    bk.addEventListener("click", () => { box.remove(); libOrigin(); });
     let all = [], sel = null, sure = 0; const pick = new Set();
     const toast = t => { box.querySelectorAll(".sw-ltoast").forEach(e => e.remove()); if (!t) return; const e = h("div", "sw-ltoast", box, t); setTimeout(() => e.remove(), 3500); };
     const modal = (title, okT, onOk, noT) => { box.querySelectorAll(".sw-lmodal").forEach(e => e.remove()); const mo = h("div", "sw-lmodal", box), c = h("div", "", mo); h("b", "", c, title); const ok = h("button", "sw-lok", c, okT), no = h("button", "sw-lno", c, noT || "稍後"); ok.type = no.type = "button"; ok.addEventListener("click", () => { mo.remove(); onOk(); }); no.addEventListener("click", () => mo.remove()); return mo; };
@@ -93,7 +99,7 @@
         let lpT = 0, lpXY = null, lpHit = 0; const lpOff = () => { clearTimeout(lpT); lpT = 0; }, lpGo = () => { lpOff(); if (sel || !box.isConnected || box.querySelector(".sw-lmodal")) return; lpHit = Date.now(); libDelAsk(box, m, () => { toast("刪了 1 段"); load(); }); };
         c.addEventListener("pointerdown", e => { lpOff(); if (sel || (e.pointerType === "mouse" && e.button !== 0)) return; lpXY = [e.clientX, e.clientY]; lpT = setTimeout(lpGo, 500); }); c.addEventListener("pointermove", e => { if (lpT && lpXY && Math.hypot(e.clientX - lpXY[0], e.clientY - lpXY[1]) > 10) lpOff(); }); ["pointerup", "pointercancel", "pointerleave"].forEach(k => c.addEventListener(k, lpOff));
         c.addEventListener("contextmenu", e => { e.preventDefault(); lpGo(); });
-        c.addEventListener("click", async () => { if (Date.now() - lpHit < 1200 || box.querySelector(".sw-lmodal")) return; if (sel) { pick.has(m.id) ? pick.delete(m.id) : pick.add(m.id); sure = 0; paintBar(); return; } c.classList.add("busy"); const ok = await libOpen(m.id); if (!ok && box.isConnected) { c.classList.remove("busy"); toast("這段影片讀不到"); } }); });
+        c.addEventListener("click", async () => { if (Date.now() - lpHit < 1200 || box.querySelector(".sw-lmodal")) return; if (sel) { pick.has(m.id) ? pick.delete(m.id) : pick.add(m.id); sure = 0; paintBar(); return; } c.classList.add("busy"); ST.libVia = "list"; const ok = await libOpen(m.id); if (!ok && box.isConnected) { c.classList.remove("busy"); toast("這段影片讀不到"); } }); });
       paintBar(); };
     const load = async () => { all = await LIB.list(); if (!box.isConnected) return; all.forEach(m => LIB.file(m.id)); const u = await LIB.usage(), sz = all.reduce((a, m) => a + (m.size || 0), 0), gb = b => (b >= 1073741824 ? (b / 1073741824).toFixed(1) + " GB" : Math.round(b / 1048576) + " MB"), left = u && u.quota ? Math.max(0, u.quota - u.used) : 0, mins = left ? Math.floor(left / (((SWING.CFG && SWING.CFG.camMbps) || 30) * 1e6 / 8 * 60)) : 0;
       info.textContent = all.length ? `${all.length} 段・${gb(sz)}` + (left ? `・還可錄約 ${mins >= 600 ? "10 小時以上" : mins >= 60 ? Math.floor(mins / 60) + " 小時" : mins + " 分鐘"}` : "") + `・存到相簿的 ${LIB.days()} 天後自動清掉` : ""; info.classList.toggle("warn", !!left && mins < 5); paint(); return all; };

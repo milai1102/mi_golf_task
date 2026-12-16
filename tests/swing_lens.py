@@ -3,7 +3,7 @@
 用法：先在 repo 根目錄開 python3 -m http.server 8765，再 python3 tests/swing_lens.py"""
 import asyncio, json, sys
 from playwright.async_api import async_playwright
-URL = "http://localhost:8765/reports/swing.html"
+URL = ("http://localhost:%s/reports/swing.html" % __import__("os").environ.get("SWING_PORT", "8765"))
 INIT = """(()=>{const C=__CFG__,c=document.createElement("canvas");c.width=720;c.height=1280;const g=c.getContext("2d");let shrunk=false,n=0;
 setInterval(()=>{n++;g.fillStyle="#000";g.fillRect(0,0,720,1280);const x=shrunk?160:0,y=shrunk?280:0,w=shrunk?400:720,h=shrunk?720:1280;g.fillStyle="#6a8";g.fillRect(x,y,w,h);g.fillStyle="#fff";g.fillRect(x+(n*7)%w,y+h/2,12,12)},33);
 navigator.mediaDevices.enumerateDevices=async()=>C.devs.map(d=>Object.assign({kind:"videoinput",deviceId:d.id,label:d.label},d.zoom?{getCapabilities:()=>({zoom:{min:d.zoom[0],max:d.zoom[1]},facingMode:[d.face||"environment"]})}:{}));

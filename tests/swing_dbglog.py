@@ -8,7 +8,7 @@ from http.server import BaseHTTPRequestHandler, HTTPServer
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../scripts/ball_model"))
 from local_server import browser_channel
 from playwright.async_api import async_playwright
-URL = "http://localhost:8765/reports/swing.html"; GOT = []; bad = []
+URL = ("http://localhost:%s/reports/swing.html" % __import__("os").environ.get("SWING_PORT", "8765")); GOT = []; bad = []
 def check(m, c, x=""):
     print(("ok   " if c else "FAIL ") + m + ("" if c else "  " + str(x)[:300]))
     if not c: bad.append(m)

@@ -9,7 +9,7 @@ Y4M = sys.argv[1]; SECS = float(sys.argv[2]); WANT = int(sys.argv[3]); CPU = flo
 async def run(p, live):
     args = ["--autoplay-policy=no-user-gesture-required", "--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream"] + ([] if EMPTY else ["--use-file-for-fake-video-capture=" + Y4M])
     b = await p.chromium.launch(args=args); ctx = await b.new_context(viewport={"width": 393, "height": 740}, permissions=["camera"]); pg = await ctx.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)[:200]))
-    await pg.goto("http://localhost:8765/reports/swing.html"); await pg.evaluate("l=>{localStorage.setItem('__swing_delegate','CPU');localStorage.setItem('__swing_cfg',JSON.stringify(l?{}:{live:false}))}", live); await pg.reload(); await pg.wait_for_timeout(1500)
+    await pg.goto(("http://localhost:%s/reports/swing.html" % __import__("os").environ.get("SWING_PORT", "8765"))); await pg.evaluate("l=>{localStorage.setItem('__swing_delegate','CPU');localStorage.setItem('__swing_cfg',JSON.stringify(l?{}:{live:false}))}", live); await pg.reload(); await pg.wait_for_timeout(1500)
     if CPU > 1:
         cdp = await ctx.new_cdp_session(pg); await cdp.send("Emulation.setCPUThrottlingRate", {"rate": CPU})
     await pg.locator(".sw-pcam").click(); await pg.locator(".sw-rec:not([disabled])").wait_for(timeout=20000); await pg.wait_for_timeout(1500)
@@ -18,7 +18,7 @@ async def run(p, live):
     for i in range(300):
         await pg.wait_for_timeout(100)
         if await pg.evaluate("()=>!!window.__swing.lastClip&&!document.querySelector('.sw-lthumb em.busy')"): break
-    await pg.locator(".sw-lthumb").click(); await pg.locator(".sw-lcard").first.wait_for(timeout=8000)
+    await pg.locator(".sw-lallc").click(); await pg.locator(".sw-lcard").first.wait_for(timeout=8000)
     if await pg.locator(".sw-lmodal").count(): await pg.locator(".sw-lmodal .sw-lno").click()
     await pg.evaluate("()=>{window.__t0=performance.now();window.__t1=0;const iv=setInterval(()=>{if(window.__swing.items.length>0&&!document.querySelector('.sw-ov')){window.__t1=performance.now();clearInterval(iv)}},20)}"); await pg.locator(".sw-lcard").first.click()
     for i in range(600):
