@@ -57,7 +57,8 @@
     /* 垃圾桶：一段影片裡有好幾桿時問「刪除這一桿／刪除整段影片」，只有一桿或整段時直接問整段；選影片進來的（不在影片庫）只能刪一桿 */
     const canOne = !ST.whole && ST.cmp < 0 && !ST.picking && nKeep > 1; if (!fromLib) bTrash.style.display = "none";
     /* 兩顆刪除各寫清楚刪什麼（使用者 2026-12-16：一顆垃圾桶不知道刪這一段還是這一桿，不敢按）：上方細列「刪除整段」、影片右上角「刪除這一桿」 */
-    if (canOne && panes.length === 1) { const d1 = h("button", "sw-zm sw-del1", stage); d1.type = "button"; d1.innerHTML = ICO.trash + "<span>刪除這一桿</span>"; d1.addEventListener("click", e => { e.stopPropagation(); pause(); delOne(); }); }
+    /* 影片最上緣一條：「第 N 桿」＋旁邊一顆透明的「🗑 刪除」（使用者 2026-12-16：要看得出刪的是這一桿；按鍵貼在最上緣，不懸在中間） */
+    if (panes.length === 1) { const sb = h("div", "sw-shotbar", stage); h("b", "", sb, A().whole ? "整段影片" : `第 ${shotNo(A())} 桿`); if (canOne) { const d1 = h("button", "sw-sdel", sb); d1.type = "button"; d1.innerHTML = ICO.trash + "<span>刪除</span>"; d1.setAttribute("aria-label", `刪除第 ${shotNo(A())} 桿`); d1.addEventListener("click", e => { e.stopPropagation(); pause(); delOne(); }); } }
     const delOne = () => { stage.querySelectorAll(".sw-ov,.sw-menu").forEach(x => x.remove()); const ov = h("div", "sw-ov sw-dq", stage); h("div", "sw-txt", ov, `確定要刪除第 ${shotNo(A())} 桿這個揮桿片段嗎？`); const yes = h("button", "sw-save sw-dyes", ov, "刪除"), no = h("button", "sw-cxl", ov, "取消"); yes.type = no.type = "button"; no.addEventListener("click", () => ov.remove());
       yes.addEventListener("click", () => { const it = A(); ST.trash.push(it); ST.items.splice(ST.k, 1); let k = ST.items.findIndex((x, i) => i >= ST.k && x.v === it.v && !x.whole); if (k < 0) k = ST.items.map(x => x.v === it.v && !x.whole).lastIndexOf(true); ST.k = Math.max(0, k); ST.full = false; build(); }); };
     bTrash.addEventListener("click", e => { e.stopPropagation(); pause(); ST.libDelCur(); });
