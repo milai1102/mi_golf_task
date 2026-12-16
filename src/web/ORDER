@@ -5,6 +5,7 @@ about/about.css
 style_tail.css
 page_body.html
 core.js
+myrounds.js
 charts.js
 courses.js
 caddie.js

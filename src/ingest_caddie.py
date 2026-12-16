@@ -16,7 +16,16 @@ def caddie_courses():
     s = open(os.path.join(ROOT, "reports/caddie.html"), encoding="utf-8").read()
     R = json.loads(re.search(r"const REPORT = (\{.*?\});\n", s, re.S).group(1))
     sec = [x for x in R["sections"] if x.get("kind") == "caddie"][0]
-    return {c["short"]: c for c in sec["data"]}
+    out = {}
+    for c in sec["data"]: out.setdefault(c["short"], c)                 # 同一個簡稱有兩筆（第一：打過的＋預覽的帕瑪）時和桿弟頁一樣取第一筆
+    return out
+
+def caddie_holes():
+    """{(球場代碼, 洞號): (球場, 分區, 洞)}，所有球場（同一個簡稱的每一筆都算）。"""
+    s = open(os.path.join(ROOT, "reports/caddie.html"), encoding="utf-8").read()
+    R = json.loads(re.search(r"const REPORT = (\{.*?\});\n", s, re.S).group(1))
+    sec = [x for x in R["sections"] if x.get("kind") == "caddie"][0]
+    return {(L["cid"], x["h"]): (c, L, x) for c in sec["data"] for L in c["layouts"] for x in L["holes"]}
 
 def px_to_ll(ll, x, y):
     """球洞圖像素 → 經緯度（H.ll 的反函數）。"""
@@ -54,14 +63,14 @@ def main(path):
 
 def one(L, day, post_keys=()):
     date = day.get("day"); holes = day.get("holes", {}); cids = L.get("cids") or {}
-    C = caddie_courses(); out = {}
+    C = caddie_courses(); AH = caddie_holes(); out = {}
     for key, v in holes.items():
         short, li, h = key.split("|")
         if key in cids and cids[key]: ck = cids[key]
         else:
             Lay = C[short]["layouts"][int(li)]; ck = f"{Lay['cid']}_{h}"
         cid, hn = ck.split("_")
-        Hx = next((x for c in [C.get(short)] if c for Lay in c["layouts"] if Lay["cid"] == cid for x in Lay["holes"] if x["h"] == int(hn)), None)
+        Hx = (AH.get((cid, int(hn))) or (None, None, None))[2]
         shots = []
         raw = [dict(x) for x in v.get("s", []) if isinstance(x, dict)]
         for i, s in enumerate(raw):                                    # 新版把下水／OB 記在打出去的那一桿（hz）；存檔照舊記在下一桿的球位（W／O1／O2）

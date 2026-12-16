@@ -1,0 +1,41 @@
+/* 「成績→我的」對照測試：同一份桿弟紀錄（data/raw/caddie/），網頁的 src/web/myrounds.js 和 Python 的正式流程（tests/myrounds_ref.py）逐洞比對。
+   兩條路都比：① 直接拿 data/raw/caddie 的格式算卡片；② 先轉回手機上的格式（mi-caddie-days、補登、新格式的下水／OB），走 MYR.sync 存檔、再算卡片。
+   用法：python3 tests/myrounds_ref.py > /tmp/ref.json && node tests/myrounds_node.js /tmp/ref.json */
+const fs = require("fs"), path = require("path"), vm = require("vm");
+const ROOT = path.join(__dirname, ".."), ref = JSON.parse(fs.readFileSync(process.argv[2], "utf8"));
+const html = fs.readFileSync(path.join(ROOT, "reports/index.html"), "utf8"), REPORT = JSON.parse(/const REPORT = (\{.*?\});\n/s.exec(html)[1]);
+const mem = {}, localStorage = { getItem: k => k in mem ? mem[k] : null, setItem: (k, v) => { mem[k] = String(v); }, removeItem: k => { delete mem[k]; } };
+const ctx = { REPORT, localStorage, console }; vm.createContext(ctx);
+vm.runInContext(fs.readFileSync(path.join(ROOT, "src/web/myrounds.js"), "utf8") + "\nthis.MYR = MYR;", ctx);
+const MYR = ctx.MYR, cc = REPORT.cc;
+const raws = fs.readdirSync(path.join(ROOT, "data/raw/caddie")).filter(f => f.endsWith(".json")).sort().map(f => JSON.parse(fs.readFileSync(path.join(ROOT, "data/raw/caddie", f), "utf8")));
+let bad = 0;
+const cmp = (tag, got) => {
+  if (got.length !== ref.length) { console.log(tag, "場數不同", got.length, ref.length); bad++; return; }
+  ref.forEach(R => { const G = got.find(g => g.date === R.date && g.short === R.short); if (!G) { console.log(tag, "少了", R.date, R.short); bad++; return; }
+    const keys = ["course", "cat", "tag", "n", "strokes", "over", "putts", "parts", "combo", "clubs"];
+    keys.forEach(k => { if (JSON.stringify(G[k]) !== JSON.stringify(R[k])) { console.log(tag, R.date, k, JSON.stringify(G[k]), "Python", JSON.stringify(R[k])); bad++; } });
+    if (JSON.stringify(G.len) !== JSON.stringify(R.len)) { console.log(tag, R.date, "len"); bad++; }
+    R.holes.forEach((h, i) => { if (JSON.stringify(G.holes[i]) !== JSON.stringify(h)) { console.log(tag, R.date, "第", i + 1, "洞", JSON.stringify(G.holes[i]), "Python", JSON.stringify(h)); bad++; } });
+    console.log(tag, R.date, R.short, "總桿", G.strokes, "/", R.strokes, "推桿", G.putts, "/", R.putts, G.holes.length, "洞"); });
+};
+cmp("raw", MYR.build(cc, raws));
+/* ② 手機上的格式：第一場放 mi-caddie-shots（今天）、其他放 mi-caddie-days；最後一場的後九改成補登；下水／OB 改成新格式（記在打出去的那一桿） */
+const toPhone = r => { const holes = {}, C = cc.courses.find(c => c.short === r.course_short);
+  Object.entries(r.holes).forEach(([ck, v]) => { const [cid, h] = ck.split("_"), li = C.layouts.findIndex(L => L.cid === cid);
+    const s = v.shots.map(x => { const o = { c: x.club, t: x.t, p: [0, 0] }; if (x.drag) o.f = [x.drag[0], x.drag[1], 5, 1]; else if (x.lat != null) o.f = [x.lat, x.lon, x.acc == null ? 5 : x.acc, 1];   /* 圖上拖過的位置：手機上是圖上的點＋圖框，這裡直接當成那一點的 GPS */ if (x.lie) o.l = x.lie; if (x.pen) o.pen = x.pen; if (x.est) o.est = 1; if (x.ins) o.ins = 1; if (x.auto) o.auto = 1; return o; });
+    s.forEach((o, i) => { const nx = s[i + 1]; if (nx && ["W", "O1", "O2"].includes(nx.l)) { o.hz = nx.l; o.pen = nx.pen || 1; delete nx.l; delete nx.pen; } });
+    holes[`${r.course_short}|${li}|${h}`] = Object.assign({ on: v.on, putts: v.putts, s }, v.steps != null ? { steps: v.steps } : {}, v.st ? { st: v.st } : {}); });
+  return { day: r.date, holes }; };
+const ph = raws.map(toPhone), last = ph[ph.length - 1], days = {}, post = {};
+ph.slice(0, -1).forEach(d => { days[d.day] = d; });
+const ks = Object.keys(last.holes), back = ks.slice(9), front = {}, pb = {}; ks.forEach(k => (back.includes(k) ? pb : front)[k] = last.holes[k]);
+mem["mi-caddie-shots"] = JSON.stringify({ day: last.day, holes: front }); mem["mi-caddie-post"] = JSON.stringify({ [last.day]: { day: last.day, holes: pb } }); mem["mi-caddie-days"] = JSON.stringify(days);
+mem["mi-caddie-view"] = JSON.stringify({ day: "2026-12-14", holes: { "南寶|0|1": { on: 2, putts: 2, s: [] } } });
+MYR.sync(); const A = JSON.parse(mem[MYR.AK]); console.log("存檔", Object.keys(A).join(" "));
+if (MYR.rounds().length) { console.log("還沒按「儲存這一場」就列出來了"); bad++; }
+Object.keys(A).forEach(k => { const [d, sh] = k.split("|"); if (!MYR.ready(d, sh) || !MYR.save(d, sh)) { console.log("每一洞都記了卻不能存", k); bad++; } });
+cmp("phone", MYR.rounds());
+/* 桿弟只留 14 天：手機上的紀錄清掉之後，存檔裡的還在 */
+mem["mi-caddie-days"] = "{}"; MYR.sync(); if (MYR.rounds().length !== ref.length) { console.log("清掉之後場次不見了"); bad++; } else console.log("桿弟的紀錄過期清掉之後，存檔的", ref.length, "場還在");
+console.log(bad ? `不一致 ${bad} 處` : "全部一致"); process.exit(bad ? 1 : 0);

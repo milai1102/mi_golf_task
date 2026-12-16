@@ -30,3 +30,21 @@ def section_roundlist(con):
     note = "由新到舊排列，預設只列完整打完 18 洞的場次，上方按鈕可加入未打完與短球場的場次。每張卡片的柱子是每一洞超出標準桿幾桿（Par 是一小段綠色、Birdie 是往下的藍色），下面的紅點是三推以上的洞；綠色的數字代表達到目標（總桿 %d、推桿 %d、三推 %d 洞、爆桿 %d 洞以下）。點任一場看計分卡與細節。" % (PLAN_GOAL["score"], TARGET_ROUND_PUTTS, PLAN_THREE, PLAN_BLOW) + \
            "擊球欄是被手錶記錄到的擊球，依序為球桿與距離（碼）。沒有手錶紀錄的洞，推桿數由「總桿 − 記錄擊球 − 罰桿」推算。"
     return {"id": "rounds", "title": "場次", "note": note, "kind": "roundlist", "data": out, "targets": {"score": PLAN_GOAL["score"], "putts": TARGET_ROUND_PUTTS, "three": PLAN_THREE, "blow": PLAN_BLOW}, "table": {"head": [], "rows": []}}
+
+def my_course_table(cad):
+    """「成績→我的」在手機上把桿弟的紀錄轉成場次卡片要用的球場資料（src/web/myrounds.js）。
+    和 site_round.py 同一套定義：標準桿、洞長（公尺→碼）、旗桿經緯度、分區名稱；球場順序和桿弟頁一樣（桿弟的「簡稱|第幾個分區|洞號」照這個順序對回球場代碼）。"""
+    from site_round import gps_layouts, layout_name, hole_pin, hole_len_m
+    names = {r.get("short") or r["name_zh"]: r for r in csv.DictReader(open(os.path.join(ROOT, "data/raw/course_names.csv"), encoding="utf-8"))}
+    lay = gps_layouts(); out = []
+    for c in cad["data"]:
+        nm = names.get(c["short"]); Ls = []
+        for L in c["layouts"]:
+            hs = []
+            for H in L["holes"]:
+                m = hole_len_m(H); pin = hole_pin(H)
+                hs.append([H["h"], H.get("par"), m, round(m * 1.09361) if m else None, list(pin) if pin else None, H.get("ll")])
+            Ls.append({"cid": L["cid"], "label": L.get("label") or "", "pl": layout_labels(layout_name(L["cid"], L, nm, lay)) if nm else [], "holes": hs})
+        out.append({"short": c["short"], "name": nm["name_zh"] if nm else c.get("name") or c["short"], "layouts": Ls})
+    return {"courses": out, "short_courses": CFG.get("short_courses", []), "roles": club_roles(), "driver": DRIVER, "sand": SAND_CLUB,
+            "full": CFG.get("full_clubs", []), "recent": RECENT_N, "mishit": MISHIT_RATIO, "success": SUCCESS}
