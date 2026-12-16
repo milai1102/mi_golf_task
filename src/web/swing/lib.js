@@ -70,21 +70,24 @@
 
   /* 存到相簿：一次交給分享選單（電腦直接下載）。一次交太多被系統拒絕就自己減半再試（記在這台裝置 mi-swing-sharen），每一批都要使用者按一下（系統規定分享要跟在一次點按後面） */
   const libShareN = () => { let n = 10; try { n = +localStorage.getItem("mi-swing-sharen") || 10; } catch (e) {} return Math.max(1, Math.min(30, n)); };
-  const libSave = (ms, ask, fin, note) => { const total = ms.length; let q = ms.slice(), doneN = 0; ms.forEach(m => LIB.file(m.id));
+  /* 每一段要交給分享選單的份（SHR.split，太大的切成幾份）：進瀏覽頁就先準備好，點按時才能同步拿。{ cap, from, parts }，parts：0＝準備中、null＝讀不到、陣列＝好了 */
+  const libU = {}, libPrep = m => { const cap = SHR.cap(), from = m.spT || 0; let e = libU[m.id]; if (e && e.cap === cap && e.from === from) return e; e = libU[m.id] = { cap, from, parts: 0 }; LIB.file(m.id).then(f => (f ? SHR.split(f, m.secs, from) : null)).then(p => { if (libU[m.id] === e) e.parts = p || null; }, () => { if (libU[m.id] === e) e.parts = null; }); return e; };
+  const libSave = (ms, ask, fin, note) => { const total = ms.length; let q = ms.slice(), doneN = 0; q.forEach(libPrep);
     const desk = !!(window.matchMedia && matchMedia("(hover: hover) and (pointer: fine)").matches), can = a => { try { return !!(navigator.canShare && navigator.canShare({ files: a })); } catch (e) { return false; } }, setN = n => { try { localStorage.setItem("mi-swing-sharen", String(n)); } catch (e) {} };
     const dl1 = f => { const a = document.createElement("a"), u = URL.createObjectURL(f); a.href = u; a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); };
-    const MB = 1048576, CAP = ((SWING.CFG && SWING.CFG.shareMB) || 600) * MB;
-    const done = part => { const now = Date.now(); part.forEach(m => { LIB.patch(m.id, { saved: now }); m.saved = now; }); doneN += part.length; q = q.filter(m => part.indexOf(m) < 0); dlog("存到相簿", { ok: part.length, left: q.length }); if (q.length) return ask(`已存 ${doneN}／${total} 段`, "繼續存下一批", step); fin(`已存 ${doneN} 段`); };
+    const left = () => (q.length ? ask(`已存 ${doneN}／${total} 段`, "繼續存下一份", step) : fin(`已存 ${doneN} 段`));
+    const resplit = mb => { const n = SHR.half(); q.forEach(libPrep); return ask(`手機沒收（${mb} MB），改成每份 ${n} MB 以內，再按一次`, "再按一次", step); };
     /* step 一定是在點按裡直接叫的，到 navigator.share 之前不能有 await */
-    const step = () => { const N = libShareN(), part = [], files = []; let sz = 0;
-      for (const m of q) { const f = LIB.fileNow(m.id); if (f === undefined) break; if (f === null) continue; if (part.length && (part.length >= N || sz + f.size > CAP)) break; part.push(m); files.push(f); sz += f.size; }
-      dlog("存到相簿", { tap: 1, n: files.length, mb: Math.round(sz / MB), left: q.length, share: !!navigator.share, can: files.length ? can(files) : null });
-      if (!files.length) { if (q.some(m => LIB.fileNow(m.id) === undefined)) return ask("影片還在讀取，等一下再按", "再試一次", step); return fin(doneN ? `已存 ${doneN} 段` : "讀不到影片"); }
-      if (desk || !navigator.share) { files.forEach((f, i) => setTimeout(() => dl1(f), i * 500)); return done(part); }
-      if (!can(files)) { if (files.length > 1) { const n2 = Math.max(1, files.length >> 1); setN(n2); return ask(`一次存不了 ${files.length} 段，改成一次 ${n2} 段`, "繼續", step); } return fin(`這台裝置的分享選單不收這段（${Math.round(sz / MB)} MB）`); }
-      /* iPhone 一次交太大（2026-12-16 七段 2 GB）分享選單可能根本不出來、也不回報：先寫「正在打開分享選單」，15 秒還沒有結果就改成一次一段 */
-      if (note) note(`正在打開分享選單（${files.length} 段・${Math.round(sz / MB)} MB）…`); let st = 0; const hang = setTimeout(() => { if (st) return; dlog("存到相簿", { hang: 1, n: files.length, mb: Math.round(sz / MB) }); if (files.length > 1) setN(1); if (note) note("分享選單沒有出來的話，再按一次（改成一次一段）"); }, 15000);
-      navigator.share({ files }).then(() => { st = 1; clearTimeout(hang); if (note) note(""); done(part); }, e => { st = 1; clearTimeout(hang); if (note) note(""); const nm = String(e && e.name || e); dlog("存到相簿", { err: nm, n: files.length, mb: Math.round(sz / MB) }); if (nm === "AbortError") return fin(doneN ? `已存 ${doneN} 段，其他沒有存` : "沒有存"); if (files.length > 1) { const n2 = Math.max(1, files.length >> 1); setN(n2); return ask(`一次存不了 ${files.length} 段，改成一次 ${n2} 段`, "繼續", step); } return ask("這一段存不了（" + nm.slice(0, 30) + "）", "再試一次", step); }); };
+    const step = () => { if (!q.length) return fin(doneN ? `已存 ${doneN} 段` : "沒有要存的");
+      if (desk || !navigator.share) { const fs = q.map(m => LIB.fileNow(m.id)); if (fs.some(f => f === undefined)) return ask("影片還在讀取，等一下再按", "再試一次", step); fs.forEach((f, i) => f && setTimeout(() => dl1(f), i * 500)); const now = Date.now(); q.forEach(m => { LIB.patch(m.id, { saved: now }); m.saved = now; }); doneN += q.length; q = []; dlog("存到相簿", { dl: doneN }); return fin(`已存 ${doneN} 段`); }
+      const N = libShareN(), cap = SHR.cap(), us = []; let sz = 0;
+      for (const m of q) { const e = libPrep(m); if (e.parts === 0) break; if (e.parts === null) continue; const p = e.parts[0], one = e.parts.length === 1; if (us.length && (!one || us.length >= N || sz + p.file.size > cap)) break; us.push({ m, e, p, last: one }); sz += p.file.size; if (!one) break; }
+      if (!us.length) { if (q.some(m => libPrep(m).parts === 0)) return ask("影片還在準備，等一下再按", "再試一次", step); dlog("存到相簿", { unreadable: q.length }); return fin(doneN ? `已存 ${doneN} 段，其他讀不到` : "讀不到影片"); }
+      const files = us.map(u => u.p.file), mb = Math.round(sz / SHR.MB);
+      if (!can(files)) { dlog("存到相簿", { cant: files.length, mb }); if (files.length > 1) { const n2 = Math.max(1, files.length >> 1); setN(n2); return ask(`一次存不了 ${files.length} 段，改成一次 ${n2} 段`, "繼續", step); } return resplit(mb); }
+      if (note) note(`正在打開分享選單（${mb} MB）…`);
+      SHR.go(files, () => { if (note) note(""); const now = Date.now(); us.forEach(u => { if (u.last) { LIB.patch(u.m.id, { saved: now, spT: 0 }); u.m.saved = now; doneN++; q = q.filter(m => m !== u.m); delete libU[u.m.id]; } else { u.m.spT = u.p.t1; LIB.patch(u.m.id, { spT: u.p.t1 }); u.e.parts.shift(); u.e.from = u.p.t1; } }); const u0 = us[0]; if (!u0.last) return ask(`這一段還有 ${u0.e.parts.length} 份`, "存下一份", step); left(); },
+        (nm, big) => { if (note) note(""); if (big) return resplit(mb); if (nm === "AbortError") return fin(doneN ? `已存 ${doneN} 段，其他沒有存` : "沒有存"); if (files.length > 1) { const n2 = Math.max(1, files.length >> 1); setN(n2); return ask(`一次存不了 ${files.length} 段，改成一次 ${n2} 段`, "繼續", step); } return ask("這一份存不了（" + nm.slice(0, 30) + "）", "再試一次", step); }); };
     return step(); };
 
   /* 瀏覽頁面。from＝"cam"（相機左下角進來，返回＝回相機，相機一直開著）或 "home"（主畫面進來）；從回看返回時不帶，照上次的 */
@@ -110,7 +113,7 @@
         c.addEventListener("contextmenu", e => { e.preventDefault(); lpGo(); });
         c.addEventListener("click", async () => { if (Date.now() - lpHit < 1200 || box.querySelector(".sw-lmodal")) return; if (sel) { pick.has(m.id) ? pick.delete(m.id) : pick.add(m.id); sure = 0; paintBar(); return; } c.classList.add("busy"); ST.libVia = "list"; const ok = await libOpen(m.id); if (!ok && box.isConnected) { c.classList.remove("busy"); toast("這段影片讀不到"); } }); });
       paintBar(); };
-    const load = async () => { all = await LIB.list(); if (!box.isConnected) return; all.forEach(m => LIB.file(m.id)); const u = await LIB.usage(), sz = all.reduce((a, m) => a + (m.size || 0), 0), gb = b => (b >= 1073741824 ? (b / 1073741824).toFixed(1) + " GB" : Math.round(b / 1048576) + " MB"), left = u && u.quota ? Math.max(0, u.quota - u.used) : 0, mins = left ? Math.floor(left / (((SWING.CFG && SWING.CFG.camMbps) || 30) * 1e6 / 8 * 60)) : 0;
+    const load = async () => { all = await LIB.list(); if (!box.isConnected) return; all.forEach(m => { if (m.saved) LIB.file(m.id); else libPrep(m); }); const u = await LIB.usage(), sz = all.reduce((a, m) => a + (m.size || 0), 0), gb = b => (b >= 1073741824 ? (b / 1073741824).toFixed(1) + " GB" : Math.round(b / 1048576) + " MB"), left = u && u.quota ? Math.max(0, u.quota - u.used) : 0, mins = left ? Math.floor(left / (((SWING.CFG && SWING.CFG.camMbps) || 30) * 1e6 / 8 * 60)) : 0;
       info.textContent = all.length ? `${all.length} 段・${gb(sz)}` + (left ? `・還可錄約 ${mins >= 600 ? "10 小時以上" : mins >= 60 ? Math.floor(mins / 60) + " 小時" : mins + " 分鐘"}` : "") + `・存到相簿的 ${LIB.days()} 天後自動清掉` : ""; info.classList.toggle("warn", !!left && mins < 5); paint(); return all; };
     bSel.addEventListener("click", () => { sel = sel ? null : true; pick.clear(); sure = 0; paintBar(); });
     bSv.addEventListener("click", () => doSave(all.filter(m => pick.has(m.id)))); bAll.addEventListener("click", () => doSave(all.filter(m => !m.saved)));
