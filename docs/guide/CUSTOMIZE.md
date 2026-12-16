@@ -17,7 +17,7 @@
 | 位置 | 內容 |
 |---|---|
 | `data/config.json` | 網站標題、加入手機主畫面的名稱、球桿設定、球袋、簡寫、短球場、要不要計劃頁（欄位說明在 `SETUP.md` 最後） |
-| `data/about.json` | 「關於」頁的自我介紹：名字、照片（放 `reports/about/`）、一句話、資歷、email、個人網址、這個網站的由來。**沒有這個檔就沒有「關於」頁籤**；`new_user.py` 會清掉原作者的 |
+| `data/about.json` | 「關於」頁的自我介紹：名字、照片（放 `reports/about/`）、一句話、資歷、email、個人網址、這個網站的由來。**沒有這個檔，「關於」頁只剩最下面的「資料與備份」**；`new_user.py` 會清掉原作者的 |
 | `data/club_roles.csv` | 每支桿的用途：`full` 全揮桿、`chip` 切球、`recovery` 救球、`practice` 練習中（決定球桿距離圖怎麼分組） |
 | `data/raw/course_names.csv` | Garmin 英文球場名 → 中文全名、簡稱 |
 | `data/layout_names.csv` | 球場分區的名稱（例如把 Garmin 的 `East` 改成「東區」） |
@@ -28,7 +28,7 @@
 | `src/report/roundlist.py` | 場次頁的卡片與展開後的細節 |
 | `src/report/caddie.py` | 桿弟的攻略引擎 |
 | `src/build_report.py` | 產生哪幾頁、頁籤的名稱與順序（`pages`、`tabs`）；「成績」頁籤裡的三頁切換（`RES`） |
-| `src/web/` | 網頁樣板：`style.css` 顏色與版面；`core.js` 共用的畫圖工具；`charts.js` 統計圖；`roundlist.js` 場次頁；`courses.js` 球場頁；`caddie.js` 桿弟頁；`plan.js` 計劃頁；`boot.js` 頁面啟動。照 `ORDER` 的順序接成一頁 |
+| `src/web/` | 網頁樣板：`style.css` 顏色與版面；`core.js` 共用的畫圖工具；`charts.js` 統計圖；`roundlist.js` 場次頁；`courses.js` 球場頁；`caddie.js` 桿弟頁；`plan.js` 計劃頁；`backup.js` 資料與備份（匯出／匯入、提醒）；`boot.js` 頁面啟動。照 `ORDER` 的順序接成一頁 |
 
 ## 常見的要求
 
@@ -49,6 +49,7 @@
 | 「我也要計劃頁」 | `data/config.json` 的 `plan` 改成 `true`，**再和使用者討論後改寫 `src/report/plan.py` 的 `PLAN_*`**（原本的內容是原作者個人的目標和練習項目，不能直接用） |
 | （打開計劃頁後 `update.py` 最後出現「⚠️ … section_plan 略過」） | 正常：`PLAN_*` 裡還是原作者的球桿名稱和目標，照上一列和使用者討論後改寫就會出現 |
 | 「不要計劃頁」 | `plan` 改成 `false` |
+| 「備份提醒的天數改一下」 | `data/config.json` 加 `"backup_days": 14`（預設 7：超過這麼多天沒備份、又有新的桿弟場次，成績和關於頁會提醒一次） |
 | 「推桿目標改成 36」「總桿目標改成 100」 | 場次卡片的綠色標記看 `src/report/plan.py` 的 `PLAN_GOAL`、`PLAN_THREE`、`PLAN_BLOW` 與 `src/report/stats.py` 的 `TARGET_ROUND_PUTTS`；推桿圖的目標線也是 `TARGET_ROUND_PUTTS` |
 | 「最近 10 場改成最近 5 場」 | `src/report/stats.py` 的 `RECENT_N` |
 | 「成功的標準太嚴／太鬆」 | `src/report/common.py` 的 `SUCCESS`（目前是眾數的 90%）；同時更新 `docs/guide/requirements.md` |

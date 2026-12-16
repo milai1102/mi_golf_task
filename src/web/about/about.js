@@ -1,5 +1,5 @@
 DRAW.about = (sec, host) => {
-  const d = sec.data, box = h("div", "ab-box", host);
+  const d = sec.data || {}; if (!d.name && !d.intro) { MIBK.card(host); return; } const box = h("div", "ab-box", host);
   const unmail = s => { try { return new TextDecoder().decode(Uint8Array.from(atob(s), c => c.charCodeAt(0))).split("").reverse().join(""); } catch (e) { return ""; } };
   const top = h("div", "ab-top", box);
   if (d.photo) { const im = h("img", "ab-photo", top); im.src = d.photo; im.alt = d.name || ""; im.width = 132; im.height = 132; }
@@ -16,4 +16,5 @@ DRAW.about = (sec, host) => {
   if (d.url) row("🔗", "個人網站", d.url.replace(/^https?:\/\//, "").replace(/\/$/, ""), d.url);
   if (d.site_why) { h("h3", "ab-h", box, "這個網站"); h("p", "ab-why", box, d.site_why); }
   if (d.source) { const p = h("p", "ab-src", box), a = h("a", "", p, "原始碼（GitHub）›"); a.href = d.source; a.target = "_blank"; a.rel = "noopener"; }
+  MIBK.card(host);
 };
