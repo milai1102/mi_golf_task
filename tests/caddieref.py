@@ -1,5 +1,5 @@
 # 各桿參考距離（使用者 2026-12-16）：①沒有任何個人紀錄（REPORT 的球桿樣本清空）時，桿弟照「我設定的距離」算：畫落點圈、選桿、沒有 JS 錯誤；
-# ②有紀錄的人在「模式」一點切到「我設定的距離」、改距離，建議跟著變；切回「我的紀錄」回到原本的建議；③設定存在 mi-caddie-ref、寫進複製紀錄；④面板沒有 ✕、點外面不關；⑤設定的碼數＝規劃用的距離（不超過、超過 10% 以內才拼，不然多排一桿）。
+# ②有紀錄的人在「模式」一點切到「我設定的距離」、改距離，建議跟著變；切回「我的紀錄」回到原本的建議；③設定存在 mi-caddie-ref、寫進複製紀錄；④面板沒有 ✕、點外面不關；⑤設定的碼數＝規劃用的距離（不超過、超過 10% 以內才拼，不然多排一桿）；⑥依紀錄也一樣：第一、楊梅、揚昇每一洞發球台，右下每一桿不超過那支桿的平常距離（全揮中位數）。
 # 用法：caddieref.py [dark|light] [寬度]　截圖在 /tmp/golf_tests/cref_*
 import asyncio, json, sys, os
 from playwright.async_api import async_playwright
@@ -83,6 +83,22 @@ async def main():
             check(f"揚昇第 {hn} 洞 {L0} 碼 1W {c1}・H {d1}：{txt}｜{hud}", not over and not gos and (len(st) == 3 and '2 ON' not in hud if not two else len(st) == (3 if dec.get('mode') == 'safe' else 2)), (dec, setd))
             await pg.screenshot(path=O + f"cap_{hn}_{c1}_{d1}.png")
         await pg.screenshot(path=O + "cap.png")
+        # ⑥ 依紀錄也一樣（使用者 2026-12-16）：右下每一桿寫的碼數（__cadDec 的 adv 和畫面上的數字都檢查；上果嶺那一桿也寫平常距離，不寫離旗桿多出來的那幾碼）不超過那支桿的平常距離（全揮的中位數，「球桿距離」面板寫的那個數字），「拼」只到平常距離 ×(1＋reach)；第一、楊梅、揚昇每一洞的發球台
+        bad6 = []; n6 = 0
+        for short in ('第一', '楊梅', '揚昇'):
+            cx = [k for k, C in enumerate(sec['data']) if C['short'] == short][0]
+            for hix, H in enumerate(sec['data'][cx]['layouts'][0]['holes']):
+                if H.get('unk'): continue
+                await pg.evaluate("([ci,s,hi])=>{const d=new Date().toLocaleDateString('sv');localStorage.removeItem('mi-caddie-ref');localStorage.setItem('mi-caddie',JSON.stringify([ci,0,s,hi,d]))}", [cx, short, hix])
+                await pg.reload(); await pg.wait_for_function("()=>window.__cadDec", timeout=8000); n6 += 1
+                dec, R, hud = await pg.evaluate("()=>[window.__cadDec, window.__cadRef(), [...document.querySelectorAll('.hud.br .r.plan')].map(r=>+(r.querySelector('span')||{}).textContent)]")
+                for x, y in zip(dec['steps'], hud + [None] * len(dec['steps'])):
+                    md = R['med'].get(x['club']); lim = (md * (1 + reach) if x['go'] else md) + 0.5 if md else 1e9
+                    if R['use'] != 'rec' or x['adv'] > lim or (y is not None and y > lim): bad6.append((short, H['h'], x['club'], x['adv'], y, md, x['go']))
+                if short == '第一' and H['h'] == 4:
+                    hud4 = await pg.evaluate("()=>document.querySelector('.hud.br').innerText.replace(/\\n/g,' ')"); await pg.screenshot(path=O + "rec_d1_4.png")
+                    check(f"依紀錄 第一第 4 洞：H 不寫 163 拼（H 中位數 {R['med'].get('鐵木桿')}）｜{hud4}", not any(x['club'] == '鐵木桿' and x['adv'] > R['med']['鐵木桿'] for x in dec['steps']), dec)
+        check(f"依紀錄：{n6} 洞發球台，右下每一桿不超過平常距離（拼不超過 ×{1 + reach:.2f}）", n6 >= 45 and not bad6, bad6[:10])
         print("errs:", errs); check("沒有 JS 錯誤", not errs)
         await b.close()
     print("全部通過" if all(ok) else f"有 {ok.count(False)} 項沒過")

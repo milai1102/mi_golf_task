@@ -42,7 +42,7 @@ async def main():
                             if md and fr and st['club'] not in ('A杆', '54度', '60度') and fr < md * 0.85: part.append((C['short'], L.get('label'), H['h'], st['club'], fr, md))
                         if C['short'] == '楊梅': await pg.screenshot(path=O + f"{L.get('label')}_{H['h']}.png")
                     if C['short'] == '揚昇' and H['h'] == 2:
-                        st = dec['steps'][0]; check("揚昇第 2 洞第一桿直接攻果嶺（寫旗桿距離 129）", (st['go'] and st['club'] != '8鐵' or SETM and st['on']) and st['adv'] <= 129, dec)   # 設定的距離 7 鐵 130 碼打得到，是「上果嶺」不是「拼」
+                        st = dec['steps'][0]; check("揚昇第 2 洞第一桿直接攻果嶺（寫旗桿距離 129）", (st['go'] or st['on']) and st['club'] != '8鐵' and st['adv'] <= 129, dec)   # 設定的距離 7 鐵 130 碼、依紀錄 H 中位數 131（2026-12-16 起依紀錄也照平常距離＋12 碼算上果嶺）打得到，是「上果嶺」不是「拼」
                         await pg.screenshot(path=O + "ys2.png")
         check(f"{n} 洞發球台：放球的落點範圍中心都不在沙坑或水裡", not bad, bad)
         if SETM: check("設定的距離：沒有長桿打小半桿（離旗桿不到常態 85%）", not part, part)
