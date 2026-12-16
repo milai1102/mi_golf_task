@@ -26,12 +26,14 @@ def main():
     meta = f"v{ver}・{n} 場（{first} 至 {last}）・{shots} 桿擊球紀錄・產生時間 {datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8))):%Y-%m-%d %H:%M}"
     T0 = SITE_TITLE
     pages = [("index.html", T0, MAIN, None, None),
-             ("data.html", T0, DATA, ["more.html", "更多分析（其餘 %d 張圖）→" % len(MORE)], None),
-             ("more.html", T0, MORE, ["data.html", "← 回數據"], "data.html"),
+             ("data.html", T0, DATA, ["more.html", "更多分析・另外 %d 張圖" % len(MORE)], None),
+             ("more.html", T0, MORE, ["data.html", "← 回數據"], None),
              ("courses.html", T0, [section_courses], None, None),
              ("plan.html", T0, [section_plan], None, None),
              ("caddie.html", T0, [section_caddie], None, None)]
-    tabs = [["index.html", "場次"], ["data.html", "數據"], ["courses.html", "球場"], ["plan.html", "計劃"], ["caddie.html", "桿弟"]]
+    tabs = [["index.html", "成績"], ["plan.html", "計劃"], ["caddie.html", "桿弟"]]   # 場次、數據、球場合成一個頁籤「成績」（使用者 2026-12-16），進去最上面一排切換
+    RES = [["index.html", "場次"], ["data.html", "數據"], ["courses.html", "球場"]]
+    RES_ON = {"index.html": "index.html", "data.html": "data.html", "more.html": "data.html", "courses.html": "courses.html"}   # 更多分析算在「數據」底下
     if SWING_ON:                                                     # 揮桿頁手機、電腦都有（使用者 2026-12-08：只有之後開相機即時錄影的功能才限手機）
         pages.append(("swing.html", T0, [section_swing], None, None)); tabs.append(["swing.html", "錄影"])
     if ABOUT_ON:                                                     # 關於：data/about.json 有才產生（新使用者 new_user.py 會清掉）
@@ -47,7 +49,7 @@ def main():
                 skipped.append(f"{fname}：{getattr(f, '__name__', '區塊')}（{type(e).__name__}: {e}）")
         if not secs: secs = [{"id": "empty", "title": "資料還不夠", "note": "", "kind": "empty", "data": [], "table": {"head": [], "rows": []}}]
         for x in secs: x["short"] = NAV_SHORT.get(x["id"], x["title"])          # 導覽列只放簡稱，不放說明
-        report = {"abbr": ABBR, "clubs": {"driver": DRIVER, "fairway": FAIRWAY, "chip": CHIP_CLUB, "sand": SAND_CLUB}, "meta": meta, "ver": ver, "title": title, "link": link, "success": SUCCESS, "recent_n": RECENT_N, "sections": secs, "tabs": tabs, "tab": tab, "page": fname, "geo": GEO if any(x["kind"] in ("roundlist", "courses", "caddie") for x in secs) else {}, "photos": PHOTOS if any(x["kind"] == "caddie" for x in secs) else {}}
+        report = {"abbr": ABBR, "clubs": {"driver": DRIVER, "fairway": FAIRWAY, "chip": CHIP_CLUB, "sand": SAND_CLUB}, "meta": meta, "ver": ver, "title": title, "link": link, "success": SUCCESS, "recent_n": RECENT_N, "sections": secs, "tabs": tabs, "tab": "index.html" if fname in RES_ON else tab, "sub": RES, "subon": RES_ON.get(fname), "page": fname, "geo": GEO if any(x["kind"] in ("roundlist", "courses", "caddie") for x in secs) else {}, "photos": PHOTOS if any(x["kind"] == "caddie" for x in secs) else {}}
         path = os.path.join(os.path.dirname(OUT), fname)
         open(path, "w", encoding="utf-8").write(_page(fname).replace("__TITLE__", title).replace("__APPNAME__", APP_NAME).replace("__DATA__", json.dumps(report, ensure_ascii=False)))
         print("已產生", path, "|", len(sections), "個區塊")

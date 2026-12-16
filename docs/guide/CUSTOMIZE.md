@@ -27,7 +27,7 @@
 | `src/report/plan.py` | 訓練計劃頁的文字與目標（`PLAN_*`） |
 | `src/report/roundlist.py` | 場次頁的卡片與展開後的細節 |
 | `src/report/caddie.py` | 桿弟的攻略引擎 |
-| `src/build_report.py` | 產生哪幾頁、頁籤的名稱與順序（`pages`、`tabs`） |
+| `src/build_report.py` | 產生哪幾頁、頁籤的名稱與順序（`pages`、`tabs`）；「成績」頁籤裡的三頁切換（`RES`） |
 | `src/web/` | 網頁樣板：`style.css` 顏色與版面；`core.js` 共用的畫圖工具；`charts.js` 統計圖；`roundlist.js` 場次頁；`courses.js` 球場頁；`caddie.js` 桿弟頁；`plan.js` 計劃頁；`boot.js` 頁面啟動。照 `ORDER` 的順序接成一頁 |
 
 ## 常見的要求
