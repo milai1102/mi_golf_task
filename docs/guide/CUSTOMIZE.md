@@ -17,6 +17,7 @@
 | 位置 | 內容 |
 |---|---|
 | `data/config.json` | 網站標題、加入手機主畫面的名稱、球桿設定、球袋、簡寫、短球場、要不要計劃頁（欄位說明在 `SETUP.md` 最後） |
+| `data/about.json` | 「關於」頁的自我介紹：名字、照片（放 `reports/about/`）、一句話、資歷、email、個人網址、這個網站的由來。**沒有這個檔就沒有「關於」頁籤**；`new_user.py` 會清掉原作者的 |
 | `data/club_roles.csv` | 每支桿的用途：`full` 全揮桿、`chip` 切球、`recovery` 救球、`practice` 練習中（決定球桿距離圖怎麼分組） |
 | `data/raw/course_names.csv` | Garmin 英文球場名 → 中文全名、簡稱 |
 | `data/layout_names.csv` | 球場分區的名稱（例如把 Garmin 的 `East` 改成「東區」） |

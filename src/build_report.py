@@ -8,13 +8,14 @@ import datetime, json, os, shutil, sqlite3, sys, tempfile
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from report.pages import *          # 各頁的區塊（report/ 底下的模組）
 from report.swing import section_swing, SWING_ON
+from report.about import section_about, ABOUT_ON
 
 # 頁面樣板：src/web/ 底下的片段照 ORDER 的順序接起來（HTML、CSS、各個繪圖程式）
 WEB = os.path.join(os.path.dirname(os.path.abspath(__file__)), "web")
 _ORDER = open(os.path.join(WEB, "ORDER"), encoding="utf-8").read().split()
 _read = lambda n: open(os.path.join(WEB, n), encoding="utf-8", newline="").read()
-PAGE_SWING = "".join(_read(n) for n in _ORDER)                                    # 錄影頁：全部的片段
-PAGE = "".join(_read(n) for n in _ORDER if not n.startswith("swing/"))            # 其他頁不帶錄影頁的程式和樣式（src/web/swing/；issue #147：原本每一頁都多載入 24 萬字）
+_OWN = {"swing.html": "swing/", "about.html": "about/"}                           # 只有那一頁用的片段放在自己的資料夾，其他頁不帶（issue #147：原本每一頁都多載入錄影頁的 24 萬字）
+_page = lambda fname: "".join(_read(n) for n in _ORDER if not any(n.startswith(d) for f, d in _OWN.items() if f != fname))
 
 def main():
     tmp = os.path.join(tempfile.mkdtemp(), "g.db"); shutil.copyfile(DB, tmp)   # 掛載資料夾上直接開 SQLite 會出錯
@@ -33,6 +34,8 @@ def main():
     tabs = [["index.html", "場次"], ["data.html", "數據"], ["courses.html", "球場"], ["plan.html", "計劃"], ["caddie.html", "桿弟"]]
     if SWING_ON:                                                     # 揮桿頁手機、電腦都有（使用者 2026-12-08：只有之後開相機即時錄影的功能才限手機）
         pages.append(("swing.html", T0, [section_swing], None, None)); tabs.append(["swing.html", "錄影"])
+    if ABOUT_ON:                                                     # 關於：data/about.json 有才產生（新使用者 new_user.py 會清掉）
+        pages.append(("about.html", T0, [section_about], None, None)); tabs.append(["about.html", "關於"])
     if not PLAN_ON:                                                  # 訓練計劃是原作者個人的內容（PLAN_* 常數）；新使用者預設不產生這一頁
         pages = [p for p in pages if p[0] != "plan.html"]; tabs = [t for t in tabs if t[0] != "plan.html"]
     os.makedirs(os.path.dirname(OUT), exist_ok=True); skipped = []
@@ -46,7 +49,7 @@ def main():
         for x in secs: x["short"] = NAV_SHORT.get(x["id"], x["title"])          # 導覽列只放簡稱，不放說明
         report = {"abbr": ABBR, "clubs": {"driver": DRIVER, "fairway": FAIRWAY, "chip": CHIP_CLUB, "sand": SAND_CLUB}, "meta": meta, "ver": ver, "title": title, "link": link, "success": SUCCESS, "recent_n": RECENT_N, "sections": secs, "tabs": tabs, "tab": tab, "page": fname, "geo": GEO if any(x["kind"] in ("roundlist", "courses", "caddie") for x in secs) else {}, "photos": PHOTOS if any(x["kind"] == "caddie" for x in secs) else {}}
         path = os.path.join(os.path.dirname(OUT), fname)
-        open(path, "w", encoding="utf-8").write((PAGE_SWING if fname == "swing.html" else PAGE).replace("__TITLE__", title).replace("__APPNAME__", APP_NAME).replace("__DATA__", json.dumps(report, ensure_ascii=False)))
+        open(path, "w", encoding="utf-8").write(_page(fname).replace("__TITLE__", title).replace("__APPNAME__", APP_NAME).replace("__DATA__", json.dumps(report, ensure_ascii=False)))
         print("已產生", path, "|", len(sections), "個區塊")
     man = {"name": APP_NAME, "short_name": APP_NAME, "display": "standalone", "background_color": "#111111", "theme_color": "#111111",
            "icons": [{"src": "app/icon-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "app/icon-512.png", "sizes": "512x512", "type": "image/png"}]}

@@ -1,0 +1,19 @@
+{
+  "name": "賴明佑",
+  "nick": "MI",
+  "suffix": "博士",
+  "title": "企業 AI 顧問・高爾夫新手",
+  "photo": "about/me.jpg",
+  "intro": "在研發第一線 25 年，從天線、機器人做到 AI。現在幫企業導入 AI，也用 AI 幫自己打好高爾夫。",
+  "career": [
+    "台大 電信工程 博士",
+    "華碩電腦 20 年，前機器人事業部 副處長",
+    "36 項發明專利（天線、機器人）",
+    "帶隊把醫療語音辨識做進三家醫院",
+    "高科大 兼任助理教授，教 AI Coding"
+  ],
+  "email": "gavin.milai@gmail.com",
+  "url": "https://milai.notion.site/",
+  "site_why": "我是統計出身的高球新手。手錶記了很多數字，卻不知道下一步該練什麼，所以用 AI 做了這個網站：找出該練的、上場幫忙選桿、用手機錄影切出每一桿。程式全部開源，球友打開就能用。",
+  "source": "https://github.com/milai1102/mi_golf_task"
+}
