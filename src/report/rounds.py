@@ -194,6 +194,10 @@ def section_courses(con):
                     if line.startswith("H"):
                         q = line.split("|")[2].split(",")
                         if q[0]: pins.append((int(q[0]) * 180 / 2 ** 31, int(q[1]) * 180 / 2 ** 31))      # Garmin 的 semicircle → 度
+        if not pins:      # 只有桿弟記的場次（沒有手錶的 GPS）：用場次檔的旗桿座標放到地圖上（2026-12-16：第一沒有點，地圖整個沒畫出來）
+            for r in csv.DictReader(open(os.path.join(ROOT, "data/rounds", fname), encoding="utf-8-sig")):
+                try: pins.append((float(r["pin_lat"]), float(r["pin_lon"])))
+                except (KeyError, TypeError, ValueError): pass
         c = courses.setdefault(short, {"name": course, "pins": [], "short": short, "layouts": {}, "last": date, "rounds": set()})
         c["last"] = date; c["rounds"].add(rid); c["pins"] += pins
         for H in g["holes"]:

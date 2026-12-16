@@ -143,3 +143,4 @@ header h1 .ver{flex-direction:column;justify-content:center;line-height:1.1;gap:
 .rsc .c b.b{background:#eda100;border-color:#eda100;color:#fff;border-radius:50%;box-shadow:0 0 0 1.5px var(--page),0 0 0 3px #eda100}
 .rsc .c b.b.e2{box-shadow:0 0 0 1.5px var(--page),0 0 0 3px #eda100,0 0 0 4.5px var(--page),0 0 0 6px #eda100}
 .rsc.rsc9 .c b.b{font-size:17px;font-weight:900}
+.rsub a.off{opacity:.32;pointer-events:none}
