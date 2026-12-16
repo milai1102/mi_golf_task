@@ -1,6 +1,9 @@
 """軌跡的成績表（使用者 2026-12-15：以後都列這一張）。
 
-    python3 scripts/traj/score.py <tests/swing_traj.py --json 輸出的資料夾> [--all] [--md]
+    python3 scripts/traj/score.py <tests/swing_traj.py --json 輸出的資料夾> [--all] [--md] [--old]
+
+只算現行測試集（data/swing/<球桿>/raw/ 裡還在的）。2026-12-16 起不是網頁 1080p 的影片都移到 data/swing/old/，
+結果資料夾裡它們的舊結果略過；--old 才一起列進參考表。
 
 每一類球桿：桿數／有畫出線／其中離譜／算對／比例。有畫出來、不離譜就算對。
 **主表只算「網頁 1080p 錄的」**（使用者 2026-12-15 深夜：驗證只能用我們系統自己錄出來的水準；手機原生相機、別人傳來的影片
@@ -29,10 +32,16 @@ def absurd(c, t):
     if t.get("trust") == "none": return False
     yd = t.get("yd") or 0
     return (c in ("室內切球", "練習場切球") and yd > 60) or (c == "鐵桿" and yd > 180) or (c == "一號木" and yd < 100) or (c == "鐵木桿" and yd < 90)
+def current():
+    """現行測試集（data/swing/<球桿>/raw/ 裡的）。2026-12-16 起不是網頁 1080p 的都移到 data/swing/old/，不再算進來（--old 才當參考列出）"""
+    root = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "data", "swing")
+    return {c + "__" + os.path.splitext(f)[0] for c in os.listdir(root) if os.path.isdir(os.path.join(root, c, "raw")) for f in os.listdir(os.path.join(root, c, "raw"))}
 def load(d):
-    rows = []
+    rows = []; cur = current(); old = "--old" in sys.argv
     for f in sorted(glob.glob(os.path.join(d, "*.json"))):
-        j = json.load(open(f)); n = os.path.basename(f)[:-5]
+        n = os.path.basename(f)[:-5]
+        if n not in cur and not old: continue
+        j = json.load(open(f))
         for i, s in enumerate(j.get("shots", [])):
             t = s.get("tj") or {}; c = club(n)
             rows.append({"file": n, "k": i + 1, "src": source(n), "club": c, "line": bool(t.get("done")), "bad": bool(t.get("done")) and absurd(c, t), "why": t.get("why"), "yd": t.get("yd"), "trust": t.get("trust"), "sec": ((t.get("tm") or {}).get("all") or 0) / 1000})

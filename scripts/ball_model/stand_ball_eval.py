@@ -237,5 +237,7 @@ if __name__ == "__main__":
         print("%-8s %4s %8s %10s %8s" % ("球桿", "桿數", "框中", "框中+附近", "離譜"))
         for c in clubs + ["全部"]:
             e = np.array([r[1] for r in res[k] if c == "全部" or r[0] == c])
+            if not len(e):
+                continue
             print("%-8s %4d %7.0f%% %9.0f%% %7.0f%%" % (c, len(e), 100 * (e < IN).mean(), 100 * (e < NEAR).mean(), 100 * (e > FAR).mean()))
     json.dump({k: [(r[0], float(r[1]), r[2], [float(x) for x in r[3]]) for r in v] for k, v in res.items()}, open("/tmp/claude-1000/s/615759254435/scratchpad/eval_res.json", "w"))
