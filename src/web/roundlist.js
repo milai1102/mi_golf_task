@@ -143,7 +143,7 @@ DRAW.roundlist = (sec0, host) => {
     /* 一列九洞（使用者 2026-12-16：球友多半有點年紀，字要大；前九一列、後九一列，左邊寫是哪九洞、右邊是這九洞的桿數） */
     const nineOf = i => { const part = r.holes.slice(i, i + 9); return r.parts && r.parts[i] ? r.parts[i] : (part[0] ? nineLab(part[0][0], part[part.length - 1][0]) : ""); };
     for (let i0 = 0; i0 < r.holes.length; i0 += 9) { const part = r.holes.slice(i0, i0 + 9), sc = h("div", "rsc rsc9", c), many = r.holes.length > 9; { const lb = h("div", "lb", sc); h("u", "", lb, many ? nineOf(i0) : "\u00a0"); h("b", "", lb, "+"); }
-      part.forEach(x => { const dv = x[6] - x[1], cell = h("div", "c", sc); h("u", "", cell, x[1]); h("b", lvl(dv), cell, dv > 0 ? dv : dv === 0 ? "●" : "−" + (-dv)); h("i", x[4] >= 3 ? "t" : "", cell, x[4] == null ? "" : "•".repeat(Math.min(x[4], 4))); });
+      part.forEach(x => { const dv = x[6] - x[1], cell = h("div", "c", sc); h("u", "", cell, x[1]); h("b", lvl(dv) + (dv <= -2 ? " e2" : ""), cell, dv > 0 ? dv : dv === 0 ? "●" : "−" + (-dv)); h("i", x[4] >= 3 ? "t" : "", cell, x[4] == null ? "" : "•".repeat(Math.min(x[4], 4))); });
       for (let k = part.length; k < 9; k++) h("div", "c", sc); const tt = h("div", "tt", sc); h("u", "", tt, "\u00a0"); h("b", "", tt, many ? part.reduce((a, x) => a + x[6], 0) : ""); }
     const ft = h("div", "rsum", c), two = false, sub = () => {};
     h("span", "rs", ft);

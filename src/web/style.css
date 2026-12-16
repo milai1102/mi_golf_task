@@ -138,3 +138,8 @@ header h1 .ver{flex-direction:column;justify-content:center;line-height:1.1;gap:
 .rsub .srcsw2{display:flex;flex:0 0 auto;gap:2px;margin-left:4px;padding-left:6px;border-left:1px solid var(--axis);align-items:center}.rsub .srcsw2 button{height:34px;min-width:44px;padding:0 9px;border:0;border-radius:999px;background:transparent;color:var(--ink2);font:inherit;font-size:14px;font-weight:700;cursor:pointer}.rsub .srcsw2 button.on{background:var(--ink2);color:var(--page)}@media(max-width:380px){.rsub a{font-size:15px}.rsub .srcsw2 button{min-width:40px;padding:0 7px;font-size:13px}}
 .rsc.rsc9{gap:3px;margin-top:8px}.rsc.rsc9+.rsc.rsc9{margin-top:6px}.rsc.rsc9 .lb{flex:0 0 30px;margin-right:2px;text-align:left}.rsc.rsc9 .lb u{font-size:12px;font-weight:700;color:var(--ink2);opacity:1;white-space:nowrap}.rsc.rsc9 .lb b{font-size:16px}.rsc.rsc9 b{max-width:30px;font-size:19px;border-radius:4px}.rsc.rsc9 b.p,.rsc.rsc9 b.b{font-size:19px}.rsc.rsc9 u{font-size:13px;line-height:15px}.rsc.rsc9 i{font-size:12px;line-height:11px;height:11px;letter-spacing:-1px}.rsc.rsc9 .tt{flex:0 0 38px;text-align:right}.rsc.rsc9 .tt b{max-width:none;aspect-ratio:auto;height:30px;justify-content:flex-end;font-size:21px;font-weight:900}
 .cad-map .hud.br .plan em.pb,.cad-plan .hud.br .plan em.pb{color:#8fd3ff;white-space:nowrap}
+
+/* 場次卡片的 Birdie 要一眼看得到（使用者 2026-12-16：第一次抓鳥只寫橘字「−1」，和 Bogey 分不出來）：金色實心圓＋白字＋外圈光暈，Eagle 再多一圈 */
+.rsc .c b.b{background:#eda100;border-color:#eda100;color:#fff;border-radius:50%;box-shadow:0 0 0 1.5px var(--page),0 0 0 3px #eda100}
+.rsc .c b.b.e2{box-shadow:0 0 0 1.5px var(--page),0 0 0 3px #eda100,0 0 0 4.5px var(--page),0 0 0 6px #eda100}
+.rsc.rsc9 .c b.b{font-size:17px;font-weight:900}
