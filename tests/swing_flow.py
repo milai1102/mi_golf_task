@@ -55,8 +55,24 @@ async def main():
         await pg.locator(".sw-rec").click(); await pg.wait_for_timeout(1200); await pg.locator(".sw-rec").click(); await pg.wait_for_timeout(800)
         t = await pg.locator(".sw-camov .sw-txt").text_content(); c = await cam(); check("錄不到 3 秒：寫「太短」、不存、還在相機", "太短" in t and c.get("last") == "short" and c["state"] == "ready", (t, c))
         check("連錄三段，相機只開過一次（沒有再問權限）", await gum() == g0, (g0, await gum()))
-        # 瀏覽
-        await pg.wait_for_timeout(1500); await pg.locator(".sw-lthumb").click(); await pg.locator(".sw-lcard").first.wait_for(timeout=8000); await pg.wait_for_timeout(400); await pg.screenshot(path=O + "lib_ask.png")
+        # 返回＝回到上一層（使用者 2026-12-16：從哪裡來就回哪裡）。路線一：相機 → 縮圖（最新那一段）→ 返回 → 相機
+        newest = await pg.evaluate("async()=>(await window.__swing.lib.list())[0].id")
+        await pg.wait_for_timeout(1500); await pg.locator(".sw-lthumb").click(); await pg.locator(".sw-acts").wait_for(timeout=120000); await pg.wait_for_timeout(600)
+        rv0 = await pg.evaluate("()=>({cur:window.__swing.libCur,acts:[...document.querySelectorAll('.sw-acts button')].filter(b=>b.style.display!=='none').map(b=>b.textContent)})")
+        check("相機點縮圖：直接進最新那一段的回看，有「全部影片」「返回」，沒有「主畫面」", rv0["cur"] == newest and rv0["acts"][-3:] == ["全部影片", "刪除影片", "返回"] and "主畫面" not in rv0["acts"], (rv0, newest)); await pg.screenshot(path=O + "thumb_review.png")
+        await pg.locator(".sw-acts button", has_text="返回").click(); await pg.locator(".sw-rec:not([disabled])").wait_for(timeout=15000); await pg.wait_for_timeout(800)
+        check("縮圖進來的回看按「返回」：回到相機（不是清單），沒有重新要權限", await gum() == g0 and (await cam())["state"] == "ready" and await pg.locator(".sw-lib").count() == 0, (g0, await gum()))
+        # 路線二：相機 → 縮圖 → 回看「全部影片」（換成清單）→ 點一段 → 返回＝清單 → 返回＝相機
+        await pg.wait_for_timeout(800); await pg.locator(".sw-lthumb").click(); await pg.locator(".sw-acts").wait_for(timeout=120000); await pg.wait_for_timeout(600)
+        await pg.locator(".sw-acts button", has_text="全部影片").click(); await pg.locator(".sw-lcard").first.wait_for(timeout=8000); await pg.wait_for_timeout(300)
+        check("回看按「全部影片」：換成清單，清單的返回寫「相機」", await pg.locator(".sw-lback").text_content() == "相機" and not await pg.locator(".sw-acts").is_visible(), (await pg.locator(".sw-lback").text_content(), await pg.locator(".sw-acts").is_visible()))
+        await pg.locator(".sw-lcard").first.click(); await pg.locator(".sw-acts").wait_for(timeout=120000); await pg.wait_for_timeout(600)
+        await pg.locator(".sw-acts button", has_text="返回").click(); await pg.locator(".sw-lcard").first.wait_for(timeout=8000); await pg.wait_for_timeout(300)
+        check("清單點進去的回看按「返回」：回到清單", await pg.locator(".sw-lcard").count() == 2)
+        await pg.locator(".sw-lback").click(); await pg.locator(".sw-rec:not([disabled])").wait_for(timeout=15000); await pg.wait_for_timeout(800)
+        check("清單按「相機」：回到相機，沒有重新要權限", await gum() == g0 and (await cam())["state"] == "ready")
+        # 瀏覽（相機的「全部影片」）
+        await pg.wait_for_timeout(1500); await pg.locator(".sw-lallc").click(); await pg.locator(".sw-lcard").first.wait_for(timeout=8000); await pg.wait_for_timeout(400); await pg.screenshot(path=O + "lib_ask.png")
         check("進瀏覽頁面：不跳詢問框（使用者 2026-12-16）", await pg.locator(".sw-lmodal").count() == 0)
         ab = await pg.evaluate("()=>{const b=document.querySelector('.sw-lall'),r=b.getBoundingClientRect(),c=[...document.querySelectorAll('.sw-lcard')].pop().getBoundingClientRect();return {vis:!b.hidden&&!document.querySelector('.sw-lbar').hidden&&r.height>40,t:b.textContent,fit:r.left>=0&&r.right<=innerWidth&&r.bottom<=innerHeight&&b.scrollWidth<=b.clientWidth+1,clear:c.bottom<=r.top,sel:document.querySelector('.sw-lbar .sw-lsv:not(.sw-lall)').hidden}}")
         check("有還沒存的：最下面一條「全部存到相簿（2 段）」，不擋卡片", ab["vis"] and "全部存到相簿（2 段）" in ab["t"] and ab["fit"] and ab["clear"] and ab["sel"], ab); await pg.screenshot(path=O + "lib_all.png")
@@ -68,7 +84,7 @@ async def main():
         # 點卡片 → 回看
         await pg.locator(".sw-lcard").last.click(); await pg.locator(".sw-acts").wait_for(timeout=120000); await pg.wait_for_timeout(800)
         rv = await pg.evaluate("()=>({n:window.__swing.items.filter(x=>!x.whole).length,acts:[...document.querySelectorAll('.sw-acts button')].filter(b=>b.style.display!=='none').map(b=>b.textContent),lib:window.__swing.libCur!=null,log:window.__swing.log||[]})")
-        check("點卡片：進原本的回看，用錄影中算好的姿勢（不重掃），最右邊是「返回」「刪除影片」", rv["lib"] and rv["acts"][-2:] == ["返回", "刪除影片"] and "用錄影中算好的姿勢" in rv["log"], rv); await pg.screenshot(path=O + "review.png")
+        check("點卡片：進原本的回看，用錄影中算好的姿勢（不重掃），最右邊是「全部影片」「刪除影片」「返回」", rv["lib"] and rv["acts"][-3:] == ["全部影片", "刪除影片", "返回"] and "主畫面" not in rv["acts"] and "用錄影中算好的姿勢" in rv["log"], rv); await pg.screenshot(path=O + "review.png")
         if rv["n"]:
             await pg.locator(".sw-acts button", has_text="存檔").click(); await pg.wait_for_timeout(300); mb = await pg.locator(".sw-menu button").all_inner_texts(); check("回看的存檔只剩這一桿／全部 N 桿，沒有「原始檔」", "原始檔" not in mb and "這一桿" in mb, mb); await pg.locator(".sw-menu button", has_text="取消").click(); await pg.wait_for_timeout(200)
         print("     這一段在回看找到", rv["n"], "桿")
@@ -82,6 +98,12 @@ async def main():
         # 重新載入：影片還在；從主畫面進去，存到相簿（電腦＝下載）
         await pg.reload(); await pg.wait_for_timeout(600); await pg.locator(".sw-plib").click(); await pg.locator(".sw-lcard").first.wait_for(timeout=8000); await pg.wait_for_timeout(300)
         check("重新載入後影片還在；從主畫面進來返回寫「主畫面」", await pg.locator(".sw-lcard").count() == 2 and await pg.locator(".sw-lback").text_content() == "主畫面")
+        await pg.locator(".sw-lcard").first.click(); await pg.locator(".sw-acts").wait_for(timeout=120000); await pg.wait_for_timeout(600)
+        check("主畫面 → 清單 → 回看：右下是「返回」", await pg.locator(".sw-acts button", has_text="返回").count() == 1 and await pg.locator(".sw-acts button", has_text="主畫面").count() == 0)
+        await pg.locator(".sw-acts button", has_text="返回").click(); await pg.locator(".sw-lcard").first.wait_for(timeout=8000); await pg.wait_for_timeout(300)
+        check("回看按「返回」：回到清單，清單的返回寫「主畫面」", await pg.locator(".sw-lback").text_content() == "主畫面")
+        await pg.locator(".sw-lback").click(); await pg.wait_for_timeout(500); check("清單按「主畫面」：回到主畫面", await pg.locator(".sw-pcam").count() == 1)
+        await pg.locator(".sw-plib").click(); await pg.locator(".sw-lcard").first.wait_for(timeout=8000); await pg.wait_for_timeout(300)
         dls = []; pg.on("download", lambda d: dls.append(d)); await pg.locator(".sw-lall").click()
         for i in range(30):
             await pg.wait_for_timeout(300)
@@ -98,5 +120,20 @@ async def main():
         # 存過相簿、超過 3 天的自動清掉；沒存過的不清
         await pg.evaluate("async()=>{const L=window.__swing.lib,a=await L.list();await L.patch(a[0].id,{saved:Date.now()-4*864e5})}"); await pg.locator(".sw-lback").click(); await pg.wait_for_timeout(300); await pg.locator(".sw-plib").click(); await pg.wait_for_timeout(800)
         check("存到相簿超過 3 天：網頁這一份自動清掉", await pg.locator(".sw-lcard").count() == 0 and await pg.locator(".sw-lnone").count() == 1); await pg.screenshot(path=O + "lib_empty.png")
+        # 錄影中網頁被關掉（重新載入）：錄影保險自己放進影片庫，有縮圖、有幾桿，進瀏覽、回看是「返回」
+        await pg.locator(".sw-lback").click(); await pg.wait_for_timeout(300); await pg.locator(".sw-pcam").click(); await pg.locator(".sw-rec:not([disabled])").wait_for(timeout=20000); await pg.wait_for_timeout(1500)
+        await pg.locator(".sw-rec").click(); await pg.wait_for_timeout(12000); await pg.reload(); await pg.wait_for_timeout(500)
+        for i in range(240):
+            await pg.wait_for_timeout(500)
+            if await pg.locator(".sw-keep .sw-kgo").count(): break
+        kt = await pg.locator(".sw-keep b").text_content() if await pg.locator(".sw-keep").count() else ""
+        check("重新載入：上次的錄影自己放進影片庫（不走舊的分析→回看）", "已放進影片庫" in kt and await pg.locator(".sw-acts").count() == 0 and await pg.evaluate("async()=>!(await window.__swing.rec.pending())"), kt); await pg.screenshot(path=O + "rescue.png")
+        await pg.locator(".sw-keep .sw-kgo").click(); await pg.locator(".sw-lcard").first.wait_for(timeout=8000); await pg.wait_for_timeout(300)
+        rc = await pg.evaluate("()=>{const c=document.querySelector('.sw-lcard');return {img:!!c.querySelector('img'),tx:c.querySelector('.sw-ltx').textContent}}")
+        check("救回來的那一段：清單裡有縮圖、寫幾桿", rc["img"] and "桿" in rc["tx"], rc)
+        await pg.locator(".sw-lcard").first.click(); await pg.locator(".sw-acts").wait_for(timeout=120000); await pg.wait_for_timeout(600)
+        check("救回來的那一段回看：右下是「返回」", await pg.locator(".sw-acts button", has_text="返回").count() == 1 and await pg.locator(".sw-acts button", has_text="主畫面").count() == 0)
+        await pg.locator(".sw-acts button", has_text="返回").click(); await pg.locator(".sw-lcard").first.wait_for(timeout=8000)
+        crumb = await pg.evaluate("()=>(window.__swing.dbg||[]).filter(l=>/上次停止沒做完|錄影保險放進影片庫/.test(l))"); print("    ", crumb[-2:])
         check("沒有程式錯誤", not errs, errs); print("全部通過" if not fails else f"失敗 {len(fails)} 項：{fails}"); await b.close()
 asyncio.run(main())

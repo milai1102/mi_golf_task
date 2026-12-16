@@ -26,7 +26,7 @@ async def main():
             await pg.wait_for_timeout(500); n = await pg.evaluate("()=>(window.__swing.dbg||[]).filter(l=>/軌跡/.test(l)).length"); same = same + 1 if n == last else 0; last = n
             if same >= 16: break
         logs = await pg.evaluate("()=>(window.__swing.dbg||[]).filter(l=>/錄影中先算軌跡|停止後接著算|軌跡用先算好的|邊錄邊算結果|邊錄邊算先停|相機能力|影片庫存一段/.test(l))")
-        await pg.locator(".sw-lthumb").click(); await pg.locator(".sw-lcard").first.wait_for(timeout=8000)
+        await pg.locator(".sw-lallc").click(); await pg.locator(".sw-lcard").first.wait_for(timeout=8000)
         if await pg.locator(".sw-lmodal").count(): await pg.locator(".sw-lmodal .sw-lno").click()
         await pg.locator(".sw-lcard").first.click()
         for i in range(600):

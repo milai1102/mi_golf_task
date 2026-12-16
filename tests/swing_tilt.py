@@ -11,7 +11,7 @@ def check(name, cond, extra=""):
 G = 9.81; d = math.radians
 async def run(b, mode):
     ctx = await b.new_context(viewport={"width": 393, "height": 760}, permissions=["camera", "microphone"]); pg = await ctx.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
-    await pg.goto("http://localhost:8765/reports/swing.html"); await pg.evaluate("()=>{localStorage.clear(); localStorage.setItem('mi-swing-debug','1')}"); await pg.reload()
+    await pg.goto(("http://localhost:%s/reports/swing.html" % __import__("os").environ.get("SWING_PORT", "8765"))); await pg.evaluate("()=>{localStorage.clear(); localStorage.setItem('mi-swing-debug','1')}"); await pg.reload()
     if mode == "calc":
         C = lambda a, ang=0, sg=0: pg.evaluate("x=>window.__swing.tilt.calc(x[0],x[1],x[2])", [a, ang, sg])
         r = await C([0, G, 0]); check("直式、手機直立：pitch 0、roll 0", r and abs(r["pitch"]) < 0.11 and abs(r["roll"]) < 0.11, r)
