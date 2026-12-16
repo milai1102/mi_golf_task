@@ -4,7 +4,7 @@ import asyncio, json, sys, os
 from playwright.async_api import async_playwright
 R0 = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + '/'
 rep = open(R0 + 'reports/caddie.html', encoding='utf-8').read(); D = json.JSONDecoder().raw_decode(rep[rep.index('const REPORT = ') + 15:])[0]
-sec = [x for x in D['sections'] if x.get('kind') == 'caddie'][0]; CI = [i for i, c in enumerate(sec['data']) if c['short'] == '第一'][0]
+sec = [x for x in D['sections'] if x.get('kind') == 'caddie'][0]; CI = [i for i, c in enumerate(sec['data']) if c['short'] == '第一' and any(L['cid'] == '032569' for L in c['layouts'])][0]   # 第一有兩組（阿諾、帕瑪）各一筆
 LS = sec['data'][CI]['layouts']; LI = [i for i, L in enumerate(LS) if L['cid'] == '032569'][0]; HS = LS[LI]['holes']
 CARD = {1: (5, 475), 2: (4, 417), 3: (3, 166), 4: (5, 550), 5: (4, 395), 6: (3, 179), 7: (5, 495), 8: (4, 391), 9: (4, 360), 10: (3, 180), 11: (4, 362), 12: (4, 331), 13: (3, 142), 14: (5, 549), 15: (3, 124), 16: (4, 406), 17: (4, 446), 18: (5, 506)}
 def ll(H, p):

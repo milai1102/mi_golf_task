@@ -91,3 +91,16 @@ body.tabs-top{padding-bottom:0!important}body.tabs-top .ptabs{position:sticky;to
 .cad-t .m.mk{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;font-size:14px;font-weight:600;margin:2px 0}.cad-t .m.mk.par{color:#0c8a0c}
 .cad-t tr.blowrow td{background:color-mix(in srgb,var(--down) 11%,transparent)}.cad-t td.dbl2,.cad-t td.bad{color:var(--down);font-weight:600}.cad-t td.good{color:#0c8a0c;font-weight:600}
 
+/* 桿弟：球桿距離（使用者 2026-12-16：內建各桿參考距離） */
+.mdbox .md-ref{display:flex;flex-direction:column;gap:10px;margin-top:12px;padding:12px 16px;border-radius:14px;border:1.5px solid var(--axis)}.mdbox .md-ref .rr-h{display:flex;align-items:center;justify-content:space-between}.mdbox .md-ref .rr-h b{font-size:20px;font-weight:800}.mdbox .md-ref .rr-ed{font:inherit;font-size:16px;font-weight:700;border:0;background:none;color:var(--ink2);cursor:pointer;padding:8px 0 8px 12px}.mdbox .md-ref .rr-s{font-size:15px;color:var(--ink2)}.mdbox .md-ref .rf-seg{display:flex;border:1.5px solid var(--ink);border-radius:12px;overflow:hidden}.mdbox .md-ref .rf-seg button{flex:1;font:inherit;font-size:16px;font-weight:700;padding:11px 4px;border:0;background:var(--surface);color:var(--ink);cursor:pointer}.mdbox .md-ref .rf-seg button.on{background:var(--ink);color:var(--page)}
+.rfbox .rf-body{display:flex;flex-direction:column;gap:10px;max-height:calc(100dvh - 300px);overflow:auto;padding-bottom:4px}
+.rfbox .rf-seg{display:flex;border:1.5px solid var(--ink);border-radius:12px;overflow:hidden;flex:none}.rfbox .rf-seg button{flex:1;font:inherit;font-size:16px;font-weight:700;padding:11px 4px;border:0;background:var(--surface);color:var(--ink);cursor:pointer}.rfbox .rf-seg button.on{background:var(--ink);color:var(--page)}
+.rfbox .rf-list{display:flex;flex-direction:column;gap:6px}.rfbox .rf-row{display:flex;align-items:center;gap:6px}.rfbox .rf-row.off .rf-v,.rfbox .rf-row.off .rf-big,.rfbox .rf-row.off .rf-pm{opacity:.4}
+.rfbox .rf-c{flex:0 0 58px;height:46px;font:inherit;font-size:18px;font-weight:800;border-radius:10px;border:1.5px solid var(--axis);background:var(--surface);color:var(--ink2);cursor:pointer}.rfbox .rf-c.on{background:var(--ink);border-color:var(--ink);color:var(--page)}
+.rfbox span.rf-c{display:flex;align-items:center;justify-content:center}
+.rfbox .rf-pm{flex:0 0 46px;height:46px;font:inherit;font-size:24px;font-weight:700;border-radius:10px;border:1.5px solid var(--axis);background:var(--surface);color:var(--ink);cursor:pointer;padding:0}
+.rfbox .rf-v{flex:1 1 auto;min-width:64px;text-align:center;font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}.rfbox .rf-v small{font-size:13px;font-weight:600;color:var(--ink2)}
+.rfbox .rf-big{flex:0 0 70px;height:46px;font:inherit;font-size:15px;font-weight:700;border-radius:10px;border:1.5px solid var(--axis);background:var(--surface);color:var(--ink2);cursor:pointer;padding:0}.rfbox .rf-big.on{background:#e8590c;border-color:#e8590c;color:#fff}
+.rfbox .rf-list.ro .rf-row{justify-content:flex-start}.rfbox .rf-list.ro .rf-v{flex:0 0 auto;min-width:96px;text-align:right}.rfbox .rf-n{font-size:14px;color:var(--ink2);margin-left:auto}
+.rfbox .finbar .ok.dim{opacity:.55}
+.cad-map .hud.br .refb{font-size:12px;font-weight:600;color:rgba(255,255,255,.62);margin-top:4px;text-align:right}
