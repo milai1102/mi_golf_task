@@ -56,7 +56,7 @@ async def main():
             if await pg.locator(".sw-dq").count(): await pg.locator(".sw-dq .sw-dyes", has_text="整段影片").click()
         await pg.locator(".sw-lcard").last.click(); await pg.locator(".sw-acts").wait_for(timeout=120000); await pg.wait_for_timeout(800)
         acts = await pg.evaluate("()=>[...document.querySelectorAll('.sw-acts button')].filter(b=>b.style.display!=='none').map(b=>({t:b.textContent,ok:b.scrollWidth<=b.clientWidth+1&&b.scrollHeight<=b.clientHeight+1,r:b.getBoundingClientRect().right<=innerWidth}))")
-        check("回看最下面那一排只剩工具（沒有返回、刪除），每一顆的字都沒有被截斷、沒有超出畫面", not any(a["t"] in ("返回", "刪除影片", "全部影片") for a in acts) and all(a["ok"] and a["r"] for a in acts), acts); await pg.screenshot(path=O + "review.png")
+        check("回看最下面那一排只剩工具（沒有返回、刪除），每一顆的字都沒有被截斷、沒有超出畫面", not any(a["t"] in ("返回", "刪除影片", "暫存區") for a in acts) and all(a["ok"] and a["r"] for a in acts), acts); await pg.screenshot(path=O + "review.png")
         check("垃圾桶在影片上方的細列", await pg.locator(".sw-nav .sw-ntrash").is_visible())
         await TRASH(); await pg.wait_for_timeout(300); tx = await pg.locator(".sw-lmodal").inner_text(); await pg.screenshot(path=O + "review_ask.png")
         check("垃圾桶 → 整段影片：同一個確認框", "確定刪除這段影片嗎" in tx and "還沒存到相簿" in tx, tx); await pg.locator(".sw-lmodal .sw-lno").click(); await pg.wait_for_timeout(200)

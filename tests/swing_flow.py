@@ -23,7 +23,7 @@ async def main():
         await pg.goto(URL); await pg.evaluate("()=>{localStorage.setItem('__swing_delegate','CPU');localStorage.setItem('mi-theme','%s');return new Promise(r=>{const q=indexedDB.deleteDatabase('mi-swing-lib');q.onsuccess=q.onerror=q.onblocked=()=>r()})}" % TH); await pg.reload(); await pg.wait_for_timeout(500)
         gum = lambda: pg.evaluate("()=>navigator.mediaDevices.__n")
         cam = lambda: pg.evaluate("()=>window.__swing.cam")
-        check("主畫面三顆：開相機錄、選影片、瀏覽影片", await pg.locator(".sw-pcam").count() == 1 and await pg.locator(".sw-pick.need").count() == 2 and await pg.locator(".sw-plib").count() == 1); await pg.screenshot(path=O + "home.png")
+        check("主畫面三顆：開相機錄、選影片、暫存區", await pg.locator(".sw-pcam").count() == 1 and await pg.locator(".sw-pick.need").count() == 2 and await pg.locator(".sw-plib").count() == 1); await pg.screenshot(path=O + "home.png")
         await pg.locator(".sw-pcam").click(); await pg.locator(".sw-rec:not([disabled])").wait_for(timeout=20000); await pg.wait_for_timeout(1500)
         check("還沒錄過：左下角沒有縮圖", not await pg.locator(".sw-lthumb").is_visible())
         g0 = await gum()
@@ -59,7 +59,7 @@ async def main():
         newest = await pg.evaluate("async()=>(await window.__swing.lib.list())[0].id")
         await pg.wait_for_timeout(1500); await pg.locator(".sw-lthumb").click(); await pg.locator(".sw-acts").wait_for(timeout=120000); await pg.wait_for_timeout(600)
         rv0 = await pg.evaluate("()=>({cur:window.__swing.libCur,nav:[...document.querySelectorAll('.sw-nav button')].filter(b=>b.style.display!=='none').map(b=>b.textContent),acts:[...document.querySelectorAll('.sw-acts button')].filter(b=>b.style.display!=='none').map(b=>b.textContent)})")
-        check("相機點縮圖：直接進最新那一段的回看，上方細列「‹ 相機」「全部影片」垃圾桶，下面只剩工具", rv0["cur"] == newest and rv0["nav"] == ["相機", "全部影片", ""] and not any(t in rv0["acts"] for t in ("返回", "主畫面", "全部影片")), (rv0, newest)); await pg.screenshot(path=O + "thumb_review.png")
+        check("相機點縮圖：直接進最新那一段的回看，上方細列「‹ 相機」「暫存區」垃圾桶，下面只剩工具", rv0["cur"] == newest and rv0["nav"] == ["相機", "暫存區", ""] and not any(t in rv0["acts"] for t in ("返回", "主畫面", "暫存區")), (rv0, newest)); await pg.screenshot(path=O + "thumb_review.png")
         await pg.locator(".sw-nback").click(); await pg.locator(".sw-rec:not([disabled])").wait_for(timeout=15000); await pg.wait_for_timeout(800)
         check("縮圖進來的回看按「返回」：回到相機（不是清單），沒有重新要權限", await gum() == g0 and (await cam())["state"] == "ready" and await pg.locator(".sw-lib").count() == 0, (g0, await gum()))
         # 路線二：相機 → 縮圖 → 回看「全部影片」（換成清單）→ 點一段 → 返回＝清單 → 返回＝相機
@@ -74,8 +74,7 @@ async def main():
         # 瀏覽（相機的「全部影片」）
         await pg.wait_for_timeout(1500); await pg.locator(".sw-lthumb").click(); await pg.locator(".sw-nall").wait_for(timeout=120000); await pg.locator(".sw-nall").click(); await pg.locator(".sw-lcard").first.wait_for(timeout=8000); await pg.wait_for_timeout(400); await pg.screenshot(path=O + "lib_ask.png")
         check("進瀏覽頁面：不跳詢問框（使用者 2026-12-16）", await pg.locator(".sw-lmodal").count() == 0)
-        ab = await pg.evaluate("()=>{const b=document.querySelector('.sw-lall'),r=b.getBoundingClientRect(),c=[...document.querySelectorAll('.sw-lcard')].pop().getBoundingClientRect();return {vis:!b.hidden&&!document.querySelector('.sw-lbar').hidden&&r.height>40,t:b.textContent,fit:r.left>=0&&r.right<=innerWidth&&r.bottom<=innerHeight&&b.scrollWidth<=b.clientWidth+1,clear:c.bottom<=r.top,sel:document.querySelector('.sw-lbar .sw-lsv:not(.sw-lall)').hidden}}")
-        check("有還沒存的：最下面一條「全部存到相簿（2 段）」，不擋卡片", ab["vis"] and "全部存到相簿（2 段）" in ab["t"] and ab["fit"] and ab["clear"] and ab["sel"], ab); await pg.screenshot(path=O + "lib_all.png")
+        check("暫存區（使用者 2026-12-16）：標題「暫存區」，沒有「全部存到相簿」，平常最下面那一條收起來（先選取再存）", await pg.locator(".sw-lhd b").text_content() == "暫存區" and await pg.evaluate("()=>document.querySelector('.sw-lbar').hidden&&document.querySelector('.sw-lall').hidden")); await pg.screenshot(path=O + "lib_all.png")
         await pg.locator(".sw-lsel").click(); await pg.wait_for_timeout(150); sm = await pg.evaluate("()=>({all:document.querySelector('.sw-lall').hidden,sv:!document.querySelector('.sw-lbar .sw-lsv:not(.sw-lall)').hidden,dl:!document.querySelector('.sw-ldl').hidden})"); await pg.locator(".sw-lsel").click(); await pg.wait_for_timeout(150)
         check("選取模式：那一條換成「存到相簿（N）／刪除（N）」", sm["all"] and sm["sv"] and sm["dl"], sm)
         cards = await pg.evaluate("()=>[...document.querySelectorAll('.sw-lcard')].map(c=>{const r=c.getBoundingClientRect();return {img:!!c.querySelector('img'),tag:c.querySelector('em').textContent,tx:c.querySelector('.sw-ltx').textContent,fit:r.left>=0&&r.right<=innerWidth+1&&c.querySelector('.sw-ltx').scrollWidth<=c.clientWidth+1}})")
@@ -84,17 +83,17 @@ async def main():
         # 點卡片 → 回看
         await pg.locator(".sw-lcard").last.click(); await pg.locator(".sw-acts").wait_for(timeout=120000); await pg.wait_for_timeout(800)
         rv = await pg.evaluate("()=>({n:window.__swing.items.filter(x=>!x.whole).length,nav:[...document.querySelectorAll('.sw-nav button')].filter(b=>b.style.display!=='none').map(b=>b.textContent),acts:[...document.querySelectorAll('.sw-acts button')].filter(b=>b.style.display!=='none').map(b=>b.textContent),lib:window.__swing.libCur!=null,log:window.__swing.log||[]})")
-        check("點卡片：進原本的回看，用錄影中算好的姿勢（不重掃），上方細列「‹ 全部影片」＋垃圾桶", rv["lib"] and rv["nav"] == ["全部影片", ""] and not any(t in rv["acts"] for t in ("返回", "主畫面", "全部影片")) and "用錄影中算好的姿勢" in rv["log"], rv); await pg.screenshot(path=O + "review.png")
+        check("點卡片：進原本的回看，用錄影中算好的姿勢（不重掃），上方細列「‹ 暫存區」＋垃圾桶", rv["lib"] and rv["nav"] == ["暫存區", ""] and not any(t in rv["acts"] for t in ("返回", "主畫面", "暫存區")) and "用錄影中算好的姿勢" in rv["log"], rv); await pg.screenshot(path=O + "review.png")
         if rv["n"]:
             await pg.locator(".sw-acts button", has_text="存檔").click(); await pg.wait_for_timeout(300); mb = await pg.locator(".sw-menu button").all_inner_texts(); check("回看的存檔只剩這一桿／全部 N 桿，沒有「原始檔」", "原始檔" not in mb and "這一桿" in mb, mb); await pg.locator(".sw-menu button", has_text="取消").click(); await pg.wait_for_timeout(200)
         print("     這一段在回看找到", rv["n"], "桿")
         await pg.locator(".sw-nback").click(); await pg.locator(".sw-lcard").first.wait_for(timeout=8000); await pg.wait_for_timeout(300)
-        check("回看按「返回」：回到瀏覽頁面，沒有詢問框，最下面那一條還在", await pg.locator(".sw-lmodal").count() == 0 and await pg.locator(".sw-lcard").count() == 2 and await pg.locator(".sw-lall").is_visible())
+        check("回看按「返回」：回到暫存區，沒有詢問框", await pg.locator(".sw-lmodal").count() == 0 and await pg.locator(".sw-lcard").count() == 2)
         await pg.locator(".sw-lback").click(); await pg.locator(".sw-rec:not([disabled])").wait_for(timeout=15000); await pg.wait_for_timeout(1200)
         check("瀏覽頁面按「相機」：回到相機，沒有重新要權限", await gum() == g0 and (await cam())["state"] == "ready" and await pg.locator(".sw-lthumb").is_visible(), (g0, await gum())); await pg.screenshot(path=O + "camback.png")
         await pg.locator(".sw-camov .sw-cxl").click(); await pg.wait_for_timeout(500)
         hm = await pg.evaluate("()=>({home:!!document.querySelector('.sw-pcam'),keep:!!window.__swing.camKeep,live:(window.__swing.camAll||[]).some(s=>s.getTracks().some(t=>t.readyState==='live')),sub:document.querySelector('.sw-plib small').textContent})")
-        check("相機按「返回」：回主畫面，相機關掉；「瀏覽影片」寫幾段沒存", hm["home"] and not hm["keep"] and not hm["live"] and "2 段" in hm["sub"] and "還沒存" in hm["sub"], hm)
+        check("相機按「返回」：回主畫面，相機關掉；「暫存區」寫幾段沒存", hm["home"] and not hm["keep"] and not hm["live"] and "2 段" in hm["sub"] and "還沒存" in hm["sub"], hm)
         # 重新載入：影片還在；從主畫面進去，存到相簿（電腦＝下載）
         await pg.reload(); await pg.wait_for_timeout(600); await pg.locator(".sw-plib").click(); await pg.locator(".sw-lcard").first.wait_for(timeout=8000); await pg.wait_for_timeout(300)
         check("重新載入後影片還在；從主畫面進來返回寫「主畫面」", await pg.locator(".sw-lcard").count() == 2 and await pg.locator(".sw-lback").text_content() == "主畫面")
@@ -104,13 +103,15 @@ async def main():
         check("回看按「返回」：回到清單，清單的返回寫「主畫面」", await pg.locator(".sw-lback").text_content() == "主畫面")
         await pg.locator(".sw-lback").click(); await pg.wait_for_timeout(500); check("清單按「主畫面」：回到主畫面", await pg.locator(".sw-pcam").count() == 1)
         await pg.locator(".sw-plib").click(); await pg.locator(".sw-lcard").first.wait_for(timeout=8000); await pg.wait_for_timeout(300)
-        dls = []; pg.on("download", lambda d: dls.append(d)); await pg.locator(".sw-lall").click()
+        dls = []; pg.on("download", lambda d: dls.append(d)); await pg.locator(".sw-lsel").click(); await pg.wait_for_timeout(150)
+        for c in await pg.locator(".sw-lcard").all(): await c.click(); await pg.wait_for_timeout(100)
+        await pg.locator(".sw-lbar .sw-lsv:not(.sw-lall)").click()
         for i in range(30):
             await pg.wait_for_timeout(300)
             if len(dls) >= 2: break
         await pg.wait_for_timeout(800); tags = await pg.locator(".sw-lcard em").all_inner_texts(); names = [d.suggested_filename for d in dls]
-        check("按「全部存到相簿」：兩段一次交出去，卡片變「已存」", len(dls) == 2 and tags == ["已存", "已存"] and all(re.match(r"swing_\d{8}_\d{6}_原始.*\.mp4$", n) for n in names), (names, tags)); await pg.screenshot(path=O + "lib_saved.png")
-        check("存完：「全部存到相簿」那一條收起來（都存過就不顯示）", await pg.evaluate("()=>document.querySelector('.sw-lbar').hidden&&document.querySelector('.sw-lall').hidden"))
+        check("選取兩段 → 存到相簿：兩段都存（電腦＝下載），卡片變「已存」", len(dls) == 2 and tags == ["已存", "已存"] and all(re.match(r"swing_\d{8}_\d{6}_原始.*\.mp4$", n) for n in names), (names, tags)); await pg.screenshot(path=O + "lib_saved.png")
+        check("存完：最下面那一條收起來", await pg.evaluate("()=>document.querySelector('.sw-lbar').hidden&&document.querySelector('.sw-lall').hidden"))
         if dls:
             path = await dls[0].path(); head = open(path, "rb").read(); check("交出去的檔案：不分段（沒有 moof）、檔案裡寫了揮桿的位置（MIsw）", b"moof" not in head[:200000] and b"MIsw" in head and b'"lib":true' in head, len(head))
         # 選取 → 刪除（按兩下）
