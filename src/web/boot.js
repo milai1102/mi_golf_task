@@ -25,3 +25,4 @@ function render() {
 render();
 let rt, lastW = innerWidth;   // 手機捲動時網址列收合也會觸發 resize，只有寬度真的變了才重畫
 addEventListener("resize", () => { if (innerWidth === lastW || document.querySelector(".sw-wrap")) return; lastW = innerWidth; clearTimeout(rt); rt = setTimeout(render, 150); });
+try { if (navigator.storage && navigator.storage.persist) navigator.storage.persisted().then(p => p ? true : navigator.storage.persist()).then(p => { try { localStorage.setItem("mi-persist", p ? "1" : "0"); } catch (e) {} }).catch(() => {}); } catch (e) {}   /* 所有頁：向瀏覽器要求這個網站的資料不要自動清（桿弟設定與紀錄、影片庫），使用者 2026-12-16 */
