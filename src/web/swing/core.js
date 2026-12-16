@@ -27,7 +27,7 @@ const SWING = (() => {
     thruMax: 1.5,    /* 擊球到收桿最長幾秒 */
     preHit: 1.8,     /* 片段：擊球前幾秒開始（2026-12-08 從 2.5 縮短：前面站著等太久） */
     postHit: 5.0,    /* 片段：擊球後幾秒結束（2026-12-08 從 1.5 拉長：要看得到球飛出去、落下；2026-12-13 使用者 17:14：長桿球在空中久，3.5 → 5） */
-    postChip: 2.5,   /* 切球的片段擊球後幾秒結束（2026-12-13 使用者 17:14：切球很快落地，留短一點） */
+    postChip: 1.8,   /* 切球的片段擊球後幾秒結束（2026-12-13 使用者 17:14：切球很快落地，留短一點） */
     pre: 0.5,        /* 上桿特別慢時，至少留起桿前幾秒 */
     preMax: 2,       /* 站姿最多往前留幾秒 */
     post: 0.5,       /* 收桿特別晚時，至少留收桿後幾秒 */
@@ -125,7 +125,7 @@ const SWING = (() => {
       /* 站姿往前延伸：容許小小的晃桿，最多留 preMax 秒 */
       let a0 = take, miss = 0; const lim = Math.max(0, take - Math.round(C.preMax * C.hz));
       for (let i = take - 1; i >= lim; i--) { const ok = h[i] === h[i] && h[i] <= C.low && v[i] < C.stillV * 1.6; if (ok) { a0 = i; miss = 0; } else if (++miss > C.hz * 0.5) break; }
-      /* 上一桿「動作」結束的地方（收桿後 post 秒），不是片段的結尾：片段擊球後留 5 秒，連著打的時候下一桿會落在裡面，最後再把上一段剪到下一段開頭 */ let prevEnd = 0; out.forEach(o => { const e = Math.min(o.t1, Math.max(o.keys.fin + C.post, o.keys.hit + (C.postChip || 2.5))); if (o.keys.hit < T(pa) && e > prevEnd) prevEnd = e; }); if (out.some(o => T(pa) >= o.keys.take - 0.01 && T(pa) <= o.keys.fin + 0.01)) return false;
+      /* 上一桿「動作」結束的地方（收桿後 post 秒），不是片段的結尾：片段擊球後留 5 秒，連著打的時候下一桿會落在裡面，最後再把上一段剪到下一段開頭 */ let prevEnd = 0; out.forEach(o => { const e = Math.min(o.t1, Math.max(o.keys.fin + C.post, o.keys.hit + (C.postChip || 1.8))); if (o.keys.hit < T(pa) && e > prevEnd) prevEnd = e; }); if (out.some(o => T(pa) >= o.keys.take - 0.01 && T(pa) <= o.keys.fin + 0.01)) return false;
       const tTake = T(take), tTop = T(pa), tHit = T(hitI), tFin = T(fi);
       /* 片段以擊球為準往前、往後各取固定的長度（擊球是抓得最準的時間點，每一桿長度也一樣）；上桿特別慢或收桿特別晚才往外多留 */
       let t0 = Math.min(tHit - C.preHit, tTake - C.pre); t0 = Math.max(0, prevEnd, t0);
