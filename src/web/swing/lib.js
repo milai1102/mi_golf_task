@@ -86,30 +86,28 @@
   const libBack = () => { if (ST.libVia === "list") libShow(); else libOrigin(); };
   ST.libBack = libBack; ST.libOrigin = libOrigin;
 
-  /* 存到相簿：選了幾段就一次交給分享選單（使用者 2026-12-16：選七段就要按一次）。檔案在進暫存區時就先讀好（長胖的先修好，LIB.fileNow），點按時同步交出去；
-     還沒好就說還在準備。一次交太多被拒絕就減半（mi-swing-sharen），剩下的再按一次；只剩一段還是不行，才把那一段讀進記憶體再交（toMem，要再按一次） */
-  const libShareN = () => { let n = 30; try { n = +localStorage.getItem("mi-swing-sharen") || 30; } catch (e) {} return Math.max(1, Math.min(30, n)); };
-  const libSave = (ms, ask, fin, note) => { const total = ms.length; let q = ms.slice(), doneN = 0; const MB = 1048576; q.forEach(m => LIB.file(m.id));
-    const desk = !!(window.matchMedia && matchMedia("(hover: hover) and (pointer: fine)").matches), setN = n => { try { localStorage.setItem("mi-swing-sharen", String(n)); } catch (e) {} };
+  /* 存到相簿（使用者 2026-12-16）：iPhone 只收「記憶體裡的檔」（直接交暫存區的檔，分享選單閃一下就關；v309 選一段也存不了），v308 一段一段讀進記憶體再交是存得起來的。
+     所以：按「存到相簿」→ 把選的段數盡量多讀進記憶體（一批最多 libMemMB，預設 600 MB，手機記憶體放不下好幾 GB，v306 讀 2 GB 網頁就被關掉）→「N 段準備好了」按一次 → 一次交出這一批；
+     還有剩的自動讀下一批、再按一次。一批被拒絕就把上限減半（mi-swing-memmb）再讀 */
+  const libMemMB = () => { let n = (SWING.CFG && SWING.CFG.libMemMB) || 600; try { n = +localStorage.getItem("mi-swing-memmb") || n; } catch (e) {} return Math.max(50, Math.min(1500, n)); };
+  const libSave = (ms, ask, fin, note) => { const total = ms.length, MB = 1048576; let q = ms.slice(), doneN = 0;
+    const desk = !!(window.matchMedia && matchMedia("(hover: hover) and (pointer: fine)").matches);
     const dl1 = f => { const a = document.createElement("a"), u = URL.createObjectURL(f); a.href = u; a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); };
     const mark = ms2 => { const now = Date.now(); ms2.forEach(m => { LIB.patch(m.id, { saved: now }); m.saved = now; }); doneN += ms2.length; q = q.filter(m => ms2.indexOf(m) < 0); };
-    const more = () => (q.length ? ask(`已存 ${doneN}／${total} 段`, `存剩下的 ${q.length} 段`, step) : fin(`已存 ${doneN} 段`));
-    const one = async () => { const m = q[0]; if (note) note(`讀取中（${Math.round((m.size || 0) / MB)} MB）…`); let f = null; try { const src = await LIB.file(m.id); if (src) f = await toMem(src); } catch (e) { dlog("讀進記憶體失敗", String(e && (e.name || e.message) || e).slice(0, 60)); } if (note) note("");
-      if (!f) { q.shift(); return q.length ? ask("有一段讀不到，跳過", "繼續", step) : fin(doneN ? `已存 ${doneN} 段，有一段讀不到` : "讀不到影片"); }
-      ask(`這一段準備好了（${Math.round(f.size / MB)} MB）`, "存到相簿", () => { navigator.share({ files: [f] }).then(() => { dlog("存到相簿", { ok: 1, mem: 1, mb: Math.round(f.size / MB) }); mark([m]); more(); }, e => { dlog("存到相簿", { err: String(e && e.name || e), mem: 1 }); fin(doneN ? `已存 ${doneN} 段，其他沒有存` : "沒有存"); }); }); };
-    /* step 一定是在點按裡直接叫的，到 navigator.share 之前不能有 await */
-    const step = () => { if (!q.length) return fin(`已存 ${doneN} 段`);
-      const fs = q.map(m => LIB.fileNow(m.id)), wait = fs.filter(f => f === undefined).length;
-      if (wait) { dlog("存到相簿", { wait, of: q.length }); return ask(`還在準備影片（${q.length - wait}／${q.length} 段好了）`, "再按一次", step); }
-      const okM = q.filter((m, i) => fs[i]), bad = q.length - okM.length; if (bad) { dlog("存到相簿", { unreadable: bad }); q = okM; if (!q.length) return fin(doneN ? `已存 ${doneN} 段，其他讀不到` : "讀不到影片"); }
-      if (desk || !navigator.share) { q.forEach((m, i) => setTimeout(() => dl1(LIB.fileNow(m.id)), i * 500)); const all = q.slice(); mark(all); dlog("存到相簿", { dl: all.length }); return fin(`已存 ${doneN} 段`); }
-      const part = q.slice(0, libShareN()), files = part.map(m => LIB.fileNow(m.id)), mb = Math.round(files.reduce((x, f) => x + f.size, 0) / MB), t = performance.now();
-      if (note) note(`正在打開分享選單（${files.length} 段・${mb} MB）…`);
-      navigator.share({ files }).then(() => { if (note) note(""); dlog("存到相簿", { ok: files.length, mb, ms: Math.round(performance.now() - t) }); mark(part); more(); }, e => { if (note) note(""); const nm = String(e && e.name || e), ms = Math.round(performance.now() - t); dlog("存到相簿", { err: nm, n: files.length, mb, ms });
-        if (nm === "AbortError" && ms > 20000) return fin(doneN ? `已存 ${doneN} 段，其他沒有存` : "沒有存");
-        if (files.length > 1) { const n2 = Math.max(1, files.length >> 1); setN(n2); return ask(`一次存不了 ${files.length} 段，改成一次 ${n2} 段`, "繼續", step); }
-        if (nm === "AbortError" && ms > 3000) return fin(doneN ? `已存 ${doneN} 段，其他沒有存` : "沒有存"); one(); }); };
-    step(); };
+    const end = () => fin(doneN === total ? `已存 ${doneN} 段` : doneN ? `已存 ${doneN} 段，其他沒有存` : "沒有存");
+    if (desk || !navigator.share) { (async () => { for (const m of q.slice()) { const f = await LIB.file(m.id); if (f) { dl1(f); mark([m]); await new Promise(r => setTimeout(r, 500)); } } dlog("存到相簿", { dl: doneN }); end(); })(); return; }
+    const batch = async () => { if (!q.length) return end(); const cap = libMemMB() * MB, pick = []; let sum = 0;
+      for (const m of q) { const sz = m.size || 0; if (pick.length && sum + sz > cap) break; pick.push(m); sum += sz; }
+      const files = [], got = [], t0 = performance.now();
+      for (let i = 0; i < pick.length; i++) { const m = pick[i]; if (note) note(`讀取中（${i + 1}／${pick.length} 段・${Math.round(sum / MB)} MB）…`);
+        try { const src = await LIB.file(m.id); if (src) { files.push(await toMem(src)); got.push(m); } else q = q.filter(x => x !== m); } catch (e) { dlog("讀進記憶體失敗", String(e && (e.name || e.message) || e).slice(0, 60)); q = q.filter(x => x !== m); } }
+      if (note) note(""); const mb = Math.round(files.reduce((x, f) => x + f.size, 0) / MB); dlog("讀進記憶體", { n: files.length, mb, ms: Math.round(performance.now() - t0), cap: libMemMB() });
+      if (!files.length) return q.length ? batch() : end();
+      const rest = q.length - got.length, lab = rest ? `${files.length} 段準備好了（${mb} MB）・之後還有 ${rest} 段` : `${files.length} 段準備好了（${mb} MB）`;
+      ask(lab, "存到相簿", () => { const t = performance.now(); navigator.share({ files }).then(() => { dlog("存到相簿", { ok: files.length, mb, mem: 1, ms: Math.round(performance.now() - t) }); files.length = 0; mark(got); batch(); }, e => { const nm = String(e && e.name || e), ms2 = Math.round(performance.now() - t); dlog("存到相簿", { err: nm, n: files.length, mb, mem: 1, ms: ms2 }); files.length = 0;
+        if (got.length > 1 && !(nm === "AbortError" && ms2 > 20000)) { const n2 = Math.max(50, Math.floor(libMemMB() / 2)); try { localStorage.setItem("mi-swing-memmb", String(n2)); } catch (x) {} return ask(`一次存不了 ${got.length} 段，改成少一點`, "繼續", batch); }
+        end(); }); }); };
+    batch(); };
 
   /* 瀏覽頁面。from＝"cam"（相機左下角進來，返回＝回相機，相機一直開著）或 "home"（主畫面進來）；從回看返回時不帶，照上次的 */
   const libShow = async (from, note) => { if (from) ST.libFrom = from; ST.libCur = null; ST.tok.x = true; ST.tok = { x: false }; try { halt(); } catch (e) {} ST.vids.forEach(v => { if (v.bg) v.bg.x = true; }); root.classList.remove("an");
