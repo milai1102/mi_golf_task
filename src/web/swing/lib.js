@@ -87,9 +87,9 @@
   ST.libBack = libBack; ST.libOrigin = libOrigin;
 
   /* 存到相簿（使用者 2026-12-16）：iPhone 只收「記憶體裡的檔」（直接交暫存區的檔，分享選單閃一下就關；v309 選一段也存不了），v308 一段一段讀進記憶體再交是存得起來的。
-     所以：按「存到相簿」→ 把選的段數盡量多讀進記憶體（一批最多 libMemMB，預設 600 MB，手機記憶體放不下好幾 GB，v306 讀 2 GB 網頁就被關掉）→「N 段準備好了」按一次 → 一次交出這一批；
+     所以：按「存到相簿」→ 把選的段數盡量多讀進記憶體（一批最多 libMemMB，預設 250 MB：比這大的一段自己一批。v311 一次交兩段 479 MB，第一次存好、再存就把網頁撐掉；一段 400 MB 一段一段交連存七段都沒事（v308））→「N 段準備好了」按一次 → 一次交出這一批；
      還有剩的自動讀下一批、再按一次。一批被拒絕就把上限減半（mi-swing-memmb）再讀 */
-  const libMemMB = () => { let n = (SWING.CFG && SWING.CFG.libMemMB) || 600; try { n = +localStorage.getItem("mi-swing-memmb") || n; } catch (e) {} return Math.max(50, Math.min(1500, n)); };
+  const libMemMB = () => { const d = (SWING.CFG && SWING.CFG.libMemMB) || 250; let n = d; try { n = Math.min(d, +localStorage.getItem("mi-swing-memmb") || d); } catch (e) {} return Math.max(50, n); };
   const libSave = (ms, ask, fin, note) => { const total = ms.length, MB = 1048576; let q = ms.slice(), doneN = 0;
     const desk = !!(window.matchMedia && matchMedia("(hover: hover) and (pointer: fine)").matches);
     const dl1 = f => { const a = document.createElement("a"), u = URL.createObjectURL(f); a.href = u; a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); };
