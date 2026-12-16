@@ -39,7 +39,8 @@ async def main():
         clip = await pg.evaluate("()=>{const m=window.__swing.lastClip;return m&&{n:m.n,secs:m.secs,size:m.size,thumb:(m.thumb||'').slice(0,22),name:m.name,saved:m.saved,mem:!!m.mem}}")
         check("這一段自動存進影片庫：有長度、有縮圖、算出幾桿、還沒存到相簿", bool(clip) and clip["secs"] > 10 and clip["size"] > 20000 and clip["thumb"].startswith("data:image/jpeg") and clip["n"] is not None and not clip["saved"] and not clip["mem"], clip)
         th = await pg.evaluate("()=>{const b=document.querySelector('.sw-lthumb');if(!b)return null;const r=b.getBoundingClientRect(),g=document.querySelector('.sw-camov .sw-rec').getBoundingClientRect();return {vis:!b.hidden,img:!!b.querySelector('img'),em:(b.querySelector('em')||{}).textContent||'',un:(b.querySelector('b')||{}).textContent||'',left:r.right<g.left,in:r.left>=0&&r.bottom<=innerHeight}}")
-        check("左下角出現縮圖：寫幾桿、右上角不寫段數", bool(th) and th["vis"] and th["img"] and "桿" in th["em"] and not th["un"] and th["left"] and th["in"], th); await pg.screenshot(path=O + "after1.png")
+        nn = (clip or {}).get("n") or 0  # 這一段實際切到幾桿：0 桿時縮圖不寫「0 桿」（假相機的影片前 12 秒可能沒有真的揮桿，切球要打到球才算，2026-12-16）
+        check("左下角出現縮圖：寫幾桿（0 桿不寫）、右上角不寫段數", bool(th) and th["vis"] and th["img"] and ((("%d 桿" % nn) in th["em"]) if nn else "桿" not in th["em"]) and not th["un"] and th["left"] and th["in"], (th, nn)); await pg.screenshot(path=O + "after1.png")
         check("暫存的錄影保險清掉了（已經在影片庫）", await pg.evaluate("async()=>!(await window.__swing.rec.pending())"))
         # 第二段：暫停 → 中間＝繼續錄影 → 再暫停 → 右邊「結束」
         await pg.locator(".sw-rec").click(); await pg.wait_for_timeout(2500); await pg.locator(".sw-pz").click(); await pg.wait_for_timeout(600); await pg.screenshot(path=O + "paused.png")
