@@ -45,7 +45,7 @@ async def main():
         dz = await pg.evaluate("()=>({card:!!document.querySelector('.sw-dcard'),on:MILOG.on(),files:window.__swing.dbgFiles().length})")
         check("錄影頁沒有除錯模式卡片（搬到「關於」，使用者 2026-12-16）、預設打開、存檔不帶多的檔", not dz["card"] and dz["on"] and dz["files"] == 0, str(dz))
         tabs = await pg.evaluate("()=>[...document.querySelectorAll('#ptabs a')].map(a=>a.textContent)")
-        check("頁籤有「錄影」", "錄影" in tabs, tabs)
+        check("頁籤有「影片」（使用者 2026-12-16 改名）", "影片" in tabs, tabs)
         fit = await pg.evaluate("()=>{const n=document.getElementById('ptabs');return n.scrollWidth<=n.clientWidth+1 && [...n.children].every(a=>a.scrollWidth<=a.clientWidth+1)}")
         check("頁籤沒有被截斷", fit)
         await pg.screenshot(path=O + "empty.png")

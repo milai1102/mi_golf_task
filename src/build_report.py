@@ -36,7 +36,7 @@ def main():
     RES = [["index.html", "場次"], ["data.html", "數據"], ["courses.html", "球場"]]
     RES_ON = {"index.html": "index.html", "data.html": "data.html", "more.html": "data.html", "courses.html": "courses.html"}   # 更多分析算在「數據」底下
     if SWING_ON:                                                     # 揮桿頁手機、電腦都有（使用者 2026-12-08：只有之後開相機即時錄影的功能才限手機）
-        pages.append(("swing.html", T0, [section_swing], None, None)); tabs.append(["swing.html", "錄影"])
+        pages.append(("swing.html", T0, [section_swing], None, None)); tabs.append(["swing.html", "影片"])   # 使用者 2026-12-16：裡面可以錄、選、看，叫「影片」
     pages.append(("about.html", T0, [section_about], None, None)); tabs.append(["about.html", "關於"])   # 關於一律有：最下面是「資料與備份」（使用者 2026-12-16）；自我介紹那一塊才看 data/about.json
     if not PLAN_ON:                                                  # 訓練計劃是原作者個人的內容（PLAN_* 常數）；新使用者預設不產生這一頁
         pages = [p for p in pages if p[0] != "plan.html"]; tabs = [t for t in tabs if t[0] != "plan.html"]
