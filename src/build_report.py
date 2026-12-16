@@ -9,12 +9,13 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from report.pages import *          # 各頁的區塊（report/ 底下的模組）
 from report.swing import section_swing, SWING_ON
 from report.about import section_about, ABOUT_ON
+from report.howto import section_howto
 
 # 頁面樣板：src/web/ 底下的片段照 ORDER 的順序接起來（HTML、CSS、各個繪圖程式）
 WEB = os.path.join(os.path.dirname(os.path.abspath(__file__)), "web")
 _ORDER = open(os.path.join(WEB, "ORDER"), encoding="utf-8").read().split()
 _read = lambda n: open(os.path.join(WEB, n), encoding="utf-8", newline="").read()
-_OWN = {"swing.html": "swing/", "about.html": "about/"}                           # 只有那一頁用的片段放在自己的資料夾，其他頁不帶（issue #147：原本每一頁都多載入錄影頁的 24 萬字）
+_OWN = {"swing.html": "swing/", "about.html": "about/", "howto.html": "howto/"}                           # 只有那一頁用的片段放在自己的資料夾，其他頁不帶（issue #147：原本每一頁都多載入錄影頁的 24 萬字）
 _ALSO = {"about.html": {"swing/dbglog.js"}}                                       # 關於頁的除錯模式卡片要讀錄影頁的除錯紀錄（使用者 2026-12-16）
 _page = lambda fname: "".join(_read(n) for n in _ORDER if n in _ALSO.get(fname, ()) or not any(n.startswith(d) for f, d in _OWN.items() if f != fname))
 
@@ -38,6 +39,7 @@ def main():
     if SWING_ON:                                                     # 揮桿頁手機、電腦都有（使用者 2026-12-08：只有之後開相機即時錄影的功能才限手機）
         pages.append(("swing.html", T0, [section_swing], None, None)); tabs.append(["swing.html", "影片"])   # 使用者 2026-12-16：裡面可以錄、選、看，叫「影片」
     pages.append(("about.html", T0, [section_about], None, None)); tabs.append(["about.html", "關於"])   # 關於一律有：最下面是「資料與備份」（使用者 2026-12-16）；自我介紹那一塊才看 data/about.json
+    pages.append(("howto.html", T0, [section_howto], None, "about.html"))   # 「這個網站能做什麼」：從關於頁最上面進來，頁籤亮「關於」；文字在 src/report/howto.py
     if not PLAN_ON:                                                  # 訓練計劃是原作者個人的內容（PLAN_* 常數）；新使用者預設不產生這一頁
         pages = [p for p in pages if p[0] != "plan.html"]; tabs = [t for t in tabs if t[0] != "plan.html"]
     os.makedirs(os.path.dirname(OUT), exist_ok=True); skipped = []

@@ -2,6 +2,7 @@ page_head.html
 style.css
 swing/swing.css
 about/about.css
+howto/howto.css
 style_tail.css
 page_body.html
 core.js
@@ -37,5 +38,6 @@ swing/save.js swing/lib.js
 swing/traj_rec.js
 swing/review.js
 about/about.js
+howto/howto.js
 boot.js
 page_tail.html

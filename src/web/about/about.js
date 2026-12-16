@@ -1,5 +1,5 @@
 DRAW.about = (sec, host) => {
-  const d = sec.data || {}; MIBK.card(host); dbgCard(host); if (!d.name && !d.intro) return; const box = h("div", "ab-box", host); h("h3", "bk-h ab-who", box, "關於作者");
+  const d = sec.data || {}; howCard(host); MIBK.card(host); dbgCard(host); if (!d.name && !d.intro) return; const box = h("div", "ab-box", host); h("h3", "bk-h ab-who", box, "關於作者");
   const unmail = s => { try { return new TextDecoder().decode(Uint8Array.from(atob(s), c => c.charCodeAt(0))).split("").reverse().join(""); } catch (e) { return ""; } };
   const top = h("div", "ab-top", box);
   if (d.photo) { const im = h("img", "ab-photo", top); im.src = d.photo; im.alt = d.name || ""; im.width = 132; im.height = 132; }
@@ -26,3 +26,5 @@ function dbgCard(host) { const on = () => { try { return localStorage.getItem("m
   sw.addEventListener("click", () => { try { if (on()) localStorage.setItem("mi-swing-debug", "0"); else localStorage.removeItem("mi-swing-debug"); } catch (e) {} MILOG.on(on()); if (on()) MILOG.add("==== 除錯模式打開（關於頁） v" + REPORT.ver + " " + navigator.userAgent); paint(); });
   cp.addEventListener("click", async () => { const txt = ["mi_golf 除錯紀錄", new Date().toISOString(), "v" + REPORT.ver, navigator.userAgent, "", MILOG.text()].join("\n"); let ok = false; try { await navigator.clipboard.writeText(txt); ok = true; } catch (e) { try { const ta = document.createElement("textarea"); ta.value = txt; ta.style.cssText = "position:fixed;left:0;top:0;opacity:0"; document.body.appendChild(ta); ta.select(); ok = document.execCommand("copy"); ta.remove(); } catch (e2) {} } cp.textContent = ok ? "已複製 " + MILOG.count() + " 行" : "複製失敗"; setTimeout(cnt, 2500); });
   paint(); MILOG.ready().then(() => { if (on()) cnt(); }); }
+/* 最上面一張「這個網站能做什麼 ›」（使用者 2026-12-16）：給一般球友的使用說明，進 howto.html；沒有 data/about.json 也一樣有 */
+function howCard(host) { const a = h("a", "ab-how", host); a.href = "howto.html"; h("img", "ab-hic", a).src = "app/icon-192.png"; const t = h("span", "ab-ht", a); h("b", "", t, "這個網站能做什麼"); h("span", "", t, "錄揮桿、桿弟、成績，一張一張看"); h("span", "ab-go", a, "›"); }
