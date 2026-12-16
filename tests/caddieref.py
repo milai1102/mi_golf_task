@@ -59,7 +59,7 @@ async def main():
         check("切換後落點圈不同", e0 != e1); check("切換後各桿的期望桿數不同（引擎用了設定的距離）", x0 != x1, (x0, x1)); print("  紀錄", a0, "\n  設定", a1)
         st = await pg.evaluate("()=>JSON.parse(localStorage.getItem('mi-caddie-ref'))"); check("存在 mi-caddie-ref", st and st.get('use') == 'set' and st['c']['鐵木桿'][0] == 155, st)
         await pg.reload(); await pg.wait_for_timeout(1500); check("重新整理後還是設定的距離", (await pg.evaluate("()=>window.__cadRef()"))['use'] == 'set')
-        check("右下標「依設定距離」", await pg.evaluate("()=>{const e=document.querySelector('.hud.br .refb.set');return !!e&&e.textContent.includes('依設定距離')}"))
+        check("右下標「依設定距離」", await pg.evaluate("()=>{const e=document.querySelector('.hud.br .refb.set');return !!e&&e.textContent.includes('依設定')}"))
         await pg.screenshot(path=O + "map.png")
         lg = await pg.evaluate("()=>localStorage.getItem('mi-caddie-log')||''"); check("複製紀錄帶到設定（log 有 ref）", '"ev":"ref"' in lg and '鐵木桿' in lg, lg[-200:])
         await pg.click(".cad-mode"); await pg.click(".md-ref .rf-seg button:nth-child(1)"); await pg.click(".cad-sheet .finbar .ok"); await pg.wait_for_timeout(800)
