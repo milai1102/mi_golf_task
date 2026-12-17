@@ -53,7 +53,7 @@ async def main():
         P1, P2, P4 = pt(H, 0.01), pt(H, 0.22, 6), pt(H, 0.8, -5)
         txt = "\n".join(["golf points", line(H, P1, now - timedelta(minutes=12)), "亂碼,MIGOLF,xx", line(H, P2, now - timedelta(minutes=7)),
                          line(H, pt(H, 0.45, 3), now + timedelta(seconds=40)),                       # 按＋那一桿：3 碼、40 秒 → 已經記過
-                         line(HO, pt(HO, 0.5), now + timedelta(minutes=2)),                          # 別洞
+                         line(HO, pt(HO, 0.5), now + timedelta(minutes=40)),                         # 別洞（這一洞打完之後；打這一洞的時間裡落在別洞＝球打到隔壁，算這一洞）
                          line(H, pt(H, 0.6), now - timedelta(days=1)),                               # 昨天
                          line(H, P4, now + timedelta(minutes=5), 7.3)]) + "\n"
         await pg.evaluate("t=>navigator.clipboard.writeText(t)", txt)
@@ -84,7 +84,7 @@ async def main():
         msg3 = await pg.locator(".cad-sheet .cad-paste .pm").inner_text()
         check("剪貼簿沒有點：寫「剪貼簿裡沒有揮桿紀錄」、出現貼上框", msg3 == "剪貼簿裡沒有揮桿紀錄" and await pg.locator(".cad-sheet .cad-paste textarea").count() == 1, msg3)
         await pg.screenshot(path=O + "textarea.png")
-        P5 = pt(H, 0.93, 4)
+        P5 = pt(H, 0.85, 4)
         await pg.locator(".cad-sheet .cad-paste textarea").fill(txt + line(H, P5, now + timedelta(minutes=9)) + "\n")
         await pg.locator(".cad-sheet .cad-paste .padd").click(); await pg.wait_for_timeout(500)
         msg4 = await pg.locator(".cad-sheet .cad-paste .pm").inner_text(); r3 = await store()
