@@ -62,6 +62,7 @@ DRAW.swing = (sec, host) => {
      存檔時和畫面同時播進一條音軌，放大 `swing_cfg.gain` 倍（預設 3）後接限幅器。不再把影片元件接進 WebAudio（iPhone 上會沒聲音、音高不對） */
   const CFG_GAIN = () => (SWING.CFG.gain == null ? 3 : +SWING.CFG.gain); let actx = null;
   const TYPES_A = ["video/mp4;codecs=avc1.42E01E,mp4a.40.2", "video/mp4", "video/webm;codecs=vp9,opus", "video/webm;codecs=vp8,opus", "video/webm"];
+  /* 存檔前在點按的當下換一個新的聲音環境、放一小段無聲把它叫醒（iPhone 只在點按的那一下准開聲音） */ const audioFresh = () => { try { if (actx && actx.state !== "closed") actx.close(); } catch (e) {} actx = null; const c = audioCtx(); try { if (c) { const b = c.createBuffer(1, 1, c.sampleRate || 44100), s = c.createBufferSource(); s.buffer = b; s.connect(c.destination); s.start(0); } } catch (e) {} dlog("存檔聲音先打開", { ctx: c && c.state, act: navigator.userActivation ? navigator.userActivation.isActive : null }); return c; };
   const audioCtx = () => { try { const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null; actx = actx || new AC(); if (actx.state === "suspended") actx.resume().catch(() => {}); return actx; } catch (e) { return null; } };
   /* iPhone（WebKit）的 decodeAudioData 解不了 mov／mp4 影片檔（使用者 2026-12-08 21:46 的除錯紀錄：聲音解碼失敗 null）。
      所以自己從檔案裡把那一桿的 AAC 聲音挑出來（只讀索引和那幾秒，不用把整個檔案讀進記憶體），包成 .aac 再解碼。不是 mov／mp4、或不是 AAC，才退回整段解碼 */
