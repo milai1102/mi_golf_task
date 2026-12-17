@@ -12,15 +12,16 @@
 """
 import re
 
-COURSE_KEYS = ("course", "name", "garmin", "region", "source", "nine", "note", "mi-course")
+COURSE_KEYS = ("course", "name", "garmin", "region", "source", "nine", "note", "mi-course", "tees", "center", "boundary")
+COURSE_GEO = ("center", "boundary")        # 球場層級的位置：最低限度（沒有任何一洞的位置時）也畫得出東西
 POINT = ("tee", "pin")
 LINE = ("route",)
 POLY = ("green", "fairway", "sand", "water", "tree", "outline", "ob", "teebox")
 TEXT = ("todo", "info")
 KINDS = POINT + LINE + POLY + TEXT + ("frame",)
-SRCS = ("gps", "garmin", "osm", "aerial_auto", "scorecard", "inferred", "manual")
+SRCS = ("gps", "garmin", "osm", "web", "aerial", "aerial_auto", "scorecard", "inferred", "manual")
 CONF = ("high", "mid", "low")
-DEF_CONF = {"gps": "high", "garmin": "high", "manual": "high", "scorecard": "mid", "osm": "mid", "aerial_auto": "low", "inferred": "low"}
+DEF_CONF = {"gps": "high", "garmin": "high", "manual": "high", "scorecard": "mid", "osm": "mid", "web": "mid", "aerial": "mid", "aerial_auto": "low", "inferred": "low"}
 
 
 def _tokens(head):
@@ -41,7 +42,7 @@ def _coords(s):
 
 
 def parse(text):
-    M = {"course": "", "name": "", "garmin": [], "region": "", "sources": [], "nines": [], "notes": [], "holes": []}
+    M = {"course": "", "name": "", "garmin": [], "region": "", "sources": [], "nines": [], "notes": [], "tees": [], "holes": []}
     hole = None
     for ln, raw in enumerate(text.splitlines(), 1):
         line = raw.strip()
@@ -53,6 +54,14 @@ def parse(text):
             if kind == "mi-course": M["version"] = rest
             elif kind in ("course", "name", "region"): M[kind] = rest
             elif kind == "garmin": M["garmin"] += rest.split()
+            elif kind == "tees": M["tees"] = rest.split()
+            elif kind in COURSE_GEO and hole is None:
+                it = {"kind": kind, "attrs": {}, "words": [], "coords": _coords(f[1]) if len(f) > 1 and f[1] else []}
+                sc = (f[2].split() if len(f) > 2 else []) or ["manual"]
+                it["src"] = sc[0]; it["conf"] = sc[1] if len(sc) > 1 else DEF_CONF.get(sc[0], "mid"); it["note"] = f[3] if len(f) > 3 else ""
+                if it["src"] not in SRCS: raise ValueError(f"來源 {it['src']} 不認得（{', '.join(SRCS)}）")
+                if len(it["coords"]) < (1 if kind == "center" else 3): raise ValueError(f"{kind} 的點不夠")
+                M[kind] = it
             elif kind == "note" and hole is None: M["notes"].append(rest)
             elif kind == "note": hole["items"].append({"kind": "info", "attrs": {}, "words": [], "note": line[4:].strip()})
             elif kind == "source": M["sources"].append({"id": rest, "text": f[1] if len(f) > 1 else "", "license": f[2] if len(f) > 2 else ""})
@@ -95,6 +104,12 @@ def dump(M):
     for s in M.get("sources", []): L.append(f"source {s['id']} | {s.get('text', '')} | {s.get('license', '')}".rstrip(" |"))
     for n in M.get("nines", []): L.append("nine " + " ".join([n["label"]] + [f"{k}={v}" for k, v in n.items() if k != "label" and v != ""]))
     for t in M.get("notes", []): L.append(f"note {t}")
+    if M.get("tees"): L.append("tees " + " ".join(M["tees"]))
+    for k in COURSE_GEO:
+        it = M.get(k)
+        if it:
+            s = f"{k} | {' '.join(_c(p, 7 if k == 'center' else 6) for p in it['coords'])} | {it.get('src', 'manual')} {it.get('conf', 'mid')}"
+            L.append(s + (f" | {it['note']}" if it.get("note") else ""))
     for H in M["holes"]:
         L.append("")
         at = ([f"par={H['par']}"] if H.get("par") else []) + ([f"nine={H['nine']}"] if H.get("nine") else []) + [f"{k}={v}" for k, v in H.get("attrs", {}).items()]
@@ -119,3 +134,19 @@ def items(H, kind): return [it for it in H["items"] if it["kind"] == kind]
 
 def one(H, kind):
     v = items(H, kind); return v[0] if v else None
+
+
+def card_yd(M, H):
+    """計分卡上這一洞各色發球台的碼數 {顏色: 碼}（hole 那一行的「顏色=碼」）。"""
+    return {t: int(H["attrs"][t]) for t in M.get("tees", []) if str(H["attrs"].get(t, "")).isdigit()}
+
+
+def main_yd(M, H):
+    """代表碼數：白梯 → 中間那一色 → 發球台那一行的 yd。"""
+    c = card_yd(M, H)
+    if c:
+        if "白" in c: return c["白"]
+        ts = [t for t in M["tees"] if t in c]; return c[ts[len(ts) // 2]]
+    t = one(H, "tee")
+    v = t["attrs"].get("yd") if t else None
+    return int(v) if v and str(v).isdigit() else None

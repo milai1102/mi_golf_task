@@ -1,0 +1,23 @@
+COURSE 台豐高爾夫俱樂部
+URL https://www.golfpass.com/courses/37794-taifong-golf-club/scorecard-and-layout, http://www.golf.tw/course/6?componentId=67
+SOURCE_KIND html（第三方：GolfPass；舊卡 golf.tw、shotnavi）
+TEES 藍,白,銀,紅
+HOLE - 1 par=4 藍=390 白=380 銀=362 紅=357 hcp=17
+HOLE - 2 par=3 藍=165 白=160 銀=136 紅=125 hcp=15
+HOLE - 3 par=5 藍=526 白=500 銀=482 紅=448 hcp=3
+HOLE - 4 par=4 藍=389 白=379 銀=335 紅=316 hcp=11
+HOLE - 5 par=5 藍=625 白=604 銀=555 紅=514 hcp=9
+HOLE - 6 par=4 藍=493 白=463 銀=396 紅=354 hcp=1
+HOLE - 7 par=4 藍=395 白=355 銀=337 紅=301 hcp=5
+HOLE - 8 par=3 藍=194 白=188 銀=172 紅=152 hcp=13
+HOLE - 9 par=4 藍=392 白=366 銀=339 紅=329 hcp=7
+HOLE - 10 par=4 藍=400 白=392 銀=381 紅=378 hcp=12
+HOLE - 11 par=4 藍=385 白=373 銀=366 紅=360 hcp=14
+HOLE - 12 par=3 藍=180 白=159 銀=132 紅=117 hcp=16
+HOLE - 13 par=4 藍=383 白=375 銀=331 紅=325 hcp=10
+HOLE - 14 par=4 藍=369 白=360 銀=341 紅=316 hcp=2
+HOLE - 15 par=3 藍=220 白=182 銀=152 紅=140 hcp=6
+HOLE - 16 par=4 藍=472 白=439 銀=422 紅=395 hcp=4
+HOLE - 17 par=5 藍=493 白=486 銀=473 紅=437 hcp=18
+HOLE - 18 par=5 藍=560 白=555 銀=484 紅=478 hcp=8
+NOTE 用 GolfPass（改建後、辦過亞巡賽，藍 7031）；golf.tw／shotnavi 的舊卡碼數不同（標準桿順序一樣）

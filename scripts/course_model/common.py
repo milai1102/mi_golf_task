@@ -2,6 +2,7 @@
 
 資料夾：程式在 git worktree 裡跑時，沒進版控的資料（data/aerial_local、data/course_maps…）只在主要的工作副本裡，
 所以 DATA 先看環境變數 MI_DATA_ROOT，再看這個 repo 自己有沒有 data/aerial_local，最後退回 git 主副本。
+簡圖（data/course_model/）進版控，一律寫在這個 repo 自己裡面（MI_MODEL_OUT 可以改）。
 """
 import json, math, os, subprocess
 
@@ -20,7 +21,7 @@ def _data_root():
 
 
 DATA = _data_root()
-OUT = os.path.join(DATA, "data/course_model")
+OUT = os.environ.get("MI_MODEL_OUT") or os.path.join(CODE, "data/course_model")      # 簡圖本身進版控：寫在這個 repo 裡
 AER = os.path.join(DATA, "data/aerial_local")
 YD = 0.9144
 MLAT = 110540.0

@@ -5,9 +5,10 @@
   或空拍＋OSM 描的）原樣換成經緯度；缺果嶺的洞再依序用 OSM、空拍自動找、推論補。
 - 沒打過、OSM 有路線的球場：OSM golf=hole／pin／green／bunker／water／tee／fairway；缺的用空拍自動找、推論補；
   洞號、發球台、碼數看起來有問題的不猜，寫成 todo 要人確認。
-格式說明：docs/guide/course_model.md。輸出含 Garmin 與空拍推導的形狀，不進版控（.git/info/exclude）。
+- 其他球場：最低限度（OSM 球場範圍＋官網計分卡），見 web.py。每一座最後都併官網計分卡（_cards/）、看空拍點的位置（_place/）、做碼數檢查。
+格式說明：docs/guide/course_model.md。輸出進版控（使用者 2026-12-17）；空拍圖、Garmin 原圖不散布。
 
-用法：python3 scripts/course_model/build.py [played] [north] [簡稱 …] [--no-aerial]
+用法：python3 scripts/course_model/build.py [played] [osm] [rest] [簡稱 …] [--no-aerial]（不給＝全部）
 """
 import glob, json, math, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -16,12 +17,15 @@ import fmt
 
 NORTH = ("揮皇", "大溪", "美麗華", "北投國華", "東方", "臺灣", "新竹")       # 第②批
 OSM_SRC = {"id": "osm", "text": "© OpenStreetMap contributors", "license": "ODbL 1.0（https://www.openstreetmap.org/copyright）；改作的資料庫要用同樣授權並標示出處"}
-GARMIN_SRC = {"id": "garmin", "text": "Garmin Connect 球洞圖，自己描的向量；旗桿是 Garmin 的座標", "license": "不公開（原圖與描的原始向量不進公開的 repository）"}
+GARMIN_SRC = {"id": "garmin", "text": "自己重新描的球洞輪廓（參考 Garmin Connect 球洞圖）；旗桿是實打紀錄的座標", "license": ""}
 GPS_SRC = {"id": "gps", "text": "使用者實打的 GPS（Garmin 手錶、桿弟網頁）", "license": "使用者自己的資料"}
 AER_SRC = {"id": "aerial_auto", "text": "國土測繪中心正射影像（NLSC PHOTO2）自動辨識", "license": "只供本機推導，原圖不散布；公開前要問國土測繪中心"}
 INF_SRC = {"id": "inferred", "text": "程式推論（直線路線、預設大小的果嶺…）", "license": ""}
 SC_SRC = {"id": "scorecard", "text": "計分卡碼數（沿路線往回推發球台）", "license": ""}
+WEB_SRC = {"id": "web", "text": "球場官網（或公開的球場介紹頁）的計分卡與球道圖：標準桿、各色發球台碼數、洞序", "license": "事實資料（洞數、標準桿、碼數）；不存官網的圖"}
+AERIAL_SRC = {"id": "aerial", "text": "看空拍照片（國土測繪中心正射影像）手動點的發球台、旗桿位置", "license": "只存點出來的座標，空拍圖本身不散布"}
 KNOWN = {("揮皇", "", 5): "使用者說這一洞 OSM 的發球台在樹林裡（2026-12-17），發球台要人確認"}
+ALL_SRC = (GPS_SRC, GARMIN_SRC, OSM_SRC, WEB_SRC, AERIAL_SRC, SC_SRC, AER_SRC, INF_SRC)
 GREEN_NEAR_M = 40 * YD          # 和桿弟一樣：離旗桿 40 碼內的「果嶺」才是這一洞的果嶺
 
 
@@ -174,7 +178,7 @@ def played(only=None, use_aerial=True):
                             conf, note, at = "low", "離旗桿遠，可能是發球台或別洞的果嶺", {"far": 1}
                         I.append(item(kind, q, gsrc, conf, note, attrs=at))
                 why.append((lab, H["h"], "tee/pin/輪廓", f"發球台 {tsrc}、旗桿 {psrc}、輪廓 {gsrc}"))
-        M["sources"] = [s for s in (GPS_SRC, GARMIN_SRC, OSM_SRC, SC_SRC, AER_SRC, INF_SRC) if s["id"] in used]
+        M["sources"] = [s for s in ALL_SRC if s["id"] in used]
         out[short] = (M, why)
     return out
 
@@ -208,7 +212,7 @@ def fill_greens(M, why, osm, aer):
 
 def _sources(M, ids):
     have = {s["id"] for s in M["sources"]}
-    for s in (GPS_SRC, GARMIN_SRC, OSM_SRC, SC_SRC, AER_SRC, INF_SRC):
+    for s in ALL_SRC:
         if s["id"] in ids and s["id"] not in have: M["sources"].append(s)
 
 
@@ -380,6 +384,38 @@ def osm_buildable(min_frac=0.5):
     return [k for k, v in S.items() if v.get("hole_routes") and v["hole_routes"] >= min_frac * v["holes_nominal"] and not rows.get(k, {}).get("played")]
 
 
+def finish(short, M, why):
+    """每一座最後都做：官網計分卡、手動點的位置、碼數檢查、OSM 用在哪裡的備註。"""
+    import web
+    used = {s["id"] for s in M["sources"]}
+    card = web.load_card(short)
+    if card and not M.get("_minimal"): web.apply_card(M, card, why, used, add_missing=True)
+    place = web.load_place(short)
+    if place: web.apply_place(M, place, why, used)
+    bad = web.yard_check(M) if M.get("tees") else []
+    M.pop("_minimal", None)
+    if not M.get("boundary"):
+        b = web.boundary(osm_load(short))
+        if b: M["boundary"] = item("boundary", b[0], "osm", note=f"OSM leisure=golf_course {b[1]}"); used.add("osm")
+    _sources(M, used)
+    M["sources"].sort(key=lambda s: [x["id"] for x in ALL_SRC].index(s["id"]))
+    osm_note(M)
+    return bad
+
+
+def osm_note(M):
+    """用到 OSM 的檔：寫一行哪些東西是 OSM 來的（ODbL 要標示出處）。"""
+    M["notes"] = [t for t in M["notes"] if not t.startswith("OSM 用在")]
+    names = {"tee": "發球台", "pin": "旗桿", "route": "路線", "green": "果嶺", "fairway": "球道", "sand": "沙坑", "water": "水", "tree": "樹林", "teebox": "發球台範圍"}
+    cnt = {}
+    for H in M["holes"]:
+        for it in H["items"]:
+            if it.get("src") == "osm": cnt[it["kind"]] = cnt.get(it["kind"], 0) + 1
+    parts = [f"{names.get(k, k)} {v}" for k, v in cnt.items()]
+    if M.get("boundary") and M["boundary"]["src"] == "osm": parts.append("球場範圍")
+    if parts: M["notes"].insert(0, "OSM 用在：" + "、".join(parts) + "（© OpenStreetMap contributors，ODbL）")
+
+
 def main():
     args = [a for a in sys.argv[1:] if not a.startswith("--")]
     aer = None
@@ -387,16 +423,29 @@ def main():
         import aerial
         aer = aerial.Finder()
     R = report(); sec = next(s for s in R["sections"] if s.get("kind") == "caddie"); played_names = {c["short"] for c in sec["data"]}
-    if not args: args = ["played", "osm"]
+    if not args: args = ["played", "osm", "rest"]
+    rows = tw_courses()
     pl = [a for a in args if a in played_names] + (sorted(played_names) if "played" in args else [])
-    os_ = [a for a in args if a not in played_names and a not in ("played", "osm")] + (osm_buildable() if "osm" in args else [])
+    os_ = [a for a in args if a not in played_names and a not in ("played", "osm", "rest") and os.path.exists(os.path.join(OUT, "_osm", f"{a}.json")) and a in osm_buildable()] + (osm_buildable() if "osm" in args else [])
+    done = set(); bads = {}
+    def out(short, M, why):
+        bads[short] = finish(short, M, why); write(short, M, why); done.add(short)
+        print("寫好", short, len(M["holes"]), "洞", ("碼數不合 " + str(len(bads[short]))) if bads[short] else "", flush=True)
     if pl:
         for short, (M, why) in played(set(pl)).items():
             fill_greens(M, why, osm_load(short), aer.green if aer and aer.green_ok else None)
-            write(short, M, why); print("寫好", short, len(M["holes"]), "洞", flush=True)
+            out(short, M, why)
     for short in dict.fromkeys(os_):
-        M, why = from_osm(short, aer)
-        write(short, M, why); print("寫好", short, len(M["holes"]), "洞", flush=True)
+        M, why = from_osm(short, aer); out(short, M, why)
+    import web
+    skip = done | played_names | set(os_) | set(osm_buildable())             # 打過的、OSM 建得起來的不會被最低限度蓋掉
+    rest = [a for a in args if a in rows and a not in skip] + ([k for k in rows if k not in skip] if "rest" in args else [])
+    for short in dict.fromkeys(rest):
+        M, why = web.minimal(short, rows[short], osm_load(short), web.load_card(short)); M["_minimal"] = 1
+        out(short, M, why)
+    fp = os.path.join(OUT, "_yard_check.json")
+    old = json.load(open(fp, encoding="utf-8")) if os.path.exists(fp) else {}
+    old.update(bads); json.dump({k: v for k, v in old.items() if v}, open(fp, "w"), ensure_ascii=False, indent=1)
 
 
 if __name__ == "__main__":

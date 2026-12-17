@@ -1,0 +1,23 @@
+COURSE 信誼高爾夫俱樂部
+URL http://www.golf.tw/course/10?componentId=23
+SOURCE_KIND html（第三方）
+TEES 藍,白,紅
+HOLE - 1 par=4 藍=413 白=396 紅=338 hcp=13
+HOLE - 2 par=4 藍=448 白=428 紅=318 hcp=5
+HOLE - 3 par=3 藍=240 白=223 紅=145 hcp=7
+HOLE - 4 par=5 藍=537 白=476 紅=430 hcp=11
+HOLE - 5 par=4 藍=425 白=400 紅=334 hcp=17
+HOLE - 6 par=3 藍=219 白=211 紅=140 hcp=9
+HOLE - 7 par=4 藍=383 白=362 紅=300 hcp=15
+HOLE - 8 par=5 藍=622 白=597 紅=483 hcp=1
+HOLE - 9 par=4 藍=468 白=453 紅=380 hcp=3
+HOLE - 10 par=4 藍=462 白=446 紅=389 hcp=4
+HOLE - 11 par=4 藍=435 白=410 紅=382 hcp=12
+HOLE - 12 par=4 藍=460 白=438 紅=329 hcp=8
+HOLE - 13 par=3 藍=202 白=192 紅=143 hcp=16
+HOLE - 14 par=4 藍=406 白=386 紅=277 hcp=10
+HOLE - 15 par=5 藍=549 白=526 紅=452 hcp=2
+HOLE - 16 par=4 藍=403 白=392 紅=354 hcp=14
+HOLE - 17 par=3 藍=198 白=178 紅=132 hcp=18
+HOLE - 18 par=5 藍=507 白=490 紅=381 hcp=6
+NOTE GolfPass 的卡差很多（藍 7854），總數對不上，沒用；golf.tw 可能是舊的

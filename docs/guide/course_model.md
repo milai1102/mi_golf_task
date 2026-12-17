@@ -27,11 +27,14 @@
 | `region 北台灣` | 地區 |
 | `source osm \| © OpenStreetMap contributors \| ODbL 1.0 …` | 這個檔用到的來源與授權，一個來源一行 |
 | `nine A cid=032541 holes=9` | 九洞分區（多區的球場）；`cid` 是那一區的 Garmin 代碼 |
-| `note …` | 球場備註（例如「OSM 缺第 E8 洞」） |
+| `note …` | 球場備註（例如「OSM 缺第 E8 洞」）；用到 OSM 的檔第一行備註寫「OSM 用在：果嶺 16、沙坑 40、球場範圍（© OpenStreetMap contributors，ODbL）」 |
+| `tees 黑 藍 白 紅` | 計分卡上的發球台顏色，長的在前；每一洞的 `hole` 那一行用「顏色=碼」寫各色碼數 |
+| `center \| 緯度,經度 \| 來源 可信度` | 球場中心（最低限度用） |
+| `boundary \| 點 點 … \| 來源 可信度` | 球場範圍的外框（OSM `leisure=golf_course`，簡化到 8 公尺） |
 
 ### 每一洞
 
-`hole 3 par=4 [nine=A]` 開始一洞，後面的行都屬於這一洞，直到下一個 `hole`。
+`hole 3 par=4 [nine=A] [hcp=5] [黑=410 藍=385 白=360 紅=300]` 開始一洞（「顏色=碼」是計分卡各色發球台的碼數，顏色要寫在 `tees` 行），後面的行都屬於這一洞，直到下一個 `hole`。
 
 | 種類 | 座標 | 說明 |
 |---|---|---|
@@ -55,6 +58,8 @@
 | `garmin` | Garmin 球洞圖自己描的向量、Garmin 的旗桿 | high |
 | `manual` | 人手打、手改的 | high |
 | `osm` | OpenStreetMap（`golf=hole／pin／green／bunker／tee／fairway`、`natural=water`） | mid |
+| `web` | 球場官網或公開的球場介紹頁：計分卡（標準桿、各色碼數）、球道圖（洞序、方向）；對著官網球道圖點的位置也算 | mid |
+| `aerial` | 人看空拍照片點的發球台、旗桿（`place_tool.py`） | mid |
 | `scorecard` | 計分卡碼數（沿路線往回推發球台） | mid |
 | `aerial_auto` | 空拍自動辨識 | low |
 | `inferred` | 程式推論（直線路線、預設大小的果嶺…） | low |
@@ -80,6 +85,29 @@ water | 24.88220,121.15720 24.88262,121.15742 24.88275,121.15690 24.88232,121.15
 
 `python3 scripts/course_model/draw.py scripts/course_model/example.txt 1` 畫出來：發球台在下、旗桿在上，路線是直線、球道沿路線推一條、果嶺是旗桿旁的預設大小（虛線框）、長草帶兩側是樹林，沙坑和水池照手打的位置。
 
+## 最低限度（每一座球場都有一個檔）
+
+全台每一座球場都有 `data/course_model/<簡稱>.txt`。什麼都還沒有的球場至少有：
+
+```
+mi-course 1
+course 黃金海岸
+name 黃金海岸高爾夫球場
+source osm | © OpenStreetMap contributors | ODbL 1.0 …
+note OSM 用在：球場範圍（© OpenStreetMap contributors，ODbL）
+tees 藍 白 紅                                   # 找得到計分卡才有
+center | 25.2797223,121.6002351 | osm mid
+boundary | 25.287331,121.596739 25.283246,121.597801 … | osm mid
+
+hole 1 par=4 藍=412 白=400 紅=360               # 找不到計分卡：只有 hole 1，加一行 todo
+todo 位置還沒有（只有計分卡）
+```
+
+- 範圍：OSM `leisure=golf_course` 的外框（全台 57 座都有）；沒有外框就只有 `center`，畫圖時畫一個和洞數相當的圓。
+- 每一洞：計分卡的標準桿、各色碼數（`web`）；找不到計分卡就只有洞數（維基百科），每一洞一行 todo。
+- `draw.py` 畫得出來：總覽畫球場範圍（虛線框）＋右邊一欄計分卡，`--me 緯度,經度` 畫球友現在的位置（藍點）；沒有位置的那一洞畫一張示意圖（照代表碼數拉一條直的球道，全部虛線，左下寫「位置未知・示意」）。
+- 桿弟用最低限度的檔時：只能畫球場範圍和你的位置、記桿、記成績，不給選桿建議。
+
 ## 缺的東西怎麼畫（推論的預設）
 
 畫圖程式（`draw.py`）和合併程式（`build.py`）用同一套預設，缺什麼補什麼，桿弟在任何狀況下都畫得出來：
@@ -103,6 +131,11 @@ water | 24.88220,121.15720 24.88262,121.15742 24.88275,121.15690 24.88232,121.15
 | `scripts/course_model/aerial.py eval [簡稱 …]` | 空拍自動找果嶺、沙坑、水的準確度（拿 Garmin 描的、OSM 當答案），結果寫 `data/course_model/_aerial_eval.json`，通過的種類 `build.py` 才拿去補 |
 | `scripts/course_model/osm_region.py` | 全台分四區各查一次 Overpass，切成每座一份 `_osm/<簡稱>.json`＋盤點表 `_osm/survey.json`（球場清單 `tw_courses.csv`） |
 | `scripts/course_model/osm_fetch.py 簡稱 …` | 單一球場向 Overpass 要（範圍用 `data/aerial_local/<簡稱>/info.json`） |
+| `scripts/course_model/web.py` | （被 `build.py` 叫）官網計分卡 `_cards/<簡稱>.txt`、看空拍點的位置 `_place/<簡稱>.txt`、最低限度、碼數檢查 |
+| `scripts/course_model/place_tool.py tiles\|ll\|show` | 看空拍點發球台、旗桿：把球場切成有格線的幾塊、像素 → 經緯度、把點好的畫在整座球場上並和計分卡比 |
+| `scripts/course_model/coverage.py` | 全台覆蓋率表 |
+
+人可以改的輸入：`_cards/<簡稱>.txt`（從官網抄的計分卡：`TEES 藍,白,紅`、`HOLE 區或- 洞 par=4 藍=412 …`、`URL`、`NOTE`）、`_place/<簡稱>.txt`（一洞一行 `A3 tee 緯,經 pin 緯,經 | aerial mid | 備註`）。官網的圖不存。
 
 資料夾：程式在 git worktree 裡跑時，沒進版控的資料只在主要的工作副本裡，`common.py` 會自己找（或設 `MI_DATA_ROOT`）。
 
@@ -115,9 +148,22 @@ water | 24.88220,121.15720 24.88262,121.15742 24.88275,121.15690 24.88232,121.15
    - 旗桿 15 公尺內沒有果嶺的洞：OSM `golf=green` ＞ 空拍自動找（驗收通過才用）＞ 推論的橢圓，標 `fill=1`。
 2. **沒打過、OSM 有路線的球場**：`golf=hole` 的洞號（`ref`，`C7` → 九洞區 C 第 7 洞）、`par`；旗桿＝路線終點 40 公尺內的 `golf=pin`（沒有就用路線終點，`inferred`）；發球台＝路線起點（附近有 `golf=tee` 可信度 mid，沒有 low）；碼數＝沿路線的長度；果嶺＝包住旗桿的 `golf=green`，沒有就推論；球道、沙坑分給最近的一洞，水、樹林可以分給好幾洞；OSM 整座都沒畫沙坑（或水）而且空拍那一種驗收通過，才用空拍補。
 3. **OSM 的路線全部沒有洞號**（例如海軍）：照「上一洞終點 → 下一洞起點最近」串起來暫時編成 `X1`、`X2`…，每一洞都寫 todo。
-4. **不猜，寫 `todo`**：同一個洞號有好幾條路線、路線畫反、沒有標準桿、路線長和標準桿不合、發球台落在 OSM 的樹林裡、旗桿不在 OSM 的果嶺上、使用者回報過的（`build.py` 的 `KNOWN`）；球場層級寫缺哪幾洞、有幾支旗桿沒對到路線。
+4. **官網計分卡**（`_cards/`）：標準桿以計分卡為準（和原本的不同寫 todo）、各色碼數寫進 `hole` 行；計分卡有、檔裡沒有的洞加進來（只有標準桿和碼數，`todo 位置還沒有`）；區名不同但區數一樣就照順序對。
+5. **看空拍點的位置**（`_place/`）：發球台、旗桿（＝果嶺中心）用點的，果嶺照旗桿推論。
+6. **碼數檢查**：有發球台和旗桿的洞，路線長要在計分卡「最短那一色 −10%」到「最長那一色 +10%」之間（不知道是哪一色發球台），不然寫 `todo 碼數檢查…`；整理在 `_yard_check.json`。
+7. **其他球場**：連 OSM 路線都沒有的，做最低限度（上一節）。
+8. **不猜，寫 `todo`**：同一個洞號有好幾條路線、路線畫反、沒有標準桿、路線長和標準桿不合、發球台落在 OSM 的樹林裡、旗桿不在 OSM 的果嶺上、使用者回報過的（`build.py` 的 `KNOWN`）；球場層級寫缺哪幾洞、有幾支旗桿沒對到路線。
 
 ## 授權與公開
 
-- `data/course_model/` 目前**不進版控**（`.git/info/exclude`）：打過的球場含 Garmin 描的形狀（不公開），沒打過的含 OSM 衍生資料（公開的話整個檔要標 ODbL 1.0、`© OpenStreetMap contributors`）。空拍（NLSC）只拿來在伺服器上推導形狀，原圖不散布。
-- 每個檔的 `source` 行列出它用到的來源與授權；要公開哪些，等使用者決定。
+使用者 2026-12-17 決定：格式和資料都公開，`data/course_model/` 進版控。
+
+- **OSM**（© OpenStreetMap contributors，ODbL 1.0）：用到的檔都有 `source osm` 那一行，第一行備註寫這個檔哪些東西是 OSM 來的。用在：
+  - 沒打過、OSM 有路線的球場（臺灣、揮皇、北投國華、美麗華、東方、大溪、新竹、寶山、台南、海軍）：路線、洞號、標準桿、旗桿、發球台、果嶺、球道、沙坑、水、樹林。
+  - 打過的球場：旗桿旁邊沒有果嶺時補的果嶺（`fill=1`）；揚昇、第一 Palmer 原本就是照 OSM 路線建的（路線、沙坑）。
+  - 每一座球場的範圍（`boundary`、`center`）。
+  - `_osm/<簡稱>.json`：每座球場切出來的 OSM 原始資料（建檔的輸入）；全台分區的大快照 `_osm/region_*.json` 不進版控（`.gitignore`），可以重抓。
+- **官網、球場介紹頁的計分卡**：只抄事實資料（洞數、標準桿、碼數），寫明網址；不存官網的圖。
+- **實打 GPS、自己描的輪廓**：作者自己的資料，公開。
+- **空拍（NLSC）**：只在伺服器上看、推導；檔裡只有點出來的座標和推導的形狀，空拍圖本身（`data/aerial_local/`）不散布、不進版控。
+- **Garmin 的原圖、描的原始向量**（`data/course_maps/`）不進版控。

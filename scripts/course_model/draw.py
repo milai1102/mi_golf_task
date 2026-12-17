@@ -8,6 +8,9 @@
 缺的東西照預設畫：沒有路線＝發球台直線到旗桿；沒有球道＝沿路線推一條（四、五桿洞）；沒有果嶺＝以旗桿為中心的預設大小；
 沒有發球台＝路線起點畫一個發球台；沒有球洞範圍（outline）＝沿路線兩側的長草帶，外面是樹林。
 推論的、可信度低的東西畫虛線框，一眼看得出哪裡是猜的。
+最低限度的檔（只有球場範圍 boundary 或中心 center，加上每一洞的標準桿和碼數）：總覽畫球場範圍、旁邊列計分卡；
+沒有位置的那一洞畫一張示意圖（照計分卡的碼數拉一條直的球道，全部虛線，左下寫「位置未知・示意」）。
+加 --me 緯度,經度 在總覽上畫一個藍點（球友現在的位置），看最低限度的檔在桿弟裡大概長什麼樣子。
 """
 import math, os, random, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -211,7 +214,22 @@ def _flag(ax, p, h, z):
     ax.add_patch(Circle(p, h * 0.08, fc="#ffffff", ec="#333", lw=0.6, zorder=z))
 
 
+def has_geo(H): return bool(fmt.one(H, "pin") or fmt.one(H, "route"))
+
+
+def schematic(M, H):
+    """沒有位置的一洞：發球台在 (0,0) 附近、旗桿往北「代表碼數」，全部標推論，只用來畫示意圖。"""
+    yd = fmt.main_yd(M, H) or {3: 160, 4: 370, 5: 520}.get(H.get("par") or 4, 370)
+    c = (M.get("center") or {}).get("coords", [[24.0, 121.0]])[0]
+    tee = [c[0], c[1]]; pin = [c[0] + yd * YD / 110540.0, c[1]]
+    it = lambda k, q: {"kind": k, "coords": [q], "src": "inferred", "conf": "low", "attrs": {}, "words": [], "note": ""}
+    H2 = dict(H, items=[it("tee", tee), it("pin", pin)] + [x for x in H["items"] if x["kind"] in fmt.TEXT])
+    H2["attrs"] = dict(H.get("attrs", {})); H2["_schem"] = yd
+    return H2
+
+
 def draw_hole(M, H, out):
+    if not has_geo(H): H = schematic(M, H)
     pin = fmt.one(H, "pin"); rt = fmt.one(H, "route"); tee = fmt.one(H, "tee")
     a = (tee or rt or pin)["coords"][0]; b = (pin["coords"][0] if pin else rt["coords"][-1])
     P0 = Proj(*a); u = P0(b); ang = math.pi / 2 - math.atan2(u[1], u[0])
@@ -248,8 +266,12 @@ def draw_hole(M, H, out):
             ax.text(q[0] - 9, q[1], f"{dd}", color="white", fontsize=7, ha="right", va="center", zorder=8.5)
     _flag(ax, S["pin"], 9, 10)
     # 標題
-    tee = fmt.one(H, "tee"); yd = tee["attrs"].get("yd") if tee else None
+    tee = fmt.one(H, "tee"); yd = fmt.main_yd(M, H) or (tee["attrs"].get("yd") if tee else None)
     yd = yd if yd not in (None, "", "None") else f"{S['len'] / YD:.0f}"
+    if H.get("_schem"):
+        S["notes"] = ["位置未知・示意（照計分卡碼數）" if fmt.main_yd(M, H) else "位置未知・示意（沒有計分卡）"]
+        if not fmt.main_yd(M, H): yd = "?"
+        if not H.get("par"): S["par"] = "?"
     lab = f"{H['nine']}{H['n']}" if H["nine"] and H["nine"] != "-" else str(H["n"])
     ax.add_patch(Circle((x0 + 20, y1 - 20), 14, fc="#ffffff", ec="#1b5e20", lw=2, zorder=20))
     ax.text(x0 + 20, y1 - 20, lab, ha="center", va="center", fontsize=12 if len(lab) < 3 else 9, fontweight="bold", color="#1b5e20", zorder=21)
@@ -262,15 +284,33 @@ def draw_hole(M, H, out):
     fig.savefig(out, dpi=110, facecolor=C["bg"]); plt.close(fig)
 
 
-def draw_course(M, out):
-    holes = [H for H in M["holes"] if (fmt.one(H, "pin") or fmt.one(H, "route"))]
+def _boundary(M):
+    b = M.get("boundary"); c = M.get("center")
+    if b: return b["coords"]
+    if c:                                                                   # 只有中心點：畫一個和洞數相當的圓（18 洞約半徑 550 公尺）
+        n = max(9, len(M["holes"]) or 18); r = 550 * math.sqrt(n / 18); p = c["coords"][0]
+        kx = 111320.0 * math.cos(math.radians(p[0]))
+        return [[p[0] + r * math.sin(2 * math.pi * i / 40) / 110540.0, p[1] + r * math.cos(2 * math.pi * i / 40) / kx] for i in range(40)]
+    return None
+
+
+def draw_course(M, out, me=None):
+    holes = [H for H in M["holes"] if has_geo(H)]
     allp = [q for H in holes for it in H["items"] if it.get("coords") and it["kind"] in ("tee", "pin", "route") for q in it["coords"]]
-    lat0 = sum(p[0] for p in allp) / len(allp); lon0 = sum(p[1] for p in allp) / len(allp)
+    bd = _boundary(M)
+    if not allp and not bd: print("  畫不出總覽：沒有任何位置（連球場範圍、中心都沒有）"); return
+    ref = allp or bd
+    lat0 = sum(p[0] for p in ref) / len(ref); lon0 = sum(p[1] for p in ref) / len(ref)
     P = Proj(lat0, lon0)
     Ss = [(H, scene(H, P)) for H in holes]; Ss = [(H, S) for H, S in Ss if S]
     xs, ys = [], []
     for H, S in Ss:
         for pts, _ in S["outline"]: xs += [p[0] for p in pts]; ys += [p[1] for p in pts]
+    bxy = [P(q) for q in bd] if bd else []
+    if bd and (not Ss or M.get("boundary")): xs += [p[0] for p in bxy]; ys += [p[1] for p in bxy]
+    minimal = not Ss
+    if minimal and M["holes"]:                                              # 右邊留一欄放計分卡
+        w0 = max(xs) - min(xs); xs.append(max(xs) + max(260, 0.55 * w0))
     x0, x1, y0, y1 = min(xs) - 60, max(xs) + 60, min(ys) - 60, max(ys) + 90
     w, h = x1 - x0, y1 - y0; W = 10
     fig = plt.figure(figsize=(W, W * h / w), dpi=130)
@@ -278,7 +318,21 @@ def draw_course(M, out):
     ax.add_patch(MPoly([(x0, y0), (x1, y0), (x1, y1), (x0, y1)], closed=True, fc=C["bg"], ec="none", zorder=0))
     rng = random.Random(1)
     _trees(ax, None, (x0, y0, x1, y1), 0.004, rng, 0.5, r=(4, 9))
+    if bxy:
+        weak = minimal or (M.get("boundary") or M.get("center"))["src"] == "inferred" or not M.get("boundary")
+        p = _poly(ax, bxy, C["rough2"] if minimal else "none", "#ffffff" if minimal else "#cfe8c0", 1.4 if minimal else 0.8, 0.8, smooth=False, dashed=weak or not minimal, alpha=0.9 if minimal else 0.7)
+        if minimal and p is not None:
+            bx = [q[0] for q in bxy]; by = [q[1] for q in bxy]
+            _trees(ax, p, (min(bx), min(by), max(bx), max(by)), 0.0012, rng, 0.9, r=(5, 11))
     for i, (H, S) in enumerate(Ss): paint(ax, S, rng, None, z0=0, trees_bg=False)
+    if minimal:
+        c = P((M.get("center") or {"coords": [[lat0, lon0]]})["coords"][0])
+        ax.add_patch(Circle(c, 9, fc="white", ec="#1b5e20", lw=1.5, zorder=11))
+        bw = max(q[0] for q in bxy) - min(q[0] for q in bxy) if bxy else 600
+        ax.text(c[0], c[1] - 18, "洞的位置還沒有", color="#fff59d", fontsize=9, ha="center", va="top", zorder=12)
+        if M["holes"]: _card_table(ax, M, max(q[0] for q in bxy) + 40, y1 - 90, y0 + 40)
+    if me:
+        q = P(me); ax.add_patch(Circle(q, 14, fc="#1e88e5", ec="white", lw=2, zorder=30)); ax.add_patch(Circle(q, 40, fc="#1e88e5", ec="none", alpha=0.18, zorder=29))
     for H, S in Ss:
         r = S["route"]; ax.plot([p[0] for p in r], [p[1] for p in r], color="white", lw=0.9, ls=(0, (4, 3)), zorder=8, alpha=0.9)
         _flag(ax, S["pin"], 14, 10)
@@ -295,6 +349,21 @@ def draw_course(M, out):
     fig.savefig(out, dpi=130, facecolor=C["bg"]); plt.close(fig)
 
 
+def _card_table(ax, M, x, ytop, ybot):
+    """最低限度的總覽：右邊一欄列計分卡（洞、標準桿、代表碼數）。"""
+    hs = M["holes"]; n = len(hs); dy = min(26, (ytop - ybot) / (n + 2))
+    fs = max(6.5, min(10, dy * 0.38))
+    if not any(H.get("par") for H in hs):
+        ax.text(x, ytop, f"{n} 洞\n計分卡還沒有", color="white", fontsize=10, va="top", zorder=20, linespacing=1.6); return
+    ax.text(x, ytop + dy, "洞   PAR   碼", color="white", fontsize=fs, fontweight="bold", va="center", zorder=20)
+    tot_p = tot_y = 0
+    for i, H in enumerate(hs):
+        nn = H["nine"] if H["nine"] not in ("", "-") else ""; nn = nn[:1] if len(nn) > 2 else nn
+        yd = fmt.main_yd(M, H); tot_p += H.get("par") or 0; tot_y += yd or 0
+        ax.text(x, ytop - i * dy, f"{nn}{H['n']:<3}  {H.get('par') or '?'}    {yd or '—'}", color="white", fontsize=fs, va="center", zorder=20)
+    ax.text(x, ytop - n * dy - dy * 0.3, f"計 {tot_p}  {tot_y or ''}", color="#fff59d", fontsize=fs, va="center", zorder=20, fontweight="bold")
+
+
 def find(M, key):
     key = str(key)
     for H in M["holes"]:
@@ -304,18 +373,19 @@ def find(M, key):
 
 def main():
     a = [x for x in sys.argv[1:]]
-    out = None
+    out = None; me = None
     if "-o" in a: i = a.index("-o"); out = a[i + 1]; del a[i:i + 2]
+    if "--me" in a: i = a.index("--me"); me = [float(v) for v in a[i + 1].split(",")]; del a[i:i + 2]
     path = a[0]; M = fmt.load(path); key = a[1] if len(a) > 1 else None
     base = os.path.splitext(path)[0]
     if key == "all":
         d = out or (base + "_png"); os.makedirs(d, exist_ok=True)
-        draw_course(M, os.path.join(d, "00_overview.png"))
+        draw_course(M, os.path.join(d, "00_overview.png"), me)
         for H in M["holes"]:
             draw_hole(M, H, os.path.join(d, f"{H['nine'] or ''}{H['n']:02d}.png"))
         print("畫好", d); return
     if key is None:
-        o = out or base + "_overview.png"; draw_course(M, o); print(o); return
+        o = out or base + "_overview.png"; draw_course(M, o, me); print(o); return
     H = find(M, key)
     if not H: raise SystemExit(f"找不到第 {key} 洞")
     o = out or f"{base}_{key}.png"; draw_hole(M, H, o); print(o)

@@ -1,0 +1,1313 @@
+{
+ "臺灣": {
+  "osm": [
+   "way/298761113"
+  ],
+  "names": [
+   "臺灣高爾夫俱樂部球場"
+  ],
+  "bbox": [
+   25.1761273,
+   121.4260893,
+   25.1867439,
+   121.43714700000001
+  ],
+  "holes_nominal": 18,
+  "hole_routes": 16,
+  "hole_refs": 16,
+  "pins": 16,
+  "greens": 28,
+  "bunkers": 7,
+  "tees": 0,
+  "fairways": 19,
+  "water": 7
+ },
+ "揮皇": {
+  "osm": [
+   "way/298080032"
+  ],
+  "names": [
+   "揮皇高爾夫球場"
+  ],
+  "bbox": [
+   25.1429128,
+   121.4644668,
+   25.156117,
+   121.47455620000001
+  ],
+  "holes_nominal": 18,
+  "hole_routes": 18,
+  "hole_refs": 18,
+  "pins": 18,
+  "greens": 0,
+  "bunkers": 0,
+  "tees": 0,
+  "fairways": 17,
+  "water": 4
+ },
+ "大屯": {
+  "osm": [
+   "way/339676000"
+  ],
+  "names": [
+   "大屯高爾夫球場"
+  ],
+  "bbox": [
+   25.1853631,
+   121.4493418,
+   25.1926265,
+   121.46601170000001
+  ],
+  "holes_nominal": 18,
+  "hole_routes": 0,
+  "hole_refs": 0,
+  "pins": 0,
+  "greens": 20,
+  "bunkers": 10,
+  "tees": 7,
+  "fairways": 16,
+  "water": 4
+ },
+ "北投國華": {
+  "osm": [
+   "way/298246112"
+  ],
+  "names": [
+   "北投國華高爾夫俱樂部球場"
+  ],
+  "bbox": [
+   25.148699,
+   121.4740039,
+   25.1584956,
+   121.4857652
+  ],
+  "holes_nominal": 18,
+  "hole_routes": 18,
+  "hole_refs": 18,
+  "pins": 18,
+  "greens": 1,
+  "bunkers": 4,
+  "tees": 0,
+  "fairways": 15,
+  "water": 6
+ },
+ "八里": {
+  "osm": [
+   "way/299681682"
+  ],
+  "names": [
+   "八里國際高爾夫球場"
+  ],
+  "bbox": [
+   25.1106249,
+   121.3187069,
+   25.120927499999997,
+   121.3282551
+  ],
+  "holes_nominal": 18,
+  "hole_routes": 0,
+  "hole_refs": 0,
+  "pins": 0,
+  "greens": 0,
+  "bunkers": 62,
+  "tees": 0,
+  "fairways": 0,
+  "water": 7
+ },
+ "美麗華": {
+  "osm": [
+   "relation/2678910"
+  ],
+  "names": [
+   "美麗華高爾夫球場"
+  ],
+  "bbox": [
+   25.092384600000003,
+   121.3020804,
+   25.1066151,
+   121.32590230000001
+  ],
+  "holes_nominal": 36,
+  "hole_routes": 36,
+  "hole_refs": 36,
+  "pins": 36,
+  "greens": 0,
+  "bunkers": 42,
+  "tees": 0,
+  "fairways": 0,
+  "water": 15
+ },
+ "林口": {
+  "osm": [
+   "way/299681698"
+  ],
+  "names": [
+   "林口高爾夫球場"
+  ],
+  "bbox": [
+   25.097930400000003,
+   121.3790688,
+   25.1167038,
+   121.3965019
+  ],
+  "holes_nominal": 27,
+  "hole_routes": 0,
+  "hole_refs": 0,
+  "pins": 0,
+  "greens": 0,
+  "bunkers": 0,
+  "tees": 0,
+  "fairways": 0,
+  "water": 2
+ },
+ "幸福": {
+  "osm": [
+   "relation/2678909"
+  ],
+  "names": [
+   "幸福高爾夫球場"
+  ],
+  "bbox": [
+   25.100532700000002,
+   121.29581999999999,
+   25.115717699999998,
+   121.30932580000001
+  ],
+  "holes_nominal": 27,
+  "hole_routes": 2,
+  "hole_refs": 2,
+  "pins": 3,
+  "greens": 2,
+  "bunkers": 12,
+  "tees": 0,
+  "fairways": 0,
+  "water": 10
+ },
+ "東華": {
+  "osm": [
+   "way/199445184"
+  ],
+  "names": [
+   "東華高爾夫球場"
+  ],
+  "bbox": [
+   25.1023475,
+   121.2847238,
+   25.112688499999997,
+   121.29950090000001
+  ],
+  "holes_nominal": 18,
+  "hole_routes": 0,
+  "hole_refs": 0,
+  "pins": 0,
+  "greens": 13,
+  "bunkers": 44,
+  "tees": 0,
+  "fairways": 0,
+  "water": 11
+ },
+ "黃金海岸": {
+  "osm": [
+   "way/299681685"
+  ],
+  "names": [
+   "黃金海岸高爾夫球場"
+  ],
+  "bbox": [
+   25.2697955,
+   121.5961394,
+   25.2881991,
+   121.6061392
+  ],
+  "holes_nominal": 18,
+  "hole_routes": 0,
+  "hole_refs": 0,
+  "pins": 0,
+  "greens": 0,
+  "bunkers": 0,
+  "tees": 0,
+  "fairways": 0,
+  "water": 0
+ },
+ "濱海": {
+  "osm": [
+   "way/299681702"
+  ],
+  "names": [
+   "濱海高爾夫球場"
+  ],
+  "bbox": [
+   25.2797118,
+   121.5709373,
+   25.294644899999998,
+   121.5790049
+  ],
+  "holes_nominal": 18,
+  "hole_routes": 0,
+  "hole_refs": 0,
+  "pins": 0,
+  "greens": 0,
+  "bunkers": 0,
+  "tees": 0,
+  "fairways": 0,
+  "water": 7
+ },
+ "翡翠": {
+  "osm": [
+   "way/196945586"
+  ],
+  "names": [
+   "翡翠高爾夫球場"
+  ],
+  "bbox": [
+   25.177030700000003,
+   121.6628396,
+   25.1854262,
+   121.67594310000001
+  ],
+  "holes_nominal": 18,
+  "hole_routes": 0,
+  "hole_refs": 0,
+  "pins": 0,
+  "greens": 0,
+  "bunkers": 0,
+  "tees": 0,
+  "fairways": 0,
+  "water": 0
+ },
+ "台北": {
+  "osm": [
+   "way/299681690"
+  ],
+  "names": [
+   "台北高爾夫俱樂部球場"
+  ],
+  "bbox": [
+   25.0579211,
+   121.3123844,
+   25.0726096,
+   121.3361984
+  ],
+  "holes_nominal": 36,
+  "hole_routes": 9,
+  "hole_refs": 9,
+  "pins": 0,
+  "greens": 51,
+  "bunkers": 102,
+  "tees": 9,
+  "fairways": 8,
+  "water": 8
+ },
+ "統帥": {
+  "osm": [
+   "way/299681699"
+  ],
+  "names": [
+   "統帥高爾夫球場"
+  ],
+  "bbox": [
+   25.0631811,
+   121.3037694,
+   25.072877799999997,
+   121.3142634
+  ],
+  "holes_nominal": 18,
+  "hole_routes": 0,
+  "hole_refs": 0,
+  "pins": 0,
+  "greens": 21,
+  "bunkers": 32,
+  "tees": 0,
+  "fairways": 0,
+  "water": 8
+ },
+ "第一": {
+  "osm": [
+   "way/299681703"
+  ],
+  "names": [
+   "第一高爾夫球場"
+  ],
+  "bbox": [
+   25.067195700000003,
+   121.3251887,
+   25.078634299999997,
+   121.343339
+  ],
+  "holes_nominal": 36,
+  "hole_routes": 0,
+  "hole_refs": 0,
+  "pins": 0,
+  "greens": 0,
+  "bunkers": 0,
+  "tees": 0,
+  "fairways": 0,
+  "water": 1
+ },
+ "永漢": {
+  "osm": [
+   "relation/2678911"
+  ],
+  "names": [
+   "永漢高爾夫球場"
+  ],
+  "bbox": [
+   25.089570400000003,
+   121.27921189999999,
+   25.1031318,
+   121.2907016
+  ],
+  "holes_nominal": 18,
+  "hole_routes": 18,
+  "hole_refs": 18,
+  "pins": 18,
+  "greens": 19,
+  "bunkers": 41,
+  "tees": 0,
+  "fairways": 0,
+  "water": 6
+ },
+ "長庚": {
+  "osm": [
+   "relation/2663596"
+  ],
+  "names": [
+   "長庚高爾夫俱樂部球場"
+  ],
+  "bbox": [
+   25.016523900000003,
+   121.3711857,
+   25.0325039,
+   121.38615940000001
+  ],
+  "holes_nominal": 27,
+  "hole_routes": 0,
+  "hole_refs": 0,
+  "pins": 0,
+  "greens": 0,
+  "bunkers": 0,
+  "tees": 0,
+  "fairways": 0,
+  "water": 2
+ },
+ "東方": {
+  "osm": [
+   "relation/2663595"
+  ],
+  "names": [
+   "東方高爾夫球場"
+  ],
+  "bbox": [
+   25.0032274,
+   121.3552763,
+   25.013924099999997,
+   121.3683709
+  ],
+  "holes_nominal": 18,
+  "hole_routes": 18,
+  "hole_refs": 18,
+  "pins": 18,
+  "greens": 0,
+  "bunkers": 0,
+  "tees": 0,
+  "fairways": 0,
+  "water": 4
+ },
+ "楊梅": {
+  "osm": [
+   "way/299681701"
+  ],
+  "names": [
+   "楊梅高爾夫球場"
+  ],
+  "bbox": [
+   24.8794931,
+   121.11841319999999,
+   24.890214699999998,
+   121.1315275
+  ],
+  "holes_nominal": 18,
+  "hole_routes": 0,
+  "hole_refs": 0,
+  "pins": 0,
+  "greens": 11,
+  "bunkers": 41,
+  "tees": 0,
+  "fairways": 0,
+  "water": 5
+ },
+ "揚昇": {
+  "osm": [
+   "way/299681694"
+  ],
+  "names": [
+   "揚昇高爾夫球場"
+  ],
+  "bbox": [
+   24.8729936,
+   121.14893749999999,
+   24.8900877,
+   121.1651384
+  ],
+  "holes_nominal": 18,
+  "hole_routes": 18,
+  "hole_refs": 18,
+  "pins": 18,
+  "greens": 0,
+  "bunkers": 0,
+  "tees": 0,
+  "fairways": 0,
+  "water": 7
+ },
+ "桃園": {
+  "osm": [
+   "way/299681700"
+  ],
+  "names": [
+   "桃園高爾夫球場"
+  ],
+  "bbox": [
+   24.8593528,
+   121.2360667,
+   24.872761699999998,
+   121.24981360000001
+  ],
+  "holes_nominal": 27,
+  "hole_routes": 0,
+  "hole_refs": 0,
+  "pins": 0,
+  "greens": 0,
+  "bunkers": 0,
+  "tees": 0,
+  "fairways": 0,
+  "water": 8
+ },
+ "龍潭": {
+  "osm": [
+   "way/299681696"
+  ],
+  "names": [
+   "明台國際高爾夫球場"
+  ],
+  "bbox": [
+   24.830310500000003,
+   121.2155643,
+   24.8446766,
+   121.2275032
+  ],
+  "holes_nominal": 18,
+  "hole_routes": 0,
+  "hole_refs": 0,
+  "pins": 0,
+  "greens": 0,
+  "bunkers": 0,
+  "tees": 0,
+  "fairways": 0,
+  "water": 6
+ },
+ "大溪": {
+  "osm": [
+   "way/282261562"
+  ],
+  "names": [
+   "大溪高爾夫球場"
+  ],
+  "bbox": [
+   24.874006100000003,
+   121.31754169999999,
+   24.8858604,
+   121.33643590000001
+  ],
+  "holes_nominal": 27,
+  "hole_routes": 27,
+  "hole_refs": 27,
+  "pins": 27,
+  "greens": 0,
+  "bunkers": 0,
+  "tees": 0,
+  "fairways": 0,
+  "water": 15
+ },
+ "新竹": {
+  "osm": [
+   "way/128023503"
+  ],
+  "names": [
+   "新竹高爾夫俱樂部股份有限公司球場"
+  ],
+  "bbox": [
+   24.872302400000002,
+   120.9727386,
+   24.884227,
+   120.9853545
+  ],
+  "holes_nominal": 27,
+  "hole_routes": 25,
+  "hole_refs": 18,
+  "pins": 24,
+  "greens": 27,
+  "bunkers": 24,
+  "tees": 19,
+  "fairways": 25,
+  "water": 6
+ },
+ "再興": {
+  "osm": [
+   "way/299681684"
+  ],
+  "names": [
+   "再興高爾夫球場"
+  ],
+  "bbox": [
+   24.875103900000003,
+   121.08511589999999,
+   24.8847503,
+   121.0979987
+  ],
+  "holes_nominal": 18,
+  "hole_routes": 0,
+  "hole_refs": 0,
+  "pins": 0,
+  "greens": 0,
+  "bunkers": 0,
+  "tees": 0,
+  "fairways": 0,
+  "water": 0
+ },
+ "山溪地": {
+  "osm": [
+   "way/299681693"
+  ],
+  "names": [
+   "山溪地高爾夫俱樂部"
+  ],
+  "bbox": [
+   24.759204800000003,
+   121.2075472,
+   24.769256799999997,
+   121.2188995
+  ],
+  "holes_nominal": 18,
+  "hole_routes": 0,
+  "hole_refs": 0,
+  "pins": 0,
+  "greens": 0,
+  "bunkers": 0,
+  "tees": 0,
+  "fairways": 0,
+  "water": 12
+ },
+ "立益": {
+  "osm": [
+   "way/157887867"
+  ],
+  "names": [
+   "立益關西高爾夫球場"
+  ],
+  "bbox": [
+   24.775038600000002,
+   121.188148,
+   24.787763199999997,
+   121.2041624
+  ],
+  "holes_nominal": 18,
+  "hole_routes": 0,
+  "hole_refs": 0,
+  "pins": 0,
+  "greens": 0,
+  "bunkers": 0,
+  "tees": 0,
+  "fairways": 0,
+  "water": 5
+ },
+ "老爺關西": {
+  "osm": [
+   "way/299681704"
+  ],
+  "names": [
+   "老爺關西高爾夫球場"
+  ],
+  "bbox": [
+   24.7413986,
+   121.1858297,
+   24.754798899999997,
+   121.1994724
+  ],
+  "holes_nominal": 18,
+  "hole_routes": 0,
+  "hole_refs": 0,
+  "pins": 0,
+  "greens": 0,
+  "bunkers": 0,
+  "tees": 0,
+  "fairways": 0,
+  "water": 4
+ },
+ "旭陽": {
+  "osm": [
+   "way/299681695"
+  ],
+  "names": [
+   "旭陽高爾夫俱樂部"
+  ],
+  "bbox": [
+   24.737213200000003,
+   121.1732443,
+   24.7491494,
+   121.18745790000001
+  ],
+  "holes_nominal": 18,
+  "hole_routes": 0,
+  "hole_refs": 0,
+  "pins": 0,
+  "greens": 0,
+  "bunkers": 0,
+  "tees": 0,
+  "fairways": 0,
+  "water": 8
+ },
+ "寶山": {
+  "osm": [
+   "way/299681691"
+  ],
+  "names": [
+   "寶山高爾夫球場"
+  ],
+  "bbox": [
+   24.727301100000002,
+   120.96582699999999,
+   24.7367034,
+   120.98079150000001
+  ],
+  "holes_nominal": 18,
+  "hole_routes": 9,
+  "hole_refs": 9,
+  "pins": 9,
+  "greens": 9,
+  "bunkers": 28,
+  "tees": 9,
+  "fairways": 12,
+  "water": 3
+ },
+ "皇家": {
+  "osm": [
+   "way/270299793"
+  ],
+  "names": [
+   "皇家高爾夫球場"
+  ],
+  "bbox": [
+   24.5918496,
+   120.9210031,
+   24.601973599999997,
+   120.93416690000001
+  ],
+  "holes_nominal": 18,
+  "hole_routes": 0,
+  "hole_refs": 0,
+  "pins": 0,
+  "greens": 0,
+  "bunkers": 0,
+  "tees": 0,
+  "fairways": 0,
+  "water": 5
+ },
+ "全國": {
+  "osm": [
+   "way/156201064"
+  ],
+  "names": [
+   "全國高爾夫花園球場"
+  ],
+  "bbox": [
+   24.3878661,
+   120.7113481,
+   24.401038999999997,
+   120.72444370000001
+  ],
+  "holes_nominal": 18,
+  "hole_routes": 0,
+  "hole_refs": 0,
+  "pins": 0,
+  "greens": 16,
+  "bunkers": 55,
+  "tees": 0,
+  "fairways": 13,
+  "water": 1
+ },
+ "台中國際": {
+  "osm": [
+   "way/219864727"
+  ],
+  "names": [
+   "台中國際高爾夫球場"
+  ],
+  "bbox": [
+   24.1589555,
+   120.75141199999999,
+   24.168939299999998,
+   120.77004190000001
+  ],
+  "holes_nominal": 27,
+  "hole_routes": 0,
+  "hole_refs": 0,
+  "pins": 0,
+  "greens": 16,
+  "bunkers": 73,
+  "tees": 0,
+  "fairways": 21,
+  "water": 14
+ },
+ "鴻禧太平": {
+  "osm": [
+   "way/244530956"
+  ],
+  "names": [
+   "鴻禧太平高爾夫球場"
+  ],
+  "bbox": [
+   24.1276444,
+   120.753968,
+   24.134420499999997,
+   120.7622322
+  ],
+  "holes_nominal": 9,
+  "hole_routes": 0,
+  "hole_refs": 0,
+  "pins": 0,
+  "greens": 0,
+  "bunkers": 0,
+  "tees": 0,
+  "fairways": 0,
+  "water": 0
+ },
+ "霧峰": {
+  "osm": [
+   "way/299681707"
+  ],
+  "names": [
+   "霧峰高爾夫球場"
+  ],
+  "bbox": [
+   24.026868,
+   120.7453443,
+   24.0354109,
+   120.7578465
+  ],
+  "holes_nominal": 18,
+  "hole_routes": 0,
+  "hole_refs": 0,
+  "pins": 0,
+  "greens": 2,
+  "bunkers": 31,
+  "tees": 0,
+  "fairways": 0,
+  "water": 11
+ },
+ "豐原": {
+  "osm": [
+   "way/299681688"
+  ],
+  "names": [
+   "臺中縣豐原高爾夫俱樂部球場"
+  ],
+  "bbox": [
+   24.2619194,
+   120.75512839999999,
+   24.271787999999997,
+   120.76927300000001
+  ],
+  "holes_nominal": 18,
+  "hole_routes": 0,
+  "hole_refs": 0,
+  "pins": 0,
+  "greens": 0,
+  "bunkers": 0,
+  "tees": 0,
+  "fairways": 0,
+  "water": 0
+ },
+ "清泉崗": {
+  "osm": [
+   "way/101003788"
+  ],
+  "names": [
+   "空軍清泉崗高爾夫球場"
+  ],
+  "bbox": [
+   24.2813869,
+   120.61825379999999,
+   24.2931903,
+   120.62938580000001
+  ],
+  "holes_nominal": 18,
+  "hole_routes": 0,
+  "hole_refs": 0,
+  "pins": 0,
+  "greens": 26,
+  "bunkers": 48,
+  "tees": 0,
+  "fairways": 17,
+  "water": 8
+ },
+ "彰化": {
+  "osm": [
+   "way/101318280"
+  ],
+  "names": [
+   "彰化高爾夫股份有限公司彰化球場"
+  ],
+  "bbox": [
+   24.049924500000003,
+   120.5477334,
+   24.0582975,
+   120.5644268
+  ],
+  "holes_nominal": 18,
+  "hole_routes": 0,
+  "hole_refs": 0,
+  "pins": 0,
+  "greens": 0,
+  "bunkers": 0,
+  "tees": 0,
+  "fairways": 0,
+  "water": 0
+ },
+ "台豐": {
+  "osm": [
+   "way/469987873"
+  ],
+  "names": [
+   "台豐高爾夫球場"
+  ],
+  "bbox": [
+   23.9884752,
+   120.58741269999999,
+   23.9992074,
+   120.5993286
+  ],
+  "holes_nominal": 18,
+  "hole_routes": 0,
+  "hole_refs": 0,
+  "pins": 0,
+  "greens": 0,
+  "bunkers": 0,
+  "tees": 0,
+  "fairways": 0,
+  "water": 0
+ },
+ "南峰": {
+  "osm": [
+   "way/299681686"
+  ],
+  "names": [
+   "南峰高爾夫球場"
+  ],
+  "bbox": [
+   23.9375894,
+   120.6415708,
+   23.9538129,
+   120.65189570000001
+  ],
+  "holes_nominal": 18,
+  "hole_routes": 0,
+  "hole_refs": 0,
+  "pins": 0,
+  "greens": 0,
+  "bunkers": 0,
+  "tees": 0,
+  "fairways": 0,
+  "water": 1
+ },
+ "中興新村": {
+  "osm": [
+   "way/299681681"
+  ],
+  "names": [
+   "中華民國公教人員高爾夫研習會球場"
+  ],
+  "bbox": [
+   23.9356414,
+   120.7014104,
+   23.944376799999997,
+   120.7080382
+  ],
+  "holes_nominal": 9,
+  "hole_routes": 0,
+  "hole_refs": 0,
+  "pins": 0,
+  "greens": 0,
+  "bunkers": 0,
+  "tees": 0,
+  "fairways": 0,
+  "water": 0
+ },
+ "松柏嶺": {
+  "osm": [
+   "way/299681687"
+  ],
+  "names": [
+   "南投縣松柏嶺高爾夫球場"
+  ],
+  "bbox": [
+   23.813204000000002,
+   120.65423159999999,
+   23.822060999999998,
+   120.66755900000001
+  ],
+  "holes_nominal": 18,
+  "hole_routes": 0,
+  "hole_refs": 0,
+  "pins": 0,
+  "greens": 0,
+  "bunkers": 23,
+  "tees": 0,
+  "fairways": 17,
+  "water": 3
+ },
+ "棕梠湖": {
+  "osm": [
+   "way/299681697"
+  ],
+  "names": [
+   "東洋棕梠湖高爾夫球場"
+  ],
+  "bbox": [
+   23.459162300000003,
+   120.53068599999999,
+   23.470218199999998,
+   120.5439463
+  ],
+  "holes_nominal": 18,
+  "hole_routes": 0,
+  "hole_refs": 0,
+  "pins": 0,
+  "greens": 0,
+  "bunkers": 33,
+  "tees": 0,
+  "fairways": 0,
+  "water": 7
+ },
+ "嘉光": {
+  "osm": [
+   "way/248436547"
+  ],
+  "names": [
+   "嘉光高爾夫球場"
+  ],
+  "bbox": [
+   23.393478100000003,
+   120.4952943,
+   23.403771499999998,
+   120.4991658
+  ],
+  "holes_nominal": 9,
+  "hole_routes": 0,
+  "hole_refs": 0,
+  "pins": 0,
+  "greens": 0,
+  "bunkers": 2,
+  "tees": 0,
+  "fairways": 0,
+  "water": 2
+ },
+ "斑芝花": {
+  "osm": [
+   "way/205728375"
+  ],
+  "names": [
+   "斑芝花高爾夫俱樂部"
+  ],
+  "bbox": [
+   23.284123700000002,
+   120.44039,
+   23.297532699999998,
+   120.4514506
+  ],
+  "holes_nominal": 27,
+  "hole_routes": 20,
+  "hole_refs": 0,
+  "pins": 20,
+  "greens": 22,
+  "bunkers": 53,
+  "tees": 0,
+  "fairways": 0,
+  "water": 9
+ },
+ "嘉南": {
+  "osm": [
+   "way/177727670"
+  ],
+  "names": [
+   "嘉南高爾夫球場"
+  ],
+  "bbox": [
+   23.1663919,
+   120.363906,
+   23.1758544,
+   120.37996840000001
+  ],
+  "holes_nominal": 18,
+  "hole_routes": 0,
+  "hole_refs": 0,
+  "pins": 0,
+  "greens": 18,
+  "bunkers": 60,
+  "tees": 0,
+  "fairways": 16,
+  "water": 14
+ },
+ "台南": {
+  "osm": [
+   "way/173910180"
+  ],
+  "names": [
+   "台南高爾夫球場"
+  ],
+  "bbox": [
+   23.030072200000003,
+   120.3338625,
+   23.0384256,
+   120.3467856
+  ],
+  "holes_nominal": 18,
+  "hole_routes": 18,
+  "hole_refs": 18,
+  "pins": 18,
+  "greens": 18,
+  "bunkers": 65,
+  "tees": 42,
+  "fairways": 19,
+  "water": 6
+ },
+ "南寶": {
+  "osm": [
+   "way/207166930"
+  ],
+  "names": [
+   "南寶高爾夫球場"
+  ],
+  "bbox": [
+   23.1426744,
+   120.36537729999999,
+   23.162139399999997,
+   120.3756244
+  ],
+  "holes_nominal": 27,
+  "hole_routes": 0,
+  "hole_refs": 0,
+  "pins": 0,
+  "greens": 23,
+  "bunkers": 63,
+  "tees": 0,
+  "fairways": 11,
+  "water": 17
+ },
+ "南一": {
+  "osm": [
+   "way/174962301"
+  ],
+  "names": [
+   "南一高爾夫鄉村俱樂部"
+  ],
+  "bbox": [
+   22.908899,
+   120.3240101,
+   22.924169799999998,
+   120.3350872
+  ],
+  "holes_nominal": 18,
+  "hole_routes": 0,
+  "hole_refs": 0,
+  "pins": 0,
+  "greens": 36,
+  "bunkers": 3,
+  "tees": 0,
+  "fairways": 0,
+  "water": 11
+ },
+ "觀音山": {
+  "osm": [
+   "way/221986019"
+  ],
+  "names": [
+   "觀音山球場"
+  ],
+  "bbox": [
+   22.730302700000003,
+   120.3966475,
+   22.739661499999997,
+   120.41091560000001
+  ],
+  "holes_nominal": 18,
+  "hole_routes": 0,
+  "hole_refs": 0,
+  "pins": 0,
+  "greens": 18,
+  "bunkers": 27,
+  "tees": 0,
+  "fairways": 17,
+  "water": 4
+ },
+ "信誼": {
+  "osm": [
+   "way/297233227"
+  ],
+  "names": [
+   "信誼高爾夫球場"
+  ],
+  "bbox": [
+   22.7570568,
+   120.41608819999999,
+   22.7711826,
+   120.4310945
+  ],
+  "holes_nominal": 18,
+  "hole_routes": 0,
+  "hole_refs": 0,
+  "pins": 0,
+  "greens": 9,
+  "bunkers": 52,
+  "tees": 4,
+  "fairways": 15,
+  "water": 10
+ },
+ "大崗山": {
+  "osm": [
+   "way/295246072"
+  ],
+  "names": [
+   "大崗山高爾夫球場"
+  ],
+  "bbox": [
+   22.885474700000003,
+   120.3627834,
+   22.9002509,
+   120.3753259
+  ],
+  "holes_nominal": 18,
+  "hole_routes": 19,
+  "hole_refs": 19,
+  "pins": 19,
+  "greens": 0,
+  "bunkers": 0,
+  "tees": 0,
+  "fairways": 0,
+  "water": 10
+ },
+ "海軍": {
+  "osm": [
+   "way/100973927"
+  ],
+  "names": [
+   "海軍左營高爾夫球場"
+  ],
+  "bbox": [
+   22.690734600000003,
+   120.27692739999999,
+   22.6979699,
+   120.28621580000001
+  ],
+  "holes_nominal": 9,
+  "hole_routes": 9,
+  "hole_refs": 0,
+  "pins": 9,
+  "greens": 1,
+  "bunkers": 0,
+  "tees": 0,
+  "fairways": 9,
+  "water": 2
+ },
+ "大衛營": {
+  "osm": [
+   "way/299214638"
+  ],
+  "names": [
+   "大衛營高爾夫球場"
+  ],
+  "bbox": [
+   22.967312500000002,
+   120.51399529999999,
+   22.978248599999997,
+   120.51982960000001
+  ],
+  "holes_nominal": 9,
+  "hole_routes": 0,
+  "hole_refs": 0,
+  "pins": 0,
+  "greens": 0,
+  "bunkers": 0,
+  "tees": 0,
+  "fairways": 0,
+  "water": 7
+ },
+ "山湖觀": {
+  "osm": [
+   "way/299681692"
+  ],
+  "names": [
+   "山湖觀高爾夫球場"
+  ],
+  "bbox": [
+   22.7223718,
+   120.6288941,
+   22.7438507,
+   120.6393669
+  ],
+  "holes_nominal": 27,
+  "hole_routes": 0,
+  "hole_refs": 0,
+  "pins": 0,
+  "greens": 0,
+  "bunkers": 10,
+  "tees": 0,
+  "fairways": 0,
+  "water": 10
+ },
+ "礁溪": {
+  "osm": [
+   "way/238745799"
+  ],
+  "names": [
+   "礁溪高爾夫球場"
+  ],
+  "bbox": [
+   24.8197662,
+   121.7344737,
+   24.8295779,
+   121.7457734
+  ],
+  "holes_nominal": 18,
+  "hole_routes": 0,
+  "hole_refs": 0,
+  "pins": 0,
+  "greens": 0,
+  "bunkers": 0,
+  "tees": 0,
+  "fairways": 0,
+  "water": 5
+ },
+ "花蓮": {
+  "osm": [
+   "way/1233501392"
+  ],
+  "names": [
+   "花蓮高爾夫球場"
+  ],
+  "bbox": [
+   23.9968001,
+   121.6223416,
+   24.008539,
+   121.6299678
+  ],
+  "holes_nominal": 18,
+  "hole_routes": 0,
+  "hole_refs": 0,
+  "pins": 0,
+  "greens": 0,
+  "bunkers": 0,
+  "tees": 0,
+  "fairways": 0,
+  "water": 5
+ }
+}

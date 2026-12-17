@@ -1,0 +1,14 @@
+COURSE 海軍高爾夫俱樂部（左營）
+URL https://www.golfpass.com/courses/37816-zuoying-golf-course/scorecard-and-layout
+SOURCE_KIND html（第三方）
+TEES 白,紅
+HOLE - 1 par=4 白=383 紅=338
+HOLE - 2 par=5 白=554 紅=522
+HOLE - 3 par=4 白=416 紅=376
+HOLE - 4 par=3 白=123 紅=123
+HOLE - 5 par=4 白=420 紅=408
+HOLE - 6 par=3 白=246 紅=239
+HOLE - 7 par=4 白=400 紅=356
+HOLE - 8 par=5 白=515 紅=445
+HOLE - 9 par=3 白=179 紅=179
+NOTE 第 6 洞標準桿 GolfPass 寫 3（246 碼），shotnavi 寫 4，要人確認
