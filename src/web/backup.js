@@ -66,7 +66,7 @@ const MIBK = (() => {
     take(has("mi-caddie-photo"), "桿弟設定", ["mi-caddie-photo"]);
     { const a = J(K["mi-caddie-log"]); take(has("mi-caddie-log"), "桿弟測試紀錄 " + (Array.isArray(a) ? a.length : 0) + " 筆", ["mi-caddie-log"]); }
     { const sw = Object.keys(K).filter(k => k.startsWith("mi-swing-")); take(sw.length > 0, "錄影設定", sw); }
-    take(has("mi-theme"), "深淺色", ["mi-theme"]);
+    take(has("mi-theme") || has("mi-theme-cad"), "深淺色", ["mi-theme", "mi-theme-cad"].filter(has));
     if (rest > 0) items.push("其他 " + rest + " 項");
     const t = Date.parse(o.exported); return { o, K, items, date: isFinite(t) ? md(t) : "", year: isFinite(t) ? new Date(t).getFullYear() : 0 }; };
   /* 放回來：設定類直接覆蓋；桿弟的場次照每一場合併；登記了合併方式的鍵照那個方式 */
