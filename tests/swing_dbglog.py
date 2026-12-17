@@ -27,9 +27,9 @@ async def main():
         b = await p.chromium.launch(channel=browser_channel(), args=["--autoplay-policy=no-user-gesture-required"]); ctx = await b.new_context(viewport={"width": 393, "height": 760}, accept_downloads=True); await ctx.grant_permissions(["clipboard-read", "clipboard-write"])
         pg = await ctx.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)[:300]))
         async def openvid():
-            await pg.set_input_files(".sw-wrap input[type=file]", vid); await pg.locator(".sw-cf .sw-save").click(); await pg.locator(".sw-acts button", has_text="存檔").wait_for(timeout=180000)
+            await pg.set_input_files(".sw-wrap input[type=file]", vid); await pg.locator(".sw-cf .sw-save").click(); await pg.locator(".sw-rsave").wait_for(timeout=180000)
         async def save():
-            await pg.locator(".sw-acts button", has_text="存檔").click(); await pg.wait_for_timeout(300); await pg.locator(".sw-menu button", has_text="原始檔").click(); await pg.wait_for_function("()=>window.__swing.lastCutFile", timeout=30000)
+            await pg.locator(".sw-rsave").click(); await pg.wait_for_timeout(300); await pg.locator(".sw-menu button", has_text="原始檔").click(); await pg.wait_for_function("()=>window.__swing.lastCutFile", timeout=30000)
             return await pg.evaluate("async()=>{const f=window.__swing.lastCutFile,u=new Uint8Array(await f.arrayBuffer());return {log:SWING.mp4Log(u),info:!!SWING.mp4Info(u),size:f.size}}")
         # ① 關著（預設是開的，使用者 2026-12-16；關掉＝存 "0"）
         ABOUT = URL.split('?')[0].replace('swing.html', 'about.html')

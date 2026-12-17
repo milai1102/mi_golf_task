@@ -73,7 +73,7 @@ const open = async (file, direct) => { if (!ST.libOpening) ST.libCur = null; if 
     if (D.swings.length) D.swings.forEach((S, i) => { post(V, S); if (S.st.mov < 2) S.m = null; ST.items.push({ v: V, s: S, n: i + 1 }); });
     else { V.note = (got < res.samples.length * 0.3 || got < 5 ? "畫面裡找不到人" : "找不到揮桿") + "，整段當一桿；要留下來就存「原始檔」"; ST.items.push({ v: V, s: { t0: Math.min(0.1, vDur() / 2), t1: vDur(), keys: null }, n: 0, whole: true }); /* 從 0.1 秒開始：網頁錄的檔案開頭先空 0.04 秒，停在 0 秒畫面是黑的 */ }
     const cw = ST.cmpWith ? ST.items.indexOf(ST.cmpWith) : -1; ST.cmpWith = null; ST.picking = false; ST.pickV = null;
-    if (cw >= 0 && D.swings.length) { ST.k = cw; ST.cmp = first; } else { ST.k = ST.libAtEnd ? ST.items.length - 1 : first; ST.cmp = -1; } build();
+    if (cw >= 0 && D.swings.length) { ST.k = cw; ST.cmp = first; } else { ST.k = first; ST.cmp = -1; } build();
     if (useProg) dlog("先給看", { swings: D.swings.length, ms: Math.round(performance.now() - t0), live: !!res.live }); if (direct && ST.stopAt) { dlog("停止到可看", { ms: Math.round(performance.now() - ST.stopAt), live: !!res.live }); ST.stopToView = Math.round(performance.now() - ST.stopAt); ST.stopAt = 0; } if (noSw) dlog("沒有揮桿", noSw);
   };
 

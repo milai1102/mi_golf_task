@@ -103,7 +103,7 @@ async def main():
             await pg.screenshot(path=O + "progress.png")
             if prog["n"] and prog["busy"]:
                 check("掃完就先給看：背景還在分析時已經進回看畫面，每一桿有兩顆燈、上面寫「分析中」，存檔和比較先擋住（使用者 2026-12-09）", prog["lt"] == prog["n"] and prog["lineOn"] and prog["line"].startswith("分析中") and prog["save"] and prog["cmp"], prog)
-                await pg.locator(".sw-acts button").nth(3).click(); await pg.wait_for_timeout(300); check("分析還沒做完按存檔：不開存檔的對話框，只提醒", await pg.locator(".sw-menu").count() == 0 and "分析完" in (await pg.locator(".sw-msg").text_content() or ""))
+                await pg.locator(".sw-rsave").click(); await pg.wait_for_timeout(300); check("分析還沒做完按存檔：照樣開存檔的選單（存檔是剪接，不用等背景分析，2026-12-13）", await pg.locator(".sw-menu").count() == 1); await pg.locator(".sw-menu button", has_text="取消").click(); await pg.wait_for_timeout(200)
             for i in range(600):
                 if not await pg.evaluate("()=>!!(window.__swing.bgBusy&&window.__swing.bgBusy())"): break
                 await pg.wait_for_timeout(1000)
@@ -120,8 +120,8 @@ async def main():
             await pg.wait_for_timeout(600); await pg.screenshot(path=O + "player.png")
             box = await pg.evaluate("()=>{const p=document.querySelector('.sw-panel').getBoundingClientRect(),s=document.querySelector('.sw-stage').getBoundingClientRect();return {bottom:p.bottom,top:s.top,vh:innerHeight,over:[...document.querySelectorAll('.sw-panel button,.sw-stage button')].filter(b=>b.offsetParent&&b.scrollWidth>b.clientWidth+1).map(b=>b.textContent)}}")
             check("影片和所有按鈕在一個畫面內（不用捲動）", box["bottom"] <= box["vh"] + 1, box); check("按鈕的字沒有被截斷", not box["over"], box["over"])
-            an0 = await pg.evaluate("()=>({on:document.querySelectorAll('.sw-acts button')[2].classList.contains('on'),keys:getComputedStyle(document.querySelector('.sw-keys')).display})"); check("一進來分析先關著（使用者 2026-12-10 12:26）：分析鍵沒亮、關鍵畫面鍵不出現", not an0["on"] and an0["keys"] == "none", an0)
-            await pg.locator(".sw-acts button").nth(2).click(); await pg.wait_for_timeout(300)
+            an0 = await pg.evaluate("()=>({on:[...document.querySelectorAll('.sw-acts button')].find(b=>b.textContent==='分析').classList.contains('on'),keys:getComputedStyle(document.querySelector('.sw-keys')).display})"); check("一進來分析先關著（使用者 2026-12-10 12:26）：分析鍵沒亮、關鍵畫面鍵不出現", not an0["on"] and an0["keys"] == "none", an0)
+            await pg.locator(".sw-acts button", has_text="分析").click(); await pg.wait_for_timeout(300)
             K = S["sw"][0]["keys"]; fd = S["fd"]
             for i, k in enumerate(["addr", "take", "top", "hit", "fin"]):
                 await pg.locator(".sw-keys button").nth(i).click(); await pg.wait_for_timeout(350)
@@ -156,7 +156,7 @@ async def main():
                 check("點清單的第 2 桿：換過去並從它的開頭播", k == 1 and S["sw"][1]["t0"] - 0.05 <= t5 < S["sw"][1]["t1"], (k, t5))
                 await pg.locator(".sw-ctl .sw-play").click()
             async def export(n):
-                await pg.locator(".sw-acts button").nth(3).click(); await pg.wait_for_timeout(200); mb = await pg.evaluate("()=>{const m=document.querySelector('.sw-menu.sw-modal');if(!m)return null;const r=m.getBoundingClientRect(),bs=[...m.querySelectorAll('button')].map(b=>b.getBoundingClientRect());return {full:r.width>=innerWidth-1&&r.height>=innerHeight-1,inside:bs.every(b=>b.top>=0&&b.bottom<=innerHeight&&b.left>=0&&b.right<=innerWidth),title:m.querySelector('b').textContent,play:(()=>{const p=document.querySelector('.sw-play').getBoundingClientRect(),x=Math.min(innerWidth-2,Math.max(1,p.left+p.width/2)),y=Math.min(innerHeight-2,Math.max(1,p.top+p.height/2)),e=document.elementFromPoint(x,y);return !!e&&e.closest('.sw-modal')!==null})()}}"); (check("存檔跳出獨立的對話框（蓋住整個畫面，播放鍵按不到），問要存哪些", bool(mb) and mb["full"] and mb["inside"] and mb["play"] and "要存哪些" in mb["title"], mb), await pg.screenshot(path=O + "savemenu.png")) if n == 0 else None; await pg.locator(".sw-menu .sw-mrow button").nth(n).click()
+                await pg.locator(".sw-rsave").click(); await pg.wait_for_timeout(200); mb = await pg.evaluate("()=>{const m=document.querySelector('.sw-menu.sw-modal');if(!m)return null;const r=m.getBoundingClientRect(),bs=[...m.querySelectorAll('button')].map(b=>b.getBoundingClientRect());return {full:r.width>=innerWidth-1&&r.height>=innerHeight-1,inside:bs.every(b=>b.top>=0&&b.bottom<=innerHeight&&b.left>=0&&b.right<=innerWidth),title:m.querySelector('b').textContent,play:(()=>{const p=document.querySelector('.sw-play').getBoundingClientRect(),x=Math.min(innerWidth-2,Math.max(1,p.left+p.width/2)),y=Math.min(innerHeight-2,Math.max(1,p.top+p.height/2)),e=document.elementFromPoint(x,y);return !!e&&e.closest('.sw-modal')!==null})()}}"); (check("存檔跳出獨立的對話框（蓋住整個畫面，播放鍵按不到），問要存哪些", bool(mb) and mb["full"] and mb["inside"] and mb["play"] and "要存哪些" in mb["title"], mb), await pg.screenshot(path=O + "savemenu.png")) if n == 0 else None; await pg.locator(".sw-menu .sw-mrow button").nth(n).click()
                 inkmax = 0; lock = None
                 for i in range(400):
                     await pg.wait_for_timeout(500)
@@ -211,11 +211,11 @@ async def main():
             await pg.wait_for_timeout(300)
             if not await pg.evaluate("()=>window.__swing.video.paused"): await pg.locator(".sw-ctl .sw-play").click()
             check("播放中關鍵畫面鍵不會跟著亮", seen == 0, seen)
-            await pg.locator(".sw-acts button").nth(2).click(); await pg.wait_for_timeout(300); check("關掉「分析」：五顆關鍵畫面鍵和「詳細」都不出現", not await pg.locator(".sw-keys").is_visible()); await pg.screenshot(path=O + "plain.png")
-            await pg.locator(".sw-acts button").nth(2).click(); await pg.wait_for_timeout(300)
+            await pg.locator(".sw-acts button", has_text="分析").click(); await pg.wait_for_timeout(300); check("關掉「分析」：五顆關鍵畫面鍵和「詳細」都不出現", not await pg.locator(".sw-keys").is_visible()); await pg.screenshot(path=O + "plain.png")
+            await pg.locator(".sw-acts button", has_text="分析").click(); await pg.wait_for_timeout(300)
             # 骨架
             await pg.locator(".sw-keys button").nth(2).click(); await pg.wait_for_timeout(500)
-            await pg.locator(".sw-acts button").nth(1).click()
+            await pg.locator(".sw-acts button", has_text="骨架").click()
             for i in range(40):
                 await pg.wait_for_timeout(500)
                 ink = await pg.evaluate("()=>{const c=document.querySelector('.sw-in canvas');if(!c||!c.width)return 0;const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let n=0;for(let i=3;i<d.length;i+=4)if(d[i]>0)n++;return n}")
@@ -244,7 +244,7 @@ async def main():
                 await pg.locator(".sw-dq .sw-cxl").click(); await pg.wait_for_timeout(200); check("按「取消」：不刪", await pg.locator(".sw-list button").count() == n0 and not await pg.locator(".sw-dq").count()); await d.click(); await pg.wait_for_timeout(200)
                 await pg.locator(".sw-dq .sw-dyes").click(); await pg.wait_for_timeout(800); lab1 = await pg.evaluate("()=>[...document.querySelectorAll('.sw-list button b')].map(b=>b.textContent)"); ft = await pg.locator(".sw-foot span").first.text_content()
                 check("刪掉第 2 桿：清單少一桿、其他桿的編號不變、自動跳到下一桿，下面寫刪了幾桿", lab1 == lab0[:1] + lab0[2:] and f"共 {n0 - 1} 桿" in ft and "刪了 1 桿" in ft and await pg.evaluate("()=>window.__swing.items[window.__swing.k].n") == 3, (lab1, ft)); await pg.screenshot(path=O + "del2.png")
-                await pg.locator(".sw-acts button").nth(3).click(); await pg.wait_for_timeout(200); mt = await pg.evaluate("()=>[...document.querySelectorAll('.sw-menu .sw-mrow button')].map(b=>b.textContent)"); check("存檔的「全部」只算剩下的桿", any(f"全部 {n0 - 1} 桿" == x for x in mt), mt); await pg.locator(".sw-menu .cx").click()
+                await pg.locator(".sw-rsave").click(); await pg.wait_for_timeout(200); mt = await pg.evaluate("()=>[...document.querySelectorAll('.sw-menu .sw-mrow button')].map(b=>b.textContent)"); check("存檔的「全部」只算剩下的桿", any(f"全部 {n0 - 1} 桿" == x for x in mt), mt); await pg.locator(".sw-menu .cx").click()
                 await pg.locator(".sw-foot .sw-undo").click(); await pg.wait_for_timeout(800); lab2 = await pg.evaluate("()=>[...document.querySelectorAll('.sw-list button b')].map(b=>b.textContent)"); check("「復原」把刪掉的那一桿放回原來的位置", lab2 == lab0 and await pg.evaluate("()=>window.__swing.items[window.__swing.k].n") == 2, lab2)
                 await pg.locator(".sw-list button").nth(0).click(); await pg.wait_for_timeout(500)
             if VID2:
@@ -272,7 +272,7 @@ async def main():
                 bk2 = await pg.evaluate("()=>{const S=window.__swing,b=S.items.filter(x=>x.v.tag==='B');return {n:b.length,k:b[0]&&b[0].s.keys}}"); check("開著骨架存出去的檔選進來也找得到那一桿", bk2["n"] == 1, bk2); print("　　骨架檔的擊球時間（應該 2.5）：", bk2["k"] and bk2["k"]["hit"], "← 畫了骨架的檔時間點會偏，已知限制（issue #93）")
                 check("比較時再選一段影片：取代原來那一段比較用的影片，不會越加越多", await pg.evaluate("()=>window.__swing.vids.length") == 2, await pg.evaluate("()=>window.__swing.vids.map(v=>v.tag)"))
                 await pg.locator(".sw-acts button").nth(0).click(); await pg.wait_for_timeout(600)
-                check("左上那顆是「‹ 主畫面」", await pg.locator(".sw-nback").text_content() == "主畫面"); await pg.locator(".sw-nback").click(); await pg.wait_for_timeout(400)
+                check("清單那一排右邊是「‹ 主畫面」", await pg.locator(".sw-nback").text_content() == "回主畫面"); await pg.locator(".sw-nback").click(); await pg.wait_for_timeout(400)
                 hm = await pg.evaluate("()=>({back:!!document.querySelector('.sw-hback'),pick:!!document.querySelector('.sw-pick.need'),cam:!!document.querySelector('.sw-pcam'),stage:getComputedStyle(document.querySelector('.sw-stage')).display})"); check("「主畫面」：回到選影片／開相機錄，沒有「回到剛才的影片」（2026-12-16 拿掉）", hm == {"back": False, "pick": True, "cam": True, "stage": "none"}, hm); await pg.screenshot(path=O + "home.png")
                 await pg.set_input_files(".sw-wrap input[type=file]", VID2); await pg.wait_for_timeout(1200); old0 = await pg.evaluate("()=>({v:window.__swing.vids.length,i:window.__swing.items.length})"); check("從主畫面選了新的影片：還沒分析完，舊影片就已經整個放掉了", old0 == {"v": 0, "i": 0}, old0); await pg.locator(".sw-cf .sw-save").click()
                 for i in range(300):

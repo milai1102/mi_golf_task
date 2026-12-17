@@ -46,7 +46,7 @@ async def main():
             wh = await pg.evaluate("()=>({items:window.__swing.items.map(x=>!!x.whole),note:window.__swing.vids[0]&&window.__swing.vids[0].note||''})"); check("假畫面裡沒有人：照樣進回看、整段當一桿，寫出原因", wh["items"] == [True] and "找不到" in wh["note"], wh)
             ly = await pg.evaluate("()=>{const a=document.querySelector('.sw-acts').getBoundingClientRect(),n=document.querySelector('.sw-onv');return {bottom:Math.round(a.bottom),h:innerHeight,onv:!!n}}"); check("整段的說明疊在影片上，「存檔」「返回」都在畫面裡（使用者 2026-12-14 01:46：被擠到畫面外）", ly["onv"] and ly["bottom"] <= ly["h"], ly)
             dis = await pg.evaluate("()=>[...document.querySelectorAll('.sw-acts button')].filter(b=>b.disabled).map(b=>b.textContent)"); check("畫面裡沒有人：「骨架」「分析」灰掉（使用者 2026-12-14 01:58）", "骨架" in dis and "分析" in dis, dis)
-            await pg.locator(".sw-acts button", has_text="存檔").click(); await pg.wait_for_timeout(300); mb = await pg.locator(".sw-menu button").all_inner_texts(); check("整段的存檔選單只有「原始檔」和「取消」", mb == ["原始檔", "取消"], mb); await pg.screenshot(path=O + "raw.png")
+            await pg.locator(".sw-rsave").click(); await pg.wait_for_timeout(300); mb = await pg.locator(".sw-menu button").all_inner_texts(); check("整段的存檔選單只有「原始檔」和「取消」", mb == ["原始檔", "取消"], mb); await pg.screenshot(path=O + "raw.png")
             async with pg.expect_download(timeout=8000) as dl: await pg.locator(".sw-menu button", has_text="原始檔").click()
             d = await dl.value; lc = await pg.evaluate("()=>window.__swing.lastCut"); check("存下來的是整段原始錄影（剪接、第一格在 0 秒）", "原始" in d.suggested_filename and lc and lc.get("info") and lc["info"]["raw"], (d.suggested_filename, lc and lc.get("why")))
             await pg.locator(".sw-ov button", has_text="關閉").click(); await pg.wait_for_timeout(300)
