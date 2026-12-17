@@ -2,7 +2,7 @@
 
 三類：
   真實：每一洞都有洞號、發球台、旗桿，而且都不是推論的（gps／garmin／osm／web／aerial／manual／scorecard）
-  部分：有一部分洞有位置（其他只有計分卡或什麼都沒有）、洞號不明、或旗桿有一成以上是推論的
+  部分：可信度低（low）的洞超過三成、有一部分洞有位置（其他只有計分卡或什麼都沒有）、洞號不明、或旗桿有一成以上是推論的
   最低限度：沒有任何一洞的位置，只有球場範圍（＋計分卡）
 另外列：有沒有計分卡、碼數檢查不合幾洞、要人確認幾洞。
 輸出 markdown 表到標準輸出；data/course_model/_coverage.json 留一份。
@@ -30,11 +30,12 @@ def judge(short, row):
     card = bool(M.get("tees")) or any(fmt.card_yd(M, H) for H in M["holes"])
     bad = sum(1 for H in M["holes"] for t in fmt.items(H, "todo") if t["note"].startswith("碼數檢查"))
     todo = sum(1 for H in M["holes"] if fmt.items(H, "todo"))
+    low = sum(1 for H in pos if any(fmt.one(H, k)["src"] in ("aerial", "web") and fmt.one(H, k)["conf"] == "low" for k in ("pin", "tee")))   # 人點的、自己標低可信（洞序或位置是推的）
     if not have: k = "min"
-    elif have >= want and numbered and real >= 0.9 * have: k = "real"
+    elif have >= want and numbered and real >= 0.9 * have and low <= 0.3 * have: k = "real"
     else: k = "part"
     src = ",".join(s["id"] for s in M["sources"])
-    return {"class": k, "have": have, "want": want, "card": card, "bad": bad, "todo": todo, "src": src, "pin_real": real}
+    return {"class": k, "have": have, "want": want, "card": card, "bad": bad, "todo": todo, "src": src, "pin_real": real, "low": low}
 
 
 def main():
@@ -43,9 +44,9 @@ def main():
         j = judge(short, r); j.update(short=short, county=r["county"], played=bool(r["played"])); out.append(j)
         tot[j["class"]] += 1; hv += j["have"]; wt += j["want"]
     json.dump(out, open(os.path.join(OUT, "_coverage.json"), "w"), ensure_ascii=False, indent=1)
-    print("| 縣市 | 球場 | 打過 | 分類 | 有位置的洞 | 計分卡 | 碼數不合 | 要人確認的洞 | 來源 |\n|---|---|---|---|---|---|---|---|---|")
+    print("| 縣市 | 球場 | 打過 | 分類 | 有位置的洞 | 計分卡 | 碼數不合 | 低可信 | 要人確認的洞 | 來源 |\n|---|---|---|---|---|---|---|---|---|---|")
     for o in out:
-        print(f"| {o['county']} | {o['short']} | {'✓' if o['played'] else ''} | {NAME[o['class']]} | {o['have']}/{o['want']} | {'✓' if o['card'] else ''} | {o['bad'] or ''} | {o['todo'] or ''} | {o['src']} |")
+        print(f"| {o['county']} | {o['short']} | {'✓' if o['played'] else ''} | {NAME[o['class']]} | {o['have']}/{o['want']} | {'✓' if o['card'] else ''} | {o['bad'] or ''} | {o.get('low') or ''} | {o['todo'] or ''} | {o['src']} |")
     print(f"\n全台 {len(out)} 座：真實 {tot['real']}、部分 {tot['part']}、最低限度 {tot['min']}、沒有檔 {tot['none']}；"
           f"有計分卡 {sum(o['card'] for o in out)} 座；有位置的洞 {hv} / {wt}。")
 
