@@ -1,13 +1,13 @@
 [
  {
-  "class": "part",
-  "have": 16,
+  "class": "real",
+  "have": 18,
   "want": 18,
   "card": true,
   "bad": 0,
-  "todo": 2,
-  "src": "osm,web",
-  "pin_real": 16,
+  "todo": 0,
+  "src": "osm,web,aerial,inferred",
+  "pin_real": 18,
   "short": "臺灣",
   "county": "新北市",
   "played": false
@@ -52,14 +52,14 @@
   "played": false
  },
  {
-  "class": "part",
-  "have": 17,
+  "class": "real",
+  "have": 18,
   "want": 18,
   "card": true,
   "bad": 0,
-  "todo": 1,
-  "src": "gps,garmin,osm,web,inferred",
-  "pin_real": 17,
+  "todo": 0,
+  "src": "gps,garmin,osm,web,aerial,inferred",
+  "pin_real": 18,
   "short": "八里",
   "county": "新北市",
   "played": true
@@ -338,14 +338,14 @@
   "played": false
  },
  {
-  "class": "min",
-  "have": 0,
+  "class": "real",
+  "have": 18,
   "want": 18,
   "card": true,
-  "bad": 0,
-  "todo": 18,
-  "src": "osm,web",
-  "pin_real": 0,
+  "bad": 2,
+  "todo": 2,
+  "src": "osm,web,aerial,inferred",
+  "pin_real": 18,
   "short": "立益",
   "county": "新竹縣",
   "played": false
@@ -364,14 +364,14 @@
   "played": false
  },
  {
-  "class": "min",
-  "have": 0,
+  "class": "real",
+  "have": 18,
   "want": 18,
   "card": true,
-  "bad": 0,
-  "todo": 18,
-  "src": "osm,web",
-  "pin_real": 0,
+  "bad": 4,
+  "todo": 4,
+  "src": "osm,web,aerial,inferred",
+  "pin_real": 18,
   "short": "旭陽",
   "county": "新竹縣",
   "played": false
@@ -416,14 +416,14 @@
   "played": false
  },
  {
-  "class": "min",
-  "have": 0,
+  "class": "part",
+  "have": 16,
   "want": 27,
   "card": true,
   "bad": 0,
-  "todo": 27,
-  "src": "osm,web",
-  "pin_real": 0,
+  "todo": 11,
+  "src": "osm,web,inferred",
+  "pin_real": 16,
   "short": "台中國際",
   "county": "台中市",
   "played": false
@@ -572,14 +572,14 @@
   "played": false
  },
  {
-  "class": "part",
-  "have": 18,
+  "class": "real",
+  "have": 27,
   "want": 27,
   "card": true,
-  "bad": 0,
-  "todo": 9,
-  "src": "gps,garmin,osm,web",
-  "pin_real": 18,
+  "bad": 3,
+  "todo": 3,
+  "src": "gps,garmin,osm,web,aerial,inferred",
+  "pin_real": 27,
   "short": "斑芝花",
   "county": "台南市",
   "played": true
@@ -637,14 +637,14 @@
   "played": true
  },
  {
-  "class": "min",
-  "have": 0,
+  "class": "real",
+  "have": 18,
   "want": 18,
   "card": true,
-  "bad": 0,
-  "todo": 18,
-  "src": "osm,web",
-  "pin_real": 0,
+  "bad": 9,
+  "todo": 9,
+  "src": "osm,web,aerial,inferred",
+  "pin_real": 18,
   "short": "觀音山",
   "county": "高雄市",
   "played": false

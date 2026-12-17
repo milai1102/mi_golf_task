@@ -3,7 +3,7 @@
 - 計分卡：data/course_model/_cards/<簡稱>.txt（從官網讀下來的文字，格式見下面 parse_card；不存官網的圖）。
 - 手動點的位置：data/course_model/_place/<簡稱>.txt，一洞一行：
       A3 tee 24.88117,121.15700 pin 24.88387,121.15566 | aerial mid | 備註
-  （A3＝九洞區 A 的第 3 洞，只有一區就寫 3）。看空拍點的來源寫 aerial、對官網球道圖點的寫 web。
+  （A3＝九洞區 A 的第 3 洞，只有一區就寫 3）。轉彎的洞可以在中間加 `via 緯,經`（可以好幾個），碼數沿著折線量。看空拍點的來源寫 aerial、對官網球道圖點的寫 web。
 - 最低限度：球場範圍（OSM leisure=golf_course 的外框，沒有就中心點）＋每一洞的標準桿、碼數（計分卡；連計分卡都沒有就只有洞數）。
 
 自動檢查：有發球台和旗桿的洞，發球台到旗桿的路線長要在計分卡「最短那一色 −10%」到「最長那一色 +10%」之間，不然寫 todo。
@@ -68,9 +68,10 @@ def load_place(short):
         if not ln: continue
         f = [x.strip() for x in ln.split("|")]; t = f[0].split()
         m = re.match(r"^(.*?)(\d+)$", t[0]); key = (m.group(1), int(m.group(2)))
-        d = {}
+        d = {"via": []}
         for i in range(1, len(t) - 1, 2):
             if t[i] in ("tee", "pin"): a, b = t[i + 1].split(","); d[t[i]] = [float(a), float(b)]
+            elif t[i] == "via": a, b = t[i + 1].split(","); d["via"].append([float(a), float(b)])
         sc = (f[1].split() if len(f) > 1 else []) or ["aerial"]
         d["src"] = sc[0]; d["conf"] = sc[1] if len(sc) > 1 else fmt.DEF_CONF.get(sc[0], "mid"); d["note"] = f[2] if len(f) > 2 else ""
         out[key] = d
@@ -187,9 +188,11 @@ def apply_place(M, place, why, used):
         if H is None: continue
         if "tee" not in d or "pin" not in d: continue
         H["items"] = [x for x in H["items"] if not (x["kind"] == "todo" and x["note"].startswith("位置還沒有"))]
-        yd = round(dist_m(d["tee"], d["pin"]) / YD)
+        pts = [d["tee"]] + d.get("via", []) + [d["pin"]]
+        yd = round(polyline_len(pts) / YD)
         H["items"].append(item("tee", [d["tee"]], d["src"], d["conf"], note=d["note"] or "看空拍點的", attrs={"yd": yd}))
         H["items"].append(item("pin", [d["pin"]], d["src"], d["conf"], note="果嶺中心"))
+        if d.get("via"): H["items"].append(item("route", pts, d["src"], d["conf"], note="轉彎的洞：發球台 → 轉折點 → 旗桿"))
         if not fmt.items(H, "green"): H["items"].append(item("green", infer_green(d["pin"], d["tee"]), "inferred", note="以旗桿為中心的預設大小（28×24 公尺）"))
         used.update({d["src"], "inferred"}); why.append((nine, n, "發球台/旗桿", d["src"]))
 

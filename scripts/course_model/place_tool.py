@@ -16,6 +16,7 @@ import web
 from build import osm_load, tw_courses
 
 FONT = cv2.FONT_HERSHEY_SIMPLEX
+NINE = {"東": "E", "西": "W", "南": "S", "北": "N", "中": "C"}                # cv2 寫不出中文：圖上的區名換成英文字母
 
 
 def bbox(short):
@@ -83,9 +84,12 @@ def show(short, out):
         if "tee" not in d or "pin" not in d: continue
         a = P.px(*d["tee"]); b = P.px(*d["pin"])
         A = (int(a[0] * sc), int(a[1] * sc)); B = (int(b[0] * sc), int(b[1] * sc))
-        cv2.line(img, A, B, (255, 255, 255), 2); cv2.circle(img, A, 6, (255, 255, 255), -1); cv2.circle(img, B, 6, (255, 40, 40), -1)
-        cv2.putText(img, f"{nine}{k}", (A[0] + 6, A[1] + 6), FONT, 0.7, (0, 0, 0), 4); cv2.putText(img, f"{nine}{k}", (A[0] + 6, A[1] + 6), FONT, 0.7, (255, 255, 0), 2)
-        L = dist_m(d["tee"], d["pin"]) / YD
+        Q = [A] + [(int(P.px(*v)[0] * sc), int(P.px(*v)[1] * sc)) for v in d.get("via", [])] + [B]
+        for u, w in zip(Q, Q[1:]): cv2.line(img, u, w, (255, 255, 255), 2)
+        cv2.circle(img, A, 6, (255, 255, 255), -1); cv2.circle(img, B, 6, (255, 40, 40), -1)
+        cv2.putText(img, f"{NINE.get(nine, nine)}{k}", (A[0] + 6, A[1] + 6), FONT, 0.7, (0, 0, 0), 4); cv2.putText(img, f"{NINE.get(nine, nine)}{k}", (A[0] + 6, A[1] + 6), FONT, 0.7, (255, 255, 0), 2)
+        from common import polyline_len
+        L = polyline_len([d["tee"]] + d.get("via", []) + [d["pin"]]) / YD
         c = next((h for kk, h in cy.items() if kk[1] == k and (kk[0] == nine or not kk[0] or not nine)), None)
         ys = c["yd"] if c else {}
         ok = (0.9 * min(ys.values()) <= L <= 1.1 * max(ys.values())) if ys else None
