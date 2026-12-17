@@ -36,7 +36,8 @@ python3 tests/s10.py                                       # 跑單一個測試
 | 成績→我的（桿弟記的場次）：和 Python 逐洞一致、「我的｜範例」切換、桿弟「成績明細」的「儲存這一場」 | `python3 tests/myrounds_ref.py > /tmp/ref.json && node tests/myrounds_node.js /tmp/ref.json`、`MYR_URL=http://127.0.0.1:埠/reports/ myrounds.py dark 393`（360、1280、light 也跑） |
 | 資料與備份（匯出包了哪些鍵、清空再匯入一模一樣、桿弟場次合併、壞檔不動、定期提醒的時機、桿弟記完最後一洞問一次） | `BK_URL=http://127.0.0.1:PORT/reports backup.py dark 393`、`… light 360`、`… light 1280` |
 | 桿弟：長草、樹林出發（樹林、離球道很遠的長草不用長桿硬幹、推回球道寫在右下、面板預選推回的桿、球道照舊、沒有紀錄時長草長桿打折） | `CAD_URL=http://127.0.0.1:埠/reports/caddie.html punch.py dark 393`、`… light 360` |
-| 桿弟：記成績面板的「📋 貼上按鍵記的點」（iPhone 捷徑記的 MIGOLF 行：只收這一天、這一洞，照時間插進去、位置照 GPS、和按＋的那一桿 8 公尺 3 分鐘內不收、貼兩次不重複、剪貼簿沒有點時出現貼上框、成績照樣記完、匯出匯入） | `CAD_URL=http://127.0.0.1:埠/reports/caddie.html pastepts.py dark 393`、`… light 360`、`… light 1280` |
+| 桿弟：記成績面板的「📋 貼上揮桿紀錄」（iPhone 捷徑記的 MIGOLF 行：只收這一天、這一洞，照時間插進去、位置照 GPS、和按＋的那一桿 8 公尺 3 分鐘內不收、貼兩次不重複、剪貼簿沒有點時出現貼上框、成績照樣記完、匯出匯入） | `CAD_URL=http://127.0.0.1:埠/reports/caddie.html pastepts.py dark 393`、`… light 360`、`… light 1280` |
+| 桿弟：只用按鍵記點打一場（用網站裡真實打過的洞當答案：每一桿前按、果嶺上也按、有時按兩下、有時忘了按；記成績貼上 → 點 ON・推桿・步數 → 完成 → 下一洞）：抓到幾桿、推桿濾掉沒、成績對不對、球桿猜對幾成 | `python3 tests/btnround.py [場數] [dark\|light] [寬度] [種子]`（一場約 1–2 分鐘） |
 | 桿弟：果嶺前緣、後緣（遠的只寫旗桿、打得到果嶺改寫前後、越走越近、果嶺上不寫） | `greenfb.py dark 393`、`greenfb.py light 360` |
 | 桿弟：整場重演（12/1 楊梅 18 洞真實 GPS 與球桿，照「打完按＋→坐車→重新規劃→走到球邊再規劃→記成績」做，最後匯出匯入逐洞比對，約 10 分鐘，先告訴使用者） | `fullround.py dark 393`、`fullround.py light 360` |
 | 桿弟：一洞完整走一遍給人看（發球台按＋、選桿提示、坐球車往前距離跟著變、記成績提示下一步、取消），每一步截圖在 `/tmp/golf_tests/walk_*` | `walkthrough.py dark 393`、`walkthrough.py light 360` |

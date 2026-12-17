@@ -1,9 +1,10 @@
-# 2026-12-17 按鍵記的點：iPhone 捷徑每按一次動作按鈕記一行 MIGOLF,時間,緯度,經度[,誤差]，整個檔拷貝到剪貼板；
-# 記成績面板最上面「📋 貼上按鍵記的點」把這一天、這一洞的點照時間插進去。
+# 2026-12-17 按鍵記的點（畫面上叫「揮桿紀錄」）：iPhone 捷徑每按一次動作按鈕記一行 MIGOLF,時間,緯度,經度[,誤差]，整個檔拷貝到剪貼板；
+# 記成績面板最上面「📋 貼上揮桿紀錄」把這一天、這一洞的點照時間插進去。
 # 1. 剪貼簿：3 個新的點 → 3 桿、照時間排、位置對、src=btn、球桿暫定、實線（不是估的）
 # 2. 和按＋記的那一桿 8 公尺、3 分鐘內 → 不收；別洞的點 → 不收；別天的點 → 不收；亂碼不管
 # 3. 再貼一次 → 不重複；剪貼簿沒有點 → 出現貼上框，從框裡貼也一樣
 # 4. 記成績照樣完成，👉 引導照舊；重新載入還在；匯出的格式 ingest_caddie.py 吃得下
+# 5. 訊息只寫「抓到 N 桿」（這一洞的點，已經記過的也算）；球道圖上沒有貼上鍵（使用者 2026-12-17）
 # 用法：[CAD_URL=http://127.0.0.1:埠/reports/caddie.html] pastepts.py [dark|light] [寬度]　截圖在 /tmp/golf_tests/pastepts_*
 import asyncio, json, sys, os, math, socket, subprocess, tempfile, glob
 from datetime import datetime, timedelta, timezone
@@ -52,7 +53,7 @@ async def main():
         P1, P2, P4 = pt(H, 0.01), pt(H, 0.22, 6), pt(H, 0.8, -5)
         txt = "\n".join(["golf points", line(H, P1, now - timedelta(minutes=12)), "亂碼,MIGOLF,xx", line(H, P2, now - timedelta(minutes=7)),
                          line(H, pt(H, 0.45, 3), now + timedelta(seconds=40)),                       # 按＋那一桿：3 碼、40 秒 → 已經記過
-                         line(HO, pt(HO, 0.5), now + timedelta(minutes=2)),                          # 別洞
+                         line(HO, pt(HO, 0.5), now + timedelta(minutes=40)),                         # 別洞（這一洞打完之後；打這一洞的時間裡落在別洞＝球打到隔壁，算這一洞）
                          line(H, pt(H, 0.6), now - timedelta(days=1)),                               # 昨天
                          line(H, P4, now + timedelta(minutes=5), 7.3)]) + "\n"
         await pg.evaluate("t=>navigator.clipboard.writeText(t)", txt)
@@ -61,7 +62,7 @@ async def main():
         await pg.screenshot(path=O + "panel.png")
         await pg.locator(".cad-sheet .cad-paste .pbtn").click(); await pg.wait_for_timeout(600)
         msg = await pg.locator(".cad-sheet .cad-paste .pm").inner_text()
-        check("訊息：加了 3 桿・1 個已經記過・1 個不在這一洞", msg == "加了 3 桿・1 個已經記過・1 個不在這一洞", msg)
+        check("訊息：抓到 4 桿", msg == "抓到 4 桿", msg)
         await pg.screenshot(path=O + "pasted.png")
         r1 = await store(); s = r1['s']
         check("4 桿，照時間排", len(s) == 4 and [z['t'] for z in s] == sorted(z['t'] for z in s), [z['t'] for z in s])
@@ -76,24 +77,24 @@ async def main():
         # 再貼一次：不重複
         await pg.locator(".cad-sheet .cad-paste .pbtn").click(); await pg.wait_for_timeout(600)
         msg2 = await pg.locator(".cad-sheet .cad-paste .pm").inner_text(); r2 = await store()
-        check("再貼一次不重複", len(r2['s']) == 4 and msg2 == "4 個已經記過・1 個不在這一洞", (len(r2['s']), msg2))
+        check("再貼一次不重複、照樣寫抓到 4 桿", len(r2['s']) == 4 and msg2 == "抓到 4 桿", (len(r2['s']), msg2))
         # 剪貼簿沒有點：出現貼上框；框裡貼一個新的點
         await pg.evaluate("t=>navigator.clipboard.writeText(t)", "hello")
         await pg.locator(".cad-sheet .cad-paste .pbtn").click(); await pg.wait_for_timeout(500)
         msg3 = await pg.locator(".cad-sheet .cad-paste .pm").inner_text()
-        check("剪貼簿沒有點：寫「剪貼簿裡沒有按鍵記的點」、出現貼上框", msg3 == "剪貼簿裡沒有按鍵記的點" and await pg.locator(".cad-sheet .cad-paste textarea").count() == 1, msg3)
+        check("剪貼簿沒有點：寫「剪貼簿裡沒有揮桿紀錄」、出現貼上框", msg3 == "剪貼簿裡沒有揮桿紀錄" and await pg.locator(".cad-sheet .cad-paste textarea").count() == 1, msg3)
         await pg.screenshot(path=O + "textarea.png")
-        P5 = pt(H, 0.93, 4)
+        P5 = pt(H, 0.85, 4)
         await pg.locator(".cad-sheet .cad-paste textarea").fill(txt + line(H, P5, now + timedelta(minutes=9)) + "\n")
         await pg.locator(".cad-sheet .cad-paste .padd").click(); await pg.wait_for_timeout(500)
         msg4 = await pg.locator(".cad-sheet .cad-paste .pm").inner_text(); r3 = await store()
-        check("貼上框：只加新的那一點", len(r3['s']) == 5 and msg4.startswith("加了 1 桿") and r3['s'][4].get('src') == 'btn', (len(r3['s']), msg4))
+        check("貼上框：只加新的那一點", len(r3['s']) == 5 and msg4 == "抓到 5 桿" and r3['s'][4].get('src') == 'btn', (len(r3['s']), msg4))
         check("貼完框收起來", await pg.locator(".cad-sheet .cad-paste textarea").count() == 0)
         only_other = "\n".join([line(H, pt(H, 0.5), now - timedelta(days=2))])
         await pg.evaluate("t=>navigator.clipboard.writeText(t)", only_other)
         await pg.locator(".cad-sheet .cad-paste .pbtn").click(); await pg.wait_for_timeout(500)
         msg5 = await pg.locator(".cad-sheet .cad-paste .pm").inner_text()
-        check("只有別天的點：寫「沒有 M/D 的點」", msg5.startswith("沒有 ") and msg5.endswith(" 的點") and len((await store())['s']) == 5, msg5)
+        check("只有別天的點：寫「沒有抓到這一洞的桿」", msg5 == "沒有抓到這一洞的桿" and len((await store())['s']) == 5, msg5)
         # 記成績照樣完成
         need = await pg.evaluate("()=>[...document.querySelectorAll('.cad-sheet .lab.needl')].map(x=>x.textContent)")
         check("👉 引導照舊在推桿（ON 已經照桿數猜好）", need and "推桿" in need[0], need)
@@ -103,6 +104,7 @@ async def main():
         await pg.locator(".cad-sheet .finbar .ok").click(); await pg.wait_for_timeout(600)
         r4 = await store(); check("成績記好（ON、推桿）", r4.get('on') and r4.get('putts') == 2 and len(r4['s']) == 5, {k: r4.get(k) for k in ('on', 'putts', 'steps')})
         circ = await pg.evaluate("()=>[...document.querySelectorAll('.cad-map svg circle')].filter(c=>c.getAttribute('stroke-dasharray')).length")
+        check("球道圖上沒有貼上鍵", await pg.locator(".cad-map .cad-pst").count() == 0)
         await pg.screenshot(path=O + "map.png")
         await pg.reload(); await pg.wait_for_timeout(3000); r5 = await store()
         check("重新載入還在、src 留著", len(r5['s']) == 5 and sum(1 for z in r5['s'] if z.get('src') == 'btn') == 4, [z.get('src') for z in r5['s']])
