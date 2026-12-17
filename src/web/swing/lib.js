@@ -78,7 +78,7 @@
   ST.lib = LIB;
 
   /* 從影片庫開一段：和剛錄完一樣交給 open()（帶著錄影中算好的姿勢，不用重掃），進原本的回看 */
-  const libOpen = async id => { const m = await LIB.meta(id), f = m ? await LIB.file(id) : null; if (!m || !f) return false;
+  const libOpen = async id => { ST.libNb = null; const m = await LIB.meta(id), f = m ? await LIB.file(id) : null; if (!m || !f) return false;
     if (ST.camSuspend) { try { ST.camSuspend(); } catch (e) {} } root.querySelectorAll(".sw-lib").forEach(e => e.remove());
     ST.camSecs = m.secs; ST.camCuts = m.cuts || []; ST.camZoom = m.zoom || 1; ST.camAim = m.aim || null; ST.camTilt = m.tilt || null; ST.cam = Object.assign(ST.cam || {}, { fps: m.fps || 30, fpsReal: m.fps || 30 });
     ST.liveRes = m.live && m.live.samples ? Object.assign({}, m.live, { samples: m.live.samples.slice(), gaps: (m.live.gaps || []).map(g => g.slice()) }) : null;
@@ -86,13 +86,16 @@
     ST.logMark = MILOG.mark(); try { await open(f, true); } catch (e) { console.error(e); dlog("影片庫開不了", String(e && e.message || e).slice(0, 80)); ST.libOpening = false; libShow(); return false; } ST.libOpening = false;
     if (ST.libCur === id && ST.vids.length) { const n = ST.items.filter(x => !x.whole).length; if (n !== m.n) LIB.patch(id, { n }); } return true; };
 
-  /* 刪掉一段影片前的確認（使用者 2026-12-16：錄錯的要能直接刪）。瀏覽頁長按卡片、回看的「刪除影片」共用；還沒存到相簿的多一行提醒。
+  /* 刪掉一段影片前的確認（使用者 2026-12-16：錄錯的要能直接刪）。瀏覽頁長按卡片、選取→刪除用（回看的「刪除整段」2026-12-17 拿掉）；還沒存到相簿的多一行提醒。
      確定之後先停掉還在排隊算的（LIB.del 之後 patch 不會寫回、TJREC.after 看 LIB.dead 就停），再刪 */
   const libDelAsk = (host, m, done) => { root.querySelectorAll(".sw-lmodal").forEach(e => e.remove()); const mo = h("div", "sw-lmodal sw-ldel", host), c = h("div", "", mo); h("b", "", c, "確定刪除這段影片嗎？"); if (!m.saved) h("small", "", c, "這段還沒存到相簿，刪了就沒有了");
     const ok = h("button", "sw-lok", c, "刪除"), no = h("button", "sw-lno", c, "取消"); ok.type = no.type = "button"; no.addEventListener("click", () => mo.remove());
     ok.addEventListener("click", async () => { ok.disabled = no.disabled = true; try { await LIB.del(m.id); if (ST.tjPre && ST.tjPre.id === m.id) ST.tjPre = null; dlog("影片庫", { del: 1, saved: !!m.saved }); } catch (e) { dlog("影片庫刪不掉", String(e && e.message || e).slice(0, 80)); } mo.remove(); done(); }); return mo; };
-  /* 回看的「刪除影片」：刪掉正在看的這一段（從影片庫進來的才有），回到瀏覽 */
-  ST.libDelCur = async () => { const id = ST.libCur; if (id == null) return; const m = (await LIB.meta(id)) || { id, saved: 0 }; libDelAsk(root, m, () => { if (ST.libCur === id) { if (ST.libVia === "list") libShow(null, "刪了 1 段"); else libOrigin(); } }); };
+  /* 回看的「‹」「›」跨段（使用者 2026-12-17）：影片庫照錄影時間排，‹＝錄得比較早的上一段、›＝比較晚的下一段。鄰居照這一段記一次（每換一桿都 build，不每次讀整個影片庫） */
+  ST.libNbr = async id => { if (ST.libNb && ST.libNb.id === id) return ST.libNb; const L = await LIB.list(), i = L.findIndex(m => m.id === id); const r = { id, next: i > 0 ? L[i - 1] : null, prev: i >= 0 && i < L.length - 1 ? L[i + 1] : null }; if (ST.libCur === id) ST.libNb = r; return r; };
+  /* 換到相鄰的一段：和從清單點開一樣（libOpen，ST.libVia／libFrom 不動）；往前（d<0）停在那一段的最後一桿；中間淡淡寫「下一段 17:05」 */
+  ST.libStep = async (m, d) => { ST.libStepping = true; ST.libAtEnd = d < 0; dlog("回看換段", { d, n: m.n }); let ok = false; try { ok = await libOpen(m.id); } finally { ST.libAtEnd = false; ST.libStepping = false; }
+    if (ok && ST.libCur === m.id) { const t = new Date(m.t), z = x => String(x).padStart(2, "0"); stage.querySelectorAll(".sw-segfl").forEach(e => e.remove()); const e = h("div", "sw-segfl", stage, `${d > 0 ? "下一段" : "上一段"} ${z(t.getHours())}:${z(t.getMinutes())}`); setTimeout(() => e.remove(), 1600); } return ok; };
   /* 返回＝回到上一層，從哪裡來就回哪裡（使用者 2026-12-16：所有的邏輯行為必須很一致）。ST.libFrom＝最外層（"cam" 相機／"home" 主畫面），ST.libVia＝回看是從哪裡打開的（"list" 瀏覽清單／"direct" 相機左下角的縮圖）。
      回看的「全部影片」是把回看換成清單（不是再疊一層），所以清單的返回回到最外層 */
   const libCamOn = () => !!(ST.camKeep && ST.camKeep.stream && ST.camKeep.stream.getVideoTracks().some(t => t.readyState === "live"));

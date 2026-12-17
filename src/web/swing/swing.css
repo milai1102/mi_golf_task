@@ -473,9 +473,7 @@
 .sw-nav .sw-nback{padding:0 14px 0 8px;font-size:15px;font-weight:700}
 .sw-nav .sw-nback svg{width:20px;height:20px}
 .sw-nav .sw-nall{padding:0 14px;font-size:15px;font-weight:700}
-.sw-nav .sw-ntrash{width:40px;padding:0;color:#dc2626}
 .sw-panel .sw-nav{margin-bottom:10px}
-.sw-nav .sw-ntrash{width:auto;padding:0 12px;display:inline-flex;align-items:center;gap:4px;font-weight:700}.sw-nav .sw-ntrash svg{width:18px;height:18px}.sw-nav .sw-ntrash span{white-space:nowrap}
 .sw-del1{color:#fff;background:rgba(185,28,28,.72);border-color:rgba(255,255,255,.55)}
 .sw-tjno{position:absolute;left:8px;top:8px;z-index:2;font-size:12px;font-weight:700;color:rgba(255,255,255,.75);background:rgba(0,0,0,.28);padding:3px 8px;border-radius:7px;pointer-events:none}
 .sw-ltop{position:sticky;top:var(--tabh,0px);z-index:6;background:var(--page);margin:-10px -12px 0;padding:10px 12px 2px}
@@ -489,3 +487,15 @@
 .sw-stage.sbar .sw-ibar{top:46px;grid-template-columns:repeat(3,minmax(0,1fr))}
 .sw-stage.sbar .sw-ibar .c1{display:none}
 .sw-ibar.pre{visibility:hidden!important}
+.sw-stage .sw-step{position:absolute;top:50%;transform:translateY(-50%);z-index:3;width:44px;height:44px;padding:0;border-radius:50%;border:1px solid rgba(255,255,255,.4);background:rgba(0,0,0,.5);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation;transition:opacity .2s;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+.sw-stage .sw-step[hidden]{display:none}
+.sw-stage .sw-step.prev{left:6px}.sw-stage .sw-step.next{right:6px}
+.sw-stage .sw-step svg{width:24px;height:24px;display:block;fill:none;stroke:#fff;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
+.sw-stage .sw-step:active{background:rgba(0,0,0,.7)}
+.sw-stage.kon .sw-step.prev{left:64px}
+.sw-stage.sw-pl .sw-step{opacity:0;pointer-events:none}
+@media (hover:hover) and (pointer:fine){.sw-stage.sw-pl:hover .sw-step{opacity:1;pointer-events:auto}}
+.sw-stage.cmp .sw-step,.sw-stage.x-full .sw-step,.sw-stage.x-menu .sw-step,.sw-stage.x-ov .sw-step{display:none}
+.sw-segfl{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:4;padding:9px 18px;border-radius:999px;background:rgba(0,0,0,.62);color:#fff;font-size:17px;font-weight:800;white-space:nowrap;pointer-events:none;animation:swSegfl 1.6s ease forwards}
+@keyframes swSegfl{0%{opacity:0}12%{opacity:1}70%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.sw-segfl{animation:none}}

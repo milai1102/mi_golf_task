@@ -1,4 +1,4 @@
-"""刪除影片（使用者 2026-12-16：瀏覽影片裡錄錯的要能直接刪）：瀏覽頁長按卡片／右鍵、回看的「刪除影片」，以及刪掉還在背景算軌跡的那一段。
+"""刪除影片（使用者 2026-12-16：瀏覽影片裡錄錯的要能直接刪）：瀏覽頁長按卡片／右鍵（回看的「刪除整段」2026-12-17 拿掉），以及刪掉還在背景算軌跡的那一段。
     python3 tests/swing_libdel.py 影片.y4m [dark|light] [寬度]     # y4m 同 swing_flow.py；先在專案根目錄開 python3 -m http.server 8765（或設 SWING_PORT）。約 1.5 分鐘，截圖在 /tmp/swing_libdel_*.png"""
 import asyncio, sys, os
 from playwright.async_api import async_playwright
@@ -50,20 +50,16 @@ async def main():
         await pg.evaluate("async()=>{const L=window.__swing.lib,a=await L.list();await L.patch(a[0].id,{saved:Date.now()})}"); await pg.locator(".sw-lback").click(); await pg.locator(".sw-rec:not([disabled])").wait_for(timeout=15000); await pg.wait_for_timeout(600); await pg.locator(".sw-lthumb").click(); await pg.locator(".sw-nall").wait_for(timeout=120000); await pg.locator(".sw-nall").click(); await pg.locator(".sw-lcard").first.wait_for(timeout=8000); await pg.wait_for_timeout(300)
         if await pg.locator(".sw-lmodal").count(): await pg.locator(".sw-lmodal .sw-lno").click()
         await pg.locator(".sw-lcard.saved").first.click(button="right"); await pg.wait_for_timeout(300); tx = await pg.locator(".sw-lmodal").inner_text(); check("已經存到相簿的：不寫「刪了就沒有了」", "確定刪除" in tx and "刪了就沒有了" not in tx, tx); await pg.locator(".sw-lmodal .sw-lno").click()
-        # 回看的垃圾桶：好幾桿時先問「這一桿／整段影片」，選整段＝同一個確認框
-        async def TRASH():
-            await pg.locator(".sw-nav .sw-ntrash").click(); await pg.wait_for_timeout(200)
-            if await pg.locator(".sw-dq").count(): await pg.locator(".sw-dq .sw-dyes", has_text="整段影片").click()
+        # 回看沒有「刪除整段」（使用者 2026-12-17：刪除很少在用，要刪除乾脆到外面去刪除）；整段在暫存區刪
         await pg.locator(".sw-lcard").last.click(); await pg.locator(".sw-acts").wait_for(timeout=120000); await pg.wait_for_timeout(800)
         acts = await pg.evaluate("()=>[...document.querySelectorAll('.sw-acts button')].filter(b=>b.style.display!=='none').map(b=>({t:b.textContent,ok:b.scrollWidth<=b.clientWidth+1&&b.scrollHeight<=b.clientHeight+1,r:b.getBoundingClientRect().right<=innerWidth}))")
         check("回看最下面那一排只剩工具（沒有返回、刪除），每一顆的字都沒有被截斷、沒有超出畫面", not any(a["t"] in ("返回", "刪除影片", "暫存區") for a in acts) and all(a["ok"] and a["r"] for a in acts), acts); await pg.screenshot(path=O + "review.png")
-        check("垃圾桶在影片上方的細列", await pg.locator(".sw-nav .sw-ntrash").is_visible())
-        await TRASH(); await pg.wait_for_timeout(300); tx = await pg.locator(".sw-lmodal").inner_text(); await pg.screenshot(path=O + "review_ask.png")
-        check("垃圾桶 → 整段影片：同一個確認框", "確定刪除這段影片嗎" in tx and "還沒存到相簿" in tx, tx); await pg.locator(".sw-lmodal .sw-lno").click(); await pg.wait_for_timeout(200)
-        check("取消：還在回看、沒刪", await pg.locator(".sw-acts").is_visible() and await nlib() == 2)
-        await TRASH(); await pg.wait_for_timeout(200); await pg.locator(".sw-lmodal .sw-lok").click(); await pg.locator(".sw-lib").wait_for(timeout=8000); await pg.wait_for_timeout(700)
+        nv = await pg.evaluate("()=>({trash:document.querySelectorAll('.sw-ntrash').length,txt:[...document.querySelectorAll('.sw-nav button')].map(b=>b.textContent)})")
+        check("回看上方細列沒有「刪除整段」", nv["trash"] == 0 and not any("刪除" in t for t in nv["txt"]), nv)
+        await pg.locator(".sw-nback").click(); await pg.locator(".sw-lcard").first.wait_for(timeout=8000); await pg.wait_for_timeout(300)
+        await pg.locator(".sw-lcard").first.click(button="right"); await pg.wait_for_timeout(300); await pg.locator(".sw-lmodal .sw-lok").click(); await pg.wait_for_timeout(700)
         t = await pg.locator(".sw-ltoast").text_content() if await pg.locator(".sw-ltoast").count() else ""; await pg.screenshot(path=O + "after.png")
-        check("確定：回到瀏覽頁、清單少一張、寫「刪了 1 段」、不再問存相簿", await cards() == 1 and await nlib() == 1 and "刪了 1 段" in t and await pg.locator(".sw-lmodal").count() == 0, (await cards(), t))
+        check("回到暫存區刪整段：清單少一張、寫「刪了 1 段」", await cards() == 1 and await nlib() == 1 and "刪了 1 段" in t and await pg.locator(".sw-lmodal").count() == 0, (await cards(), t))
         live = await pg.evaluate("()=>!!(window.__swing.camKeep&&window.__swing.camKeep.stream.getVideoTracks().some(t=>t.readyState==='live'))"); await pg.locator(".sw-lback").click(); await pg.locator(".sw-rec:not([disabled])").wait_for(timeout=15000)
         check("相機留著：返回相機不用再要權限", live and await pg.evaluate("()=>navigator.mediaDevices.__n") == g0, (live, g0))
         await pg.wait_for_timeout(1500); check("沒有程式錯誤", not errs, errs); print("全部通過" if not fails else f"失敗 {len(fails)} 項：{fails}"); await b.close()
