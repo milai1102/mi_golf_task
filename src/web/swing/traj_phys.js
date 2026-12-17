@@ -13,7 +13,23 @@
     for (let x = 0; x < w; x++) { let run = 0, y = 0; while (y < h && (m[y * w + x] || run < 3)) { run = m[y * w + x] ? 0 : run + 1; y++; } const r = (y - run) * k; if (r > 0.15 * H && r < 0.8 * H) rows.push(r); }
     if (rows.length <= 0.3 * w) return null; rows.sort((a, b) => a - b); const q = 0.8 * (rows.length - 1), lo = Math.floor(q), hi = Math.min(rows.length - 1, lo + 1); return rows[lo] + (rows[hi] - rows[lo]) * (q - lo);
   };
-  const cam = (r, dyh) => { const H = r.H, W = r.W, f = 0.79 * H * (r.zoom && r.zoom < 1 ? 0.7 : 1), pxm = r.g.h / 1.55, bx = r.tee[0], by = r.tee[1]; let yh = r.sky || H / 2; let ch = r.camHfix || Math.min(1.6, Math.max(0.7, (by - yh) / pxm)); yh = by - ch * pxm; yh += (dyh || 0) * H; ch = (by - yh) / pxm; return { f, pxm, Z0: f / pxm, cx: W / 2, yh, camH: ch, bx, by, X0: (bx - W / 2) / pxm, W, H }; };
+  /* 遠方草地的上緣（使用者 2026-12-17：有屋頂的練習場看不到天空）：畫面左右兩條（人站在中間）從 0.4 往下找，第一個連續幾列大半是綠色的地方。兩邊差太多就不信。bg 是 RGBA */
+  TJ.grass = (bg, W, H) => {
+    const k = 4, w = (W / k) | 0, y0 = Math.floor(0.4 * H / k), y1 = Math.floor(0.82 * H / k), run = Math.max(3, Math.round(0.008 * H / k)), got = [];
+    for (const [a, b] of [[0.02, 0.23], [0.72, 0.98]]) { const x0 = Math.floor(a * w), x1 = Math.floor(b * w), fr = [];
+      for (let y = y0; y < y1; y++) { let g = 0; for (let x = x0; x < x1; x++) { const p = ((y * k) * W + x * k) * 4, r = bg[p], gg = bg[p + 1], bb = bg[p + 2], v = Math.max(r, gg, bb), mn = Math.min(r, gg, bb), c = v - mn; if (v <= 50 || c * 255 <= 60 * v) continue; let hh = v === r ? 60 * ((gg - bb) / c) : v === gg ? 60 * ((bb - r) / c + 2) : 60 * ((r - gg) / c + 4); if (hh < 0) hh += 360; if (hh > 56 && hh < 150) g++; } fr.push(g / Math.max(1, x1 - x0)); }
+      for (let i = 0; i + run <= fr.length; i++) { let ok = true; for (let j = i; j < i + run; j++) if (fr[j] <= 0.6) { ok = false; break; } if (ok) { got.push((y0 + i) * k); break; } } }
+    if (!got.length) return null; if (got.length === 2 && Math.abs(got[0] - got[1]) > 0.03 * H) return null; return got.reduce((x, y) => x + y, 0) / got.length;
+  };
+  /* 地平線在畫面哪一列（2026-12-17，#340）：看得到天空用天空；看不到（有屋頂的練習場、室內）就用錄影時記的手機仰角：地平線＝畫面中間＋焦距×tan(仰角)（正＝鏡頭往上，地平線往下）；
+     沒有仰角、左右傾太大，或和遠方草地的上緣差太多（感應器的正負號不對之類），用草地的上緣；都沒有回傳 null（照舊當相機水平）。k＝地平線可以挪多少（畫面高的比例） */
+  TJ.horizon = (a, sky, gr) => {
+    const H = a.H, f = 0.79 * H * (a.zoom && a.zoom < 1 ? 0.7 : 1), t = a.tilt; if (sky != null) return { y: sky, how: "sky", k: 0.02 };
+    const ty = t && isFinite(t[0]) && Math.abs(t[0]) <= 30 && !(Math.abs(t[1] || 0) > 8) ? H / 2 + f * Math.tan(rad(t[0])) : null;
+    if (ty != null && ty > 0.3 * H && ty < 0.88 * H && (gr == null || Math.abs(ty - gr) <= 0.05 * H)) return { y: ty, how: "tilt", k: 0.02, gr };
+    if (gr != null) return { y: gr, how: "grass", k: 0.03, ty }; return null;
+  };
+  const cam = (r, dyh) => { const H = r.H, W = r.W, f = 0.79 * H * (r.zoom && r.zoom < 1 ? 0.7 : 1), pxm = r.g.h / 1.55, bx = r.tee[0], by = r.tee[1]; let yh = r.sky || H / 2; let ch = r.camHfix || Math.min(r.sky ? 2.0 : 1.6, Math.max(r.sky ? 0.4 : 0.7, (by - yh) / pxm)); yh = by - ch * pxm; yh += (dyh || 0) * H; ch = (by - yh) / pxm; return { f, pxm, Z0: f / pxm, cx: W / 2, yh, camH: ch, bx, by, X0: (bx - W / 2) / pxm, W, H }; };
   /* 飛行：回傳每 dt 一點的 t、x（右）、y（上）、z（前）；落地就停 */
   const sim = (s, th, ph, kl, tmax, ground, side) => {
     const dt = 0.01; let vx = s * Math.cos(th) * Math.sin(ph), vy = s * Math.sin(th), vz = s * Math.cos(th) * Math.cos(ph), x = 0, y = 0, z = 0, t = 0; const n = Math.ceil(tmax / dt) + 3, T = new Float64Array(n), X = new Float64Array(n), Y = new Float64Array(n), Z = new Float64Array(n); let m = 1; side = side || 0;
@@ -39,7 +55,7 @@
   };
   /* 球離兩腳中間多遠 ÷ 站姿高度 → 這種站姿通常的初速、起飛角（平均、標準差）。不是量到的 */
   const interp = (x, xs, ys) => { if (x <= xs[0]) return ys[0]; for (let i = 1; i < xs.length; i++) if (x <= xs[i]) return ys[i - 1] + (ys[i] - ys[i - 1]) * (x - xs[i - 1]) / (xs[i] - xs[i - 1]); return ys[ys.length - 1]; };
-  TJ.priorOf = rho => rho < 0.37 ? { s: [11, 6], th: [22, 14], kind: "chip" } : { s: [interp(rho, [0.37, 0.42, 0.49, 0.61, 0.70], [38, 46, 54, 62, 64]), 6], th: [interp(rho, [0.37, 0.42, 0.49, 0.61, 0.70], [26, 20, 15, 12, 12]), 4.5], kind: "full" };
+  TJ.priorOf = (rho, P) => { P = P || { rho: [0.37, 0.42, 0.49, 0.61, 0.70], v: [38, 46, 54, 62, 64], th: [26, 20, 15, 12, 12], sv: 6, sth: 4.5 }; return rho < P.rho[0] ? { s: [11, 6], th: [22, 14], kind: "chip" } : { s: [interp(rho, P.rho, P.v), P.sv], th: [interp(rho, P.rho, P.th), P.sth], kind: "full" }; };
   /* 手持的相機會晃：用地平線附近那一條和擊球前的畫面比，算那一格整張畫面移了多少（縮小後由粗到細對位）。對不上回傳 null */
   const band = (g, W, y0, y1, k) => { const w = (W / k) | 0, h = ((y1 - y0) / k) | 0, o = new Float32Array(w * h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { let s = 0; for (let dy = 0; dy < k; dy++) { const p = (y0 + y * k + dy) * W + x * k; for (let dx = 0; dx < k; dx++) s += g[p + dx]; } o[y * w + x] = s / (k * k); } return { a: o, w, h }; };
   const half = b => { const w = b.w >> 1, h = b.h >> 1, o = new Float32Array(w * h); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const p = 2 * y * b.w + 2 * x; o[y * w + x] = (b.a[p] + b.a[p + 1] + b.a[p + b.w] + b.a[p + b.w + 1]) / 4; } return { a: o, w, h }; };
@@ -65,15 +81,16 @@
   /* 停在同一個地方的點不是球：連續 4 點以上、0.1 秒以上幾乎沒動的整段拿掉 */
   const moving = (P, S) => { const keep = P.map(() => true); let i = 0; while (i < P.length - 3) { let j = i + 1; while (j < P.length && Math.hypot(P[j][1] - P[i][1], P[j][2] - P[i][2]) < Math.max(1.5 * S, 12 * (P[j][0] - P[i][0]))) j++; if (j - i >= 4 && P[j - 1][0] - P[i][0] >= 0.1) { for (let k = i; k < j; k++) keep[k] = false; i = j; } else i++; } return keep; };
   TJ.moving = moving;
-  TJ.fitPhys = (r, pts, tl, freeT, prior, wp) => {
+  TJ.fitPhys = (r, pts, tl, freeT, prior, wp, fixV) => {
+    /* fixV：初速固定（資料定不出初速時，照這種球桿的常態），其他照樣配 */ const fx = z => (fixV ? [fixV].concat(z.slice(1)) : z);
     wp = wp == null ? 0.15 : wp; const C = cam(r, 0), S = r.S || 1; let P = pts.map(p => [p[0], p[1], p[2]]); if (freeT) { const k = moving(P, S); P = P.filter((p, i) => k[i]); } const long_ = P[P.length - 1][0] - P[0][0] > 0.8, tolOf = Q => Q.map(p => Math.max(3 * S, 0.012 * Math.hypot(p[1] - C.bx, p[2] - C.by))), tol = tolOf(P);
     const model = (x, Q) => { const kl = long_ ? x[4] : KL0, t0 = freeT ? x[3] : tl, Cc = cam(r, x[5]); let tm = -1e9; for (const p of Q) if (p[0] > tm) tm = p[0]; const T = sim(x[0], x[1], x[2], kl, Math.max(0.05, tm - t0 + 0.03), false, x[6]), out = []; for (const p of Q) { const t = p[0] - t0; let i = Math.floor(t / 0.01); if (t <= 0) { out.push(projAt(Cc, T, 0)); continue; } if (i >= T.n - 1) { out.push(projAt(Cc, T, T.n - 1)); continue; } const a = projAt(Cc, T, i), b = projAt(Cc, T, i + 1), u = (t - T.T[i]) / (T.T[i + 1] - T.T[i]); out.push([a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u]); } return out; };
     const dataLoss = (x, Q, tq) => { const m = model(x, Q); let s = 0; for (let i = 0; i < Q.length; i++) { const rr = Math.hypot(m[i][0] - Q[i][1], m[i][1] - Q[i][2]) / tq[i]; s += Math.log1p(rr * rr); } return s / Q.length; };
     wp = P.length < 12 ? wp : wp * (12 / P.length) * (12 / P.length);
     /* 穩健的誤差＋合理範圍的懲罰：地平線可以上下挪一點，起飛角太低、球速太快都要付代價；線索少的時候球桿常態把它拉住 */
     const loss = (x, Q, tq) => {
-      Q = Q || P; tq = tq || tol; if (!(1.5 < x[0] && x[0] < 90 && 0.02 < x[1] && x[1] < 1.25 && Math.abs(x[2]) < 0.7 && Math.abs(x[5]) < 0.2 && Math.abs(x[6]) < 3.5) || (freeT && !(-0.15 < x[3] && x[3] < 0.1)) || (long_ && !(0.001 <= x[4] && x[4] <= 0.0055))) return 1e9;
-      const e8 = Math.max(0, (rad(8) - x[1]) / rad(4)); return dataLoss(x, Q, tq) + 0.1 * (x[6] / 1.5) * (x[6] / 1.5) + 0.3 * Math.pow(x[5] / (r.sky ? 0.02 : 0.06), 2) + (long_ ? 0.15 * Math.pow((x[4] - KL0) / 0.0012, 2) : 0) + 0.2 * e8 * e8 + (prior ? wp * (Math.pow((x[0] - prior.s[0]) / prior.s[1], 2) + Math.pow((deg(x[1]) - prior.th[0]) / prior.th[1], 2)) : 0.2 * Math.pow(Math.max(0, (x[0] - 72) / 8), 2));
+      x = fx(x); Q = Q || P; tq = tq || tol; if (!(1.5 < x[0] && x[0] < 90 && 0.02 < x[1] && x[1] < 1.25 && Math.abs(x[2]) < 0.7 && Math.abs(x[5]) < 0.2 && Math.abs(x[6]) < 3.5) || (freeT && !(-0.15 < x[3] && x[3] < 0.1)) || (long_ && !(0.001 <= x[4] && x[4] <= 0.0055))) return 1e9;
+      const e8 = Math.max(0, (rad(8) - x[1]) / rad(4)); return dataLoss(x, Q, tq) + 0.1 * (x[6] / 1.5) * (x[6] / 1.5) + 0.3 * Math.pow(x[5] / (r.sky ? r.hzK || 0.02 : 0.06), 2) + (long_ ? 0.15 * Math.pow((x[4] - KL0) / 0.0012, 2) : 0) + 0.2 * e8 * e8 + (prior ? wp * (Math.pow((x[0] - prior.s[0]) / prior.s[1], 2) + Math.pow((deg(x[1]) - prior.th[0]) / prior.th[1], 2)) : 0.2 * Math.pow(Math.max(0, (x[0] - 72) / 8), 2));
     };
     /* 先用線性的式子估起點：U(1+ct)=at、Y(1+ct)=bt+et² */
     let best = null; const inits = [], e = 0.5 * G_ * C.pxm, Q0 = P.filter(p => p[0] <= P[0][0] + 0.5), t0s = []; if (freeT) for (let t = -0.12; t < 0.07 - 1e-9; t += (TJ.PH && TJ.PH.t0 || 0.01)) t0s.push(t); else t0s.push(tl);
@@ -81,14 +98,14 @@
     const tryIt = (x0, st, it) => { const [x, fv] = nm(z => loss(z), x0, st, it); if (!best || fv < best[1]) best = [x, fv]; };
     for (const x0 of inits) tryIt(x0, [x0[0] * 0.15, 0.08, 0.04, 0.01, 0.001, 0.02, 2.0], 140);
     for (const s0 of (TJ.PH && TJ.PH.s0 || [6, 12, 25, 45, 65])) for (const th0 of [0.2, 0.45, 0.8]) tryIt([s0, th0, 0, tl, KL0, 0, 0], [s0 * 0.3, 0.15, 0.08, 0.03, 0.002, 0.03, 2.0], 160);
-    let [x] = nm(z => loss(z), best[0], [best[0][0] * 0.1, 0.05, 0.03, 0.01, 0.001, 0.01, 1.0], 500);
+    let x = fx(nm(z => loss(z), best[0], [best[0][0] * 0.1, 0.05, 0.03, 0.01, 0.001, 0.01, 1.0], 500)[0]);
     /* 尾巴被別的東西帶走的切掉：連三格離曲線太遠之後的都不要，再配一次 */
     const resid = z => { const m = model(z, P); return P.map((p, i) => Math.hypot(m[i][0] - p[1], m[i][1] - p[2]) / tol[i]); }; let rr = resid(x), ok = rr.map(v => v < 2.5), cut = P.length;
     for (let i = 4; i < P.length - 2; i++) if (!ok[i] && !ok[i + 1] && !ok[i + 2]) { cut = i; break; }
-    if (cut < P.length && cut >= 5) { const P2 = P.slice(0, cut), t2 = tol.slice(0, cut); x = nm(z => loss(z, P2, t2), x, [x[0] * 0.1, 0.05, 0.03, 0.01, 0.001, 0.01, 1.0], 500)[0]; rr = resid(x); ok = rr.map((v, i) => v < 2.5 && i < cut); }
+    if (cut < P.length && cut >= 5) { const P2 = P.slice(0, cut), t2 = tol.slice(0, cut); x = fx(nm(z => loss(z, P2, t2), x, [x[0] * 0.1, 0.05, 0.03, 0.01, 0.001, 0.01, 1.0], 500)[0]); rr = resid(x); ok = rr.map((v, i) => v < 2.5 && i < cut); }
     /* 初速定得出來嗎：把初速固定在 0.75 倍、1.3 倍各重配一次，只看資料的誤差變大多少；幾乎沒變＝這幾個點定不出初速 */
-    const Pf = cut >= 5 ? P.slice(0, cut) : P, tf = tolOf(Pf), d0 = dataLoss(x, Pf, tf); let det = 1e9;
-    for (const k of [0.75, 1.3]) { const sk = x[0] * k, z = nm(z_ => (1.5 < sk && sk < 90) ? loss([sk].concat(z_), Pf, tf) : 1e9, x.slice(1), [0.05, 0.03, 0.01, 0.001, 0.01, 1.0], 300)[0]; det = Math.min(det, dataLoss([sk].concat(z), Pf, tf) - d0); }
+    const Pf = cut >= 5 ? P.slice(0, cut) : P, tf = tolOf(Pf), d0 = dataLoss(x, Pf, tf); let det = fixV ? 0 : 1e9;
+    if (!fixV) for (const k of [0.75, 1.3]) { const sk = x[0] * k, z = nm(z_ => (1.5 < sk && sk < 90) ? loss([sk].concat(z_), Pf, tf) : 1e9, x.slice(1), [0.05, 0.03, 0.01, 0.001, 0.01, 1.0], 300)[0]; det = Math.min(det, dataLoss([sk].concat(z), Pf, tf) - d0); }
     let s = x[0]; const th = x[1], ph = x[2], kl = long_ ? x[4] : KL0, t0 = freeT ? x[3] : tl, Cc = cam(r, x[5]), side = x[6]; let T = sim(s, th, ph, kl, 12, true, side); const carryOf = T_ => Math.hypot(T_.X[T_.n - 1], T_.Z[T_.n - 1]);
     /* 硬限制：飛行距離最多 250 碼 */
     while (carryOf(T) > 250 / 1.09361 && s > 5) { s *= 0.985; T = sim(s, th, ph, kl, 12, true, side); }
@@ -101,14 +118,17 @@
   TJ.typYd = pr => { const T = sim(pr.s[0], rad(pr.th[0]), 0, KL0, 12, true, 0); return Math.hypot(T.X[T.n - 1], T.Z[T.n - 1]) * 1.09361; };
   /* 一條追到的線 → 物理曲線。how："far"（遠的小點，出手時間一起找、扣掉相機的晃動）或 "near"（近的大球，出手時間量得到） */
   TJ.physOf = (how, r, env) => {
-    const t0 = Date.now(), R = { W: env.W, H: env.H, zoom: env.zoom, camHfix: env.camHfix, g: r.g, S: r.S || 1, tee: r.tee || env.ball, sky: env.sky }; let pts = r.pts.map(p => p.slice());
+    const t0 = Date.now(), R = { W: env.W, H: env.H, zoom: env.zoom, camHfix: env.camHfix, g: r.g, S: r.S || 1, tee: r.tee || env.ball, sky: env.sky, hzK: env.hzK }; let pts = r.pts.map(p => p.slice());
     if (how === "far") { const idx = []; pts.forEach(p => { let b = -1, bd = 1e9; env.ts.forEach((t, i) => { if (env.G[i] && Math.abs(t - p[0]) < bd) { bd = Math.abs(t - p[0]); b = i; } }); idx.push(b); }); const sh = TJ.shake(env.G, env.ts, env.W, env.H, env.sky || env.H / 2, idx); if (sh.size >= 0.5 * idx.length) { let last = null; const got = idx.map(i => sh.get(i) || null); for (let i = 0; i < got.length; i++) { if (got[i]) last = got[i]; else { let nx = null; for (let j = i + 1; j < got.length; j++) if (got[j]) { nx = got[j]; break; } got[i] = last || nx || [0, 0]; } } pts = pts.map((p, i) => [p[0], p[1] - got[i][0], p[2] - got[i][1]]); } const k = moving(pts, R.S); pts = pts.filter((p, i) => k[i]); }
     if (pts.length < 4) return null; let q; try { if (how === "near") { q = TJ.fitPhys(R, pts, r.tl, false); /* 每秒 30 格時球離開的時間只知道到半格，固定住會配出很怪的解：配不好就讓時間自己動、用切球的常態拉住 */ if (r.fd > 0.025 && (!good(q) || q.frac < 0.8 || q.speed < 4)) { const q2 = TJ.fitPhys(R, pts.map(p => [p[0] - r.dep, p[1], p[2]]), -0.03, true, env.prior, 0.03); q2.t0 += r.dep; q2.tlast += 0; if (good(q2) && (!good(q) || q2.nin > q.nin || q.speed < 4)) q = q2; } } else q = TJ.fitPhys(R, pts, -0.03, true, env.prior, 0.03); } catch (e) { return { err: String(e) }; }
+    /* 初速定不出來（把初速改成 0.75、1.3 倍重配，資料的誤差幾乎沒變：det < detMin），或量到的比這種球桿的常態快太多（vMax 倍）：快又低、慢又高的線一樣配得上，
+       改成初速固定在常態、只配起飛角和方向（使用者 2026-12-17：鐵木桿最多 150–160 碼，「起飛角應該比較高，距離就會比較近」）。標 vfix，trust 一定是 prior */
+    const PI = env.pri, pr = env.prior; if (how === "far" && PI && pr && pr.kind === "full" && q && q.speed && (q.det < PI.detMin || q.speed > PI.vMax * pr.s[0])) { try { const q2 = TJ.fitPhys(R, pts, -0.03, true, pr, 0.03, pr.s[0]); if (good(q2)) { q2.vfix = pr.s[0]; q2.vfree = q.speed; q2.ydfree = q.carry_yd; q2.det = q.det; q = q2; } } catch (e) {} }
     q.method = how; q.found = good(q); q.prior = env.prior || null; q.sky = env.sky; q.ms = Date.now() - t0; return q;
   };
   /* 不出離譜的數字（使用者 2026-12-15：能不能給別人用，關鍵是會不會出現太離譜的錯；差一兩成沒關係） */
   TJ.trust = (q, prior, S) => {
-    q.trust = q.det >= 0.05 ? "meas" : "prior";
+    q.trust = !q.vfix && q.det >= 0.05 ? "meas" : "prior";
     if (prior && prior.kind === "full") { const typ = TJ.typYd(prior), ra = q.carry_yd / typ; q.typ_yd = typ; if ((typ >= 170 && ra < 0.35) || ra > 1.35 || (ra < 0.6 && q.det < 0.3 && q.tlast < 0.8)) q.trust = "none"; }
     /* 切球不會飛超過 75 碼；起飛角不到 5° 的是認錯的東西（桿頭、地上滾的） */
     if ((prior && prior.kind === "chip" && q.carry_yd > 75) || (q.method === "far" && q.elev < 5)) q.trust = "none";
@@ -118,14 +138,14 @@
   TJ.run = a => {
     const out = { ms: {} }, t0 = Date.now(); if (!a.ball && a.guess && a.h && TJ.teeFind) { const tf = out.tee = TJ.teeFind(a.G, a.ts, a.W, a.H, a.guess, a.h, a.alt); if (tf) a = Object.assign({}, a, { ball: tf.ball, teeQ: tf.q }); out.ms.tee = Date.now() - t0; }
     if (!a.ball) { out.why = "找不到球座上的球"; return out; } out.ball = a.ball;
-    const sky = a.bg ? TJ.skyline(a.bg, a.W, a.H) : null; let prior = null; if (a.h && a.feet) { const fx = typeof a.feet[0] === "number" ? a.feet[0] : a.feet.reduce((s, v) => s + v[0], 0) / a.feet.length; prior = TJ.priorOf(Math.abs(a.ball[0] - fx) / a.h); }
+    const sky0 = a.bg ? TJ.skyline(a.bg, a.W, a.H) : null, gr = a.bg ? TJ.grass(a.bg, a.W, a.H) : null, hz = out.hz = TJ.horizon(a, sky0, gr), sky = hz ? hz.y : null; let prior = null; if (a.h && a.feet) { const fx = typeof a.feet[0] === "number" ? a.feet[0] : a.feet.reduce((s, v) => s + v[0], 0) / a.feet.length; out.rho = Math.abs(a.ball[0] - fx) / a.h; prior = TJ.priorOf(out.rho, a.pri); }
     /* 找揮桿時已經知道這一桿是切球（雙手沒過肩）：不管站多遠，都照切球的常態（球速放寬到 50 碼的切球） */
     if (a.chip && (!prior || prior.kind !== "chip")) prior = { s: [16, 9], th: [28, 14], kind: "chip", wide: 1 };
-    const env = { G: a.G, ts: a.ts, W: a.W, H: a.H, zoom: a.zoom, camHfix: a.camHfix, ball: a.ball, sky, prior }, cands = []; out.sky = sky; out.prior = prior;
+    const env = { G: a.G, ts: a.ts, W: a.W, H: a.H, zoom: a.zoom, camHfix: a.camHfix, ball: a.ball, sky, hzK: hz && hz.k, prior, pri: a.pri }, cands = []; out.sky = sky; out.prior = prior; out.pri = a.pri;
     /* 切球的站姿（球離腳近）才試「近的大球」；兩條路都試，挑配得上、點多的 */
     if (TJ.near && a.near !== false && (!prior || prior.kind === "chip" || a.near === true)) { const t1 = Date.now(), n = out.near = TJ.near(a); out.ms.near = Date.now() - t1; if (n && n.found && n.w >= 12) { const q = TJ.physOf("near", n, env); if (q && !q.err) cands.push(q); } }
-    /* 室內（畫面裡沒有天空）近的大球配得上就不用再找遠的小點，省時間 */
-    if (a.far !== false && !(sky == null && cands.length && cands[0].found && a.both !== true)) { const t1 = Date.now(), f = out.far = TJ.far(a.G, a.ts, a.W, a.H, a.ball, a.h, a.pose, a.opt); out.ms.far = Date.now() - t1; if (f.found) { const q = TJ.physOf("far", f, env); if (q && !q.err) cands.push(q); } }
+    /* 室內（看不到天空、也看不到遠方的草地）近的大球配得上就不用再找遠的小點，省時間；有屋頂的練習場看得到草地，照樣找遠的（2026-12-17：54° 切球） */
+    if (a.far !== false && !(sky0 == null && gr == null && cands.length && cands[0].found && a.both !== true)) { const t1 = Date.now(), f = out.far = TJ.far(a.G, a.ts, a.W, a.H, a.ball, a.h, a.pose, a.opt); out.ms.far = Date.now() - t1; if (f.found) { const q = TJ.physOf("far", f, env); if (q && !q.err) cands.push(q); } }
     /* 近的大球量得到出手時間和大小，配得上就用它；除非遠的那條追了很久（戶外的切球，球一直看得到） */
     let best = null; cands.forEach(q => { if (!best || (q.found ? 1 : 0) > (best.found ? 1 : 0) || (q.found === best.found && q.nin > best.nin)) best = q; }); const nq = cands.find(q => q.method === "near" && q.found), fq = cands.find(q => q.method === "far" && q.found); if (nq && !(fq && fq.tlast >= 0.8)) best = nq;
     if (best && best.found) { TJ.trust(best, prior, (out.far && out.far.S) || 1); out.phys = best; } else out.cand = best; out.ms.all = Date.now() - t0; return out;
@@ -144,6 +164,6 @@
     out.go = !!(r.far && r.far.found && r.far.t1 > ts[ts.length - 1] - 0.3 && (!r.phys || r.phys.method === "far")); return out;
   };
   /* 第二段：後面的畫格解出來之後，遠的那條接著追、重新配 */
-  TJ.shot2 = (r, G, ts, W, H) => { if (!(r.far && r.far.found)) return r; const f = TJ.farFinish(r.far, G, ts, W, H), q = f.found && TJ.physOf("far", f, { G, ts, W, H, zoom: r.zoom, ball: r.ball, sky: r.sky, prior: r.prior }); if (q && !q.err && q.found) { TJ.trust(q, r.prior, f.S); r.phys = q; } return r; };
+  TJ.shot2 = (r, G, ts, W, H) => { if (!(r.far && r.far.found)) return r; const f = TJ.farFinish(r.far, G, ts, W, H), q = f.found && TJ.physOf("far", f, { G, ts, W, H, zoom: r.zoom, ball: r.ball, sky: r.sky, hzK: r.hz && r.hz.k, prior: r.prior, pri: r.pri }); if (q && !q.err && q.found) { TJ.trust(q, r.prior, f.S); r.phys = q; } return r; };
 });
 SWING.tjMods[SWING.tjMods.length - 1]();

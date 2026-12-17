@@ -44,7 +44,13 @@
       let r = judge(), more = 0; if (r.ok !== true && r.more > end1 + 0.05 && end1 < lim) { more = Math.min(lim, r.more); if (await grab(grid(end1 + 1 / hz, more))) r = judge(true); } else if (r.more) r = judge(true);
       r.dec = dec; r.msD = Math.round(msD); r.n = F.length; if (more) r.ext = +(more - end1).toFixed(2); return r; };
     /* D＝SWING.detect 的結果（就地改）；確定沒打到球的切球移到 D.rejected。同一段影片同一桿（站姿、擊球時間一樣）算過就用上次的結果 */
+    /* 站姿那一格有沒有人（2026-12-17：練習場沒人的時候，連續模式的骨架把旁邊的球籃、看板認成人，切出兩桿假的）：站姿前後 0.25 秒三格用單張模式（每一格各算各的）找人，一格都找不到才不收 */
+    const pmemo = new Map(), person = async (file, S) => { const a = S.keys.addr != null ? S.keys.addr : S.keys.hit - 0.8, T = [a - 0.25, a, Math.min(a + 0.25, S.keys.hit - 0.3)].filter(t => t >= 0).map(t => +t.toFixed(4)); let seen = 0, n = 0; const hs = []; try { await loadImg(); } catch (e) { return null; } const ok = await decodeEach(file, T, c => { n++; const lm = lmNow(c), p = lm && ST.stand.calc.pose(lm, c.width / c.height); hs.push(lm ? (p ? +p.h.toFixed(3) : -1) : null); if (p) seen++; }); S.whoH = hs; return ok && n >= 2 ? seen > 0 : null; };
+    const who = async (file, D, tag) => { if (SWING.CFG.addrChk === false || !D.swings.length) return; const t0 = performance.now(), out = [];
+      for (const S of D.swings.slice()) { if (!S.keys || S.keys.hit == null) continue; const key = (+S.keys.addr || 0).toFixed(3) + "|" + (+S.keys.hit).toFixed(3); let r = pmemo.get(key); if (r === undefined) { try { r = await person(file, S); } catch (e) { r = null; } pmemo.set(key, r); } out.push([+S.keys.hit.toFixed(2), r, S.whoH]); if (r === false) { D.swings.splice(D.swings.indexOf(S), 1); D.rejected.push({ t: S.keys.hit, why: "站姿那一格沒有人" }); } }
+      dlog("站姿有沒有人", { tag, n: out.length, drop: out.filter(q => q[1] === false).length, ms: Math.round(performance.now() - t0), each: out }); };
     const run = async (file, D, samples, dur, tag) => {
+      if (file && window.VideoDecoder && D) { try { await who(file, D, tag); } catch (e) {} }
       if (SWING.CFG.hitChk === false || !file || !window.VideoDecoder || !D || !D.swings.some(S => S.chip && S.keys)) return; const t0 = performance.now(), out = [];
       for (const S of D.swings.slice()) { if (!S.chip || !S.keys) continue; const key = [(+S.keys.addr || 0).toFixed(3), (+S.keys.hit).toFixed(3)].join("|"); let r = memo.get(key); const ta = performance.now();
         if (!r) { try { r = await one(file, S, samples, dur); } catch (e) { r = { ok: null, why: "出錯 " + String(e && e.message || e).slice(0, 60) }; } r.ms = Math.round(performance.now() - ta); memo.set(key, r); }
