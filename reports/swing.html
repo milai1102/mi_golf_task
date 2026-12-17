@@ -625,9 +625,7 @@ header h1 .ver{flex-direction:column;justify-content:center;line-height:1.1;gap:
 .sw-nav .sw-nback{padding:0 14px 0 8px;font-size:15px;font-weight:700}
 .sw-nav .sw-nback svg{width:20px;height:20px}
 .sw-nav .sw-nall{padding:0 14px;font-size:15px;font-weight:700}
-.sw-nav .sw-ntrash{width:40px;padding:0;color:#dc2626}
 .sw-panel .sw-nav{margin-bottom:10px}
-.sw-nav .sw-ntrash{width:auto;padding:0 12px;display:inline-flex;align-items:center;gap:4px;font-weight:700}.sw-nav .sw-ntrash svg{width:18px;height:18px}.sw-nav .sw-ntrash span{white-space:nowrap}
 .sw-del1{color:#fff;background:rgba(185,28,28,.72);border-color:rgba(255,255,255,.55)}
 .sw-tjno{position:absolute;left:8px;top:8px;z-index:2;font-size:12px;font-weight:700;color:rgba(255,255,255,.75);background:rgba(0,0,0,.28);padding:3px 8px;border-radius:7px;pointer-events:none}
 .sw-ltop{position:sticky;top:var(--tabh,0px);z-index:6;background:var(--page);margin:-10px -12px 0;padding:10px 12px 2px}
@@ -641,6 +639,18 @@ header h1 .ver{flex-direction:column;justify-content:center;line-height:1.1;gap:
 .sw-stage.sbar .sw-ibar{top:46px;grid-template-columns:repeat(3,minmax(0,1fr))}
 .sw-stage.sbar .sw-ibar .c1{display:none}
 .sw-ibar.pre{visibility:hidden!important}
+.sw-stage .sw-step{position:absolute;top:50%;transform:translateY(-50%);z-index:3;width:44px;height:44px;padding:0;border-radius:50%;border:1px solid rgba(255,255,255,.4);background:rgba(0,0,0,.5);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation;transition:opacity .2s;box-shadow:0 1px 4px rgba(0,0,0,.35)}
+.sw-stage .sw-step[hidden]{display:none}
+.sw-stage .sw-step.prev{left:6px}.sw-stage .sw-step.next{right:6px}
+.sw-stage .sw-step svg{width:24px;height:24px;display:block;fill:none;stroke:#fff;stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
+.sw-stage .sw-step:active{background:rgba(0,0,0,.7)}
+.sw-stage.kon .sw-step.prev{left:64px}
+.sw-stage.sw-pl .sw-step{opacity:0;pointer-events:none}
+@media (hover:hover) and (pointer:fine){.sw-stage.sw-pl:hover .sw-step{opacity:1;pointer-events:auto}}
+.sw-stage.cmp .sw-step,.sw-stage.x-full .sw-step,.sw-stage.x-menu .sw-step,.sw-stage.x-ov .sw-step{display:none}
+.sw-segfl{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:4;padding:9px 18px;border-radius:999px;background:rgba(0,0,0,.62);color:#fff;font-size:17px;font-weight:800;white-space:nowrap;pointer-events:none;animation:swSegfl 1.6s ease forwards}
+@keyframes swSegfl{0%{opacity:0}12%{opacity:1}70%{opacity:1}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.sw-segfl{animation:none}}
 /*r4end*/
 nav{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 8px}
 nav a{font-size:13px;color:var(--ink2);text-decoration:none;border:1px solid var(--border);border-radius:999px;padding:4px 12px;background:var(--surface)}
@@ -756,7 +766,7 @@ section{padding:14px 12px 12px;margin-top:14px;border-radius:10px}section h2{fon
 <pattern id="pTree" width="22" height="22" patternUnits="userSpaceOnUse"><rect width="22" height="22" fill="#14351b"/><circle cx="6" cy="6" r="5.2" fill="#1f5128"/><circle cx="4.8" cy="4.8" r="2.4" fill="#2c6a35"/><circle cx="17" cy="16" r="5.6" fill="#1b4723"/><circle cx="15.8" cy="14.8" r="2.6" fill="#2a6332"/><circle cx="17" cy="4" r="3.2" fill="#193f20"/><circle cx="5" cy="17" r="3.4" fill="#1d4a25"/></pattern>
 </defs></svg><nav id="nav"></nav><main id="main"></main><p class="morelink"><a id="link"></a></p><p class="pmeta" id="meta"></p></div>
 <script>
-const REPORT = {"abbr": {"一號木桿": "1W", "三號木杆": "3W", "鐵木桿": "H", "6鐵": "6i", "7鐵": "7i", "8鐵": "8i", "9鐵": "9i", "P杆": "P", "A杆": "A", "54度": "54°", "60度": "60°", "Putter": "PT"}, "clubs": {"driver": "一號木桿", "fairway": "鐵木桿", "chip": "A杆", "sand": "54度"}, "meta": "v345・41 場（2025-09-02 至 2026-12-15）・2198 桿擊球紀錄・產生時間 2026-12-17 18:15", "ver": "345", "built": "12/17 18:15", "title": "MI 高球實驗室", "link": null, "success": 0.9, "recent_n": 10, "backup_days": 7, "sections": [{"id": "swing", "title": "揮桿", "note": "", "kind": "swing", "data": {"model": "pose_landmarker_lite.task", "cfg": {}}, "table": {"head": [], "rows": []}, "short": "揮桿"}], "tabs": [["index.html", "成績"], ["caddie.html", "桿弟"], ["swing.html", "影片"], ["about.html", "關於"]], "tab": null, "sub": [["index.html", "場次"], ["data.html", "數據"], ["courses.html", "球場"]], "subon": null, "page": "swing.html", "geo": {}, "photos": {}};
+const REPORT = {"abbr": {"一號木桿": "1W", "三號木杆": "3W", "鐵木桿": "H", "6鐵": "6i", "7鐵": "7i", "8鐵": "8i", "9鐵": "9i", "P杆": "P", "A杆": "A", "54度": "54°", "60度": "60°", "Putter": "PT"}, "clubs": {"driver": "一號木桿", "fairway": "鐵木桿", "chip": "A杆", "sand": "54度"}, "meta": "v346・41 場（2025-09-02 至 2026-12-15）・2198 桿擊球紀錄・產生時間 2026-12-17 18:53", "ver": "346", "built": "12/17 18:53", "title": "MI 高球實驗室", "link": null, "success": 0.9, "recent_n": 10, "backup_days": 7, "sections": [{"id": "swing", "title": "揮桿", "note": "", "kind": "swing", "data": {"model": "pose_landmarker_lite.task", "cfg": {}}, "table": {"head": [], "rows": []}, "short": "揮桿"}], "tabs": [["index.html", "成績"], ["caddie.html", "桿弟"], ["swing.html", "影片"], ["about.html", "關於"]], "tab": null, "sub": [["index.html", "場次"], ["data.html", "數據"], ["courses.html", "球場"]], "subon": null, "page": "swing.html", "geo": {}, "photos": {}};
 const NS = "http://www.w3.org/2000/svg";
 const el = (tag, attrs, parent, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; };
 const h = (tag, cls, parent, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; };
@@ -4487,7 +4497,7 @@ const open = async (file, direct) => { if (!ST.libOpening) ST.libCur = null; if 
     if (D.swings.length) D.swings.forEach((S, i) => { post(V, S); if (S.st.mov < 2) S.m = null; ST.items.push({ v: V, s: S, n: i + 1 }); });
     else { V.note = (got < res.samples.length * 0.3 || got < 5 ? "畫面裡找不到人" : "找不到揮桿") + "，整段當一桿；要留下來就存「原始檔」"; ST.items.push({ v: V, s: { t0: Math.min(0.1, vDur() / 2), t1: vDur(), keys: null }, n: 0, whole: true }); /* 從 0.1 秒開始：網頁錄的檔案開頭先空 0.04 秒，停在 0 秒畫面是黑的 */ }
     const cw = ST.cmpWith ? ST.items.indexOf(ST.cmpWith) : -1; ST.cmpWith = null; ST.picking = false; ST.pickV = null;
-    if (cw >= 0 && D.swings.length) { ST.k = cw; ST.cmp = first; } else { ST.k = first; ST.cmp = -1; } build();
+    if (cw >= 0 && D.swings.length) { ST.k = cw; ST.cmp = first; } else { ST.k = ST.libAtEnd ? ST.items.length - 1 : first; ST.cmp = -1; } build();
     if (useProg) dlog("先給看", { swings: D.swings.length, ms: Math.round(performance.now() - t0), live: !!res.live }); if (direct && ST.stopAt) { dlog("停止到可看", { ms: Math.round(performance.now() - ST.stopAt), live: !!res.live }); ST.stopToView = Math.round(performance.now() - ST.stopAt); ST.stopAt = 0; } if (noSw) dlog("沒有揮桿", noSw);
   };
 
@@ -4693,7 +4703,7 @@ const open = async (file, direct) => { if (!ST.libOpening) ST.libCur = null; if 
   ST.lib = LIB;
 
   /* 從影片庫開一段：和剛錄完一樣交給 open()（帶著錄影中算好的姿勢，不用重掃），進原本的回看 */
-  const libOpen = async id => { const m = await LIB.meta(id), f = m ? await LIB.file(id) : null; if (!m || !f) return false;
+  const libOpen = async id => { ST.libNb = null; const m = await LIB.meta(id), f = m ? await LIB.file(id) : null; if (!m || !f) return false;
     if (ST.camSuspend) { try { ST.camSuspend(); } catch (e) {} } root.querySelectorAll(".sw-lib").forEach(e => e.remove());
     ST.camSecs = m.secs; ST.camCuts = m.cuts || []; ST.camZoom = m.zoom || 1; ST.camAim = m.aim || null; ST.camTilt = m.tilt || null; ST.cam = Object.assign(ST.cam || {}, { fps: m.fps || 30, fpsReal: m.fps || 30 });
     ST.liveRes = m.live && m.live.samples ? Object.assign({}, m.live, { samples: m.live.samples.slice(), gaps: (m.live.gaps || []).map(g => g.slice()) }) : null;
@@ -4701,13 +4711,16 @@ const open = async (file, direct) => { if (!ST.libOpening) ST.libCur = null; if 
     ST.logMark = MILOG.mark(); try { await open(f, true); } catch (e) { console.error(e); dlog("影片庫開不了", String(e && e.message || e).slice(0, 80)); ST.libOpening = false; libShow(); return false; } ST.libOpening = false;
     if (ST.libCur === id && ST.vids.length) { const n = ST.items.filter(x => !x.whole).length; if (n !== m.n) LIB.patch(id, { n }); } return true; };
 
-  /* 刪掉一段影片前的確認（使用者 2026-12-16：錄錯的要能直接刪）。瀏覽頁長按卡片、回看的「刪除影片」共用；還沒存到相簿的多一行提醒。
+  /* 刪掉一段影片前的確認（使用者 2026-12-16：錄錯的要能直接刪）。瀏覽頁長按卡片、選取→刪除用（回看的「刪除整段」2026-12-17 拿掉）；還沒存到相簿的多一行提醒。
      確定之後先停掉還在排隊算的（LIB.del 之後 patch 不會寫回、TJREC.after 看 LIB.dead 就停），再刪 */
   const libDelAsk = (host, m, done) => { root.querySelectorAll(".sw-lmodal").forEach(e => e.remove()); const mo = h("div", "sw-lmodal sw-ldel", host), c = h("div", "", mo); h("b", "", c, "確定刪除這段影片嗎？"); if (!m.saved) h("small", "", c, "這段還沒存到相簿，刪了就沒有了");
     const ok = h("button", "sw-lok", c, "刪除"), no = h("button", "sw-lno", c, "取消"); ok.type = no.type = "button"; no.addEventListener("click", () => mo.remove());
     ok.addEventListener("click", async () => { ok.disabled = no.disabled = true; try { await LIB.del(m.id); if (ST.tjPre && ST.tjPre.id === m.id) ST.tjPre = null; dlog("影片庫", { del: 1, saved: !!m.saved }); } catch (e) { dlog("影片庫刪不掉", String(e && e.message || e).slice(0, 80)); } mo.remove(); done(); }); return mo; };
-  /* 回看的「刪除影片」：刪掉正在看的這一段（從影片庫進來的才有），回到瀏覽 */
-  ST.libDelCur = async () => { const id = ST.libCur; if (id == null) return; const m = (await LIB.meta(id)) || { id, saved: 0 }; libDelAsk(root, m, () => { if (ST.libCur === id) { if (ST.libVia === "list") libShow(null, "刪了 1 段"); else libOrigin(); } }); };
+  /* 回看的「‹」「›」跨段（使用者 2026-12-17）：影片庫照錄影時間排，‹＝錄得比較早的上一段、›＝比較晚的下一段。鄰居照這一段記一次（每換一桿都 build，不每次讀整個影片庫） */
+  ST.libNbr = async id => { if (ST.libNb && ST.libNb.id === id) return ST.libNb; const L = await LIB.list(), i = L.findIndex(m => m.id === id); const r = { id, next: i > 0 ? L[i - 1] : null, prev: i >= 0 && i < L.length - 1 ? L[i + 1] : null }; if (ST.libCur === id) ST.libNb = r; return r; };
+  /* 換到相鄰的一段：和從清單點開一樣（libOpen，ST.libVia／libFrom 不動）；往前（d<0）停在那一段的最後一桿；中間淡淡寫「下一段 17:05」 */
+  ST.libStep = async (m, d) => { ST.libStepping = true; ST.libAtEnd = d < 0; dlog("回看換段", { d, n: m.n }); let ok = false; try { ok = await libOpen(m.id); } finally { ST.libAtEnd = false; ST.libStepping = false; }
+    if (ok && ST.libCur === m.id) { const t = new Date(m.t), z = x => String(x).padStart(2, "0"); stage.querySelectorAll(".sw-segfl").forEach(e => e.remove()); const e = h("div", "sw-segfl", stage, `${d > 0 ? "下一段" : "上一段"} ${z(t.getHours())}:${z(t.getMinutes())}`); setTimeout(() => e.remove(), 1600); } return ok; };
   /* 返回＝回到上一層，從哪裡來就回哪裡（使用者 2026-12-16：所有的邏輯行為必須很一致）。ST.libFrom＝最外層（"cam" 相機／"home" 主畫面），ST.libVia＝回看是從哪裡打開的（"list" 瀏覽清單／"direct" 相機左下角的縮圖）。
      回看的「全部影片」是把回看換成清單（不是再疊一層），所以清單的返回回到最外層 */
   const libCamOn = () => !!(ST.camKeep && ST.camKeep.stream && ST.camKeep.stream.getVideoTracks().some(t => t.readyState === "live"));
@@ -4855,23 +4868,27 @@ const open = async (file, direct) => { if (!ST.libOpening) ST.libCur = null; if 
     const tapIc = h("div", "sw-tapic", stage); h("i", "", tapIc);
     const row = h("div", "sw-row", panel), list = h("div", "sw-list", row);
     const acts = h("div", "sw-acts", panel), bCmp = h("button", "", acts, "比較"), bSk = h("button", "", acts, "骨架"), bAn = h("button", "", acts, "分析"), bStb = h("button", "", acts, "頻閃"), bTj = h("button", "", acts, "軌跡"), bSave = h("button", "", acts, "存檔");
-    /* 導覽和刪除放在影片上方一條細列（使用者 2026-12-16：下面一排塞了返回、刪除、全部影片太擠、太亂）：左邊「‹ 回到哪裡」，右邊「全部影片」（從相機縮圖直接打開時才有，其他時候返回就是清單）和垃圾桶；下面只留工具 */
+    /* 導覽放在影片上方一條細列（使用者 2026-12-16：下面一排塞了返回、刪除、全部影片太擠、太亂）：左邊「‹ 回到哪裡」，右邊「暫存區」（從相機縮圖直接打開時才有，其他時候返回就是清單）；下面只留工具。「刪除整段」拿掉（使用者 2026-12-17：刪除很少在用，要刪除乾脆到外面去刪除），整段在暫存區刪 */
     root.querySelectorAll(".sw-nav").forEach(e => e.remove()); const nav = h("div", "sw-nav"); if (matchMedia("(min-width:900px)").matches) panel.prepend(nav); else stage.parentNode.insertBefore(nav, stage);
     const fromLib = ST.libCur != null, backTo = !fromLib ? "主畫面" : ST.libVia === "list" ? "暫存區" : ST.libFrom === "cam" ? "相機" : "主畫面", bAdd = h("button", "sw-nback", nav); bAdd.innerHTML = ICO.back; h("span", "", bAdd, backTo); h("i", "sw-nsp", nav);
     const bAll = fromLib && ST.libVia !== "list" ? h("button", "sw-nall", nav, "暫存區") : null; if (bAll) bAll.addEventListener("click", () => { ST.vids.forEach(v => { if (v.bg) v.bg.x = true; }); pause(); ST.replaceAll = true; root.classList.remove("an"); libShow(); });
-    const bTrash = h("button", "sw-ntrash", nav); bTrash.innerHTML = ICO.trash + "<span>刪除整段</span>"; bTrash.setAttribute("aria-label", "刪除整段影片");
 /* 從瀏覽頁面點進來的：這顆是「返回」，退回瀏覽（一層一層退，使用者 2026-12-15） */ /* 比較先暫停（使用者 2026-12-13 22:08）；第一階段只看切揮桿，資訊列（球的數字）也收起來 */ bCmp.style.display = "none"; root.classList.toggle("sw-s1", !SWING.CFG.stage2);
     /* 刪掉不要的一桿（打壞的、認錯的）：按兩下才刪，刪了可以復原；剩下的才算平均、才會存進「全部合成」 */
     ST.trash = (ST.trash || []).filter(x => ST.vids.indexOf(x.v) >= 0); const nKeep = ST.items.filter(x => !x.whole && x.v === A().v).length, nGone = ST.trash.filter(x => x.v === A().v).length;
     /* 刪除放在影片上、寫清楚是刪「揮桿」（使用者 2026-12-08：放在下面那一列會誤會是刪什麼）；按了先問一次 */
-    /* 垃圾桶：一段影片裡有好幾桿時問「刪除這一桿／刪除整段影片」，只有一桿或整段時直接問整段；選影片進來的（不在影片庫）只能刪一桿 */
-    const canOne = !ST.whole && ST.cmp < 0 && !ST.picking && nKeep > 1; if (!fromLib) bTrash.style.display = "none";
-    /* 兩顆刪除各寫清楚刪什麼（使用者 2026-12-16：一顆垃圾桶不知道刪這一段還是這一桿，不敢按）：上方細列「刪除整段」、影片右上角「刪除這一桿」 */
+    const canOne = !ST.whole && ST.cmp < 0 && !ST.picking && nKeep > 1;
     /* 影片最上緣一條：「第 N 桿」＋旁邊一顆透明的「🗑 刪除」（使用者 2026-12-16：要看得出刪的是這一桿；按鍵貼在最上緣，不懸在中間） */
     if (panes.length === 1) { stage.classList.add("sbar"); const sb = h("div", "sw-shotbar", stage); h("b", "", sb, A().whole ? "整段影片" : `第 ${shotNo(A())} 桿`); if (canOne) { const d1 = h("button", "sw-sdel", sb); d1.type = "button"; d1.innerHTML = ICO.trash + "<span>刪除</span>"; d1.setAttribute("aria-label", `刪除第 ${shotNo(A())} 桿`); d1.addEventListener("click", e => { e.stopPropagation(); pause(); delOne(); }); } }
     const delOne = () => { stage.querySelectorAll(".sw-ov,.sw-menu").forEach(x => x.remove()); const ov = h("div", "sw-ov sw-dq", stage); h("div", "sw-txt", ov, `確定要刪除第 ${shotNo(A())} 桿這個揮桿片段嗎？`); const yes = h("button", "sw-save sw-dyes", ov, "刪除"), no = h("button", "sw-cxl", ov, "取消"); yes.type = no.type = "button"; no.addEventListener("click", () => ov.remove());
       yes.addEventListener("click", () => { const it = A(); ST.trash.push(it); ST.items.splice(ST.k, 1); let k = ST.items.findIndex((x, i) => i >= ST.k && x.v === it.v && !x.whole); if (k < 0) k = ST.items.map(x => x.v === it.v && !x.whole).lastIndexOf(true); ST.k = Math.max(0, k); ST.full = false; build(); }); };
-    bTrash.addEventListener("click", e => { e.stopPropagation(); pause(); ST.libDelCur(); });
+    /* 影片左右兩邊中間的「‹」「›」（使用者 2026-12-17：影片多了之後都要回到上一個畫面再點選下一個很麻煩）：›＝下一桿，這一段的最後一桿再按就到影片庫裡下一段（錄得比較晚的）的第一桿；‹ 反過來，到上一段的最後一桿。
+       跨段只在從影片庫打開時（選影片進來的只在這一段裡換）；換段和從清單點開一樣走 libOpen，ST.libVia／libFrom 不動，「返回」照舊。比較、選比較的那一桿時不出現；最前面、最後面那一顆收起來。換過去停在那一桿的開頭、不自己播（自己播的話兩顆鍵馬上淡掉，連按會按到影片上變成播放／暫停；跨段的 libOpen 本來就不自己播） */
+    const nbK = d => { let k = ST.k + d; while (k >= 0 && k < ST.items.length && k === ST.cmp) k += d; return k >= 0 && k < ST.items.length ? k : -1; };
+    if (panes.length === 1 && !ST.picking) { const mk = (d, lab) => { const b = h("button", "sw-step " + (d < 0 ? "prev" : "next"), stage); b.type = "button"; b.setAttribute("aria-label", lab); b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d < 0 ? "M15 5l-7 7 7 7" : "M9 5l7 7-7 7"}"/></svg>`; b.hidden = true; b.addEventListener("pointerdown", e => e.stopPropagation()); b.addEventListener("click", e => { e.stopPropagation(); stepGo(d); }); return b; };
+      const bPv = mk(-1, "上一桿"), bNx = mk(1, "下一桿"), cid = ST.libCur, vis = nb => { bPv.hidden = nbK(-1) < 0 && !(nb && nb.prev); bNx.hidden = nbK(1) < 0 && !(nb && nb.next); };
+      vis(null); if (fromLib && ST.libNbr) ST.libNbr(cid).then(nb => { if (!dead && ST.libCur === cid) vis(nb); }).catch(() => {});
+      const stepGo = async d => { if (dead || ST.libStepping) return; const k = nbK(d); if (k >= 0) { pause(); ST.k = k; ST.auto = false; return build(); } if (!fromLib || ST.libStepping) return; const nb = await ST.libNbr(cid), m = nb && (d > 0 ? nb.next : nb.prev); if (!m || dead || ST.libCur !== cid) return;
+        ST.vids.forEach(v => { if (v.bg) v.bg.x = true; }); pause(); ST.cmpWith = null; ST.cmp = -1; ST.picking = false; root.classList.remove("an"); ST.libStep(m, d); }; }
     const foot = h("div", "sw-foot", panel), fc = h("span", "", foot, ST.whole ? "整段影片" : nGone ? `共 ${nKeep} 桿・刪了 ${nGone} 桿` : "");
     if (nGone && !ST.whole) { const ub = h("button", "sw-undo", fc, "復原"); ub.type = "button"; ub.addEventListener("click", () => { const i = ST.trash.map(x => x.v === A().v).lastIndexOf(true); if (i < 0) return; const it = ST.trash.splice(i, 1)[0], curIt = A(); let at = ST.items.findIndex(x => x.v === it.v && !x.whole && x.n > it.n); if (at < 0) { at = ST.items.map(x => x.v === it.v).lastIndexOf(true) + 1; } ST.items.splice(at, 0, it); ST.k = ST.items.indexOf(it); ST.cmp = -1; ST.picking = false; build(); }); } if (!foot.textContent) foot.style.display = "none";
     root.querySelectorAll("button").forEach(b => (b.type = "button")); bRate.classList.toggle("on", ST.rate !== 1); bSk.classList.toggle("on", ST.skel); bCmp.classList.toggle("on", ST.cmp >= 0 || ST.picking); if (ST.cmp >= 0 || ST.picking) bCmp.textContent = "結束比較"; bCmp.classList.add("sm");
@@ -4904,7 +4921,7 @@ const open = async (file, direct) => { if (!ST.libOpening) ST.libCur = null; if 
     const dragTo = t => { const c = clamp(t); ST.dragT = c; paint(); showT(c); go(c); return c; };
     const endDrag = () => { stopGlide(); const t = ST.dragT; ST.dragT = null; if (t != null) { const S = cur(); go(S.t0 + Math.round((t - S.t0) / fdA()) * fdA()); } };
     const scrub = el => { let drag = null;
-      el.addEventListener("pointerdown", e => { if (e.target.closest && (e.target.closest(".sw-ov,.sw-keys,.sw-full,.sw-menu,.sw-zm,.sw-delv,.sw-play,.sw-rt,.sw-rtm") || (el === stage && e.target.closest(".sw-jog,.sw-ctl")))) return; if (glide) endDrag(); drag = { x: e.clientX, t: tNow(), moved: false, id: e.pointerId, hist: [[performance.now(), e.clientX]] }; });
+      el.addEventListener("pointerdown", e => { if (e.target.closest && (e.target.closest(".sw-ov,.sw-keys,.sw-full,.sw-menu,.sw-zm,.sw-delv,.sw-play,.sw-rt,.sw-rtm,.sw-step") || (el === stage && e.target.closest(".sw-jog,.sw-ctl")))) return; if (glide) endDrag(); drag = { x: e.clientX, t: tNow(), moved: false, id: e.pointerId, hist: [[performance.now(), e.clientX]] }; });
       el.addEventListener("pointermove", e => { if (!drag) return; const dx = e.clientX - drag.x; if (!drag.moved && Math.abs(dx) < 6) return; if (!drag.moved) { drag.moved = true; ST.tipK = null; pause(); el.setPointerCapture && el.setPointerCapture(drag.id); el.classList.add("drag"); stage.classList.add("sw-drag"); } const now = performance.now(); drag.hist.push([now, e.clientX]); while (drag.hist.length > 2 && now - drag.hist[0][0] > 90) drag.hist.shift(); dragTo(drag.t - (e.clientX - drag.x) / PXF * fdA()); e.preventDefault(); });
       const up = e => { const d = drag; drag = null; el.classList.remove("drag"); stage.classList.remove("sw-drag"); if (d && !d.moved && el === stage && e.type === "pointerup") { toggle(); tapIc.classList.toggle("pz", !vidA().paused); tapIc.classList.remove("go"); void tapIc.offsetWidth; tapIc.classList.add("go"); return; }
         if (!d || !d.moved) return; const H = d.hist, a = H[0], b = H[H.length - 1], dt = b[0] - a[0]; let v = dt > 8 && performance.now() - b[0] < 80 && e.type === "pointerup" ? (b[1] - a[1]) / dt : 0;
@@ -4973,7 +4990,7 @@ const open = async (file, direct) => { if (!ST.libOpening) ST.libCur = null; if 
       const d2 = h("details", "sw-num", el); h("summary", "", d2, "怎麼算的、參考從哪裡來"); h("p", "", d2, "兩條白線＝揮桿平面：照站姿那一格，從球拉到雙手（桿身的角度）和肩膀。上桿、下桿時桿子在兩條線中間比較好；跑到上面那條之上＝太陡，跑到下面那條之下＝太平。只是看的參考，不判斷；正面拍的影片不畫。"); h("p", "", d2, `前傾＝臀到肩的連線和垂直線的夾角（畫面上的黃線），白色虛線是一般選手的範圍 ${SWING.ADV.ref[0]}–${SWING.ADV.ref[1]}°（一號木桿的一般教學範圍；GOLFTEC 量到的巡迴賽平均約 40°）。量法和教練用的儀器不完全一樣，低於 ${SWING.ADV.spineLo}° 或高於 ${SWING.ADV.spineHi}° 才提醒。`); h("p", "", d2, `起身＝擊球時的前傾比站姿少 ${SWING.ADV.rise}° 以上。上桿偏短＝頂點時雙手沒有高過肩膀。「身」＝肩到臀的長度。`); h("p", "", d2, "收桿雙手太高＝收桿時雙手比鼻子高 " + SWING.ADV.fin + " 身以上（到頭頂上面）；一般的檢查點是收在靠目標那一側的耳朵旁邊。後手肘＝頂點時彎得比較多的那隻手的手肘，量的是畫面上的角度。"); h("p", "", d2, "起桿的時間點誤差約 ±0.2 秒，節奏只列數字、不給建議。其他項目沒有可靠的標準，只和自己平常、參考、右邊那一桿比。");
       const stdT = h("table", "sw-std", d2); [["項目", "職業選手", "業餘常見", "這裡"], ["站姿前傾", "約 40°", "—", "✓"], ["頂點後手肘彎曲", "55–85°", "95–125°", "✓"], ["收桿雙手", "耳朵旁、肩膀上方", "—", "✓"], ["擊球時前傾", "和站姿幾乎一樣", "站起來", "✓"], ["頂點肩膀傾斜", "36°", "25–30°", "量不準"], ["頂點胸口轉／骨盆轉", "約 100°／40°", "—", "要正面或 3D"], ["擊球時骨盆打開", "30–40°", "約 20°", "要正面或 3D"], ["節奏（上桿：下桿）", "3 : 1", "4 : 1 以上", "只列數字"], ["一號木桿揮桿平面", "45–50°", "—", "還認不出球桿"]].forEach((r, i) => { const tr = h("tr", "", stdT); r.forEach(c => h(i ? "td" : "th", "", tr, c)); });
       h("p", "", d2, "出處：GOLFTEC（站姿前傾、肩膀傾斜、骨盆）、golf.com 引用的 Webb 與 Granato（後手肘）、Sportsbox（胸口與骨盆的轉動）、Tour Tempo（節奏）、Trackman（揮桿平面）、HackMotion（收桿的檢查點）。"); };
-    /* 詳細出錯不能拖垮整個回看畫面（v130：詳細的一行出錯，後面的燈號、畫面都不再更新） */ const showSheet = () => { try { showSheet0(); } catch (e) { console.error(e); dlog("詳細出錯", String(e && e.message || e).slice(0, 120)); } }; const showSheet0 = () => { sheet.replaceChildren(); stage.querySelectorAll(".sw-full").forEach(e => e.remove()); const m = cur().m, a = adv(cur()), on = !!(m && ST.sheet), w = wide(); keys.style.display = ST.sheet && !ST.whole ? "" : "none"; bMore.style.display = w ? "none" : ""; { const fo = !!ST.full && !w; keys.classList.toggle("full", fo); stage.classList.toggle("x-kfull", fo); bMore.textContent = fo ? "收起" : "詳細"; }
+    /* 詳細出錯不能拖垮整個回看畫面（v130：詳細的一行出錯，後面的燈號、畫面都不再更新） */ const showSheet = () => { try { showSheet0(); } catch (e) { console.error(e); dlog("詳細出錯", String(e && e.message || e).slice(0, 120)); } }; const showSheet0 = () => { sheet.replaceChildren(); stage.querySelectorAll(".sw-full").forEach(e => e.remove()); const m = cur().m, a = adv(cur()), on = !!(m && ST.sheet), w = wide(); keys.style.display = ST.sheet && !ST.whole ? "" : "none"; stage.classList.toggle("kon", !!ST.sheet && !ST.whole); bMore.style.display = w ? "none" : ""; { const fo = !!ST.full && !w; keys.classList.toggle("full", fo); stage.classList.toggle("x-kfull", fo); bMore.textContent = fo ? "收起" : "詳細"; }
       if (!m && ST.sheet && cur().st && cur().st.mov < 2) { if (w) { root.classList.add("an"); sheet.style.display = ""; h("p", "sw-bgw", sheet, "這一桿還在分析中"); } else { root.classList.remove("an"); sheet.style.display = "none"; if (ST.full) { ST.full = false; flash("這一桿還在分析中"); } } return; }
       root.classList.toggle("an", on && w); sheet.style.display = on && w ? "" : "none"; if (!on) return; const frm = el => { if (ST.frame && !ST.frame.ok && !ST.whole) h("p", "sw-frm", el, "⚠ 取景：" + ST.frame.msg); }; if (w) { fill(sheet, a, false); frm(sheet); return; }
       if (ST.full) { const fu = h("div", "sw-full", stage); fill(fu, a, true); frm(fu); } };
