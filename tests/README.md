@@ -65,6 +65,8 @@ python3 tests/s10.py                                       # 跑單一個測試
 
 `python3 tests/swing_libdel.py 影片.y4m [dark|light] [寬度]`（約 1.5 分鐘）：瀏覽頁長按卡片、右鍵、回看的「刪除影片」、刪掉還在背景算軌跡的那一段。改 `lib.js` 的瀏覽頁、回看最下面那一排要跑。
 
+`python3 tests/swing_stepnav.py 影片.y4m [dark|light] [寬度] [選影片用的短 mp4]`（約 3 分鐘，用 Chrome）：回看的「‹」「›」換影片（上一段／下一段，停在第 1 桿；最早、最新那一段收起來；播放中按一下就換）、返回在揮桿清單那一排的最右邊、開「分析」不重疊、選影片進來的沒有 ‹ ›。改回看的導覽要跑。
+
 ## 相機傾角（`tests/swing_tilt.py`）
 
 `python3 tests/swing_tilt.py 影片.y4m`（約 1.5 分鐘）：用假的 `devicemotion` 事件驗證 `tilt.js`：純計算（直式、俯仰、正負號相反的瀏覽器、橫式、歪斜、不合理的值）和整條流程（假相機錄 6 秒，傾角有沒有寫進影片庫和檔案的 `MIsw.tilt`；拒絕權限、亂數值時不寫而且錄影照常）。改 `tilt.js`、開相機的點按、存檔的中繼資料要跑。

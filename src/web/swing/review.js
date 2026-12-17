@@ -45,10 +45,11 @@
     const tapIc = h("div", "sw-tapic", stage); h("i", "", tapIc);
     const row = h("div", "sw-row", panel), list = h("div", "sw-list", row);
     const acts = h("div", "sw-acts", panel), bCmp = h("button", "", acts, "比較"), bSk = h("button", "", acts, "骨架"), bAn = h("button", "", acts, "分析"), bStb = h("button", "", acts, "頻閃"), bTj = h("button", "", acts, "軌跡"), bSave = h("button", "", acts, "存檔");
-    /* 導覽放在影片上方一條細列（使用者 2026-12-16：下面一排塞了返回、刪除、全部影片太擠、太亂）：左邊「‹ 回到哪裡」，右邊「暫存區」（從相機縮圖直接打開時才有，其他時候返回就是清單）；下面只留工具。「刪除整段」拿掉（使用者 2026-12-17：刪除很少在用，要刪除乾脆到外面去刪除），整段在暫存區刪 */
-    root.querySelectorAll(".sw-nav").forEach(e => e.remove()); const nav = h("div", "sw-nav"); if (matchMedia("(min-width:900px)").matches) panel.prepend(nav); else stage.parentNode.insertBefore(nav, stage);
-    const fromLib = ST.libCur != null, backTo = !fromLib ? "主畫面" : ST.libVia === "list" ? "暫存區" : ST.libFrom === "cam" ? "相機" : "主畫面", bAdd = h("button", "sw-nback", nav); bAdd.innerHTML = ICO.back; h("span", "", bAdd, backTo); h("i", "sw-nsp", nav);
+    /* 返回放在揮桿清單那一排的最右邊（使用者 2026-12-17：上面的按鍵都是很高層次的，下面就是影片的細節，包含回上頁；拇指在下面）：清單在左邊左右滑，「‹ 回到哪裡」固定在右邊不會被滑走；從相機縮圖直接打開時旁邊多一顆「暫存區」（把回看換成清單）。電腦兩欄時一樣在右欄清單那一排。「刪除整段」拿掉（2026-12-17），整段在暫存區刪 */
+    root.querySelectorAll(".sw-nav").forEach(e => e.remove()); const nav = h("div", "sw-rnav", row);
+    const fromLib = ST.libCur != null, backTo = !fromLib ? "主畫面" : ST.libVia === "list" ? "暫存區" : ST.libFrom === "cam" ? "相機" : "主畫面";
     const bAll = fromLib && ST.libVia !== "list" ? h("button", "sw-nall", nav, "暫存區") : null; if (bAll) bAll.addEventListener("click", () => { ST.vids.forEach(v => { if (v.bg) v.bg.x = true; }); pause(); ST.replaceAll = true; root.classList.remove("an"); libShow(); });
+    const bAdd = h("button", "sw-nback", nav); bAdd.innerHTML = ICO.back; h("span", "", bAdd, backTo);
 /* 從瀏覽頁面點進來的：這顆是「返回」，退回瀏覽（一層一層退，使用者 2026-12-15） */ /* 比較先暫停（使用者 2026-12-13 22:08）；第一階段只看切揮桿，資訊列（球的數字）也收起來 */ bCmp.style.display = "none"; root.classList.toggle("sw-s1", !SWING.CFG.stage2);
     /* 刪掉不要的一桿（打壞的、認錯的）：按兩下才刪，刪了可以復原；剩下的才算平均、才會存進「全部合成」 */
     ST.trash = (ST.trash || []).filter(x => ST.vids.indexOf(x.v) >= 0); const nKeep = ST.items.filter(x => !x.whole && x.v === A().v).length, nGone = ST.trash.filter(x => x.v === A().v).length;
@@ -58,13 +59,13 @@
     if (panes.length === 1) { stage.classList.add("sbar"); const sb = h("div", "sw-shotbar", stage); h("b", "", sb, A().whole ? "整段影片" : `第 ${shotNo(A())} 桿`); if (canOne) { const d1 = h("button", "sw-sdel", sb); d1.type = "button"; d1.innerHTML = ICO.trash + "<span>刪除</span>"; d1.setAttribute("aria-label", `刪除第 ${shotNo(A())} 桿`); d1.addEventListener("click", e => { e.stopPropagation(); pause(); delOne(); }); } }
     const delOne = () => { stage.querySelectorAll(".sw-ov,.sw-menu").forEach(x => x.remove()); const ov = h("div", "sw-ov sw-dq", stage); h("div", "sw-txt", ov, `確定要刪除第 ${shotNo(A())} 桿這個揮桿片段嗎？`); const yes = h("button", "sw-save sw-dyes", ov, "刪除"), no = h("button", "sw-cxl", ov, "取消"); yes.type = no.type = "button"; no.addEventListener("click", () => ov.remove());
       yes.addEventListener("click", () => { const it = A(); ST.trash.push(it); ST.items.splice(ST.k, 1); let k = ST.items.findIndex((x, i) => i >= ST.k && x.v === it.v && !x.whole); if (k < 0) k = ST.items.map(x => x.v === it.v && !x.whole).lastIndexOf(true); ST.k = Math.max(0, k); ST.full = false; build(); }); };
-    /* 影片左右兩邊中間的「‹」「›」（使用者 2026-12-17：影片多了之後都要回到上一個畫面再點選下一個很麻煩）：›＝下一桿，這一段的最後一桿再按就到影片庫裡下一段（錄得比較晚的）的第一桿；‹ 反過來，到上一段的最後一桿。
-       跨段只在從影片庫打開時（選影片進來的只在這一段裡換）；換段和從清單點開一樣走 libOpen，ST.libVia／libFrom 不動，「返回」照舊。比較、選比較的那一桿時不出現；最前面、最後面那一顆收起來。換過去停在那一桿的開頭、不自己播（自己播的話兩顆鍵馬上淡掉，連按會按到影片上變成播放／暫停；跨段的 libOpen 本來就不自己播） */
-    const nbK = d => { let k = ST.k + d; while (k >= 0 && k < ST.items.length && k === ST.cmp) k += d; return k >= 0 && k < ST.items.length ? k : -1; };
-    if (panes.length === 1 && !ST.picking) { const mk = (d, lab) => { const b = h("button", "sw-step " + (d < 0 ? "prev" : "next"), stage); b.type = "button"; b.setAttribute("aria-label", lab); b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d < 0 ? "M15 5l-7 7 7 7" : "M9 5l7 7-7 7"}"/></svg>`; b.hidden = true; b.addEventListener("pointerdown", e => e.stopPropagation()); b.addEventListener("click", e => { e.stopPropagation(); stepGo(d); }); return b; };
-      const bPv = mk(-1, "上一桿"), bNx = mk(1, "下一桿"), cid = ST.libCur, vis = nb => { bPv.hidden = nbK(-1) < 0 && !(nb && nb.prev); bNx.hidden = nbK(1) < 0 && !(nb && nb.next); };
-      vis(null); if (fromLib && ST.libNbr) ST.libNbr(cid).then(nb => { if (!dead && ST.libCur === cid) vis(nb); }).catch(() => {});
-      const stepGo = async d => { if (dead || ST.libStepping) return; const k = nbK(d); if (k >= 0) { pause(); ST.k = k; ST.auto = false; return build(); } if (!fromLib || ST.libStepping) return; const nb = await ST.libNbr(cid), m = nb && (d > 0 ? nb.next : nb.prev); if (!m || dead || ST.libCur !== cid) return;
+    /* 影片左右兩邊中間的「‹」「›」＝換影片（使用者 2026-12-17 21:00：‹ 上一段（錄得比較早）、› 下一段（比較晚），都停在第 1 桿；同一段裡的桿用清單的 1、2…（和 ↑／↓）選）。
+       只有從影片庫打開的才有（選影片進來的不出現）；最早那一段沒有 ‹、最新那一段沒有 ›。換段和從清單點開一樣走 libOpen，ST.libVia／libFrom 不動，「返回」照舊。
+       一直看得到、播放中也按得到（使用者：有時候要按兩次才會生效——原本播放中淡掉、按不到，第一下按到影片變成暫停）；比較、詳細、選單、進度框打開時不出現 */
+    if (panes.length === 1 && !ST.picking && fromLib) { const mk = (d, lab) => { const b = h("button", "sw-step " + (d < 0 ? "prev" : "next"), stage); b.type = "button"; b.setAttribute("aria-label", lab); b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d < 0 ? "M15 5l-7 7 7 7" : "M9 5l7 7-7 7"}"/></svg>`; b.hidden = true; b.addEventListener("pointerdown", e => e.stopPropagation()); b.addEventListener("click", e => { e.stopPropagation(); stepGo(d); }); return b; };
+      const bPv = mk(-1, "上一段影片"), bNx = mk(1, "下一段影片"), cid = ST.libCur, vis = nb => { bPv.hidden = !(nb && nb.prev); bNx.hidden = !(nb && nb.next); };
+      if (ST.libNbr) ST.libNbr(cid).then(nb => { if (!dead && ST.libCur === cid) vis(nb); }).catch(() => {});
+      const stepGo = async d => { if (dead || ST.libStepping) return; const nb = await ST.libNbr(cid), m = nb && (d > 0 ? nb.next : nb.prev); if (!m || dead || ST.libCur !== cid) return;
         ST.vids.forEach(v => { if (v.bg) v.bg.x = true; }); pause(); ST.cmpWith = null; ST.cmp = -1; ST.picking = false; root.classList.remove("an"); ST.libStep(m, d); }; }
     const foot = h("div", "sw-foot", panel), fc = h("span", "", foot, ST.whole ? "整段影片" : nGone ? `共 ${nKeep} 桿・刪了 ${nGone} 桿` : "");
     if (nGone && !ST.whole) { const ub = h("button", "sw-undo", fc, "復原"); ub.type = "button"; ub.addEventListener("click", () => { const i = ST.trash.map(x => x.v === A().v).lastIndexOf(true); if (i < 0) return; const it = ST.trash.splice(i, 1)[0], curIt = A(); let at = ST.items.findIndex(x => x.v === it.v && !x.whole && x.n > it.n); if (at < 0) { at = ST.items.map(x => x.v === it.v).lastIndexOf(true) + 1; } ST.items.splice(at, 0, it); ST.k = ST.items.indexOf(it); ST.cmp = -1; ST.picking = false; build(); }); } if (!foot.textContent) foot.style.display = "none";
