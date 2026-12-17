@@ -1,0 +1,23 @@
+COURSE 老爺關西高爾夫俱樂部
+URL https://www.golfpass.com/courses/37805-royal-kuan-hsi-golf-club/scorecard-and-layout
+SOURCE_KIND html（第三方；官網 royalkuanhsi.com 不讓程式讀）
+TEES 黑,藍,白,紅
+HOLE - 1 par=4 黑=368 藍=358 白=339 紅=310 hcp=17
+HOLE - 2 par=4 黑=405 藍=374 白=364 紅=342 hcp=11
+HOLE - 3 par=3 黑=245 藍=206 白=189 紅=169 hcp=9
+HOLE - 4 par=5 黑=538 藍=519 白=503 紅=475 hcp=1
+HOLE - 5 par=4 黑=420 藍=402 白=372 紅=364 hcp=7
+HOLE - 6 par=4 黑=385 藍=372 白=363 紅=352 hcp=13
+HOLE - 7 par=3 黑=190 藍=158 白=140 紅=131 hcp=15
+HOLE - 8 par=5 黑=540 藍=524 白=514 紅=495 hcp=3
+HOLE - 9 par=4 黑=445 藍=426 白=392 紅=387 hcp=5
+HOLE - 10 par=4 黑=358 藍=340 白=318 紅=284 hcp=16
+HOLE - 11 par=5 黑=522 藍=512 白=482 紅=452 hcp=6
+HOLE - 12 par=3 黑=190 藍=184 白=168 紅=139 hcp=14
+HOLE - 13 par=4 黑=490 藍=473 白=459 紅=428 hcp=4
+HOLE - 14 par=4 黑=419 藍=408 白=384 紅=357 hcp=8
+HOLE - 15 par=4 黑=380 藍=372 白=350 紅=318 hcp=12
+HOLE - 16 par=4 黑=411 藍=383 白=360 紅=330 hcp=10
+HOLE - 17 par=3 黑=187 藍=172 白=146 紅=117 hcp=18
+HOLE - 18 par=5 黑=533 藍=523 白=496 紅=452 hcp=2
+NOTE 不是官網的；GolfPass 自己的總長表和每洞加起來不一致，要人確認

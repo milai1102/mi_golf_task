@@ -145,6 +145,11 @@ def _nine_map(M, card):
 def apply_card(M, card, why, used, add_missing=True):
     from build import todo
     used.add("web")
+    cn = card["nines"]
+    if len(cn) >= 2 and M["holes"] and all(H["nine"] == "" for H in M["holes"]) and max(H["n"] for H in M["holes"]) <= 9 * len(cn):
+        # 檔裡是連號 1–18（OSM 常這樣標），計分卡分區：照官網的區序切（1–9 第一區、10–18 第二區…）
+        for H in M["holes"]: H["nine"] = cn[(H["n"] - 1) // 9]; H["n"] = (H["n"] - 1) % 9 + 1
+        M["notes"].append("檔裡原本是連號，照計分卡的區序切成 " + "、".join(f"{c}（{9 * i + 1}–{9 * i + 9}）" for i, c in enumerate(cn)))
     M["tees"] = [t for t in card["tees"]]
     nm = _nine_map(M, card)
     if card["nines"] and not M["nines"]:
@@ -194,7 +199,7 @@ def yard_check(M):
     bad = []
     for H in M["holes"]:
         tee = fmt.one(H, "tee"); pin = fmt.one(H, "pin"); rt = fmt.one(H, "route"); c = fmt.card_yd(M, H)
-        if not (tee and pin and c): continue
+        if not (tee and pin and c) or H["nine"] == "X": continue          # X＝洞號是程式暫排的，計分卡對不上是正常的
         L = (polyline_len(rt["coords"]) if rt else dist_m(tee["coords"][0], pin["coords"][0])) / YD
         if not rt: L *= 1.0
         ok = (1 - TOL) * min(c.values()) <= L <= (1 + TOL) * max(c.values())      # 不知道是哪一色發球台：落在最短 −10% 到最長 +10% 之間

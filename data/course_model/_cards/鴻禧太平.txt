@@ -1,0 +1,14 @@
+COURSE 鴻禧太平高爾夫俱樂部
+URL https://www.golfclub.com.tw/course
+SOURCE_KIND html（官網）
+TEES 藍,白,紅
+HOLE - 1 par=4 藍=373 白=353 紅=320 hcp=4
+HOLE - 2 par=5 藍=578 白=553 紅=518 hcp=1
+HOLE - 3 par=4 藍=319 白=303 紅=298 hcp=8
+HOLE - 4 par=5 藍=504 白=484 紅=442 hcp=3
+HOLE - 5 par=4 藍=322 白=312 紅=307 hcp=7
+HOLE - 6 par=3 藍=187 白=166 紅=146 hcp=5
+HOLE - 7 par=4 藍=342 白=342 紅=322 hcp=6
+HOLE - 8 par=4 藍=417 白=407 紅=387 hcp=2
+HOLE - 9 par=3 藍=179 白=179 紅=169 hcp=9
+NOTE 九洞 par 36，打兩輪算 18 洞

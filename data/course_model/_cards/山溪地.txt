@@ -1,0 +1,23 @@
+COURSE 山溪地高爾夫俱樂部
+URL http://www.suncitygolf.com.tw/tw/modules/cadch/course01, http://www.suncitygolf.com.tw/tw/modules/cadch/course02
+SOURCE_KIND image（官網每洞的圖）
+TEES B,W,R
+HOLE - 1 par=4 B=398 W=383 R=351 hcp=7
+HOLE - 2 par=4 B=462 W=437 R=398 hcp=1
+HOLE - 3 par=4 B=433 W=410 R=365 hcp=3
+HOLE - 4 par=3 B=157 W=143 R=131 hcp=17
+HOLE - 5 par=4 B=299 W=286 R=268 hcp=11
+HOLE - 6 par=5 B=552 W=529 R=478 hcp=9
+HOLE - 7 par=4 B=379 W=361 R=313 hcp=13
+HOLE - 8 par=3 B=162 W=147 R=124 hcp=15
+HOLE - 9 par=5 B=546 W=513 R=458 hcp=5
+HOLE - 10 par=4 B=378 W=356 R=306 hcp=4
+HOLE - 11 par=4 B=412 W=375 R=346 hcp=2
+HOLE - 12 par=3 B=193 W=183 R=107 hcp=18
+HOLE - 13 par=4 B=392 W=366 R=316 hcp=10
+HOLE - 14 par=3 B=173 W=165 R=132 hcp=16
+HOLE - 15 par=4 B=403 W=388 R=346 hcp=12
+HOLE - 16 par=5 B=526 W=513 R=486 hcp=8
+HOLE - 17 par=4 B=372 W=359 R=326 hcp=14
+HOLE - 18 par=5 B=575 W=556 R=506 hcp=6
+NOTE 官網只寫 B／W／R，沒有顏色名稱；B 7082、W 6730、R 6057

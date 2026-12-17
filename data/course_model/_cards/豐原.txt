@@ -1,0 +1,23 @@
+COURSE 豐原高爾夫俱樂部
+URL https://www.golfpass.com/courses/37735-feng-yuan-golf-country-club/scorecard-and-layout
+SOURCE_KIND html（第三方；找不到官網）
+TEES 藍,白,紅
+HOLE - 1 par=4 藍=415 白=405 紅=395 hcp=5
+HOLE - 2 par=5 藍=500 白=480 紅=420 hcp=3
+HOLE - 3 par=5 藍=530 白=520 紅=480 hcp=7
+HOLE - 4 par=3 藍=190 白=180 紅=160 hcp=15
+HOLE - 5 par=4 藍=475 白=455 紅=410 hcp=1
+HOLE - 6 par=4 藍=295 白=285 紅=275 hcp=9
+HOLE - 7 par=3 藍=160 白=140 紅=130 hcp=17
+HOLE - 8 par=4 藍=395 白=380 紅=330 hcp=11
+HOLE - 9 par=3 藍=220 白=170 紅=135 hcp=13
+HOLE - 10 par=5 藍=510 白=475 紅=430 hcp=4
+HOLE - 11 par=3 藍=150 白=130 紅=120 hcp=18
+HOLE - 12 par=4 藍=460 白=450 紅=390 hcp=2
+HOLE - 13 par=3 藍=140 白=130 紅=110 hcp=16
+HOLE - 14 par=4 藍=390 白=380 紅=345 hcp=8
+HOLE - 15 par=3 藍=140 白=130 紅=110 hcp=14
+HOLE - 16 par=5 藍=510 白=465 紅=445 hcp=12
+HOLE - 17 par=4 藍=395 白=370 紅=340 hcp=10
+HOLE - 18 par=5 藍=660 白=640 紅=580 hcp=6
+NOTE 碼數多是 5 的倍數，可能是舊的或約略的，要人確認

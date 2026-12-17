@@ -1,0 +1,23 @@
+COURSE 翡翠高爾夫俱樂部
+URL http://www.golf.tw/course/1?componentId=32
+SOURCE_KIND html（第三方，2009 年；舊官網已不在）
+TEES 藍,白,紅
+HOLE - 1 par=5 藍=519 白=496 紅=428 hcp=9
+HOLE - 2 par=4 藍=415 白=387 紅=288 hcp=5
+HOLE - 3 par=4 藍=363 白=325 紅=296 hcp=15
+HOLE - 4 par=3 藍=171 白=156 紅=108 hcp=7
+HOLE - 5 par=5 藍=551 白=531 紅=462 hcp=3
+HOLE - 6 par=4 藍=439 白=417 紅=357 hcp=1
+HOLE - 7 par=4 藍=366 白=351 紅=314 hcp=13
+HOLE - 8 par=3 藍=149 白=141 紅=119 hcp=11
+HOLE - 9 par=4 藍=346 白=338 紅=316 hcp=17
+HOLE - 10 par=4 藍=433 白=415 紅=383 hcp=6
+HOLE - 11 par=3 藍=147 白=132 紅=93 hcp=18
+HOLE - 12 par=5 藍=484 白=471 紅=416 hcp=16
+HOLE - 13 par=4 藍=417 白=405 紅=327 hcp=2
+HOLE - 14 par=4 藍=403 白=385 紅=337 hcp=4
+HOLE - 15 par=4 藍=415 白=403 紅=370 hcp=8
+HOLE - 16 par=4 藍=416 白=396 紅=332 hcp=12
+HOLE - 17 par=3 藍=152 白=135 紅=123 hcp=14
+HOLE - 18 par=5 藍=552 白=531 紅=459 hcp=10
+NOTE 只有這一個來源（2009 年）

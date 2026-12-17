@@ -391,7 +391,10 @@ def finish(short, M, why):
     card = web.load_card(short)
     if card and not M.get("_minimal"): web.apply_card(M, card, why, used, add_missing=True)
     place = web.load_place(short)
-    if place: web.apply_place(M, place, why, used)
+    if place:
+        web.apply_place(M, place, why, used)
+        if any(fmt.one(H, "pin") for H in M["holes"]):
+            M["notes"] = [t for t in M["notes"] if not t.startswith("最低限度")]
     bad = web.yard_check(M) if M.get("tees") else []
     M.pop("_minimal", None)
     if not M.get("boundary"):

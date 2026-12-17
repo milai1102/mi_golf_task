@@ -1,0 +1,23 @@
+COURSE 黃金海岸高爾夫球場
+URL http://www.goldcoastgolf.tw/fairway.php?act=view&no=1
+SOURCE_KIND html（官網）
+TEES 藍,白,紅
+HOLE - 1 par=4 藍=388 白=366 紅=316 hcp=14
+HOLE - 2 par=4 藍=403 白=391 紅=350 hcp=18
+HOLE - 3 par=3 藍=200 白=178 紅=136 hcp=16
+HOLE - 4 par=4 藍=367 白=353 紅=238 hcp=12
+HOLE - 5 par=5 藍=548 白=531 紅=481 hcp=4
+HOLE - 6 par=3 藍=196 白=187 紅=110 hcp=10
+HOLE - 7 par=4 藍=412 白=399 紅=333 hcp=6
+HOLE - 8 par=5 藍=527 白=501 紅=398 hcp=2
+HOLE - 9 par=4 藍=432 白=403 紅=340 hcp=8
+HOLE - 10 par=5 藍=552 白=533 紅=487 hcp=5
+HOLE - 11 par=3 藍=184 白=157 紅=138 hcp=15
+HOLE - 12 par=4 藍=433 白=413 紅=330 hcp=7
+HOLE - 13 par=4 藍=438 白=420 紅=323 hcp=3
+HOLE - 14 par=4 藍=416 白=399 紅=337 hcp=11
+HOLE - 15 par=3 藍=200 白=185 紅=150 hcp=17
+HOLE - 16 par=4 藍=324 白=291 紅=273 hcp=13
+HOLE - 17 par=4 藍=437 白=400 紅=331 hcp=1
+HOLE - 18 par=5 藍=555 白=525 紅=444 hcp=9
+NOTE 原名北海，2021 年改名

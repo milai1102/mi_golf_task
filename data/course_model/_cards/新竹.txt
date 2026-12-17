@@ -1,0 +1,34 @@
+COURSE 新竹高爾夫俱樂部
+URL http://www.golf.tw/course/3?componentId=50, https://www.hgcc.com.tw/fairway
+SOURCE_KIND html（golf.tw 2009 的碼數；官網只有球道圖、沒有碼數）
+NINES 西,東,中
+TEES 藍,白,紅
+HOLE 西 1 par=4 藍=421 白=403 紅=383 hcp=4
+HOLE 西 2 par=4 藍=430 白=420 紅=351 hcp=3
+HOLE 西 3 par=3 藍=175 白=165 紅=155 hcp=8
+HOLE 西 4 par=4 藍=371 白=361 紅=310 hcp=2
+HOLE 西 5 par=5 藍=542 白=524 紅=492 hcp=9
+HOLE 西 6 par=3 藍=193 白=180 紅=160 hcp=7
+HOLE 西 7 par=4 藍=361 白=358 紅=344 hcp=5
+HOLE 西 8 par=4 藍=414 白=399 紅=343 hcp=1
+HOLE 西 9 par=5 藍=548 白=532 紅=455 hcp=6
+HOLE 東 1 par=4 藍=389 白=379 紅=327 hcp=5
+HOLE 東 2 par=3 藍=166 白=156 紅=141 hcp=8
+HOLE 東 3 par=4 藍=363 白=351 紅=311 hcp=4
+HOLE 東 4 par=4 藍=348 白=330 紅=320 hcp=7
+HOLE 東 5 par=5 藍=549 白=534 紅=432 hcp=3
+HOLE 東 6 par=4 藍=452 白=432 紅=326 hcp=1
+HOLE 東 7 par=4 藍=420 白=399 紅=309 hcp=2
+HOLE 東 8 par=3 藍=158 白=148 紅=135 hcp=9
+HOLE 東 9 par=5 藍=531 白=521 紅=481 hcp=6
+HOLE 中 1 par=5 藍=463 白=451 紅=394 hcp=6
+HOLE 中 2 par=4 藍=382 白=369 紅=309 hcp=2
+HOLE 中 3 par=4 藍=333 白=308 紅=258 hcp=4
+HOLE 中 4 par=3 藍=142 白=128 紅=118 hcp=8
+HOLE 中 5 par=4 藍=353 白=339 紅=265 hcp=5
+HOLE 中 6 par=4 藍=446 白=430 紅=338 hcp=1
+HOLE 中 7 par=5 藍=513 白=497 紅=433 hcp=7
+HOLE 中 8 par=3 藍=122 白=112 紅=102 hcp=9
+HOLE 中 9 par=4 藍=415 白=405 紅=385 hcp=3
+MAP https://www.hgcc.com.tw/assets/fairway-52bd710b.png
+NOTE 官網：西區 1–9、東區 10–18、中區 19–27；西區 GolfPass 的藍梯長很多（3774，可能是錦標梯）

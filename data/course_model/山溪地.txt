@@ -3,62 +3,65 @@ course 山溪地
 name 山溪地高爾夫俱樂部
 region 新竹縣
 source osm | © OpenStreetMap contributors | ODbL 1.0（https://www.openstreetmap.org/copyright）；改作的資料庫要用同樣授權並標示出處
+source web | 球場官網（或公開的球場介紹頁）的計分卡與球道圖：標準桿、各色發球台碼數、洞序 | 事實資料（洞數、標準桿、碼數）；不存官網的圖
 note OSM 用在：球場範圍（© OpenStreetMap contributors，ODbL）
 note 最低限度：只有球場範圍和計分卡，洞的位置還沒有（桿弟只能畫範圍和你的位置，不給選桿建議）
-note 找不到計分卡：只知道有 18 洞（維基百科）
+note 計分卡：http://www.suncitygolf.com.tw/tw/modules/cadch/course01、http://www.suncitygolf.com.tw/tw/modules/cadch/course02（image（官網每洞的圖））
+note 計分卡備註：官網只寫 B／W／R，沒有顏色名稱；B 7082、W 6730、R 6057
+tees B W R
 center | 24.763474,121.2129199 | osm mid | 球場範圍的中心
 boundary | 24.768657,121.213931 24.768261,121.214505 24.7661,121.215887 24.765713,121.217614 24.764851,121.217788 24.763762,121.2183 24.762275,121.216441 24.761883,121.216551 24.760102,121.213976 24.759805,121.21221 24.76018,121.210995 24.759932,121.210432 24.760771,121.209686 24.76185,121.210159 24.762704,121.209271 24.76348,121.208147 24.76429,121.2085 24.764346,121.209345 24.767044,121.211738 | osm mid | OSM leisure=golf_course way/299681693
 
-hole 1
-todo 位置、標準桿、碼數都還沒有（找不到計分卡）
+hole 1 par=4 B=398 W=383 R=351 hcp=7
+todo 位置還沒有（只有計分卡）
 
-hole 2
-todo 位置、標準桿、碼數都還沒有（找不到計分卡）
+hole 2 par=4 B=462 W=437 R=398 hcp=1
+todo 位置還沒有（只有計分卡）
 
-hole 3
-todo 位置、標準桿、碼數都還沒有（找不到計分卡）
+hole 3 par=4 B=433 W=410 R=365 hcp=3
+todo 位置還沒有（只有計分卡）
 
-hole 4
-todo 位置、標準桿、碼數都還沒有（找不到計分卡）
+hole 4 par=3 B=157 W=143 R=131 hcp=17
+todo 位置還沒有（只有計分卡）
 
-hole 5
-todo 位置、標準桿、碼數都還沒有（找不到計分卡）
+hole 5 par=4 B=299 W=286 R=268 hcp=11
+todo 位置還沒有（只有計分卡）
 
-hole 6
-todo 位置、標準桿、碼數都還沒有（找不到計分卡）
+hole 6 par=5 B=552 W=529 R=478 hcp=9
+todo 位置還沒有（只有計分卡）
 
-hole 7
-todo 位置、標準桿、碼數都還沒有（找不到計分卡）
+hole 7 par=4 B=379 W=361 R=313 hcp=13
+todo 位置還沒有（只有計分卡）
 
-hole 8
-todo 位置、標準桿、碼數都還沒有（找不到計分卡）
+hole 8 par=3 B=162 W=147 R=124 hcp=15
+todo 位置還沒有（只有計分卡）
 
-hole 9
-todo 位置、標準桿、碼數都還沒有（找不到計分卡）
+hole 9 par=5 B=546 W=513 R=458 hcp=5
+todo 位置還沒有（只有計分卡）
 
-hole 10
-todo 位置、標準桿、碼數都還沒有（找不到計分卡）
+hole 10 par=4 B=378 W=356 R=306 hcp=4
+todo 位置還沒有（只有計分卡）
 
-hole 11
-todo 位置、標準桿、碼數都還沒有（找不到計分卡）
+hole 11 par=4 B=412 W=375 R=346 hcp=2
+todo 位置還沒有（只有計分卡）
 
-hole 12
-todo 位置、標準桿、碼數都還沒有（找不到計分卡）
+hole 12 par=3 B=193 W=183 R=107 hcp=18
+todo 位置還沒有（只有計分卡）
 
-hole 13
-todo 位置、標準桿、碼數都還沒有（找不到計分卡）
+hole 13 par=4 B=392 W=366 R=316 hcp=10
+todo 位置還沒有（只有計分卡）
 
-hole 14
-todo 位置、標準桿、碼數都還沒有（找不到計分卡）
+hole 14 par=3 B=173 W=165 R=132 hcp=16
+todo 位置還沒有（只有計分卡）
 
-hole 15
-todo 位置、標準桿、碼數都還沒有（找不到計分卡）
+hole 15 par=4 B=403 W=388 R=346 hcp=12
+todo 位置還沒有（只有計分卡）
 
-hole 16
-todo 位置、標準桿、碼數都還沒有（找不到計分卡）
+hole 16 par=5 B=526 W=513 R=486 hcp=8
+todo 位置還沒有（只有計分卡）
 
-hole 17
-todo 位置、標準桿、碼數都還沒有（找不到計分卡）
+hole 17 par=4 B=372 W=359 R=326 hcp=14
+todo 位置還沒有（只有計分卡）
 
-hole 18
-todo 位置、標準桿、碼數都還沒有（找不到計分卡）
+hole 18 par=5 B=575 W=556 R=506 hcp=6
+todo 位置還沒有（只有計分卡）

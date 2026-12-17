@@ -1,0 +1,24 @@
+COURSE 東華高爾夫俱樂部（東華菁英）
+URL https://donghuaelitegolf.com/course/, http://www.golf.tw/course/1?componentId=30
+SOURCE_KIND html（官網每洞一個碼數＋golf.tw 2009 的藍白紅）
+TEES 藍,白,紅
+HOLE - 1 par=5 藍=562 白=546 紅=478 hcp=9
+HOLE - 2 par=4 藍=423 白=398 紅=338 hcp=3
+HOLE - 3 par=3 藍=187 白=167 紅=137 hcp=15
+HOLE - 4 par=4 藍=398 白=372 紅=306 hcp=13
+HOLE - 5 par=4 藍=418 白=387 紅=349 hcp=5
+HOLE - 6 par=3 藍=226 白=204 紅=182 hcp=7
+HOLE - 7 par=4 藍=442 白=397 紅=353 hcp=1
+HOLE - 8 par=5 藍=515 白=493 紅=450 hcp=17
+HOLE - 9 par=4 藍=416 白=377 紅=323 hcp=11
+HOLE - 10 par=4 藍=432 白=414 紅=363 hcp=4
+HOLE - 11 par=4 藍=401 白=372 紅=328 hcp=10
+HOLE - 12 par=5 藍=545 白=515 紅=472 hcp=6
+HOLE - 13 par=3 藍=189 白=179 紅=152 hcp=8
+HOLE - 14 par=4 藍=410 白=345 紅=323 hcp=16
+HOLE - 15 par=4 藍=407 白=387 紅=316 hcp=14
+HOLE - 16 par=3 藍=199 白=161 紅=132 hcp=12
+HOLE - 17 par=5 藍=567 白=531 紅=487 hcp=18
+HOLE - 18 par=4 藍=428 白=378 紅=324 hcp=2
+MAP https://donghuaelitegolf.com/wp-content/uploads/2023/12/map.png
+NOTE 官網每洞只有一個碼數（最長的梯），16／18 洞和 golf.tw 藍梯一樣；第 6 洞官網 204、第 11 洞官網 410

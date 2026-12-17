@@ -1,0 +1,23 @@
+COURSE 臺灣高爾夫俱樂部
+URL https://tgccgolf.com/
+SOURCE_KIND html（官網，和 GolfPass 一致）
+TEES 藍,白,紅
+HOLE - 1 par=4 藍=408 白=388 紅=373 hcp=11
+HOLE - 2 par=3 藍=158 白=132 紅=104 hcp=17
+HOLE - 3 par=4 藍=433 白=410 紅=385 hcp=7
+HOLE - 4 par=4 藍=400 白=388 紅=364 hcp=3
+HOLE - 5 par=4 藍=337 白=314 紅=287 hcp=13
+HOLE - 6 par=5 藍=580 白=554 紅=504 hcp=5
+HOLE - 7 par=5 藍=460 白=450 紅=410 hcp=9
+HOLE - 8 par=3 藍=185 白=162 紅=137 hcp=15
+HOLE - 9 par=4 藍=468 白=446 紅=393 hcp=1
+HOLE - 10 par=3 藍=221 白=206 紅=191
+HOLE - 11 par=4 藍=358 白=343 紅=311
+HOLE - 12 par=4 藍=404 白=364 紅=344
+HOLE - 13 par=5 藍=554 白=484 紅=449
+HOLE - 14 par=4 藍=437 白=415 紅=357
+HOLE - 15 par=5 藍=535 白=480 紅=450
+HOLE - 16 par=4 藍=399 白=364 紅=349
+HOLE - 17 par=3 藍=217 白=181 紅=156
+HOLE - 18 par=4 藍=369 白=355 紅=294
+NOTE 官網沒有 hcp；前九 hcp 取自 golf.tw／GolfPass（一致），後九兩邊不同、不寫
