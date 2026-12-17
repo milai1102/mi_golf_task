@@ -241,10 +241,10 @@
 @media (hover:hover) and (pointer:fine) and (min-width:641px){.sw-list{flex-wrap:wrap;overflow-x:visible}}
 /* 播放鍵＋滾輪＋倍率疊在影片最下面（使用者 2026-12-10 11:16–11:22，參考 Google 相簿）：半透明，刻度疏一點；電腦滑鼠移進影片才出現 */
 .sw-stage .sw-ctl{position:absolute;left:0;right:0;bottom:0;z-index:3;display:grid;grid-template-columns:44px 1fr auto;gap:8px;align-items:center;padding:18px 10px 8px;background:linear-gradient(transparent,rgba(0,0,0,.5));transition:opacity .2s}
-.sw-stage .sw-ctl .sw-play{width:44px;height:44px;border-radius:50%;padding:0;background:rgba(22,163,74,.92);border:0;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.sw-stage .sw-ctl .sw-play{width:58px;height:58px;flex:none;transform:translateY(-14px);box-shadow:0 2px 8px rgba(0,0,0,.45);border-radius:50%;padding:0;background:rgba(22,163,74,.92);border:0;display:flex;align-items:center;justify-content:center;cursor:pointer}
 .sw-stage .sw-ctl .sw-play.on{background:rgba(22,163,74,.92)}
-.sw-stage .sw-ctl .sw-play i{display:block;width:0;height:0;border-left:15px solid #fff;border-top:10px solid transparent;border-bottom:10px solid transparent;margin-left:4px}
-.sw-stage .sw-ctl .sw-play.on i{width:14px;height:18px;border:0;margin:0;border-left:5px solid #fff;border-right:5px solid #fff;box-sizing:border-box}
+.sw-stage .sw-ctl .sw-play i{display:block;width:0;height:0;border-left:20px solid #fff;border-top:13px solid transparent;border-bottom:13px solid transparent;margin-left:5px}
+.sw-stage .sw-ctl .sw-play.on i{width:18px;height:23px;border:0;margin:0;border-left:5px solid #fff;border-right:5px solid #fff;box-sizing:border-box}
 .sw-stage .sw-ctl .sw-jog{position:relative;left:auto;right:auto;bottom:auto;height:38px;border-radius:0;background:none}
 .sw-stage .sw-ctl .sw-tape{background-size:120px 16px,12px 8px;opacity:.75}
 .sw-stage .sw-ctl .sw-rt{height:34px;min-width:44px;padding:0 8px;border-radius:17px;border:1px solid rgba(255,255,255,.5);background:rgba(0,0,0,.35);color:#fff;font:inherit;font-weight:800;font-size:14px;cursor:pointer}
