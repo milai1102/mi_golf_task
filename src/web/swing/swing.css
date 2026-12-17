@@ -514,3 +514,11 @@
 .sw-lib.sel .sw-lbar .sw-lsel{flex:0 0 auto;padding:0 12px}
 .sw-lbar .sw-lsv,.sw-lbar .sw-ldl{padding:0 6px;white-space:nowrap}
 @media (max-width:380px){.sw-lbar{gap:7px}.sw-lbar button{font-size:15px}.sw-lib.sel .sw-lbar .sw-lsel{padding:0 9px}}
+.sw-stage .sw-tgl{position:absolute;right:10px;bottom:62px;top:auto;left:auto;z-index:2;display:flex;flex-direction:column;gap:var(--tgg,6px);grid-template-columns:none}
+.sw-stage .sw-tgl button{width:64px;height:var(--tgh,36px);padding:0;border-radius:999px;border:1.5px solid rgba(255,255,255,.4);background:rgba(20,20,20,.6);color:#fff;font:inherit;font-size:14px;font-weight:800;letter-spacing:0;cursor:pointer;touch-action:manipulation;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.sw-stage .sw-tgl button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.sw-stage .sw-tgl button:disabled{opacity:.4}
+.sw-stage.cmp .sw-tgl,.sw-stage.x-full .sw-tgl,.sw-stage.x-menu .sw-tgl,.sw-stage.x-ov .sw-tgl{display:none}
+.sw-rnav .sw-rsave{padding:0 14px}
+@media (max-width:380px){.sw-rnav .sw-rsave{padding:0 10px}}
+@media(max-width:640px){.sw-wrap .sw-stage{height:max(200px,min(177.8vw,calc(var(--swvh,100dvh) - var(--tabh,52px) - 140px)))}}

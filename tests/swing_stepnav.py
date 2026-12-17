@@ -16,6 +16,11 @@ def check(name, cond, extra=""):
     print(("  OK  " if cond else "  XX  ") + name + ("" if cond else f"  → {extra}"))
     if not cond: fails.append(name)
 ST = "()=>{const S=window.__swing,b=s=>{const e=document.querySelector('.sw-step.'+s);return !!e&&!e.hidden&&getComputedStyle(e).display!=='none'};return {cur:S.libCur,k:S.k,n:S.items.length,whole:!!(S.items[S.k]||{}).whole,pv:b('prev'),nx:b('next'),fl:(document.querySelector('.sw-segfl')||{}).textContent||'',back:(document.querySelector('.sw-nback')||{}).textContent||'',paused:!!(S.video&&S.video.paused),busy:!!S.libStepping||!document.querySelector('.sw-acts')}}"
+GEO = """()=>{const st=document.querySelector('.sw-stage'),g=st.getBoundingClientRect(),R=e=>e&&getComputedStyle(e).display!=='none'&&!e.hidden?e.getBoundingClientRect():null,hit=(a,b)=>!!(a&&b)&&!(a.right<=b.left||a.left>=b.right||a.bottom<=b.top||a.top>=b.bottom);
+const tg=document.querySelector('.sw-tgl'),bs=[...tg.querySelectorAll('button')].filter(b=>getComputedStyle(b).display!=='none'),T=bs.map(b=>b.getBoundingClientRect()),u=T.length?{left:Math.min(...T.map(r=>r.left)),right:Math.max(...T.map(r=>r.right)),top:Math.min(...T.map(r=>r.top)),bottom:Math.max(...T.map(r=>r.bottom))}:null;
+const nx=R(document.querySelector('.sw-step.next')),pv=R(document.querySelector('.sw-step.prev')),pl=R(document.querySelector('.sw-ctl .sw-play')),rt=R(document.querySelector('.sw-ctl .sw-rt')),ks=R(document.querySelector('.sw-keys')),sv=R(document.querySelector('.sw-rsave')),bk=R(document.querySelector('.sw-nback'));
+return {txt:bs.map(b=>b.textContent),on:bs.map(b=>b.classList.contains('on')),h:T.length?Math.round(T[0].height):0,w:T.length?Math.round(T[0].width):0,inStage:!!u&&u.left>=g.left&&u.right<=g.right+0.5&&u.top>=g.top&&u.bottom<=g.bottom,right:!!u&&g.right-u.right<16,
+hitNx:hit(u,nx),hitPv:hit(u,pv),hitRt:hit(u,rt),hitPl:hit(u,pl),hitKs:hit(u,ks),bottomTools:document.querySelectorAll('.sw-panel .sw-acts').length,rowOk:!!sv&&!!bk&&sv.right<=innerWidth&&bk.right<=innerWidth&&sv.left>=0&&bk.width>40}}"""
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(channel="chrome", args=["--autoplay-policy=no-user-gesture-required", "--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream", "--use-file-for-fake-video-capture=" + Y4M])
@@ -38,6 +43,8 @@ async def main():
         s = await st(); check("從暫存區打開比較早的那一段：第 1 桿，‹ 收起來（最早那一段）、› 在", s["cur"] == old and s["k"] == 0 and not s["pv"] and s["nx"], s); await pg.screenshot(path=O + "first.png")
         geo = await pg.evaluate("()=>{const g=document.querySelector('.sw-stage').getBoundingClientRect(),r=e=>e&&e.getBoundingClientRect(),n=r(document.querySelector('.sw-step.next'));return {in:n.right<=g.right+0.5&&n.left>=g.left,mid:Math.abs((n.top+n.bottom)/2-(g.top+g.bottom)/2)<4,sz:Math.round(n.width)}}")
         check("› 在影片右邊、上下置中、約 60 px", geo["in"] and geo["mid"] and 56 <= geo["sz"] <= 64, geo)
+        r = await pg.evaluate(GEO); print("     開關：", r)
+        check("開關疊在影片右下角：軌跡、骨架、分析、頻閃（軌跡開著），約 64×36，不壓到 ›、播放鍵、1×；下面沒有工具列", r["txt"] == ["軌跡", "骨架", "分析", "頻閃"] and r["on"][0] and r["inStage"] and r["right"] and 60 <= r["w"] <= 68 and 24 <= r["h"] <= 37 and not r["hitNx"] and not r["hitRt"] and not r["hitPl"] and r["bottomTools"] == 0 and r["rowOk"], r)
         bk = await pg.evaluate("()=>{const b=document.querySelector('.sw-nback'),r=document.querySelector('.sw-row'),l=document.querySelector('.sw-list');if(!b)return null;const a=b.getBoundingClientRect(),rr=r.getBoundingClientRect(),lr=l.getBoundingClientRect();return {inRow:r.contains(b),right:Math.abs(a.right-rr.right)<2,afterList:a.left>=lr.right-0.5,top:!!document.querySelector('.sw-nav'),vis:a.width>0&&a.right<=innerWidth}}")
         check("「‹ 暫存區」在清單那一排的最右邊（上面沒有導覽列）", bk and bk["inRow"] and bk["right"] and bk["afterList"] and not bk["top"] and bk["vis"], bk)
         if s["n"] > 1:
@@ -49,12 +56,16 @@ async def main():
             if s["cur"] == new and not s["busy"]: break
         await pg.wait_for_timeout(250); s = await st(); await pg.screenshot(path=O + "flash.png")
         check("按 ›：到下一段（比較晚錄的）的第 1 桿，中間寫「下一段 HH:MM」；最新那一段 › 收起來", s["cur"] == new and s["k"] == 0 and s["fl"].startswith("下一段 ") and s["pv"] and not s["nx"], s)
-        check("換段之後「返回」照舊寫「暫存區」", s["back"] == "暫存區", s)
+        check("換段之後「返回」照舊寫「回暫存區」", s["back"] == "回暫存區", s)
         await pg.wait_for_timeout(1700); check("「下一段」那一行自己淡掉", await pg.locator(".sw-segfl").count() == 0)
         # 播放中 ‹ 照樣看得到、按一下就換（不會先被當成點影片暫停）
         await pg.locator(".sw-ctl .sw-play").click(); await pg.mouse.move(2, 2); await pg.locator(".sw-stage.sw-pl").wait_for(timeout=5000); await pg.wait_for_timeout(500)
         op = await pg.evaluate("()=>{const e=document.querySelector('.sw-step.prev'),c=getComputedStyle(e);return {op:+c.opacity,pe:c.pointerEvents,paused:window.__swing.video.paused}}"); await pg.screenshot(path=O + "playing.png")
         check("播放中 ‹ › 一直看得到、按得到", op["op"] > 0.9 and op["pe"] != "none" and not op["paused"], op)
+        sk = pg.locator(".sw-tgl button", has_text="骨架")
+        if not await sk.is_disabled():
+            await sk.click(); await pg.wait_for_timeout(300); a1 = await pg.evaluate("()=>({on:[...document.querySelectorAll('.sw-tgl button')].find(b=>b.textContent==='骨架').classList.contains('on'),paused:window.__swing.video.paused})")
+            check("播放中按「骨架」：一下就打開，影片照樣在播（不會被當成點影片）", a1["on"] and not a1["paused"], a1); await sk.click(); await pg.wait_for_timeout(200)
         await pg.locator(".sw-step.prev").click()
         for i in range(120):
             await pg.wait_for_timeout(250); s = await st()
@@ -70,7 +81,8 @@ async def main():
         # 開「分析」：‹ 不和左邊那一排關鍵畫面鍵重疊
         await pg.locator(".sw-acts button", has_text="分析").click(); await pg.wait_for_timeout(700)
         ov = await pg.evaluate("()=>{const k=document.querySelector('.sw-keys'),p=document.querySelector('.sw-step.prev'),c=document.querySelector('.sw-ctl'),g=document.querySelector('.sw-stage').getBoundingClientRect();if(!p||p.hidden)return {skip:1};const a=p.getBoundingClientRect(),hit=e=>{if(!e||getComputedStyle(e).display==='none')return false;const b=e.getBoundingClientRect();return !(a.right<=b.left||a.left>=b.right||a.bottom<=b.top||a.top>=b.bottom)};return {keys:hit(k),ctl:hit(c),in:a.top>=g.top&&a.bottom<=g.bottom,kon:document.querySelector('.sw-stage').classList.contains('kon')}}")
-        check("開「分析」：‹ 不壓到關鍵畫面鍵、也不壓到下面的播放列", ov.get("skip") or (ov["kon"] and not ov["keys"] and not ov["ctl"] and ov["in"]), ov); await pg.screenshot(path=O + "analysis.png")
+        check("開「分析」：‹ 不壓到關鍵畫面鍵、也不壓到下面的播放列", ov.get("skip") or (ov["kon"] and not ov["keys"] and not ov["ctl"] and ov["in"]), ov)
+        r = await pg.evaluate(GEO); check("開「分析」：右下的開關（分析是綠的）不壓到 ‹ ›、關鍵畫面鍵、播放列", r["on"][2] and not r["hitNx"] and not r["hitPv"] and not r["hitKs"] and not r["hitRt"] and not r["hitPl"], r); await pg.screenshot(path=O + "analysis.png")
         await pg.locator(".sw-acts button", has_text="分析").click(); await pg.wait_for_timeout(300)
         await pg.locator(".sw-nback").click(); await pg.locator(".sw-lcard").first.wait_for(timeout=8000); await pg.wait_for_timeout(300)
         check("換過段的回看按「返回」：回到暫存區", await pg.locator(".sw-lcard").count() == 2 and await pg.evaluate("()=>window.__swing.libCur==null"))
@@ -79,6 +91,7 @@ async def main():
             await pg.locator(".sw-lback").click(); await pg.wait_for_timeout(400)
             await pg.set_input_files(".sw-wrap input[type=file]", MP4); await pg.locator(".sw-cf .sw-save").wait_for(timeout=20000); await pg.locator(".sw-cf .sw-save").click(); await pg.locator(".sw-acts").wait_for(timeout=180000); await pg.wait_for_timeout(900)
             s = await st(); print("     選影片：", s)
-            check("選影片進來的：沒有 ‹ ›，返回寫「主畫面」", s["cur"] is None and not s["pv"] and not s["nx"] and await pg.locator(".sw-step").count() == 0 and s["back"] == "主畫面", s)
+            check("選影片進來的：沒有 ‹ ›，返回寫「回主畫面」", s["cur"] is None and not s["pv"] and not s["nx"] and await pg.locator(".sw-step").count() == 0 and s["back"] == "回主畫面", s)
+            r = await pg.evaluate(GEO); check("選影片進來的（多桿）：存檔、返回整顆在畫面裡", r["rowOk"], r)
         check("沒有程式錯誤", not errs, errs); print("全部通過" if not fails else f"失敗 {len(fails)} 項：{fails}"); await b.close()
 asyncio.run(main())
