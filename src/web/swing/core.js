@@ -27,6 +27,8 @@ const SWING = (() => {
     thruMax: 1.5,    /* 擊球到收桿最長幾秒 */
     preHit: 1.8,     /* 片段：擊球前幾秒開始（2026-12-08 從 2.5 縮短：前面站著等太久） */
     postHit: 5.0,    /* 片段：擊球後幾秒結束（2026-12-08 從 1.5 拉長：要看得到球飛出去、落下；2026-12-13 使用者 17:14：長桿球在空中久，3.5 → 5） */
+    endPose: { drop: 0.6, walk: 0.35, flip: 0.15, pad: 0.3, min: 2.5 },   /* 全揮桿的片段結尾跟著姿勢（使用者 2026-12-17，#344：人都轉過來了片段還沒結束）：收桿之後雙手放到肩膀下 drop 個軀幹長、兩腳左右移 walk 個軀幹長（走開）、兩肩左右換邊 flip 以上（轉身），最早的那一個再留 pad 秒，至少到擊球後 min 秒、最多 postHit；軌跡算出來之後再延到落地（traj_ui.js）。false＝照舊固定 postHit */
+    tjPri: { rho: [0.37, 0.42, 0.49, 0.61, 0.70], v: [38, 44, 47, 55, 60], th: [26, 21, 17, 13, 12], sv: 6, sth: 4.5, detMin: 0.3, vMax: 1.2 },   /* 軌跡的球桿常態（2026-12-17，docs/2026-12/2026-12-17_地平線與球速.md）：球離兩腳中間多遠÷站姿高度（rho，切球近、一號木遠）→ 一般球友這種球桿的初速 v（m/s）、起飛角 th（度）。只看到出手一秒的球，快又低、慢又高一樣配得上：把初速改 0.75、1.3 倍重配誤差幾乎不變（det < detMin），或量到的比常態快 vMax 倍以上（一號木常態 55–60 m/s，量到 70 以上多半是快又低的錯解），初速就固定在這裡、只配起飛角和方向，標「線索少」。不是哪一個人的數字 */
     postChip: 1.8,   /* 切球的片段擊球後幾秒結束（2026-12-13 使用者 17:14：切球很快落地，留短一點） */
     pre: 0.5,        /* 上桿特別慢時，至少留起桿前幾秒 */
     preMax: 2,       /* 站姿最多往前留幾秒 */
@@ -58,7 +60,7 @@ const SWING = (() => {
     const hx = (lm[15].x * wa + lm[16].x * wb) / (wa + wb) * asp, hy = (lm[15].y * wa + lm[16].y * wb) / (wa + wb);
     const r4 = v => Math.round(v * 1e4) / 1e4;
     const yt = Math.min(lm[15].y, lm[16].y, lm[0].y), av = Math.max(vis(27), vis(28)), yb = av > 0.3 ? Math.max(lm[27].y, lm[28].y, lm[29] ? lm[29].y : 0, lm[30] ? lm[30].y : 0) : NaN, xs = [11, 12, 15, 16, 23, 24].map(i => lm[i].x);
-    const o = { t: Math.round(t * 1000) / 1000, h: r4((py - hy) / tor), x: r4((hx - px) / tor), tor: r4(tor), c: r4(Math.max(vis(15), vis(16))), yt: r4(yt), yb: r4(yb), ny: r4(lm[0].y), xl: r4(Math.min(...xs)), xr: r4(Math.max(...xs)), cx: r4((sx + px) / 2 / asp), bx: r4((sx + px) / 2) };
+    const o = { t: Math.round(t * 1000) / 1000, h: r4((py - hy) / tor), x: r4((hx - px) / tor), tor: r4(tor), c: r4(Math.max(vis(15), vis(16))), yt: r4(yt), yb: r4(yb), ny: r4(lm[0].y), xl: r4(Math.min(...xs)), xr: r4(Math.max(...xs)), cx: r4((sx + px) / 2 / asp), bx: r4((sx + px) / 2), su: r4((py - sy) / tor), fl: r4((lm[11].x - lm[12].x) * asp / tor), ax: vis(27) > 0.3 && vis(28) > 0.3 ? r4((lm[27].x + lm[28].x) / 2 * asp) : null };
     /* 推球在哪裡要的幾個點（和 stand.js 的 pose 同一套，畫面比例）：兩腳 ft、雙手 wd、骨架最高 tp。切球要確認「球真的被打走」時用（hitchk.js，2026-12-16） */ const fo = [27, 28, 29, 30, 31, 32].filter(i => lm[i] && vis(i) > 0.3); if (fo.length) { const ys = [0, 2, 5, 7, 8, 11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32].filter(i => lm[i] && vis(i) > 0.3).map(i => lm[i].y); o.ft = [r4(fo.reduce((a, i) => a + lm[i].x, 0) / fo.length), r4(Math.max(...fo.map(i => lm[i].y)))]; o.wd = [r4((lm[15].x + lm[16].x) / 2), r4((lm[15].y + lm[16].y) / 2)]; o.tp = r4(Math.min(...ys)); }
     return o;
   };
@@ -192,8 +194,14 @@ const SWING = (() => {
         if (inOld(tHit) || inOld(tFin)) { k = back; continue; }
         let t0 = Math.max(0, tHit - C.preHit), t1 = Math.max(tHit + (C.postChip || C.postHit), tFin + C.post); if (dur) t1 = Math.min(t1, dur);
         out.push({ t0, t1, lim: 0, loose: false, soft: true, chip: true, push: true, keys: { addr: Math.max(t0, tTake - 0.3), take: tTake, top: tHit, hit: tHit, fin: tFin } }); k = back; } }
+    /* 全揮桿的結尾跟著姿勢（#344）：收桿之後放下雙手、走開、轉身，最早的那一個＋pad 秒；至少 min 秒、最多原本的長度。切球照舊（postChip 本來就短） */
+    const EP = C.endPose, SS = EP ? samples.filter(z => z && z.su != null).sort((a, b) => a.t - b.t) : []; if (EP && SS.length) out.forEach(o => { if (o.chip || !o.keys) return; const hit = o.keys.hit, Z = SS.filter(z => z.t > hit && z.t <= o.t1), ref = Z.filter(z => z.t >= hit + 0.6 && z.t <= hit + 1.0); if (Z.length < 4) return; let fin = null, ev = null, by = "";
+      for (const z of Z) { const hu = z.h - z.su; if (fin == null && z.t > hit + 0.2 && hu > 0) fin = z.t; else if (fin != null && hu < -EP.drop) { ev = z.t; by = "放下"; break; } }
+      if (ref.length) { const tor = ref.reduce((a, z) => a + z.tor, 0) / ref.length, A = ref.filter(z => z.ax != null), ax = A.length ? A.reduce((a, z) => a + z.ax, 0) / A.length : null, sg = Math.sign(ref.reduce((a, z) => a + z.fl, 0)); for (const z of Z) { if (ev != null && z.t >= ev) break; if (z.t > hit + 1.0 && ax != null && z.ax != null && Math.abs(z.ax - ax) > EP.walk * tor) { ev = z.t; by = "走開"; break; } if (z.t > hit + 0.8 && sg && Math.sign(z.fl) !== sg && Math.abs(z.fl) > EP.flip) { ev = z.t; by = "轉身"; break; } } }
+      if (ev == null) return; const t1 = Math.min(o.t1, Math.max(ev + EP.pad, hit + EP.min)); if (t1 < o.t1 - 0.01) { o.t1End = o.t1; o.t1 = t1; o.endBy = by; } });
     out.sort((p, q) => p.t0 - q.t0);
     for (let i = 0; i + 1 < out.length; i++) if (out[i].t1 > out[i + 1].t0) out[i].t1 = Math.max(out[i].keys.fin + 0.2, out[i + 1].t0);
+    /* 軌跡算出來之後最多延到哪裡（原本固定的結尾，不超過下一桿的開頭） */ out.forEach((o, i) => { if (o.t1End) o.t1Max = Math.max(o.t1, Math.min(o.t1End, out[i + 1] ? out[i + 1].t0 : 1e9)); });
     return { swings: out, rejected, grid: G };
   };
   /* 取景檢查：距離夠不夠、有沒有切到。回傳 { ok, msg, top, bot, size }（比例都是相對畫面高度） */

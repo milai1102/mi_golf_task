@@ -20,7 +20,7 @@
       const sp = pctl(c.map(Math.abs), 92); if (!best || sp > best[0]) best = [sp, x0, y0, c];
     }
     if (!best) return null; let c = best[3]; const sg = pctl(c, 92) >= -pctl(c, 8) ? 1 : -1; c = c.map(v => v * sg); const hi = pctl(c, 92), lo = pctl(c, 8); if (hi - lo < 20) return null;
-    const on = Array.from(c).map(v => v > (hi + lo) / 2), d = []; for (let i = 1; i < ts.length; i++) d.push(ts[i] - ts[i - 1]); const fd = med(d), n = Math.max(3, Math.floor(0.15 / fd)), cand = [];
+    /* 「球還在」的門檻：從最低往上 15%（至少 5），不用中間值——站姿時桿頭放在球後面，最高值被撐大，中間值會把球還在的那幾格當成不在（#342） */ const on = Array.from(c).map(v => v > lo + Math.max(5, 0.15 * (hi - lo))), d = []; for (let i = 1; i < ts.length; i++) d.push(ts[i] - ts[i - 1]); const fd = med(d), n = Math.max(3, Math.floor(0.15 / fd)), cand = [];
     for (let i = n; i < c.length - n; i++) { let a = 0, b = false; for (let k = i - n; k < i; k++) if (on[k]) a++; for (let k = i; k < i + n; k++) if (on[k]) b = true; if (a / n > 0.8 && !b) cand.push(i); }
     if (!cand.length) return null; let i = cand[0]; cand.forEach(k => { if (Math.abs(ts[k]) < Math.abs(ts[i])) i = k; }); return { x0: best[1], y0: best[2], i0: i, sg, con: hi - lo };
   };
