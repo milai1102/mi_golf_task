@@ -109,7 +109,7 @@
     let s = x[0]; const th = x[1], ph = x[2], kl = long_ ? x[4] : KL0, t0 = freeT ? x[3] : tl, Cc = cam(r, x[5]), side = x[6]; let T = sim(s, th, ph, kl, 12, true, side); const carryOf = T_ => Math.hypot(T_.X[T_.n - 1], T_.Z[T_.n - 1]);
     /* 硬限制：飛行距離最多 250 碼 */
     while (carryOf(T) > 250 / 1.09361 && s > 5) { s *= 0.985; T = sim(s, th, ph, kl, 12, true, side); }
-    const curve = []; let apex = 0; for (let i = 0; i < T.n; i++) { const q = projAt(Cc, T, i); curve.push([T.T[i], q[0], q[1]]); if (T.Y[i] > apex) apex = T.Y[i]; }
+    const curve = []; let apex = 0; for (let i = 0; i < T.n; i++) { const q = projAt(Cc, T, i); curve.push([T.T[i], q[0], q[1], Math.hypot(T.X[i], T.Z[i])]); if (T.Y[i] > apex) apex = T.Y[i]; }
     const nin = ok.filter(Boolean).length; let tlast = 0, sq = 0; ok.forEach((v, i) => { if (v) { tlast = P[i][0] - t0; sq += Math.min(rr[i], 9) * Math.min(rr[i], 9); } }); const carry = carryOf(T);
     return { det, side, speed: s, elev: deg(th), azim: deg(ph), kl, t0, carry_m: carry, carry_yd: carry * 1.09361, apex_m: apex, tflight: T.T[T.n - 1], nin, npts: P.length, frac: nin / Math.max(1, Math.min(P.length, cut)), rms: nin ? Math.sqrt(sq / nin) : 9, tlast, curve, inl: ok, pts: P, camH: Cc.camH, Z0: Cc.Z0, dyh: x[5], yh: Cc.yh };
   };
