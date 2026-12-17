@@ -4,6 +4,7 @@
 # 2. 和按＋記的那一桿 8 公尺、3 分鐘內 → 不收；別洞的點 → 不收；別天的點 → 不收；亂碼不管
 # 3. 再貼一次 → 不重複；剪貼簿沒有點 → 出現貼上框，從框裡貼也一樣
 # 4. 記成績照樣完成，👉 引導照舊；重新載入還在；匯出的格式 ingest_caddie.py 吃得下
+# 5. 球道圖上的「📋 貼上」：沒貼過按鍵的點不出現；貼過之後出現，按了一樣只加新的點、訊息寫在圖上
 # 用法：[CAD_URL=http://127.0.0.1:埠/reports/caddie.html] pastepts.py [dark|light] [寬度]　截圖在 /tmp/golf_tests/pastepts_*
 import asyncio, json, sys, os, math, socket, subprocess, tempfile, glob
 from datetime import datetime, timedelta, timezone
@@ -55,6 +56,7 @@ async def main():
                          line(HO, pt(HO, 0.5), now + timedelta(minutes=2)),                          # 別洞
                          line(H, pt(H, 0.6), now - timedelta(days=1)),                               # 昨天
                          line(H, P4, now + timedelta(minutes=5), 7.3)]) + "\n"
+        check("沒貼過按鍵的點：球道圖上沒有「📋 貼上」", await pg.locator(".cad-map .cad-pst").count() == 0)
         await pg.evaluate("t=>navigator.clipboard.writeText(t)", txt)
         await pg.click(".cad-finb"); await pg.wait_for_timeout(500)
         check("記成績面板有「貼上按鍵記的點」、在幾 ON 前面", await pg.evaluate("()=>{const b=document.querySelector('.cad-sheet .cad-paste .pbtn'),n=document.querySelector('.cad-sheet .nums');return !!b&&!!n&&!!(b.compareDocumentPosition(n)&Node.DOCUMENT_POSITION_FOLLOWING)&&!b.closest('.need')}"))
@@ -106,6 +108,16 @@ async def main():
         await pg.screenshot(path=O + "map.png")
         await pg.reload(); await pg.wait_for_timeout(3000); r5 = await store()
         check("重新載入還在、src 留著", len(r5['s']) == 5 and sum(1 for z in r5['s'] if z.get('src') == 'btn') == 4, [z.get('src') for z in r5['s']])
+        check("貼過之後球道圖上有「📋 貼上」", await pg.locator(".cad-map .cad-pst").is_visible())
+        await pg.evaluate("t=>navigator.clipboard.writeText(t)", txt + line(H, pt(H, 0.97, -3), now + timedelta(minutes=11)) + "\n")
+        await pg.locator(".cad-map .cad-pst").click(); await pg.wait_for_timeout(600)
+        mm = await pg.locator(".cad-map .cad-msg").inner_text(); r6 = await store()
+        check("圖上貼上：只加新的那一點、訊息在圖上", len(r6['s']) == 6 and r6['s'][5].get('src') == 'btn' and mm.startswith("加了 1 桿"), (len(r6['s']), mm))
+        await pg.screenshot(path=O + "mappaste.png")
+        await pg.evaluate("t=>navigator.clipboard.writeText(t)", "hello")
+        await pg.locator(".cad-map .cad-pst").click(); await pg.wait_for_timeout(500)
+        mm2 = await pg.locator(".cad-map .cad-msg").inner_text()
+        check("圖上貼上：剪貼簿沒有點就寫出來", mm2 == "剪貼簿裡沒有按鍵記的點" and len((await store())['s']) == 6, mm2)
         # 匯出 → ingest_caddie.py
         exp = await pg.evaluate("()=>({day:JSON.parse(localStorage.getItem('mi-caddie-shots')),days:{},post:{}})")
         tmpd = tempfile.mkdtemp(); fp = os.path.join(tmpd, "exp.json"); json.dump(exp, open(fp, "w"), ensure_ascii=False)
@@ -117,7 +129,7 @@ async def main():
             got = json.load(open(f, encoding="utf-8")); os.remove(f)
         hs = list((got or {}).get("holes", got or {}).values()) if got else []
         n_ll = sum(1 for hh in hs if isinstance(hh, dict) for z in hh.get("shots", []) if z.get("lat"))
-        if pr: check("ingest_caddie.py 吃得下、5 桿都有座標", pr.returncode == 0 and n_ll == 5, (pr.returncode, pr.stdout[-300:], pr.stderr[-300:], n_ll))
+        if pr: check("ingest_caddie.py 吃得下、6 桿都有座標", pr.returncode == 0 and n_ll == 6, (pr.returncode, pr.stdout[-300:], pr.stderr[-300:], n_ll))
         print("errs:", errs); check("沒有 JS 錯誤", not errs)
         await b.close()
     print("全部通過" if all(ok) else f"有 {ok.count(False)} 項沒過")
