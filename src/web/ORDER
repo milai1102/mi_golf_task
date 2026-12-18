@@ -24,6 +24,7 @@ caddie/picker.js
 caddie/reopen.js
 caddie/terrain.js caddie/terrain3.js
 roundlist.js
+roundmap/roundmap.js
 plan.js
 backup.js
 swing/core.js
