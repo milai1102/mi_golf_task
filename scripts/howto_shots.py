@@ -2,7 +2,7 @@
 畫面改了之後：python3 src/build_report.py → python3 scripts/howto_shots.py → 重建一次網站，打開 howto.html 看過。
 自己在專案根目錄開一個本機網頁伺服器（隨機埠，結束時照 PID 關掉），無頭 Chromium、手機 390 寬、淺色和深色各一套（深色檔名加 _d），
 每張截一個 4:3 的區域（390×292），存成 780×585 的 JPEG（每張 < 150 KB）。
-成績那一張用 data/raw/caddie/ 的一場轉成手機上的桿弟紀錄（只在這個瀏覽器裡），才看得到「我的」。
+成績那一張用編出來的一場（fake_round：揚昇 18 洞、每洞的桿數照固定的樣子排，不是任何人的紀錄、沒有 GPS）放進這個瀏覽器的桿弟紀錄，才看得到成績卡。
 用法：python3 scripts/howto_shots.py [輸出資料夾，預設 reports/howto]"""
 import asyncio, glob, io, json, os, re, socket, subprocess, sys, time
 from playwright.async_api import async_playwright
@@ -32,6 +32,19 @@ def to_phone(r, CC):
         holes[f"{r['course_short']}|{li}|{hn}"] = {"on": v["on"], "putts": v["putts"], "s": s, **({"steps": v["steps"]} if v.get("steps") is not None else {}), **({"st": v["st"]} if v.get("st") else {})}
     return {"day": r["date"], "holes": holes}
 
+def fake_round(CC, day, short="揚昇"):
+    """編出來的一場（2026-12-18：網站上的截圖不用作者的紀錄）：每洞超出標準桿照 OVER 排、推桿照 PUTTS 排，球桿照洞長隨便挑合理的。"""
+    C = next(c for c in CC["courses"] if c["short"] == short); holes = {}; k = 0
+    OVER = [1, 0, 2, 1, 1, 0, 3, 1, 2, 1, 1, 0, 2, 1, 1, 2, 0, 1]; PUTTS = [2, 2, 2, 1, 2, 2, 3, 2, 2, 2, 2, 1, 2, 2, 2, 3, 2, 2]
+    for li, L in enumerate(C["layouts"]):
+        for H in L["holes"]:
+            if k >= 18: break
+            hn, par, yd = H[0], H[1], H[3] or 150; tot = par + OVER[k]; pu = PUTTS[k]; on = tot - pu; k += 1
+            clubs = (["一號木桿"] if par > 3 else ["鐵木桿" if yd > 150 else "7鐵"]) + ["鐵木桿", "7鐵", "9鐵", "A杆", "54度"][:max(0, on - 2)] + (["A杆"] if on >= 2 else [])
+            holes[f"{short}|{li}|{hn}"] = {"on": on, "putts": pu, "steps": 3 if pu else None, "s": [{"c": c, "t": i + 1, "p": [0, 0], "est": 1} for i, c in enumerate(clubs[:on])]}
+            if holes[f"{short}|{li}|{hn}"]["steps"] is None: holes[f"{short}|{li}|{hn}"].pop("steps")
+    return {"day": day, "holes": holes}
+
 def save(png, name):
     im = Image.open(io.BytesIO(png)).convert("RGB")
     if im.size != (W * 2, H * 2): im = im.resize((W * 2, H * 2), Image.LANCZOS)
@@ -49,8 +62,7 @@ async def main(base, theme):
     os.makedirs(OUT, exist_ok=True)
     rep = open(os.path.join(R0, "reports", "index.html"), encoding="utf-8").read()
     CC = json.loads(re.search(r"const REPORT = (\{.*?\});\n", rep, re.S).group(1))["cc"]
-    raw = [json.load(open(p, encoding="utf-8")) for p in sorted(glob.glob(os.path.join(R0, "data/raw/caddie/*.json")))]
-    r = next((x for x in reversed(raw) if len(x["holes"]) >= 18), raw[-1] if raw else None)
+    import datetime; day = (datetime.date.today() - datetime.timedelta(days=2)).isoformat(); fr = fake_round(CC, day)
     async with async_playwright() as p:
         b = await p.chromium.launch()
         ctx = await b.new_context(viewport={"width": W, "height": 844}, device_scale_factor=2, color_scheme=theme, timezone_id="Asia/Taipei", has_touch=False)
@@ -72,12 +84,12 @@ async def main(base, theme):
         await pg.mouse.move(m["x"] + m["width"] * 0.42, m["y"] + m["height"] * 0.5); await pg.mouse.down(); await pg.wait_for_timeout(700); await pg.mouse.up(); await pg.wait_for_timeout(900)
         await shot(pg, "preview" + sfx + ".jpg", m["y"] + m["height"] - H)
         # 球桿距離：模式 → 改距離 ›
-        await pg.click(".cad-mode"); await pg.wait_for_timeout(300); await pg.click(".md-ref .rr-ed"); await pg.wait_for_timeout(300); await pg.click(".rfbox .rf-seg button:nth-child(2)"); await pg.wait_for_timeout(400)
+        await pg.click(".cad-mode"); await pg.wait_for_timeout(300); await pg.click(".md-ref .rr-ed"); await pg.wait_for_timeout(300); await pg.evaluate("()=>{const b=document.querySelector('.rfbox .rf-seg button:nth-child(2)');if(b)b.click()}"); await pg.wait_for_timeout(400)   # 沒有紀錄的人沒有切換
         y = await pg.evaluate("()=>{const b=document.querySelector('.cad-sheet .box');return b.getBoundingClientRect().top+scrollY}")
         await shot(pg, "clubs" + sfx + ".jpg", y - 6)
-        # 成績：我的
+        # 成績：編出來的一場
         await pg.goto(base + "index.html")
-        if r: await pg.evaluate("([d,k])=>{localStorage.clear();localStorage.setItem('mi-caddie-days',JSON.stringify(d));localStorage.setItem('mi-caddie-saved',JSON.stringify({[k]:'x'}));}", [{r["date"]: to_phone(r, CC)}, r["date"] + "|" + r["course_short"]])
+        await pg.evaluate("([d,k])=>{localStorage.clear();localStorage.setItem('mi-caddie-days',JSON.stringify(d));localStorage.setItem('mi-caddie-saved',JSON.stringify({[k]:'x'}));}", [{day: fr}, day + "|揚昇"])
         await pg.reload(); await pg.wait_for_timeout(1200)
         await shot(pg, "rounds" + sfx + ".jpg", await pg.evaluate("()=>document.querySelector('.rsub').getBoundingClientRect().top+scrollY") - 10)
         # 備份：關於頁的「資料與備份」

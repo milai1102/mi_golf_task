@@ -15,8 +15,10 @@ def check(n, c, x=""): ok.append(bool(c)); print(("OK  " if c else "BAD ") + n, 
 def rep(path):
     s = open(path, encoding="utf-8").read(); return json.JSONDecoder().raw_decode(s[s.index("const REPORT = ") + 15:])[0]
 SKIPK = ("avtop", "lmine", "lempty")
-def norm(secs): return json.loads(json.dumps([{k: v for k, v in x.items() if k not in ("short",)} for x in secs if x.get("kind") not in SKIPK], ensure_ascii=False))
-OWN = {"mi-caddie-ref": json.dumps({"on": 1, "c": {"一號木桿": [200, 0]}}), "mi-caddie-shots": json.dumps({"day": "2026-12-18", "holes": {"揚昇|0|1": {"s": [{"p": [1, 2], "c": "一號木桿", "t": 1}]}}}), "mi-theme": "dark" if SCH == "dark" else "light", "mi-swing-hand": "R"}
+TGK = ("targets", "target", "targetLabel", "legendNote", "note")   # 個人目標（推桿 40、總桿 95…）2026-12-18 起預設不放：和改版前比的時候不比這些
+def _nt(o): return {k: _nt(v) for k, v in o.items() if k not in TGK} if isinstance(o, dict) else [_nt(v) for v in o] if isinstance(o, list) else o
+def norm(secs): return json.loads(json.dumps([_nt({k: v for k, v in x.items() if k not in ("short",)}) for x in secs if x.get("kind") not in SKIPK], ensure_ascii=False))
+OWN = {"mi-caddie-ref": json.dumps({"on": 1, "c": {"一號木桿": [200, 0]}}), "mi-caddie-shots": json.dumps({"day": "2026-12-18", "holes": {"南寶|0|5": {"s": [{"p": [1, 2], "c": "一號木桿", "t": 1}]}}}), "mi-theme": "dark" if SCH == "dark" else "light", "mi-swing-hand": "R"}
 DUMP = "()=>{const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);o[k]=localStorage.getItem(k)}return o}"
 async def main():
     async with async_playwright() as p:
