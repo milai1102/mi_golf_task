@@ -29,6 +29,7 @@ hud = "()=>[...document.querySelectorAll('.hud')].map(e=>e.textContent).join(' |
 HREC = "k=>{for(const key of ['mi-caddie-shots','mi-caddie-view','mi-caddie-post']){try{const o=JSON.parse(localStorage.getItem(key)||'null');if(!o)continue;if(o.holes&&o.holes[k])return o.holes[k];for(const v of Object.values(o)){if(v&&v.holes&&v.holes[k])return v.holes[k]}}catch(e){}}return {s:[]}}"
 hrec = lambda pg, k="皇家|0|1": pg.evaluate(HREC, k)
 async def shots(pg, k="皇家|0|1"): return (await hrec(pg, k)).get('s') or []
+TODAY = __import__('datetime').date.today().isoformat(); AK = f'{TODAY}|皇家|0|1'
 anchor = lambda pg: pg.evaluate("()=>JSON.parse(localStorage.getItem('mi-caddie-anchor')||'{}')")
 async def add(pg, club="H"):
     await pg.click(".cad-add"); await pg.wait_for_timeout(300)
@@ -64,13 +65,13 @@ async def main():
         # (b) 正式：假 GPS 走第 1 洞
         ctx, pg, errs3 = await newpg(b, T0); errs += errs3; await start(pg, 'live', 0)
         light = await pg.evaluate("()=>document.querySelector('.cad-here').textContent"); check("正式：還沒錨定，燈號不是「不在此洞」", "不在" not in light, light)
-        await add(pg, "1W"); s = await shots(pg); a = await anchor(pg); a1 = a.get('皇家|0|1')
+        await add(pg, "1W"); s = await shots(pg); a = await anchor(pg); a1 = a.get(AK)
         check("第一桿：錨定在第一桿的 GPS", bool(a1) and bool(s) and s[0].get('f') and dist([a1['la'], a1['lo']], s[0]['f'][:2]) < 1, a1)
         check("第一桿：朝向還沒定（還沒走出 30 碼）", a1 and a1.get('br') is None)
         check("第一桿：畫在發球台上（像素 365,650）", s and abs(s[0]['p'][0] - 365) <= 1 and abs(s[0]['p'][1] - 650) <= 1, s[0]['p'] if s else None)
         f1 = list(s[0]['f'][:2]); E = mv(T0, 80, 0)
         await ctx.set_geolocation({"latitude": E[0], "longitude": E[1], "accuracy": 5}); await pg.wait_for_timeout(3500)
-        a1 = (await anchor(pg)).get('皇家|0|1'); check("走出 80 公尺：朝向定出來（東 90°）", a1 and a1.get('br') is not None and abs(a1['br'] - 90) <= 3, a1)
+        a1 = (await anchor(pg)).get(AK); check("走出 80 公尺：朝向定出來（東 90°）", a1 and a1.get('br') is not None and abs(a1['br'] - 90) <= 3, a1)
         t = await pg.evaluate(hud); light = await pg.evaluate("()=>document.querySelector('.cad-here').textContent"); print("  HUD:", t[:120], "| 燈:", light)
         check("走出去之後燈號不是「不在此洞」「不在球場」", "不在" not in light and "沒有" not in light, light)
         await add(pg, "H"); s = await shots(pg); await pg.screenshot(path=O + "b2.png")
@@ -78,9 +79,27 @@ async def main():
         up = 80 / 0.9144 / (365 / 540)
         check("第一桿像素不變、第二桿畫在示意圖上（往上 80 公尺）", len(s) == 2 and abs(s[0]['p'][1] - 650) <= 1 and abs(s[1]['p'][0] - 365) <= 3 and abs(s[1]['p'][1] - (650 - up)) <= 3, [x['p'] for x in s])
         await pg.reload(); await pg.wait_for_timeout(3500)
-        a2 = (await anchor(pg)).get('皇家|0|1'); s2 = await shots(pg)
+        a2 = (await anchor(pg)).get(AK); s2 = await shots(pg)
         check("重新整理後錨定還在、朝向一樣", a2 == a1, a2); check("重新整理後每一桿的位置一樣", [x['p'] for x in s2] == [x['p'] for x in s], [x['p'] for x in s2])
-        await pg.screenshot(path=O + "b3.png"); await ctx.close()
+        await pg.screenshot(path=O + "b3.png")
+        # 繞路：人現在的定位跑去別的地方，只影響藍點，朝向不變；後面的桿離發球台更遠而且方向差 25° 以上，朝向由桿決定
+        W1 = mv(T0, -200, 30); await ctx.set_geolocation({"latitude": W1[0], "longitude": W1[1], "accuracy": 5}); await pg.wait_for_timeout(3000)
+        a3 = (await anchor(pg)).get(AK); check("定位繞去別處：朝向不變（桿才算）", a3 and a3['br'] == 90, a3)
+        N1 = mv(T0, 60, 160); await ctx.set_geolocation({"latitude": N1[0], "longitude": N1[1], "accuracy": 5}); await pg.wait_for_timeout(3000)
+        await add(pg, "H"); s3 = await shots(pg); a3 = (await anchor(pg)).get(AK)
+        check("最遠的一桿定朝向（約北偏東 20°）", a3 and abs(a3['br'] - 20) <= 3, a3); check("GPS 原值沒變", len(s3) == 3 and s3[0]['f'][:2] == f1 and dist(s3[2]['f'][:2], N1) < 1.5)
+        check("第三桿畫在發球台正上方偏右一點（朝向 20° 時 x 在 365 附近）", len(s3) == 3 and abs(s3[2]['p'][0] - 365) <= 3, [x['p'] for x in s3])
+        await ctx.close()
+        # 隔天不沿用：預先放昨天的錨定（和舊格式沒有日期的），今天第一桿要重新錨定
+        ctx, pg, e4 = await newpg(b, T0); errs += e4; await pg.goto(f"http://localhost:{PORT}/reports/caddie.html"); await pg.wait_for_timeout(300)
+        await pg.evaluate(SETUP, [CI, 'live', 0]); await pg.evaluate("()=>localStorage.setItem('mi-caddie-anchor',JSON.stringify({'2020-01-01|皇家|0|1':{la:10,lo:10,br:200},'皇家|0|1':{la:11,lo:11,br:100}}))")
+        await pg.reload(); await pg.wait_for_timeout(3500); await add(pg, "1W"); A = await anchor(pg); s = await shots(pg)
+        check("隔天：今天的第一桿重新錨定（昨天、舊格式的不用、也不動）", A.get(AK) and abs(A[AK]['la'] - T0[0]) < 0.001 and A['2020-01-01|皇家|0|1']['br'] == 200 and A['皇家|0|1']['br'] == 100, A)
+        check("隔天：第一桿在發球台", s and s[0]['p'] == [365, 650], s[0]['p'] if s else None)
+        # 備份匯入：合併、手機上有的不刪
+        m = await pg.evaluate("()=>{const f=MIBK.mergers['mi-caddie-anchor'];return f(JSON.stringify({a:{la:1,lo:1,br:90},b:{la:2,lo:2,br:null}}),JSON.stringify({a:{la:5,lo:5,br:10},b:{la:2,lo:2,br:30},c:{la:3,lo:3,br:0}}))}")
+        m = json.loads(m); check("備份合併：手機上有的不刪、檔案新的加進來、沒定朝向的拿檔案的", set(m) == {'a', 'b', 'c'} and m['a']['br'] == 90 and m['b']['br'] == 30, m)
+        await ctx.close()
         await b.close()
     print("errs:", errs); check("沒有 JS 錯誤", not errs)
     print(f"共檢查 {len(ok)} 項，" + ("全部通過" if all(ok) else f"有 {ok.count(False)} 項沒過：" + "、".join(bad)))
