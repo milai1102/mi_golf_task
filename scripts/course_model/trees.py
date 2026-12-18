@@ -154,7 +154,7 @@ def redo_aerial_hole(H, why=None):
 def add_route_trees(H, why=None):
     """沒打過、輪廓是推的洞（沒有 frame、沒有 outline）：路線兩側 75 公尺（三桿洞 55）內的樹冠寫成樹林（aerial_auto low）。
     路線 ±10 公尺、球道、果嶺、沙坑、水不放樹（路線是 OSM 的球道中心線，樹冠找錯了也不會擋在打的線上）。"""
-    if fmt.one(H, "frame") or fmt.items(H, "outline"): return False
+    if fmt.one(H, "frame") or any(not (o.get("note") or "").startswith("補完") for o in fmt.items(H, "outline")): return False   # complete.py 補的範圍不算（照樣找樹林）
     t, p, r = fmt.one(H, "tee"), fmt.one(H, "pin"), fmt.one(H, "route")
     if not t or not p: return False
     line = r["coords"] if r and len(r["coords"]) >= 2 else [t["coords"][0], p["coords"][0]]
