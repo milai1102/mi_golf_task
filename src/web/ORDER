@@ -17,7 +17,7 @@ charts.js
 courses.js
 caddie.js
 caddie/coursedata.js
-caddie/terrain.js
+caddie/terrain.js caddie/terrain3.js
 roundlist.js
 plan.js
 backup.js
