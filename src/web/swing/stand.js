@@ -73,11 +73,11 @@
     /* 球的位置要站穩的幾格都找到、而且彼此差不到 agree 個站姿高度才算：取中間值；不一致就只畫推的位置 */
     const agreeBall = (q, asp) => { if (!q.fb) return null; const bs = hist.filter(x => x.still && x.fb && x.fb.ball).map(x => x.fb.ball); if (bs.length < 2) return null;
       const med = [0, 1].map(i => bs.map(b => b[i]).sort((a, b) => a - b)[bs.length >> 1]); if (!bs.every(b => Math.hypot((b[0] - med[0]) * asp, b[1] - med[1]) < C().agree * q.h)) return null; return med.map(x => +x.toFixed(4)); };
-    const segModel = () => seg ? Promise.resolve(seg) : (segP = segP || make("IMAGE", ST.delegate || "CPU", { outputSegmentationMasks: true }).catch(() => make("IMAGE", "CPU", { outputSegmentationMasks: true })).then(x => (seg = x)));
+    const segModel = () => { if (seg) return Promise.resolve(seg); if (segP) return segP; const P = segP = make("IMAGE", ST.delegate || "CPU", { outputSegmentationMasks: true }).catch(() => make("IMAGE", "CPU", { outputSegmentationMasks: true })).then(x => { if (segP !== P) { try { x.close(); } catch (e) {} return null; } return (seg = x); }); return P; };
     const tick = async () => {
       if (!on || busy) return; busy = true;
       try {
-        await segModel(); if (!on || !v || !v.videoWidth || v.paused) return;
+        const SM = await segModel(); if (!on || !SM || seg !== SM || !v || !v.videoWidth || v.paused) return;
         const t1 = performance.now(), asp = shrink(v), r = seg.detect(small), lm = r && r.landmarks && r.landmarks[0], p = lm ? pose(lm, asp) : null, now = performance.now();
         if (p && r.segmentationMasks && r.segmentationMasks[0]) { const M = r.segmentationMasks[0]; try { const m = M.getAsFloat32Array(); p.ol = outline(m, M.width, M.height, p.box); if (p.ol) p.col = pickCol(p.ol, p.box); const pv = hist[hist.length - 1]; p.still = !!(p.stance && pv && pv.stance && Math.hypot(p.hands[0] - pv.hands[0], p.hands[1] - pv.hands[1]) < C().still * p.h && Math.hypot(p.feet[0] - pv.feet[0], p.feet[1] - pv.feet[1]) < C().move); /* 找球只在人站穩的那幾格：準備擊球的姿勢、雙手和腳跟上一格比都沒動（使用者 2026-12-14：人晃來晃去時找球，危險因子很大） */ if (p.still) { p.fb = findBall(p, m, M.width, M.height); const B = p.fb && (p.fb.ball || p.fb.pred); if (B) p.bcol = pickBallCol(B, p.h); } } catch (e) {} }
         try { (r.segmentationMasks || []).forEach(M => M.close()); } catch (e) {}
@@ -96,12 +96,15 @@
       } catch (e) { dlog("站位偵測", { err: String(e && e.message || e).slice(0, 60) }); /* 模型出錯之後不能再叫它（會整個卡住）：這次打開網頁就不再偵測 */ dead = true; stop(); } finally { busy = false; }
     };
     const stop = () => { on = false; clearInterval(tmr); tmr = 0; };
+    /* 放掉分割模型（2026-12-18：錄影中、暫停中網頁被系統關掉三次）：它是另一份姿勢模型（自己的 WebAssembly、GPU 時自己的 WebGL），錄影中邊錄邊算已經有一份。
+       開始錄影、關相機就放掉，錄完回到預覽再載（約 0.3–1 秒）；正在算的那一格算完才放 */
+    const drop = why => { const m = seg; seg = null; segP = null; if (!m) return; const go = () => { if (busy) return setTimeout(go, 100); try { m.close(); } catch (e) {} dlog("站位偵測", { drop: why }); }; go(); };
     return {
       start: (video, onChange) => { if (SWING.CFG.stand === false || dead) return; stop(); v = video; cb = onChange; hist = []; cur = null; lostAt = 0; rec = false; on = true; tmr = setInterval(tick, C().every); },
-      /* 開始錄影：改成錄影中的節奏（SWING.CFG.stand.inRec === false 就停掉，回到原本錄影中不偵測） */
-      record: () => { if (!on) return; clearInterval(tmr); if ((C().inRec) === false) { stop(); return; } rec = true; hist = []; cur = null; lostAt = 0; /* 錄影中的畫面是另一層，站好的位置要重新通知一次才畫得出來 */ tmr = setInterval(tick, C().recEvery); },
+      /* 開始錄影：停掉、放掉模型（2026-12-18 起預設；SWING.CFG.stand.inRec: true 才照舊錄影中也偵測，那時候模型不放） */
+      record: () => { if (!on) return; clearInterval(tmr); if (!C().inRec) { stop(); drop("rec"); return; } rec = true; hist = []; cur = null; lostAt = 0; /* 錄影中的畫面是另一層，站好的位置要重新通知一次才畫得出來 */ tmr = setInterval(tick, C().recEvery); },
       /* 一段錄完回到錄影前的節奏（使用者 2026-12-15：錄完留在相機，馬上可以錄下一段） */ preview: () => { if (!v || !cb || SWING.CFG.stand === false || dead) return; clearInterval(tmr); rec = false; hist = []; cur = null; lostAt = 0; on = true; tmr = setInterval(tick, C().every); },
-      stop, now: () => cur, calc: { pose, predBall }
+      stop: () => { stop(); drop("stop"); }, now: () => cur, calc: { pose, predBall }
     };
   })();
   ST.stand = STAND;
