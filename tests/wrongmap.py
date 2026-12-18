@@ -1,7 +1,7 @@
 # 圖錯了也要記得下來（使用者 2026-12-02）：正式模式下，人站的位置和畫的球洞對不起來時，按＋照樣記下這一桿（原始 GPS 一定存）、記成績照樣能完成、匯出匯入一桿都不少
 # 情境：① 離這一洞 300 公尺（在圖框外）② 在別洞的球道上 ③ 離球場 3 公里 ④ 手機沒有 GPS（權限拒絕）
 # 用法：wrongmap.py [dark|light] [寬度]
-import asyncio, json, sys, os, math, subprocess, glob
+import asyncio, tempfile, json, sys, os, math, subprocess, glob
 from playwright.async_api import async_playwright
 R0 = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + '/'
 rep = open(R0 + 'reports/caddie.html', encoding='utf-8').read(); D = json.JSONDecoder().raw_decode(rep[rep.index('const REPORT = ') + 15:])[0]
@@ -69,16 +69,14 @@ async def main():
         await b.close()
     # 匯出 → 匯入：四桿都在，三桿的位置就是當時的 GPS
     tmp = "/tmp/wrongmap_log.json"; json.dump({"app": "mi-caddie-log", "ver": 1, "day": o, "days": {}, "post": {}, "cids": {}}, open(tmp, "w"), ensure_ascii=False)
-    r = subprocess.run(['python3', R0 + 'src/ingest_caddie.py', tmp], capture_output=True, text=True); print(r.stdout.strip()[-300:], r.stderr.strip()[-300:])
-    out = json.load(open(R0 + f"data/raw/caddie/{o['day']}_楊梅.json")); z = out['holes'].get(f"{HS[0].get('cid', '032570')}_1") or next(iter(out['holes'].values()), {})
+    OUTD = tempfile.mkdtemp(prefix='caddie_out_')   # 匯入寫到暫存資料夾，真的 data/raw/caddie 一個檔都不碰（2026-12-18）
+    r = subprocess.run(['python3', R0 + 'src/ingest_caddie.py', tmp], capture_output=True, text=True, env=dict(os.environ, MI_CADDIE_OUT=OUTD)); print(r.stdout.strip()[-300:], r.stderr.strip()[-300:])
+    out = json.load(open(OUTD + f"/{o['day']}_楊梅.json")); z = out['holes'].get(f"{HS[0].get('cid', '032570')}_1") or next(iter(out['holes'].values()), {})
     ss = z.get('shots', [])
     check("匯入：四桿都在", len(ss) == 4, len(ss)); check("匯入：沒有 GPS 那一桿標成不是 GPS（pos=map）", len(ss) == 4 and ss[3].get('pos') != 'gps', ss[3] if len(ss) == 4 else None)
     for i, (name, g) in enumerate(G):
         if i < len(ss) and ss[i].get('lat') is not None: check(f"匯入：{name} 的位置就是當時的 GPS（差 {dist((ss[i]['lat'], ss[i]['lon']), g):.1f} 公尺）", dist((ss[i]['lat'], ss[i]['lon']), g) < 1.5)
         else: check(f"匯入：{name} 有位置", False, ss[i] if i < len(ss) else None)
     check("匯入：推桿 2", z.get('putts') == 2, z.get('putts'))
-    subprocess.run(['git', '-C', R0, 'checkout', '-q', 'data/raw/caddie'])
-    for f in glob.glob(R0 + 'data/raw/caddie/*'):
-        if subprocess.run(['git', '-C', R0, 'ls-files', '--error-unmatch', f], capture_output=True).returncode: os.remove(f)
     print(f"共檢查 {len(ok)} 項，" + ("全部通過" if all(ok) else f"有 {ok.count(False)} 項沒過：" + "、".join(bad)))
 asyncio.run(main())
