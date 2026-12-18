@@ -2,17 +2,16 @@
 // 球場紀錄：選球場 → 一洞一張大圖，左右滑動；每一洞疊上歷次的路線
 DRAW.courses = (sec, host) => {
   const MAPC = { outline: "#2f5d2a", tree: "#1c3a1e", fairway: "#58963f", water: "#3c6edc", sand: "#e1cdaa", green: "#8ccd6e" }, SHOTC = { d: "#ff5a5a", w: "#ffa51f", i: "#5aa9ff", c: "#ffffff" };
-  let ci = 0, li = 0, region = sec.data[0].region, map = null, marks = [];
+  let ci = 0, li = 0, region = sec.data[0].region, M = null;
   const regions = ["北台灣", "中台灣", "南台灣", "越南河內", "越南", "國外", "其他"].filter(g => sec.data.some(c => c.region === g)), s0 = h("div", "filters", host), mapEl = h("div", "cmap", host); mapEl.style.display = "none";
-  const fit = () => { if (!map) return; map.invalidateSize(); const pts = sec.data.filter(c => c.region === region && c.ll).map(c => c.ll), all = sec.data.filter(c => c.ll).map(c => c.ll); if (pts.length) map.fitBounds(pts, { padding: [48, 48], maxZoom: 11 }); else if (all.length) map.fitBounds(all, { padding: [48, 48], maxZoom: 11 }); else map.setView([23.7, 121], 7); };
-  const paint = () => map && map._loaded && marks.forEach(([i, m]) => { const on = i === ci; m.setStyle({ radius: on ? 11 : 8, fillColor: on ? "#ff5a5a" : "#3987e5", weight: on ? 3 : 2 }); if (on) m.bringToFront(); });
-  const initMap = () => { mapEl.style.display = ""; map = L.map(mapEl, { zoomControl: true, attributionControl: true, scrollWheelZoom: false, preferCanvas: true, zoomSnap: 0.25 }); map.attributionControl.setPrefix(false);
-    L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", { maxZoom: 18, className: DARK ? "tdark" : "", attribution: "© OpenStreetMap contributors" }).addTo(map);
-    sec.data.forEach((c, i) => { if (!c.ll) return; const m = L.circleMarker(c.ll, { color: "#fff", fillOpacity: 1 }).addTo(map);
-      m.bindTooltip(`${c.short} ${c.n}`, { permanent: true, direction: "top", offset: [0, -8], className: "ctip", interactive: true }); m.on("click", () => { ci = i; li = 0; region = c.region; draw(); host.querySelector(".sub.holes").scrollIntoView({ behavior: "smooth", block: "start" }); }); marks.push([i, m]); });
-    fit(); paint(); };
-  { const css = document.createElement("link"); css.rel = "stylesheet"; css.href = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"; document.head.appendChild(css);
-    const js = document.createElement("script"); js.src = "https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"; js.onload = () => { try { initMap(); } catch (e) { mapEl.style.display = "none"; } }; document.head.appendChild(js); }
+  /* 打過的球場地圖：和桿弟選球場同一張自己畫的台灣圖（src/web/twmap/twmap.js），不載入外部的程式和圖磚。台灣以外的球場不在圖上 */
+  const pinOf = (c, i) => ({ s: c.short, lab: `${c.short} ${c.n}`, ll: c.ll, p: c.ll && c.region.endsWith("台灣") ? TWM.xy(c.ll[0], c.ll[1]) : null, lv: 2, z: "", co: "", on: true, i });
+  const hasPins = () => sec.data.some(c => c.region === region && c.ll && c.region.endsWith("台灣"));
+  const fit = () => { if (!M) return; mapEl.style.display = hasPins() ? "" : "none"; if (!mapEl.style.display) M.go(M.fit(M.st.pins.filter(p => p.p && sec.data[p.i].region === region).map(p => p.p), 48, 30), 0); };
+  const paint = () => { if (!M) return; M.st.sel = sec.data[ci].short; M.draw(); };
+  const initMap = () => { M = TWM.make(mapEl, { agg: false, legend: false, counties: false, onPin: s => { const i = sec.data.findIndex(c => c.short === s); if (i < 0) return; ci = i; li = 0; region = sec.data[i].region; draw(); host.querySelector(".sub.holes").scrollIntoView({ behavior: "smooth", block: "start" }); }, onAll: () => fit() });
+    M.st.pins = sec.data.map(pinOf); fit(); paint(); let w0 = 0; if (window.ResizeObserver) new ResizeObserver(() => { const w = mapEl.clientWidth; if (w && Math.abs(w - w0) > 2) { w0 = w; fit(); paint(); } }).observe(mapEl); };
+  if (typeof TWM !== "undefined" && REPORT.tw && REPORT.tw.c.length) requestAnimationFrame(initMap);
   const s1 = h("div", "filters", host), s2 = h("div", "sub", host), s3 = h("div", "sub holes", host), strip = h("div", "maps strip big", host), lg = h("div", "legend", host);
   lg.innerHTML = [["d", "一號木"], ["w", "鐵木桿"], ["i", "鐵桿"]].map(([c, t]) => `<span><svg width="20" height="14"><line x1="1" y1="7" x2="13" y2="7" stroke="${SHOTC[c]}" stroke-width="2.4"/><circle cx="15" cy="7" r="3.6" fill="${SHOTC[c]}"/></svg>${t}</span>`).join("") +
     `<span><svg width="20" height="14"><line x1="1" y1="7" x2="19" y2="7" stroke="var(--ink2)" stroke-width="1.2"/></svg>切球桿</span><span>越淡＝越早的場次</span>`;
@@ -36,7 +35,7 @@ DRAW.courses = (sec, host) => {
   const draw = () => { s0.replaceChildren(); s1.replaceChildren(); s2.replaceChildren(); s3.replaceChildren(); strip.replaceChildren();
     if (regions.length > 1) regions.forEach(g => { const b = h("button", "fchip" + (g === region ? " on" : ""), s0, `${g} ${sec.data.filter(c => c.region === g).length}`);
       b.addEventListener("click", () => { region = g; if (sec.data[ci].region !== g) { ci = sec.data.findIndex(c => c.region === g); li = 0; } draw(); fit(); }); });
-    paint(); const C = sec.data[ci], L = C.layouts[li] || C.layouts[0];
+    mapEl.style.display = M ? (hasPins() ? "" : "none") : "none"; paint(); const C = sec.data[ci], L = C.layouts[li] || C.layouts[0];
     sec.data.forEach((c, i) => { if (c.region !== region) return; const b = h("button", "fchip" + (i === ci ? " on" : ""), s1, `${c.short} ${c.n}`); b.addEventListener("click", () => { ci = i; li = 0; draw(); }); });
     if (C.layouts.length > 1) C.layouts.forEach((l, i) => { const b = h("button", "fchip" + (i === li ? " on" : ""), s2, l.label || `區 ${i + 1}`); b.addEventListener("click", () => { li = i; draw(); }); });
     strip.style.setProperty("--per", NARROW() ? 1 : Math.min(3, L.holes.length));

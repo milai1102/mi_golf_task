@@ -7,6 +7,7 @@
 """
 import csv, hashlib, math, os
 from .common import ROOT, CFG
+from . import twmap
 
 MODEL_DIR = os.path.join(ROOT, "data/course_model")
 TW_CSV = os.path.join(ROOT, "scripts/course_model/tw_courses.csv")
@@ -57,7 +58,7 @@ def _card(M, H):
 
 
 def course_index(cad_courses):
-    """REPORT.cm：[{s 簡稱, nm 全名, rg 地區, al 別名, c 中心, bb 範圍（最小緯度, 經度, 最大緯度, 經度）, g Garmin 代碼, n 打過幾場, last 最後一次, hs 檔案指紋, sz 位元組, L 分區}]。
+    """REPORT.cm：[{s 簡稱, nm 全名, rg 地區, al 別名, co 縣市, tn 鄉鎮, z 四大區域（北部、中部、南部、東部、國外）, c 中心, bb 範圍（最小緯度, 經度, 最大緯度, 經度）, g Garmin 代碼, n 打過幾場, last 最後一次, hs 檔案指紋, sz 位元組, L 分區}]。
     分區 L：[{lb 名稱, cid, h: [[洞號, 標準桿, 碼數, 位置]]}]，位置 2＝有發球台和旗桿（給建議）、1＝圖未確認（只記 GPS）、0＝沒有位置（最低限度）。
     順序：打過的照現在桿弟的順序（最近打的在前），其他照地區、簡稱。"""
     played = {}
@@ -85,7 +86,10 @@ def course_index(cad_courses):
         b = M["boundary"] or M.get("pins") or ([c] if c else None)
         bb = [round(min(p[0] for p in b), 6), round(min(p[1] for p in b), 6), round(max(p[0] for p in b), 6), round(max(p[1] for p in b), 6)] if b else None
         pl = played.get(s)
-        out.append({"s": s, "nm": M["name"], "rg": M["region"], "al": al.get(s, []), "c": [round(c[0], 5), round(c[1], 5)] if c else None, "bb": bb,
+        co, tn = (al.get(s, []) + ["", ""])[:2]
+        if co and co not in twmap.ZH.values(): co, tn = "", co                       # 第一格不是縣市（缺縣市的列）：當成鄉鎮
+        if not co and c and 21.5 < c[0] < 26.5 and 118 < c[1] < 122.5: co = twmap.county_of(c[0], c[1])    # 沒寫縣市就用縣市界判斷
+        out.append({"s": s, "nm": M["name"], "rg": M["region"], "al": al.get(s, []), "co": co, "tn": tn, "z": twmap.zone_of(co) or "國外", "c": [round(c[0], 5), round(c[1], 5)] if c else None, "bb": bb,
                     "g": M["garmin"], "n": pl[1] if pl else 0, "last": pl[2] if pl else "", "hs": hashlib.sha1(raw).hexdigest()[:10], "sz": len(raw), "L": L, "_o": pl[0] if pl else 999})
     out.sort(key=lambda x: (x["_o"], x["rg"], x["s"]))
     for x in out: x.pop("_o")

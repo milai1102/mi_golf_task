@@ -4,6 +4,8 @@ swing/swing.css
 about/about.css
 howto/howto.css
 caddie/caddie.css
+twmap/twmap.css
+caddie/picker.css
 style_tail.css
 page_body.html
 core.js
@@ -14,9 +16,11 @@ local_more.js
 local_geo.js
 local_ui.js
 charts.js
+twmap/twmap.js
 courses.js
 caddie.js
 caddie/coursedata.js
+caddie/picker.js
 caddie/terrain.js caddie/terrain3.js
 roundlist.js
 plan.js
