@@ -405,3 +405,14 @@
 - 最下面兩顆：「取消」（還原成打開面板之前的紀錄，`orig`）、主按鈕：推桿還沒點時寫「先點推桿」、變淡，按了只會抖一下提示；點了推桿變「完成」；步數也點了變綠色。
 - 點面板外面不關，只抖一下提示，避免以為記好了其實沒記到。
 - 測試：`tests/walkthrough.py`（一洞完整走一遍，每一步截圖）。
+
+## 球場資料：MI 球場簡圖（2026-12-18，新版 PR #359，還沒上線）
+
+開發紀錄在 `docs/2026-12/2026-12-18_桿弟改用球場簡圖.md`，格式在 `docs/guide/course_model.md`。
+
+- **來源**：`data/config.json` 的 `caddie_src`，`"model"`＝球場簡圖（`data/course_model/<簡稱>.txt`），`"old"`＝原本的 `REPORT.geo`（Garmin 描的輪廓、空拍建的揚昇、每洞照片）。測試比新舊用環境變數 `MI_CADDIE_SRC=old`。
+- **分層**：`src/report/coursedata.py` 產生索引 `REPORT.cm`；`src/web/caddie/coursedata.js`（`CD`，只有桿弟頁）讀 .txt、轉成桿弟原本的 `sec.data`／`REPORT.geo`、存在手機（IndexedDB `mi-course`）、下載空拍圖。`caddie.js` 只有幾個掛勾（`CDON`）：照片只在下載過的球場畫、`locate()` 先讀附近的球場、沒有位置的洞照 GPS 放在整座球場圖上、選球場的搜尋框、設定球場的「空拍圖」一列、`cd-loaded` 重畫、地形格子跟著輪廓換。
+- **每一洞三種**：有 `frame`（打過的，和原本一模一樣）；有發球台和旗桿（自己擺圖框，沒有輪廓照格式的預設推長草帶、球道，`H.inf`）；沒有位置（`nopos`＋`unk`：整座球場範圍的圖框、只記 GPS、示意球道、不給建議）。還沒讀到的球場先畫「讀取球場…」（`H.ld`，不給建議、`__cadDec` 不寫）。
+- **空拍圖**：設定球場的「下載空拍圖」把國土測繪中心 PHOTO2 的 16–19 級圖磚（球場範圍＋每一洞向外 60 公尺）存在手機，同時 4 張；有下載才有照片鍵和照片底圖，沒下載不上網抓。
+- **選球場**：全台每一座都在清單裡，最上面搜尋（簡稱、全名、別名、縣市、鄉鎮），右邊寫「部分有圖」「只有計分卡」。
+- **測試**：`tests/cadlib.py` 的 `fill(D)` 在頁面沒有球場資料時用 `scripts/course_model/caddie_dump.js` 補回來，原本的測試照舊用索引和像素；`node tests/coursedata_node.js 舊的caddie.html` 比打過的球場轉回來一不一樣；`SHEET_ALL=1 python3 scripts/caddie_sheet.py` 畫全部球洞。

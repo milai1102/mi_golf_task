@@ -47,12 +47,12 @@ async def main():
             cb0 = await pg.evaluate("()=>localStorage.getItem('mi-caddie-combo')"); a = await st(); await reload(); r = await st()
             check(f"{nine['short']} 選了前後九組合，重新載入組合和球場都在", r['c'] == a['c'] and r['seg'] == a['seg'] and r['seg'] and cb0, (a, r, cb0))
             await pg.screenshot(path=O + "nine.png")
-        # ② 模式、照片、球桿距離（揚昇的圖本身就是空拍，沒有照片鍵，用楊梅）
+        # ② 模式、照片、球桿距離（揚昇的圖本身就是空拍，沒有照片鍵，用楊梅；球場簡圖版沒下載空拍圖就沒有照片鍵）
         await pick("楊梅"); await ok_()
         await pg.click(".cad-mode"); await pg.wait_for_timeout(200); await pg.click(".cad-sheet .md-view"); await pg.evaluate("()=>{const b=[...document.querySelectorAll('.md-ref .rf-seg button')];(b.find(x=>!x.classList.contains('on')&&!x.classList.contains('sel'))||b[0]).click()}"); await ok_()
         ph = await pg.evaluate("()=>{const b=[...document.querySelectorAll('.cad-map button')].find(x=>/^(照片|線圖)$/.test(x.textContent));if(b)b.click();return localStorage.getItem('mi-caddie-photo')}")
         a = await st(); await reload(); r = await st()
-        check("預覽、我設定的距離、底圖照片開關，重新載入都在", r['m'].startswith('預覽') and r['ref'] == 'set' and r['ph'] == a['ph'] and ph is not None and r['c'] == '楊梅', (a, r))
+        check("預覽、我設定的距離、底圖照片開關，重新載入都在", r['m'].startswith('預覽') and r['ref'] == 'set' and r['ph'] == a['ph'] and (ph is not None or D.get('cm')) and r['c'] == '楊梅', (a, r))
         await pg.click(".cad-mode"); await pg.wait_for_timeout(200); await pg.locator(".cad-sheet .md-post .md-d").nth(1).click(); await ok_()
         a = await st(); await reload(); r = await st()
         check("補登（昨天），重新載入還是補登同一天", r['m'].startswith('補登') and r['m'] == a['m'], (a, r))

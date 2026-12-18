@@ -7,7 +7,7 @@
 ```
 pip install playwright && playwright install chromium     # 第一次
 python3 src/update.py                                      # 先產生網站
-python3 -m http.server 8765 &                              # 在專案根目錄開一個網頁伺服器（測試固定連 localhost:8765）
+python3 -m http.server 8765 &                              # 在專案根目錄開一個網頁伺服器（測試固定連 localhost:8765）；桿弟用球場簡圖（#359）之後一定要開：球場從 data/course_model 讀，file:// 讀不到
 mkdir -p /tmp/golf_tests                                   # 截圖存在這裡
 python3 tests/s10.py                                       # 跑單一個測試
 ```
@@ -33,6 +33,7 @@ python3 tests/s10.py                                       # 跑單一個測試
 | 桿弟：修改面板開著時 GPS 一直進來也改得成（球桿、結果、取消還原）、發球台離圖上的幾十碼照樣建議一號木、不建議長桿打小半桿、果嶺上按＋預選切桿、成績面板和背景分得開 | `editgps.py dark 393`、`editgps.py light 360` |
 | 桿弟：各桿距離的依據（我的紀錄／我設定的距離：沒有任何紀錄照樣有建議和落點圈、切換後建議跟著變、切回來一模一樣、存在 `mi-caddie-ref`；用一般球友的預設距離四個球場每一洞發球台不落沙坑水、不用長桿打小半桿） | `caddieref.py dark 393`、`caddieref.py light 360`、`hazard.py dark 393 set` |
 | 桿弟：使用者的選擇重新載入還在（球場、前後九、九洞組合、模式、照片、球桿距離；隔天、球場順序變了、同簡稱兩筆、localStorage 滿了） | `caddiepersist.py dark 393`、`caddiepersist.py light 360` |
+| 桿弟的球場資料（球場簡圖，新版 #359）：打過的 452 洞轉回來和原本的位置一樣；桿弟頁的 Python 測試沒有球場資料時由 `tests/cadlib.py` 的 `fill()` 補（`scripts/course_model/caddie_dump.js`）；新舊建議逐洞比用 `MI_CADDIE_SRC=old` 建一份舊的 | `node tests/coursedata_node.js 舊的caddie.html` |
 | 成績→我的（桿弟記的場次）：和 Python 逐洞一致、「我的｜範例」切換、桿弟「成績明細」的「儲存這一場」 | `python3 tests/myrounds_ref.py > /tmp/ref.json && node tests/myrounds_node.js /tmp/ref.json`、`MYR_URL=http://127.0.0.1:埠/reports/ myrounds.py dark 393`（360、1280、light 也跑） |
 | 資料與備份（匯出包了哪些鍵、清空再匯入一模一樣、桿弟場次合併、壞檔不動、定期提醒的時機、桿弟記完最後一洞問一次） | `BK_URL=http://127.0.0.1:PORT/reports backup.py dark 393`、`… light 360`、`… light 1280` |
 | 桿弟：長草、樹林出發（樹林、離球道很遠的長草不用長桿硬幹、推回球道寫在右下、面板預選推回的桿、球道照舊、沒有紀錄時長草長桿打折） | `CAD_URL=http://127.0.0.1:埠/reports/caddie.html punch.py dark 393`、`… light 360` |

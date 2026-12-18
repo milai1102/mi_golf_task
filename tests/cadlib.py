@@ -13,7 +13,7 @@ async def hole(pg, n):
     await pg.click(".cad-hole"); await pg.wait_for_timeout(120)
     await pg.locator(f".cad-sheet .hgrid button:nth-of-type({n})").click()
 
-def fill(D):
+def fill(D, plays=False):
     """桿弟頁用球場簡圖時（REPORT.cm，2026-12-18）頁面裡沒有球場資料：照網頁同一套轉法（node scripts/course_model/caddie_dump.js）補回 sec.data、geo，
     測試照舊用索引、像素座標。舊的資料（caddie_src: old）原樣回傳。"""
     import json, os, subprocess
@@ -21,4 +21,26 @@ def fill(D):
     if not sec or sec.get("data") or not D.get("cm"): return D
     R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
     X = json.loads(subprocess.run(["node", os.path.join(R, "scripts/course_model/caddie_dump.js"), os.path.join(R, "reports/caddie.html")], capture_output=True, text=True, check=True).stdout)
-    sec["data"] = X["data"]; D["geo"] = X["geo"]; return D
+    sec["data"] = X["data"]; D["geo"] = X["geo"]
+    if plays: _plays(sec["data"])
+    return D
+
+def _plays(data):
+    """歷次擊球（H.plays：真實打過的每一桿，btnround.py 拿來當答案）。網頁不用，球場簡圖的頁面裡沒有，從資料庫照舊的算法算出來、照「分區代碼＋洞號」接上。"""
+    import os, shutil, sqlite3, sys, tempfile
+    R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, os.path.join(R, "src"))
+    from report.pages import section_caddie
+    tmp = os.path.join(tempfile.mkdtemp(), "g.db"); shutil.copyfile(os.path.join(R, "data/processed/golf.db"), tmp)
+    import contextlib, io
+    with contextlib.redirect_stdout(io.StringIO()): old = section_caddie(sqlite3.connect(tmp))
+    P = {}
+    for c in old["data"]:
+        for L in c["layouts"]:
+            for H in L["holes"]:
+                if H.get("plays"): P.setdefault((L["cid"], H["h"]), H)
+    for c in data:
+        for L in c["layouts"]:
+            for H in L["holes"]:
+                o = P.get((L["cid"], H["h"]))
+                if o and H.get("ll") and not H.get("nopos"):      # 擊球的像素座標是舊的圖框：打過的洞新舊圖框一樣（tests/coursedata_node.js）
+                    H["plays"] = o["plays"]

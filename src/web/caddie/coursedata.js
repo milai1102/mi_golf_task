@@ -125,6 +125,8 @@ const CD = (() => {
   };
   /* 人在哪一座球場附近（4 公里內）就先讀那一座：GPS 才對得到洞 */
   const near = (lat, lon) => { IDX.forEach(x => { if (!x.c || done[x.s] || busy[x.s]) return; if (Math.hypot((lat - x.c[0]) * 111.2, (lon - x.c[1]) * 111.2 * Math.cos(lat * Math.PI / 180)) < 4) load(x.s); }); };
+  /* 人附近有球場還在讀：先不判斷在不在球場（不然一打開就被當成不在球場切到預覽），讀到之後 cd-loaded 會用最後一次定位重算 */
+  const pending = (lat, lon) => { near(lat, lon); return IDX.some(x => busy[x.s] && x.c && Math.hypot((lat - x.c[0]) * 111.2, (lon - x.c[1]) * 111.2 * Math.cos(lat * Math.PI / 180)) < 4); };
   const inCourse = (short, lat, lon) => { const x = BY[short]; if (!x || !x.bb) return false; const m = 0.0008; return lat > x.bb[0] - m && lat < x.bb[2] + m && lon > x.bb[1] - m && lon < x.bb[3] + m; };
 
   /* 搜尋：簡稱、全名、別名（舊名、英文名）、縣市、鄉鎮 */
@@ -201,7 +203,7 @@ const CD = (() => {
   };
   /* 沒有位置的洞：右下角畫一條直的示意球道（發球台 → 旗桿，碼數照計分卡），不是真的方向 */
   const schem = H => { const d = h("div", "cd-schem"), sv = el("svg", { viewBox: "0 0 150 30", width: 150, height: 30 }, d); el("line", { x1: 12, y1: 15, x2: 132, y2: 15, stroke: "currentColor", "stroke-width": 6, "stroke-opacity": 0.25, "stroke-linecap": "round" }, sv); el("line", { x1: 12, y1: 15, x2: 132, y2: 15, stroke: "currentColor", "stroke-width": 1.4, "stroke-dasharray": "4 4" }, sv); el("circle", { cx: 12, cy: 15, r: 4, fill: "#fff", stroke: "#111", "stroke-width": 1.2 }, sv); el("line", { x1: 134, y1: 22, x2: 134, y2: 4, stroke: "currentColor", "stroke-width": 1.6 }, sv); el("polygon", { points: "134,4 146,8 134,12", fill: "#ff2d2d" }, sv); h("div", "cd-schem-t", d, `示意・Par ${H.par}${H.yd ? "・" + H.yd + " 碼" : ""}`); return d; };
-  return { schem, parse, toCaddie, holder, px, frameLL, aimLL, IDX, BY, load, near, inCourse, match, level, boot, aerRow, aerOK, aerInfo, aerGet, aerDel, hasAer, tileHref, zoomOf, tilesOf, loaded: s => !!done[s] };
+  return { schem, parse, toCaddie, holder, px, frameLL, aimLL, IDX, BY, load, near, pending, inCourse, match, level, boot, aerRow, aerOK, aerInfo, aerGet, aerDel, hasAer, tileHref, zoomOf, tilesOf, loaded: s => !!done[s] };
 })();
 if (typeof DRAW !== "undefined" && DRAW.caddie && CD.IDX.length) { const _cad = DRAW.caddie; DRAW.caddie = (sec, host) => { CD.boot(sec); _cad(sec, host); }; }
 if (typeof module !== "undefined") module.exports = CD;
