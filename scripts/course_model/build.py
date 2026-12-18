@@ -405,6 +405,8 @@ def finish(short, M, why):
     complete.apply(M, osm_load(short), why)
     import trees                                           # 樹林：空拍重找（空拍自動描的洞、沒打過的洞）、每一塊的密度（docs/guide/course_model.md「樹林」）
     if trees.apply(M, why)[0]: used.add("aerial_auto")
+    import holegeo                                         # 球洞範圍、沙坑、水：空拍補（通過驗收的種類，docs/2026-12/2026-12-19_北部球場資料.md）
+    if holegeo.apply(M, why): used.add("aerial_auto")
     _sources(M, used)
     M["sources"].sort(key=lambda s: [x["id"] for x in ALL_SRC].index(s["id"]))
     osm_note(M)
@@ -436,6 +438,11 @@ def main():
     pl = [a for a in args if a in played_names] + (sorted(played_names) if "played" in args else [])
     os_ = [a for a in args if a not in played_names and a not in ("played", "osm", "rest") and os.path.exists(os.path.join(OUT, "_osm", f"{a}.json")) and a in osm_buildable()] + (osm_buildable() if "osm" in args else [])
     done = set(); bads = {}
+    # 打過的球場：桿弟改讀球場簡圖之後 REPORT 裡沒有原本的資料（2026-12-18），改從檔本身重做（計分卡、碼數檢查、樹林、空拍補），
+    # 實打的發球台、Garmin 的旗桿和輪廓不動
+    played_rows = {k for k, r in rows.items() if r.get("played")}
+    from_file = [a for a in args if a in played_rows and a not in played_names] + (sorted(played_rows - played_names) if "played" in args else [])
+    played_names = played_names | played_rows
     def out(short, M, why):
         bads[short] = finish(short, M, why); write(short, M, why); done.add(short)
         print("寫好", short, len(M["holes"]), "洞", ("碼數不合 " + str(len(bads[short]))) if bads[short] else "", flush=True)
@@ -443,6 +450,12 @@ def main():
         for short, (M, why) in played(set(pl)).items():
             fill_greens(M, why, osm_load(short), aer.green if aer and aer.green_ok else None)
             out(short, M, why)
+    for short in dict.fromkeys(from_file):
+        fp = os.path.join(OUT, f"{short}.txt")
+        if not os.path.exists(fp): continue
+        M = fmt.load(fp); M["notes"] = [t for t in M["notes"] if not t.startswith("計分卡")]
+        for H in M["holes"]: H["items"] = [x for x in H["items"] if not (x["kind"] == "todo" and x["note"].startswith(("標準桿：", "碼數檢查")))]
+        out(short, M, [("", "", "全部", "打過的球場：從檔本身重做（實打發球台、Garmin 旗桿與輪廓不動）")])
     for short in dict.fromkeys(os_):
         M, why = from_osm(short, aer); out(short, M, why)
     import web

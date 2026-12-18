@@ -139,6 +139,7 @@ todo 位置還沒有（只有計分卡）
 | `scripts/course_model/place_tool.py tiles\|ll\|show` | 看空拍點發球台、旗桿：把球場切成有格線的幾塊、像素 → 經緯度、把點好的畫在整座球場上並和計分卡比 |
 | `scripts/course_model/coverage.py` | 全台覆蓋率表 |
 | `scripts/course_model/complete.py [簡稱 …]` | 補完每一洞（2026-12-19）：OSM 的果嶺、沙坑、水、球道、樹林分給看空拍點的洞；各色發球台（從旗桿沿路線往回量計分卡碼數，`scorecard low`）；球洞範圍（空拍上不是樹冠的草地，限路線兩側 55 公尺、三桿洞 45，離這一洞的路線比離別洞近，平滑、沒有內圈）；球洞範圍裡空拍找沙坑、水（和 OSM 重疊的不加）；OSM 球道跨洞或蓋在水上的裁掉。產生的東西備註都以「補完」開頭，重跑先拿掉（冪等）。`build.py` 會叫；打過的球場（REPORT 已經沒有原始資料，不能重建）直接跑這支就地改 |
+| `scripts/course_model/holegeo.py eval\|show …` | 打過的球場的洞（有 `frame`）從空拍補球洞範圍、沙坑、水（2026-12-19）：先拿 Garmin 描的、OSM 的當答案量準確度（`eval`，寫 `_holegeo_eval.json`），通過的種類 `build.py` 才寫進檔（現在：沙坑準確 0.80／找到 0.57、水 0.89／0.51、範圍看圖驗收；球道、果嶺沒通過不用）。Garmin 描的範圍不動；空拍描的（揚昇、第一 帕瑪，原本一洞上百塊碎片）換成一塊平滑的範圍；Garmin 沒描沙坑的洞才補沙坑。沒打過的洞由 `complete.py` 補 |
 | `scripts/course_model/sheet.py 簡稱 [-o 圖] [--holes A1,A2] [--cols 6]` | 檢查圖：每一洞「簡圖｜同方向的空拍＋檔裡的東西」並排（範圍洋紅、球道黃綠、沙坑黃、水青、樹林深綠），只在伺服器上看、不散布 |
 | `scripts/course_model/audit.py 簡稱 … [--md 檔] [--json 檔]` | 每一洞的盤點：有什麼、來源、路線長 vs 計分卡、旗桿在不在果嶺上、發球台／旗桿在不在範圍裡、發球台在水裡、路線幾成穿過樹林；分完整／部分／沒有位置 |
 | `scripts/course_model/trees.py [簡稱 …]` | 樹林：空拍（NLSC）重找空拍建的洞的樹林和球洞範圍（沒有內圈）、沒有輪廓的洞沿路線補樹林、每一塊樹林量密度 `dens`。`build.py` 最後也會叫 |
@@ -149,6 +150,7 @@ todo 位置還沒有（只有計分卡）
 
 ## 合併規則（`build.py`）
 
+0. **打過的球場重建**（2026-12-19）：REPORT 已經沒有桿弟原本的資料，`build.py <簡稱>` 遇到 `tw_courses.csv` 標打過的球場改成**從檔本身重做**：讀現在的 `<簡稱>.txt`，拿掉計分卡的備註和「標準桿／碼數檢查」的 todo，再走一次計分卡、`_place`（實打的發球台、Garmin 的旗桿不換；`_place` 的 todo 不重複加）、`complete.py`、樹林、`holegeo.py`。實打的、Garmin 的形狀一律不動。下面第 1 條是 REPORT 還有資料時的做法（留作紀錄）。
 1. **打過的球場**：桿弟現在用的資料原樣換成經緯度（每一洞的「經緯度 ↔ 像素」仿射：`caddie_geofit()` 從實打的擊球點算的，沒有的用 `data/course_preview` 的）：
    - 發球台：實打開球點的中位數（`gps`）；開球紀錄不像開球、照輪廓估的標 `inferred`；用空拍建的球場（揚昇、第一 Palmer）是沿 OSM 路線往回推計分卡碼數（`scorecard`）。
    - 旗桿：Garmin（`garmin`）。路線：桿弟從輪廓算的瞄準線（`inferred`，可信度 mid）。

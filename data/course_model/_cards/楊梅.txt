@@ -1,0 +1,25 @@
+COURSE 福爾摩莎楊梅高爾夫俱樂部 (Formosa Yangmei Country Club)
+URL https://www.golfify.io/courses/formosa-yangmei-country-club
+SOURCE_KIND html golfify.io directory scorecard (no date; fetched 2026-12-18)
+NINES -
+TEES 藍,白,紅
+HOLE - 1 par=4 藍=408 白=389 紅=346 hcp=7
+HOLE - 2 par=3 藍=201 白=174 紅=148 hcp=11
+HOLE - 3 par=4 藍=373 白=359 紅=298 hcp=13
+HOLE - 4 par=5 藍=591 白=558 紅=515 hcp=5
+HOLE - 5 par=4 藍=428 白=396 紅=366 hcp=15
+HOLE - 6 par=3 藍=148 白=132 紅=112 hcp=17
+HOLE - 7 par=5 藍=606 白=581 紅=532 hcp=1
+HOLE - 8 par=4 藍=331 白=313 紅=288 hcp=9
+HOLE - 9 par=4 藍=420 白=406 紅=372 hcp=3
+HOLE - 10 par=4 藍=394 白=382 紅=341 hcp=16
+HOLE - 11 par=3 藍=183 白=162 紅=142 hcp=12
+HOLE - 12 par=5 藍=593 白=550 紅=522 hcp=6
+HOLE - 13 par=5 藍=584 白=536 紅=502 hcp=10
+HOLE - 14 par=4 藍=434 白=409 紅=372 hcp=4
+HOLE - 15 par=3 藍=192 白=168 紅=152 hcp=18
+HOLE - 16 par=4 藍=355 白=335 紅=302 hcp=14
+HOLE - 17 par=4 藍=407 白=387 紅=338 hcp=8
+HOLE - 18 par=4 藍=440 白=419 紅=375 hcp=2
+NOTE Single source, not cross-checked. Totals 藍7088 白6656 紅6023.
+NOTE Hole19 lists a different, shorter card (藍 6475) - not used.

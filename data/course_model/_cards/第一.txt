@@ -1,0 +1,45 @@
+COURSE 福爾摩莎第一高爾夫俱樂部 (Formosa First Country Club) 阿諾 Arnold / 帕瑪 Palmer
+URL https://www.golfify.io/courses/formosa-first-country-club-palmer, https://www.golfify.io/courses/formosa-first-country-club-arnold, https://www.golfingrecord.com/golf-scorecard/3186e925-c467-416c-f9e9-1d47ee247520, https://www.golfpass.com/courses/37737-formosa-first-country-club-palmer-course/scorecard-and-layout
+SOURCE_KIND html golfify.io directory scorecard (no date; fetched 2026-12-18); not official
+NINES Arnold,Palmer
+TEES 藍,白,紅
+HOLE Arnold 1 par=4 藍=398 白=380 紅=365 hcp=11
+HOLE Arnold 2 par=3 藍=190 白=157 紅=119 hcp=9
+HOLE Arnold 3 par=5 藍=550 白=525 紅=495 hcp=5
+HOLE Arnold 4 par=4 藍=394 白=361 紅=329 hcp=7
+HOLE Arnold 5 par=4 藍=368 白=350 紅=336 hcp=3
+HOLE Arnold 6 par=3 藍=193 白=152 紅=132 hcp=15
+HOLE Arnold 7 par=4 藍=370 白=363 紅=325 hcp=17
+HOLE Arnold 8 par=4 藍=468 白=422 紅=385 hcp=1
+HOLE Arnold 9 par=5 藍=505 白=481 紅=460 hcp=13
+HOLE Arnold 10 par=3 藍=174 白=161 紅=134 hcp=18
+HOLE Arnold 11 par=5 藍=537 白=529 紅=491 hcp=2
+HOLE Arnold 12 par=5 藍=592 白=584 紅=541 hcp=8
+HOLE Arnold 13 par=3 藍=201 白=192 紅=128 hcp=12
+HOLE Arnold 14 par=4 藍=439 白=431 紅=396 hcp=4
+HOLE Arnold 15 par=4 藍=355 白=346 紅=289 hcp=16
+HOLE Arnold 16 par=5 藍=534 白=524 紅=479 hcp=6
+HOLE Arnold 17 par=3 藍=168 白=151 紅=130 hcp=10
+HOLE Arnold 18 par=4 藍=357 白=346 紅=315 hcp=14
+HOLE Palmer 1 par=5 藍=504 白=475 紅=434 hcp=7
+HOLE Palmer 2 par=4 藍=425 白=417 紅=372 hcp=1
+HOLE Palmer 3 par=3 藍=175 白=166 紅=142 hcp=17
+HOLE Palmer 4 par=5 藍=555 白=550 紅=534 hcp=5
+HOLE Palmer 5 par=4 藍=420 白=395 紅=372 hcp=15
+HOLE Palmer 6 par=3 藍=189 白=179 紅=151 hcp=13
+HOLE Palmer 7 par=5 藍=505 白=495 紅=466 hcp=3
+HOLE Palmer 8 par=4 藍=424 白=391 紅=369 hcp=11
+HOLE Palmer 9 par=4 藍=377 白=360 紅=342 hcp=9
+HOLE Palmer 10 par=3 藍=190 白=180 紅=170 hcp=12
+HOLE Palmer 11 par=4 藍=378 白=362 紅=327 hcp=14
+HOLE Palmer 12 par=4 藍=340 白=331 紅=317 hcp=10
+HOLE Palmer 13 par=3 藍=180 白=142 紅=125 hcp=16
+HOLE Palmer 14 par=5 藍=562 白=549 紅=517 hcp=2
+HOLE Palmer 15 par=3 藍=150 白=124 紅=118 hcp=18
+HOLE Palmer 16 par=4 藍=418 白=406 紅=389 hcp=6
+HOLE Palmer 17 par=4 藍=462 白=446 紅=413 hcp=4
+HOLE Palmer 18 par=5 藍=517 白=506 紅=479 hcp=8
+NOTE Golfify totals: Arnold 藍6793 白6455 紅5849; Palmer 藍6771 白6474 紅6037 (sums check). Pars on both match the Garmin pars already in data/course_model/第一.txt.
+NOTE Palmer 白 yards + hcp corroborated by golfingrecord.com (single 'default' tee = golfify 白 for all holes, except its hole 2 shows 714 = obvious typo for 417).
+NOTE GolfPass Palmer page back nine is garbled (holes 17/18 repeat holes 1/2 values, pars 3,3,4,3,4,4,5,5,4, different hcp) - ignore it. Palmer 11 par4 362白 / 12 par4 331白 / 14 par5 549白.
+NOTE No official club site/scorecard found.

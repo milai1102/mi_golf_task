@@ -1,0 +1,24 @@
+COURSE 永漢高爾夫俱樂部 (Yung-Han Golf Club)
+URL https://www.golfify.io/courses/yung-han-golf-club, https://www.golfpass.com/courses/37809-yunghan-golf-club/scorecard-and-layout
+SOURCE_KIND html golfify.io directory scorecard (no date; fetched 2026-12-18)
+NINES -
+TEES 冠軍,白A,白B,紅
+HOLE - 1 par=5 冠軍=598 白A=567 白B=541 紅=492 hcp=3
+HOLE - 2 par=4 冠軍=406 白A=383 白B=383 紅=341 hcp=9
+HOLE - 3 par=3 冠軍=156 白A=144 白B=127 紅=87 hcp=15
+HOLE - 4 par=4 冠軍=394 白A=374 白B=374 紅=347 hcp=13
+HOLE - 5 par=4 冠軍=433 白A=391 白B=391 紅=321 hcp=1
+HOLE - 6 par=5 冠軍=530 白A=517 白B=517 紅=493 hcp=7
+HOLE - 7 par=3 冠軍=179 白A=157 白B=140 紅=120 hcp=17
+HOLE - 8 par=4 冠軍=442 白A=404 白B=404 紅=379 hcp=5
+HOLE - 9 par=4 冠軍=387 白A=368 白B=368 紅=348 hcp=11
+HOLE - 10 par=4 冠軍=352 白A=341 白B=341 紅=330 hcp=4
+HOLE - 11 par=4 冠軍=333 白A=322 白B=322 紅=306 hcp=16
+HOLE - 12 par=5 冠軍=503 白A=486 白B=486 紅=470 hcp=10
+HOLE - 13 par=4 冠軍=398 白A=362 白B=338 紅=312 hcp=2
+HOLE - 14 par=4 冠軍=356 白A=341 白B=341 紅=323 hcp=8
+HOLE - 15 par=3 冠軍=202 白A=149 白B=149 紅=120 hcp=14
+HOLE - 16 par=4 冠軍=371 白A=348 白B=348 紅=327 hcp=12
+HOLE - 17 par=3 冠軍=128 白A=122 白B=122 紅=117 hcp=18
+HOLE - 18 par=5 冠軍=522 白A=496 白B=478 紅=418 hcp=6
+NOTE Golfify tee names: Champion 6690, White-A 6272, White-B 6170, Red 5651. GolfPass (search snippet) calls Champion 'Blue' 6690. taiwan.net.tw says 6,690碼.
