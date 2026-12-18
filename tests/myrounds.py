@@ -1,5 +1,5 @@
 # 成績頁只看這台裝置上的資料（2026-12-18 上線；原本 2026-12-16 的「我的｜範例」拿掉了）：
-# ① 沒有任何紀錄：場次最上面一行「還沒有成績…」＋「看作者的資料」「用桿弟記第一場」、沒有卡片；數據頁每張都是「再記 N 場就會出現」；沒有「我的｜範例」。
+# ① 沒有任何紀錄：場次最上面一行「還沒有成績…」＋「看作者的高爾夫球資料」「用桿弟記第一場」、沒有卡片；數據頁每張都是「再記 N 場就會出現」；沒有「我的｜範例」。
 # ② 塞入桿弟的紀錄（從 data/raw/caddie/ 轉回手機上的格式，只在測試裡產生）：沒按「儲存這一場」不列（還是範例）；按過的只列這兩場、範例完全不見，
 #    卡片的總桿、推桿、每洞桿數和 Python 算的同一場一樣（tests/local_ref.py）；存了一份到 mi-caddie-rounds。
 # ③ 桿弟頁打開也會存一份，桿弟自己的紀錄不動、沒有 JS 錯誤。
@@ -46,7 +46,7 @@ async def main():
         # ① 沒有紀錄
         await pg.goto(BASE + "index.html"); await pg.evaluate("()=>localStorage.clear()"); await pg.reload(); await pg.wait_for_selector(".lfirst"); await pg.wait_for_timeout(300)
         st = await pg.evaluate("()=>({n:document.querySelectorAll('#rounds .rcard').length, first:!!document.querySelector('.lfirst a[href=\"caddie.html\"]'), av:!!document.querySelector('.lfirst button.go'), sw:!!document.querySelector('.srcsw2')})")
-        check("沒有紀錄：一行說明＋看作者的資料＋記第一場、沒有卡片、沒有我的｜範例", st == {"n": 0, "first": True, "av": True, "sw": False}, st)
+        check("沒有紀錄：一行說明＋看作者的高爾夫球資料＋記第一場、沒有卡片、沒有我的｜範例", st == {"n": 0, "first": True, "av": True, "sw": False}, st)
         await pg.screenshot(path=O + "1empty.png")
         await pg.goto(BASE + "data.html"); await pg.wait_for_timeout(400)
         t = await pg.evaluate("()=>[...document.querySelectorAll('.lneed b')].map(b=>b.textContent)")
