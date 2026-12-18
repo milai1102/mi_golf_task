@@ -122,7 +122,6 @@ section#rounds,section#courses{background:none;border:0;padding:0;margin-top:16p
 header h1 .ver{flex-direction:column;justify-content:center;line-height:1.1;gap:1px}header h1 .ver b{font-size:14px;font-weight:700}header h1 .ver small{font-size:10.5px;font-weight:600;opacity:.8}
 .upd-bg{position:fixed;inset:0;z-index:999;background:rgba(0,0,0,.5);display:flex;align-items:center;justify-content:center;padding:24px}.upd-box{background:var(--surface);color:var(--ink);border-radius:18px;padding:22px 20px 16px;width:min(340px,100%);box-shadow:0 10px 40px rgba(0,0,0,.35);text-align:center}.upd-box b{display:block;font-size:22px;font-weight:900;margin-bottom:8px}.upd-box p{margin:0 0 16px;font-size:16px;color:var(--ink2);white-space:pre-line;line-height:1.5}.upd-box button{font:inherit;width:100%;height:50px;border:0;border-radius:12px;background:var(--acc);color:#fff;font-size:18px;font-weight:800;cursor:pointer}
 .rfbox .rf-row.off{background:rgba(128,128,128,.22);border-radius:12px;margin:0 -4px;padding:3px 4px}.rfbox .rf-row.off .rf-v{color:var(--muted)}
-.srcsw{display:inline-flex;gap:0;border:1px solid var(--axis);border-radius:10px;overflow:hidden;margin:0 0 12px}.srcsw button{font:inherit;font-size:15px;font-weight:700;min-width:76px;height:38px;padding:0 16px;border:0;background:var(--surface);color:var(--ink2);cursor:pointer}.srcsw button+button{border-left:1px solid var(--axis)}.srcsw button.on{background:var(--sel-bg);color:var(--sel-ink);box-shadow:none;font-weight:800}.srcempty{display:flex;flex-direction:column;align-items:flex-start;gap:12px;padding:22px 18px;border:1px dashed var(--axis);border-radius:12px;background:var(--surface)}.srcempty b{font-size:18px}.srcempty a{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:10px;background:var(--acc);color:#fff;font-weight:700;text-decoration:none}.srcdemo{display:flex;align-items:center;flex-wrap:wrap;gap:6px 10px;margin:12px 0 0;padding:8px 12px;border-radius:10px;background:var(--surface);border:1px solid var(--border);font-size:14px;color:var(--ink2)}.srcdemo b{background:#ffd23f;color:#111;border-radius:6px;padding:1px 8px;font-size:13px}.srcdemo a{color:var(--ink);font-weight:700}
 .cad-log button.mysave{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}.cad-log .lm .mybk{margin-left:10px;padding:4px 10px}
 .hud.tl.fb .fbm{display:flex;align-items:center;justify-content:center;gap:8px}.hud.tl.fb .fbm>b{font-size:40px!important;line-height:1!important}.hud.tl.fb .fbs{text-align:left}.hud.tl.fb .fbs .fbr{font-size:18px;line-height:1.1}.hud.tl.fb .fbs .fbr i{font-size:12px;margin-right:3px}.hud.tl.fb>span{font-size:13px}
 /* 資料與備份（backup.js）：關於頁最下面的卡片、成績／關於頁的定期提醒小卡（樣子和更新後的對話框 .upd-box 一致，但不蓋住畫面） */
@@ -140,7 +139,6 @@ header h1 .ver{flex-direction:column;justify-content:center;line-height:1.1;gap:
 .bk-nt{font-size:18px;font-weight:900;margin-bottom:12px}
 @media(max-width:640px){.cad-foot{flex-wrap:wrap}.cad-foot>.cad-card{flex:1 1 100%}.cad-foot .cad-finb{flex:1 1 100%;width:auto!important;min-height:52px!important;flex-direction:row!important;gap:8px!important;font-size:19px!important}}.cad-card{min-height:82px;padding:6px 8px}.cad-card .rsc b{font-size:17px;max-width:30px}.cad-card .rsc i{font-size:11px;line-height:12px;height:12px}.cad-card .rsc u{font-size:11px;line-height:12px}.cad-card .cr .o,.cad-card .cr .t{font-size:13px}.cad-card .cr b{font-size:24px}.cad-foot .cad-finb{width:86px;min-height:82px;font-size:17px;font-weight:800}.cad-finb .ic{font-size:26px}
 .cad-map .hud.br .refb{text-align:left;margin:0 0 2px}.rfbox .rf-fold{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;min-height:48px;padding:8px 12px;border:1.5px dashed #d14;border-radius:12px;background:rgba(128,128,128,.14);color:var(--ink);font:inherit;font-size:16px;font-weight:700;text-align:left;cursor:pointer}.rfbox .rf-fold span{color:#d14}.rfbox .rf-fold i{font-style:normal;font-size:18px;color:var(--muted)}
-.rsub .srcsw2{display:flex;flex:0 0 auto;gap:2px;margin-left:4px;padding-left:6px;border-left:1px solid var(--axis);align-items:center}.rsub .srcsw2 button{height:34px;min-width:44px;padding:0 9px;border:0;border-radius:999px;background:transparent;color:var(--ink2);font:inherit;font-size:14px;font-weight:700;cursor:pointer}.rsub .srcsw2 button.on{background:var(--sel-bg);color:var(--sel-ink);box-shadow:none;font-weight:800}@media(max-width:380px){.rsub a{font-size:15px}.rsub .srcsw2 button{min-width:40px;padding:0 7px;font-size:13px}}
 .rsc.rsc9{gap:3px;margin-top:8px}.rsc.rsc9+.rsc.rsc9{margin-top:6px}.rsc.rsc9 .lb{flex:0 0 30px;margin-right:2px;text-align:left}.rsc.rsc9 .lb u{font-size:12px;font-weight:700;color:var(--ink2);opacity:1;white-space:nowrap}.rsc.rsc9 .lb b{font-size:16px}.rsc.rsc9 b{max-width:30px;font-size:19px;border-radius:4px}.rsc.rsc9 b.p,.rsc.rsc9 b.b{font-size:19px}.rsc.rsc9 u{font-size:13px;line-height:15px}.rsc.rsc9 i{font-size:12px;line-height:11px;height:11px;letter-spacing:-1px}.rsc.rsc9 .tt{flex:0 0 38px;text-align:right}.rsc.rsc9 .tt b{max-width:none;aspect-ratio:auto;height:30px;justify-content:flex-end;font-size:21px;font-weight:900}
 .cad-map .hud.br .plan em.pb,.cad-plan .hud.br .plan em.pb{color:#8fd3ff;white-space:nowrap}
 
@@ -148,10 +146,14 @@ header h1 .ver{flex-direction:column;justify-content:center;line-height:1.1;gap:
 .rsc .c b.b{background:#eda100;border-color:#eda100;color:#fff;border-radius:50%;box-shadow:0 0 0 1.5px var(--page),0 0 0 3px #eda100}
 .rsc .c b.b.e2{box-shadow:0 0 0 1.5px var(--page),0 0 0 3px #eda100,0 0 0 4.5px var(--page),0 0 0 6px #eda100}
 .rsc.rsc9 .c b.b{font-size:17px;font-weight:900}
-.rsub a.off{opacity:.32;pointer-events:none}
 .cad-sheet .cad-paste{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:10px 0 2px}.cad-sheet .cad-paste .pbtn{font:inherit;font-size:15px;font-weight:700;height:40px;padding:0 14px;border-radius:10px;border:1px solid var(--axis);background:transparent;color:var(--ink);cursor:pointer}.cad-sheet .cad-paste .pm{font-size:14px;color:var(--muted);line-height:1.3}.cad-sheet .cad-paste .pm.got{color:var(--acc-txt);font-weight:700}.cad-sheet .cad-paste textarea{flex:1 1 100%;min-height:64px;font:inherit;font-size:14px;padding:8px;border-radius:10px;border:1px solid var(--axis);background:var(--page);color:var(--ink);box-sizing:border-box}.cad-sheet .cad-paste .padd{font:inherit;font-size:15px;font-weight:700;height:40px;padding:0 18px;border-radius:10px;border:1px solid var(--axis);background:var(--page);color:var(--ink);cursor:pointer}
 /* 記完成績：右上角原本「＋第 N 桿」的位置變成「✎ 改成績」（次要按鍵：中性外框），下面只剩成績表（使用者 2026-12-18） */
 .cad-gps .cad-add.fix{background:var(--surface);color:var(--ink);border:2px solid var(--axis)}.cad-map .cad-gps .cad-add.fix b{font-size:30px}.cad-map .cad-gps .cad-add.fix span{font-size:16px}.cad-finb[hidden]{display:none!important}.cad-done .cad-wrap>.cad-side>.cad-gps>.cad-add{grid-column:1/-1}
+/* 成績頁沒有資料時的一行＋兩顆鍵、「再記 N 場就會出現」、看作者的資料（使用者 2026-12-18） */
+.lfirst{display:flex;flex-direction:column;gap:12px;padding:16px;margin:0 0 12px;border:1px dashed var(--axis);border-radius:14px;background:var(--surface)}.lfirst p{margin:0;font-size:17px;line-height:1.5;color:var(--ink);font-weight:600}.lfr{display:flex;flex-wrap:wrap;gap:10px}.lfr a,.lfr button{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 18px;border-radius:10px;border:1px solid var(--axis);background:var(--page);color:var(--ink);font:inherit;font-size:16px;font-weight:700;text-decoration:none;cursor:pointer}.lfr .go{background:var(--acc);border-color:var(--acc);color:#fff}.lfirst.lmine{margin-top:4px;border-style:solid}.lneed{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:18px 16px;border:1px dashed var(--axis);border-radius:12px;background:var(--surface)}.lneed b{font-size:17px;color:var(--ink)}
+.av-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 14px;margin:12px 0 4px;padding:12px 14px;border:2px solid #f59e0b;border-radius:14px;background:rgba(245,158,11,.12)}.av-t{display:flex;flex-direction:column;gap:2px}.av-t b{font-size:17px;color:var(--ink)}.av-t span{font-size:14px;color:var(--muted)}.av-back{min-height:48px;padding:0 20px;border-radius:12px;border:0;background:var(--acc);color:#fff;font:inherit;font-size:17px;font-weight:800;cursor:pointer}
+.av-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0;padding:4px 6px 4px 12px;border-radius:10px;background:rgba(245,158,11,.16);border:1px solid rgba(245,158,11,.6);font-size:13px;color:var(--ink)}.av-bar span{min-width:0;line-height:1.35}.av-bar button{flex:none;min-height:34px;padding:0 12px;border-radius:8px;border:1px solid var(--axis);background:var(--page);color:var(--ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
+section#av,section#first,section#mine{background:none;border:0;padding:0;margin-top:10px;border-radius:0;box-shadow:none}.ab-av{margin-top:12px}.ab-av button{min-height:46px;padding:0 18px;border-radius:10px;border:1px solid var(--acc);background:var(--page);color:var(--acc-txt);font:inherit;font-size:16px;font-weight:700;cursor:pointer}.ab-av .on{display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-size:15px;color:var(--ink)}
 section#about{background:none;border:0;padding:0;margin-top:6px}#about>h2{display:none}
 .ab-box{max-width:620px;margin:8px auto 0;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:22px 20px 18px}
 .ab-top{display:flex;align-items:center;gap:18px}
@@ -298,7 +300,7 @@ section{padding:14px 12px 12px;margin-top:14px;border-radius:10px}section h2{fon
 <pattern id="pTree" width="22" height="22" patternUnits="userSpaceOnUse"><rect width="22" height="22" fill="#14351b"/><circle cx="6" cy="6" r="5.2" fill="#1f5128"/><circle cx="4.8" cy="4.8" r="2.4" fill="#2c6a35"/><circle cx="17" cy="16" r="5.6" fill="#1b4723"/><circle cx="15.8" cy="14.8" r="2.6" fill="#2a6332"/><circle cx="17" cy="4" r="3.2" fill="#193f20"/><circle cx="5" cy="17" r="3.4" fill="#1d4a25"/></pattern>
 </defs></svg><nav id="nav"></nav><main id="main"></main><p class="morelink"><a id="link"></a></p><p class="pmeta" id="meta"></p></div>
 <script>
-const REPORT = {"abbr": {"一號木桿": "1W", "三號木杆": "3W", "鐵木桿": "H", "6鐵": "6i", "7鐵": "7i", "8鐵": "8i", "9鐵": "9i", "P杆": "P", "A杆": "A", "54度": "54°", "60度": "60°", "Putter": "PT"}, "clubs": {"driver": "一號木桿", "fairway": "鐵木桿", "chip": "A杆", "sand": "54度"}, "meta": "v359・41 場（2025-09-02 至 2026-12-15）・2198 桿擊球紀錄・產生時間 2026-12-18 19:45", "ver": "359", "built": "12/18 19:45", "title": "MI 高球實驗室", "link": null, "success": 0.9, "recent_n": 10, "backup_days": 7, "sections": [{"id": "about", "title": "關於", "note": "", "kind": "about", "data": {"name": "賴明佑", "nick": "MI", "suffix": "博士", "title": "企業 AI 顧問・高爾夫新手", "photo": "about/me.jpg", "intro": "在研發第一線 25 年，從天線、機器人做到 AI。現在幫企業導入 AI，也用 AI 幫自己打好高爾夫。", "career": ["台大電信所 博士", "高科大電機系 兼任助理教授"], "url": "https://milai.notion.site/", "source": "https://github.com/milai1102/mi_golf_task", "m": "bW9jLmxpYW1nQGlhbGltLm5pdmFn"}, "table": {"head": [], "rows": []}, "short": "關於"}], "tabs": [["index.html", "成績"], ["caddie.html", "桿弟"], ["swing.html", "影片"], ["about.html", "關於"]], "tab": null, "sub": [["index.html", "場次"], ["data.html", "數據"], ["courses.html", "球場"]], "subon": null, "page": "about.html", "geo": {}, "photos": {}};
+const REPORT = {"abbr": {"一號木桿": "1W", "三號木杆": "3W", "鐵木桿": "H", "6鐵": "6i", "7鐵": "7i", "8鐵": "8i", "9鐵": "9i", "P杆": "P", "A杆": "A", "54度": "54°", "60度": "60°", "Putter": "PT"}, "clubs": {"driver": "一號木桿", "fairway": "鐵木桿", "chip": "A杆", "sand": "54度"}, "meta": "v360・產生時間 2026-12-18 20:05", "ver": "360", "built": "12/18 20:05", "title": "MI 高球實驗室", "link": null, "success": 0.9, "recent_n": 10, "backup_days": 7, "sections": [{"id": "about", "title": "關於", "note": "", "kind": "about", "data": {"name": "賴明佑", "nick": "MI", "suffix": "博士", "title": "企業 AI 顧問・高爾夫新手", "photo": "about/me.jpg", "intro": "在研發第一線 25 年，從天線、機器人做到 AI。現在幫企業導入 AI，也用 AI 幫自己打好高爾夫。", "career": ["台大電信所 博士", "高科大電機系 兼任助理教授"], "url": "https://milai.notion.site/", "source": "https://github.com/milai1102/mi_golf_task", "m": "bW9jLmxpYW1nQGlhbGltLm5pdmFn"}, "table": {"head": [], "rows": []}, "short": "關於"}], "tabs": [["index.html", "成績"], ["caddie.html", "桿弟"], ["swing.html", "影片"], ["about.html", "關於"]], "tab": null, "sub": [["index.html", "場次"], ["data.html", "數據"], ["courses.html", "球場"]], "subon": null, "page": "about.html", "geo": {}, "photos": {}};
 const NS = "http://www.w3.org/2000/svg";
 const el = (tag, attrs, parent, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; };
 const h = (tag, cls, parent, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; };
@@ -409,7 +411,7 @@ const DRAW = {
    球場資料（標準桿、洞長、旗桿）是 build_report.py 寫進 REPORT.cc 的；tests/myrounds_node.js 和 Python（tests/myrounds_ref.py）逐洞比對。
    桿弟只保留 14 天，所以每次打開成績或桿弟頁都把轉好的存一份到 mi-caddie-rounds（不會自己清），這一份才是「我的」的來源。 */
 const MYR = (() => {
-  const AK = "mi-caddie-rounds", SK = "mi-src", YD = 1.09361, HAZ = { W: "下水", O1: "OB", O2: "OB" }, HZP = { W: 1, O1: 1, O2: 2 };
+  const AK = "mi-caddie-rounds", YD = 1.09361, HAZ = { W: "下水", O1: "OB", O2: "OB" }, HZP = { W: 1, O1: 1, O2: 2 };
   const J = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k) || "null"); return v == null ? d : v; } catch (e) { return d; } };
   const CC = () => (typeof REPORT !== "undefined" && REPORT.cc) || null;
   const distM = (a, b) => Math.hypot((a[0] - b[0]) * 111320, (a[1] - b[1]) * 111320 * Math.cos(a[0] * Math.PI / 180));
@@ -463,71 +465,60 @@ const MYR = (() => {
       const s = JSON.stringify(A); if (s !== before) localStorage.setItem(AK, s);
     } catch (e) { console.error("MYR.sync", e); }
   };
-  const has = () => { const A = J(AK, {}) || {}; return Object.keys(savedAll()).some(k => k in A); };
 
-  /* ---- 場次卡片（site_round → merge_shots → build_db → section_roundlist） ---- */
-  const pstdev = a => { const m = a.reduce((x, y) => x + y, 0) / a.length; return Math.sqrt(a.reduce((x, y) => x + (y - m) * (y - m), 0) / a.length); };
-  const pct = (a0, p) => { const a = a0.slice().sort((x, y) => x - y), i = (a.length - 1) * p, lo = Math.floor(i), hi = Math.min(lo + 1, a.length - 1); return a[lo] + (a[hi] - a[lo]) * (i - lo); };
-  const kdeMode = a => { const n = a.length, sd = pstdev(a), iqr = pct(a, .75) - pct(a, .25), hh = Math.max(0.9 * Math.min(sd, iqr ? iqr / 1.34 : sd) * Math.pow(n, -0.2), 3);
-    let best = null, peak = -1; for (let x = Math.trunc(Math.min(...a)); x <= Math.trunc(Math.max(...a)); x++) { let d = 0; for (const v of a) d += Math.exp(-0.5 * ((x - v) / hh) ** 2); if (d > peak) { best = x; peak = d; } } return best; };
-  const roundOf = (cc, HI, R) => {
+  /* ---- 一場 → 和資料庫一樣的三張表的列（site_round.py → merge_shots.merge_round → build_db.py，只有桿弟紀錄的場次）＋場次頁、球場頁要的座標（rounds.round_gps 的「只有網站紀錄」那一段） ---- */
+  const LIE = { T: "TeeBox", F: "Fairway", R: "Rough", B: "Bunker", W: "Water" };
+  const fileOf = (date, name) => date + "_" + name.replace(/ /g, "_").replace(/&/g, "and") + ".csv";
+  const rateOf = (cc, fname, layouts) => { const RT = cc.rate || { cards: {}, manual: {} }; if (!layouts.every(l => l in RT.cards)) return [null, null, 0]; if (fname in RT.manual) return RT.manual[fname].concat([0]);
+    const cards = layouts.map(l => RT.cards[l]), ok = cards.filter(c => c[1] && c[2]); if (!ok.length) return [null, null, 0]; if (cards.length === 1 || ok[0][1] > 50) return [ok[0][1], ok[0][2], 0];
+    const slope = ok.reduce((t, c) => t + c[2], 0) / ok.length; if (ok.length === cards.length && cards.length === 2) return [ok[0][1] + ok[1][1], slope, 0]; return [ok[0][1] * 2, slope, 1]; };
+  /* rounds.fairway_offset：落點離最近一段球道中線幾碼 */
+  const inside = (pt, poly) => { const [x, y] = pt; let ins = false; for (let i = 0; i < poly.length; i++) { const [x1, y1] = poly[i], [x2, y2] = poly[(i - 1 + poly.length) % poly.length]; if ((y1 > y) !== (y2 > y) && x < (x2 - x1) * (y - y1) / (y2 - y1) + x1) ins = !ins; } return ins; };
+  const fwOffset = (s, e, meters, fws) => { const L = Math.hypot(e[0] - s[0], e[1] - s[1]); if (L < 5 || !fws || !fws.length) return null; const ux = (e[0] - s[0]) / L, uy = (e[1] - s[1]) / L, nx = uy, ny = -ux, ypp = meters / L * 1.09361;
+    const hit = []; for (let t = -120; t <= 120; t++) hit.push(fws.some(p => inside([e[0] + nx * t, e[1] + ny * t], p)));
+    let best = null; for (let t = 0; t < hit.length; t++) { if (!hit[t]) continue; let u = t; while (u + 1 < hit.length && hit[u + 1]) u++; const lo = t - 120, hi = u - 120, d = lo <= 0 && 0 <= hi ? 0 : Math.min(Math.abs(lo), Math.abs(hi)); if (hi - lo >= 6 && (!best || d < best[0])) best = [d, lo, hi]; t = u; }
+    if (!best) return null; return [pround((best[2] - best[1]) * ypp), pround((best[1] + best[2]) / 2 * ypp)]; };
+  const rowsOf = (cc, R) => {
     const C = course(cc, R.course_short); if (!C) return null;
+    const HS = {}; cc.courses.forEach(c => { if (c.short !== R.course_short) return; c.layouts.forEach(L => L.holes.forEach(H => { HS[L.cid + "_" + H[0]] = { L, H }; })); });   /* caddie_holes()：同一個簡稱的每一筆都算，後面的蓋前面的 */
     const t0 = v => { const ts = (v.shots || []).map(s => s.t).filter(Boolean).concat(v.st ? [v.st] : []); const m = ts.length ? Math.min(...ts) : 0; return m || 9e15; };
-    const done = Object.entries(R.holes).filter(([k, v]) => v.putts != null && v.on != null).sort((a, b) => t0(a[1]) - t0(b[1]));
-    const holes = [];
-    done.forEach(([k, v]) => { const X = HI[k]; if (!X || X.c.short !== R.course_short) return;
-      const [h, par, lenM, lenYd, pin] = X.H, st = v.on + v.putts, pen0 = (v.shots || []).reduce((a, s) => a + (s.pen || 0), 0);
-      const ms = (v.shots || []).map(s => ({ club: s.club, s: s.drag || (s.lat != null ? [s.lat, s.lon] : null), lie: s.lie, pen: s.pen || 0, est: s.est }));
-      ms.forEach((m, i) => { const nx = ms[i + 1]; m.e = (nx && nx.s) || pin || null; m.dist = m.s && m.e ? pround(distM(m.s, m.e)) : null; m.ps = m.s && pin ? pround(distM(m.s, pin)) : null; m.haz = nx && nx.lie ? HAZ[nx.lie] || null : null; });
-      ms.forEach(m => { if (m.haz) m.dist = null; });
-      ms.forEach((m, i) => { if (m.est) { m.dist = null; if (i) ms[i - 1].dist = null; } });
-      const pen = pen0 || null, miss = Math.max(st - ms.length - (pen || 0) - v.putts, 0);
-      holes.push({ h, par, yd: lenM ? lenYd : null, cid: X.L.cid, pl: X.L.pl || [], st, putts: v.putts, on: v.on, pen, miss, ms: ms.map(m => ({ club: m.club, yd: m.dist != null ? pround(m.dist * YD) : null, haz: m.haz, ps: m.ps })) });
-    });
-    if (!holes.length) return null;
-    const n = holes.length, short = cc.short_courses.includes(C.name), cat = short ? "short_course" : n === 18 ? "full_18" : n === 9 ? "nine" : "partial";
-    /* 分區：同一個分區的洞照順序，18 洞的組合卡（兩個區名）後九用第二個 */
-    const grp = {}; holes.forEach((x, i) => (grp[x.cid] = grp[x.cid] || []).push(i)); const lab = [];
-    Object.values(grp).forEach(ix => ix.forEach((i, j) => { const L = holes[i].pl; lab[i] = L.length ? (L.length === 2 && ix.length > 9 && j >= 9 ? L[1] : L[0]) : ""; }));
-    const groups = lab.filter((x, i) => i === 0 || x !== lab[i - 1]), parts = groups.length >= 2 && groups.every(Boolean) ? lab : null;
-    const tot = holes.reduce((a, x) => a + x.st, 0), par = holes.reduce((a, x) => a + x.par, 0);
-    return { date: R.date, course: C.name, short: R.course_short, cat, n, strokes: tot, over: tot - par, hcp: null, holes, parts, combo: parts ? groups.join("＋") : "" };
+    const done = Object.entries(R.holes).filter(([, v]) => v.putts != null && v.on != null).sort((a, b) => t0(a[1]) - t0(b[1]));
+    const fname = fileOf(R.date, C.name), Hr = [], Sr = [], lays = [], pins = [], gps = [], drive = [], roles = cc.roles || {}, woods = cc.woods || [], geo = (typeof REPORT !== "undefined" && REPORT.geo) || {};
+    let tot = 0, par = 0, nsh = 0, adj = 0;
+    done.forEach(([k, v], i) => { const seq = i + 1, X = HS[k]; if (!X) return; const [h, p, lenM, , pin] = X.H, ll = X.H[6] || X.H[5], st = v.on + v.putts, lname = X.L.lname || "";
+      if (!lays.includes(lname)) lays.push(lname); if (pin) pins.push([pin[0], pin[1]]);
+      const ms = (v.shots || []).map(s => ({ club: s.club, s: s.drag ? [s.drag[0], s.drag[1]] : s.lat != null ? [s.lat, s.lon] : null, lie: s.lie || null, pen: s.pen || 0, est: s.est }));
+      ms.forEach((m, j) => { const nx = ms[j + 1]; m.e = nx ? nx.s : pin || null; m.dist = m.s && m.e ? pround(distM(m.s, m.e)) : null; m.ps = m.s && pin ? pround(distM(m.s, pin)) : null; m.pe = m.e && pin ? pround(distM(m.e, pin)) : null; m.haz = nx && nx.lie ? HAZ[nx.lie] || null : null; });
+      ms.forEach(m => { if (m.haz) m.dist = null; }); ms.forEach((m, j) => { if (m.est) { m.dist = null; if (j) ms[j - 1].dist = null; } });
+      const pen0 = ms.reduce((t, m) => t + m.pen, 0), pen = pen0 || null, unrec = Math.max(st - ms.length - (pen || 0) - v.putts, 0);
+      let fw = null; if (p >= 4 && ms.length >= 2 && ms[1].lie && ms[0].s && ms[1].s && pin) { if (ms[1].lie === "F") fw = "HIT"; else if (["R", "B", "W", "O1", "O2"].includes(ms[1].lie)) { const [y0, x0] = ms[0].s, [y1, x1] = ms[1].s, [yp, xp] = pin; fw = (xp - x0) * (y1 - y0) - (yp - y0) * (x1 - x0) > 0 ? "RIGHT" : "LEFT"; } }
+      tot += st; par += p; nsh += ms.length; adj += Math.min(st, p + 4);
+      Hr.push([seq, h, lname, p, st, st - p, v.putts, "manual", unrec, pen, fw, lenM || null, lenM ? pround(lenM * YD) : null, ms.length, v.on, v.steps == null || v.steps === "" ? null : +v.steps]);
+      ms.forEach((m, j) => { const nx = ms[j + 1], el = nx ? (nx.lie ? LIE[nx.lie] || "Unknown" : "Unknown") : "Green", stype = j === 0 ? "TEE" : m.ps != null && m.ps <= 55 ? "CHIP" : "APPROACH";
+        Sr.push([seq, j + 1, m.club, stype, LIE[m.lie] || "Unknown", el, m.dist, m.dist != null ? pround(m.dist * YD) : null, m.ps, m.pe, "site", null, m.haz]); });
+      /* 擊球路線（球洞圖上的座標）：rounds.round_gps 只有網站紀錄的那一段 */
+      if (ll) { const px = q => q ? [pround(ll[2] * (q[1] - ll[1]) + ll[3] * (q[0] - ll[0]) + ll[4]), pround(ll[5] * (q[1] - ll[1]) + ll[6] * (q[0] - ll[0]) + ll[7])] : null, pinp = px(pin), cur = { n: seq, h, cid: X.L.cid, par: p, pin: pinp, shots: [] }; gps.push(cur);
+        const pts = ms.map(m => px(m.s)), fwys = ((geo[X.L.cid] || {})[String(h)] || {}).fairway || [];
+        ms.forEach((m, j) => { const sp = pts[j], ep = j + 1 < ms.length ? pts[j + 1] : pinp; if (!sp || !ep) return; const club = m.club || "", cat = club === cc.driver ? "d" : roles[club] === "chip" ? "c" : woods.includes(club) || club.includes("木") ? "w" : "i", yd = m.dist != null ? pround(m.dist * YD) : 0;
+          cur.shots.push([m.club, cat, sp[0], sp[1], ep[0], ep[1], yd, j + 1 === ms.length ? "Green" : "", "site", m.haz || ""]);
+          if (cat === "d" && j === 0 && m.dist && !m.haz) { const fo = fwOffset(sp, ep, m.dist, fwys); drive.push({ hole: seq, yd, width: fo ? fo[0] : null, off: fo ? fo[1] : null, fw: ms.length > 1 && ms[1].lie ? ms[1].lie === "F" : !!(fo && fo[0] && Math.abs(fo[1]) <= fo[0] / 2) }); } }); } });
+    if (!Hr.length) return null;
+    const k = Hr.length, cat = (cc.short_courses || []).includes(C.name) ? "short_course" : k === 18 ? "full_18" : k === 9 ? "nine" : "partial", [rating, slope, approx] = cat === "full_18" ? rateOf(cc, fname, lays) : [null, null, 0];
+    const diff = rating ? pround(113 / slope * (adj - rating), 1) : null;
+    /* rounds.round_parts：每一洞屬於哪一區（照分區名稱分組，18 洞的組合卡後九用第二個區名） */
+    const bySeq = {}; Hr.forEach(x => { (bySeq[x[2]] = bySeq[x[2]] || []).push(x[0]); }), lab = {};
+    Object.entries(bySeq).forEach(([ln, ss]) => { const L = (C.layouts.find(z => z.lname === ln) || {}).pl || []; ss.sort((a, b) => a - b).forEach((q, j) => { lab[q] = L.length ? (L.length === 2 && ss.length > 9 && j >= 9 ? L[1] : L[0]) : ""; }); });
+    const per = Object.keys(lab).map(Number).sort((a, b) => a - b).map(q => lab[q]), groups = per.filter((x, j) => j === 0 || x !== per[j - 1]), parts = groups.length >= 2 && groups.every(Boolean) ? per : null;
+    gps.sort((a, b) => a.n - b.n); drive.sort((a, b) => a.hole - b.hole);
+    return { key: R.date + "|" + R.course_short, r: [fname, R.date, C.name, lays.join(" / "), cat, k, tot, par, tot - par, nsh, 1, rating, slope, approx, rating ? adj : null, diff, R.course_short], h: Hr, s: Sr,
+      x: { gps: gps.length ? { holes: gps, drive } : null, parts, combo: parts ? groups.join("＋") : "", site: true, cl: {}, pins } };
   };
-  const build = (cc, raws) => {
-    const HI = holeIdx(cc), R = raws.map(r => roundOf(cc, HI, r)).filter(Boolean), roles = cc.roles || {}, DRV = cc.driver, SAND = cc.sand;
-    R.sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
-    const dd = {}; R.filter(r => r.cat !== "short_course").forEach(r => r.holes.forEach(x => x.ms.forEach(m => { if (m.yd > 0) (dd[m.club] = dd[m.club] || []).push(m.yd); })));
-    const MED = {}, MODE = {}; Object.entries(dd).forEach(([c, v]) => { if (v.length >= 15) { MED[c] = v.slice().sort((a, b) => a - b)[Math.floor(v.length / 2)]; MODE[c] = kdeMode(v); } });
-    const isChip = c => roles[c] === "chip" || c === SAND;
-    const bad = (ms, k) => { const { club: c, yd: d, haz, ps } = ms[k]; if (haz) return "pen"; if (isChip(c)) return k + 1 < ms.length ? "chip" : 0;
-      if (d == null || !["full", "recovery"].includes(roles[c]) && c !== DRV) return 0;
-      const room = ps ? ps * YD : null, m = c === DRV ? MED[c] : MODE[c] || MED[c], k_ = c === DRV ? cc.mishit : cc.success;
-      if (!m) return 0; return d < k_ * m && (room == null || d < k_ * room) ? "mis" : 0; };
-    const order = R.filter(r => r.cat !== "short_course"), dist = new Map();
-    R.forEach(r => r.holes.forEach(x => x.ms.forEach(m => { if (m.yd != null) { const k = m.club; if (!dist.has(r)) dist.set(r, {}); (dist.get(r)[k] = dist.get(r)[k] || []).push(m.yd); } })));
-    const med = (rs, c) => { const d = [].concat(...rs.map(r => (dist.get(r) || {})[c] || [])).sort((a, b) => a - b); return d.length ? [Math.round(d[Math.floor((d.length - 1) / 2)]), d.length] : null; };
-    const clubs = (cc.full || []).slice(); R.forEach(r => r.holes.forEach(x => x.ms.forEach(m => { const c = m.club; if (c && !clubs.includes(c) && !isChip(c) && (roles[c] || "full") !== "practice" && m.yd != null) clubs.push(c); })));
-    const recent = cc.recent || 10;
-    return R.reverse().map(r => { const i = order.indexOf(r), prev = i >= 0 ? order.slice(0, i) : order;
-      const holes = r.holes.map(x => [x.h, x.par, x.yd, x.ms.map((m, k) => [m.club || "?", m.yd, "site", "", m.haz || "", bad(x.ms, k)]), x.putts, false, x.st, x.pen || 0, x.on, x.miss]);
-      const len = {}; r.holes.forEach((x, k) => { if (x.yd > 0) len[k + 1] = x.yd; });
-      const pv = holes.map(x => x[4]).filter(v => v != null);
-      return { date: r.date, course: r.course, short: r.short, tag: { short_course: "小九洞", partial: "未完成", nine: "9 洞" }[r.cat] || "", cat: { full_18: "full", short_course: "short" }[r.cat] || "partial", n: r.n, strokes: r.strokes, over: r.over, hcp: null,
-        putts: pv.length ? pv.reduce((a, b) => a + b, 0) : null, est: false, holes, len, clubs: clubs.filter(c => med([r], c)).map(c => [c, med([r], c), med(prev.slice(-recent), c), med(prev, c)]), gps: null, site: true, parts: r.parts, combo: r.combo, mine: 1 }; });
-  };
-  /* 「我的」只列按過「儲存這一場」、而且每一洞都記好的場次（存檔裡沒按過的也留著，不會因為桿弟只留 14 天就不見） */
-  const rounds = () => { const cc = CC(); if (!cc) return []; sync(); const A = J(AK, {}) || {}, S = savedAll(), HI = holeIdx(cc); return build(cc, Object.keys(A).filter(k => S[k] && complete(cc, HI, A[k])).map(k => A[k])); };
-  /* 讀誰的資料：mine＝這支手機上桿弟記的、demo＝網站上的（作者的）。沒選過時：有紀錄就是 mine */
-  const src = () => { let v = null; try { v = localStorage.getItem(SK); } catch (e) {} return v === "mine" || v === "demo" ? v : has() ? "mine" : "demo"; };
-  const setSrc = v => { try { localStorage.setItem(SK, v); } catch (e) {} };
+  /* 「成績」用的場次：按過「儲存這一場」、每一洞都記好的（存檔裡沒按過的也留著，不會因為桿弟只留 14 天就不見） */
+  const rowsAll = () => { const cc = CC(); if (!cc) return []; sync(); const A = J(AK, {}) || {}, S = savedAll(), HI = holeIdx(cc); return Object.keys(A).filter(k => S[k] && complete(cc, HI, A[k])).map(k => rowsOf(cc, A[k])).filter(Boolean); };
+  /* 測試用：桿弟的原始紀錄 → 場次卡片（和 Python 的 section_roundlist 比） */
+  const build = (cc, raws) => typeof LOCAL === "undefined" ? [] : LOCAL.SECTIONS.rounds.f(LOCAL.makeDb(raws.map(r => rowsOf(cc, r)).filter(Boolean))).data;
+  const has = () => rowsAll().length > 0;
   try { sync(); } catch (e) {}
-  /* 數據、球場頁這一版還沒換成「我的」：選了「我的」的人在那兩頁看到一行「範例」 */
-  if (typeof addEventListener === "function") addEventListener("DOMContentLoaded", () => { try { const rs = document.querySelector(".rsub"); if (rs && typeof REPORT !== "undefined" && REPORT.subon && (REPORT.cc || REPORT.subon !== "index.html")) { const sw = document.createElement("div"); sw.className = "srcsw2"; sw.setAttribute("role", "tablist"); const cur = src(); [["mine", "我的"], ["demo", "範例"]].forEach(([k, t]) => { const b = document.createElement("button"); b.type = "button"; b.textContent = t; b.className = k === cur ? "on" : ""; b.setAttribute("aria-selected", k === cur ? "true" : "false"); b.addEventListener("click", () => { if (k === src()) return; setSrc(k); if (k === "mine" && REPORT.subon === "courses.html") { location.href = "index.html"; return; } offC(); if (REPORT.subon === "index.html") { sw.querySelectorAll("button").forEach(x => x.className = x === b ? "on" : ""); dispatchEvent(new Event("mi-src")); } else location.reload(); }); sw.append(b); }); rs.append(sw); offC(); } } catch (e) {} });   /* 選「我的」時「球場」先關掉（使用者 2026-12-16：自己用網頁記的成績暫時沒有球場這一頁，只有範例才有）；停在球場頁又是「我的」就回到我的場次 */
-  const offC = () => { try { const a = document.querySelector('.rsub a[href="courses.html"]'); if (!a) return; const off = src() === "mine"; a.classList.toggle("off", off); if (off) { a.setAttribute("aria-disabled", "true"); a.tabIndex = -1; } else { a.removeAttribute("aria-disabled"); a.removeAttribute("tabindex"); } } catch (e) {} };
-  if (typeof addEventListener === "function") addEventListener("DOMContentLoaded", () => { try { if (typeof REPORT !== "undefined" && REPORT.subon === "courses.html" && src() === "mine") location.replace("index.html"); } catch (e) {} });
-  /* 「我的｜範例」放進最上面「場次｜數據｜球場」那一排的右邊（使用者 2026-12-16：描述的是這些是誰的資料，同一排比較緊湊一致） */
-  if (typeof addEventListener === "function") addEventListener("DOMContentLoaded", () => { try { if (typeof REPORT === "undefined" || !REPORT.subon || REPORT.subon === "index.html" || src() !== "mine") return;
-    const m = document.getElementById("main"); if (!m) return; const d = document.createElement("div"); d.className = "srcdemo"; const b = document.createElement("b"); b.textContent = "範例"; d.append(b, "這一頁還是作者的資料"); const a = document.createElement("a"); a.href = "index.html"; a.textContent = "我的場次 ›"; d.append(a); m.before(d); } catch (e) {} });
   /* 桿弟「成績明細」的「儲存這一場」（使用者 2026-12-16）：這一場每一洞都記好成績才出現；按了就列進「成績→我的」，再按一次＝更新。
      一場要幾洞：這個球場的九洞一組（18 洞的分 OUT／IN）有兩組以上就是 18 洞（任兩組記完），只有一組就是 9 洞 */
   const VK2 = "mi-caddie-saved", savedAll = () => J(VK2, {}) || {}, saved = (date, short) => savedAll()[date + "|" + short] || null;
@@ -537,8 +528,462 @@ const MYR = (() => {
     return G.filter(g => g.every(ok)).length >= Math.min(2, G.length); };
   const ready = (date, short) => { const cc = CC(); if (!cc) return false; sync(); const R = (J(AK, {}) || {})[date + "|" + short]; return !!R && complete(cc, holeIdx(cc), R); };
   const save = (date, short) => { if (!ready(date, short)) return false; const o = savedAll(); o[date + "|" + short] = new Date().toISOString(); try { localStorage.setItem(VK2, JSON.stringify(o)); } catch (e) {} return true; };
-  return { sync, rounds, save, saved, ready, build, toRaw, stores, holeIdx, src, setSrc, has, AK };
+  return { sync, rowsAll, rowsOf, save, saved, ready, build, toRaw, stores, holeIdx, has, AK };
 })();
+/* 看作者的資料（使用者 2026-12-18）：作者自己真實、長期的紀錄當範例。
+   - 「關於 → 關於作者」和成績頁一場都沒有時的「看作者的資料」：下載網站上公開的 author_data.json（scripts/export_personal.py --public 產生），存在這台裝置（mi-av-data，存不下就只放這次開著的分頁），
+     打開 mi-av 這個開關。開著的時候成績四頁、桿弟的「依紀錄」讀作者的資料；每一頁最上面寫「正在看作者的資料」＋「回到原來的狀態」。
+   - 只換讀的來源：這台裝置自己的資料（mi-hist、mi-caddie-*、mi-caddie-rounds…）一個字都不讀寫；桿弟記的桿照樣記在自己的紀錄裡。
+   - 「回到原來的狀態」＝關掉開關、丟掉暫存的檔，不刪任何自己的資料。
+   - 作者自己要把它變成自己的：「關於 → 匯入備份」選同一個檔（backup.js 認得 mi-golf-history）。 */
+const AV = (() => {
+  const K = "mi-av", KD = "mi-av-data", FILE = "author_data.json";
+  const J = s => { try { return JSON.parse(s); } catch (e) { return null; } };
+  const flag = () => { try { return J(localStorage.getItem(K)); } catch (e) { return null; } };
+  const raw = () => { let t = null; try { t = localStorage.getItem(KD); } catch (e) {} if (!t) try { t = sessionStorage.getItem(KD); } catch (e) {} return t; };
+  let H = undefined;
+  const on = () => !!flag();
+  const hist = () => { if (H !== undefined) return H; H = null; const o = J(raw()); if (o && typeof LOCAL !== "undefined") { try { H = LOCAL.fromFile(o); } catch (e) { H = null; } } return H; };
+  const meta = () => { const f = flag() || {}; return { n: f.n || 0, first: f.first || "", last: f.last || "" }; };
+  const md = d => d ? (+d.slice(5, 7)) + "/" + (+d.slice(8, 10)) : "";
+  const extent = () => { const m = meta(); return m.n ? `${m.n} 場・到 ${md(m.last)}` : ""; };
+  const store = txt => { try { localStorage.setItem(KD, txt); try { sessionStorage.removeItem(KD); } catch (e) {} return "local"; } catch (e) {} try { localStorage.removeItem(KD); } catch (e) {} try { sessionStorage.setItem(KD, txt); return "session"; } catch (e) {} return ""; };
+  /* 下載作者的檔、存起來、打開開關 */
+  const load = async () => { const v = (typeof REPORT !== "undefined" && REPORT.ver) || ""; const r = await fetch(FILE + "?v=" + encodeURIComponent(v) + "&r=" + Date.now(), { cache: "no-store" }); if (!r.ok) throw new Error("HTTP " + r.status);
+    const txt = await r.text(), o = J(txt); if (!o || o.app !== "mi-golf-history" || !Array.isArray(o.rounds)) throw new Error("檔案格式不對");
+    const ds = o.rounds.map(R => R && R.r && R.r[1]).filter(Boolean).sort(); if (!store(txt)) throw new Error("這台裝置存不下");
+    try { localStorage.setItem(K, JSON.stringify({ on: 1, n: ds.length, first: ds[0] || "", last: ds[ds.length - 1] || "", at: o.exported || "" })); } catch (e) { throw new Error("這台裝置存不下"); }
+    H = undefined; return ds.length; };
+  const start = async (btn, go) => { if (btn) { btn.disabled = true; btn.dataset.t = btn.textContent; btn.textContent = "下載中…"; }
+    try { await load(); location.href = go || "index.html"; } catch (e) { if (btn) { btn.disabled = false; btn.textContent = btn.dataset.t; } alert("作者的資料下載不了（" + e.message + "），請確認有網路再試一次"); } };
+  const stop = () => { try { localStorage.removeItem(K); localStorage.removeItem(KD); } catch (e) {} try { sessionStorage.removeItem(KD); } catch (e) {} H = null; location.reload(); };
+  /* 按鍵：看作者的資料（已經在看就不出現） */
+  const button = (host, cls, go) => { const b = h("button", cls || "av-go", host, "看作者的資料"); b.type = "button"; b.addEventListener("click", () => start(b, go)); return b; };
+  /* 成績四頁最上面（切換列正下方）：大的「回到原來的狀態」 */
+  const block = host => { const b = h("div", "av-top", host), t = h("div", "av-t", b); h("b", "", t, "正在看作者的資料"); const ex = extent(); if (ex) h("span", "", t, ex); const x = h("button", "av-back", b, "回到原來的狀態"); x.type = "button"; x.addEventListener("click", stop); return b; };
+  /* 其他頁：細的一條 */
+  const bar = () => { if (!on() || document.querySelector(".av-bar,.av-top")) return; const w = document.getElementById("main"); if (!w) return; const b = document.createElement("div"); b.className = "av-bar"; const t = h("span", "", b); h("b", "", t, "正在看作者的資料"); const ex = extent(); if (ex) h("span", "", t, "・" + ex); const x = h("button", "", b, "回到原來的狀態"); x.type = "button"; x.addEventListener("click", stop); w.before(b); };
+  /* 開關開著、可是暫存的檔不見了（例如只放在分頁裡、分頁關掉了）：在背景重新下載一次再重新整理，下載不了就關掉開關 */
+  const heal = () => { if (on() && !raw()) load().then(() => location.reload(), () => { try { localStorage.removeItem(K); } catch (e) {} }); };
+  return { on, hist, meta, extent, start, stop, button, block, bar, heal, K, KD };
+})();
+if (typeof window !== "undefined") window.AV = AV;
+DRAW.avtop = (sec, host) => AV.block(host);
+/* 新版（2026-12-18，先不上線）：成績頁的統計全部在瀏覽器裡、用這台裝置上的資料算。網站本身不放任何人的成績。
+   資料（LOCAL.db()）＝匯入的歷史（mi-hist：scripts/export_personal.py 匯出、「關於 → 匯入備份」放進來）＋桿弟記的場次（myrounds.js 轉成同一種列）。
+   每一個 section_xxx 都是 Python（src/report/stats.py、roundlist.py、rounds.py）同名函式的逐行翻譯：同一份資料兩邊算出來要一樣（tests/local_ref.py ＋ tests/local_node.js 逐數字比）。
+   改 Python 的定義就要一起改這裡。純計算，不碰畫面（畫面在 local_ui.js）。 */
+const LOCAL = (() => {
+  const YD = 1.09361, MIN_N = 10, HK = "mi-hist";
+  const ROLE_LABEL = { full: "全揮桿", chip: "切球桿", recovery: "救球桿", practice: "練習中" }, ROLE_ORDER = Object.keys(ROLE_LABEL);
+  const J = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k) || "null"); return v == null ? d : v; } catch (e) { return d; } };
+  const CC = () => (typeof REPORT !== "undefined" && REPORT.cc) || null;
+
+  /* ---- 和 Python 一樣的數字處理 ---- */
+  /* round(x, nd)：真的剛好在一半（二進位上精確的 .5）才取偶數，其他照精確值四捨五入（toFixed 也是照精確值） */
+  const pround = (x, nd = 0) => { if (x == null || !isFinite(x)) return x; const p2 = Math.pow(2, nd + 1), t = x * p2;
+    if (Number.isInteger(t) && Math.abs(t) % 2 === 1 && Math.abs(x) < 1e15) { const f = Math.pow(10, nd), lo = Math.floor(x * f), v = lo % 2 === 0 ? lo : lo + 1; return nd ? v / f : v; }
+    const v = nd ? parseFloat(x.toFixed(nd)) : Math.round(x); return v === 0 ? 0 : v; };
+  const pf = v => Number.isInteger(v) ? v.toFixed(1) : String(v);   /* Python 印 float：5.0 不是 5 */
+  const fx = (x, nd) => pround(x, nd).toFixed(nd), fsign = (x, nd) => (x >= 0 ? "+" : "") + fx(x, nd);
+  /* statistics.mean：先用 fsum 的方式精確加總 */
+  const fsum = a => { const p = []; for (let x of a) { let i = 0; for (let y of p) { if (Math.abs(x) < Math.abs(y)) { const t = x; x = y; y = t; } const hi = x + y, lo = y - (hi - x); if (lo) p[i++] = lo; x = hi; } p.length = i; p.push(x); } return p.reduce((s, v) => s + v, 0); };
+  const mean = a => { const n = a.length; if (!n) throw new Error("mean of empty"); return fsum(a) / n; };
+  const median = a0 => { const a = a0.slice().sort((x, y) => x - y), n = a.length; if (!n) throw new Error("median of empty"); return n % 2 ? a[(n - 1) / 2] : (a[n / 2 - 1] + a[n / 2]) / 2; };
+  const pstdev = a => { const m = mean(a); return Math.sqrt(mean(a.map(x => (x - m) * (x - m)))); };
+  const pct = (a0, p) => { const a = a0.slice().sort((x, y) => x - y), i = (a.length - 1) * p, lo = Math.floor(i), hi = Math.min(lo + 1, a.length - 1); return a[lo] + (a[hi] - a[lo]) * (i - lo); };
+  const kdeMode = a => { const n = a.length, sd = pstdev(a), iqr = pct(a, .75) - pct(a, .25), hh = Math.max(0.9 * Math.min(sd, iqr ? iqr / 1.34 : sd) * Math.pow(n, -0.2), 3);
+    let best = null, peak = -1; for (let x = Math.trunc(Math.min(...a)); x <= Math.trunc(Math.max(...a)); x++) { let d = 0; for (const v of a) d += Math.exp(-0.5 * ((x - v) / hh) ** 2); if (d > peak) { best = x; peak = d; } } return best; };
+  const sum = a => a.reduce((s, v) => s + v, 0), cnt = (a, f) => a.reduce((s, v) => s + (f(v) ? 1 : 0), 0);
+  const lgamma = x => { const g = 7, c = [0.99999999999980993, 676.5203681218851, -1259.1392167224028, 771.32342877765313, -176.61502916214059, 12.507343278686905, -0.13857109526572012, 9.9843695780195716e-6, 1.5056327351493116e-7];
+    if (x < 0.5) return Math.log(Math.PI / Math.abs(Math.sin(Math.PI * x))) - lgamma(1 - x); x -= 1; let a = c[0]; const t = x + g + 0.5; for (let i = 1; i < g + 2; i++) a += c[i] / (x + i); return 0.5 * Math.log(2 * Math.PI) + (x + 0.5) * Math.log(t) - t + Math.log(a); };
+  const tPvalue = (t, df) => { const c = Math.exp(lgamma((df + 1) / 2) - lgamma(df / 2)) / Math.sqrt(df * Math.PI), f = x => c * Math.pow(1 + x * x / df, -(df + 1) / 2);
+    const a = Math.abs(t), n = 4000, hs = 80 / n; let s = 0; for (let i = 0; i <= n; i++) s += (i === 0 || i === n ? 1 : i % 2 ? 4 : 2) * f(a + i * hs); return Math.min(1, 2 * (s * hs / 3)); };
+  const erfc = x => { const z = Math.abs(x), t = 1 / (1 + 0.5 * z), r = t * Math.exp(-z * z - 1.26551223 + t * (1.00002368 + t * (0.37409196 + t * (0.09678418 + t * (-0.18628806 + t * (0.27886807 + t * (-1.13520398 + t * (1.48851587 + t * (-0.82215223 + t * 0.17087277))))))))); return x >= 0 ? r : 2 - r; };
+  const wilson = (x, n, z = 1.96) => { const p = x / n, den = 1 + z * z / n, ctr = (p + z * z / (2 * n)) / den, hw = z * Math.sqrt(p * (1 - p) / n + z * z / (4 * n * n)) / den; return [pround(100 * (ctr - hw)), pround(100 * (ctr + hw))]; };
+  /* common.add_trend：對場次順序做線性迴歸，趨勢線＋95% 信賴帶 */
+  const addTrend = (sec, unit) => { const ys = sec.data.map(d => d.v), n = ys.length, xs = ys.map((_, i) => i), mx = sum(xs) / n, my = sum(ys) / n;
+    const sxx = sum(xs.map(x => (x - mx) ** 2)), b = sum(xs.map((x, i) => (x - mx) * (ys[i] - my))) / sxx, a = my - b * mx;
+    const sse = sum(xs.map((x, i) => (ys[i] - a - b * x) ** 2)), se = Math.sqrt(sse / (n - 2) / sxx); if (!(n > 2)) throw new Error("trend needs 3"); const pv = se ? tPvalue(b / se, n - 2) : 0;
+    let lo = 0, hi = 20; for (let k = 0; k < 40; k++) { const mid = (lo + hi) / 2; if (tPvalue(mid, n - 2) > 0.05) lo = mid; else hi = mid; }
+    const sr = Math.sqrt(sse / (n - 2)), band = xs.map(x => { const w = hi * sr * Math.sqrt(1 / n + (x - mx) ** 2 / sxx); return [pround(a + b * x - w, 2), pround(a + b * x + w, 2)]; });
+    sec.opts = sec.opts || {}; sec.opts.trend = { y0: pround(a, 2), y1: pround(a + b * (n - 1), 2), per10: pround(b * 10, 1), sig: pv < 0.05, unit, band };
+    sec.note += ` 橫軸依場次順序等距排列。趨勢線是對場次順序做線性迴歸：每 10 場 ${fsign(b * 10, 1)}${unit}，p = ${fx(pv, 3)}；p 小於 0.05 才算統計上顯著。趨勢線畫成虛線，淡色帶狀是迴歸線的 95% 信賴帶。`;
+    return sec; };
+
+  /* ---- 資料：和 golf.db 同樣的三張表 ---- */
+  const COLS = { r: ["file", "date", "course", "layouts", "category", "holes_played", "strokes", "par", "over_par", "shots_recorded", "has_putts", "rating", "slope", "rating_approx", "adj_strokes", "differential", "course_short"],
+    h: ["seq", "hole", "layout", "par", "strokes", "over_par", "putts", "putts_source", "unrecorded", "penalties", "fairway", "length_m", "length_yd", "shots_recorded", "strokes_to_green", "first_putt_steps"],
+    s: ["seq", "shot_no", "club", "shot_type", "start_lie", "end_lie", "distance_m", "distance_yd", "to_pin_start_m", "to_pin_end_m", "source", "watch_club", "hazard"] };
+  const obj = (cols, a) => { const o = {}; cols.forEach((c, i) => { o[c] = a[i] === undefined ? null : a[i]; }); return o; };
+  /* 一場＝{key, r, h, s, x}（欄位照 COLS）；mi-hist＝{v, at, rounds: {key: 一場（多一個 t：匯入的時間）}, cad} */
+  const histOwn = () => { const o = J(HK, null); return o && o.rounds && typeof o.rounds === "object" ? o : { v: 1, rounds: {}, cad: null }; };
+  /* 看作者的資料（authorview.js，使用者 2026-12-18）：只換讀的來源，這台裝置自己的資料（mi-hist、桿弟記的場次）一個字都不動 */
+  const avOn = () => typeof AV !== "undefined" && AV.on() && !!AV.hist(), hist = () => (avOn() && AV.hist()) || histOwn();
+  /* 匯入的歷史和桿弟記的合在一起：同一場（日期｜球場）兩邊都有時用匯入的（作者的伺服器已經把手錶和桿弟合併過） */
+  const allRounds = () => { const H = hist(), out = {}; Object.values(H.rounds).forEach(R => { if (R && R.r) out[R.key] = R; });
+    if (!avOn()) try { if (typeof MYR !== "undefined") MYR.rowsAll().forEach(R => { if (!out[R.key]) out[R.key] = R; }); } catch (e) { console.error("MYR.rowsAll", e); }
+    return Object.values(out); };
+  /* 照檔名排、從 1 編 round_id（和 build_db.py 一樣） */
+  const makeDb = list => { const rs = list.slice().sort((a, b) => a.r[0] < b.r[0] ? -1 : a.r[0] > b.r[0] ? 1 : 0), R = [], Hs = [], S = [];
+    rs.forEach((x, i) => { const rid = i + 1, r = obj(COLS.r, x.r); r.round_id = rid; r.x = x.x || {}; r.key = x.key; R.push(r);
+      (x.h || []).forEach(a => { const o = obj(COLS.h, a); o.round_id = rid; Hs.push(o); }); (x.s || []).forEach(a => { const o = obj(COLS.s, a); o.round_id = rid; S.push(o); }); });
+    const byId = new Map(R.map(r => [r.round_id, r])), hk = new Map(Hs.map(h => [h.round_id + "_" + h.seq, h])), sh = new Map();
+    S.forEach(s => { const k = s.round_id + "_" + s.seq; if (!sh.has(k)) sh.set(k, []); sh.get(k).push(s); });
+    return { R, H: Hs, S, rid: id => byId.get(id), hole: (id, seq) => hk.get(id + "_" + seq), shots: (id, seq) => sh.get(id + "_" + seq) || [], cad: (hist().cad || null) }; };
+  /* 匯出檔（scripts/export_personal.py，app = "mi-golf-history"）→ mi-hist 的格式；欄位順序照檔案自己寫的 cols 對回 COLS */
+  const fromFile = o => { if (!o || o.app !== "mi-golf-history" || !Array.isArray(o.rounds) || !o.cols) throw new Error("not a history file");
+    const map = k => COLS[k].map(c => o.cols[k].indexOf(c)), mr = map("r"), mh = map("h"), ms = map("s"), pick = (a, m) => m.map(i => i < 0 ? null : a[i]), t = o.exported || "", rounds = {};
+    o.rounds.forEach(R => { if (!R || !R.key || !Array.isArray(R.r)) return; rounds[R.key] = { key: R.key, t, r: pick(R.r, mr), h: (R.h || []).map(a => pick(a, mh)), s: (R.s || []).map(a => pick(a, ms)), x: R.x || {} }; });
+    return { v: 1, at: t, rounds, cad: o.cad || null }; };
+  /* 兩份歷史合併：同一場（日期｜球場）用匯入時間新的；只有一邊有的都留（不刪） */
+  const mergeHist = (a, b) => { const A = a && a.rounds ? a : { rounds: {} }, B = b && b.rounds ? b : { rounds: {} }, o = Object.assign({}, A.rounds);
+    Object.keys(B.rounds).forEach(k => { const x = o[k], y = B.rounds[k]; if (!x || String(y.t || "") >= String(x.t || "")) o[k] = y; });
+    const newer = String(B.at || "") >= String(A.at || ""); return { v: 1, at: newer ? B.at : A.at, rounds: o, cad: (newer ? B.cad || A.cad : A.cad || B.cad) || null }; };
+  let DB0 = null; const db = () => DB0 || (DB0 = makeDb(allRounds())), reset = () => { DB0 = null; };
+  const byDate = (R, desc) => R.slice().sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : a.round_id - b.round_id) * (desc ? -1 : 1));
+  const recentIds = (D, n) => new Set(byDate(D.R, true).slice(0, n).map(r => r.round_id));
+  const cfg = () => { const c = CC() || {}; return { roles: c.roles || {}, DRIVER: c.driver || "", SAND: c.sand || "", FAIRWAY: c.fairway || "", full: c.full || [], RECENT: c.recent || 10, MIS: c.mishit || 0.7, SUC: c.success || 0.9, woods: c.woods || [] }; };
+  const nonShort = (D, r) => r.category !== "short_course";
+  const lastNo = (D, s) => { const a = D.shots(s.round_id, s.seq).filter(x => x.shot_type !== "PUTT"); return a.length ? Math.max(...a.map(x => x.shot_no)) : null; };
+
+  /* ---- rounds.bad_shot ---- */
+  const badShot = (C, shots, k, med, mode) => { const [c, d, , , hz, pin] = shots[k]; if (hz) return "pen";
+    const chip = x => C.roles[x] === "chip" || x === C.SAND; if (chip(c)) return k + 1 < shots.length ? "chip" : 0;
+    if (d == null || !["full", "recovery"].includes(C.roles[c]) && c !== C.DRIVER) return 0;
+    const room = pin ? pin * YD : null; let m, kk; if (c === C.DRIVER) { m = med[c]; kk = C.MIS; } else { m = (mode || {})[c] || med[c]; kk = C.SUC; }
+    if (!m) return 0; return d < kk * m && (room == null || d < kk * room) ? "mis" : 0; };
+
+  /* ---- roundlist.section_roundlist ---- */
+  const section_roundlist = (D, targets) => { const C = cfg(), tags = { short_course: "小九洞", partial: "未完成", nine: "9 洞" }, out = [], CLUBS = C.full;
+    const order = byDate(D.R.filter(r => r.category !== "short_course")).map(r => r.round_id), dist = new Map();
+    D.S.forEach(s => { if (s.distance_yd != null && s.shot_type !== "PUTT") { const k = s.round_id + "|" + s.club; if (!dist.has(k)) dist.set(k, []); dist.get(k).push(s.distance_yd); } });
+    const med = (rids, club) => { const d = [].concat(...rids.map(r => dist.get(r + "|" + club) || [])).sort((a, b) => a - b); return d.length ? [pround(d[Math.floor((d.length - 1) / 2)]), d.length] : null; };
+    const clubTable = rid => { const i = order.indexOf(rid), prev = i >= 0 ? order.slice(0, i) : order; return CLUBS.filter(c => med([rid], c)).map(c => [c, med([rid], c), med(prev.slice(-C.RECENT), c), med(prev, c)]); };
+    const dd = new Map(); D.S.forEach(s => { const r = D.rid(s.round_id); if (r.category !== "short_course" && s.distance_yd > 0 && s.shot_type !== "PUTT") { if (!dd.has(s.club)) dd.set(s.club, []); dd.get(s.club).push(s.distance_yd); } });
+    const MED = {}, MODE = {}; dd.forEach((v, c) => { if (v.length >= 15) { MED[c] = v.slice().sort((a, b) => a - b)[Math.floor(v.length / 2)]; MODE[c] = kdeMode(v); } });
+    byDate(D.R, true).forEach(r => { const holes = D.H.filter(h => h.round_id === r.round_id).sort((a, b) => a.seq - b.seq).map(h => {
+        const shots = D.shots(r.round_id, h.seq).filter(s => s.shot_type !== "PUTT").sort((a, b) => a.shot_no - b.shot_no).map(s => [s.club, s.distance_yd, s.source, s.watch_club, s.hazard, s.to_pin_start_m]);
+        return [h.hole, h.par, h.length_yd, shots.map(([c, d, sr, wc, hz], k) => [c || "?", d, sr === "site" ? sr : "", wc || "", hz || "", badShot(C, shots, k, MED, MODE)]), h.putts, h.putts_source === "estimated", h.strokes, h.penalties || 0, h.strokes_to_green, h.unrecorded || 0]; });
+      const pv = holes.map(x => x[4]).filter(v => v != null), len = {}; D.H.filter(h => h.round_id === r.round_id && h.length_yd > 0).forEach(h => { len[h.seq] = pround(h.length_yd); });
+      out.push({ date: r.date, course: r.course, short: r.course_short, tag: tags[r.category] || "", cat: { full_18: "full", short_course: "short" }[r.category] || "partial", n: r.holes_played, strokes: r.strokes, over: r.over_par, hcp: r.differential,
+        putts: pv.length ? sum(pv) : null, est: holes.some(x => x[5]), holes, len, clubs: clubTable(r.round_id), gps: r.x.gps || null, site: !!r.x.site, parts: r.x.parts || null, combo: r.x.combo || "" }); });
+    const T = targets || {}, note = "由新到舊排列，預設只列完整打完 18 洞的場次，上方按鈕可加入未打完與短球場的場次。每張卡片的柱子是每一洞超出標準桿幾桿（Par 是一小段綠色、Birdie 是往下的藍色），下面的紅點是三推以上的洞；綠色的數字代表達到目標（總桿 " + T.score + "、推桿 " + T.putts + "、三推 " + T.three + " 洞、爆桿 " + T.blow + " 洞以下）。點任一場看計分卡與細節。擊球欄是被手錶記錄到的擊球，依序為球桿與距離（碼）。沒有手錶紀錄的洞，推桿數由「總桿 − 記錄擊球 − 罰桿」推算。";
+    return { id: "rounds", title: "場次", note, kind: "roundlist", data: out, targets: T, table: { head: [], rows: [] } }; };
+
+  /* ---- stats.section_chip_once ---- */
+  const CHIP_MAX_YD = 60;
+  const section_chip_once = D => { const C = cfg(), recent = recentIds(D, C.RECENT), holes = new Map();
+    D.S.forEach(s => { const r = D.rid(s.round_id); if (r.category === "short_course" || s.shot_type === "PUTT" || s.start_lie === "Green" || s.start_lie === "Bunker" || s.start_lie == null || s.to_pin_start_m == null || !(s.to_pin_start_m * YD <= CHIP_MAX_YD)) return;
+      const h = D.hole(s.round_id, s.seq), k = s.round_id + "_" + s.seq; if (!holes.has(k)) holes.set(k, { rid: s.round_id, a: [] }); holes.get(k).a.push([s.shot_no, s.end_lie, h.strokes - s.shot_no - (h.penalties || 0), lastNo(D, s)]); });
+    const res = { false: [], true: [] };
+    holes.forEach(({ rid, a }) => { a.sort((x, y) => x[0] - y[0]); const [no, el, , last] = a[0]; res[recent.has(rid)].push(a.length > 1 ? 1 : no === last && el === "Green" ? 0 : 2); });
+    const cols = [[false, "過去"], [true, "最近 " + C.RECENT + " 場"]].map(([k, label]) => { const a = res[k], x = cnt(a, v => v === 0), [lo, hi] = wilson(x, a.length);
+      return { label, n: a.length, x, top: `95% 信賴區間 ${lo}–${hi}%`, sub: a.length + " 洞", p: [0, 1, 2].map(q => pround(100 * cnt(a, v => v === q) / a.length, 1)) }; });
+    const [n1, x1] = [cols[0].n, cols[0].x], [n2, x2] = [cols[1].n, cols[1].x], pp = (x1 + x2) / (n1 + n2), z = (x2 / n2 - x1 / n1) / Math.sqrt(pp * (1 - pp) * (1 / n1 + 1 / n2)), pv = erfc(Math.abs(z) / Math.SQRT2);
+    if (!isFinite(z)) throw new Error("chip_once: no data");
+    const labels = ["一次上果嶺", "切了兩次以上", "其他"];
+    const note = `對象：每一洞第一次在離旗桿 ${CHIP_MAX_YD} 碼內、不在果嶺也不在沙坑的擊球，不分球桿。不含中油短球場。「一次上果嶺」＝這一洞只記錄到這一次切球，而且落點在果嶺。「其他」是落點不在果嶺。限制：手錶沒偵測到的第二次切球看不出來，所以這個比例會偏高。兩個時期「一次上果嶺」比例的差異：雙比例 z 檢定 z = ${fx(z, 2)}，p = ${fx(pv, 2)}（p 小於 0.05 才算統計上顯著）。過去不包含最近 ${C.RECENT} 場。`;
+    const table = { head: ["時期", "洞數"].concat(labels, ["一次上果嶺的 95% 信賴區間"]), rows: cols.map(c => [c.label, c.n].concat(c.p.map(v => pf(v) + "%"), [c.top.replace("95% 信賴區間 ", "")])) };
+    cols.forEach(c => { c.v = c.p[0]; [c.lo, c.hi] = wilson(c.x, c.n); });
+    const verdict = `${fx(cols[0].p[0], 0)}% → ${fx(cols[1].p[0], 0)}%` + (pv < 0.05 ? "（差異達統計顯著）" : `（差異未達統計顯著，p = ${fx(pv, 2)}）`);
+    return { id: "chip-once", title: "切球一次上果嶺的比例", note, kind: "rate", data: { cols, verdict }, table }; };
+
+  /* ---- stats.section_club_distance ---- */
+  const BAD_CLUB = new Set(["", "Putter", "已刪除球桿", "未知球桿"]);
+  const section_club_distance = D => { const C = cfg(), roles = C.roles, role = c => roles[c] || "full", recent = recentIds(D, 10), by = new Map(), byR = new Map();
+    const push = (m, k, v) => { if (!m.has(k)) m.set(k, []); m.get(k).push(v); };
+    D.S.forEach(s => { if (s.shot_type === "PUTT" || s.shot_type == null || s.distance_yd == null || s.club == null || BAD_CLUB.has(s.club)) return; const club = s.club, st = s.shot_type, ex = ["full", "practice"].includes(role(club)) && ["CHIP", "RECOVERY"].includes(st);
+      if (recent.has(s.round_id) && !ex) push(byR, club, s.distance_yd); if (ex) return; push(by, club, s.distance_yd); });
+    const data = [], skipped = [];
+    by.forEach((a, club) => { if (a.length < MIN_N) { skipped.push(`${club}（${a.length} 桿）`); return; }
+      data.push({ club, role: role(club), group: ROLE_LABEL[role(club)], n: a.length, pts: a.slice().sort((x, y) => x - y), p5: pround(pct(a, .05)), p95: pround(pct(a, .95)), p10: pround(pct(a, .1)), q1: pround(pct(a, .25)), med: pround(pct(a, .5)),
+        q3: pround(pct(a, .75)), p90: pround(pct(a, .9)), mean: pround(mean(a)), mode: kdeMode(a), min: Math.min(...a), max: Math.max(...a) }); });
+    data.sort((a, b) => ROLE_ORDER.indexOf(a.role) - ROLE_ORDER.indexOf(b.role) || b.med - a.med);
+    const total = sum([...by.values()].map(a => a.length)), totalR = sum([...byR.values()].map(a => a.length));
+    data.forEach(d => { d.share = pround(100 * d.n / total); d.success = pround(100 * cnt(d.pts, v => v >= C.SUC * d.mode) / d.n); const rc = byR.get(d.club) || [];
+      if (!totalR) throw new Error("division by zero"); d.share10 = pround(100 * rc.length / totalR); d.success10 = rc.length >= MIN_N ? pround(100 * cnt(rc, v => v >= C.SUC * d.mode) / rc.length) : null; });
+    let note = "切球桿的成功率是另一種定義：每一洞第一次在離旗桿 60 碼內切球，只切一次就上果嶺的比例，不分球桿，整組共用一個數字（細節見第二頁「切球一次上果嶺的比例」）。近 10 場的兩列只算最近 10 場，箭頭代表和全部場次相比升或降 3 個百分點以上；近 10 場不到 10 桿的球桿不算成功率。使用率＝該桿佔全部擊球的比例。成功率＝該桿打到眾數的 90% 以上的比例。粗體數字是眾數（最常打出的距離，由核密度估計的最高點求得），細線旁的小字是中位數。平均會被打壞的球拉低，所以不標在圖上。色條每格 10 碼，顏色是球落在該距離的機率（以該桿最高的一格為紅）。色條只畫成功的範圍（眾數的 90% 以上，到第 95 百分位為止），彩色的點是成功的球，灰點是沒成功的球。每洞最後一筆被記錄的擊球，Garmin 不知道落點，會當成打到旗桿，所以那一桿的距離其實是「擊球點到旗桿」的距離。球桿用途依 data/club_roles.csv 分組：全揮桿的桿子排除切球與救球，切球桿與救球桿則全部計入，所以三組的距離不能互相比較。";
+    if (skipped.length) note += ` 樣本不足 ${MIN_N} 桿未列入：${skipped.join("、")}。`;
+    const cols = [["club", "球桿"], ["share", "使用率 %"], ["share10", "近 10 場使用率 %"], ["success", "成功率 %"], ["success10", "近 10 場成功率 %"], ["n", "桿數"], ["mode", "眾數"], ["p5", "5%"], ["q1", "25%"], ["med", "中位數"], ["q3", "75%"], ["p95", "95%"], ["mean", "平均"]];
+    if (data.some(d => d.role === "chip")) { const [past, rec] = section_chip_once(D).data.cols; data.forEach(d => { if (d.role === "chip") { d.success = pround(100 * (past.x + rec.x) / (past.n + rec.n)); d.success10 = pround(rec.v); d.grouped = true; } }); }
+    if (!data.length) throw new Error("no clubs");
+    const table = { head: cols.map(c => c[1]), rows: data.map(d => cols.map(([k]) => d[k] == null ? "—" : d[k])) };
+    return { id: "club-distance", title: "各球桿擊球距離（碼）", note, kind: "box", data, table }; };
+
+  /* ---- stats.section_score_trend、section_handicap ---- */
+  const section_score_trend = D => { const rows = byDate(D.R.filter(r => r.category === "full_18")), data = rows.map((r, i) => { const last = rows.slice(Math.max(0, i - 4), i + 1).map(x => x.strokes);
+      return { date: r.date, course: r.course, v: r.strokes, measured: true, extra: "+" + r.over_par, avg: last.length >= 3 ? pround(mean(last), 1) : null }; });
+    const sec = { id: "score-trend", title: "總桿的變化", note: "只列完整打完 18 洞的場次，不含中油短球場與未打完的場次。折線是最近 5 場的移動平均。", kind: "trend", data, table: { head: ["日期", "球場", "總桿", "超出標準桿", "近 5 場平均"], rows: data.map(d => [d.date, d.course, d.v, d.extra, d.avg || ""]) }, opts: { unit: " 桿", step: 5, plain: true } };
+    return addTrend(sec, " 桿"); };
+  const hcpIndex = diffs => { const d = diffs.slice(-20).sort((a, b) => a - b), n = d.length; if (n < 3) return null;
+    const T = { 3: [1, -2.0], 4: [1, -1.0], 5: [1, 0], 6: [2, -1.0] }, [k, adj] = T[n] || [n <= 8 ? 2 : n <= 11 ? 3 : n <= 14 ? 4 : n <= 16 ? 5 : n <= 18 ? 6 : n === 19 ? 7 : 8, 0]; return pround(sum(d.slice(0, k)) / k + adj, 1); };
+  const section_handicap = D => { const rows = byDate(D.R.filter(r => r.category === "full_18" && r.differential != null)), diffs = [], data = rows.map(r => { diffs.push(r.differential); return { date: r.date, course: r.course, v: r.differential, measured: true, extra: r.strokes + " 桿", avg: hcpIndex(diffs) }; });
+    if (!data.length) throw new Error("no handicap"); const now = data[data.length - 1].avg;
+    const note = "每一個點是那一場的差點微分：(總桿 − 球場難度) × 113 ÷ 坡度，數字越低代表打得越好，而且已經把球場的難易算進去，不同球場可以互相比較。折線是差點指數：最近 20 場裡最好的 8 場取平均（場數不足時照世界差點系統的對照表）。球場難度與坡度來自 Garmin。近似的地方：每洞最多算到標準桿 +4（正式規則是淨 Double Bogey）；前九後九分開記的球場把兩個半場的難度相加；Long Bien 缺一個半場的難度，用另一個半場的兩倍代替。";
+    return { id: "handicap", title: "差點：目前 " + (now == null ? "None" : pf(now)), note, kind: "trend", data, table: { head: ["日期", "球場", "總桿", "球場難度", "坡度", "本場差點", "差點指數"], rows: data.map((d, i) => [d.date, d.course, rows[i].strokes, pround(rows[i].rating, 1), pround(rows[i].slope), d.v, d.avg || ""]) },
+      opts: { unit: "", step: 5, plain: true, line: "差點指數", dot: "每一場的差點" } }; };
+
+  /* ---- stats.section_score_pair、section_putt_count ---- */
+  const TARGET_OVER = 1.0, TARGET_ROUND_PUTTS = 40, TARGET_PUTTS = 2.0;
+  const holesNS = D => D.H.filter(h => D.rid(h.round_id).category !== "short_course");
+  const section_score_pair = D => { const C = cfg(), RN = C.RECENT, recent = recentIds(D, RN), rows = holesNS(D).map(h => [h.round_id, Math.min(h.par, 5), h.over_par]);
+    const nFull = cnt(D.R, r => r.category === "full_18"), per = {}; D.H.forEach(h => { if (D.rid(h.round_id).category === "full_18") { const p = Math.min(h.par, 5); per[p] = (per[p] || 0) + 1; } });
+    const groups = [], trows = [];
+    [[3, "三桿洞"], [4, "四桿洞"], [5, "五桿洞"]].forEach(([par, name]) => { const old = rows.filter(x => x[1] === par && !recent.has(x[0])).map(x => x[2]), nw = rows.filter(x => x[1] === par && recent.has(x[0])).map(x => x[2]);
+      if (!nFull || !(par in per)) throw new Error("score_pair: no full rounds"); const mo = mean(old), mn = mean(nw), k = per[par] / nFull;
+      groups.push({ label: name, old: pround(mo, 2), new: pround(mn, 2), foot: [fx(k, 0) + " 洞", `${fx(mo * k, 1)} → ${fx(mn * k, 1)} 桿`] }); trows.push([name, old.length, nw.length, pround(mo, 2), pround(mn, 2), pround(k, 1), pround(mo * k, 1), pround(mn * k, 1)]); });
+    const note = `柱子是每洞平均超出標準桿幾桿：淡色是過去，實色是最近 ${RN} 場，過去不包含最近 ${RN} 場。不含中油短球場；六桿洞併入五桿洞。目標線：每洞都打 Bogey 就是總桿 90。每場合計＝每洞平均 × 一場平均有幾個這種洞。`;
+    return { id: "score-par", title: "各洞型每洞平均超出標準桿幾桿", note, kind: "pair", data: { groups, mode: "over", step: 0.5, target: TARGET_OVER, targetLabel: "目標：每洞 Bogey（等於總桿 90）", foot: [["每場有", 38], ["每場合計丟", 55]] },
+      table: { head: ["洞型", "過去洞數", "近期洞數", "過去每洞", "近期每洞", "每場幾洞", "過去每場合計", "近期每場合計"], rows: trows } }; };
+  const section_putt_count = D => { const C = cfg(), RN = C.RECENT, recent = recentIds(D, RN), rows = holesNS(D).filter(h => h.putts != null), old = rows.filter(h => !recent.has(h.round_id)).map(h => h.putts), nw = rows.filter(h => recent.has(h.round_id)).map(h => h.putts);
+    if (!old.length || !nw.length) throw new Error("putt_count: need past and recent"); const groups = [], trows = [];
+    [["一推", p => p === 1], ["兩推", p => p === 2], ["三推以上", p => p >= 3]].forEach(([name, t]) => { const vo = 18 * cnt(old, t) / old.length, vn = 18 * cnt(nw, t) / nw.length; groups.push({ label: name, old: pround(vo, 1), new: pround(vn, 1) }); trows.push([name, pround(vo, 1), pround(vn, 1)]); });
+    const ao = mean(old), an = mean(nw);
+    const note = `把每一洞依推桿數分成一推、兩推、三推以上，換算成 18 洞裡各有幾洞。淡色是過去，實色是最近 ${RN} 場，過去不包含最近 ${RN} 場。不含中油短球場。沒有手錶紀錄的洞，推桿數由「總桿 − 記錄擊球 − 罰桿」推算，上限 3 推。每洞平均推桿：過去 ${fx(ao, 2)}，最近 ${RN} 場 ${fx(an, 2)}。`;
+    return { id: "putt-count", title: "推桿：18 洞裡一推、兩推、三推各幾洞", note, kind: "pair", data: { groups, mode: "holes", step: 3, unit: " 洞", foot: [], legendNote: `每場推桿：${fx(ao * 18, 1)} → ${fx(an * 18, 1)}（目標 ${TARGET_ROUND_PUTTS} 以下）` },
+      table: { head: ["", "過去（洞）", `最近 ${RN} 場（洞）`], rows: trows.concat([["每洞平均推桿", pround(ao, 2), pround(an, 2)]]) } }; };
+
+  /* 各頁有哪些圖、每一張至少要幾場才畫得出來（不夠就寫「再記 N 場就會出現」）。need(D) 回傳還差幾場，0＝夠了 */
+  const nRounds = (D, f) => cnt(D.R, f || (r => r.category !== "short_course"));
+  const SECTIONS = {
+    rounds: { f: section_roundlist, need: D => Math.max(0, 1 - D.R.length) },
+    "club-distance": { f: section_club_distance, need: D => Math.max(0, 3 - nRounds(D)) },
+    "score-trend": { f: section_score_trend, need: D => Math.max(0, 3 - nRounds(D, r => r.category === "full_18")) },
+    handicap: { f: section_handicap, need: D => Math.max(0, 3 - nRounds(D, r => r.category === "full_18" && r.differential != null)) },
+    "score-par": { f: section_score_pair, need: D => Math.max(0, (cfg().RECENT + 1) - nRounds(D)) },
+    "putt-count": { f: section_putt_count, need: D => Math.max(0, (cfg().RECENT + 1) - nRounds(D)) },
+    "chip-once": { f: section_chip_once, need: D => Math.max(0, (cfg().RECENT + 1) - nRounds(D)) } };
+  const reg = (id, f, need) => { SECTIONS[id] = { f, need }; };
+  return { db, reset, makeDb, hist, histOwn, avOn, fromFile, mergeHist, allRounds, COLS, HK, SECTIONS, reg, cfg, byDate, recentIds, nRounds, holesNS, lastNo, badShot,
+    U: { pround, pf, fx, fsign, mean, median, pstdev, pct, kdeMode, sum, cnt, tPvalue, erfc, wilson, addTrend, hcpIndex, YD, MIN_N, ROLE_LABEL, ROLE_ORDER } };
+})();
+if (typeof window !== "undefined") window.LOCAL = LOCAL;
+/* 新版：「更多分析」的 19 張圖，在瀏覽器裡用這台裝置上的資料算（src/report/stats.py 同名函式的逐行翻譯；tests/local_node.js 和 Python 逐數字比）。 */
+(() => {
+  const { U, reg, cfg, recentIds, byDate, holesNS, lastNo, nRounds } = LOCAL, { pround, pf, fx, mean, median, pct, kdeMode, sum, cnt, addTrend, YD, MIN_N, ROLE_LABEL, ROLE_ORDER } = U;
+  const NS = (D, x) => D.rid(x.round_id).category !== "short_course";
+  const grp = (rows, keyf) => { const m = new Map(); rows.forEach(r => { const k = keyf(r); if (!m.has(k)) m.set(k, []); m.get(k).push(r); }); return m; };
+  const sorted = (D, s) => D.shots(s.round_id, s.seq);
+  const pctS = v => pf(v) + "%";
+
+  /* ---- 推桿 ---- */
+  const PUTT_ROWS = ["1 推", "2 推", "3 推以上"];
+  const puttCol = (label, a, unit = "洞") => { const c = [cnt(a, p => p === 1), cnt(a, p => p === 2), cnt(a, p => p >= 3)], m = pround(mean(a), 2); return { label, n: a.length, mean: m, top: `平均 ${fx(m, 2)} 推`, sub: `${a.length} ${unit}`, p: c.map(x => pround(100 * x / a.length, 1)) }; };
+  const puttTable = (first, cols) => ({ head: [first, "洞數"].concat(PUTT_ROWS, ["平均推桿"]), rows: cols.map(c => [c.label, c.n].concat(c.p.map(pctS), [c.mean])) });
+  /* 每場一列（GROUP BY round）：只算非短球場、照日期排 */
+  const perRound = (D, f) => byDate(D.R.filter(r => r.category !== "short_course")).map(r => f(r, D.H.filter(h => h.round_id === r.round_id))).filter(Boolean);
+  const avg5 = (rows, i, k) => { const last = rows.slice(Math.max(0, i - 4), i + 1).map(r => r[k]); return last.length >= 3 ? pround(mean(last), 1) : null; };
+  const plain = (f, unit) => D => { const s = addTrend(f(D), unit); s.opts.plain = true; return s; };
+  const putt_trend = D => { const rows = perRound(D, (r, hs) => { const p = hs.filter(h => h.putts != null).map(h => h.putts); if (!p.length) throw new Error("AVG is NULL"); return { r, p18: sum(p) / p.length * 18 }; });
+    const data = rows.map((x, i) => ({ date: x.r.date, course: x.r.course, v: pround(x.p18, 1), measured: !!x.r.has_putts, holes: x.r.holes_played, avg: avg5(rows, i, "p18") }));
+    return { id: "putt-trend", title: "每場推桿數（換算 18 洞）", note: "每場的推桿數換算成 18 洞（平均每洞推桿 × 18），不含中油短球場。空心點是估算值（總桿 − 記錄擊球 − 罰桿，限 1 到 3），實心點是手錶實際輸入。估算值可能略為高估。折線是最近 5 場的移動平均。", kind: "trend", data,
+      table: { head: ["日期", "球場", "洞數", "推桿／18 洞", "來源", "近 5 場平均"], rows: data.map(d => [d.date, d.course, d.holes, d.v, d.measured ? "實際" : "估算", d.avg || ""]) } }; };
+  const putt_share = D => { const rows = perRound(D, (r, hs) => { const a = hs.filter(h => h.putts != null); if (!a.length) return null; return { r, v: 100.0 * sum(a.map(h => h.putts)) / sum(a.map(h => h.strokes)) }; });
+    const data = rows.map((x, i) => ({ date: x.r.date, course: x.r.course, v: pround(x.v, 1), measured: !!x.r.has_putts, holes: x.r.holes_played, avg: avg5(rows, i, "v") }));
+    return { id: "putt-share", title: "推桿佔總桿的比例", note: "每場的推桿數 ÷ 總桿（只算有推桿數的洞），不含中油短球場。空心點的推桿是估算值。折線是最近 5 場的移動平均。", kind: "trend", data,
+      table: { head: ["日期", "球場", "洞數", "推桿佔比 %", "來源", "近 5 場平均"], rows: data.map(d => [d.date, d.course, d.holes, d.v, d.measured ? "實際" : "估算", d.avg || ""]) }, opts: { unit: "%", step: 5 } }; };
+  const putt_par = D => { const rows = holesNS(D).filter(h => h.putts != null), names = { 3: "三桿洞", 4: "四桿洞", 5: "五桿洞" }, cols = [3, 4, 5].map(p => puttCol(names[p], rows.filter(h => Math.min(h.par, 5) === p).map(h => h.putts)));
+    return { id: "putt-par", title: "各洞型的推桿數", note: "不含中油短球場；六桿洞併入五桿洞。推桿數多數是估算值（見上一張圖的說明）。每一欄的機率加總為 100%。", kind: "heat", data: { cols, rows: PUTT_ROWS, xlabel: "" }, table: puttTable("洞型", cols) }; };
+  const APPROACH = [[0, 20], [20, 40], [40, 70], [70, 110], [110, 150], [150, 999]];
+  const putt_approach = D => { const rows = []; D.S.forEach(s => { if (!NS(D, s)) return; const h = D.hole(s.round_id, s.seq); if (h.putts == null || s.end_lie !== "Green" || s.shot_type === "PUTT" || s.shot_type == null || s.to_pin_start_m == null || s.shot_no !== lastNo(D, s)) return; rows.push([s.to_pin_start_m * YD, h.putts]); });
+    const cols = []; APPROACH.forEach(([lo, hi]) => { const a = rows.filter(([y]) => lo <= y && y < hi).map(x => x[1]); if (a.length) cols.push(puttCol(lo === 0 ? `${hi} 內` : hi === 999 ? `${lo} 以上` : `${lo}–${hi}`, a)); });
+    return { id: "putt-approach", title: "上果嶺那一桿的距離與推桿數", note: "只算最後一筆記錄擊球停在果嶺上的洞，以那一桿擊球前離旗桿的距離分組。不含中油短球場。推桿數多數是估算值。", kind: "heat", data: { cols, rows: PUTT_ROWS, xlabel: "上果嶺那一桿離旗桿（碼）" }, table: puttTable("離旗桿（碼）", cols) }; };
+  const putt_course = D => { const by = grp(holesNS(D).filter(h => h.putts != null), h => D.rid(h.round_id).course), short = n => n.replace("高爾夫鄉村俱樂部", "").replace("高爾夫俱樂部", "").replace("高爾夫球場", "").replace("國際", "");
+    const cols = [...by].filter(([, a]) => a.length >= 36).map(([c, a]) => puttCol(short(c), a.map(h => h.putts))).sort((a, b) => a.mean - b.mean);
+    return { id: "putt-course", title: "各球場的推桿數", note: "只列打過 36 洞以上的球場，由平均推桿少到多排列。不含中油短球場。推桿數多數是估算值。", kind: "heat", data: { cols, rows: PUTT_ROWS, xlabel: "" }, table: puttTable("球場", cols) }; };
+  const putt_holes = D => { const C = cfg(), RN = C.RECENT, rows = perRound(D, (r, hs) => { const p = hs.filter(h => h.putts != null).map(h => h.putts); if (p.length < 9) return null; return { r, a: cnt(p, x => x === 1), b: cnt(p, x => x === 2), e: cnt(p, x => x >= 3), n: p.length, avg: sum(p) / p.length }; });
+    const rounds = rows.map(x => ({ date: x.r.date, course: x.r.course, c: [pround(18 * x.a / x.n, 1), pround(18 * x.b / x.n, 1), pround(18 * x.e / x.n, 1)], avg: pround(x.avg, 2), v: 18 * x.e / x.n }));
+    const tmp = addTrend({ data: rounds, note: "" }, " 洞"), trend = tmp.opts.trend, recent = recentIds(D, RN), rp = holesNS(D).filter(h => h.putts != null && recent.has(h.round_id)).map(h => h.putts);
+    if (!rp.length) throw new Error("recent AVG is NULL"); const rec = sum(rp) / rp.length; rounds.forEach(r => { delete r.v; });
+    const bym = new Map(); rows.forEach(x => { const ym = x.r.date.slice(0, 7); if (!bym.has(ym)) bym.set(ym, [0, 0, 0, 0, 0, 0.0]); const k = bym.get(ym); k[0] += x.a; k[1] += x.b; k[2] += x.e; k[3] += x.n; k[4] += 1; k[5] += x.avg * x.n; });
+    const months = [...bym].sort((a, b) => a[0] < b[0] ? -1 : 1).map(([ym, k]) => ({ label: `${+ym.slice(0, 4)}/${+ym.slice(5)}`, rounds: k[4], c: [0, 1, 2].map(j => pround(18 * k[j] / k[3], 1)), avg: pround(k[5] / k[3], 2) }));
+    const note = "每個月三根柱子：把該月所有洞依推桿數分成一推、兩推、三推以上，換算成 18 洞裡有幾洞。不含中油短球場。沒有手錶紀錄的洞，推桿數由「總桿 − 記錄擊球 − 罰桿」推算，上限 3 推。" + tmp.note;
+    return { id: "putt-holes", title: "每月的推桿：18 洞裡幾洞一推、兩推、三推", note, kind: "putts", data: { months, trend, recent: pround(rec, 2), target: 2.0 }, table: { head: ["月份", "場數", "一推（洞）", "兩推（洞）", "三推以上（洞）", "每洞平均"], rows: months.map(m => [m.label, m.rounds].concat(m.c, [m.avg])) } }; };
+
+  /* ---- 球桿比較 ---- */
+  const BAD_CLUB = new Set(["", "Putter", "已刪除球桿", "未知球桿"]);
+  const club_recent = D => { const C = cfg(), RN = C.RECENT, roles = C.roles, role = c => roles[c] || "full", recent = recentIds(D, RN), by = new Map();
+    D.S.forEach(s => { if (s.shot_type === "PUTT" || s.shot_type == null || s.distance_yd == null || s.club == null || BAD_CLUB.has(s.club)) return; if (["full", "practice"].includes(role(s.club)) && ["CHIP", "RECOVERY"].includes(s.shot_type)) return; if (!by.has(s.club)) by.set(s.club, [[], []]); by.get(s.club)[recent.has(s.round_id) ? 1 : 0].push(s.distance_yd); });
+    const totO = sum([...by.values()].map(x => x[0].length)), totN = sum([...by.values()].map(x => x[1].length)), data = [];
+    by.forEach(([old, nw], club) => { if (old.length < 30 || nw.length < 30) return; const ref = kdeMode(old.concat(nw)), side = a => ({ pts: a.slice().sort((x, y) => x - y), n: a.length, p10: pround(pct(a, .05)), p90: pround(pct(a, .95)), mode: kdeMode(a), success: pround(100 * cnt(a, v => v >= C.SUC * ref) / a.length) });
+      const r = role(club), d = { club, role: r, group: ROLE_LABEL[r], ref, old: side(old), new: side(nw) }; d.old.share = pround(100 * old.length / totO); d.new.share = pround(100 * nw.length / totN); data.push(d); });
+    data.sort((a, b) => ROLE_ORDER.indexOf(a.role) - ROLE_ORDER.indexOf(b.role) || b.ref - a.ref);
+    return { id: "club-recent", title: `各球桿：最近 ${RN} 場與過去比較（碼）`, note: `每支桿左邊窄的是過去（最近 ${RN} 場之前）、右邊寬的是最近 ${RN} 場。色條涵蓋 90% 的球，數字是眾數。兩個時期都至少要有 30 桿才列入。`, kind: "compare", data,
+      table: { head: ["球桿", "過去桿數", "近期桿數", "過去使用率 %", "近期使用率 %", "過去眾數", "近期眾數", "過去成功率 %", "近期成功率 %"], rows: data.map(d => [d.club, d.old.n, d.new.n, d.old.share, d.new.share, d.old.mode, d.new.mode, d.old.success, d.new.success]) } }; };
+
+  /* ---- 由前後擊球判斷成敗（classified_shots） ---- */
+  const SEQ_GOOD = 0.9, SEQ_BAD = 0.5, SEQ_ROWS = ["成功", "普通", "失敗"];
+  const SEQ_NOTE = "判斷方式：看下一桿從哪裡打，算出這一桿朝旗桿前進了多少，再除以目標（該桿的眾數距離，離旗桿比較近時取離旗桿的距離）。達到 90% 以上算成功，不到 50% 算失敗；一洞最後一筆記錄擊球之後只剩推桿，視為成功。只算全揮桿球桿，不含中油短球場。";
+  const classified = D => { const roles = cfg().roles, full = D.S.filter(s => NS(D, s) && roles[s.club] === "full" && !["CHIP", "RECOVERY", "PUTT"].includes(s.shot_type) && s.distance_yd != null && s.to_pin_start_m != null && s.to_pin_end_m != null);
+    const by = grp(full, s => s.club), mode = {}; by.forEach((a, c) => { if (a.length >= MIN_N) mode[c] = kdeMode(a.map(s => s.distance_yd)); });
+    const out = []; full.forEach(s => { if (!(s.club in mode)) return; const target = Math.min(mode[s.club], s.to_pin_start_m * YD); if (target < 40) return; const last = s.shot_no === lastNo(D, s);
+      const ratio = last && s.to_pin_end_m === 0 ? 1.0 : (s.to_pin_start_m - s.to_pin_end_m) * YD / target; out.push([s.round_id, s.seq, s.shot_no, s.club, ratio >= SEQ_GOOD ? 0 : ratio >= SEQ_BAD ? 1 : 2]); });
+    return out; };
+  const seqCol = (label, a, sub) => ({ label, n: a.length, top: "", sub: sub || `${a.length} 桿`, p: [0, 1, 2].map(k => pround(100 * cnt(a, v => v === k) / a.length, 1)) });
+  const seqTable = (first, cols) => ({ head: [first, "桿數"].concat(SEQ_ROWS.map(r => r + " %")), rows: cols.map(c => [c.label, c.n].concat(c.p)) });
+  const seq_club = D => { const by = grp(classified(D), x => x[3]), cols = [...by].filter(([, a]) => a.length >= 20).map(([c, a]) => seqCol(c, a.map(x => x[4]))).sort((a, b) => b.n - a.n);
+    return { id: "seq-club", title: "各球桿的成功與失敗（由前後擊球判斷）", note: SEQ_NOTE, kind: "heat", data: { cols, rows: SEQ_ROWS, xlabel: "" }, table: seqTable("球桿", cols) }; };
+  const seq_chain = D => { const sh = classified(D), prev = new Map(sh.map(x => [x[0] + "_" + x[1] + "_" + x[2], x[4]])), G = { "上一桿成功": [], "上一桿普通": [], "上一桿失敗": [] }, first = [];
+    sh.forEach(([r, q, n, , res]) => { const p = prev.get(r + "_" + q + "_" + (n - 1)); (p === undefined ? first : G[["上一桿成功", "上一桿普通", "上一桿失敗"][p]]).push(res); });
+    const cols = [seqCol("該洞第一桿", first)].concat(Object.entries(G).filter(([, a]) => a.length).map(([k, a]) => seqCol(k, a)));
+    return { id: "seq-chain", title: "上一桿的結果會不會影響這一桿", note: SEQ_NOTE + " 每一欄是「這一桿」的結果分布。", kind: "heat", data: { cols, rows: SEQ_ROWS, xlabel: "" }, table: seqTable("情況", cols) }; };
+
+  /* ---- 成績分布 ---- */
+  const SCORE_ROWS = ["Par 以內", "Bogey", "Double", "Triple 以上（爆桿）"];
+  const scoreCol = (label, a) => { const c = [cnt(a, v => v <= 0), cnt(a, v => v === 1), cnt(a, v => v === 2), cnt(a, v => v >= 3)], m = mean(a); return { label, n: a.length, mean: pround(m, 2), top: `平均 +${fx(m, 2)}`, sub: `${a.length} 洞`, p: c.map(x => pround(100 * x / a.length, 1)) }; };
+  const scoreTable = (first, cols) => ({ head: [first, "洞數"].concat(SCORE_ROWS, ["平均超出標準桿"]), rows: cols.map(c => [c.label, c.n].concat(c.p.map(pctS), [c.mean])) });
+  const seq_cost = D => { const fails = new Map(); classified(D).forEach(([r, q, , , res]) => { const k = r + "_" + q; fails.set(k, (fails.get(k) || 0) + (res === 2 ? 1 : 0)); });
+    const G = [["沒有失敗", []], ["失敗 1 次", []], ["失敗 2 次以上", []]]; fails.forEach((k, key) => { const [r, q] = key.split("_").map(Number); G[Math.min(k, 2)][1].push(D.hole(r, q).over_par); });
+    const cols = G.filter(([, a]) => a.length).map(([n, a]) => scoreCol(n, a));
+    return { id: "seq-cost", title: "一洞裡全揮桿失敗幾次與該洞成績", note: SEQ_NOTE, kind: "stack", data: { cols, rows: SCORE_ROWS, xlabel: "" }, table: scoreTable("該洞全揮桿失敗次數", cols) }; };
+  const score_par = D => { const rows = holesNS(D), cols = [[3, "三桿洞"], [4, "四桿洞"], [5, "五桿洞"]].map(([p, n]) => scoreCol(n, rows.filter(h => Math.min(h.par, 5) === p).map(h => h.over_par)));
+    return { id: "score-par-dist", title: "各洞型的成績分布", note: "不含中油短球場；六桿洞併入五桿洞。每一欄的機率加總為 100%。", kind: "heat", data: { cols, rows: SCORE_ROWS, xlabel: "" }, table: scoreTable("洞型", cols) }; };
+  const lengthSec = (par, name, buckets) => D => { const rows = holesNS(D).filter(h => h.par === par && h.length_yd != null), cols = [];
+    buckets.forEach(([lo, hi]) => { const a = rows.filter(h => lo <= h.length_yd && h.length_yd < hi).map(h => h.over_par); if (a.length) cols.push(scoreCol(lo === 0 ? `${hi} 以下` : hi === 999 ? `${lo} 以上` : `${lo}–${hi}`, a)); });
+    return { id: `length-par${par}`, title: `${name}：洞長與成績`, note: "洞長是開球點到旗桿的直線距離（由手錶紀錄推算），沒有開球紀錄的洞不列入。不含中油短球場。", kind: "heat", data: { cols, rows: SCORE_ROWS, xlabel: "洞長（碼）" }, table: scoreTable("洞長（碼）", cols) }; };
+  const blowup = D => { const rows = holesNS(D).filter(h => h.putts != null).map(h => { const ss = sorted(D, h), c = f => cnt(ss, s => f(s.shot_type)); return [h.over_par >= 3, h.strokes, h.putts || 0, h.penalties || 0, h.unrecorded || 0, c(t => t === "TEE"), c(t => ["APPROACH", "LAYUP", "UNKNOWN"].includes(t)), c(t => t === "CHIP"), c(t => t === "RECOVERY")]; });
+    const labels = ["開球", "長桿", "切球", "救球", "罰桿", "推桿", "手錶漏記的擊球"];
+    const col = (name, sel) => { const a = rows.filter(r => r[0] === sel), vals = [5, 6, 7, 8, 3, 2, 4].map(i => mean(a.map(r => r[i]))); return { label: name, n: a.length, top: `平均 ${fx(mean(a.map(r => r[1])), 1)} 桿`, sub: `${a.length} 洞`, p: vals.map(v => pround(v, 2)) }; };
+    const cols = [col("一般的洞（+2 以內）", false), col("爆桿的洞（+3 以上）", true)]; cols.push({ label: "爆桿洞多打的桿數", n: 1, top: "", sub: "", p: cols[0].p.map((a, i) => Math.max(pround(cols[1].p[i] - a, 2), 0)) });
+    return { id: "blowup", title: "爆桿的洞多打在哪裡", note: "每格是平均每洞打了幾桿。長桿包含進攻果嶺與過渡的擊球。推桿多數是估算值（上限 3），超出的部分會算在「手錶漏記的擊球」。不含中油短球場。", kind: "heat", data: { cols, rows: labels, xlabel: "", unit: "" },
+      table: { head: ["類別"].concat(cols.map(c => c.label)), rows: labels.map((l, i) => [l].concat(cols.map(c => c.p[i]))) } }; };
+
+  /* ---- 切球 ---- */
+  const CHIP_B = [[0, 20], [20, 30], [30, 40], [40, 60], [60, 80], [80, 100]], CHIP_ROWS = ["再 1 桿內進洞", "再 2 桿", "再 3 桿", "再 4 桿以上"];
+  const chip = D => { const roles = cfg().roles, clubs = Object.keys(roles).filter(c => roles[c] === "chip"), rows = D.S.filter(s => s.shot_type !== "PUTT" && s.shot_type != null && s.to_pin_start_m != null && clubs.includes(s.club)).map(s => [s.to_pin_start_m, D.hole(s.round_id, s.seq).strokes - s.shot_no]);
+    const cols = CHIP_B.map(([lo, hi]) => { const rem = rows.filter(([m]) => lo <= m * YD && m * YD < hi).map(([, r]) => Math.max(r, 0)), c = [cnt(rem, r => r <= 1), cnt(rem, r => r === 2), cnt(rem, r => r === 3), cnt(rem, r => r >= 4)], m = rem.length ? pround(mean(rem), 2) : null;
+      return { label: lo ? `${lo}–${hi}` : `${hi} 內`, n: rem.length, mean: m, top: rem.length ? `平均再 ${fx(m, 1)} 桿` : "", sub: `${rem.length} 桿`, p: c.map(x => rem.length ? pround(100 * x / rem.length, 1) : 0), _e: !rem.length }; });
+    const table = { head: ["離旗桿（碼）", "桿數"].concat(CHIP_ROWS, ["平均再幾桿"]), rows: cols.map(c => [c.label, c.n].concat(c.p.map(v => c._e ? v + "%" : pctS(v)), [c.mean])) }; cols.forEach(c => { delete c._e; });
+    return { id: "chip", title: "切球之後還要幾桿進洞", note: `對象是切球桿（${clubs.join("、")}）在 100 碼內的每一次擊球。「再幾桿進洞」= 該洞總桿 − 這一桿是該洞第幾筆紀錄；前面如果有沒被手錶記錄到的擊球，這個數字會偏高。每一欄的機率加總為 100%。`, kind: "heat", data: { cols, rows: CHIP_ROWS, xlabel: "切球前離旗桿（碼）" }, table }; };
+
+  /* ---- 打壞 ---- */
+  const MIS = () => cfg().MIS;
+  const fullSwing = D => { const roles = cfg().roles, rows = []; byDate(D.R).forEach(r => D.S.forEach(s => { if (s.round_id !== r.round_id || ["CHIP", "RECOVERY", "PUTT"].includes(s.shot_type) || s.shot_type == null || s.distance_yd == null || roles[s.club] !== "full") return; rows.push([r.round_id, r.date, r.course, s.club, s.distance_yd]); }));
+    const by = grp(rows, x => x[3]), med = {}; by.forEach((a, c) => { med[c] = median(a.map(x => x[4])); }); return rows.map(r => r.concat([r[4] < MIS() * med[r[3]]])); };
+  const mishit_trend = D => { const by = grp(fullSwing(D), x => x[1] + "\u0000" + x[2]), rows = [...by].sort((a, b) => a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0).map(([k, a]) => { const [d, c] = k.split("\u0000"); return { d, c, v: 100 * cnt(a, x => x[5]) / a.length, n: a.length }; }).filter(x => x.n >= 10);
+    const data = rows.map((x, i) => ({ date: x.d, course: x.c, v: pround(x.v, 1), measured: true, extra: `${x.n} 桿`, avg: avg5(rows, i, "v") }));
+    const sec = { id: "mishit-trend", title: "每場的打壞率", note: `打壞的定義：全揮桿球桿的擊球距離低於該桿整體中位數的 ${Math.trunc(MIS() * 100)}%。每場至少 10 桿全揮桿才列入。折線是最近 5 場的移動平均。`, kind: "trend", data,
+      table: { head: ["日期", "球場", "全揮桿桿數", "打壞率 %", "近 5 場平均"], rows: data.map(d => [d.date, d.course, d.extra, d.v, d.avg || ""]) }, opts: { unit: "%", step: 5, plain: true } };
+    return addTrend(sec, " 個百分點"); };
+  const mishit_club = D => { const C = cfg(), G = { [C.DRIVER]: "一號木桿", [C.FAIRWAY]: "鐵木桿" }, RL = ["一號木桿", "鐵木桿", "7 鐵到 P 桿"], q = d => `${d.slice(0, 4)} Q${Math.floor((+d.slice(5, 7) - 1) / 3) + 1}`, by = {};
+    fullSwing(D).forEach(x => { const k = q(x[1]), g = G[x[3]] || "7 鐵到 P 桿"; ((by[k] = by[k] || {})[g] = by[k][g] || []).push(x[5]); });
+    const cols = Object.keys(by).sort().map(k => { const all = [].concat(...Object.values(by[k])); return { label: k, n: all.length, top: `整體 ${fx(100 * cnt(all, b => b) / all.length, 0)}%`, sub: `${all.length} 桿`, p: RL.map(g => by[k][g] && by[k][g].length ? pround(100 * cnt(by[k][g], b => b) / by[k][g].length, 1) : 0), ns: RL.map(g => (by[k][g] || []).length), _h: RL.map(g => !!(by[k][g] && by[k][g].length)) }; });
+    const table = { head: ["季", "桿數"].concat(RL.map(g => `${g} 打壞率（桿數）`)), rows: cols.map(c => [c.label, c.n].concat(c.p.map((v, i) => `${c._h[i] ? pf(v) : v}%（${c.ns[i]}）`))) }; cols.forEach(c => { delete c._h; });
+    return { id: "mishit-club", title: "各球桿的打壞率（按季）", note: `每格是該季該球桿的打壞率（距離低於該桿中位數的 ${Math.trunc(MIS() * 100)}%）。樣本數見數字表；一格少於 20 桿時不要下結論。`, kind: "heat", data: { cols, rows: RL, xlabel: "" }, table }; };
+
+  /* 每一張至少要幾場：趨勢圖 3 場、和「最近 10 場」比的要 11 場、分布圖 3 場 */
+  const n3 = D => Math.max(0, 3 - nRounds(D)), n11 = D => Math.max(0, cfg().RECENT + 1 - nRounds(D));
+  reg("putt-holes", putt_holes, n11); reg("club-recent", club_recent, n11); reg("seq-cost", seq_cost, n3); reg("mishit-trend", mishit_trend, n3); reg("mishit-club", mishit_club, n3);
+  reg("seq-club", seq_club, n3); reg("seq-chain", seq_chain, n3); reg("chip", chip, n3); reg("score-par-dist", score_par, n3);
+  reg("length-par3", lengthSec(3, "三桿洞", [[0, 120], [120, 150], [150, 180], [180, 999]]), n3); reg("length-par4", lengthSec(4, "四桿洞", [[0, 300], [300, 330], [330, 360], [360, 400], [400, 999]]), n3);
+  reg("length-par5", lengthSec(5, "五桿洞", [[0, 430], [430, 470], [470, 510], [510, 999]]), n3); reg("blowup", blowup, n3); reg("putt-trend", plain(putt_trend, " 推"), n3); reg("putt-share", plain(putt_share, " 個百分點"), n3);
+  reg("putt-par", putt_par, n3); reg("putt-approach", putt_approach, n3); reg("putt-course", putt_course, n3);
+  LOCAL.MORE = ["putt-holes", "club-recent", "seq-cost", "mishit-trend", "mishit-club", "seq-club", "seq-chain", "chip", "chip-once", "score-par-dist", "length-par3", "length-par4", "length-par5", "blowup", "putt-trend", "putt-share", "putt-par", "putt-approach", "putt-course"];
+})();
+/* 新版：「球場」頁（rounds.section_courses）和桿弟「依紀錄」的模型（caddie.caddie_model），在瀏覽器裡用這台裝置上的資料算。
+   和 Python 同名函式逐行翻譯，tests/local_node.js 逐數字比。左右偏差（lat、cov）要沿著每一洞的路線量，這一版還用匯入檔裡 Python 算好的（mi-hist 的 cad）。 */
+(() => {
+  const { U, reg, cfg, byDate } = LOCAL, { pround, sum } = U;
+
+  /* ---- rounds.section_courses ---- */
+  const section_courses = D => { const courses = new Map();
+    byDate(D.R).forEach(r => { const g = r.x.gps; if (!g) return;
+      const hrow = {}; D.H.filter(h => h.round_id === r.round_id).forEach(h => { hrow[h.seq] = [h.par, h.strokes, h.putts, h.length_yd]; });
+      const cl = r.x.cl || {}, per = r.x.parts || null, pins = r.x.pins || [];
+      if (!courses.has(r.course_short)) courses.set(r.course_short, { name: r.course, pins: [], short: r.course_short, layouts: new Map(), last: r.date, rounds: new Set() });
+      const c = courses.get(r.course_short); c.last = r.date; c.rounds.add(r.round_id); c.pins.push(...pins);
+      g.holes.forEach(H => { const [par, st, putts, yd] = hrow[H.n] || [H.par, null, null, null];
+        if (!c.layouts.has(H.cid)) c.layouts.set(H.cid, { cid: H.cid, label: (per && H.n <= per.length ? per[H.n - 1] : "") || cl[H.cid] || "", holes: new Map() });
+        const L = c.layouts.get(H.cid); if (!L.holes.has(H.h)) L.holes.set(H.h, { h: H.h, par, plays: [], yds: [] }); const hh = L.holes.get(H.h);
+        if (yd) hh.yds.push(yd); hh.plays.push({ date: r.date, st, putts, pin: H.pin, shots: H.shots }); }); });
+    const out = [];
+    courses.forEach(c => c.layouts.forEach(L => L.holes.forEach(hh => { const y = hh.yds.sort((a, b) => a - b); delete hh.yds; hh.yd = y.length ? pround(y[Math.floor(y.length / 2)]) : null; })));
+    [...courses.values()].sort((a, b) => a.last < b.last ? 1 : a.last > b.last ? -1 : 0).forEach(c => {
+      const lays = [...c.layouts.values()].map(L => ({ cid: L.cid, label: L.label, holes: [...L.holes.keys()].sort((a, b) => a - b).map(k => L.holes.get(k)) }));
+      const ll = c.pins.length ? [pround(sum(c.pins.map(p => p[0])) / c.pins.length, 4), pround(sum(c.pins.map(p => p[1])) / c.pins.length, 4)] : null, tw = !!ll && 21.5 < ll[0] && ll[0] < 25.6 && 119 < ll[1] && ll[1] < 122.5;
+      out.push({ short: c.short, name: c.name, n: c.rounds.size, last: c.last, layouts: lays, ll, region: ll ? (tw ? (ll[0] > 24.5 ? "北台灣" : ll[0] > 23.6 ? "中台灣" : "南台灣") : (20 < ll[0] && ll[0] < 22 && 105 < ll[1] && ll[1] < 106.6 ? "越南河內" : 8 < ll[0] && ll[0] < 23.5 && 102 < ll[1] && ll[1] < 110 ? "越南" : "國外")) : "其他" }); });
+    if (!out.length) throw new Error("no courses");
+    return { id: "courses", title: "打過的球場", note: "每一洞把歷次的擊球路線疊在同一張圖上，最近一次最清楚，越早的越淡。紅＝一號木、橘＝鐵木桿、藍＝鐵桿、細白線＝切球桿。球場輪廓是依 Garmin 地圖重新描的示意圖。", kind: "courses", data: out, table: { head: [], rows: [] } }; };
+  reg("courses", section_courses, D => D.R.some(r => r.x && r.x.gps) ? 0 : 1);
+
+  /* ---- caddie.caddie_model：攻略引擎的「還要幾桿」表和各桿的樣本 ---- */
+  const isotonic = pts => { const B = pts.map(([, y, w]) => [y, w, 1]); let i = 0;
+    while (i < B.length - 1) { if (B[i][0] > B[i + 1][0] + 1e-9) { const a = B[i], b = B[i + 1], w = a[1] + b[1]; B.splice(i, 2, [(a[0] * a[1] + b[0] * b[1]) / w, w, a[2] + b[2]]); i = Math.max(i - 1, 0); } else i++; }
+    const out = []; B.forEach(([y, , k]) => { for (let j = 0; j < k; j++) out.push(y); }); return out; };
+  const wq = (pairs, f) => { const p = pairs.slice().sort((a, b) => a[0] - b[0] || a[1] - b[1]), tot = sum(p.map(x => x[1])); let acc = 0; for (const [v, w] of p) { acc += w; if (acc >= f * tot) return v; } return p[p.length - 1][0]; };
+  const caddie_model = (D, o) => { const C = cfg(), K = (typeof REPORT !== "undefined" && REPORT.cc && REPORT.cc.cad) || {}, EDGES = K.edges || [], LIE = K.lie || {}, BAG = (o && o.bag) || K.bag || [], half = K.half == null ? 10 : K.half, lie = x => LIE[x] || "R";
+    const rows = []; D.S.forEach(s => { const r = D.rid(s.round_id), h = D.hole(s.round_id, s.seq); if (r.category === "short_course" || s.to_pin_start_m == null || h.strokes == null) return; rows.push([s.club, s.start_lie, s.end_lie, s.to_pin_start_m * 1.09361, s.to_pin_end_m == null ? null : s.to_pin_end_m * 1.09361, s.shot_no, h.strokes, h.shots_recorded, r.date]); });
+    const cell = new Map(); rows.forEach(([, sl, , ds, , no, st]) => { const g = lie(sl); for (let i = 0; i < EDGES.length - 1; i++) if (EDGES[i] <= ds && ds < EDGES[i + 1]) { const k = g + "|" + i; if (!cell.has(k)) cell.set(k, []); cell.get(k).push([ds, st - no + 1]); } });
+    const E = {}; "FRT".split("").forEach(g => { const grp = [...cell].filter(([k, v]) => k.split("|")[0] === g && v.length >= 5).sort((a, b) => +a[0].split("|")[1] - +b[0].split("|")[1]).map(x => x[1]);
+      const pts = grp.map(v => [sum(v.map(x => x[0])) / v.length, sum(v.map(x => x[1])) / v.length, v.length]), ses = grp.map((v, i) => Math.sqrt(sum(v.map(x => (x[1] - pts[i][1]) ** 2)) / (v.length - 1)) / Math.sqrt(v.length)), fit = isotonic(pts);
+      E[g] = pts.map(([x, , n], i) => [pround(x, 1), pround(fit[i], 2), n, pround(ses[i], 2)]); });
+    const interp = (t, d) => { if (d <= t[0][0]) return t[0][1]; if (d >= t[t.length - 1][0]) return t[t.length - 1][1]; for (let i = 0; i + 1 < t.length; i++) { const a = t[i], b = t[i + 1]; if (a[0] <= d && d <= b[0]) return a[1] + (b[1] - a[1]) * (d - a[0]) / (b[0] - a[0]); } };
+    const bun = []; cell.forEach((v, k) => { if (k.split("|")[0] === "B") v.forEach(([d, r]) => bun.push(r - interp(E.R, d))); });
+    const bunker = bun.length >= 10 ? pround(sum(bun) / bun.length, 2) : 0.2, pp = D.H.filter(h => D.rid(h.round_id).category !== "short_course" && h.putts != null).map(h => h.putts);
+    const days = [...new Set(rows.map(r => r[8]))].sort(), dix = {}; days.forEach((d, i) => { dix[d] = i; }); const wt = d => half ? pround(Math.pow(0.5, (days.length - 1 - dix[d]) / half), 4) : 1;
+    const clubs = new Map(), byday = new Map(); rows.forEach(([club, sl, el, ds, de, no, st, rec, day]) => { if (!BAG.includes(club)) return; const last = no === rec ? 1 : 0; if (!last && !de) return; const end = last ? 0 : de;
+      if (!clubs.has(club)) { clubs.set(club, []); byday.set(club, []); } clubs.get(club).push([pround(ds), pround(ds - end), pround(end), last ? "G" : lie(el), last, st - no, lie(sl), wt(day)]); byday.get(club).push(day); });
+    const out = {}; clubs.forEach((v, club) => { const med = wq(v.map(x => [x[1], x[7]]), 0.5); let full = v.filter(x => x[0] >= med * 1.2).map(x => [x[1], x[7]]); if (!full.length) full = v.map(x => [x[1], x[7]]);
+      const fmed = wq(full, 0.5); let good = full.filter(([a]) => a >= fmed * C.MIS); if (!good.length) good = full;
+      out[club] = { reach: pround(wq(full, 0.75)), med: pround(fmed), fm: pround(sum(good.map(([a, w]) => a * w)) / sum(good.map(([, w]) => w)), 1), n: v.length, s: v }; });
+    /* _today_k：今天的收縮 k（同一天的變異 ÷ 不同天的變異），只算 full_clubs 裡 10 天以上、每天至少 2 桿好球的 */
+    const today = {}; (K.full || C.full).forEach(c => { if (!(c in out)) return; const g = new Map(); clubs.get(c).forEach((x, i) => { const d = byday.get(c)[i]; if (x[0] >= out[c].med * 1.2 && !x[4] && x[1] >= out[c].med * C.MIS) { if (!g.has(d)) g.set(d, []); g.get(d).push(x[1]); } });
+      const G = [...g.values()].filter(v => v.length >= 2); if (G.length < 10) return; const sw = sum(G.map(v => { const m = sum(v) / v.length; return sum(v.map(a => (a - m) ** 2)); })) / sum(G.map(v => v.length - 1));
+      const ms = G.map(v => sum(v) / v.length), mm = sum(ms) / ms.length, nb = sum(G.map(v => v.length)) / G.length, tau = sum(ms.map(m => (m - mm) ** 2)) / (ms.length - 1) - sw / nb;
+      today[c] = [tau > 0 ? pround(Math.min(30, Math.max(3, sw / tau)), 1) : 30, G.length, pround(Math.sqrt(sw), 1), pround(Math.sqrt(Math.max(tau, 0)), 1)]; });
+    if (!pp.length) throw new Error("no putts");
+    return { E, bunker, green: pround(sum(pp) / pp.length, 2), clubs: out, bag: BAG.filter(c => c in out), shots: rows.length, today, half, mishit: C.MIS }; };
+  LOCAL.caddieModel = caddie_model;
+  reg("caddie_model", caddie_model, D => Math.max(0, 1 - D.R.length));
+})();
+/* 把這台裝置上的資料（匯入的歷史＋桿弟記的場次，LOCAL.db()）算成各頁的圖，放進 REPORT.sections，boot.js 照常畫。
+   - 成績的四頁（REPORT.local）：網站本身沒有任何人的成績。一場都沒有時最上面一行「還沒有成績。先看作者的資料當範例，或用桿弟記第一場。」＋兩顆鍵（使用者 2026-12-18：不放編出來的範例卡片）；
+     資料不夠的圖寫「再記 N 場就會出現」。
+   - 看作者的資料（authorview.js）時，讀的是作者的檔，最上面一塊「正在看作者的資料」＋「回到原來的狀態」，場次最下面「用桿弟記你的第一場」。
+   - 桿弟頁：有自己的紀錄（或正在看作者的資料）就把「依紀錄」的模型換成算出來的（LOCAL.caddieModel，和 Python 的 caddie_model 同一套）；沒有的人照舊只有「我設定的距離」。 */
+(() => {
+  if (typeof REPORT === "undefined" || typeof LOCAL === "undefined") return;
+  const MIN_CLUB = 10, MIN_ROUNDS = 3, MIN_E = 10;
+  const PAGES = { "index.html": ["rounds"], "data.html": ["club-distance", "score-trend", "handicap", "score-par", "putt-count"], "more.html": LOCAL.MORE || [], "courses.html": ["courses"] };
+  const TITLES = { rounds: "場次", "club-distance": "各球桿擊球距離（碼）", "score-trend": "總桿的變化", handicap: "差點", "score-par": "各洞型每洞平均超出標準桿幾桿", "putt-count": "推桿：18 洞裡一推、兩推、三推各幾洞", courses: "打過的球場",
+    "putt-holes": "每月的推桿：18 洞裡幾洞一推、兩推、三推", "club-recent": "各球桿：最近 10 場與過去比較（碼）", "seq-cost": "一洞裡全揮桿失敗幾次與該洞成績", "mishit-trend": "每場的打壞率", "mishit-club": "各球桿的打壞率（按季）", "seq-club": "各球桿的成功與失敗（由前後擊球判斷）",
+    "seq-chain": "上一桿的結果會不會影響這一桿", chip: "切球之後還要幾桿進洞", "chip-once": "切球一次上果嶺的比例", "score-par-dist": "各洞型的成績分布", "length-par3": "三桿洞：洞長與成績", "length-par4": "四桿洞：洞長與成績", "length-par5": "五桿洞：洞長與成績",
+    blowup: "爆桿的洞多打在哪裡", "putt-trend": "每場推桿數（換算 18 洞）", "putt-share": "推桿佔總桿的比例", "putt-par": "各洞型的推桿數", "putt-approach": "上果嶺那一桿的距離與推桿數", "putt-course": "各球場的推桿數" };
+
+  /* ---- 桿弟頁：依紀錄的模型換成這台裝置算的 ---- */
+  const caddie = () => { const sec = (REPORT.sections || []).find(s => s.kind === "caddie"); if (!sec || !sec.model || !REPORT.cc || !REPORT.cc.cad) return;
+    const D = LOCAL.db(); if (!D.R.length) return;
+    const H = LOCAL.hist(), imported = Object.keys(H.rounds || {}).length > 0, M = sec.model;
+    /* 球袋：匯入歷史的人照網站設定的球袋（作者的 data/config.json，和原本的網站一樣）；只有桿弟紀錄的人用「我設定的距離」那張表裡的每一支桿 */
+    const bag = imported ? REPORT.cc.cad.bag : ((M.ref && M.ref.cat) || []).map(z => z[0]);
+    const m = LOCAL.caddieModel(D, { bag }), clubs = {}; Object.keys(m.clubs).forEach(c => { if (m.clubs[c].n >= MIN_CLUB) clubs[c] = m.clubs[c]; });
+    if (Object.keys(clubs).length < 3 || LOCAL.nRounds(D) < MIN_ROUNDS) return;   /* 記到三支桿各 10 桿以上、3 場以上才換；之前照舊用「我設定的距離」 */
+    M.clubs = clubs; M.bag = m.bag.filter(c => c in clubs); M.today = {}; Object.keys(m.today).forEach(c => { if (c in clubs) M.today[c] = m.today[c]; }); M.shots = m.shots;
+    if (LOCAL.nRounds(D) >= MIN_E && "FRT".split("").every(g => m.E[g] && m.E[g].length)) { M.E = m.E; M.green = m.green; M.bunker = m.bunker; }   /* 「還要幾桿」的表：自己的場次夠多才換，不然用網站內建的 */
+    if (H.cad) { M.lat = H.cad.lat || {}; M.cov = H.cad.cov || {}; if (H.cad.latr) M.latr = H.cad.latr; if (H.cad.covr) M.covr = H.cad.covr; }
+    M.device = 1; };
+  if (REPORT.page === "caddie.html") { try { caddie(); } catch (e) { console.error("local caddie", e); } }
+
+  if (!REPORT.local) return;
+  if (typeof AV !== "undefined" && AV.on() && !AV.hist()) AV.heal();   /* 開關開著、暫存的檔不見了：背景重新下載 */
+  const av = !!LOCAL.avOn();
+  let D; try { D = LOCAL.db(); } catch (e) { console.error("LOCAL.db", e); D = LOCAL.makeDb([]); }
+  const n = D.R.length; REPORT.meta = REPORT.meta.replace(/^(v[^・]*)/, "$1・" + (av ? "作者的資料 " : "這台裝置 ") + n + " 場");
+  const ids = PAGES[REPORT.page] || [], NS = REPORT.navshort || {}, out = [], X = { note: "", data: [], table: { head: [], rows: [] } };
+  if (av) out.push(Object.assign({ id: "av", title: "", short: "", kind: "avtop" }, X));
+  else if (!n) out.push(Object.assign({ id: "first", title: "", short: "", kind: "lempty" }, X));
+  ids.forEach(id => { const S = LOCAL.SECTIONS[id], base = { id, title: TITLES[id] || id, short: NS[id] || TITLES[id] || id, note: "", data: [], table: { head: [], rows: [] } };
+    if (id === "rounds" && !n) return;
+    const need = S ? S.need(D) : 1; if (need > 0) { out.push(Object.assign(base, { kind: "need", need })); return; }
+    try { const sec = S.f(D, REPORT.targets || {}); sec.short = NS[id] || sec.title; out.push(sec); } catch (e) { console.error(id, e); out.push(Object.assign(base, { kind: "need", need: 0 })); } });
+  if (av && REPORT.page === "index.html") out.push(Object.assign({ id: "mine", title: "", short: "", kind: "lmine" }, X));   /* 看作者的資料時：場次最下面一顆，馬上可以開始記自己的 */
+  REPORT.sections = out;
+})();
+DRAW.need = (sec, host) => { const b = h("div", "lneed", host); h("b", "", b, sec.need ? `再記 ${sec.need} 場就會出現` : "場次還不夠，這張圖算不出來"); };
+/* 一場都沒有（也沒在看作者的資料）：一行說明＋兩顆鍵（使用者 2026-12-18：「看作者的資料」就是範例，第一次來的人要一眼看懂） */
+DRAW.lempty = (sec, host) => { const b = h("div", "lfirst", host); h("p", "", b, "還沒有成績。先看作者的資料當範例，或用桿弟記第一場。"); const row = h("div", "lfr", b); if (typeof AV !== "undefined") AV.button(row, "go", REPORT.page); const a = h("a", "go2", row, "用桿弟記第一場 ›"); a.href = "caddie.html"; };
+DRAW.lmine = (sec, host) => { const b = h("div", "lfirst lmine", host), row = h("div", "lfr", b), a = h("a", "go", row, "用桿弟記你的第一場 ›"); a.href = "caddie.html"; };
 DRAW.heat = (sec, host) => {
   const d = sec.data, W = wide(host, 560, 640), rh = 50, m = { l: 118, r: 16, t: 34, b: 62 }, H = m.t + rh * d.rows.length + m.b;
   const cw = (W - m.l - m.r) / d.cols.length, peak = Math.max(...d.cols.flatMap(c => c.p));
@@ -1315,12 +1760,7 @@ let holeBtn = null, prevB = null, nextB = null; const top = h("div", "cad-top"),
 };
 
 DRAW.roundlist = (sec0, host) => {
-  /* 讀誰的資料（使用者 2026-12-16，docs/guide/open_use.md 第二步）：我的＝這支手機上桿弟記的每一場（myrounds.js）、範例＝網站上作者的；只換讀的來源，不刪資料 */
-  const SRC = typeof MYR !== "undefined" && REPORT.cc ? MYR.src() : "demo", MINE = SRC === "mine" ? MYR.rounds() : null;
-  if (!render.hooked) { render.hooked = 1; addEventListener("mi-src", () => render()); }   /* 「我的｜範例」在最上面「場次｜數據｜球場」那一排的右邊（myrounds.js） */
-  if (MINE && !MINE.length) { const e = h("div", "srcempty", host); h("b", "", e, "用桿弟記完一場、按「儲存這一場」，這裡就會出現"); const a = h("a", "", e, "打開桿弟 ›"); a.href = "caddie.html"; return; }
-  const sec = MINE ? Object.assign({}, sec0, { data: MINE }) : sec0;
-
+  const sec = sec0;
   // 計分卡：一眼看出每一洞的結果。框的畫法照一般計分卡：圓圈 Birdie、單框 Bogey、雙框 Double、+3 以上塗滿；下面的點是推桿數
   const mark = dv => dv <= -2 ? "eagle" : dv === -1 ? "birdie" : dv === 0 ? "" : dv === 1 ? "bogey" : dv === 2 ? "dbl" : "blow";
   const nineLab = (a, b) => a === 1 && b === 9 ? "OUT" : a === 10 && b === 18 ? "IN" : `${a}–${b}`;
@@ -1516,7 +1956,7 @@ DRAW.plan = (sec, host) => {
 const MIBK = (() => {
   const APP = "mi-golf-backup", FMT = 1, LAST = "mi-backup-last", STATE = "mi-backup-state", DAY = 86400000;
   /* 不包的鍵：只對今天有效的狀態、這台裝置自己的暫存、除錯用的；其他 mi-* 一律包（之後新加的設定自動帶到） */
-  const SKIP = { "mi-backup-last": "備份本身的時間（這台裝置的）", "mi-backup-state": "提醒的狀態（這台裝置的）", "mi-backup-ask": "問過的紀錄",
+  const SKIP = { "mi-av": "正在看作者的資料（只是讀的來源，不是自己的資料）", "mi-av-data": "作者的資料暫存（網站上就有）", "mi-backup-last": "備份本身的時間（這台裝置的）", "mi-backup-state": "提醒的狀態（這台裝置的）", "mi-backup-ask": "問過的紀錄",
     "mi-caddie": "上次看的球場和洞（今天的狀態）", "mi-caddie-mode": "今天的模式", "mi-caddie-force": "今天手動選的洞", "mi-caddie-start": "今天從第幾洞開打", "mi-caddie-round": "今天選的場次", "mi-caddie-combo": "今天的前後九",
     "mi-caddie-view": "預覽的練習紀錄（不算成績）", "mi-caddie-track": "舊版暫存", "mi-caddie-sim": "舊版暫存",
     "mi-res": "上次看的成績分頁", "mi-persist": "瀏覽器同不同意保留資料（這台裝置的）",
@@ -1553,7 +1993,8 @@ const MIBK = (() => {
      按過儲存的時間（mi-caddie-saved：{"日期|球場": ISO}）兩邊合起來、取晚的 */
   const rStamp = r => { let m = 0; Object.values((r && r.holes) || {}).forEach(x => { if (!x) return; m = Math.max(m, +x.st || 0); (Array.isArray(x.shots) ? x.shots : Array.isArray(x.s) ? x.s : []).forEach(z => { m = Math.max(m, z && +z.t || 0); }); }); return m; };
   const byKey = pick => (a, b) => { const A = J(a), B = J(b); if (!A || typeof A !== "object" || Array.isArray(A)) return b; if (!B || typeof B !== "object" || Array.isArray(B)) return a; const o = Object.assign({}, A); Object.keys(B).forEach(k => { o[k] = k in A ? pick(A[k], B[k]) : B[k]; }); return JSON.stringify(o); };
-  const mergers = { "mi-caddie-log": mergeLog, "mi-caddie-rounds": byKey((a, b) => rStamp(b) > rStamp(a) || (rStamp(b) === rStamp(a) && Object.keys((b && b.holes) || {}).length > Object.keys((a && a.holes) || {}).length) ? b : a), "mi-caddie-saved": byKey((a, b) => String(b || "") > String(a || "") ? b : a), "mi-caddie-btnraw": byKey((a, b) => b || a) };
+  const mergers = { "mi-caddie-log": mergeLog, "mi-caddie-rounds": byKey((a, b) => rStamp(b) > rStamp(a) || (rStamp(b) === rStamp(a) && Object.keys((b && b.holes) || {}).length > Object.keys((a && a.holes) || {}).length) ? b : a), "mi-caddie-saved": byKey((a, b) => String(b || "") > String(a || "") ? b : a), "mi-caddie-btnraw": byKey((a, b) => b || a),
+    "mi-hist": (a, b) => { const A = J(a), B = J(b); if (!A || !A.rounds) return b; if (!B || !B.rounds) return a; return JSON.stringify(typeof LOCAL !== "undefined" ? LOCAL.mergeHist(A, B) : B); } };
   const uaShort = () => { const u = navigator.userAgent || "", dev = /iPhone/.test(u) ? "iPhone" : /iPad/.test(u) ? "iPad" : /Android/.test(u) ? "Android" : /Mac/.test(u) ? "Mac" : /Windows/.test(u) ? "Windows" : /Linux/.test(u) ? "Linux" : "其他", br = /CriOS|Chrome/.test(u) && !/Edg/.test(u) ? "Chrome" : /Edg/.test(u) ? "Edge" : /FxiOS|Firefox/.test(u) ? "Firefox" : /Safari/.test(u) ? "Safari" : "其他", os = (/OS (\d+)[_.](\d+)/.exec(u) || /Android (\d+)/.exec(u) || []).slice(1).join("."); return dev + (os ? " " + os : "") + " " + br; };
   const sigNow = () => { const R = roundsOf(get), a = []; Object.keys(R.live).sort().forEach(d => { if (nHoles(R.live[d])) a.push("L" + d + ":" + stamp(R.live[d]) + ":" + nHoles(R.live[d])); }); Object.keys(R.post).sort().forEach(d => { if (nHoles(R.post[d])) a.push("P" + d + ":" + stamp(R.post[d]) + ":" + nHoles(R.post[d])); }); return { n: a.length, s: a.join("|") + "#" + (get("mi-caddie-ref") || "") + "#" + (get("mi-caddie-route") || "") }; };
   const state = () => J(get(STATE)) || {}, setState = o => put(STATE, JSON.stringify(o));
@@ -1566,13 +2007,18 @@ const MIBK = (() => {
     try { const f = new File([txt], fn, { type: "application/json" }); if (!opt.download && navigator.canShare && navigator.canShare({ files: [f] }) && navigator.share) return navigator.share({ files: [f], title: fn }).then(() => { done(); return { ok: true, how: "share", name: fn, n: Object.keys(o.keys).length }; }, e => (e && e.name === "AbortError") ? { ok: false, how: "cancel", name: fn } : down()); } catch (e) {}
     return Promise.resolve(down()); };
   /* 檢查檔案；回傳 { err } 或 { o, items, date } */
-  const check = txt => { let o = null; try { o = JSON.parse(txt); } catch (e) { return { err: "讀不懂這個檔案，不是備份檔" }; } if (!o || typeof o !== "object") return { err: "讀不懂這個檔案，不是備份檔" }; if (o.app === "mi-caddie-log") return { err: "這是桿弟的「匯出檔案」，不是備份檔" }; if (o.app !== APP || !o.keys || typeof o.keys !== "object") return { err: "這不是這個網站的備份檔" }; if (!(+o.fmt >= 1)) return { err: "這不是這個網站的備份檔" }; if (+o.fmt > FMT) return { err: "這是新版網站做的備份，請先重新載入網頁再匯入" };
+  /* 新版（2026-12-18）：scripts/export_personal.py 匯出的「完整歷史」檔（app = mi-golf-history）也從這裡放進來：變成 mi-hist，同一場（日期｜球場）以新的為準、手機上有檔案沒有的不刪 */
+  const hist = o => { if (typeof LOCAL === "undefined") return { err: "這一版的網頁還不能匯入歷史成績，請重新載入" }; let H; try { H = LOCAL.fromFile(o); } catch (e) { return { err: "這個歷史成績檔讀不懂" }; }
+    const ds = Object.values(H.rounds).map(r => r.r[1]).sort(); if (!ds.length) return { err: "這個歷史成績檔是空的，沒有可以放回來的資料" };
+    const t = Date.parse(o.exported); return { o, label: "歷史成績檔", K: { "mi-hist": JSON.stringify(H) }, items: [ds.length + " 場成績（" + ds[0] + " 至 " + ds[ds.length - 1] + "）"], date: isFinite(t) ? md(t) : "", year: isFinite(t) ? new Date(t).getFullYear() : 0 }; };
+  const check = txt => { let o = null; try { o = JSON.parse(txt); } catch (e) { return { err: "讀不懂這個檔案，不是備份檔" }; } if (!o || typeof o !== "object") return { err: "讀不懂這個檔案，不是備份檔" }; if (o.app === "mi-golf-history") return hist(o); if (o.app === "mi-caddie-log") return { err: "這是桿弟的「匯出檔案」，不是備份檔" }; if (o.app !== APP || !o.keys || typeof o.keys !== "object") return { err: "這不是這個網站的備份檔" }; if (!(+o.fmt >= 1)) return { err: "這不是這個網站的備份檔" }; if (+o.fmt > FMT) return { err: "這是新版網站做的備份，請先重新載入網頁再匯入" };
     const K = {}; Object.keys(o.keys).forEach(k => { if (typeof k === "string" && k.startsWith("mi-") && !(k in SKIP) && typeof o.keys[k] === "string") K[k] = o.keys[k]; }); if (!Object.keys(K).length) return { err: "這個備份檔是空的，沒有可以放回來的資料" };
     const items = [], has = k => k in K, R = roundsOf(k => K[k] == null ? null : K[k]), nR = countRounds(R); let rest = Object.keys(K).length;
     const take = (cond, txt2, ks) => { if (!cond) return; items.push(txt2); rest -= ks.filter(has).length; };
     take(has("mi-caddie-ref"), "各桿距離", ["mi-caddie-ref"]);
     { const a = J(K["mi-caddie-rounds"]); take(has("mi-caddie-rounds"), (a && typeof a === "object" ? Object.keys(a).length : 0) + " 場成績", ["mi-caddie-rounds", "mi-caddie-saved", "mi-src"]); }
     take(ROUNDS.some(has), nR + " 場桿弟紀錄", ROUNDS);
+    { const a = J(K["mi-hist"]); take(has("mi-hist"), (a && a.rounds ? Object.keys(a.rounds).length : 0) + " 場歷史成績", ["mi-hist"]); }
     take(has("mi-caddie-route"), "桿弟預設路線", ["mi-caddie-route"]);
     take(has("mi-caddie-photo"), "桿弟設定", ["mi-caddie-photo"]);
     { const a = J(K["mi-caddie-log"]); take(has("mi-caddie-log"), "桿弟測試紀錄 " + (Array.isArray(a) ? a.length : 0) + " 筆", ["mi-caddie-log"]); }
@@ -1586,13 +2032,13 @@ const MIBK = (() => {
     let bad = 0; Object.keys(plan).forEach(k => { if (plan[k] == null) return; if (!put(k, plan[k])) bad++; });
     const st = state(); if (!st.first) st.first = now(); setState(st); return { n: Object.keys(plan).length, bad }; };
   const askOnce = id => { const A = J(get("mi-backup-ask")) || {}; if (A[id]) return false; A[id] = now(); const ks = Object.keys(A).sort((a, b) => A[a] - A[b]); while (ks.length > 30) delete A[ks.shift()]; put("mi-backup-ask", JSON.stringify(A)); return true; };
-  const card = host => { const box = h("div", "bk-box", host); h("h3", "bk-h", box, "資料與備份"); const row = h("div", "bk-row", box), bE = h("button", "bk-b go", row, "匯出備份"), bI = h("button", "bk-b", row, "匯入備份"), last = h("div", "bk-last", box), msg = h("div", "bk-msg", box), conf = h("div", "bk-conf", box); bE.type = bI.type = "button"; conf.hidden = true;
+  const card = host => { const box = h("div", "bk-box", host); box.id = "backup"; h("h3", "bk-h", box, "資料與備份"); const row = h("div", "bk-row", box), bE = h("button", "bk-b go", row, "匯出備份"), bI = h("button", "bk-b", row, "匯入備份"), last = h("div", "bk-last", box), msg = h("div", "bk-msg", box), conf = h("div", "bk-conf", box); bE.type = bI.type = "button"; conf.hidden = true;
     const fin = h("input", "", box); fin.type = "file"; fin.accept = ".json,application/json"; fin.hidden = true;
     const paintLast = () => { const t = lastT(); last.textContent = t ? "上次備份：" + md(t) : "還沒備份過"; }; paintLast();
     const say = (t, bad) => { msg.textContent = t; msg.classList.toggle("bad", !!bad); };
     bE.addEventListener("click", () => { say(""); doExport({ reason: "about" }).then(r => { if (r.ok) { paintLast(); say(r.how === "share" ? "已交給分享選單：" + r.name : "已下載 " + r.name); } else say("沒有存"); }).catch(() => say("匯出失敗，再按一次", true)); });
     bI.addEventListener("click", () => { say(""); conf.hidden = true; fin.value = ""; fin.click(); });
-    fin.addEventListener("change", () => { const f = fin.files && fin.files[0]; if (!f) return; if (f.size > 20e6) { say("檔案太大，不是備份檔", true); return; } const rd = new FileReader(); rd.onerror = () => say("讀不到這個檔案", true); rd.onload = () => { const c = check(String(rd.result || "")); if (c.err) { say(c.err + "，什麼都沒有改", true); return; } conf.replaceChildren(); conf.hidden = false; h("div", "bk-ct", conf, "備份檔（" + (c.year && c.year !== new Date(now()).getFullYear() ? c.year + "/" : "") + c.date + " 匯出）裡有"); const ul = h("ul", "bk-list", conf); c.items.forEach(x => h("li", "", ul, x)); const fb = h("div", "bk-row", conf), ok = h("button", "bk-b go", fb, "放回來"), cx = h("button", "bk-b", fb, "取消"); ok.type = cx.type = "button";
+    fin.addEventListener("change", () => { const f = fin.files && fin.files[0]; if (!f) return; if (f.size > 20e6) { say("檔案太大，不是備份檔", true); return; } const rd = new FileReader(); rd.onerror = () => say("讀不到這個檔案", true); rd.onload = () => { const c = check(String(rd.result || "")); if (c.err) { say(c.err + "，什麼都沒有改", true); return; } conf.replaceChildren(); conf.hidden = false; h("div", "bk-ct", conf, (c.label || "備份檔") + "（" + (c.year && c.year !== new Date(now()).getFullYear() ? c.year + "/" : "") + c.date + " 匯出）裡有"); const ul = h("ul", "bk-list", conf); c.items.forEach(x => h("li", "", ul, x)); const fb = h("div", "bk-row", conf), ok = h("button", "bk-b go", fb, "放回來"), cx = h("button", "bk-b", fb, "取消"); ok.type = cx.type = "button";
       try { conf.scrollIntoView({ block: "nearest", behavior: "smooth" }); } catch (e) {} cx.addEventListener("click", () => { conf.hidden = true; conf.replaceChildren(); say("沒有改"); });
       ok.addEventListener("click", () => { const r = apply(c.K); conf.hidden = true; say(r.bad ? "有 " + r.bad + " 項放不回去（手機空間不夠）" : "放回來了，重新載入…", !!r.bad); if (!r.bad) setTimeout(() => location.reload(), 600); }); }; rd.readAsText(f); });
     return box; };
@@ -1669,6 +2115,8 @@ DRAW.about = (sec, host) => {
   if (d.suffix) h("span", "ab-suf", nm, d.suffix);
   if (d.title) h("div", "ab-title", id, d.title);
   if (d.intro) h("p", "ab-intro", box, d.intro);
+  /* 看作者的資料（使用者 2026-12-18）：作者真實、長期的紀錄當範例；只換成績頁和桿弟「依紀錄」讀的來源，不碰這台裝置自己的資料 */
+  if (typeof AV !== "undefined") { const av = h("div", "ab-av", box); if (AV.on()) { const r = h("div", "on", av); h("span", "", r, "正在看作者的資料" + (AV.extent() ? "・" + AV.extent() : "")); const x = h("button", "", r, "回到原來的狀態"); x.type = "button"; x.addEventListener("click", AV.stop); } else AV.button(av, "", "index.html"); }
   if ((d.career || []).length) { h("h3", "ab-h", box, "資歷"); const ul = h("ul", "ab-list", box); d.career.forEach(x => h("li", "", ul, x)); }
   const ct = h("div", "ab-links", box);
   const row = (icon, label, text, href) => { const a = h("a", "ab-link", ct); a.href = href; if (/^https?:/.test(href)) { a.target = "_blank"; a.rel = "noopener"; } h("span", "ab-ic", a, icon); const t = h("span", "ab-lt", a); h("span", "ab-lk", t, label); h("span", "ab-lv", t, text); h("span", "ab-go", a, "›"); };
@@ -1701,12 +2149,12 @@ function render() {
   const showNav = REPORT.sections.length > 6; nav.style.display = showNav ? "" : "none";   /* 圖少的頁不放目錄（數據 5 張，往下滑就看完；更多分析 19 張才需要） */
   for (const sec of REPORT.sections) {
     if (showNav) { const a = h("a", "", nav, sec.short || sec.title); a.href = "#" + sec.id; }
-    const s = h("section", sec.kind === "roundlist" || sec.kind === "courses" || sec.kind === "caddie" || sec.kind === "swing" || sec.kind === "about" ? "solo" : "", main); s.id = sec.id;
-    h("h2", "", s, sec.title);
+    const s = h("section", ["roundlist", "courses", "caddie", "swing", "about", "avtop", "lempty", "lmine"].includes(sec.kind) ? "solo" : "", main); s.id = sec.id;
+    if (sec.title) h("h2", "", s, sec.title);
     const host = h("div", "chart", s);
     if (!DRAW[sec.kind]) { host.textContent = "場次還不夠，這一頁的統計算不出來。多打幾場再回來看。"; } else { try { DRAW[sec.kind](sec, host); } catch (e) { host.textContent = sec.kind === "caddie" ? "桿弟需要更多場次的擊球紀錄才能給建議（大約 5 場以上）。" : "這張圖畫不出來（資料不足）"; console.error(sec.id, e); } }
     if (host.classList.contains("scroll")) { const hint = h("div", "hint", null, "↔ 可左右滑動"); host.before(hint); }
-    if (sec.kind === "caddie" || sec.kind === "swing" || sec.kind === "about") continue;
+    if (sec.kind === "caddie" || sec.kind === "swing" || sec.kind === "about" || sec.kind === "need" || sec.kind === "avtop" || sec.kind === "lempty" || sec.kind === "lmine") continue;   /* 「再記 N 場」、看作者的資料、一場都沒有的提示沒有數字表 */
     const det = h("details", "", s); h("summary", "", det, sec.table.head.length ? "數字表與計算方式" : "說明"); h("p", "note", det, sec.note);
     const t = h("table", "", det), hr = h("tr", "", t);
     sec.table.head.forEach(label => h("th", "", hr, label));
@@ -1714,6 +2162,7 @@ function render() {
   }
 }
 render();
+try { if (typeof AV !== "undefined") AV.bar(); } catch (e) {}   /* 看作者的資料時，成績以外的頁最上面一條細的（成績四頁是 local_ui.js 放的那一塊） */
 let rt, lastW = innerWidth;   // 手機捲動時網址列收合也會觸發 resize，只有寬度真的變了才重畫
 addEventListener("resize", () => { if (innerWidth === lastW || document.querySelector(".sw-wrap")) return; lastW = innerWidth; clearTimeout(rt); rt = setTimeout(render, 150); });
 try { if (navigator.storage && navigator.storage.persist) navigator.storage.persisted().then(p => p ? true : navigator.storage.persist()).then(p => { try { localStorage.setItem("mi-persist", p ? "1" : "0"); } catch (e) {} }).catch(() => {}); } catch (e) {}   /* 所有頁：向瀏覽器要求這個網站的資料不要自動清（桿弟設定與紀錄、影片庫），使用者 2026-12-16 */
