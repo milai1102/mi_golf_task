@@ -106,7 +106,8 @@ def _dist_m(a, b): return math.hypot((a[1] - b[1]) * _mlon((a[0] + b[0]) / 2), (
 
 def model_cad(index):
     """和瀏覽器（coursedata.js 的 toCaddie）同一套：每座球場的分區、每一洞的 h、par、tee、pin（像素）、k、ll、pll。
-    沒有位置的洞只有 h、par、yd（給 my_course_table：洞長照計分卡、沒有旗桿）。"""
+    沒有位置的洞只有 h、par、yd（給 my_course_table：洞長照計分卡、沒有旗桿）。有位置的洞也帶 yd（發球台那一行的 yd → 計分卡，和 coursedata.js 一樣）：
+    洞長照計分卡（site_round.hole_len_m，#369），「成績→我的」和 Python 的場次才會一樣。"""
     out = []
     for x in index:
         M = _head(open(os.path.join(MODEL_DIR, x["s"] + ".txt"), encoding="utf-8").read()); labs = [n["label"] for n in M["nines"]] or [""]
@@ -117,7 +118,7 @@ def model_cad(index):
                 t, p = H["tee"][0], H["pin"][0]
                 if "frame" in H: ll = _frame_ll(H["frame"], int(H["fat"].get("size", 730))); k = float(H["fat"]["k"])
                 else: k = round(max(0.3, _dist_m(t, p) / YD / 540), 4); ll = _aim_ll(t, p, k)
-                Ls[j]["holes"].append({"h": H["n"], "par": H["par"] or 4, "k": k, "ll": ll, "pll": p, "tee": [round(v) for v in _px(ll, *t)], "pin": [round(v) for v in _px(ll, *p)]})
+                Ls[j]["holes"].append({"h": H["n"], "par": H["par"] or 4, "yd": H.get("yd") or _card(M, H), "k": k, "ll": ll, "pll": p, "tee": [round(v) for v in _px(ll, *t)], "pin": [round(v) for v in _px(ll, *p)]})
             else: Ls[j]["holes"].append({"h": H["n"], "par": H["par"] or 4, "yd": _card(M, H) or H.get("yd")})
         Ls = [L for L in Ls if L["holes"]]
         if Ls: out.append({"short": x["s"], "name": x["nm"], "layouts": Ls})
