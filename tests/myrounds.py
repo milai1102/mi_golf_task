@@ -1,5 +1,5 @@
-# 成績頁只看這台裝置上的資料（新版 2026-12-18，先不上線；原本 2026-12-16 的「我的｜範例」拿掉了）：
-# ① 沒有任何紀錄：場次是兩張標「範例」的卡片＋「用桿弟記下你的第一場」；數據頁每張都是「再記 N 場就會出現」；沒有「我的｜範例」。
+# 成績頁只看這台裝置上的資料（2026-12-18 上線；原本 2026-12-16 的「我的｜範例」拿掉了）：
+# ① 沒有任何紀錄：場次最上面一行「還沒有成績…」＋「看作者的資料」「用桿弟記第一場」、沒有卡片；數據頁每張都是「再記 N 場就會出現」；沒有「我的｜範例」。
 # ② 塞入桿弟的紀錄（從 data/raw/caddie/ 轉回手機上的格式，只在測試裡產生）：沒按「儲存這一場」不列（還是範例）；按過的只列這兩場、範例完全不見，
 #    卡片的總桿、推桿、每洞桿數和 Python 算的同一場一樣（tests/local_ref.py）；存了一份到 mi-caddie-rounds。
 # ③ 桿弟頁打開也會存一份，桿弟自己的紀錄不動、沒有 JS 錯誤。
@@ -44,18 +44,18 @@ async def main():
         pg = await ctx.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e))); pg.on("console", lambda m: errs.append(m.text[:200]) if m.type == "error" and "Failed to load resource" not in m.text else None)
         cards = "()=>document.querySelectorAll('#rounds .rcard').length"
         # ① 沒有紀錄
-        await pg.goto(BASE + "index.html"); await pg.evaluate("()=>localStorage.clear()"); await pg.reload(); await pg.wait_for_selector("#rounds .rcard"); await pg.wait_for_timeout(300)
-        st = await pg.evaluate("()=>({n:document.querySelectorAll('#rounds .rcard').length, tag:[...document.querySelectorAll('#rounds .rcard')].every(c=>c.textContent.includes('範例')), first:!!document.querySelector('.lfirst a[href=\"caddie.html\"]'), sw:!!document.querySelector('.srcsw2')})")
-        check("沒有紀錄：兩張範例卡片＋記第一場、沒有我的｜範例", st == {"n": 2, "tag": True, "first": True, "sw": False}, st)
+        await pg.goto(BASE + "index.html"); await pg.evaluate("()=>localStorage.clear()"); await pg.reload(); await pg.wait_for_selector(".lfirst"); await pg.wait_for_timeout(300)
+        st = await pg.evaluate("()=>({n:document.querySelectorAll('#rounds .rcard').length, first:!!document.querySelector('.lfirst a[href=\"caddie.html\"]'), av:!!document.querySelector('.lfirst button.go'), sw:!!document.querySelector('.srcsw2')})")
+        check("沒有紀錄：一行說明＋看作者的資料＋記第一場、沒有卡片、沒有我的｜範例", st == {"n": 0, "first": True, "av": True, "sw": False}, st)
         await pg.screenshot(path=O + "1empty.png")
         await pg.goto(BASE + "data.html"); await pg.wait_for_timeout(400)
         t = await pg.evaluate("()=>[...document.querySelectorAll('.lneed b')].map(b=>b.textContent)")
         check("數據頁：每張都是「再記 N 場就會出現」", len(t) == 5 and all("再記" in x for x in t), t)
         # ② 有桿弟紀錄
         await pg.goto(BASE + "index.html"); await pg.evaluate("(d)=>{localStorage.clear();localStorage.setItem('mi-caddie-days',JSON.stringify(d));}", DAYS); await pg.reload(); await pg.wait_for_timeout(500)
-        check("沒按「儲存這一場」的不列（還是範例）", await pg.evaluate("()=>!!document.querySelector('.lfirst')") and await pg.evaluate(cards) == 2)
+        check("沒按「儲存這一場」的不列（還是空的）", await pg.evaluate("()=>!!document.querySelector('.lfirst')") and await pg.evaluate(cards) == 0)
         await pg.evaluate("()=>{localStorage.setItem('mi-caddie-saved',JSON.stringify({'2026-12-01|楊梅':'x','2026-12-15|第一':'x'}));}"); await pg.reload(); await pg.wait_for_timeout(500)
-        q = await pg.evaluate("()=>[!!document.querySelector('.lfirst,.lsmp'), document.body.innerText.includes('範例')]"); check("有紀錄：範例完全不見", q == [False, False], q)
+        q = await pg.evaluate("()=>[!!document.querySelector('.lfirst,.lsmp'), document.body.innerText.includes('範例')]"); check("有紀錄：那一行不見", q == [False, False], q)
         got = await pg.evaluate("()=>[...document.querySelectorAll('#rounds .rcard')].map(c=>[c.querySelector('.rdate').textContent,c.querySelector('.rname').textContent,+c.querySelector('.rtot b').textContent,c.querySelector('.rstk b').textContent,[...c.querySelectorAll('.rsc .c b')].map(x=>x.textContent).join(',')])")
         check("2 場、最新在上", len(got) == 2 and got[0][0] == "12/15", got)
         for g, r in zip(got, sorted(PICK, key=lambda r: r["date"], reverse=True)):
