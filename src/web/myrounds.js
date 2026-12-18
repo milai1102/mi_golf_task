@@ -85,7 +85,7 @@ const MYR = (() => {
       ms.forEach(m => { if (m.haz) m.dist = null; }); ms.forEach((m, j) => { if (m.est) { m.dist = null; if (j) ms[j - 1].dist = null; } });
       const pen0 = ms.reduce((t, m) => t + m.pen, 0), pen = pen0 || null, unrec = Math.max(st - ms.length - (pen || 0) - v.putts, 0);
       let fw = null; if (p >= 4 && ms.length >= 2 && ms[1].lie && ms[0].s && ms[1].s && pin) { if (ms[1].lie === "F") fw = "HIT"; else if (["R", "B", "W", "O1", "O2"].includes(ms[1].lie)) { const [y0, x0] = ms[0].s, [y1, x1] = ms[1].s, [yp, xp] = pin; fw = (xp - x0) * (y1 - y0) - (yp - y0) * (x1 - x0) > 0 ? "RIGHT" : "LEFT"; } }
-      he[seq] = +v.ed || 0; tot += st; par += p; nsh += ms.length; adj += Math.min(st, p + 4);
+      he[seq] = +v.ed || Math.max(+v.st || 0, ...(Array.isArray(v.shots) ? v.shots : Array.isArray(v.s) ? v.s : []).map(z => z && +z.t || 0)); tot += st; par += p; nsh += ms.length; adj += Math.min(st, p + 4);
       Hr.push([seq, h, lname, p, st, st - p, v.putts, "manual", unrec, pen, fw, lenM || null, lenM ? pround(lenM * YD) : null, ms.length, v.on, v.steps == null || v.steps === "" ? null : +v.steps]);
       ms.forEach((m, j) => { const nx = ms[j + 1], el = nx ? (nx.lie ? LIE[nx.lie] || "Unknown" : "Unknown") : "Green", stype = j === 0 ? "TEE" : m.ps != null && m.ps <= 55 ? "CHIP" : "APPROACH";
         Sr.push([seq, j + 1, m.club, stype, LIE[m.lie] || "Unknown", el, m.dist, m.dist != null ? pround(m.dist * YD) : null, m.ps, m.pe, "site", null, m.haz]); });
