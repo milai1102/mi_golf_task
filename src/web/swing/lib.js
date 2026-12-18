@@ -2,7 +2,7 @@
      開相機錄的每一段，按停止就自動留一份在網頁自己的儲存空間（IndexedDB mi-swing-lib，寫在手機的硬碟上，關掉網頁還在），人留在相機畫面、馬上可以錄下一段。
      留的是整理好的檔案（不分段、第一格在第 0 秒，檔案裡寫了揮桿的位置 MIsw），所以之後存到相簿不用再處理、也不佔記憶體。
      另外記：錄影中算好的姿勢（點進去看時不用重掃）、幾桿、縮圖（第一桿上桿頂點那一格、照人的範圍裁，不是影片第一格）、有沒有存到相簿。
-     瀏覽頁面（相機左下角的縮圖、主畫面的「瀏覽影片」進來）：一張一張卡片，點了進原本的回看；進來時有還沒存到相簿的就問一次，一次交給分享選單。
+     瀏覽頁面（相機左下角的縮圖、主畫面的「瀏覽影片」進來）：一張一張卡片，點了進原本的回看；存到相簿在回看的「存檔」→「原始影片」（暫存區只留刪除，2026-12-18）。
      網頁讀不到相簿，所以瀏覽只看得到網頁自己這一份：存到相簿的過 libDays 天（預設 3）自動刪掉這一份，還沒存的不自動刪（刪了就真的沒了）。
      存不進去（無痕模式、空間滿了）不能弄丟剛錄的：先留在記憶體裡（卡片標「只在記憶體」），這次打開網頁的期間照樣看得到、存得了 ---- */
   /* ---- 影片庫的檔「長胖了」要修（使用者的 iPhone 2026-12-16 18:09 除錯紀錄）----
@@ -86,7 +86,7 @@
     ST.logMark = MILOG.mark(); try { await open(f, true); } catch (e) { console.error(e); dlog("影片庫開不了", String(e && e.message || e).slice(0, 80)); ST.libOpening = false; libShow(); return false; } ST.libOpening = false;
     if (ST.libCur === id && ST.vids.length) { const n = ST.items.filter(x => !x.whole).length; if (n !== m.n) LIB.patch(id, { n }); } return true; };
 
-  /* 刪掉一段影片前的確認（使用者 2026-12-16：錄錯的要能直接刪）。瀏覽頁長按卡片、選取→刪除用（回看的「刪除整段」2026-12-17 拿掉）；還沒存到相簿的多一行提醒。
+  /* 刪掉一段影片前的確認（使用者 2026-12-16：錄錯的要能直接刪）。瀏覽頁長按卡片、選取→刪除、回看的「存檔」→「刪除這段影片」（2026-12-18 放回來）都用；還沒存到相簿的多一行提醒。
      確定之後先停掉還在排隊算的（LIB.del 之後 patch 不會寫回、TJREC.after 看 LIB.dead 就停），再刪 */
   const libDelAsk = (host, m, done) => { root.querySelectorAll(".sw-lmodal").forEach(e => e.remove()); const mo = h("div", "sw-lmodal sw-ldel", host), c = h("div", "", mo); h("b", "", c, "確定刪除這段影片嗎？"); if (!m.saved) h("small", "", c, "這段還沒存到相簿，刪了就沒有了");
     const ok = h("button", "sw-lok", c, "刪除"), no = h("button", "sw-lno", c, "取消"); ok.type = no.type = "button"; no.addEventListener("click", () => mo.remove());
@@ -102,43 +102,25 @@
   const libOrigin = () => { ST.libCur = null; root.querySelectorAll(".sw-lib,.sw-lmodal").forEach(e => e.remove()); if (ST.libFrom === "cam" && libCamOn()) camera(); else empty(); };
   const libBack = () => { if (ST.libVia === "list") libShow(); else libOrigin(); };
   ST.libBack = libBack; ST.libOrigin = libOrigin;
-
-  /* 存到相簿（使用者 2026-12-16）：iPhone 只收「記憶體裡的檔」（直接交暫存區的檔，分享選單閃一下就關；v309 選一段也存不了），v308 一段一段讀進記憶體再交是存得起來的。
-     所以：按「存到相簿」→ 把選的段數盡量多讀進記憶體（一批最多 libMemMB，預設 250 MB：比這大的一段自己一批。v311 一次交兩段 479 MB，第一次存好、再存就把網頁撐掉；一段 400 MB 一段一段交連存七段都沒事（v308））→「N 段準備好了」按一次 → 一次交出這一批；
-     還有剩的自動讀下一批、再按一次。一批被拒絕就把上限減半（mi-swing-memmb）再讀 */
-  const libMemMB = () => { const d = (SWING.CFG && SWING.CFG.libMemMB) || 250; let n = d; try { n = Math.min(d, +localStorage.getItem("mi-swing-memmb") || d); } catch (e) {} return Math.max(50, n); };
-  const libSave = (ms, ask, fin, note) => { const total = ms.length, MB = 1048576; let q = ms.slice(), doneN = 0;
-    const desk = !!(window.matchMedia && matchMedia("(hover: hover) and (pointer: fine)").matches);
-    const dl1 = f => { const a = document.createElement("a"), u = URL.createObjectURL(f); a.href = u; a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); };
-    const mark = ms2 => { const now = Date.now(); ms2.forEach(m => { LIB.patch(m.id, { saved: now }); m.saved = now; }); doneN += ms2.length; q = q.filter(m => ms2.indexOf(m) < 0); };
-    const end = () => (ST.crumb("完成"), fin)(doneN === total ? `已存 ${doneN} 段` : doneN ? `已存 ${doneN} 段，其他沒有存` : "沒有存");
-    if (desk || !navigator.share) { (async () => { for (const m of q.slice()) { const f = await LIB.file(m.id); if (f) { dl1(f); mark([m]); await new Promise(r => setTimeout(r, 500)); } } dlog("存到相簿", { dl: doneN }); end(); })(); return; }
-    const batch = async () => { if (!q.length) return end(); const cap = libMemMB() * MB, pick = []; let sum = 0;
-      for (const m of q) { const sz = m.size || 0; if (pick.length && sum + sz > cap) break; pick.push(m); sum += sz; }
-      const files = [], got = [], t0 = performance.now(); ST.crumb("開始存檔", Math.round(sum / MB)); freeMem();
-      for (let i = 0; i < pick.length; i++) { const m = pick[i]; if (note) note(`讀取中（${i + 1}／${pick.length} 段・${Math.round(sum / MB)} MB）…`);
-        try { const src = await LIB.file(m.id); if (src) { files.push(await toMem(src)); got.push(m); ST.crumb("讀進記憶體", i + 1); } else q = q.filter(x => x !== m); } catch (e) { dlog("讀進記憶體失敗", String(e && (e.name || e.message) || e).slice(0, 60)); q = q.filter(x => x !== m); } }
-      if (note) note(""); const mb = Math.round(files.reduce((x, f) => x + f.size, 0) / MB); dlog("讀進記憶體", { n: files.length, mb, ms: Math.round(performance.now() - t0), cap: libMemMB() });
-      if (!files.length) return q.length ? batch() : end();
-      const rest = q.length - got.length, lab = rest ? `${files.length} 段準備好了（${mb} MB）・之後還有 ${rest} 段` : `${files.length} 段準備好了（${mb} MB）`;
-      ask(lab, "存到相簿", () => { const t = performance.now(); ST.crumb("交給分享", files.length); navigator.share({ files }).then(() => { ST.crumb("完成"); dlog("存到相簿", { ok: files.length, mb, mem: 1, ms: Math.round(performance.now() - t) }); files.length = 0; mark(got); batch(); }, e => { const nm = String(e && e.name || e), ms2 = Math.round(performance.now() - t); ST.crumb("完成"); dlog("存到相簿", { err: nm, n: files.length, mb, mem: 1, ms: ms2 }); files.length = 0;
-        if (got.length > 1 && !(nm === "AbortError" && ms2 > 20000)) { const n2 = Math.max(50, Math.floor(libMemMB() / 2)); try { localStorage.setItem("mi-swing-memmb", String(n2)); } catch (x) {} return ask(`一次存不了 ${got.length} 段，改成少一點`, "繼續", batch); }
-        end(); }); }); };
-    batch(); };
+  /* 回看的「刪除這段影片」（使用者 2026-12-18：回看要能直接刪整段，不用再回暫存區）：先問一次（同一個 libDelAsk，還沒存到相簿的多一行提醒）；
+     刪了之後換到下一段（‹ › 的順序：比較晚的那一段，沒有就比較早的那一段），一段都不剩就照「返回」回到從哪裡來；寫「刪了 1 段」。LIB.del 先標 dead，背景還在算的軌跡不會寫回 */
+  const libToast = t => { root.querySelectorAll(".sw-ltoast").forEach(e => e.remove()); const e = h("div", "sw-ltoast", root, t); setTimeout(() => e.remove(), 3500); };
+  ST.libDelSeg = async (id, stop) => { const m = await LIB.meta(id); if (!m) return; const nb = await ST.libNbr(id).catch(() => null);
+    libDelAsk(root, m, async () => { stop(); ST.libNb = null; const to = nb && (nb.next || nb.prev); dlog("回看刪整段", { to: to ? (nb.next ? 1 : -1) : 0, via: ST.libVia || "" });
+      if (to && !LIB.dead(to.id)) { const ok = await ST.libStep(to, nb.next ? 1 : -1); if (ok) return libToast("刪了 1 段"); }
+      if (ST.libVia === "list") return libShow(null, "刪了 1 段"); libOrigin(); libToast("刪了 1 段"); }); };
 
   /* 瀏覽頁面。from＝"cam"（相機左下角進來，返回＝回相機，相機一直開著）或 "home"（主畫面進來）；從回看返回時不帶，照上次的 */
   const libShow = async (from, note) => { if (from) ST.libFrom = from; ST.libCur = null; ST.tok.x = true; ST.tok = { x: false }; try { halt(); } catch (e) {} ST.vids.forEach(v => { if (v.bg) v.bg.x = true; }); root.classList.remove("an");
     root.querySelectorAll(".sw-empty,.sw-lib,.sw-lmodal").forEach(e => e.remove()); stage.style.display = panel.style.display = sheet.style.display = "none"; root.querySelectorAll(".sw-nav").forEach(e => e.remove());
     const camOn = libCamOn;
-    /* 上面只留標題和那一行容量，返回、選取放最下面一條（使用者 2026-12-17：上面的按鍵都是很高層次的，下面是細節，包含回上頁；拇指在下面）。平常「‹ 主畫面／相機」＋「選取」，選取時「取消選取」＋「存到相簿（N）」＋「刪除（N）」 */
+    /* 上面只留標題和那一行容量，返回、選取放最下面一條（使用者 2026-12-17：上面的按鍵都是很高層次的，下面是細節，包含回上頁；拇指在下面）。平常「‹ 主畫面／相機」＋「選取」，選取時「取消選取」＋「刪除（N）」（「存到相簿（N）」2026-12-18 拿掉：一批要按一次，存很多段沒有用；存到相簿在回看的「存檔」→「原始影片」） */
     const box = h("div", "sw-lib", root), ltop = h("div", "sw-ltop", box), hd = h("div", "sw-lhd", ltop); h("b", "", hd, "暫存區");
-    const info = h("p", "sw-linfo", ltop, "讀取中…"), grid = h("div", "sw-lgrid", box), bar = h("div", "sw-lbar", box), bk = h("button", "sw-lback", bar); bk.innerHTML = ICO.back; h("span", "", bk, ST.libFrom === "cam" && camOn() ? "回相機" : "回主畫面"); const bSel = h("button", "sw-lsel", bar, "選取"), bSv = h("button", "sw-lsv", bar, "存到相簿"), bDl = h("button", "sw-ldl", bar, "刪除"), bAll = h("button", "sw-lsv sw-lall", bar, "全部存到相簿"); bk.type = bSel.type = bSv.type = bDl.type = bAll.type = "button"; bSv.hidden = bDl.hidden = bAll.hidden = true;
+    const info = h("p", "sw-linfo", ltop, "讀取中…"), grid = h("div", "sw-lgrid", box), bar = h("div", "sw-lbar", box), bk = h("button", "sw-lback", bar); bk.innerHTML = ICO.back; h("span", "", bk, ST.libFrom === "cam" && camOn() ? "回相機" : "回主畫面"); const bSel = h("button", "sw-lsel", bar, "選取"), bDl = h("button", "sw-ldl", bar, "刪除"); bk.type = bSel.type = bDl.type = "button"; bDl.hidden = true;
     bk.addEventListener("click", () => { box.remove(); libOrigin(); });
     let all = [], sel = null, sure = 0; const pick = new Set();
-    const toast = t => { box.querySelectorAll(".sw-ltoast").forEach(e => e.remove()); if (!t) return; const e = h("div", "sw-ltoast", box, t); setTimeout(() => e.remove(), 3500); };
-    const modal = (title, okT, onOk, noT) => { box.querySelectorAll(".sw-lmodal").forEach(e => e.remove()); const mo = h("div", "sw-lmodal", box), c = h("div", "", mo); h("b", "", c, title); const ok = h("button", "sw-lok", c, okT), no = h("button", "sw-lno", c, noT || "稍後"); ok.type = no.type = "button"; ok.addEventListener("click", () => { mo.remove(); onOk(); }); no.addEventListener("click", () => { mo.remove(); ST.crumb("完成"); }); return mo; };
-    const doSave = ms => { if (!ms.length) return; libSave(ms, (t, okT, go) => modal(t, okT, go, "先這樣"), msg => { toast(msg); sel = null; pick.clear(); load(); }, toast); };
-    /* 最下面那一條一直在：平常「‹ 返回」＋「選取」；選取時「取消選取」＋「存到相簿（N）」＋「刪除（N）」（「全部存到相簿」2026-12-16 拿掉，先選取再存） */ const paintBar = () => { const un = all.filter(m => !m.saved).length; bk.hidden = !!sel; bSv.hidden = bDl.hidden = !sel; bAll.hidden = true; bAll.textContent = `全部存到相簿（${un} 段）`; bSel.textContent = sel ? "取消選取" : "選取"; bSel.disabled = !sel && !all.length; box.classList.toggle("sel", !!sel); bSv.textContent = `存到相簿（${pick.size}）`; bDl.textContent = sure ? `確定刪除 ${pick.size} 段` : `刪除（${pick.size}）`; bDl.classList.toggle("sure", !!sure); bSv.disabled = bDl.disabled = !pick.size; grid.querySelectorAll(".sw-lcard").forEach(c => c.classList.toggle("on", pick.has(+c.dataset.id))); };
+    const toast = t => { root.querySelectorAll(".sw-ltoast").forEach(e => e.remove()); if (!t) return; const e = h("div", "sw-ltoast", box, t); setTimeout(() => e.remove(), 3500); };
+    /* 最下面那一條一直在：平常「‹ 返回」＋「選取」；選取時「取消選取」＋「刪除（N）」 */ const paintBar = () => { bk.hidden = !!sel; bDl.hidden = !sel; bSel.textContent = sel ? "取消選取" : "選取"; bSel.disabled = !sel && !all.length; box.classList.toggle("sel", !!sel); bDl.textContent = sure ? `確定刪除 ${pick.size} 段` : `刪除（${pick.size}）`; bDl.classList.toggle("sure", !!sure); bDl.disabled = !pick.size; grid.querySelectorAll(".sw-lcard").forEach(c => c.classList.toggle("on", pick.has(+c.dataset.id))); };
     const paint = () => { grid.replaceChildren(); let day = ""; const z = x => String(x).padStart(2, "0"), wk = "日一二三四五六";
       if (!all.length) h("p", "sw-lnone", grid, "還沒有影片。用「開相機錄」錄的每一段都會出現在這裡");
       all.forEach(m => { const d = new Date(m.t), dk = `${d.getMonth() + 1}/${d.getDate()}（${wk[d.getDay()]}）`; if (dk !== day) { day = dk; h("h3", "sw-lday", grid, dk); }
@@ -154,8 +136,6 @@
     const load = async () => { all = await LIB.list(); if (!box.isConnected) return;  const u = await LIB.usage(), sz = all.reduce((a, m) => a + (m.size || 0), 0), gb = b => (b >= 1073741824 ? (b / 1073741824).toFixed(1) + " GB" : Math.round(b / 1048576) + " MB"), left = u && u.quota ? Math.max(0, u.quota - u.used) : 0, mins = left ? Math.floor(left / (((SWING.CFG && SWING.CFG.camMbps) || 30) * 1e6 / 8 * 60)) : 0;
       info.textContent = all.length ? `${all.length} 段・${gb(sz)}` + (left ? `・還可錄約 ${mins >= 600 ? "10 小時以上" : mins >= 60 ? Math.floor(mins / 60) + " 小時" : mins + " 分鐘"}` : "") + `・存到相簿的 ${LIB.days()} 天後自動清掉` : ""; info.classList.toggle("warn", !!left && mins < 5); paint(); return all; };
     bSel.addEventListener("click", () => { sel = sel ? null : true; pick.clear(); sure = 0; paintBar(); });
-    bSv.addEventListener("click", () => doSave(all.filter(m => pick.has(m.id)))); bAll.addEventListener("click", () => doSave(all.filter(m => !m.saved)));
     bDl.addEventListener("click", async () => { if (!pick.size) return; if (!sure) { sure = 1; paintBar(); setTimeout(() => { if (sure) { sure = 0; paintBar(); } }, 3500); return; } sure = 0; const n = pick.size; for (const id of pick) await LIB.del(id); pick.clear(); sel = null; toast(`刪了 ${n} 段`); load(); });
-    await load(); if (!box.isConnected) return; LIB.persist(); (async () => { for (const m of all) if (!m.saved) { await LIB.file(m.id); if (!box.isConnected) return; } })(); if (note) toast(note);
-    /* 進來時不再跳「N 段還沒存到相簿」的詢問框（使用者 2026-12-16：和最下面那一條做同一件事，還會擋住正在看的東西）；分享選單要跟在一次點按後面，那一次點按就是最下面的「全部存到相簿」 */ };
+    await load(); if (!box.isConnected) return; LIB.persist(); if (note) toast(note); };
   ST.libShow = libShow;

@@ -445,7 +445,7 @@
 .sw-lbar[hidden]{display:none}
 .sw-lbar button{flex:1;height:50px;border-radius:12px;border:0;font:inherit;font-size:16px;font-weight:800;cursor:pointer}
 .sw-lbar button:disabled{opacity:.4}
-.sw-lsv{background:var(--acc);color:#fff}
+
 .sw-ldl{background:transparent;color:#dc2626;border:1.5px solid #dc2626 !important}
 .sw-ldl.sure{background:#dc2626;color:#fff}
 .sw-ltoast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:70;max-width:86vw;padding:10px 16px;border-radius:12px;background:rgba(0,0,0,.86);color:#fff;font-size:15px;font-weight:700;text-align:center}
@@ -512,7 +512,7 @@
 .sw-lbar .sw-lback svg{width:20px;height:20px}
 .sw-lbar .sw-lsel{flex:1;height:50px;border-radius:12px;border:1.5px solid var(--border);background:var(--surface);color:var(--ink)}
 .sw-lib.sel .sw-lbar .sw-lsel{flex:0 0 auto;padding:0 12px}
-.sw-lbar .sw-lsv,.sw-lbar .sw-ldl{padding:0 6px;white-space:nowrap}
+.sw-lbar .sw-ldl{padding:0 6px;white-space:nowrap}
 @media (max-width:380px){.sw-lbar{gap:7px}.sw-lbar button{font-size:15px}.sw-lib.sel .sw-lbar .sw-lsel{padding:0 9px}}
 .sw-stage .sw-tgl{position:absolute;right:10px;bottom:62px;top:auto;left:auto;z-index:2;display:flex;flex-direction:column;gap:var(--tgg,6px);grid-template-columns:none}
 .sw-stage .sw-tgl button{width:64px;height:var(--tgh,36px);padding:0;border-radius:999px;border:1.5px solid rgba(255,255,255,.4);background:rgba(20,20,20,.6);color:#fff;font:inherit;font-size:14px;font-weight:800;letter-spacing:0;cursor:pointer;touch-action:manipulation;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);box-shadow:0 1px 3px rgba(0,0,0,.3)}
@@ -522,3 +522,5 @@
 .sw-rnav .sw-rsave{padding:0 14px}
 @media (max-width:380px){.sw-rnav .sw-rsave{padding:0 10px}}
 @media(max-width:640px){.sw-wrap .sw-stage{height:max(200px,min(177.8vw,calc(var(--swvh,100dvh) - var(--tabh,52px) - 140px)))}}
+.sw-menu.sw-modal .sw-mdelseg{width:100%;max-width:340px;height:48px;margin-top:14px;display:inline-flex;align-items:center;justify-content:center;gap:6px;background:transparent;border:1.5px solid rgba(248,113,113,.75);color:#fca5a5;font-size:16px;font-weight:700}
+.sw-menu.sw-modal .sw-mdelseg svg{position:static;inset:auto;width:17px;height:17px;flex:none;display:block;margin:0}
