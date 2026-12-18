@@ -69,8 +69,9 @@ async def main():
         async def plus():
             await pg.click(".cad-add"); await pg.wait_for_timeout(400); await pg.locator(".cad-sheet .finbar .ok").click(); await pg.wait_for_timeout(600)
         check("一開始有定位", await light() != "沒有GPS", await light())
-        # A. watch 全停（新開的也不送）：看門狗用單次定位把位置拿回來
-        await pg.evaluate("__geo.watch='dead'"); q1 = ll(H4, along(H4, 0.4)); await setpos(q1); await pg.wait_for_timeout(16000)
+        check("打開頁面馬上要一次單次定位", await pg.evaluate("__geo.gcpN") >= 1, await pg.evaluate("__geo.gcpN"))
+        # A. watch 全停（新開的也不送）：看門狗 3 秒要單次定位、5 秒重開 watch，7 秒內就把位置拿回來
+        await pg.evaluate("__geo.watch='dead'"); q1 = ll(H4, along(H4, 0.4)); await setpos(q1); await pg.wait_for_timeout(7000)
         age = await pg.evaluate("()=>{window.__cadLogFlush();const a=JSON.parse(localStorage.getItem('mi-caddie-log')||'[]').filter(x=>x.ev==='gps');return a.length?a[a.length-1]:null}")
         dg = await logs("gpsdog")
         check("A. watch 停了：看門狗重開 watch（gpsdog）", len(dg) >= 1, dg)
@@ -80,9 +81,9 @@ async def main():
         await pg.evaluate("__geo.ep++; __geo.watch='ok'"); await pg.wait_for_timeout(14000)
         live = await pg.evaluate("()=>{window.__cadLogFlush();const a=JSON.parse(localStorage.getItem('mi-caddie-log')||'[]').filter(x=>x.ev==='gps'&&x.m==='dog');return a.length}")
         check("A. 舊 watch 死掉、看門狗重開的那一個照常送", live >= 3, live)
-        # B. 按＋那一刻定位已經很舊（watch 停、時間往後撥 60 秒）→ 這一桿的位置用同一下的單次定位
+        # B. 按＋那一刻定位已經舊了（watch 停、時間往後撥 6 秒，超過 5 秒）→ 這一桿的位置用同一下的單次定位
         await pg.evaluate("__geo.watch='dead'"); q2 = ll(H4, along(H4, 0.7)); await setpos(q2)
-        await pg.evaluate("localStorage.setItem('__cad_skew','60000')"); await plus()
+        await pg.evaluate("localStorage.setItem('__cad_skew','6000')"); await plus()
         await pg.evaluate("localStorage.removeItem('__cad_skew')"); await pg.wait_for_timeout(800)
         r = await store("揚昇|0|4"); last = r and r['s'][-1]
         sf = await logs("shotfix")
@@ -94,9 +95,10 @@ async def main():
             await pg.set_viewport_size({"width": w, "height": 800}); await pg.wait_for_timeout(1500)
         act = await pg.evaluate("__geo.made-__geo.cleared")
         check("C. 重畫兩次之後只剩 1 個 watch", act == 1, act)
-        await pg.evaluate("()=>{window.__cadLogFlush()}"); n0 = len(await logs("vis"))
+        await pg.evaluate("()=>{window.__cadLogFlush()}"); n0 = len(await logs("vis")); gc0 = await pg.evaluate("__geo.gcpN")
         await pg.evaluate("()=>{Object.defineProperty(document,'visibilityState',{value:'hidden',configurable:true});document.dispatchEvent(new Event('visibilitychange'));Object.defineProperty(document,'visibilityState',{value:'visible',configurable:true});document.dispatchEvent(new Event('visibilitychange'))}")
         await pg.wait_for_timeout(1500); n1 = len(await logs("vis"))
+        check("C. 回到畫面馬上要一次單次定位", await pg.evaluate("__geo.gcpN") > gc0, (gc0, await pg.evaluate("__geo.gcpN")))
         check("C. 切到背景再回來：vis 只記 2 筆（不是 6 筆）", n1 - n0 == 2, n1 - n0)
         check("C. 回來之後還是只有 1 個 watch", await pg.evaluate("__geo.made-__geo.cleared") == 1, await pg.evaluate("__geo.made-__geo.cleared"))
         nb = len((await store("揚昇|0|4"))['s']); q3 = ll(H4, along(H4, 0.85)); await setpos(q3); await pg.wait_for_timeout(2500); await plus(); await pg.wait_for_timeout(1500)
