@@ -35,8 +35,11 @@ def px_to_ll(ll, x, y):
     return lat0 + dlat, lon0 + dlon
 
 def best_fix(s):
-    """按下去前最新的一筆（f）和按下去之後另外要的一筆（g），取誤差小的。"""
-    c = [v for v in (s.get("g"), s.get("f")) if v and v[0] is not None]
+    """按下去前最新的一筆（f）和按下去之後另外要的一筆（g），取誤差小的。
+    f 太舊（第 4 個數字＝那一筆是幾秒前的，超過 30 秒：連續定位停了，2026-12-18 揚昇第 5、6 洞）就不用 f，只用 g。"""
+    f = s.get("f")
+    if f and len(f) > 3 and (f[3] or 0) > 30 and s.get("g") and s["g"][0] is not None: f = None
+    c = [v for v in (s.get("g"), f) if v and v[0] is not None]
     if not c: return None
     v = min(c, key=lambda v: v[2] if len(v) > 2 and v[2] is not None else 999)
     return v[0], v[1], v[2] if len(v) > 2 else None
