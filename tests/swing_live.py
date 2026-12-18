@@ -18,7 +18,7 @@ async def run(p, live):
     for i in range(300):
         await pg.wait_for_timeout(100)
         if await pg.evaluate("()=>!!window.__swing.lastClip&&!document.querySelector('.sw-lthumb em.busy')"): break
-    await pg.locator(".sw-lallc").click(); await pg.locator(".sw-lcard").first.wait_for(timeout=8000)
+    await pg.evaluate("()=>window.__swing.libShow('cam')"); await pg.locator(".sw-lcard").first.wait_for(timeout=8000)
     if await pg.locator(".sw-lmodal").count(): await pg.locator(".sw-lmodal .sw-lno").click()
     await pg.evaluate("()=>{window.__t0=performance.now();window.__t1=0;const iv=setInterval(()=>{if(window.__swing.items.length>0&&!document.querySelector('.sw-ov')){window.__t1=performance.now();clearInterval(iv)}},20)}"); await pg.locator(".sw-lcard").first.click()
     for i in range(600):

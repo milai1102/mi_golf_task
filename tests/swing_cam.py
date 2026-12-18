@@ -35,7 +35,7 @@ async def main():
             if await pg.evaluate("()=>!!window.__swing.lastClip&&!document.querySelector('.sw-lthumb em.busy')"): break
         cam = await pg.evaluate("()=>window.__swing.cam"); check("停止後留在相機、這一段存進影片庫，錄到的檔案有長度", cam["state"] == "ready" and cam.get("last") == "done" and cam["size"] > 20000 and await pg.locator(".sw-lthumb").is_visible(), cam)
         check("存進影片庫後，暫存的錄影清掉了", await pg.evaluate("async()=>!(await window.__swing.rec.pending())")); await pg.screenshot(path=O + "done.png")
-        await pg.locator(".sw-lallc").click(); await pg.locator(".sw-lcard").first.wait_for(timeout=8000)
+        await pg.evaluate("()=>window.__swing.libShow('cam')"); await pg.locator(".sw-lcard").first.wait_for(timeout=8000)
         if await pg.locator(".sw-lmodal").count(): await pg.locator(".sw-lmodal .sw-lno").click()
         await pg.locator(".sw-lcard").first.click(); await pg.locator(".sw-acts").wait_for(timeout=400000); await pg.wait_for_timeout(600)
         n = await pg.evaluate("()=>window.__swing.items.filter(x=>!x.whole).length")

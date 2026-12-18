@@ -32,7 +32,7 @@ swing/stand.js
 swing/hitchk.js
 swing/traj_ui.js
 swing/tilt.js
-swing/camera.js
+swing/recstore.js swing/camera.js
 swing/open.js
 swing/strobe.js
 swing/save.js swing/lib.js
