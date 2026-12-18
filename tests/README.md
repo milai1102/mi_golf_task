@@ -60,9 +60,11 @@ python3 tests/s10.py                                       # 跑單一個測試
 
 `python3 tests/swing_flow.py 影片.y4m [dark|light] [寬度]`（約 4 分鐘）：錄完留在相機、自動存進影片庫、左下角縮圖、暫停時「繼續錄影／結束」、連錄不重新要相機、瀏覽頁面（卡片、選取、刪除、3 天自動清）、**返回的每一條路**（縮圖 → 回看 → 相機；全部影片 → 清單 → 回看 → 清單 → 相機；主畫面 → 清單 → 回看 → 清單 → 主畫面）、錄影中重新載入（錄影保險自己放進影片庫，有縮圖、幾桿，回看是「返回」）。改相機、影片庫、回看的返回要跑。
 
-`python3 tests/swing_mem.py rec 影片.y4m 秒數 [--norec] [--cfg JSON] [--pause 錄,停] [--max 秒]`／`python3 tests/swing_mem.py stop 分段的錄影.mp4`：錄影中、停止到存好、之後各段的記憶體最高（Chromium 每個程序的 USS），用法和做測試檔的方法在檔案開頭。改停止、存檔、錄影中計算要跑，前後比過（`--pause` 每錄幾秒暫停幾秒，`SWING_PAGE` 指定另一份頁面比改版前後）。
+`python3 tests/swing_mem.py rec 影片.y4m 秒數 [--norec] [--cfg JSON] [--pause 錄,停] [--max 秒] [--disk]`／`python3 tests/swing_mem.py stop 分段的錄影.mp4`：錄影中、停止到存好、之後各段的記憶體最高（Chromium 每個程序的 USS），用法和做測試檔的方法在檔案開頭。改停止、存檔、錄影中計算要跑，前後比過（`--pause` 每錄幾秒暫停幾秒，`SWING_PAGE` 指定另一份頁面比改版前後）。
 
 `python3 tests/swing_libfix.py 分段的錄影.mp4`（約 1 分鐘）：照 iPhone 的壞法做一份錯位的原始錄影塞回影片庫，重新載入後 `LIB.file()` 要撿回來修好、正常的不動。`node tests/mp4sane_node.js 影片…`：檔案內容對不對得上檔頭（`SWING.mp4Sane`）。改影片庫存讀、錄影保險、剪接要跑。
+
+`python3 tests/swing_recfile.py [影片.y4m]`（約 2 分鐘）：錄影直接寫進 OPFS 的檔（`recstore.js`）：影片庫記檔名不另存、讀回來對、連錄兩段各一個檔、刪一段檔跟著刪、錄影中重新載入用同一個檔救回來、`swing_cfg.recFile: false` 照舊。改錄影保險、影片庫的存讀刪要跑。量記憶體用 `swing_mem.py … --disk`（不加是無痕，IndexedDB、OPFS 都算在瀏覽器程序的記憶體）。
 
 ## 刪除影片（`tests/swing_libdel.py`）
 

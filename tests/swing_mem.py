@@ -5,6 +5,7 @@
   1. 假相機實錄：python3 tests/swing_mem.py rec 影片.y4m 秒數 [--cfg '{"live":false}'] [--norec]
      開相機錄 N 秒 → 停止 → 等存進影片庫、停止後的軌跡算完。分成「錄影中」「停止到存好」「之後」三段，各列最高。
      --norec：關掉錄影中先算軌跡；--cfg：swing_cfg 覆寫（例如關掉邊錄邊算 {"live":false}）。
+     --disk：存進去的寫到硬碟（一般的使用者資料夾）；不加是 Playwright 的無痕模式，IndexedDB、OPFS 都在瀏覽器程序的記憶體裡（「瀏覽器」那一欄會包含存進去的檔）。
      --pause 錄,停：每錄幾秒就按暫停、停幾秒再繼續（一段錄好幾個人，2026-12-18）；秒數只算錄的時間。--max 秒：swing_cfg.camMax（預設照網頁）。
   2. 直接餵停止那一段：python3 tests/swing_mem.py stop 分段的錄影.mp4（檔案要放在網站根目錄、叫 __src.mp4，例如 ln -s 檔案 __src.mp4；做測試檔：
      ffmpeg -f lavfi -i "testsrc2=s=1080x1920:r=30,noise=alls=40:allf=t" -f lavfi -i sine -t 75 -c:v libx264 -preset ultrafast -b:v 30M -minrate 30M -maxrate 30M -bufsize 15M -g 30 -c:a aac -movflags frag_keyframe+empty_moov+default_base_moof frag75.mp4）
@@ -13,7 +14,7 @@ SWING_PORT 指定網站的埠（預設 8765），SWING_PAGE 指定頁面（預�
 import asyncio, sys, os, json, time, threading, psutil
 from playwright.async_api import async_playwright
 MODE = sys.argv[1]; SRC = sys.argv[2]; SECS = float(sys.argv[3]) if MODE == "rec" and len(sys.argv) > 3 else 0
-CFG = sys.argv[sys.argv.index("--cfg") + 1] if "--cfg" in sys.argv else ""; NOREC = "--norec" in sys.argv; IDLE = "--idle" in sys.argv; JS = sys.argv[sys.argv.index("--js") + 1] if "--js" in sys.argv else ""
+CFG = sys.argv[sys.argv.index("--cfg") + 1] if "--cfg" in sys.argv else ""; NOREC = "--norec" in sys.argv; DISK = "--disk" in sys.argv; IDLE = "--idle" in sys.argv; JS = sys.argv[sys.argv.index("--js") + 1] if "--js" in sys.argv else ""
 PZ = [float(x) for x in sys.argv[sys.argv.index("--pause") + 1].split(",")] if "--pause" in sys.argv else None
 if "--max" in sys.argv:
     _c = json.loads(CFG) if CFG else {}; _c["camMax"] = float(sys.argv[sys.argv.index("--max") + 1]); CFG = json.dumps(_c)
@@ -54,7 +55,12 @@ async def main():
     args = ["--autoplay-policy=no-user-gesture-required", "--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream", "--enable-precise-memory-info", "--js-flags=--expose-gc"]
     if MODE == "rec": args.append("--use-file-for-fake-video-capture=" + SRC)
     async with async_playwright() as p:
-        b = await p.chromium.launch(args=args); ctx = await b.new_context(viewport={"width": 393, "height": 740}, permissions=["camera", "microphone"])
+        if DISK:
+            # Playwright 的 new_context 是無痕的：IndexedDB、OPFS 都放在瀏覽器程序的記憶體裡，量出來的「瀏覽器」那一欄會把存進去的檔也算進去（2026-12-18）。
+            # --disk 用一般的使用者資料夾（存進去的寫到硬碟），和手機上一樣
+            import tempfile; ud = tempfile.mkdtemp(prefix="swmem_"); ctx = await p.chromium.launch_persistent_context(ud, args=args, viewport={"width": 393, "height": 740}, permissions=["camera", "microphone"]); b = ctx
+        else:
+            b = await p.chromium.launch(args=args); ctx = await b.new_context(viewport={"width": 393, "height": 740}, permissions=["camera", "microphone"])
         await ctx.add_init_script("try{localStorage.setItem('mi-swing-debug','1')}catch(e){}"); pg = await ctx.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)[:200]))
         await pg.goto(URL); await pg.evaluate("o=>{localStorage.setItem('__swing_delegate','CPU');localStorage.setItem('__tj_noauto','1');o.cfg?localStorage.setItem('__swing_cfg',o.cfg):localStorage.removeItem('__swing_cfg');o.norec?localStorage.setItem('__tj_norec','1'):localStorage.removeItem('__tj_norec');return Promise.all(['mi-swing-lib','mi-swing-rec'].map(n=>new Promise(r=>{const q=indexedDB.deleteDatabase(n);q.onsuccess=q.onerror=q.onblocked=()=>r()})))}", {"cfg": CFG, "norec": NOREC})
         await pg.reload(); await pg.wait_for_timeout(2000)
@@ -88,7 +94,7 @@ async def main():
                 await pg.wait_for_timeout(500); n = await pg.evaluate("()=>(window.__swing.dbg||[]).length"); same = same + 1 if n == last else 0; last = n
                 if same >= 16: break
             T["idle"] = time.time(); await pg.evaluate("()=>{if(window.gc)gc()}"); await pg.wait_for_timeout(3000); T["gc"] = time.time(); R["JS heap gc 之後"] = await hp()
-            R["log"] = await pg.evaluate("()=>(window.__swing.dbg||[]).filter(l=>/錄影中先算軌跡|停止後接著算|邊錄邊算結果|影片庫存一段|重建影片|停止到可再錄|錄影停止/.test(l)).map(l=>l.slice(0,220))")
+            R["log"] = await pg.evaluate("()=>(window.__swing.dbg||[]).filter(l=>/錄影中先算軌跡|停止後接著算|邊錄邊算結果|影片庫存一段|重建影片|停止到可再錄|錄影停止|錄影寫進檔案|錄影檔清掉|影片庫讀檔失敗|影片庫的檔內容不對/.test(l)).map(l=>l.slice(0,220))")
             base = peak(T["cam"] - 1.2, T["rec"]); R["base(相機開著)"] = base
             R["錄影中"] = peak(T["rec"], T["stop"], base); R["停止到存好"] = peak(T["stop"], T["stored"], base); R["之後"] = peak(T["stored"], T["idle"], base); R["gc 之後"] = peak(T["gc"] - 1.5, T["gc"], base)
             R["秒"] = {"錄": round(T["stop"] - T["rec"], 1), "停止到存好": round(T["stored"] - T["stop"], 1), "之後": round(T["idle"] - T["stored"], 1)}
