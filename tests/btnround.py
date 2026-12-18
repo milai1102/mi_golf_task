@@ -12,6 +12,7 @@ R0 = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + '/'
 NR = int(sys.argv[1]) if len(sys.argv) > 1 else 4; SCH = sys.argv[2] if len(sys.argv) > 2 else 'dark'
 W = int(sys.argv[3]) if len(sys.argv) > 3 else 393; SEED = int(sys.argv[4]) if len(sys.argv) > 4 else 1
 rep = open(R0 + 'reports/caddie.html', encoding='utf-8').read(); D = json.JSONDecoder().raw_decode(rep[rep.index('const REPORT = ') + 15:])[0]
+D = __import__("cadlib").fill(D)   # 桿弟用球場簡圖時，球場資料從 data/course_model 轉（tests/cadlib.py）
 sec = [x for x in D['sections'] if x.get('kind') == 'caddie'][0]; MED = {k: v.get('med') for k, v in sec['model']['clubs'].items()}
 TW = timezone(timedelta(hours=8)); O = "/tmp/golf_tests/btnround_"; os.makedirs("/tmp/golf_tests", exist_ok=True)
 rnd = random.Random(SEED)

@@ -3,6 +3,7 @@ style.css
 swing/swing.css
 about/about.css
 howto/howto.css
+caddie/caddie.css
 style_tail.css
 page_body.html
 core.js
@@ -10,6 +11,7 @@ myrounds.js
 charts.js
 courses.js
 caddie.js
+caddie/coursedata.js
 roundlist.js
 plan.js
 backup.js

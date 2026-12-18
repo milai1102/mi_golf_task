@@ -42,7 +42,7 @@ def my_course_table(cad):
         for L in c["layouts"]:
             hs = []
             for H in L["holes"]:
-                m = hole_len_m(H); pin = hole_pin(H)
+                m = hole_len_m(H) or (round(H["yd"] / 1.09361) if H.get("yd") else None); pin = hole_pin(H)      # 球場簡圖沒有位置的洞：洞長照計分卡、沒有旗桿
                 hs.append([H["h"], H.get("par"), m, round(m * 1.09361) if m else None, list(pin) if pin else None, H.get("ll")])
             Ls.append({"cid": L["cid"], "label": L.get("label") or "", "pl": layout_labels(layout_name(L["cid"], L, nm, lay)) if nm else [], "holes": hs})
         out.append({"short": c["short"], "name": nm["name_zh"] if nm else c.get("name") or c["short"], "layouts": Ls})

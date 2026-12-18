@@ -10,12 +10,13 @@ from report.pages import *          # 各頁的區塊（report/ 底下的模組�
 from report.swing import section_swing, SWING_ON
 from report.about import section_about, ABOUT_ON
 from report.howto import section_howto
+from report.coursedata import course_index, model_cad, CADDIE_SRC   # 桿弟的球場改用球場簡圖（data/course_model/），caddie_src: "old" 照舊
 
 # 頁面樣板：src/web/ 底下的片段照 ORDER 的順序接起來（HTML、CSS、各個繪圖程式）
 WEB = os.path.join(os.path.dirname(os.path.abspath(__file__)), "web")
 _ORDER = open(os.path.join(WEB, "ORDER"), encoding="utf-8").read().split()
 _read = lambda n: open(os.path.join(WEB, n), encoding="utf-8", newline="").read()
-_OWN = {"swing.html": "swing/", "about.html": "about/", "howto.html": "howto/"}                           # 只有那一頁用的片段放在自己的資料夾，其他頁不帶（issue #147：原本每一頁都多載入錄影頁的 24 萬字）
+_OWN = {"swing.html": "swing/", "about.html": "about/", "howto.html": "howto/", "caddie.html": "caddie/"}                           # 只有那一頁用的片段放在自己的資料夾，其他頁不帶（issue #147：原本每一頁都多載入錄影頁的 24 萬字）
 _ALSO = {"about.html": {"swing/dbglog.js"}}                                       # 關於頁的除錯模式卡片要讀錄影頁的除錯紀錄（使用者 2026-12-16）
 _page = lambda fname: "".join(_read(n) for n in _ORDER if n in _ALSO.get(fname, ()) or not any(n.startswith(d) for f, d in _OWN.items() if f != fname))
 
@@ -47,11 +48,15 @@ def main():
     try: CAD = section_caddie(con); CC = my_course_table(CAD)                 # 桿弟的球場資料只算一次：桿弟頁用，「成績→我的」把手機上的桿弟紀錄轉成場次也要用（CC）
     except Exception as e: CAD = CC = None; skipped.append(f"caddie.html：section_caddie（{type(e).__name__}: {e}）")
     GCAD = copy.deepcopy(GEO); GEO.clear(); GEO.update(G0)
+    CMI = course_index(CAD["data"] if CAD else []) if CADDIE_SRC == "model" else None
+    if CMI is not None:                                                              # 「成績→我的」的分區要和桿弟頁（球場簡圖）一樣：第一 阿諾／帕瑪是同一座的兩個分區
+        try: CC = my_course_table({"data": model_cad(CMI)})
+        except Exception as e: skipped.append(f"caddie.html：my_course_table（{type(e).__name__}: {e}）")
     for fname, title, sections, link, tab in pages:
         secs = []
         for f in sections:                                       # 資料很少時（新使用者只有幾場）有些統計算不出來：略過那一張圖，不要讓整個網站產生不出來
             if f is section_caddie:
-                if CAD: secs.append(CAD)
+                if CAD: secs.append(dict(CAD, data=[]) if CADDIE_SRC == "model" else CAD)   # 球場簡圖：球場由瀏覽器讀 .txt，頁面裡只放索引（REPORT.cm）
                 continue
             try: secs.append(f(con))
             except Exception as e:
@@ -60,6 +65,7 @@ def main():
         for x in secs: x["short"] = NAV_SHORT.get(x["id"], x["title"])          # 導覽列只放簡稱，不放說明
         report = {"abbr": ABBR, "clubs": {"driver": DRIVER, "fairway": FAIRWAY, "chip": CHIP_CLUB, "sand": SAND_CLUB}, "meta": meta, "ver": ver, "built": f"{datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8))):%m/%d %H:%M}", "title": title, "link": link, "success": SUCCESS, "recent_n": RECENT_N, "backup_days": int(CFG.get("backup_days", 7)), "sections": secs, "tabs": tabs, "tab": "index.html" if fname in RES_ON else tab, "sub": RES, "subon": RES_ON.get(fname), "page": fname, "geo": (GCAD if any(x["kind"] == "caddie" for x in secs) else GEO) if any(x["kind"] in ("roundlist", "courses", "caddie") for x in secs) else {}, "photos": PHOTOS if any(x["kind"] == "caddie" for x in secs) else {}}
         if CC and any(x["kind"] in ("roundlist", "caddie") for x in secs): report["cc"] = CC
+        if CADDIE_SRC == "model" and any(x["kind"] == "caddie" for x in secs): report.update(cm=CMI, geo={}, photos={})   # 空拍圖不隨網站附帶：使用者在桿弟「下載空拍圖」才存到手機
         path = os.path.join(os.path.dirname(OUT), fname)
         open(path, "w", encoding="utf-8").write(_page(fname).replace("__TITLE__", title).replace("__APPNAME__", APP_NAME).replace("__DATA__", json.dumps(report, ensure_ascii=False)))
         print("已產生", path, "|", len(sections), "個區塊")
