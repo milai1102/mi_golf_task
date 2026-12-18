@@ -77,7 +77,7 @@ const MYR = (() => {
     const t0 = v => { const ts = (v.shots || []).map(s => s.t).filter(Boolean).concat(v.st ? [v.st] : []); const m = ts.length ? Math.min(...ts) : 0; return m || 9e15; };
     const done = Object.entries(R.holes).filter(([, v]) => v.putts != null && v.on != null).sort((a, b) => t0(a[1]) - t0(b[1]));
     const fname = fileOf(R.date, C.name), Hr = [], Sr = [], lays = [], pins = [], gps = [], drive = [], roles = cc.roles || {}, woods = cc.woods || [], geo = (typeof REPORT !== "undefined" && REPORT.geo) || {};
-    let tot = 0, par = 0, nsh = 0, adj = 0;
+    let tot = 0, par = 0, nsh = 0, adj = 0; const he = {};
     done.forEach(([k, v], i) => { const seq = i + 1, X = HS[k]; if (!X) return; const [h, p, lenM, , pin] = X.H, ll = X.H[6] || X.H[5], st = v.on + v.putts, lname = X.L.lname || "";
       if (!lays.includes(lname)) lays.push(lname); if (pin) pins.push([pin[0], pin[1]]);
       const ms = (v.shots || []).map(s => ({ club: s.club, s: s.drag ? [s.drag[0], s.drag[1]] : s.lat != null ? [s.lat, s.lon] : null, lie: s.lie || null, pen: s.pen || 0, est: s.est }));
@@ -85,7 +85,7 @@ const MYR = (() => {
       ms.forEach(m => { if (m.haz) m.dist = null; }); ms.forEach((m, j) => { if (m.est) { m.dist = null; if (j) ms[j - 1].dist = null; } });
       const pen0 = ms.reduce((t, m) => t + m.pen, 0), pen = pen0 || null, unrec = Math.max(st - ms.length - (pen || 0) - v.putts, 0);
       let fw = null; if (p >= 4 && ms.length >= 2 && ms[1].lie && ms[0].s && ms[1].s && pin) { if (ms[1].lie === "F") fw = "HIT"; else if (["R", "B", "W", "O1", "O2"].includes(ms[1].lie)) { const [y0, x0] = ms[0].s, [y1, x1] = ms[1].s, [yp, xp] = pin; fw = (xp - x0) * (y1 - y0) - (yp - y0) * (x1 - x0) > 0 ? "RIGHT" : "LEFT"; } }
-      tot += st; par += p; nsh += ms.length; adj += Math.min(st, p + 4);
+      he[seq] = +v.ed || 0; tot += st; par += p; nsh += ms.length; adj += Math.min(st, p + 4);
       Hr.push([seq, h, lname, p, st, st - p, v.putts, "manual", unrec, pen, fw, lenM || null, lenM ? pround(lenM * YD) : null, ms.length, v.on, v.steps == null || v.steps === "" ? null : +v.steps]);
       ms.forEach((m, j) => { const nx = ms[j + 1], el = nx ? (nx.lie ? LIE[nx.lie] || "Unknown" : "Unknown") : "Green", stype = j === 0 ? "TEE" : m.ps != null && m.ps <= 55 ? "CHIP" : "APPROACH";
         Sr.push([seq, j + 1, m.club, stype, LIE[m.lie] || "Unknown", el, m.dist, m.dist != null ? pround(m.dist * YD) : null, m.ps, m.pe, "site", null, m.haz]); });
@@ -104,7 +104,7 @@ const MYR = (() => {
     const per = Object.keys(lab).map(Number).sort((a, b) => a - b).map(q => lab[q]), groups = per.filter((x, j) => j === 0 || x !== per[j - 1]), parts = groups.length >= 2 && groups.every(Boolean) ? per : null;
     gps.sort((a, b) => a.n - b.n); drive.sort((a, b) => a.hole - b.hole);
     return { key: R.date + "|" + R.course_short, r: [fname, R.date, C.name, lays.join(" / "), cat, k, tot, par, tot - par, nsh, 1, rating, slope, approx, rating ? adj : null, diff, R.course_short], h: Hr, s: Sr,
-      x: { gps: gps.length ? { holes: gps, drive } : null, parts, combo: parts ? groups.join("＋") : "", site: true, cl: {}, pins }, ed: edOf(R) };
+      x: { gps: gps.length ? { holes: gps, drive } : null, parts, combo: parts ? groups.join("＋") : "", site: true, cl: {}, pins }, ed: edOf(R), he };
   };
   /* 這一場最後一次改的時間（毫秒）：每一洞的 ed（caddie.js 改了才蓋）、記成績的 st、每一桿按下去的 t 取最晚的；舊紀錄沒有 ed 就是記錄的時間 */
   const edOf = R => { let m = 0; Object.values((R && R.holes) || {}).forEach(v => { if (!v) return; m = Math.max(m, +v.ed || 0, +v.st || 0); (v.shots || []).forEach(z => { m = Math.max(m, z && +z.t || 0); }); }); return m; };

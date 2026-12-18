@@ -134,9 +134,15 @@ async def main():
                 await pg.evaluate("()=>document.querySelector('.cad-sheet .finbar .ok').click()"); await pg.wait_for_timeout(400)
             await pg.goto(BASE + "index.html"); await pg.wait_for_selector('#rounds .rcard'); await pg.wait_for_timeout(300)
             check(f"(c)/(e) {variant}：打開沒改成績 → 成績頁還是匯入的那一份、數字不變", (await pg.evaluate(SHORTS))[0] == before, (before, await pg.evaluate(SHORTS)))
+            SNAP = "()=>{const R=LOCAL.allRounds()[0];const s3=R.h.find(h=>h[1]===3)[0];return {s3,h:R.h.filter(h=>h[1]!==3),s:R.s.filter(r=>r[0]!==s3),g:((R.x.gps||{}).holes||[]).filter(g=>g.n!==s3),h3:R.h.find(h=>h[1]===3),tot:R.r[6]}}"
+            snap0 = await pg.evaluate(SNAP)
             await pg.goto(BASE + "caddie.html"); await pg.wait_for_timeout(3000)
-            await set_putts(pg, 0, 5)
+            old3 = snap0["h3"][6]; nv3 = 5 if old3 != 5 else 4
+            await pg.click(".cad-hole"); await pg.wait_for_timeout(150); await pg.locator(".cad-sheet .hgrid button:nth-of-type(3)").click(); await pg.wait_for_timeout(600)
+            await set_putts(pg, 0, nv3)
             await pg.goto(BASE + "index.html"); await pg.wait_for_selector('#rounds .rcard'); await pg.wait_for_timeout(500)
+            snap1 = await pg.evaluate(SNAP)
+            check(f"(逐洞) {variant}：只在匯入檔的場次改第 3 洞推桿 → 第 3 洞變了（{old3}→{nv3}）、總桿跟著、其他洞的成績、球桿、距離、擊球路線逐欄一樣", snap1["h3"][6] == nv3 and snap1["tot"] == snap0["tot"] + nv3 - old3 and snap1["h"] == snap0["h"] and snap1["s"] == snap0["s"] and snap1["g"] == snap0["g"] and len(snap0["s"]) > 0, (snap0["h3"], snap1["h3"], snap0["tot"], snap1["tot"], snap1["h"] == snap0["h"], snap1["s"] == snap0["s"], snap1["g"] == snap0["g"]))
             after = (await pg.evaluate(SHORTS))[0]
             check(f"(c) {variant}：在桿弟改過之後成績頁換成桿弟的（推桿 {before[2]} → {after[2]}）", after[2] != before[2] and after[1] != before[1], (before, after))
             check(f"(c) {variant}：沒有 JS 錯誤", not errs, errs); await ctx.close()

@@ -232,6 +232,8 @@ html body .rfbox .rf-seg button,html body .mdbox .md-ref .rf-seg button{border-r
 /* 面板的「確認」一直看得到（2026-12-18：360 寬記成績要往下捲才按得到確認）：最下面那一排貼在面板底部，內容在它後面捲 */
 .cad-sheet .box>.finbar,.cad-sheet .box .finbar:last-child{position:sticky;bottom:calc(-14px - env(safe-area-inset-bottom));z-index:2;margin:14px -14px calc(-14px - env(safe-area-inset-bottom));padding:10px 14px calc(14px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--surface) 90%,var(--ink) 10%);box-shadow:0 -8px 14px -6px rgba(0,0,0,.28)}
 .cad-map .hud.br .refb.refgo{display:block;font:inherit;font-size:13px;font-weight:700;color:#ffd23f;background:rgba(255,210,63,.14);border:1px solid rgba(255,210,63,.55);border-radius:var(--r-in);padding:5px 8px;margin:0 0 4px;cursor:pointer;min-height:30px}
+
+.ropen{display:flex;align-items:center;justify-content:center;min-height:var(--seg-h);margin:var(--gap-sec) 0 0;padding:0 16px;border:1px solid var(--axis);border-radius:var(--r);background:var(--surface);color:var(--ink);font-size:16px;font-weight:700;text-decoration:none}
 .sw-wrap{display:flex;flex-direction:column;gap:10px}
 .sw-empty{display:flex;flex-direction:column;align-items:center;padding:56px 16px 40px;text-align:center}
 .sw-pick{font:inherit;font-size:21px;font-weight:800;height:62px;padding:0 36px;border-radius:var(--r);border:0;background:var(--acc);color:#fff;cursor:pointer}
@@ -872,7 +874,7 @@ section{padding:14px 12px 12px;margin-top:14px;border-radius:var(--r-card)}secti
 <pattern id="pTree" width="22" height="22" patternUnits="userSpaceOnUse"><rect width="22" height="22" fill="#14351b"/><circle cx="6" cy="6" r="5.2" fill="#1f5128"/><circle cx="4.8" cy="4.8" r="2.4" fill="#2c6a35"/><circle cx="17" cy="16" r="5.6" fill="#1b4723"/><circle cx="15.8" cy="14.8" r="2.6" fill="#2a6332"/><circle cx="17" cy="4" r="3.2" fill="#193f20"/><circle cx="5" cy="17" r="3.4" fill="#1d4a25"/></pattern>
 </defs></svg><nav id="nav"></nav><main id="main"></main><p class="morelink"><a id="link"></a></p><p class="pmeta" id="meta"></p></div>
 <script>
-const REPORT = {"abbr": {"一號木桿": "1W", "三號木杆": "3W", "鐵木桿": "H", "6鐵": "6i", "7鐵": "7i", "8鐵": "8i", "9鐵": "9i", "P杆": "P", "A杆": "A", "54度": "54°", "60度": "60°", "Putter": "PT"}, "clubs": {"driver": "一號木桿", "fairway": "鐵木桿", "chip": "A杆", "sand": "54度"}, "meta": "v386・產生時間 2026-12-19 07:09", "ver": "386", "built": "12/19 07:09", "title": "MI 高球實驗室", "link": null, "success": 0.9, "recent_n": 10, "backup_days": 7, "sections": [{"id": "swing", "title": "揮桿", "note": "", "kind": "swing", "data": {"model": "pose_landmarker_lite.task", "cfg": {}}, "table": {"head": [], "rows": []}, "short": "揮桿"}], "tabs": [["index.html", "成績"], ["caddie.html", "桿弟"], ["swing.html", "影片"], ["about.html", "關於"]], "tab": null, "sub": [["index.html", "場次"], ["data.html", "數據"], ["courses.html", "球場"]], "subon": null, "page": "swing.html", "geo": {}, "photos": {}};
+const REPORT = {"abbr": {"一號木桿": "1W", "三號木杆": "3W", "鐵木桿": "H", "6鐵": "6i", "7鐵": "7i", "8鐵": "8i", "9鐵": "9i", "P杆": "P", "A杆": "A", "54度": "54°", "60度": "60°", "Putter": "PT"}, "clubs": {"driver": "一號木桿", "fairway": "鐵木桿", "chip": "A杆", "sand": "54度"}, "meta": "v388・產生時間 2026-12-19 07:31", "ver": "388", "built": "12/19 07:31", "title": "MI 高球實驗室", "link": null, "success": 0.9, "recent_n": 10, "backup_days": 7, "sections": [{"id": "swing", "title": "揮桿", "note": "", "kind": "swing", "data": {"model": "pose_landmarker_lite.task", "cfg": {}}, "table": {"head": [], "rows": []}, "short": "揮桿"}], "tabs": [["index.html", "成績"], ["caddie.html", "桿弟"], ["swing.html", "影片"], ["about.html", "關於"]], "tab": null, "sub": [["index.html", "場次"], ["data.html", "數據"], ["courses.html", "球場"]], "subon": null, "page": "swing.html", "geo": {}, "photos": {}};
 const NS = "http://www.w3.org/2000/svg";
 const el = (tag, attrs, parent, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; };
 const h = (tag, cls, parent, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; };
@@ -1027,12 +1029,12 @@ const MYR = (() => {
     });
     return out;
   };
-  /* 手機上的紀錄存一份到 mi-caddie-rounds（桿弟只留 14 天；這一份不自己清）。桿弟還留著的日子以桿弟為準，整天重寫 */
+  /* 手機上的紀錄存一份到 mi-caddie-rounds（桿弟只留 14 天；這一份不自己清）。桿弟還留著的日子以桿弟為準，那一天桿弟有的球場重寫（桿弟沒有的球場不動） */
   const sync = () => {
     const cc = CC(); if (!cc) return;
     try {
       const A = J(AK, {}) || {}, S = stores(), HI = holeIdx(cc), before = JSON.stringify(A);
-      Object.entries(S).forEach(([date, d]) => { Object.keys(A).forEach(k => { if (k.split("|")[0] === date) delete A[k]; });
+      Object.entries(S).forEach(([date, d]) => { const shs = new Set(Object.keys(d.holes).map(k => k.split("|")[0])); Object.keys(A).forEach(k => { const q = k.split("|"); if (q[0] === date && shs.has(q[1])) delete A[k]; });
         Object.entries(toRaw(cc, HI, date, d.holes, d.pk)).forEach(([short, r]) => { if (Object.values(r.holes).some(x => x.on != null && x.putts != null)) A[date + "|" + short] = r; }); });
       const s = JSON.stringify(A); if (s !== before) localStorage.setItem(AK, s);
     } catch (e) { console.error("MYR.sync", e); }
@@ -1056,7 +1058,7 @@ const MYR = (() => {
     const t0 = v => { const ts = (v.shots || []).map(s => s.t).filter(Boolean).concat(v.st ? [v.st] : []); const m = ts.length ? Math.min(...ts) : 0; return m || 9e15; };
     const done = Object.entries(R.holes).filter(([, v]) => v.putts != null && v.on != null).sort((a, b) => t0(a[1]) - t0(b[1]));
     const fname = fileOf(R.date, C.name), Hr = [], Sr = [], lays = [], pins = [], gps = [], drive = [], roles = cc.roles || {}, woods = cc.woods || [], geo = (typeof REPORT !== "undefined" && REPORT.geo) || {};
-    let tot = 0, par = 0, nsh = 0, adj = 0;
+    let tot = 0, par = 0, nsh = 0, adj = 0; const he = {};
     done.forEach(([k, v], i) => { const seq = i + 1, X = HS[k]; if (!X) return; const [h, p, lenM, , pin] = X.H, ll = X.H[6] || X.H[5], st = v.on + v.putts, lname = X.L.lname || "";
       if (!lays.includes(lname)) lays.push(lname); if (pin) pins.push([pin[0], pin[1]]);
       const ms = (v.shots || []).map(s => ({ club: s.club, s: s.drag ? [s.drag[0], s.drag[1]] : s.lat != null ? [s.lat, s.lon] : null, lie: s.lie || null, pen: s.pen || 0, est: s.est }));
@@ -1064,7 +1066,7 @@ const MYR = (() => {
       ms.forEach(m => { if (m.haz) m.dist = null; }); ms.forEach((m, j) => { if (m.est) { m.dist = null; if (j) ms[j - 1].dist = null; } });
       const pen0 = ms.reduce((t, m) => t + m.pen, 0), pen = pen0 || null, unrec = Math.max(st - ms.length - (pen || 0) - v.putts, 0);
       let fw = null; if (p >= 4 && ms.length >= 2 && ms[1].lie && ms[0].s && ms[1].s && pin) { if (ms[1].lie === "F") fw = "HIT"; else if (["R", "B", "W", "O1", "O2"].includes(ms[1].lie)) { const [y0, x0] = ms[0].s, [y1, x1] = ms[1].s, [yp, xp] = pin; fw = (xp - x0) * (y1 - y0) - (yp - y0) * (x1 - x0) > 0 ? "RIGHT" : "LEFT"; } }
-      tot += st; par += p; nsh += ms.length; adj += Math.min(st, p + 4);
+      he[seq] = +v.ed || 0; tot += st; par += p; nsh += ms.length; adj += Math.min(st, p + 4);
       Hr.push([seq, h, lname, p, st, st - p, v.putts, "manual", unrec, pen, fw, lenM || null, lenM ? pround(lenM * YD) : null, ms.length, v.on, v.steps == null || v.steps === "" ? null : +v.steps]);
       ms.forEach((m, j) => { const nx = ms[j + 1], el = nx ? (nx.lie ? LIE[nx.lie] || "Unknown" : "Unknown") : "Green", stype = j === 0 ? "TEE" : m.ps != null && m.ps <= 55 ? "CHIP" : "APPROACH";
         Sr.push([seq, j + 1, m.club, stype, LIE[m.lie] || "Unknown", el, m.dist, m.dist != null ? pround(m.dist * YD) : null, m.ps, m.pe, "site", null, m.haz]); });
@@ -1083,7 +1085,7 @@ const MYR = (() => {
     const per = Object.keys(lab).map(Number).sort((a, b) => a - b).map(q => lab[q]), groups = per.filter((x, j) => j === 0 || x !== per[j - 1]), parts = groups.length >= 2 && groups.every(Boolean) ? per : null;
     gps.sort((a, b) => a.n - b.n); drive.sort((a, b) => a.hole - b.hole);
     return { key: R.date + "|" + R.course_short, r: [fname, R.date, C.name, lays.join(" / "), cat, k, tot, par, tot - par, nsh, 1, rating, slope, approx, rating ? adj : null, diff, R.course_short], h: Hr, s: Sr,
-      x: { gps: gps.length ? { holes: gps, drive } : null, parts, combo: parts ? groups.join("＋") : "", site: true, cl: {}, pins }, ed: edOf(R) };
+      x: { gps: gps.length ? { holes: gps, drive } : null, parts, combo: parts ? groups.join("＋") : "", site: true, cl: {}, pins }, ed: edOf(R), he };
   };
   /* 這一場最後一次改的時間（毫秒）：每一洞的 ed（caddie.js 改了才蓋）、記成績的 st、每一桿按下去的 t 取最晚的；舊紀錄沒有 ed 就是記錄的時間 */
   const edOf = R => { let m = 0; Object.values((R && R.holes) || {}).forEach(v => { if (!v) return; m = Math.max(m, +v.ed || 0, +v.st || 0); (v.shots || []).forEach(z => { m = Math.max(m, z && +z.t || 0); }); }); return m; };
@@ -1195,12 +1197,28 @@ const LOCAL = (() => {
   const histOwn = () => { const o = J(HK, null); return o && o.rounds && typeof o.rounds === "object" ? o : { v: 1, rounds: {}, cad: null }; };
   /* 看作者的高爾夫球資料（authorview.js，使用者 2026-12-18）：只換讀的來源，這台裝置自己的資料（mi-hist、桿弟記的場次）一個字都不動 */
   const avOn = () => typeof AV !== "undefined" && AV.on() && !!AV.hist(), hist = () => (avOn() && AV.hist()) || histOwn();
-  /* 匯入的歷史和桿弟記的合在一起：同一場（日期｜球場）兩邊都有時用新的那一份（使用者 2026-12-18）：匯入的看檔案匯出的時間（t），桿弟的看最後一次改的時間（MYR.edOf：每一洞的 ed、記成績、按下去的時間取最晚）；
-     一樣新或分不出來用匯入的（作者的伺服器已經把手錶和桿弟合併過）。沒有 ed 的舊紀錄只有記錄的時間，所以比之後匯出的檔舊。
-     匯入的有同一場時，桿弟那一場沒按「儲存這一場」也算（已經是成績裡的一場，改了就要看得到）；匯入的沒有的照舊要按過儲存才列 */
+  /* 匯入的歷史和桿弟記的合在一起：同一場（日期｜球場）兩邊都有時**每一洞各自取新的**（使用者 2026-12-19：只在匯入檔的場次，在桿弟改一洞，不能讓整場換成桿弟那一份、其他洞的球桿距離就不見）：
+     桿弟那一洞有 ed（桿弟寫入時內容變了才蓋）而且晚於匯入檔的匯出時間（t）才用桿弟那一洞（成績、每一桿、擊球路線），否則用匯入檔那一洞；整場的總桿、推桿、桿差等由合起來的洞重算。
+     所以整場都比匯入檔新（每一洞都改過）只是它的特例；沒有 ed 的舊紀錄一洞都不換。匯入的有同一場時，桿弟那一場沒按「儲存這一場」也算（已經是成績裡的一場，改了就要看得到）；匯入的沒有的照舊要按過儲存才列。 */
   const tOf = R => { const t = Date.parse(R && R.t || ""); return isFinite(t) ? t : 0; };
+  const hkey = h => h[2] + "|" + h[1];
+  const mergeRound = (I, R) => {
+    const t = tOf(I), rs = {}; (R.h || []).forEach(h => { rs[hkey(h)] = h; }); const use = {};
+    (I.h || []).forEach(h => { const q = rs[hkey(h)]; if (q && (R.he || {})[q[0]] > t) use[h[0]] = q; });
+    if (!Object.keys(use).length) return I;
+    const M = JSON.parse(JSON.stringify(I)), q2i = {}; Object.keys(use).forEach(a => { q2i[use[a][0]] = +a; });
+    M.h = M.h.map(h => { const q = use[h[0]]; return q ? [h[0]].concat(q.slice(1)) : h; });
+    M.s = M.s.filter(r => !(r[0] in use)).concat(R.s.filter(r => r[0] in q2i).map(r => [q2i[r[0]]].concat(r.slice(1)))).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    const gx = (R.x && R.x.gps) || null, mx = M.x && M.x.gps ? M.x.gps : null;
+    if (gx) { const keep = mx ? mx.holes.filter(g => !(g.n in use)) : [], add = gx.holes.filter(g => g.n in q2i).map(g => Object.assign({}, g, { n: q2i[g.n] })); const dk = mx ? mx.drive.filter(d => !(d.hole in use)) : [], da = (gx.drive || []).filter(d => d.hole in q2i).map(d => Object.assign({}, d, { hole: q2i[d.hole] }));
+      M.x.gps = { holes: keep.concat(add).sort((a, b) => a.n - b.n), drive: dk.concat(da).sort((a, b) => a.hole - b.hole) }; }
+    else if (mx) { mx.holes = mx.holes.filter(g => !(g.n in use)); mx.drive = mx.drive.filter(d => !(d.hole in use)); }
+    const r = M.r, strokes = sum(M.h.map(h => h[4])), par = sum(M.h.map(h => h[3])), adj = sum(M.h.map(h => Math.min(h[4], h[3] + 4)));
+    r[6] = strokes; r[7] = par; r[8] = strokes - par; r[9] = sum(M.h.map(h => h[13]));
+    if (r[11] != null && r[12]) { r[14] = adj; r[15] = pround(113 / r[12] * (adj - r[11]), 1); }
+    return M; };
   const allRounds = () => { const H = hist(), out = {}; Object.values(H.rounds).forEach(R => { if (R && R.r) out[R.key] = R; });
-    if (!avOn()) try { if (typeof MYR !== "undefined") MYR.rowsAll(true).forEach(R => { const I = out[R.key]; if (I ? (+R.ed || 0) > tOf(I) : R.saved) out[R.key] = R; }); } catch (e) { console.error("MYR.rowsAll", e); }
+    if (!avOn()) try { if (typeof MYR !== "undefined") MYR.rowsAll(true).forEach(R => { const I = out[R.key]; if (I) out[R.key] = mergeRound(I, R); else if (R.saved) out[R.key] = R; }); } catch (e) { console.error("MYR.rowsAll", e); }
     return Object.values(out); };
   /* 照檔名排、從 1 編 round_id（和 build_db.py 一樣） */
   const makeDb = list => { const rs = list.slice().sort((a, b) => a.r[0] < b.r[0] ? -1 : a.r[0] > b.r[0] ? 1 : 0), R = [], Hs = [], S = [];
@@ -1785,6 +1803,7 @@ DRAW.courses = (sec, host) => {
 
 DRAW.caddie = (sec, host) => { const CL = REPORT.clubs || {}; /* 球場簡圖（src/web/caddie/coursedata.js 的 CD，2026-12-18）：球場從 data/course_model 讀；空拍圖只有下載過的球場才有 */ const CDON = typeof CD !== "undefined" && !!CD.IDX.length, aerOn = () => !CDON || CD.hasAer(sec.data[ci].short); let cdPos = null;
   /* 同一頁只能有一個桿弟在跑（2026-12-18 揚昇：手機轉橫再轉回來，網頁寬度變了整頁重畫，舊的那一份還活著：三份各自定位、各自把記憶體裡的當天紀錄整包寫回去，後寫的蓋掉別人記的桿）。重畫之前先把上一份收掉：停定位、拿掉事件、計時器，之後它寫什麼都不算 */
+  /* 從成績打開一場（#open=日期|球場，src/web/caddie/reopen.js）：那一場已經在 DRAW.caddie 的外層（reopen.js）放回桿弟的紀錄、選好球場和分區，這裡只拿結果（訊息） */ let REO = null; try { if (typeof REOPEN !== "undefined") REO = REOPEN.last; } catch (e) {}
   try { if (window.__cadDown) window.__cadDown(); } catch (e) {} const AC = new AbortController(), SG = { signal: AC.signal }, IVS = []; let DEAD = false; const every = (f, ms) => { const id = setInterval(f, ms); IVS.push(id); return id; };
   const M = sec.model, LIEZH = { T: "發球台", F: "球道", R: "長草", B: "沙坑", G: "果嶺", W: "水" };
   /* 寫 localStorage 一律走 lsSet：空間滿了（iPhone 每個網站約 5 MB，測試紀錄 mi-caddie-log 會長到把它塞滿）就先把測試紀錄最舊的三成丟掉再寫，最多試 6 次；不然選的球場、模式、記的桿會默默存不進去，重新載入就跑掉 */
@@ -1796,7 +1815,7 @@ DRAW.caddie = (sec, host) => { const CL = REPORT.clubs || {}; /* 球場簡圖（
   const TK = "mi-caddie-shots", today = (() => { const d = new Date(), p2 = v => String(v).padStart(2, "0"); return d.getFullYear() + "-" + p2(d.getMonth() + 1) + "-" + p2(d.getDate()); })(), tkey = () => { const { C, H } = cur(); return `${C.short}|${li}|${H.h}`; };
   try { localStorage.removeItem("mi-caddie-track"); } catch (e) {}
   const DK = "mi-caddie-days", daysRead = () => { try { return JSON.parse(localStorage.getItem(DK) || "{}") || {}; } catch (e) { return {}; } };
-  try { const o0 = JSON.parse(localStorage.getItem(TK) || "null"); if (o0 && o0.day && o0.day !== today && o0.holes && Object.keys(o0.holes).length) { const A = daysRead(); A[o0.day] = o0; const ks = Object.keys(A).sort(); while (ks.length > 14) delete A[ks.shift()]; lsSet(DK, JSON.stringify(A)); lsSet(TK, JSON.stringify({ day: today, holes: {} })); } } catch (e) {}
+  try { const o0 = JSON.parse(localStorage.getItem(TK) || "null"); if (o0 && o0.day && o0.day !== today && o0.holes && Object.keys(o0.holes).length) { const A = daysRead(); A[o0.day] = o0; const ks = Object.keys(A).sort(); { const kp = REOPEN.kept(), nk = () => ks.filter(d => !kp.includes(d)); while (nk().length > 14) { const d0 = nk()[0]; delete A[d0]; ks.splice(ks.indexOf(d0), 1); } } lsSet(DK, JSON.stringify(A)); lsSet(TK, JSON.stringify({ day: today, holes: {} })); } } catch (e) {}
   const p2d = v => String(v).padStart(2, "0"), dAdd = (d, n) => { const x = new Date(d + "T12:00:00"); x.setDate(x.getDate() + n); return x.getFullYear() + "-" + p2d(x.getMonth() + 1) + "-" + p2d(x.getDate()); }, mdy = d => d ? +d.slice(5, 7) + "/" + +d.slice(8, 10) : "", isDay = d => typeof d === "string" && /^\d{4}-\d\d-\d\d$/.test(d);
   const PK = "mi-caddie-post", postRead = () => { try { return JSON.parse(localStorage.getItem(PK) || "{}") || {}; } catch (e) { return {}; } }; dday = today; const gpsOn = () => mode === "live" && dday === today; const RTK = "mi-caddie-route", routeRead = () => { try { return JSON.parse(localStorage.getItem(RTK) || "{}") || {}; } catch (e) { return {}; } }; const VK = "mi-caddie-view", viewRead = () => { try { const o = JSON.parse(localStorage.getItem(VK) || "null"); return o && o.holes ? o : { day: today, holes: {} }; } catch (e) { return { day: today, holes: {} }; } };
   const MIG = (() => { const out = { n: 0, keep: [] }, A = REPORT.mig || {}; if (!Object.keys(A).length) return out; /* 舊版桿弟把第一 阿諾／帕瑪都記成「第一|0|洞」（PR #359 之前第一只有一個分區的鍵）：照每一桿的 GPS 離哪一個分區的同一洞近，搬到正確的分區；目標已經有紀錄就不動，任何一筆都不丟 */
@@ -1809,7 +1828,7 @@ DRAW.caddie = (sec, host) => { const CL = REPORT.clubs || {}; /* 球場簡圖（
     one(TK, 0); one(DK, 1); one(PK, 1); one(VK, 0); return out; })();
   if (MIG.n || MIG.keep.length || MIG.err) setTimeout(() => { try { clog("mig", MIG); } catch (e) {} }, 1500);
   try { const o = JSON.parse(localStorage.getItem("mi-caddie-sim") || "null"); if (o && isDay(o.day) && o.holes && Object.keys(o.holes).length) { const A = postRead(), d = A[o.day] || { day: o.day, holes: {}, from: "sim" }; Object.keys(o.holes).forEach(k => { if (!d.holes[k]) d.holes[k] = o.holes[k]; }); A[o.day] = d; lsSet(PK, JSON.stringify(A)); } localStorage.removeItem("mi-caddie-sim"); } catch (e) {}
-  try { const A = postRead(), cut = dAdd(today, -14); let ch = false; Object.keys(A).forEach(d => { if (!isDay(d) || d < cut || d > today) { delete A[d]; ch = true; } }); if (ch) lsSet(PK, JSON.stringify(A)); } catch (e) {}
+  try { const A = postRead(), cut = dAdd(today, -14); let ch = false; Object.keys(A).forEach(d => { if (!isDay(d) || (d < cut && !REOPEN.kept().includes(d)) || d > today) { delete A[d]; ch = true; } }); if (ch) lsSet(PK, JSON.stringify(A)); } catch (e) {}
   const tstoreReal = () => { try { const o = JSON.parse(localStorage.getItem(TK) || "{}"); return o && o.day === today && o.holes ? o : { day: today, holes: {} }; } catch (e) { return { day: today, holes: {} }; } };
   const tstore = () => { const fb = { day: dday, holes: {} }; try { if (mode === "view") return viewRead(); if (mode === "post") { const o = postRead()[dday]; return o && o.holes ? o : fb; } if (dday !== today) { const o = daysRead()[dday]; return o && o.holes ? o : fb; } return tstoreReal(); } catch (e) { return fb; } };
   /* 每一洞最後一次改的時間（ed，2026-12-18）：成績頁同一場匯入的歷史和桿弟兩邊都有時，用改得晚的那一份（local.js allRounds）。內容（不含 ed）和存的那一份不一樣才蓋時間；沒有 ed 的舊紀錄只有記錄的時間 */
@@ -2335,7 +2354,7 @@ let holeBtn = null, prevB = null, nextB = null; const top = h("div", "cad-top"),
     logUI(); };
   addEventListener("error", e => { if (DEAD) return; clog("jserr", { m: String(e.message).slice(0, 200), at: (e.filename || "").split("/").pop() + ":" + e.lineno }); }, SG);
   try { const f0 = JSON.parse(localStorage.getItem(FK) || "null"); if (f0 && f0.day === today && f0.view && f0.view[0] === ci && f0.view[1] === li && f0.view[2] === hi) { forced = f0; browse = true; } } catch (e) {}
-  if (NARROW()) document.querySelectorAll(".pmeta, body > header, header").forEach(e => { if (!e.closest(".cad-bar") && !e.closest(".ptabs")) e.style.display = "none"; }); if (NARROW()) { const wr = document.querySelector(".wrap"), nv = document.querySelector(".ptabs"); if (wr && nv) wr.style.paddingBottom = "0px"; } { const mb = document.querySelector(".cad-menu"), tp = document.querySelector(".cad-top"); if (mb && tp && mb.parentNode !== tp) tp.prepend(mb); } { let st = null; try { st = JSON.parse(localStorage.getItem(MK) || "null"); } catch (e) {} if (st && st.day === today && st.man) { const m0 = st.mode || (st.sim ? "post" : "live"); mode = ["view", "live", "post"].includes(m0) ? m0 : "live"; dday = mode !== "view" && isDay(st.d) && st.d <= today ? st.d : today; modeMan = true; manOnC = !!st.onc; } hostCls(); } if (!AUTO_HOLE && !forced) lockHere(); loadShots(); draw();
+  if (NARROW()) document.querySelectorAll(".pmeta, body > header, header").forEach(e => { if (!e.closest(".cad-bar") && !e.closest(".ptabs")) e.style.display = "none"; }); if (NARROW()) { const wr = document.querySelector(".wrap"), nv = document.querySelector(".ptabs"); if (wr && nv) wr.style.paddingBottom = "0px"; } { const mb = document.querySelector(".cad-menu"), tp = document.querySelector(".cad-top"); if (mb && tp && mb.parentNode !== tp) tp.prepend(mb); } { let st = null; try { st = JSON.parse(localStorage.getItem(MK) || "null"); } catch (e) {} if (st && st.day === today && st.man) { const m0 = st.mode || (st.sim ? "post" : "live"); mode = ["view", "live", "post"].includes(m0) ? m0 : "live"; dday = mode !== "view" && isDay(st.d) && st.d <= today ? st.d : today; modeMan = true; manOnC = !!st.onc; } hostCls(); } if (!AUTO_HOLE && !forced) lockHere(); loadShots(); draw(); try { if (REO && REO.msg) { say(REO.msg); if (!REO.ok) setTimeout(() => courseBtn.click(), 400); } if (REO) clog("reopen", { d: REO.date, c: REO.short, ok: REO.ok, err: REO.err }); } catch (e) {}
   /* 預先定位（gps_pre.js，2026-12-18）：別的頁面或這一頁一開始要到的位置先拿來畫（照它真正的時間算新舊：舊的照樣是灰的「沒有GPS」，按＋照樣等新的），之後 gps_pre 要到的每一個也送進來；重新載入前還在等定位的桿，20 秒內的接著等、過了的標 gfb */
   try { const o = tstoreReal(); let ch = false; Object.keys(o.holes || {}).forEach(k => { const r = o.holes[k]; (r && Array.isArray(r.s) ? r.s : []).forEach(z => { if (!z || !z.wf) return; if (nowT() - (z.t || 0) < WAITMS) waits.push({ key: k, st: z.t, t0: z.t }); else { delete z.wf; z.gfb = 1; ch = true; clog("shotfill", { key: k, why: "reload", ms: nowT() - (z.t || 0) }); } }); }); if (ch) { lsSet(TK, JSON.stringify(o)); loadShots(); } } catch (e) {}
   const seed = () => { let okd = false; try { okd = localStorage.getItem("mi-gps-ok") === "1"; } catch (e) {} if (!window.MIGPS || fix || !(perm === "granted" || (!perm && okd))) return; try { const L = MIGPS.last(), age = L ? Date.now() - L.t : 1e12; if (L && age < 300000 && (L.acc || 999) < 150) { viaPoll = "seed"; try { onPos({ coords: { latitude: L.lat, longitude: L.lon, accuracy: L.acc }, timestamp: L.t }); } finally { viaPoll = ""; } if (fix) fix.t = nowT() - age; gotFix = false; setLight(); draw(); clog("gpsseed", { age: Math.round(age / 1000), acc: L.acc }); } } catch (e) { clog("err", { m: "seed " + e.message }); } };
@@ -2449,6 +2468,7 @@ DRAW.roundlist = (sec0, host) => {
     grid.scrollLeft = 0; };
   // 點開一場：計分卡在上，下面一排按鈕選要看的細節
   const detail = r => { const box = document.createElement("div"); h("div", "scname", box, r.course + (WIDE_R() ? "　" + r.date : "")); box.appendChild(card(r));
+    if (!(typeof AV !== "undefined" && AV.on())) { const ro = h("a", "ropen", box, "在桿弟看這一場 ›"); ro.href = "caddie.html#open=" + encodeURIComponent(r.date + "|" + r.short); }
     const tabs = h("div", "tabs dtabs", box), panel = h("div", "panel", box); let open = null;
     const items = [["明細", p => p.appendChild(shotsTable(r))]];
     if (r.clubs && r.clubs.length) items.push(["距離", p => clubPanel(r, p)]);
@@ -2585,7 +2605,8 @@ const MIBK = (() => {
      按過儲存的時間（mi-caddie-saved：{"日期|球場": ISO}）兩邊合起來、取晚的 */
   const rStamp = r => { let m = 0; Object.values((r && r.holes) || {}).forEach(x => { if (!x) return; m = Math.max(m, +x.st || 0, +x.ed || 0); (Array.isArray(x.shots) ? x.shots : Array.isArray(x.s) ? x.s : []).forEach(z => { m = Math.max(m, z && +z.t || 0); }); }); return m; };
   const byKey = pick => (a, b) => { const A = J(a), B = J(b); if (!A || typeof A !== "object" || Array.isArray(A)) return b; if (!B || typeof B !== "object" || Array.isArray(B)) return a; const o = Object.assign({}, A); Object.keys(B).forEach(k => { o[k] = k in A ? pick(A[k], B[k]) : B[k]; }); return JSON.stringify(o); };
-  const mergers = { "mi-caddie-log": mergeLog, "mi-caddie-rounds": byKey((a, b) => rStamp(b) > rStamp(a) || (rStamp(b) === rStamp(a) && Object.keys((b && b.holes) || {}).length > Object.keys((a && a.holes) || {}).length) ? b : a), "mi-caddie-saved": byKey((a, b) => String(b || "") > String(a || "") ? b : a), "mi-caddie-btnraw": byKey((a, b) => b || a), "mi-caddie-anchor": byKey((a, b) => a && a.br == null && b && b.br != null ? b : a),
+  const unionList = (a, b) => { const x = J(a), y = J(b), l = (Array.isArray(x) ? x : []).concat(Array.isArray(y) ? y : []); return JSON.stringify([...new Set(l)].sort()); };
+  const mergers = { "mi-caddie-keep": unionList, "mi-caddie-log": mergeLog, "mi-caddie-rounds": byKey((a, b) => rStamp(b) > rStamp(a) || (rStamp(b) === rStamp(a) && Object.keys((b && b.holes) || {}).length > Object.keys((a && a.holes) || {}).length) ? b : a), "mi-caddie-saved": byKey((a, b) => String(b || "") > String(a || "") ? b : a), "mi-caddie-btnraw": byKey((a, b) => b || a), "mi-caddie-anchor": byKey((a, b) => a && a.br == null && b && b.br != null ? b : a),
     "mi-hist": (a, b) => { const A = J(a), B = J(b); if (!A || !A.rounds) return b; if (!B || !B.rounds) return a; return JSON.stringify(typeof LOCAL !== "undefined" ? LOCAL.mergeHist(A, B) : B); } };
   const uaShort = () => { const u = navigator.userAgent || "", dev = /iPhone/.test(u) ? "iPhone" : /iPad/.test(u) ? "iPad" : /Android/.test(u) ? "Android" : /Mac/.test(u) ? "Mac" : /Windows/.test(u) ? "Windows" : /Linux/.test(u) ? "Linux" : "其他", br = /CriOS|Chrome/.test(u) && !/Edg/.test(u) ? "Chrome" : /Edg/.test(u) ? "Edge" : /FxiOS|Firefox/.test(u) ? "Firefox" : /Safari/.test(u) ? "Safari" : "其他", os = (/OS (\d+)[_.](\d+)/.exec(u) || /Android (\d+)/.exec(u) || []).slice(1).join("."); return dev + (os ? " " + os : "") + " " + br; };
   const sigNow = () => { const R = roundsOf(get), a = []; Object.keys(R.live).sort().forEach(d => { if (nHoles(R.live[d])) a.push("L" + d + ":" + stamp(R.live[d]) + ":" + nHoles(R.live[d])); }); Object.keys(R.post).sort().forEach(d => { if (nHoles(R.post[d])) a.push("P" + d + ":" + stamp(R.post[d]) + ":" + nHoles(R.post[d])); }); return { n: a.length, s: a.join("|") + "#" + (get("mi-caddie-ref") || "") + "#" + (get("mi-caddie-route") || "") }; };
