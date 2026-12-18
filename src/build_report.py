@@ -27,6 +27,7 @@ def main():
     shots = con.execute("SELECT COUNT(*) FROM shots").fetchone()[0]
     vf = os.path.join(os.path.dirname(WEB), "..", "VERSION"); ver = open(vf).read().strip() if os.path.exists(vf) else "?"   # 版號＝這個 PR 的編號
     meta = f"v{ver}・{n} 場（{first} 至 {last}）・{shots} 桿擊球紀錄・產生時間 {datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8))):%Y-%m-%d %H:%M}"
+    if LOCAL_ON: meta = f"v{ver}・產生時間 {datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8))):%Y-%m-%d %H:%M}"   # 新版：網站上沒有任何人的場次，頁尾的場數由瀏覽器補上（這台裝置的）
     T0 = SITE_TITLE
     pages = [("index.html", T0, MAIN, None, None),
              ("data.html", T0, DATA, ["more.html", "更多分析・另外 %d 張圖" % len(MORE)], None),
@@ -52,20 +53,26 @@ def main():
     if CMI is not None:                                                              # 「成績→我的」的分區要和桿弟頁（球場簡圖）一樣：第一 阿諾／帕瑪是同一座的兩個分區
         try: CC = my_course_table({"data": model_cad(CMI)})
         except Exception as e: skipped.append(f"caddie.html：my_course_table（{type(e).__name__}: {e}）")
+    if LOCAL_ON and CAD: CAD = public_caddie(CAD)                           # 新版：桿弟頁只留球場（輪廓、發球台、旗桿、路線）和引擎的預設表，拿掉作者每一桿的位置和各桿的樣本
     for fname, title, sections, link, tab in pages:
         secs = []
-        for f in sections:                                       # 資料很少時（新使用者只有幾場）有些統計算不出來：略過那一張圖，不要讓整個網站產生不出來
+        LOCALP = LOCAL_ON and fname in ("index.html", "data.html", "more.html", "courses.html")   # 新版：這幾頁的圖全部在瀏覽器裡算（src/web/local_ui.js 照 REPORT.page 放進來）
+        for f in ([] if LOCALP else sections):                                       # 資料很少時（新使用者只有幾場）有些統計算不出來：略過那一張圖，不要讓整個網站產生不出來
             if f is section_caddie:
                 if CAD: secs.append(dict(CAD, data=[]) if CADDIE_SRC == "model" else CAD)   # 球場簡圖：球場由瀏覽器讀 .txt，頁面裡只放索引（REPORT.cm）
                 continue
             try: secs.append(f(con))
             except Exception as e:
                 skipped.append(f"{fname}：{getattr(f, '__name__', '區塊')}（{type(e).__name__}: {e}）")
-        if not secs: secs = [{"id": "empty", "title": "資料還不夠", "note": "", "kind": "empty", "data": [], "table": {"head": [], "rows": []}}]
+        if not secs and not LOCALP: secs = [{"id": "empty", "title": "資料還不夠", "note": "", "kind": "empty", "data": [], "table": {"head": [], "rows": []}}]
         for x in secs: x["short"] = NAV_SHORT.get(x["id"], x["title"])          # 導覽列只放簡稱，不放說明
         report = {"abbr": ABBR, "clubs": {"driver": DRIVER, "fairway": FAIRWAY, "chip": CHIP_CLUB, "sand": SAND_CLUB}, "meta": meta, "ver": ver, "built": f"{datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8))):%m/%d %H:%M}", "title": title, "link": link, "success": SUCCESS, "recent_n": RECENT_N, "backup_days": int(CFG.get("backup_days", 7)), "sections": secs, "tabs": tabs, "tab": "index.html" if fname in RES_ON else tab, "sub": RES, "subon": RES_ON.get(fname), "page": fname, "geo": (GCAD if any(x["kind"] == "caddie" for x in secs) else GEO) if any(x["kind"] in ("roundlist", "courses", "caddie") for x in secs) else {}, "photos": PHOTOS if any(x["kind"] == "caddie" for x in secs) else {}}
         if CC and any(x["kind"] in ("roundlist", "caddie") for x in secs): report["cc"] = CC
         if CADDIE_SRC == "model" and any(x["kind"] == "caddie" for x in secs): report.update(cm=CMI, geo={}, photos={})   # 空拍圖不隨網站附帶：使用者在桿弟「下載空拍圖」才存到手機
+        if LOCALP:
+            report["local"] = 1; report["navshort"] = NAV_SHORT; report["targets"] = {"score": PLAN_GOAL["score"], "putts": TARGET_ROUND_PUTTS, "three": PLAN_THREE, "blow": PLAN_BLOW}
+            if CC: report["cc"] = CC
+            if fname in ("index.html", "courses.html"): report["geo"] = GCAD             # 自己的場次可能在任何一個球場：每個球場的輪廓都帶
         path = os.path.join(os.path.dirname(OUT), fname)
         open(path, "w", encoding="utf-8").write(_page(fname).replace("__TITLE__", title).replace("__APPNAME__", APP_NAME).replace("__DATA__", json.dumps(report, ensure_ascii=False)))
         print("已產生", path, "|", len(sections), "個區塊")

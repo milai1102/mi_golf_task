@@ -11,6 +11,7 @@ myrounds.js
 local.js
 local_more.js
 local_geo.js
+local_ui.js
 charts.js
 courses.js
 caddie.js

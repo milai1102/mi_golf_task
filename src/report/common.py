@@ -12,6 +12,7 @@ CFG = json.load(open(os.path.join(ROOT, "data/config.json"), encoding="utf-8")) 
 _C = CFG.get("clubs", {})
 DRIVER, FAIRWAY, CHIP_CLUB, SAND_CLUB = _C.get("driver", "Driver"), _C.get("fairway", ""), _C.get("chip", ""), _C.get("sand", "")
 WOODS = set(CFG.get("woods", [])); ABBR = CFG.get("abbr", {}); SITE_TITLE = CFG.get("site_title", "高爾夫數據"); APP_NAME = CFG.get("app_name", SITE_TITLE); PLAN_ON = bool(CFG.get("plan", False))
+LOCAL_ON = bool(CFG.get("local_data", False))   # 新版（2026-12-18）：網站不放任何人的成績，成績頁、桿弟的「依紀錄」都用這台裝置上的資料在瀏覽器裡算（src/web/local*.js）
 MIN_N = 10        # 樣本少於此數的球桿不畫
 SUCCESS = 0.9     # 成功：打到該桿眾數的 90% 以上（整頁統一用 90%，色條也涵蓋 90% 的球）
 

@@ -1,10 +1,7 @@
 DRAW.roundlist = (sec0, host) => {
-  /* 讀誰的資料（使用者 2026-12-16，docs/guide/open_use.md 第二步）：我的＝這支手機上桿弟記的每一場（myrounds.js）、範例＝網站上作者的；只換讀的來源，不刪資料 */
-  const SRC = typeof MYR !== "undefined" && REPORT.cc ? MYR.src() : "demo", MINE = SRC === "mine" ? MYR.rounds() : null;
-  if (!render.hooked) { render.hooked = 1; addEventListener("mi-src", () => render()); }   /* 「我的｜範例」在最上面「場次｜數據｜球場」那一排的右邊（myrounds.js） */
-  if (MINE && !MINE.length) { const e = h("div", "srcempty", host); h("b", "", e, "用桿弟記完一場、按「儲存這一場」，這裡就會出現"); const a = h("a", "", e, "打開桿弟 ›"); a.href = "caddie.html"; return; }
-  const sec = MINE ? Object.assign({}, sec0, { data: MINE }) : sec0;
-
+  const sec = sec0;
+  /* 新版：這台裝置上一場都沒有時，下面是兩張範例卡片（local_ui.js 編的），最上面一張「用桿弟記第一場」；記了一場之後範例就不出現 */
+  if (sec.sample) { const e = h("div", "lfirst", host); h("b", "", e, "用桿弟記下你的第一場"); const row = h("div", "lfr", e), a = h("a", "go", row, "打開桿弟 ›"); a.href = "caddie.html"; const b2 = h("a", "", row, "匯入備份 ›"); b2.href = "about.html#backup"; h("div", "lsmp", host, "範例"); }
   // 計分卡：一眼看出每一洞的結果。框的畫法照一般計分卡：圓圈 Birdie、單框 Bogey、雙框 Double、+3 以上塗滿；下面的點是推桿數
   const mark = dv => dv <= -2 ? "eagle" : dv === -1 ? "birdie" : dv === 0 ? "" : dv === 1 ? "bogey" : dv === 2 ? "dbl" : "blow";
   const nineLab = (a, b) => a === 1 && b === 9 ? "OUT" : a === 10 && b === 18 ? "IN" : `${a}–${b}`;
