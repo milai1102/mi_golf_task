@@ -24,10 +24,14 @@
         if (!logged && buf.length >= 5) { logged = true; const c = now(); dlog("相機傾角", c ? { perm, pitch: c.pitch, roll: c.roll, g: c.g, sg: c.how, ang: c.ang } : { perm, why: "數值不合理", raw: lp.map(v => +v.toFixed(2)) }); }
         if (clock) { const tc = clock(); if (tc != null && (!ser.length || tc - ser[ser.length - 1][0] >= 1)) { const c = now(); if (c) ser.push([+tc.toFixed(1), c.pitch, c.roll]); } } } catch (er) {} };
     const listen = () => { if (listening) return; listening = true; try { window.addEventListener("devicemotion", onEv); } catch (e) { listening = false; } };
-    /* 一定要在點按裡叫（iOS）。重複叫沒關係 */
-    const ask = () => { try { if (SWING.CFG.tilt === false) { perm = "off"; return; } if (listening) return; const D = window.DeviceMotionEvent; if (!D) { perm = "none"; dlog("相機傾角", { perm, why: "沒有動作感應器" }); return; }
-        if (typeof D.requestPermission === "function") { D.requestPermission().then(r => { perm = String(r); if (r === "granted") listen(); else dlog("相機傾角", { perm, why: "沒有權限" }); }, e => { perm = "err"; dlog("相機傾角", { perm, why: String(e && e.message || e).slice(0, 60) }); }); }
-        else { perm = "auto"; listen(); setTimeout(() => { if (!nEv) dlog("相機傾角", { perm, why: "沒有收到感應器的資料" }); }, 3000); } } catch (e) { perm = "err"; } };
+    /* 一定要在點按裡叫（iOS）。不重複問（使用者 2026-12-18：每次開相機都跳權限很煩）：
+       先聽 0.3 秒，有收到感應器的資料就是已經給過了，不叫 requestPermission；沒收到才問，而且這一次開網頁（sessionStorage）最多問一次，被拒絕就記著不再問。走了哪一條寫進除錯紀錄「相機傾角」的 path */
+    const SK = "mi-tilt-ask", ssGet = () => { try { return sessionStorage.getItem(SK) || ""; } catch (e) { return ""; } }, ssSet = v => { try { sessionStorage.setItem(SK, v); } catch (e) {} };
+    const ask = () => { try { if (SWING.CFG.tilt === false) { perm = "off"; return; } if (listening && nEv) return; const D = window.DeviceMotionEvent; if (!D) { perm = "none"; dlog("相機傾角", { perm, why: "沒有動作感應器" }); return; }
+        if (typeof D.requestPermission !== "function") { perm = "auto"; listen(); setTimeout(() => { if (!nEv) dlog("相機傾角", { perm, path: "不用問", why: "沒有收到感應器的資料" }); }, 3000); return; }
+        const was = ssGet(), n0 = nEv; listen(); setTimeout(() => { if (nEv > n0) { perm = "granted"; dlog("相機傾角", { perm, path: "已經有資料，不問" }); return; }
+          if (was && was !== "asking") { perm = was; dlog("相機傾角", { perm, path: was === "granted" ? "這次已經問過" : "這次被拒絕過，不再問" }); return; }
+          ssSet("asking"); D.requestPermission().then(r => { perm = String(r); ssSet(perm); dlog("相機傾角", { perm, path: "問了" }); if (r !== "granted") { listening = false; try { window.removeEventListener("devicemotion", onEv); } catch (e) {} } }, e => { perm = "err"; try { sessionStorage.removeItem(SK); } catch (er) {} dlog("相機傾角", { perm, path: "問了", why: String(e && e.message || e).slice(0, 60) }); }); }, 300); } catch (e) { perm = "err"; } };
     /* 一段錄影：begin(錄到第幾秒的時鐘) … end() 回傳整段的結果（沒有、不合理就 null，原因寫進除錯紀錄） */
     const begin = clk => { ser = []; clock = clk; const c = now(); if (c) ser.push([0, c.pitch, c.roll]); };
     const end = () => { clock = null; const S = ser; ser = []; if (!listening || S.length < 3) { if (perm && perm !== "off") dlog("相機傾角", { rec: false, perm, n: S.length, why: listening ? "筆數不夠" : "沒有在聽" }); return null; }
