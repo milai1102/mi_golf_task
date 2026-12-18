@@ -5,6 +5,7 @@ from playwright.async_api import async_playwright
 R0 = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + '/'
 rep = open(R0 + 'reports/caddie.html', encoding='utf-8').read(); D = json.JSONDecoder().raw_decode(rep[rep.index('const REPORT = ') + 15:])[0]
 D = __import__("cadlib").fill(D)   # 桿弟用球場簡圖時，球場資料從 data/course_model 轉（tests/cadlib.py）
+D = __import__("cadlib").author_model(D)   # 公開網站的桿弟頁沒有作者的球桿樣本（PR #360）：照原本的算法算回來，瀏覽器用「看作者的資料」
 sec = [x for x in D['sections'] if x.get('kind') == 'caddie'][0]; CI = [i for i, c in enumerate(sec['data']) if c['short'] == '楊梅'][0]
 HS = sec['data'][CI]['layouts'][0]['holes']
 def ll(H, p):
@@ -27,6 +28,7 @@ async def main():
         b = await p.chromium.launch()
         t1 = ll(HS[0], HS[0]['tee'])
         ctx = await b.new_context(viewport={"width": W, "height": 760}, device_scale_factor=2, color_scheme=SCH, timezone_id="Asia/Taipei", permissions=["geolocation"], geolocation={"latitude": 25.03, "longitude": 121.56, "accuracy": 8})
+        await __import__("cadlib").author(ctx)
         pg = await ctx.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e))); pg.on("console", lambda m: errs.append(m.text[:200]) if m.type == "error" else None)
         await pg.goto("http://localhost:8765/reports/caddie.html"); await pg.wait_for_timeout(400)
         await pg.evaluate("([ci,V])=>{localStorage.clear();const d=new Date().toLocaleDateString('sv');V.day=d;localStorage.__cad_noask=1;localStorage.setItem('mi-caddie',JSON.stringify([ci,0,'楊梅',0,d]));localStorage.setItem('mi-caddie-mode',JSON.stringify({day:d,mode:'view',d,man:true}));localStorage.setItem('mi-caddie-view',JSON.stringify(V))}", [CI, VIEW])

@@ -1,10 +1,5 @@
 DRAW.roundlist = (sec0, host) => {
-  /* 讀誰的資料（使用者 2026-12-16，docs/guide/open_use.md 第二步）：我的＝這支手機上桿弟記的每一場（myrounds.js）、範例＝網站上作者的；只換讀的來源，不刪資料 */
-  const SRC = typeof MYR !== "undefined" && REPORT.cc ? MYR.src() : "demo", MINE = SRC === "mine" ? MYR.rounds() : null;
-  if (!render.hooked) { render.hooked = 1; addEventListener("mi-src", () => render()); }   /* 「我的｜範例」在最上面「場次｜數據｜球場」那一排的右邊（myrounds.js） */
-  if (MINE && !MINE.length) { const e = h("div", "srcempty", host); h("b", "", e, "用桿弟記完一場、按「儲存這一場」，這裡就會出現"); const a = h("a", "", e, "打開桿弟 ›"); a.href = "caddie.html"; return; }
-  const sec = MINE ? Object.assign({}, sec0, { data: MINE }) : sec0;
-
+  const sec = sec0;
   // 計分卡：一眼看出每一洞的結果。框的畫法照一般計分卡：圓圈 Birdie、單框 Bogey、雙框 Double、+3 以上塗滿；下面的點是推桿數
   const mark = dv => dv <= -2 ? "eagle" : dv === -1 ? "birdie" : dv === 0 ? "" : dv === 1 ? "bogey" : dv === 2 ? "dbl" : "blow";
   const nineLab = (a, b) => a === 1 && b === 9 ? "OUT" : a === 10 && b === 18 ? "IN" : `${a}–${b}`;

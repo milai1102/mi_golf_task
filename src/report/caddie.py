@@ -388,3 +388,16 @@ def section_caddie(con):
             f"資料：正規球場 {m['shots']} 筆擊球；沙坑樣本少，用「比長草多 {m['bunker']} 桿」估計；果嶺上平均 {m['green']} 推。"
             "「我在這裡，怎麼打？」用手機的定位找出你在哪個球場、哪一洞、圖上的哪個位置（每一洞的經緯度和圖上座標的對應，是用你歷次擊球的座標算出來的），再唸出同一句話；位置只在你的瀏覽器裡計算，不會傳到任何地方。限制：沒有考慮風、高低差、障礙物的罰桿，也沒有考慮左右偏差；旗桿位置是你上次打的那天的。球場輪廓是依 Garmin 地圖重新描的示意圖，球位判斷可能有誤，可以手動改。")
     return {"id": "caddie", "title": "AI 桿弟（模擬器）", "note": note, "kind": "caddie", "data": courses, "model": m, "auto_hole": bool(CFG.get("caddie_auto_hole", False)), "table": {"head": [], "rows": []}}
+
+def public_caddie(sec):
+    """新版（2026-12-18）公開網站上的桿弟頁：不放任何人的打球紀錄。
+    拿掉每一洞歷次的擊球（plays）、每個球場打過幾場和最後一次的日期，模型只留攻略引擎的預設表（「幾碼、什麼球位、還要幾桿」、沙坑、果嶺推桿、落點範圍的比例），
+    各桿的樣本、球袋、今天的收縮、各桿的左右偏差清空：沒有自己紀錄的人用「我設定的距離」，有紀錄的人由瀏覽器從這台裝置上的資料算（src/web/local_ui.js）。"""
+    for c in sec["data"]:
+        c["n"] = 0; c["last"] = ""
+        for L in c["layouts"]:
+            for H in L["holes"]: H.pop("plays", None)
+    m = sec["model"]
+    for k, v in (("clubs", {}), ("bag", []), ("today", {}), ("lat", {}), ("cov", {}), ("shots", 0)): m[k] = v
+    sec["note"] = ""
+    return sec

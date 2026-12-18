@@ -44,3 +44,22 @@ def _plays(data):
                 o = P.get((L["cid"], H["h"]))
                 if o and H.get("ll") and not H.get("nopos"):      # 擊球的像素座標是舊的圖框：打過的洞新舊圖框一樣（tests/coursedata_node.js）
                     H["plays"] = o["plays"]
+
+def author_model(D):
+    """公開網站的桿弟頁沒有作者的球桿樣本（PR #360）：要用作者的「依紀錄」測的，Python 這邊照原本的算法從資料庫算回模型，
+    瀏覽器那邊用 author(ctx) 打開「看作者的資料」（tests/authorview.py 驗過兩邊一樣）。"""
+    import contextlib, io, os, shutil, sqlite3, sys, tempfile
+    R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, os.path.join(R, "src"))
+    from report.pages import section_caddie
+    tmp = os.path.join(tempfile.mkdtemp(), "g.db"); shutil.copyfile(os.path.join(R, "data/processed/golf.db"), tmp)
+    with contextlib.redirect_stdout(io.StringIO()): old = section_caddie(sqlite3.connect(tmp))
+    sec = next(x for x in D["sections"] if x.get("kind") == "caddie"); sec["model"] = old["model"]
+    return D
+
+async def author(ctx):
+    """這個瀏覽器 context 的每一頁都在「看作者的資料」（reports/author_data.json），localStorage 清掉之後重新載入也一樣。"""
+    import json, os
+    R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    txt = open(os.path.join(R, "reports/author_data.json"), encoding="utf-8").read(); o = json.loads(txt); ds = sorted(r["r"][1] for r in o["rounds"])
+    flag = json.dumps({"on": 1, "n": len(ds), "first": ds[0], "last": ds[-1], "at": o.get("exported", "")})
+    await ctx.add_init_script("(()=>{try{localStorage.setItem('mi-av',%s);localStorage.setItem('mi-av-data',%s)}catch(e){}})()" % (json.dumps(flag), json.dumps(txt)))

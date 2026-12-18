@@ -5,6 +5,7 @@ from playwright.async_api import async_playwright
 R0 = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + '/'
 rep = open(R0 + 'reports/caddie.html', encoding='utf-8').read(); D = json.JSONDecoder().raw_decode(rep[rep.index('const REPORT = ') + 15:])[0]
 D = __import__("cadlib").fill(D)   # 桿弟用球場簡圖時，球場資料從 data/course_model 轉（tests/cadlib.py）
+D = __import__("cadlib").author_model(D)   # 公開網站沒有作者的球桿樣本（PR #360）：照原本的算法算回來，瀏覽器用「看作者的資料」
 sec = [x for x in D['sections'] if x.get('kind') == 'caddie'][0]; M = sec['model']; CI = [i for i, c in enumerate(sec['data']) if c['short'] == '揚昇'][0]
 HS = sec['data'][CI]['layouts'][0]['holes']; HY = '鐵木桿'; C = M['clubs'][HY]; K = M['today'][HY][0]
 SCH = sys.argv[1] if len(sys.argv) > 1 else 'dark'; W = int(sys.argv[2]) if len(sys.argv) > 2 else 393
@@ -26,6 +27,7 @@ async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()
         ctx = await b.new_context(viewport={"width": W, "height": 760}, device_scale_factor=2, color_scheme=SCH, timezone_id="Asia/Taipei")
+        await __import__("cadlib").author(ctx)
         pg = await ctx.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e))); pg.on("console", lambda m: errs.append(m.text[:200]) if m.type == "error" and "Failed to load resource" not in m.text else None)
         await pg.goto("http://localhost:8765/reports/caddie.html"); await pg.wait_for_timeout(300)
         n = 4; st = holes_with(n)

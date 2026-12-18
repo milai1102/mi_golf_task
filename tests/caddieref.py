@@ -42,6 +42,7 @@ async def main():
         await pg.locator(".cad-sheet .finbar .cxl").click(); await pg.wait_for_timeout(300)
         await pg.screenshot(path=O + "nodata_map.png")
         await pg.unroute(URL)
+        await __import__("cadlib").author(ctx)   # 公開網站沒有作者的紀錄（PR #360）：有紀錄的情況用「看作者的資料」
         # ② 有紀錄：切換
         await pg.goto(URL); await pg.evaluate(SET, [ci, "view"]); await pg.reload(); await pg.wait_for_timeout(1500)
         R0_ = await pg.evaluate("()=>window.__cadRef()"); check("有紀錄：預設用我的紀錄", R0_['use'] == 'rec', R0_)

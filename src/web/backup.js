@@ -5,7 +5,7 @@
 const MIBK = (() => {
   const APP = "mi-golf-backup", FMT = 1, LAST = "mi-backup-last", STATE = "mi-backup-state", DAY = 86400000;
   /* 不包的鍵：只對今天有效的狀態、這台裝置自己的暫存、除錯用的；其他 mi-* 一律包（之後新加的設定自動帶到） */
-  const SKIP = { "mi-backup-last": "備份本身的時間（這台裝置的）", "mi-backup-state": "提醒的狀態（這台裝置的）", "mi-backup-ask": "問過的紀錄",
+  const SKIP = { "mi-av": "正在看作者的資料（只是讀的來源，不是自己的資料）", "mi-av-data": "作者的資料暫存（網站上就有）", "mi-backup-last": "備份本身的時間（這台裝置的）", "mi-backup-state": "提醒的狀態（這台裝置的）", "mi-backup-ask": "問過的紀錄",
     "mi-caddie": "上次看的球場和洞（今天的狀態）", "mi-caddie-mode": "今天的模式", "mi-caddie-force": "今天手動選的洞", "mi-caddie-start": "今天從第幾洞開打", "mi-caddie-round": "今天選的場次", "mi-caddie-combo": "今天的前後九",
     "mi-caddie-view": "預覽的練習紀錄（不算成績）", "mi-caddie-track": "舊版暫存", "mi-caddie-sim": "舊版暫存",
     "mi-res": "上次看的成績分頁", "mi-persist": "瀏覽器同不同意保留資料（這台裝置的）",
@@ -42,7 +42,8 @@ const MIBK = (() => {
      按過儲存的時間（mi-caddie-saved：{"日期|球場": ISO}）兩邊合起來、取晚的 */
   const rStamp = r => { let m = 0; Object.values((r && r.holes) || {}).forEach(x => { if (!x) return; m = Math.max(m, +x.st || 0); (Array.isArray(x.shots) ? x.shots : Array.isArray(x.s) ? x.s : []).forEach(z => { m = Math.max(m, z && +z.t || 0); }); }); return m; };
   const byKey = pick => (a, b) => { const A = J(a), B = J(b); if (!A || typeof A !== "object" || Array.isArray(A)) return b; if (!B || typeof B !== "object" || Array.isArray(B)) return a; const o = Object.assign({}, A); Object.keys(B).forEach(k => { o[k] = k in A ? pick(A[k], B[k]) : B[k]; }); return JSON.stringify(o); };
-  const mergers = { "mi-caddie-log": mergeLog, "mi-caddie-rounds": byKey((a, b) => rStamp(b) > rStamp(a) || (rStamp(b) === rStamp(a) && Object.keys((b && b.holes) || {}).length > Object.keys((a && a.holes) || {}).length) ? b : a), "mi-caddie-saved": byKey((a, b) => String(b || "") > String(a || "") ? b : a), "mi-caddie-btnraw": byKey((a, b) => b || a) };
+  const mergers = { "mi-caddie-log": mergeLog, "mi-caddie-rounds": byKey((a, b) => rStamp(b) > rStamp(a) || (rStamp(b) === rStamp(a) && Object.keys((b && b.holes) || {}).length > Object.keys((a && a.holes) || {}).length) ? b : a), "mi-caddie-saved": byKey((a, b) => String(b || "") > String(a || "") ? b : a), "mi-caddie-btnraw": byKey((a, b) => b || a),
+    "mi-hist": (a, b) => { const A = J(a), B = J(b); if (!A || !A.rounds) return b; if (!B || !B.rounds) return a; return JSON.stringify(typeof LOCAL !== "undefined" ? LOCAL.mergeHist(A, B) : B); } };
   const uaShort = () => { const u = navigator.userAgent || "", dev = /iPhone/.test(u) ? "iPhone" : /iPad/.test(u) ? "iPad" : /Android/.test(u) ? "Android" : /Mac/.test(u) ? "Mac" : /Windows/.test(u) ? "Windows" : /Linux/.test(u) ? "Linux" : "其他", br = /CriOS|Chrome/.test(u) && !/Edg/.test(u) ? "Chrome" : /Edg/.test(u) ? "Edge" : /FxiOS|Firefox/.test(u) ? "Firefox" : /Safari/.test(u) ? "Safari" : "其他", os = (/OS (\d+)[_.](\d+)/.exec(u) || /Android (\d+)/.exec(u) || []).slice(1).join("."); return dev + (os ? " " + os : "") + " " + br; };
   const sigNow = () => { const R = roundsOf(get), a = []; Object.keys(R.live).sort().forEach(d => { if (nHoles(R.live[d])) a.push("L" + d + ":" + stamp(R.live[d]) + ":" + nHoles(R.live[d])); }); Object.keys(R.post).sort().forEach(d => { if (nHoles(R.post[d])) a.push("P" + d + ":" + stamp(R.post[d]) + ":" + nHoles(R.post[d])); }); return { n: a.length, s: a.join("|") + "#" + (get("mi-caddie-ref") || "") + "#" + (get("mi-caddie-route") || "") }; };
   const state = () => J(get(STATE)) || {}, setState = o => put(STATE, JSON.stringify(o));
@@ -55,13 +56,18 @@ const MIBK = (() => {
     try { const f = new File([txt], fn, { type: "application/json" }); if (!opt.download && navigator.canShare && navigator.canShare({ files: [f] }) && navigator.share) return navigator.share({ files: [f], title: fn }).then(() => { done(); return { ok: true, how: "share", name: fn, n: Object.keys(o.keys).length }; }, e => (e && e.name === "AbortError") ? { ok: false, how: "cancel", name: fn } : down()); } catch (e) {}
     return Promise.resolve(down()); };
   /* 檢查檔案；回傳 { err } 或 { o, items, date } */
-  const check = txt => { let o = null; try { o = JSON.parse(txt); } catch (e) { return { err: "讀不懂這個檔案，不是備份檔" }; } if (!o || typeof o !== "object") return { err: "讀不懂這個檔案，不是備份檔" }; if (o.app === "mi-caddie-log") return { err: "這是桿弟的「匯出檔案」，不是備份檔" }; if (o.app !== APP || !o.keys || typeof o.keys !== "object") return { err: "這不是這個網站的備份檔" }; if (!(+o.fmt >= 1)) return { err: "這不是這個網站的備份檔" }; if (+o.fmt > FMT) return { err: "這是新版網站做的備份，請先重新載入網頁再匯入" };
+  /* 新版（2026-12-18）：scripts/export_personal.py 匯出的「完整歷史」檔（app = mi-golf-history）也從這裡放進來：變成 mi-hist，同一場（日期｜球場）以新的為準、手機上有檔案沒有的不刪 */
+  const hist = o => { if (typeof LOCAL === "undefined") return { err: "這一版的網頁還不能匯入歷史成績，請重新載入" }; let H; try { H = LOCAL.fromFile(o); } catch (e) { return { err: "這個歷史成績檔讀不懂" }; }
+    const ds = Object.values(H.rounds).map(r => r.r[1]).sort(); if (!ds.length) return { err: "這個歷史成績檔是空的，沒有可以放回來的資料" };
+    const t = Date.parse(o.exported); return { o, label: "歷史成績檔", K: { "mi-hist": JSON.stringify(H) }, items: [ds.length + " 場成績（" + ds[0] + " 至 " + ds[ds.length - 1] + "）"], date: isFinite(t) ? md(t) : "", year: isFinite(t) ? new Date(t).getFullYear() : 0 }; };
+  const check = txt => { let o = null; try { o = JSON.parse(txt); } catch (e) { return { err: "讀不懂這個檔案，不是備份檔" }; } if (!o || typeof o !== "object") return { err: "讀不懂這個檔案，不是備份檔" }; if (o.app === "mi-golf-history") return hist(o); if (o.app === "mi-caddie-log") return { err: "這是桿弟的「匯出檔案」，不是備份檔" }; if (o.app !== APP || !o.keys || typeof o.keys !== "object") return { err: "這不是這個網站的備份檔" }; if (!(+o.fmt >= 1)) return { err: "這不是這個網站的備份檔" }; if (+o.fmt > FMT) return { err: "這是新版網站做的備份，請先重新載入網頁再匯入" };
     const K = {}; Object.keys(o.keys).forEach(k => { if (typeof k === "string" && k.startsWith("mi-") && !(k in SKIP) && typeof o.keys[k] === "string") K[k] = o.keys[k]; }); if (!Object.keys(K).length) return { err: "這個備份檔是空的，沒有可以放回來的資料" };
     const items = [], has = k => k in K, R = roundsOf(k => K[k] == null ? null : K[k]), nR = countRounds(R); let rest = Object.keys(K).length;
     const take = (cond, txt2, ks) => { if (!cond) return; items.push(txt2); rest -= ks.filter(has).length; };
     take(has("mi-caddie-ref"), "各桿距離", ["mi-caddie-ref"]);
     { const a = J(K["mi-caddie-rounds"]); take(has("mi-caddie-rounds"), (a && typeof a === "object" ? Object.keys(a).length : 0) + " 場成績", ["mi-caddie-rounds", "mi-caddie-saved", "mi-src"]); }
     take(ROUNDS.some(has), nR + " 場桿弟紀錄", ROUNDS);
+    { const a = J(K["mi-hist"]); take(has("mi-hist"), (a && a.rounds ? Object.keys(a.rounds).length : 0) + " 場歷史成績", ["mi-hist"]); }
     take(has("mi-caddie-route"), "桿弟預設路線", ["mi-caddie-route"]);
     take(has("mi-caddie-photo"), "桿弟設定", ["mi-caddie-photo"]);
     { const a = J(K["mi-caddie-log"]); take(has("mi-caddie-log"), "桿弟測試紀錄 " + (Array.isArray(a) ? a.length : 0) + " 筆", ["mi-caddie-log"]); }
@@ -75,13 +81,13 @@ const MIBK = (() => {
     let bad = 0; Object.keys(plan).forEach(k => { if (plan[k] == null) return; if (!put(k, plan[k])) bad++; });
     const st = state(); if (!st.first) st.first = now(); setState(st); return { n: Object.keys(plan).length, bad }; };
   const askOnce = id => { const A = J(get("mi-backup-ask")) || {}; if (A[id]) return false; A[id] = now(); const ks = Object.keys(A).sort((a, b) => A[a] - A[b]); while (ks.length > 30) delete A[ks.shift()]; put("mi-backup-ask", JSON.stringify(A)); return true; };
-  const card = host => { const box = h("div", "bk-box", host); h("h3", "bk-h", box, "資料與備份"); const row = h("div", "bk-row", box), bE = h("button", "bk-b go", row, "匯出備份"), bI = h("button", "bk-b", row, "匯入備份"), last = h("div", "bk-last", box), msg = h("div", "bk-msg", box), conf = h("div", "bk-conf", box); bE.type = bI.type = "button"; conf.hidden = true;
+  const card = host => { const box = h("div", "bk-box", host); box.id = "backup"; h("h3", "bk-h", box, "資料與備份"); const row = h("div", "bk-row", box), bE = h("button", "bk-b go", row, "匯出備份"), bI = h("button", "bk-b", row, "匯入備份"), last = h("div", "bk-last", box), msg = h("div", "bk-msg", box), conf = h("div", "bk-conf", box); bE.type = bI.type = "button"; conf.hidden = true;
     const fin = h("input", "", box); fin.type = "file"; fin.accept = ".json,application/json"; fin.hidden = true;
     const paintLast = () => { const t = lastT(); last.textContent = t ? "上次備份：" + md(t) : "還沒備份過"; }; paintLast();
     const say = (t, bad) => { msg.textContent = t; msg.classList.toggle("bad", !!bad); };
     bE.addEventListener("click", () => { say(""); doExport({ reason: "about" }).then(r => { if (r.ok) { paintLast(); say(r.how === "share" ? "已交給分享選單：" + r.name : "已下載 " + r.name); } else say("沒有存"); }).catch(() => say("匯出失敗，再按一次", true)); });
     bI.addEventListener("click", () => { say(""); conf.hidden = true; fin.value = ""; fin.click(); });
-    fin.addEventListener("change", () => { const f = fin.files && fin.files[0]; if (!f) return; if (f.size > 20e6) { say("檔案太大，不是備份檔", true); return; } const rd = new FileReader(); rd.onerror = () => say("讀不到這個檔案", true); rd.onload = () => { const c = check(String(rd.result || "")); if (c.err) { say(c.err + "，什麼都沒有改", true); return; } conf.replaceChildren(); conf.hidden = false; h("div", "bk-ct", conf, "備份檔（" + (c.year && c.year !== new Date(now()).getFullYear() ? c.year + "/" : "") + c.date + " 匯出）裡有"); const ul = h("ul", "bk-list", conf); c.items.forEach(x => h("li", "", ul, x)); const fb = h("div", "bk-row", conf), ok = h("button", "bk-b go", fb, "放回來"), cx = h("button", "bk-b", fb, "取消"); ok.type = cx.type = "button";
+    fin.addEventListener("change", () => { const f = fin.files && fin.files[0]; if (!f) return; if (f.size > 20e6) { say("檔案太大，不是備份檔", true); return; } const rd = new FileReader(); rd.onerror = () => say("讀不到這個檔案", true); rd.onload = () => { const c = check(String(rd.result || "")); if (c.err) { say(c.err + "，什麼都沒有改", true); return; } conf.replaceChildren(); conf.hidden = false; h("div", "bk-ct", conf, (c.label || "備份檔") + "（" + (c.year && c.year !== new Date(now()).getFullYear() ? c.year + "/" : "") + c.date + " 匯出）裡有"); const ul = h("ul", "bk-list", conf); c.items.forEach(x => h("li", "", ul, x)); const fb = h("div", "bk-row", conf), ok = h("button", "bk-b go", fb, "放回來"), cx = h("button", "bk-b", fb, "取消"); ok.type = cx.type = "button";
       try { conf.scrollIntoView({ block: "nearest", behavior: "smooth" }); } catch (e) {} cx.addEventListener("click", () => { conf.hidden = true; conf.replaceChildren(); say("沒有改"); });
       ok.addEventListener("click", () => { const r = apply(c.K); conf.hidden = true; say(r.bad ? "有 " + r.bad + " 項放不回去（手機空間不夠）" : "放回來了，重新載入…", !!r.bad); if (!r.bad) setTimeout(() => location.reload(), 600); }); }; rd.readAsText(f); });
     return box; };
