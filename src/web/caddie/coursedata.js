@@ -45,6 +45,7 @@ const CD = (() => {
   const northLL = (c, k) => { const s = 1 / (k * YD); return [c[0], c[1], s * mlon(c[0]), 0, 365, 0, -s * MLAT, 365]; };
   const distM = (a, b) => Math.hypot((a[1] - b[1]) * mlon((a[0] + b[0]) / 2), (a[0] - b[0]) * MLAT);
   const rnd = q => [Math.round(q[0]), Math.round(q[1])];
+  const inPoly = (pt, poly) => { let ins = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const [x1, y1] = poly[i], [x2, y2] = poly[j]; if ((y1 > pt[1]) !== (y2 > pt[1]) && pt[0] < (x2 - x1) * (pt[1] - y1) / (y2 - y1) + x1) ins = !ins; } return ins; };
 
   /* 沒有位置的洞：整座球場的範圍當圖框（同一座球場每一洞同一個圖框，GPS 記的點換洞也對得上） */
   const courseFrame = (bb, c) => { if (!bb && !c) return null; const b = bb || [c[0] - 0.004, c[1] - 0.004, c[0] + 0.004, c[1] + 0.004], cc = [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2], w = (b[3] - b[1]) * mlon(cc[0]) / YD, hgt = (b[2] - b[0]) * MLAT / YD, k = Math.max(0.3, Math.max(w, hgt) / 600); return { ll: northLL(cc, +k.toFixed(4)), k: +k.toFixed(4), c: cc }; };
@@ -78,7 +79,8 @@ const CD = (() => {
         H.path = r ? r.coords.map(q => rnd(P(q))) : [H.tee.slice(), H.pin.slice()];
         if (todo.some(x => /圖未確認/.test(x))) H.unk = 1;
         if (todo.some(x => /發球台是猜的/.test(x))) H.tee_guess = 1;
-        ["outline", "fairway", "green", "sand", "water", "tree"].forEach(kd => all(kd).forEach(it => { if (it.coords.length >= 3) (g[kd] = g[kd] || []).push(it.coords.map(q => rnd(P(q)))); }));
+        /* 樹林：dens（0–1，多密）跟著多邊形走（畫圖用，沒有＝預設）；同時包住發球台和旗桿的「樹林」一定是錯的（例如描的時候洞不見了、整張圖都是樹林，2026-12-18 揚昇 4、8 洞），不用 */
+        ["outline", "fairway", "green", "sand", "water", "tree"].forEach(kd => all(kd).forEach(it => { if (it.coords.length < 3) return; const pl = it.coords.map(q => rnd(P(q))); if (kd === "tree") { if (inPoly(H.tee, pl) && inPoly(H.pin, pl)) { H.badTree = (H.badTree || 0) + 1; return; } const dn = parseFloat(it.attrs.dens); if (dn >= 0 && dn <= 1) pl.dens = dn; } (g[kd] = g[kd] || []).push(pl); }));
         if (!g.outline) {
           /* 沒有球洞範圍（不是從 Garmin 描的）：照格式的預設推，桿弟的球位、樹林判斷才有東西可以看（docs/guide/course_model.md「缺的東西怎麼畫」） */
           const lat0 = p.coords[0][0], kx = mlon(lat0), loc = q => [(q[1] - p.coords[0][1]) * kx, (q[0] - lat0) * MLAT], back = q => [lat0 + q[1] / MLAT, p.coords[0][1] + q[0] / kx];

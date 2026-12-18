@@ -401,6 +401,8 @@ def finish(short, M, why):
     if not M.get("boundary"):
         b = web.boundary(osm_load(short))
         if b: M["boundary"] = item("boundary", b[0], "osm", note=f"OSM leisure=golf_course {b[1]}"); used.add("osm")
+    import trees                                           # 樹林：空拍重找（空拍自動描的洞、沒打過的洞）、每一塊的密度（docs/guide/course_model.md「樹林」）
+    if trees.apply(M, why)[0]: used.add("aerial_auto")
     _sources(M, used)
     M["sources"].sort(key=lambda s: [x["id"] for x in ALL_SRC].index(s["id"]))
     osm_note(M)
