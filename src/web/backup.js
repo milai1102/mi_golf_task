@@ -17,7 +17,7 @@ const MIBK = (() => {
   const keys = () => { const a = []; try { if (typeof window.__cadLogFlush === "function") window.__cadLogFlush(); } catch (e) {} try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith("mi-") && !(k in SKIP)) a.push(k); } } catch (e) {} return a.sort(); };
   const p2 = v => String(v).padStart(2, "0"), ymd = d => d.getFullYear() + "-" + p2(d.getMonth() + 1) + "-" + p2(d.getDate()), md = t => { const d = new Date(t); return (d.getMonth() + 1) + "/" + d.getDate(); };
   const isRound = r => !!r && typeof r === "object" && r.holes && typeof r.holes === "object";
-  const stamp = r => { let m = 0; Object.values(r.holes || {}).forEach(x => { if (!x) return; m = Math.max(m, +x.st || 0); (Array.isArray(x.s) ? x.s : []).forEach(s => { m = Math.max(m, s && +s.t || 0); }); }); return m; };
+  const stamp = r => { let m = 0; Object.values(r.holes || {}).forEach(x => { if (!x) return; m = Math.max(m, +x.st || 0, +x.ed || 0); (Array.isArray(x.s) ? x.s : []).forEach(s => { m = Math.max(m, s && +s.t || 0); }); }); return m; };
   const nHoles = r => Object.values(r.holes || {}).filter(x => x && ((Array.isArray(x.s) && x.s.length) || x.putts != null)).length;
   /* 桿弟的每一場：正式＝今天的 mi-caddie-shots＋過去的 mi-caddie-days（日期為 key），補登＝mi-caddie-post（日期為 key） */
   const roundsOf = get1 => { const live = {}, post = {}, sh = J(get1("mi-caddie-shots")), dy = J(get1("mi-caddie-days")), ps = J(get1("mi-caddie-post"));
@@ -40,7 +40,7 @@ const MIBK = (() => {
   const mergeLog = (a, b) => { const A = J(a), B = J(b); if (!Array.isArray(A)) return b; if (!Array.isArray(B)) return a; const seen = new Set(), all = []; A.concat(B).forEach(e => { const s = JSON.stringify(e); if (seen.has(s)) return; seen.add(s); all.push(e); }); all.sort((x, y) => String(x && x.t || "").localeCompare(String(y && y.t || ""))); return JSON.stringify(all.slice(-8000)); };
   /* 成績頁用的場次（#287 myrounds.js 的 mi-caddie-rounds：{"日期|球場": {date, course_short, holes: {洞: {st, shots: [{t…}]}}}}）：以場次 key 合併，兩邊都有的取最後記錄時間新的；
      按過儲存的時間（mi-caddie-saved：{"日期|球場": ISO}）兩邊合起來、取晚的 */
-  const rStamp = r => { let m = 0; Object.values((r && r.holes) || {}).forEach(x => { if (!x) return; m = Math.max(m, +x.st || 0); (Array.isArray(x.shots) ? x.shots : Array.isArray(x.s) ? x.s : []).forEach(z => { m = Math.max(m, z && +z.t || 0); }); }); return m; };
+  const rStamp = r => { let m = 0; Object.values((r && r.holes) || {}).forEach(x => { if (!x) return; m = Math.max(m, +x.st || 0, +x.ed || 0); (Array.isArray(x.shots) ? x.shots : Array.isArray(x.s) ? x.s : []).forEach(z => { m = Math.max(m, z && +z.t || 0); }); }); return m; };
   const byKey = pick => (a, b) => { const A = J(a), B = J(b); if (!A || typeof A !== "object" || Array.isArray(A)) return b; if (!B || typeof B !== "object" || Array.isArray(B)) return a; const o = Object.assign({}, A); Object.keys(B).forEach(k => { o[k] = k in A ? pick(A[k], B[k]) : B[k]; }); return JSON.stringify(o); };
   const mergers = { "mi-caddie-log": mergeLog, "mi-caddie-rounds": byKey((a, b) => rStamp(b) > rStamp(a) || (rStamp(b) === rStamp(a) && Object.keys((b && b.holes) || {}).length > Object.keys((a && a.holes) || {}).length) ? b : a), "mi-caddie-saved": byKey((a, b) => String(b || "") > String(a || "") ? b : a), "mi-caddie-btnraw": byKey((a, b) => b || a),
     "mi-hist": (a, b) => { const A = J(a), B = J(b); if (!A || !A.rounds) return b; if (!B || !B.rounds) return a; return JSON.stringify(typeof LOCAL !== "undefined" ? LOCAL.mergeHist(A, B) : B); } };

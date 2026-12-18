@@ -49,8 +49,8 @@ def best_fix(s):
     v = min(c, key=lambda v: v[2] if len(v) > 2 and v[2] is not None else 999)
     return v[0], v[1], v[2] if len(v) > 2 else None
 
-def main(path):
-    L = json.load(open(path, encoding="utf-8"))
+def days_of(L):
+    """測試紀錄（或備份檔轉過來的同一種格式）→ {日期: (那一天的每一洞, 補登的洞)}。同一天兩邊都有：同一洞以正式為主，補登只補正式沒有的洞。"""
     live = {}                                                            # 正式：當天＋之前保留下來的幾天
     for d in [L.get("day") or {}] + list((L.get("days") or {}).values()):
         if d.get("day") and d.get("holes") and d["day"] not in live: live[d["day"]] = d
@@ -61,12 +61,20 @@ def main(path):
             if d.get("holes"): print(f"略過 {k}：以前模擬的紀錄")
             continue
         if d.get("holes"): post[d.get("day") or k] = d
-    if not live and not post: sys.exit("這份紀錄裡沒有任何一天的成績")
+    out = {}
     for date in sorted(set(live) | set(post)):
         a, b = live.get(date, {}).get("holes", {}), post.get(date, {}).get("holes", {})
         holes = dict(a); pk = set()
-        for k, v in b.items():                                         # 同一天兩邊都有：同一洞以正式為主，補登只補正式沒有的洞
+        for k, v in b.items():
             if k not in holes: holes[k] = v; pk.add(k)
+        out[date] = (holes, pk)
+    return out
+
+def main(path):
+    L = json.load(open(path, encoding="utf-8"))
+    D = days_of(L)
+    if not D: sys.exit("這份紀錄裡沒有任何一天的成績")
+    for date, (holes, pk) in D.items():
         one(L, {"day": date, "holes": holes}, pk)
 
 def one(L, day, post_keys=()):
@@ -95,13 +103,14 @@ def one(L, day, post_keys=()):
             shots.append({k: val for k, val in {"club": s.get("c"), "t": s.get("t") or None, "lat": round(fx[0], 6) if fx else None, "lon": round(fx[1], 6) if fx else None,
                           "acc": fx[2] if fx else None, "pos": src if fx else None, "lie": s.get("l"), "pen": s.get("pen") or None,
                           "drag": drag, "ins": 1 if s.get("ins") else None, "auto": 1 if s.get("auto") else None, "est": 1 if s.get("est") else None}.items() if val is not None})
-        out[ck] = {k: val for k, val in {"on": v.get("on"), "putts": v.get("putts"), "steps": v.get("steps"), "st": v.get("st"), "post": 1 if key in post_keys else None, "shots": shots}.items() if val is not None}
+        out[ck] = {k: val for k, val in {"on": v.get("on"), "putts": v.get("putts"), "steps": v.get("steps"), "st": v.get("st"), "post": 1 if key in post_keys else None, "ed": v.get("ed"), "shots": shots}.items() if val is not None}
     short = next(iter(holes)).split("|")[0]
     dst = os.path.join(os.environ.get("MI_CADDIE_OUT") or os.path.join(ROOT, "data/raw/caddie"), f"{date}_{short}.json")   # 測試把 MI_CADDIE_OUT 設成暫存資料夾，絕不碰真的 data/raw/caddie（2026-12-18）
     os.makedirs(os.path.dirname(dst), exist_ok=True)
     json.dump({"date": date, "course_short": short, "source": "mi-caddie", "exported": L.get("exported"), "holes": out},
               open(dst, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     print(f"寫入 {os.path.relpath(dst, ROOT)}：{len(out)} 洞、{sum(len(v.get('shots', [])) for v in out.values())} 桿")
+    return dst
 
 if __name__ == "__main__":
     for p in sys.argv[1:]: main(p)

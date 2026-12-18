@@ -377,7 +377,7 @@ section{padding:14px 12px 12px;margin-top:14px;border-radius:var(--r-card)}secti
 <pattern id="pTree" width="22" height="22" patternUnits="userSpaceOnUse"><rect width="22" height="22" fill="#14351b"/><circle cx="6" cy="6" r="5.2" fill="#1f5128"/><circle cx="4.8" cy="4.8" r="2.4" fill="#2c6a35"/><circle cx="17" cy="16" r="5.6" fill="#1b4723"/><circle cx="15.8" cy="14.8" r="2.6" fill="#2a6332"/><circle cx="17" cy="4" r="3.2" fill="#193f20"/><circle cx="5" cy="17" r="3.4" fill="#1d4a25"/></pattern>
 </defs></svg><nav id="nav"></nav><main id="main"></main><p class="morelink"><a id="link"></a></p><p class="pmeta" id="meta"></p></div>
 <script>
-const REPORT = {"abbr": {"一號木桿": "1W", "三號木杆": "3W", "鐵木桿": "H", "6鐵": "6i", "7鐵": "7i", "8鐵": "8i", "9鐵": "9i", "P杆": "P", "A杆": "A", "54度": "54°", "60度": "60°", "Putter": "PT"}, "clubs": {"driver": "一號木桿", "fairway": "鐵木桿", "chip": "A杆", "sand": "54度"}, "meta": "v371・產生時間 2026-12-18 21:45", "ver": "371", "built": "12/18 21:45", "title": "MI 高球實驗室", "link": null, "success": 0.9, "recent_n": 10, "backup_days": 7, "sections": [{"id": "about", "title": "關於", "note": "", "kind": "about", "data": {"name": "賴明佑", "nick": "MI", "suffix": "博士", "title": "企業 AI 顧問・高爾夫新手", "photo": "about/me.jpg", "intro": "在研發第一線 25 年，從天線、機器人做到 AI。現在幫企業導入 AI，也用 AI 幫自己打好高爾夫。", "career": ["台大電信所 博士", "高科大電機系 兼任助理教授"], "url": "https://milai.notion.site/", "source": "https://github.com/milai1102/mi_golf_task", "m": "bW9jLmxpYW1nQGlhbGltLm5pdmFn"}, "table": {"head": [], "rows": []}, "short": "關於"}], "tabs": [["index.html", "成績"], ["caddie.html", "桿弟"], ["swing.html", "影片"], ["about.html", "關於"]], "tab": null, "sub": [["index.html", "場次"], ["data.html", "數據"], ["courses.html", "球場"]], "subon": null, "page": "about.html", "geo": {}, "photos": {}};
+const REPORT = {"abbr": {"一號木桿": "1W", "三號木杆": "3W", "鐵木桿": "H", "6鐵": "6i", "7鐵": "7i", "8鐵": "8i", "9鐵": "9i", "P杆": "P", "A杆": "A", "54度": "54°", "60度": "60°", "Putter": "PT"}, "clubs": {"driver": "一號木桿", "fairway": "鐵木桿", "chip": "A杆", "sand": "54度"}, "meta": "v372・產生時間 2026-12-18 22:44", "ver": "372", "built": "12/18 22:44", "title": "MI 高球實驗室", "link": null, "success": 0.9, "recent_n": 10, "backup_days": 7, "sections": [{"id": "about", "title": "關於", "note": "", "kind": "about", "data": {"name": "賴明佑", "nick": "MI", "suffix": "博士", "title": "企業 AI 顧問・高爾夫新手", "photo": "about/me.jpg", "intro": "在研發第一線 25 年，從天線、機器人做到 AI。現在幫企業導入 AI，也用 AI 幫自己打好高爾夫。", "career": ["台大電信所 博士", "高科大電機系 兼任助理教授"], "url": "https://milai.notion.site/", "source": "https://github.com/milai1102/mi_golf_task", "m": "bW9jLmxpYW1nQGlhbGltLm5pdmFn"}, "table": {"head": [], "rows": []}, "short": "關於"}], "tabs": [["index.html", "成績"], ["caddie.html", "桿弟"], ["swing.html", "影片"], ["about.html", "關於"]], "tab": null, "sub": [["index.html", "場次"], ["data.html", "數據"], ["courses.html", "球場"]], "subon": null, "page": "about.html", "geo": {}, "photos": {}};
 const NS = "http://www.w3.org/2000/svg";
 const el = (tag, attrs, parent, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; };
 const h = (tag, cls, parent, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; };
@@ -527,7 +527,7 @@ const MYR = (() => {
         const o = { club: s.c, t: s.t || null }; if (fx) { o.lat = r6(fx[0]); o.lon = r6(fx[1]); o.pos = pos; }
         if (s.l) o.lie = s.l; if (s.pen) o.pen = s.pen; if (drag) o.drag = drag; if (s.ins) o.ins = 1; if (s.auto) o.auto = 1; if (s.est) o.est = 1;
         Object.keys(o).forEach(k => o[k] == null && delete o[k]); return o; });
-      const o = { on: v.on, putts: v.putts, steps: v.steps, st: v.st, post: pk.has(key) ? 1 : null, shots }; Object.keys(o).forEach(k => o[k] == null && delete o[k]);
+      const o = { on: v.on, putts: v.putts, steps: v.steps, st: v.st, post: pk.has(key) ? 1 : null, ed: v.ed, shots }; Object.keys(o).forEach(k => o[k] == null && delete o[k]);
       (out[short] = out[short] || { date, course_short: short, source: "mi-caddie", holes: {} }).holes[ck] = o;
     });
     return out;
@@ -588,10 +588,13 @@ const MYR = (() => {
     const per = Object.keys(lab).map(Number).sort((a, b) => a - b).map(q => lab[q]), groups = per.filter((x, j) => j === 0 || x !== per[j - 1]), parts = groups.length >= 2 && groups.every(Boolean) ? per : null;
     gps.sort((a, b) => a.n - b.n); drive.sort((a, b) => a.hole - b.hole);
     return { key: R.date + "|" + R.course_short, r: [fname, R.date, C.name, lays.join(" / "), cat, k, tot, par, tot - par, nsh, 1, rating, slope, approx, rating ? adj : null, diff, R.course_short], h: Hr, s: Sr,
-      x: { gps: gps.length ? { holes: gps, drive } : null, parts, combo: parts ? groups.join("＋") : "", site: true, cl: {}, pins } };
+      x: { gps: gps.length ? { holes: gps, drive } : null, parts, combo: parts ? groups.join("＋") : "", site: true, cl: {}, pins }, ed: edOf(R) };
   };
+  /* 這一場最後一次改的時間（毫秒）：每一洞的 ed（caddie.js 改了才蓋）、記成績的 st、每一桿按下去的 t 取最晚的；舊紀錄沒有 ed 就是記錄的時間 */
+  const edOf = R => { let m = 0; Object.values((R && R.holes) || {}).forEach(v => { if (!v) return; m = Math.max(m, +v.ed || 0, +v.st || 0); (v.shots || []).forEach(z => { m = Math.max(m, z && +z.t || 0); }); }); return m; };
   /* 「成績」用的場次：按過「儲存這一場」、每一洞都記好的（存檔裡沒按過的也留著，不會因為桿弟只留 14 天就不見） */
-  const rowsAll = () => { const cc = CC(); if (!cc) return []; sync(); const A = J(AK, {}) || {}, S = savedAll(), HI = holeIdx(cc); return Object.keys(A).filter(k => S[k] && complete(cc, HI, A[k])).map(k => rowsOf(cc, A[k])).filter(Boolean); };
+  /* all：沒按過儲存的也給（標 saved: false）：匯入的歷史裡已經有同一場、之後在桿弟改過，就用改過的（local.js allRounds） */
+  const rowsAll = all => { const cc = CC(); if (!cc) return []; sync(); const A = J(AK, {}) || {}, S = savedAll(), HI = holeIdx(cc); return Object.keys(A).filter(k => (all || S[k]) && complete(cc, HI, A[k])).map(k => { const R = rowsOf(cc, A[k]); if (R) R.saved = !!S[k]; return R; }).filter(Boolean); };
   /* 測試用：桿弟的原始紀錄 → 場次卡片（和 Python 的 section_roundlist 比） */
   const build = (cc, raws) => typeof LOCAL === "undefined" ? [] : LOCAL.SECTIONS.rounds.f(LOCAL.makeDb(raws.map(r => rowsOf(cc, r)).filter(Boolean))).data;
   const has = () => rowsAll().length > 0;
@@ -605,7 +608,7 @@ const MYR = (() => {
     return G.filter(g => g.every(ok)).length >= Math.min(2, G.length); };
   const ready = (date, short) => { const cc = CC(); if (!cc) return false; sync(); const R = (J(AK, {}) || {})[date + "|" + short]; return !!R && complete(cc, holeIdx(cc), R); };
   const save = (date, short) => { if (!ready(date, short)) return false; const o = savedAll(); o[date + "|" + short] = new Date().toISOString(); try { localStorage.setItem(VK2, JSON.stringify(o)); } catch (e) {} return true; };
-  return { sync, rowsAll, rowsOf, save, saved, ready, build, toRaw, stores, holeIdx, has, AK };
+  return { sync, rowsAll, rowsOf, edOf, save, saved, ready, build, toRaw, stores, holeIdx, has, AK };
 })();
 /* 看作者的高爾夫球資料（使用者 2026-12-18）：作者自己真實、長期的紀錄當範例。
    - 「關於 → 關於作者」和成績頁一場都沒有時的「看作者的高爾夫球資料」：下載網站上公開的 author_data.json（scripts/export_personal.py --public 產生），存在這台裝置（mi-av-data，存不下就只放這次開著的分頁），
@@ -697,9 +700,12 @@ const LOCAL = (() => {
   const histOwn = () => { const o = J(HK, null); return o && o.rounds && typeof o.rounds === "object" ? o : { v: 1, rounds: {}, cad: null }; };
   /* 看作者的高爾夫球資料（authorview.js，使用者 2026-12-18）：只換讀的來源，這台裝置自己的資料（mi-hist、桿弟記的場次）一個字都不動 */
   const avOn = () => typeof AV !== "undefined" && AV.on() && !!AV.hist(), hist = () => (avOn() && AV.hist()) || histOwn();
-  /* 匯入的歷史和桿弟記的合在一起：同一場（日期｜球場）兩邊都有時用匯入的（作者的伺服器已經把手錶和桿弟合併過） */
+  /* 匯入的歷史和桿弟記的合在一起：同一場（日期｜球場）兩邊都有時用新的那一份（使用者 2026-12-18）：匯入的看檔案匯出的時間（t），桿弟的看最後一次改的時間（MYR.edOf：每一洞的 ed、記成績、按下去的時間取最晚）；
+     一樣新或分不出來用匯入的（作者的伺服器已經把手錶和桿弟合併過）。沒有 ed 的舊紀錄只有記錄的時間，所以比之後匯出的檔舊。
+     匯入的有同一場時，桿弟那一場沒按「儲存這一場」也算（已經是成績裡的一場，改了就要看得到）；匯入的沒有的照舊要按過儲存才列 */
+  const tOf = R => { const t = Date.parse(R && R.t || ""); return isFinite(t) ? t : 0; };
   const allRounds = () => { const H = hist(), out = {}; Object.values(H.rounds).forEach(R => { if (R && R.r) out[R.key] = R; });
-    if (!avOn()) try { if (typeof MYR !== "undefined") MYR.rowsAll().forEach(R => { if (!out[R.key]) out[R.key] = R; }); } catch (e) { console.error("MYR.rowsAll", e); }
+    if (!avOn()) try { if (typeof MYR !== "undefined") MYR.rowsAll(true).forEach(R => { const I = out[R.key]; if (I ? (+R.ed || 0) > tOf(I) : R.saved) out[R.key] = R; }); } catch (e) { console.error("MYR.rowsAll", e); }
     return Object.values(out); };
   /* 照檔名排、從 1 編 round_id（和 build_db.py 一樣） */
   const makeDb = list => { const rs = list.slice().sort((a, b) => a.r[0] < b.r[0] ? -1 : a.r[0] > b.r[0] ? 1 : 0), R = [], Hs = [], S = [];
@@ -1312,7 +1318,10 @@ DRAW.caddie = (sec, host) => { const CL = REPORT.clubs || {}; /* 球場簡圖（
   try { const A = postRead(), cut = dAdd(today, -14); let ch = false; Object.keys(A).forEach(d => { if (!isDay(d) || d < cut || d > today) { delete A[d]; ch = true; } }); if (ch) lsSet(PK, JSON.stringify(A)); } catch (e) {}
   const tstoreReal = () => { try { const o = JSON.parse(localStorage.getItem(TK) || "{}"); return o && o.day === today && o.holes ? o : { day: today, holes: {} }; } catch (e) { return { day: today, holes: {} }; } };
   const tstore = () => { const fb = { day: dday, holes: {} }; try { if (mode === "view") return viewRead(); if (mode === "post") { const o = postRead()[dday]; return o && o.holes ? o : fb; } if (dday !== today) { const o = daysRead()[dday]; return o && o.holes ? o : fb; } return tstoreReal(); } catch (e) { return fb; } };
-  const twrite = o => { if (DEAD) return; try { if (mode === "view") { o.day = today; lsSet(VK, JSON.stringify(o)); return; } o.day = dday; if (mode === "post") { const A = postRead(); A[dday] = o; lsSet(PK, JSON.stringify(A)); return; } if (dday !== today) { const A = daysRead(); A[dday] = o; lsSet(DK, JSON.stringify(A)); return; } lsSet(TK, JSON.stringify(o)); } catch (e) {} };
+  /* 每一洞最後一次改的時間（ed，2026-12-18）：成績頁同一場匯入的歷史和桿弟兩邊都有時，用改得晚的那一份（local.js allRounds）。內容（不含 ed）和存的那一份不一樣才蓋時間；沒有 ed 的舊紀錄只有記錄的時間 */
+  const edSig = v => { const f = x => Array.isArray(x) ? "[" + x.map(f).join(",") + "]" : x && typeof x === "object" ? "{" + Object.keys(x).filter(k => k !== "ed" && x[k] != null && !((k === "pen" || k === "st") && !x[k])).sort().map(k => k + ":" + f(x[k])).join(",") + "}" : JSON.stringify(x); return f(v || {}); };
+  const edStamp = o => { try { const P = tstore().holes || {}, t = nowT(); Object.keys(o.holes || {}).forEach(k => { const v = o.holes[k], q = P[k]; if (!v || typeof v !== "object") return; if (q && edSig(q) === edSig(v)) { if (q.ed) v.ed = q.ed; } else v.ed = t; }); } catch (e) {} };
+  const twrite = o => { if (DEAD) return; try { if (mode === "view") { o.day = today; lsSet(VK, JSON.stringify(o)); return; } edStamp(o); o.day = dday; if (mode === "post") { const A = postRead(); A[dday] = o; lsSet(PK, JSON.stringify(A)); return; } if (dday !== today) { const A = daysRead(); A[dday] = o; lsSet(DK, JSON.stringify(A)); return; } lsSet(TK, JSON.stringify(o)); } catch (e) {} };
   const HZP = { W: 1, O1: 1, O2: 2 }, hzNorm = a => { let ch = false; (a || []).forEach((z, i) => { const n = a[i + 1]; if (z && n && HZP[n.l] && !z.hz) { z.hz = n.l; z.pen = (z.pen || 0) + (n.pen || HZP[n.l]); delete n.l; delete n.pen; ch = true; } }); return ch; };
   /* 寫回之前先合併：存的這一洞裡有這一份沒見過的桿（別的分頁、按＋的時候另一份還活著、貼上的點），照時間插進來再寫，不整包蓋掉；這一份見過、現在沒有的＝在這裡刪掉的，不救回來 */
   const KNOWN = new Set(), tsave = () => { if (DEAD) return; ADJ = null; const o = tstore(), k = tkey(), r0 = o.holes[k]; shots.forEach(z => { if (z && z.t) KNOWN.add(z.t); }); if (r0 && Array.isArray(r0.s)) { const mine = new Set(shots.map(z => z.t)), ext = r0.s.filter(z => z && z.t && Array.isArray(z.p) && !mine.has(z.t) && !KNOWN.has(z.t)); if (ext.length) { ext.forEach(z => { KNOWN.add(z.t); let k2 = shots.findIndex(x => (x.t || 0) > z.t); if (k2 < 0) k2 = shots.length; shots.splice(k2, 0, Object.assign({}, z)); }); clog("merge", { key: k, n: ext.length }); } } if (shots.length || meta.pen || meta.putts != null || meta.on != null || meta.steps != null) o.holes[k] = Object.assign({}, o.holes[k] || {}, { s: shots, pen: meta.pen || 0, putts: meta.putts, on: meta.on, steps: meta.steps, st: meta.st || undefined }); else delete o.holes[k]; twrite(o); };
@@ -2025,7 +2034,7 @@ const MIBK = (() => {
   const keys = () => { const a = []; try { if (typeof window.__cadLogFlush === "function") window.__cadLogFlush(); } catch (e) {} try { for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); if (k && k.startsWith("mi-") && !(k in SKIP)) a.push(k); } } catch (e) {} return a.sort(); };
   const p2 = v => String(v).padStart(2, "0"), ymd = d => d.getFullYear() + "-" + p2(d.getMonth() + 1) + "-" + p2(d.getDate()), md = t => { const d = new Date(t); return (d.getMonth() + 1) + "/" + d.getDate(); };
   const isRound = r => !!r && typeof r === "object" && r.holes && typeof r.holes === "object";
-  const stamp = r => { let m = 0; Object.values(r.holes || {}).forEach(x => { if (!x) return; m = Math.max(m, +x.st || 0); (Array.isArray(x.s) ? x.s : []).forEach(s => { m = Math.max(m, s && +s.t || 0); }); }); return m; };
+  const stamp = r => { let m = 0; Object.values(r.holes || {}).forEach(x => { if (!x) return; m = Math.max(m, +x.st || 0, +x.ed || 0); (Array.isArray(x.s) ? x.s : []).forEach(s => { m = Math.max(m, s && +s.t || 0); }); }); return m; };
   const nHoles = r => Object.values(r.holes || {}).filter(x => x && ((Array.isArray(x.s) && x.s.length) || x.putts != null)).length;
   /* 桿弟的每一場：正式＝今天的 mi-caddie-shots＋過去的 mi-caddie-days（日期為 key），補登＝mi-caddie-post（日期為 key） */
   const roundsOf = get1 => { const live = {}, post = {}, sh = J(get1("mi-caddie-shots")), dy = J(get1("mi-caddie-days")), ps = J(get1("mi-caddie-post"));
@@ -2048,7 +2057,7 @@ const MIBK = (() => {
   const mergeLog = (a, b) => { const A = J(a), B = J(b); if (!Array.isArray(A)) return b; if (!Array.isArray(B)) return a; const seen = new Set(), all = []; A.concat(B).forEach(e => { const s = JSON.stringify(e); if (seen.has(s)) return; seen.add(s); all.push(e); }); all.sort((x, y) => String(x && x.t || "").localeCompare(String(y && y.t || ""))); return JSON.stringify(all.slice(-8000)); };
   /* 成績頁用的場次（#287 myrounds.js 的 mi-caddie-rounds：{"日期|球場": {date, course_short, holes: {洞: {st, shots: [{t…}]}}}}）：以場次 key 合併，兩邊都有的取最後記錄時間新的；
      按過儲存的時間（mi-caddie-saved：{"日期|球場": ISO}）兩邊合起來、取晚的 */
-  const rStamp = r => { let m = 0; Object.values((r && r.holes) || {}).forEach(x => { if (!x) return; m = Math.max(m, +x.st || 0); (Array.isArray(x.shots) ? x.shots : Array.isArray(x.s) ? x.s : []).forEach(z => { m = Math.max(m, z && +z.t || 0); }); }); return m; };
+  const rStamp = r => { let m = 0; Object.values((r && r.holes) || {}).forEach(x => { if (!x) return; m = Math.max(m, +x.st || 0, +x.ed || 0); (Array.isArray(x.shots) ? x.shots : Array.isArray(x.s) ? x.s : []).forEach(z => { m = Math.max(m, z && +z.t || 0); }); }); return m; };
   const byKey = pick => (a, b) => { const A = J(a), B = J(b); if (!A || typeof A !== "object" || Array.isArray(A)) return b; if (!B || typeof B !== "object" || Array.isArray(B)) return a; const o = Object.assign({}, A); Object.keys(B).forEach(k => { o[k] = k in A ? pick(A[k], B[k]) : B[k]; }); return JSON.stringify(o); };
   const mergers = { "mi-caddie-log": mergeLog, "mi-caddie-rounds": byKey((a, b) => rStamp(b) > rStamp(a) || (rStamp(b) === rStamp(a) && Object.keys((b && b.holes) || {}).length > Object.keys((a && a.holes) || {}).length) ? b : a), "mi-caddie-saved": byKey((a, b) => String(b || "") > String(a || "") ? b : a), "mi-caddie-btnraw": byKey((a, b) => b || a),
     "mi-hist": (a, b) => { const A = J(a), B = J(b); if (!A || !A.rounds) return b; if (!B || !B.rounds) return a; return JSON.stringify(typeof LOCAL !== "undefined" ? LOCAL.mergeHist(A, B) : B); } };
