@@ -8,7 +8,7 @@
   "todo": 1,
   "src": "osm,web,aerial,aerial_auto,inferred",
   "pin_real": 18,
-  "low": 0,
+  "low": 1,
   "short": "臺灣",
   "county": "新北市",
   "played": false

@@ -143,7 +143,7 @@ todo 位置還沒有（只有計分卡）
 | `scripts/course_model/audit.py 簡稱 … [--md 檔] [--json 檔]` | 每一洞的盤點：有什麼、來源、路線長 vs 計分卡、旗桿在不在果嶺上、發球台／旗桿在不在範圍裡、發球台在水裡、路線幾成穿過樹林；分完整／部分／沒有位置 |
 | `scripts/course_model/trees.py [簡稱 …]` | 樹林：空拍（NLSC）重找空拍建的洞的樹林和球洞範圍（沒有內圈）、沒有輪廓的洞沿路線補樹林、每一塊樹林量密度 `dens`。`build.py` 最後也會叫 |
 
-人可以改的輸入：`_cards/<簡稱>.txt`（從官網抄的計分卡：`TEES 藍,白,紅`、`HOLE 區或- 洞 par=4 藍=412 …`、`URL`、`NOTE`）、`_place/<簡稱>.txt`（一洞一行 `A3 tee 緯,經 pin 緯,經 | aerial mid | 備註`）。官網的圖不存。
+人可以改的輸入：`_cards/<簡稱>.txt`（從官網抄的計分卡：`TEES 藍,白,紅`、`HOLE 區或- 洞 par=4 藍=412 …`、`URL`、`NOTE`）、`_place/<簡稱>.txt`（一洞一行 `A3 tee 緯,經 pin 緯,經 | aerial mid | 備註`；原本有位置的洞點了就整洞換掉；點不出來的洞寫 `A3 todo 缺什麼、要哪一張 Garmin 球洞圖`）。官網的圖不存。
 
 資料夾：程式在 git worktree 裡跑時，沒進版控的資料只在主要的工作副本裡，`common.py` 會自己找（或設 `MI_DATA_ROOT`）。
 

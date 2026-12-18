@@ -333,7 +333,12 @@ def hazards(M, why=None, kinds=("sand", "water")):
                     hull = cv2.convexHull(cc); mk = np.zeros((P.W, P.W), np.uint8); cv2.drawContours(mk, [cc], -1, 1, -1)
                     if cv2.contourArea(cc) < 0.6 * cv2.contourArea(hull) or P.img[mk.astype(bool)].mean() < 45: continue
                     sat = np.median(cv2.cvtColor(P.img, cv2.COLOR_RGB2HSV)[..., 1][mk.astype(bool)])
-                    if P.img[mk.astype(bool)].mean() < 60 and sat < 70: continue                # 又暗又灰：陰影、空拍拼接處暗的那一半（臺灣 4），不是水
+                    (_, _), (rw, rh), _ = cv2.minAreaRect(cc); ar = cv2.contourArea(cc)
+                    if ar > 0.88 * rw * rh or max(rw, rh) > 4.5 * max(min(rw, rh), 1): continue  # 方方正正的（屋頂、水塔、泳池，揮皇 11、17、18）、細長的（樹影、水溝，揮皇 1）不是水池
+                    gy = cv2.cvtColor(P.img, cv2.COLOR_RGB2GRAY).astype(float); kk = int(12 / P.mpp) | 1
+                    ring = cv2.dilate(mk, np.ones((kk, kk), np.uint8)).astype(bool) & ~cv2.dilate(mk, np.ones((5, 5), np.uint8)).astype(bool)
+                    if np.percentile(gy[ring], 75) - gy[mk.astype(bool)].mean() < 15: continue  # 周圍一樣暗＝整片樹影（揮皇 1、2、5 的空拍很暗）；水池比旁邊的草亮處暗 27–35
+                    if sat < 50 or (P.img[mk.astype(bool)].mean() < 60 and sat < 70): continue   # 灰的：雲、雲的影子（臺灣 1、7、9 飽和度 16–34）；又暗又灰：空拍拼接處暗的那一半（臺灣 4）。水池 74–84
                 cc = cv2.approxPolyDP(cc, 0.6 / P.mpp, True)
                 if len(cc) < 4: continue
                 H["items"].append(_it(k, [[round(v, 7) for v in P.ll(float(p[0][0]), float(p[0][1]))] for p in cc], "aerial_auto", "low", "空拍自動找（球洞範圍裡；原本的資料沒有這一塊）"))

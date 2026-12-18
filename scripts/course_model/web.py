@@ -1,7 +1,7 @@
 """官網計分卡、手動點的位置、最低限度：讓每一座球場都有一個檔。
 
 - 計分卡：data/course_model/_cards/<簡稱>.txt（從官網讀下來的文字，格式見下面 parse_card；不存官網的圖）。
-- 手動點的位置：data/course_model/_place/<簡稱>.txt，一洞一行：
+- 手動點的位置：data/course_model/_place/<簡稱>.txt，一洞一行（點不出來的洞寫「A3 todo 缺什麼、要哪一張 Garmin 圖」）：
       A3 tee 24.88117,121.15700 pin 24.88387,121.15566 | aerial mid | 備註
   （A3＝九洞區 A 的第 3 洞，只有一區就寫 3）。轉彎的洞可以在中間加 `via 緯,經`（可以好幾個），碼數沿著折線量。看空拍點的來源寫 aerial、對官網球道圖點的寫 web。
 - 最低限度：球場範圍（OSM leisure=golf_course 的外框，沒有就中心點）＋每一洞的標準桿、碼數（計分卡；連計分卡都沒有就只有洞數）。
@@ -68,7 +68,9 @@ def load_place(short):
         if not ln: continue
         f = [x.strip() for x in ln.split("|")]; t = f[0].split()
         m = re.match(r"^(.*?)(\d+)$", t[0]); key = (m.group(1), int(m.group(2)))
-        d = {"via": []}
+        if len(t) > 1 and t[1] == "todo":                      # 「A3 todo 文字」：這一洞還點不出來，寫清楚缺什麼、要哪一張圖
+            out.setdefault(key, {"via": []}).setdefault("todo", []).append(ln.split("todo", 1)[1].strip()); continue
+        d = out.get(key) or {"via": []}
         for i in range(1, len(t) - 1, 2):
             if t[i] in ("tee", "pin"): a, b = t[i + 1].split(","); d[t[i]] = [float(a), float(b)]
             elif t[i] == "via": a, b = t[i + 1].split(","); d["via"].append([float(a), float(b)])
@@ -186,8 +188,14 @@ def apply_place(M, place, why, used):
     for (nine, n), d in place.items():
         H = byk.get((nine, n))
         if H is None: continue
+        for t in d.get("todo", []):
+            H["items"] = [x for x in H["items"] if not (x["kind"] == "todo" and x["note"].startswith("位置還沒有"))]
+            H["items"].append({"kind": "todo", "note": t, "words": [], "attrs": {}})
         if "tee" not in d or "pin" not in d: continue
         H["items"] = [x for x in H["items"] if not (x["kind"] == "todo" and x["note"].startswith("位置還沒有"))]
+        if fmt.one(H, "pin"):                                    # 原本（OSM）就有位置、但被確認是錯的（臺灣 9 其實是第 7 洞的路線）：手點的整洞換掉
+            H["items"] = [x for x in H["items"] if x["kind"] in ("todo", "info") and not x["note"].startswith(("OSM 標成第", "路線長", "OSM 路線"))]
+            why.append((nine, n, "全部", "原本的位置是錯的，換成手點的"))
         pts = [d["tee"]] + d.get("via", []) + [d["pin"]]
         yd = round(polyline_len(pts) / YD)
         H["items"].append(item("tee", [d["tee"]], d["src"], d["conf"], note=d["note"] or "看空拍點的", attrs={"yd": yd}))
