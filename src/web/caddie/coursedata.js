@@ -83,9 +83,9 @@ const CD = (() => {
     const lat = (s, d) => { const [x, y, ux, uy] = at(s); return [Math.round(x + uy * d), Math.round(y - ux * d)]; };
     const strip = (s0, s1, d0, d1) => { const A = [], B = []; for (let s = s0; ; s = Math.min(s1, s + yp(10))) { A.push(lat(s, d0)); B.push(lat(s, d1)); if (s >= s1) break; } return A.concat(B.reverse()); };
     const par = H.par; if (pts.length > 2) {
-      g.outline = [strip(-yp(18), len + yp(26), yp(-46), yp(46))];
+      g.outline = [strip(-yp(26), len + yp(34), yp(-62), yp(62))];
       if (par >= 4) { const s0 = Math.max(yp(par === 5 ? 150 : 110), len / 3); g.fairway = [strip(s0, len - yp(24), yp(-16), yp(16))]; }
-      g.tree = [strip(-yp(12), len + yp(20), yp(26), yp(66)), strip(-yp(12), len + yp(20), yp(-66), yp(-26))]; g.tree.forEach(pl => { pl.dens = 0.85; });
+      g.tree = [strip(-yp(12), len + yp(20), yp(34), yp(86)), strip(-yp(12), len + yp(20), yp(-86), yp(-34))]; g.tree.forEach(pl => { pl.dens = 0.85; });
     }
     const spot = (kind, part) => {
       const m = /^([A-Z]+)(?::(\d+(?:-\d+)?|g))?$/.exec(part); if (!m) return null; const sd = m[1], q = m[2];
