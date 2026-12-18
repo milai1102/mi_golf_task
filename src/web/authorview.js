@@ -1,0 +1,39 @@
+/* 看作者的資料（使用者 2026-12-18）：作者自己真實、長期的紀錄當範例。
+   - 「關於 → 關於作者」和成績頁一場都沒有時的「看作者的資料」：下載網站上公開的 author_data.json（scripts/export_personal.py --public 產生），存在這台裝置（mi-av-data，存不下就只放這次開著的分頁），
+     打開 mi-av 這個開關。開著的時候成績四頁、桿弟的「依紀錄」讀作者的資料；每一頁最上面寫「正在看作者的資料」＋「回到原來的狀態」。
+   - 只換讀的來源：這台裝置自己的資料（mi-hist、mi-caddie-*、mi-caddie-rounds…）一個字都不讀寫；桿弟記的桿照樣記在自己的紀錄裡。
+   - 「回到原來的狀態」＝關掉開關、丟掉暫存的檔，不刪任何自己的資料。
+   - 作者自己要把它變成自己的：「關於 → 匯入備份」選同一個檔（backup.js 認得 mi-golf-history）。 */
+const AV = (() => {
+  const K = "mi-av", KD = "mi-av-data", FILE = "author_data.json";
+  const J = s => { try { return JSON.parse(s); } catch (e) { return null; } };
+  const flag = () => { try { return J(localStorage.getItem(K)); } catch (e) { return null; } };
+  const raw = () => { let t = null; try { t = localStorage.getItem(KD); } catch (e) {} if (!t) try { t = sessionStorage.getItem(KD); } catch (e) {} return t; };
+  let H = undefined;
+  const on = () => !!flag();
+  const hist = () => { if (H !== undefined) return H; H = null; const o = J(raw()); if (o && typeof LOCAL !== "undefined") { try { H = LOCAL.fromFile(o); } catch (e) { H = null; } } return H; };
+  const meta = () => { const f = flag() || {}; return { n: f.n || 0, first: f.first || "", last: f.last || "" }; };
+  const md = d => d ? (+d.slice(5, 7)) + "/" + (+d.slice(8, 10)) : "";
+  const extent = () => { const m = meta(); return m.n ? `${m.n} 場・到 ${md(m.last)}` : ""; };
+  const store = txt => { try { localStorage.setItem(KD, txt); try { sessionStorage.removeItem(KD); } catch (e) {} return "local"; } catch (e) {} try { localStorage.removeItem(KD); } catch (e) {} try { sessionStorage.setItem(KD, txt); return "session"; } catch (e) {} return ""; };
+  /* 下載作者的檔、存起來、打開開關 */
+  const load = async () => { const v = (typeof REPORT !== "undefined" && REPORT.ver) || ""; const r = await fetch(FILE + "?v=" + encodeURIComponent(v) + "&r=" + Date.now(), { cache: "no-store" }); if (!r.ok) throw new Error("HTTP " + r.status);
+    const txt = await r.text(), o = J(txt); if (!o || o.app !== "mi-golf-history" || !Array.isArray(o.rounds)) throw new Error("檔案格式不對");
+    const ds = o.rounds.map(R => R && R.r && R.r[1]).filter(Boolean).sort(); if (!store(txt)) throw new Error("這台裝置存不下");
+    try { localStorage.setItem(K, JSON.stringify({ on: 1, n: ds.length, first: ds[0] || "", last: ds[ds.length - 1] || "", at: o.exported || "" })); } catch (e) { throw new Error("這台裝置存不下"); }
+    H = undefined; return ds.length; };
+  const start = async (btn, go) => { if (btn) { btn.disabled = true; btn.dataset.t = btn.textContent; btn.textContent = "下載中…"; }
+    try { await load(); location.href = go || "index.html"; } catch (e) { if (btn) { btn.disabled = false; btn.textContent = btn.dataset.t; } alert("作者的資料下載不了（" + e.message + "），請確認有網路再試一次"); } };
+  const stop = () => { try { localStorage.removeItem(K); localStorage.removeItem(KD); } catch (e) {} try { sessionStorage.removeItem(KD); } catch (e) {} H = null; location.reload(); };
+  /* 按鍵：看作者的資料（已經在看就不出現） */
+  const button = (host, cls, go) => { const b = h("button", cls || "av-go", host, "看作者的資料"); b.type = "button"; b.addEventListener("click", () => start(b, go)); return b; };
+  /* 成績四頁最上面（切換列正下方）：大的「回到原來的狀態」 */
+  const block = host => { const b = h("div", "av-top", host), t = h("div", "av-t", b); h("b", "", t, "正在看作者的資料"); const ex = extent(); if (ex) h("span", "", t, ex); const x = h("button", "av-back", b, "回到原來的狀態"); x.type = "button"; x.addEventListener("click", stop); return b; };
+  /* 其他頁：細的一條 */
+  const bar = () => { if (!on() || document.querySelector(".av-bar,.av-top")) return; const w = document.getElementById("main"); if (!w) return; const b = document.createElement("div"); b.className = "av-bar"; const t = h("span", "", b); h("b", "", t, "正在看作者的資料"); const ex = extent(); if (ex) h("span", "", t, "・" + ex); const x = h("button", "", b, "回到原來的狀態"); x.type = "button"; x.addEventListener("click", stop); w.before(b); };
+  /* 開關開著、可是暫存的檔不見了（例如只放在分頁裡、分頁關掉了）：在背景重新下載一次再重新整理，下載不了就關掉開關 */
+  const heal = () => { if (on() && !raw()) load().then(() => location.reload(), () => { try { localStorage.removeItem(K); } catch (e) {} }); };
+  return { on, hist, meta, extent, start, stop, button, block, bar, heal, K, KD };
+})();
+if (typeof window !== "undefined") window.AV = AV;
+DRAW.avtop = (sec, host) => AV.block(host);

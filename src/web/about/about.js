@@ -8,6 +8,8 @@ DRAW.about = (sec, host) => {
   if (d.suffix) h("span", "ab-suf", nm, d.suffix);
   if (d.title) h("div", "ab-title", id, d.title);
   if (d.intro) h("p", "ab-intro", box, d.intro);
+  /* 看作者的資料（使用者 2026-12-18）：作者真實、長期的紀錄當範例；只換成績頁和桿弟「依紀錄」讀的來源，不碰這台裝置自己的資料 */
+  if (typeof AV !== "undefined") { const av = h("div", "ab-av", box); if (AV.on()) { const r = h("div", "on", av); h("span", "", r, "正在看作者的資料" + (AV.extent() ? "・" + AV.extent() : "")); const x = h("button", "", r, "回到原來的狀態"); x.type = "button"; x.addEventListener("click", AV.stop); } else AV.button(av, "", "index.html"); }
   if ((d.career || []).length) { h("h3", "ab-h", box, "資歷"); const ul = h("ul", "ab-list", box); d.career.forEach(x => h("li", "", ul, x)); }
   const ct = h("div", "ab-links", box);
   const row = (icon, label, text, href) => { const a = h("a", "ab-link", ct); a.href = href; if (/^https?:/.test(href)) { a.target = "_blank"; a.rel = "noopener"; } h("span", "ab-ic", a, icon); const t = h("span", "ab-lt", a); h("span", "ab-lk", t, label); h("span", "ab-lv", t, text); h("span", "ab-go", a, "›"); };

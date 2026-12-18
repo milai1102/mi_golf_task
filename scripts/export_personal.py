@@ -9,6 +9,8 @@ round_id 不帶，手機上照檔名重新編），加上每一場的擊球座�
 之後每打完一場、跑完 update.py，再匯出一次、再匯入一次：同一場（日期＋球場）以新的檔為準，手機上有、檔案沒有的不刪。
 
 用法：python3 scripts/export_personal.py [--out 資料夾或檔名]
+　　　python3 scripts/export_personal.py --public　→ reports/author_data.json（網站上「看作者的資料」讀的檔，同一種格式，要進版控；
+　　　每一場的擊球位置和原本網站場次頁畫的一樣，整天的 GPS 軌跡、桿弟的測試紀錄不在裡面）。每新增一場、跑完 update.py 就重新產生一次。
 """
 import contextlib, datetime, io, json, os, shutil, sqlite3, sys, tempfile
 
@@ -58,12 +60,14 @@ def build(db):
 def main(argv):
     out = os.path.expanduser("~/golf_private")
     if "--out" in argv: out = os.path.expanduser(argv[argv.index("--out") + 1])
+    pub = "--public" in argv                                             # 網站上公開的「看作者的資料」（reports/author_data.json，使用者 2026-12-18）
+    if pub: out = os.path.join(ROOT, "reports", "author_data.json")
     db = os.path.join(ROOT, "data/processed/golf.db")
     if not os.path.exists(db): sys.exit("找不到 data/processed/golf.db：先跑 python3 src/update.py")
     o, now = build(db)
     path = out if out.endswith(".json") else os.path.join(out, f"mi_golf_history_{now:%Y%m%d}.json")
     rp = os.path.realpath(path)
-    if rp.startswith(os.path.realpath(ROOT) + os.sep) and not rp.startswith(os.path.realpath(os.path.join(ROOT, "data/export")) + os.sep):
+    if not pub and rp.startswith(os.path.realpath(ROOT) + os.sep) and not rp.startswith(os.path.realpath(os.path.join(ROOT, "data/export")) + os.sep):
         sys.exit("這個檔有個人資料，不要寫進 repo（要放 repo 裡只能放 data/export/，那裡不進版控）")
     os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
     txt = json.dumps(o, ensure_ascii=False, separators=(",", ":"))

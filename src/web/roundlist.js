@@ -1,7 +1,5 @@
 DRAW.roundlist = (sec0, host) => {
   const sec = sec0;
-  /* 新版：這台裝置上一場都沒有時，下面是兩張範例卡片（local_ui.js 編的），最上面一張「用桿弟記第一場」；記了一場之後範例就不出現 */
-  if (sec.sample) { const e = h("div", "lfirst", host); h("b", "", e, "用桿弟記下你的第一場"); const row = h("div", "lfr", e), a = h("a", "go", row, "打開桿弟 ›"); a.href = "caddie.html"; const b2 = h("a", "", row, "匯入備份 ›"); b2.href = "about.html#backup"; h("div", "lsmp", host, "範例"); }
   // 計分卡：一眼看出每一洞的結果。框的畫法照一般計分卡：圓圈 Birdie、單框 Bogey、雙框 Double、+3 以上塗滿；下面的點是推桿數
   const mark = dv => dv <= -2 ? "eagle" : dv === -1 ? "birdie" : dv === 0 ? "" : dv === 1 ? "bogey" : dv === 2 ? "dbl" : "blow";
   const nineLab = (a, b) => a === 1 && b === 9 ? "OUT" : a === 10 && b === 18 ? "IN" : `${a}–${b}`;

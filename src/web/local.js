@@ -46,10 +46,12 @@ const LOCAL = (() => {
     s: ["seq", "shot_no", "club", "shot_type", "start_lie", "end_lie", "distance_m", "distance_yd", "to_pin_start_m", "to_pin_end_m", "source", "watch_club", "hazard"] };
   const obj = (cols, a) => { const o = {}; cols.forEach((c, i) => { o[c] = a[i] === undefined ? null : a[i]; }); return o; };
   /* 一場＝{key, r, h, s, x}（欄位照 COLS）；mi-hist＝{v, at, rounds: {key: 一場（多一個 t：匯入的時間）}, cad} */
-  const hist = () => { const o = J(HK, null); return o && o.rounds && typeof o.rounds === "object" ? o : { v: 1, rounds: {}, cad: null }; };
+  const histOwn = () => { const o = J(HK, null); return o && o.rounds && typeof o.rounds === "object" ? o : { v: 1, rounds: {}, cad: null }; };
+  /* 看作者的資料（authorview.js，使用者 2026-12-18）：只換讀的來源，這台裝置自己的資料（mi-hist、桿弟記的場次）一個字都不動 */
+  const avOn = () => typeof AV !== "undefined" && AV.on() && !!AV.hist(), hist = () => (avOn() && AV.hist()) || histOwn();
   /* 匯入的歷史和桿弟記的合在一起：同一場（日期｜球場）兩邊都有時用匯入的（作者的伺服器已經把手錶和桿弟合併過） */
   const allRounds = () => { const H = hist(), out = {}; Object.values(H.rounds).forEach(R => { if (R && R.r) out[R.key] = R; });
-    try { if (typeof MYR !== "undefined") MYR.rowsAll().forEach(R => { if (!out[R.key]) out[R.key] = R; }); } catch (e) { console.error("MYR.rowsAll", e); }
+    if (!avOn()) try { if (typeof MYR !== "undefined") MYR.rowsAll().forEach(R => { if (!out[R.key]) out[R.key] = R; }); } catch (e) { console.error("MYR.rowsAll", e); }
     return Object.values(out); };
   /* 照檔名排、從 1 編 round_id（和 build_db.py 一樣） */
   const makeDb = list => { const rs = list.slice().sort((a, b) => a.r[0] < b.r[0] ? -1 : a.r[0] > b.r[0] ? 1 : 0), R = [], Hs = [], S = [];
@@ -182,7 +184,7 @@ const LOCAL = (() => {
     "putt-count": { f: section_putt_count, need: D => Math.max(0, (cfg().RECENT + 1) - nRounds(D)) },
     "chip-once": { f: section_chip_once, need: D => Math.max(0, (cfg().RECENT + 1) - nRounds(D)) } };
   const reg = (id, f, need) => { SECTIONS[id] = { f, need }; };
-  return { db, reset, makeDb, hist, fromFile, mergeHist, allRounds, COLS, HK, SECTIONS, reg, cfg, byDate, recentIds, nRounds, holesNS, lastNo, badShot,
+  return { db, reset, makeDb, hist, histOwn, avOn, fromFile, mergeHist, allRounds, COLS, HK, SECTIONS, reg, cfg, byDate, recentIds, nRounds, holesNS, lastNo, badShot,
     U: { pround, pf, fx, fsign, mean, median, pstdev, pct, kdeMode, sum, cnt, tPvalue, erfc, wilson, addTrend, hcpIndex, YD, MIN_N, ROLE_LABEL, ROLE_ORDER } };
 })();
 if (typeof window !== "undefined") window.LOCAL = LOCAL;

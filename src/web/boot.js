@@ -10,12 +10,12 @@ function render() {
   const showNav = REPORT.sections.length > 6; nav.style.display = showNav ? "" : "none";   /* 圖少的頁不放目錄（數據 5 張，往下滑就看完；更多分析 19 張才需要） */
   for (const sec of REPORT.sections) {
     if (showNav) { const a = h("a", "", nav, sec.short || sec.title); a.href = "#" + sec.id; }
-    const s = h("section", sec.kind === "roundlist" || sec.kind === "courses" || sec.kind === "caddie" || sec.kind === "swing" || sec.kind === "about" ? "solo" : "", main); s.id = sec.id;
-    h("h2", "", s, sec.title);
+    const s = h("section", ["roundlist", "courses", "caddie", "swing", "about", "avtop", "lempty", "lmine"].includes(sec.kind) ? "solo" : "", main); s.id = sec.id;
+    if (sec.title) h("h2", "", s, sec.title);
     const host = h("div", "chart", s);
     if (!DRAW[sec.kind]) { host.textContent = "場次還不夠，這一頁的統計算不出來。多打幾場再回來看。"; } else { try { DRAW[sec.kind](sec, host); } catch (e) { host.textContent = sec.kind === "caddie" ? "桿弟需要更多場次的擊球紀錄才能給建議（大約 5 場以上）。" : "這張圖畫不出來（資料不足）"; console.error(sec.id, e); } }
     if (host.classList.contains("scroll")) { const hint = h("div", "hint", null, "↔ 可左右滑動"); host.before(hint); }
-    if (sec.kind === "caddie" || sec.kind === "swing" || sec.kind === "about" || sec.kind === "need" || sec.sample) continue;   /* 新版：「再記 N 場」和範例卡片沒有數字表 */
+    if (sec.kind === "caddie" || sec.kind === "swing" || sec.kind === "about" || sec.kind === "need" || sec.kind === "avtop" || sec.kind === "lempty" || sec.kind === "lmine") continue;   /* 「再記 N 場」、看作者的資料、一場都沒有的提示沒有數字表 */
     const det = h("details", "", s); h("summary", "", det, sec.table.head.length ? "數字表與計算方式" : "說明"); h("p", "note", det, sec.note);
     const t = h("table", "", det), hr = h("tr", "", t);
     sec.table.head.forEach(label => h("th", "", hr, label));
@@ -23,6 +23,7 @@ function render() {
   }
 }
 render();
+try { if (typeof AV !== "undefined") AV.bar(); } catch (e) {}   /* 看作者的資料時，成績以外的頁最上面一條細的（成績四頁是 local_ui.js 放的那一塊） */
 let rt, lastW = innerWidth;   // 手機捲動時網址列收合也會觸發 resize，只有寬度真的變了才重畫
 addEventListener("resize", () => { if (innerWidth === lastW || document.querySelector(".sw-wrap")) return; lastW = innerWidth; clearTimeout(rt); rt = setTimeout(render, 150); });
 try { if (navigator.storage && navigator.storage.persist) navigator.storage.persisted().then(p => p ? true : navigator.storage.persist()).then(p => { try { localStorage.setItem("mi-persist", p ? "1" : "0"); } catch (e) {} }).catch(() => {}); } catch (e) {}   /* 所有頁：向瀏覽器要求這個網站的資料不要自動清（桿弟設定與紀錄、影片庫），使用者 2026-12-16 */
