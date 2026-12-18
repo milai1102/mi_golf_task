@@ -62,13 +62,16 @@ python3 src/check_setup.py     # 檢查還缺什麼（開源用）
 
 ## 新增一場（使用者說「把新的一場彙整進來」）
 
-1. 使用者要在 Claude 桌面版的內建瀏覽器登入 Garmin Connect。**密碼不可代填**，沒登入就請他自己登入。
-2. 在 Garmin Connect 頁面用 `browser_repl` 執行 `src/browser/garmin_download.js` 的邏輯（只抓 `src/known_ids.py` 以外的計分卡、不下載檔案、回傳 JSON），寫成 `garmin_export_YYYYMMDD.json`，`python3 src/ingest_export.py <檔案>`（會驗校驗碼）。
-3. 桿弟網頁的紀錄：使用者在成績明細按「複製紀錄」貼過來，存檔後 `python3 src/ingest_caddie.py <檔案>`。**含 GPS 軌跡的測試紀錄不進版控**，只存整理過的 `data/raw/caddie/`。
+**作者的手機是正本**（使用者 2026-12-18）：上場用桿弟記，平常的路是手機的備份檔；Garmin 手錶的資料是選配，有才加。
+
+1. 作者在手機「關於 → 匯出備份」，用上傳頁（`~/swing_upload/start.sh`，用完 `stop.sh`）傳上來，檔案在 `~/golf_private/backups/`。**備份檔有個人資料，不放進 repo、不進版控。**
+2. 先看會改什麼：`python3 scripts/ingest_backup.py <備份檔> --dry-run`。它從備份檔拿出桿弟的正式／補登紀錄（`mi-caddie-shots／days／post`，和成績頁存的 `mi-caddie-rounds`），用 `src/ingest_caddie.py` 同一套轉成 `data/raw/caddie/`，**每一洞新的為準**：手機上那一洞改的時間（`ed`，沒有就用記錄的時間）比這裡的檔新才換；手機上沒改過、內容卻不一樣（這裡人工修正過）列成「衝突」、留這裡的（確定要手機的才加 `--prefer-phone`）；手機上沒有的洞照留；預覽不匯入。手錶的場次檔、`data/shot_fixes.csv` 不動，改到的場次有 shot_fixes 的會列出來請人確認。
+3. 沒問題就拿掉 `--dry-run` 再跑：寫進 `data/raw/caddie/`、跑 `src/update.py`（要「問題：無」才往下）、重新匯出 `scripts/export_personal.py`（`~/golf_private/`，作者在手機「匯入備份」放回去）和 `--public`（`reports/author_data.json`，網站上「看作者的高爾夫球資料」），最後印出每一場的總桿、推桿、記錄桿數、異常（衝突、球桿兩邊不一致：問使用者，確認後寫進 `data/shot_fixes.csv`）。
 4. 新球場：`data/raw/course_names.csv` 補全名與簡稱。
-5. `python3 src/update.py`，確認「問題：無」；有球桿不一致就問使用者。
-6. 重新產生作者的檔：`python3 scripts/export_personal.py --public`（網站上「看作者的高爾夫球資料」讀的 `reports/author_data.json`，範例跟著每一場長大）和 `python3 scripts/export_personal.py`（`~/golf_private/`，作者在手機「匯入備份」放進自己的歷史）。
-7. 截圖檢查網站，開 PR，回報：總桿、推桿、記錄桿數、異常。
+5. （選配）手錶：使用者在 Claude 桌面版的內建瀏覽器登入 Garmin Connect（**密碼不可代填**），在 Garmin Connect 頁面用 `browser_repl` 執行 `src/browser/garmin_download.js` 的邏輯（只抓 `src/known_ids.py` 以外的計分卡、不下載檔案、回傳 JSON），寫成 `garmin_export_YYYYMMDD.json`，`python3 src/ingest_export.py <檔案>`（會驗校驗碼），再跑一次 `src/update.py` 和兩份匯出。舊的路（成績明細「複製紀錄」→ `python3 src/ingest_caddie.py <檔案>`）照樣能用；**含 GPS 軌跡的測試紀錄不進版控**，只存整理過的 `data/raw/caddie/`。
+6. 截圖檢查網站，開 PR，回報：總桿、推桿、記錄桿數、異常。
+
+成績頁上同一場（日期｜球場）匯入的歷史和桿弟兩邊都有時，**用新的那一份**（`local.js` 的 `allRounds()`）：匯入的看檔案的匯出時間，桿弟的看最後一次改的時間（桿弟每次寫入時，內容變了的洞蓋 `ed`）。所以手機上匯入之後再改，看到的是改過的；伺服器彙整後再匯出、再匯入，看到的是匯入的。
 
 ## 工作方式
 

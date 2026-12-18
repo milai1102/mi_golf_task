@@ -80,8 +80,9 @@ async def main():
         d2 = await pg.evaluate("()=>JSON.parse(localStorage.getItem('mi-caddie-days')||'{}')")
         core = lambda D: {k: {h: [v.get("on"), v.get("putts"), [[x.get(q) for q in ("c", "t", "f", "l", "hz", "pen")] for x in v["s"]]] for h, v in d["holes"].items()} for k, d in D.items()}   # 桿弟自己會補圖上的位置（p、fr），其他不能變
         check("桿弟頁也存一份、桿弟的紀錄不動", A == ["2026-12-01|楊梅", "2026-12-15|第一"] and core(d2) == core(DAYS), A)
+        check("只是打開桿弟頁不蓋「改的時間」（ed）", not any("ed" in v for d in d2.values() for v in d["holes"].values()))
         # ④ 桿弟「成績明細」的「儲存這一場」：正式模式有，按了存進「成績→我的」、可以再按一次更新；預覽沒有這顆
-        SETDAY = "([m,nl])=>{const day=new Date().toLocaleDateString('sv');localStorage.clear();localStorage.__cad_noask=1;const h={};for(let j=0;j<nl;j++)for(let i=1;i<=9;i++)h['南寶|'+j+'|'+i]={s:[],on:3,putts:2,st:Date.now()+j*100+i};localStorage.setItem(m==='view'?'mi-caddie-view':'mi-caddie-shots',JSON.stringify({day,holes:h}));localStorage.setItem('mi-caddie-mode',JSON.stringify({day,mode:m,d:day,man:true}));localStorage.setItem('mi-caddie',JSON.stringify([CI,0,'南寶',0,day]));}".replace("CI", str(CI))
+        SETDAY = "([m,nl])=>{const day=new Date().toLocaleDateString('sv');localStorage.clear();localStorage.__cad_noask=1;const h={};for(let j=0;j<nl;j++)for(let i=1;i<=9;i++)h['南寶|'+j+'|'+i]={s:[],on:3,putts:2,steps:3,st:Date.now()+j*100+i};localStorage.setItem(m==='view'?'mi-caddie-view':'mi-caddie-shots',JSON.stringify({day,holes:h}));localStorage.setItem('mi-caddie-mode',JSON.stringify({day,mode:m,d:day,man:true}));localStorage.setItem('mi-caddie',JSON.stringify([CI,0,'南寶',0,day]));}".replace("CI", str(CI))
         await pg.evaluate(SETDAY, ["live", 1]); await pg.reload(); await pg.wait_for_timeout(1500)
         await pg.click(".cad-card"); await pg.wait_for_timeout(400)
         check("只記了 9 洞（南寶要 18 洞）：沒有「儲存這一場」", await pg.evaluate("()=>!!document.querySelector('.cad-sheet .cad-log') && !document.querySelector('.cad-sheet .mysave')"))
@@ -96,6 +97,20 @@ async def main():
         await pg.goto(BASE + "index.html"); await pg.wait_for_selector("#rounds .rcard"); await pg.wait_for_timeout(300)
         g = await pg.evaluate("()=>[...document.querySelectorAll('#rounds .rcard')].map(c=>[c.querySelector('.rname').textContent,+c.querySelector('.rtot b').textContent])")
         check("存了的那一場在成績的場次", g == [["南寶", 90]], g)
+        # ⑤ 同一場匯入的歷史（mi-hist）和桿弟都有：用新的那一份（使用者 2026-12-18）。匯入的那一份總桿改成 999 來分辨
+        IMP = "(dt)=>{const R=JSON.parse(JSON.stringify(MYR.rowsAll()[0]));R.r[6]=999;R.t=new Date(Date.now()+dt).toISOString();delete R.ed;localStorage.setItem('mi-hist',JSON.stringify({v:1,at:R.t,rounds:{[R.key]:R},cad:null}));}"
+        tot = lambda: pg.evaluate("()=>[...document.querySelectorAll('#rounds .rcard')].map(c=>+c.querySelector('.rtot b').textContent)")
+        await pg.evaluate(IMP, 500); await pg.reload(); await pg.wait_for_timeout(1200); await pg.reload(); await pg.wait_for_selector("#rounds .rcard"); await pg.wait_for_timeout(300)
+        g = await tot(); check("先記桿弟、之後匯出的檔匯入：用匯入的", g == [999], g)
+        await pg.goto(BASE + "caddie.html"); await pg.wait_for_timeout(1500)
+        await pg.click(".cad-add"); await pg.wait_for_timeout(400); await pg.locator(".cad-sheet .finbar .ok").click(); await pg.wait_for_timeout(400)
+        ed = await pg.evaluate("()=>Object.values(JSON.parse(localStorage.getItem('mi-caddie-shots')).holes).map(v=>v.ed||0).filter(Boolean).length")
+        check("在桿弟記一桿：那一洞蓋了改的時間（只有那一洞）", ed == 1, ed)
+        await pg.goto(BASE + "index.html"); await pg.wait_for_selector("#rounds .rcard"); await pg.wait_for_timeout(300)
+        g = await tot(); check("匯入之後在桿弟改：用桿弟的", g == [90], g)
+        await pg.evaluate(IMP, 1000); await pg.reload(); await pg.wait_for_selector("#rounds .rcard"); await pg.wait_for_timeout(300)
+        g = await tot(); check("改完之後又匯入更新的檔：用匯入的", g == [999], g)
+        await pg.evaluate("()=>localStorage.removeItem('mi-hist')")
         await pg.goto(BASE + "caddie.html"); await pg.evaluate(SETDAY, ["view", 2]); await pg.reload(); await pg.wait_for_timeout(1500)
         await pg.click(".cad-card"); await pg.wait_for_timeout(400)
         check("預覽的成績明細沒有「儲存這一場」", await pg.evaluate("()=>!!document.querySelector('.cad-sheet') && !document.querySelector('.cad-sheet .mysave')"))

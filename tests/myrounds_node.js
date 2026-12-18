@@ -37,6 +37,19 @@ MYR.sync(); const A = JSON.parse(mem[MYR.AK]); console.log("存檔", Object.keys
 if (myRounds().length) { console.log("還沒按「儲存這一場」就列出來了"); bad++; }
 Object.keys(A).forEach(k => { const [d, sh] = k.split("|"); if (!MYR.ready(d, sh) || !MYR.save(d, sh)) { console.log("每一洞都記了卻不能存", k); bad++; } });
 cmp("phone", myRounds());
+/* 同一場匯入的歷史（mi-hist）和桿弟兩邊都有：用新的那一份（使用者 2026-12-18）。匯入的看檔案匯出的時間，桿弟的看最後一次改的時間（每一洞的 ed） */
+{ const iso = ms => new Date(ms).toISOString(), D0 = Object.keys(days)[0], cad = MYR.rowsAll().find(R => R.key.startsWith(D0 + "|")), e0 = MYR.edOf(JSON.parse(mem[MYR.AK])[cad.key]);
+  const strokesOf = () => { L.reset(); const R = L.allRounds().find(x => x.key === cad.key); return R.r[6]; }, real = cad.r[6];
+  const imp = t => { const R = JSON.parse(JSON.stringify(cad)); R.r[6] = 999; R.t = iso(t); delete R.ed; mem["mi-hist"] = JSON.stringify({ v: 1, at: iso(t), rounds: { [cad.key]: R }, cad: null }); };
+  const chk = (what, want) => { const g = strokesOf(); if (g !== want) { console.log("新的為準：" + what + "，該用", want === 999 ? "匯入的" : "桿弟的", "卻是", g); bad++; } else console.log("新的為準：" + what + " → " + (want === 999 ? "匯入的" : "桿弟的")); };
+  if (!(e0 > 0)) { console.log("桿弟的場次沒有改的時間"); bad++; }
+  imp(e0 + 60000); chk("先記桿弟、之後匯出的檔", 999);
+  const t1 = e0 + 120000, dy = JSON.parse(mem["mi-caddie-days"]), hk = Object.keys(dy[D0].holes)[0]; dy[D0].holes[hk].ed = t1; mem["mi-caddie-days"] = JSON.stringify(dy); MYR.sync();
+  chk("匯入之後在桿弟改", real);
+  imp(t1 + 60000); chk("改完之後又匯入更新的檔", 999);
+  imp(e0 - 60000); const dy2 = JSON.parse(mem["mi-caddie-days"]); delete dy2[D0].holes[hk].ed; mem["mi-caddie-days"] = JSON.stringify(dy2); MYR.sync(); chk("沒有 ed 的舊紀錄、比記錄時間舊的檔", real);
+  imp(e0 + 1); chk("沒有 ed 的舊紀錄、之後匯出的檔", 999);
+  delete mem["mi-hist"]; L.reset(); }
 /* 桿弟只留 14 天：手機上的紀錄清掉之後，存檔裡的還在 */
 mem["mi-caddie-days"] = "{}"; MYR.sync(); if (myRounds().length !== ref.length) { console.log("清掉之後場次不見了"); bad++; } else console.log("桿弟的紀錄過期清掉之後，存檔的", ref.length, "場還在");
 console.log(bad ? `不一致 ${bad} 處` : "全部一致"); process.exit(bad ? 1 : 0);

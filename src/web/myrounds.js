@@ -43,7 +43,7 @@ const MYR = (() => {
         const o = { club: s.c, t: s.t || null }; if (fx) { o.lat = r6(fx[0]); o.lon = r6(fx[1]); o.pos = pos; }
         if (s.l) o.lie = s.l; if (s.pen) o.pen = s.pen; if (drag) o.drag = drag; if (s.ins) o.ins = 1; if (s.auto) o.auto = 1; if (s.est) o.est = 1;
         Object.keys(o).forEach(k => o[k] == null && delete o[k]); return o; });
-      const o = { on: v.on, putts: v.putts, steps: v.steps, st: v.st, post: pk.has(key) ? 1 : null, shots }; Object.keys(o).forEach(k => o[k] == null && delete o[k]);
+      const o = { on: v.on, putts: v.putts, steps: v.steps, st: v.st, post: pk.has(key) ? 1 : null, ed: v.ed, shots }; Object.keys(o).forEach(k => o[k] == null && delete o[k]);
       (out[short] = out[short] || { date, course_short: short, source: "mi-caddie", holes: {} }).holes[ck] = o;
     });
     return out;
@@ -104,10 +104,13 @@ const MYR = (() => {
     const per = Object.keys(lab).map(Number).sort((a, b) => a - b).map(q => lab[q]), groups = per.filter((x, j) => j === 0 || x !== per[j - 1]), parts = groups.length >= 2 && groups.every(Boolean) ? per : null;
     gps.sort((a, b) => a.n - b.n); drive.sort((a, b) => a.hole - b.hole);
     return { key: R.date + "|" + R.course_short, r: [fname, R.date, C.name, lays.join(" / "), cat, k, tot, par, tot - par, nsh, 1, rating, slope, approx, rating ? adj : null, diff, R.course_short], h: Hr, s: Sr,
-      x: { gps: gps.length ? { holes: gps, drive } : null, parts, combo: parts ? groups.join("＋") : "", site: true, cl: {}, pins } };
+      x: { gps: gps.length ? { holes: gps, drive } : null, parts, combo: parts ? groups.join("＋") : "", site: true, cl: {}, pins }, ed: edOf(R) };
   };
+  /* 這一場最後一次改的時間（毫秒）：每一洞的 ed（caddie.js 改了才蓋）、記成績的 st、每一桿按下去的 t 取最晚的；舊紀錄沒有 ed 就是記錄的時間 */
+  const edOf = R => { let m = 0; Object.values((R && R.holes) || {}).forEach(v => { if (!v) return; m = Math.max(m, +v.ed || 0, +v.st || 0); (v.shots || []).forEach(z => { m = Math.max(m, z && +z.t || 0); }); }); return m; };
   /* 「成績」用的場次：按過「儲存這一場」、每一洞都記好的（存檔裡沒按過的也留著，不會因為桿弟只留 14 天就不見） */
-  const rowsAll = () => { const cc = CC(); if (!cc) return []; sync(); const A = J(AK, {}) || {}, S = savedAll(), HI = holeIdx(cc); return Object.keys(A).filter(k => S[k] && complete(cc, HI, A[k])).map(k => rowsOf(cc, A[k])).filter(Boolean); };
+  /* all：沒按過儲存的也給（標 saved: false）：匯入的歷史裡已經有同一場、之後在桿弟改過，就用改過的（local.js allRounds） */
+  const rowsAll = all => { const cc = CC(); if (!cc) return []; sync(); const A = J(AK, {}) || {}, S = savedAll(), HI = holeIdx(cc); return Object.keys(A).filter(k => (all || S[k]) && complete(cc, HI, A[k])).map(k => { const R = rowsOf(cc, A[k]); if (R) R.saved = !!S[k]; return R; }).filter(Boolean); };
   /* 測試用：桿弟的原始紀錄 → 場次卡片（和 Python 的 section_roundlist 比） */
   const build = (cc, raws) => typeof LOCAL === "undefined" ? [] : LOCAL.SECTIONS.rounds.f(LOCAL.makeDb(raws.map(r => rowsOf(cc, r)).filter(Boolean))).data;
   const has = () => rowsAll().length > 0;
@@ -121,5 +124,5 @@ const MYR = (() => {
     return G.filter(g => g.every(ok)).length >= Math.min(2, G.length); };
   const ready = (date, short) => { const cc = CC(); if (!cc) return false; sync(); const R = (J(AK, {}) || {})[date + "|" + short]; return !!R && complete(cc, holeIdx(cc), R); };
   const save = (date, short) => { if (!ready(date, short)) return false; const o = savedAll(); o[date + "|" + short] = new Date().toISOString(); try { localStorage.setItem(VK2, JSON.stringify(o)); } catch (e) {} return true; };
-  return { sync, rowsAll, rowsOf, save, saved, ready, build, toRaw, stores, holeIdx, has, AK };
+  return { sync, rowsAll, rowsOf, edOf, save, saved, ready, build, toRaw, stores, holeIdx, has, AK };
 })();

@@ -84,6 +84,12 @@ async def main():
         async with pg.expect_file_chooser() as fc: await pg.locator(".bk-box .bk-b:not(.go)").click()
         await (await fc.value).set_files(fp); await pg.wait_for_timeout(400); await pg.locator(".bk-conf .bk-b.go").click(); await pg.wait_for_timeout(1500)
         L = await pg.evaluate(DUMP); check("合併：手機上那一場比較新就留手機的", json.loads(L["mi-caddie-post"])[D(3)] == R2new)
+        # 記錄的時間一樣、手機上事後改過（改的時間 ed，2026-12-18）：留手機的；只看按下去的時間會被檔案蓋掉
+        R2ed = json.loads(json.dumps(R2)); R2ed["holes"]["楊梅|0|1"]["s"][0]["c"] = "鐵木桿"; R2ed["holes"]["楊梅|0|1"]["ed"] = T(0, 9)
+        await pg.evaluate(SETLS, {"mi-caddie-post": json.dumps({D(3): R2ed})}); await pg.reload(); await pg.wait_for_timeout(400)
+        async with pg.expect_file_chooser() as fc: await pg.locator(".bk-box .bk-b:not(.go)").click()
+        await (await fc.value).set_files(fp); await pg.wait_for_timeout(400); await pg.locator(".bk-conf .bk-b.go").click(); await pg.wait_for_timeout(1500)
+        L = await pg.evaluate(DUMP); check("合併：手機上事後改過（ed 比較新）就留手機的", json.loads(L["mi-caddie-post"])[D(3)] == R2ed)
         # ④ 壞檔、別的檔
         bad = {"notjson": "這不是 JSON {", "other": json.dumps({"app": "something", "keys": {}}), "cadlog": json.dumps({"app": "mi-caddie-log", "ver": 1, "log": []}), "newer": json.dumps({"app": "mi-golf-backup", "fmt": 99, "keys": {"mi-theme": "dark"}}), "empty": json.dumps({"app": "mi-golf-backup", "fmt": 1, "keys": {}})}
         await pg.evaluate(SETLS, SEED); await pg.reload(); await pg.wait_for_timeout(1800); before = await pg.evaluate(DUMP)

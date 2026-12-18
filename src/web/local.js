@@ -49,9 +49,12 @@ const LOCAL = (() => {
   const histOwn = () => { const o = J(HK, null); return o && o.rounds && typeof o.rounds === "object" ? o : { v: 1, rounds: {}, cad: null }; };
   /* 看作者的高爾夫球資料（authorview.js，使用者 2026-12-18）：只換讀的來源，這台裝置自己的資料（mi-hist、桿弟記的場次）一個字都不動 */
   const avOn = () => typeof AV !== "undefined" && AV.on() && !!AV.hist(), hist = () => (avOn() && AV.hist()) || histOwn();
-  /* 匯入的歷史和桿弟記的合在一起：同一場（日期｜球場）兩邊都有時用匯入的（作者的伺服器已經把手錶和桿弟合併過） */
+  /* 匯入的歷史和桿弟記的合在一起：同一場（日期｜球場）兩邊都有時用新的那一份（使用者 2026-12-18）：匯入的看檔案匯出的時間（t），桿弟的看最後一次改的時間（MYR.edOf：每一洞的 ed、記成績、按下去的時間取最晚）；
+     一樣新或分不出來用匯入的（作者的伺服器已經把手錶和桿弟合併過）。沒有 ed 的舊紀錄只有記錄的時間，所以比之後匯出的檔舊。
+     匯入的有同一場時，桿弟那一場沒按「儲存這一場」也算（已經是成績裡的一場，改了就要看得到）；匯入的沒有的照舊要按過儲存才列 */
+  const tOf = R => { const t = Date.parse(R && R.t || ""); return isFinite(t) ? t : 0; };
   const allRounds = () => { const H = hist(), out = {}; Object.values(H.rounds).forEach(R => { if (R && R.r) out[R.key] = R; });
-    if (!avOn()) try { if (typeof MYR !== "undefined") MYR.rowsAll().forEach(R => { if (!out[R.key]) out[R.key] = R; }); } catch (e) { console.error("MYR.rowsAll", e); }
+    if (!avOn()) try { if (typeof MYR !== "undefined") MYR.rowsAll(true).forEach(R => { const I = out[R.key]; if (I ? (+R.ed || 0) > tOf(I) : R.saved) out[R.key] = R; }); } catch (e) { console.error("MYR.rowsAll", e); }
     return Object.values(out); };
   /* 照檔名排、從 1 編 round_id（和 build_db.py 一樣） */
   const makeDb = list => { const rs = list.slice().sort((a, b) => a.r[0] < b.r[0] ? -1 : a.r[0] > b.r[0] ? 1 : 0), R = [], Hs = [], S = [];

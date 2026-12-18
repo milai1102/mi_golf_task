@@ -34,8 +34,9 @@ python3 tests/s10.py                                       # 跑單一個測試
 | 桿弟：各桿距離的依據（我的紀錄／我設定的距離：沒有任何紀錄照樣有建議和落點圈、切換後建議跟著變、切回來一模一樣、存在 `mi-caddie-ref`；用一般球友的預設距離四個球場每一洞發球台不落沙坑水、不用長桿打小半桿） | `caddieref.py dark 393`、`caddieref.py light 360`、`hazard.py dark 393 set` |
 | 桿弟：使用者的選擇重新載入還在（球場、前後九、九洞組合、模式、照片、球桿距離；隔天、球場順序變了、同簡稱兩筆、localStorage 滿了） | `caddiepersist.py dark 393`、`caddiepersist.py light 360` |
 | 桿弟的球場資料（球場簡圖，新版 #359）：打過的 452 洞轉回來和原本的位置一樣；桿弟頁的 Python 測試沒有球場資料時由 `tests/cadlib.py` 的 `fill()` 補（`scripts/course_model/caddie_dump.js`）；新舊建議逐洞比用 `MI_CADDIE_SRC=old` 建一份舊的 | `node tests/coursedata_node.js 舊的caddie.html` |
-| 成績→我的（桿弟記的場次）：和 Python 逐洞一致、「我的｜範例」切換、桿弟「成績明細」的「儲存這一場」 | `python3 tests/myrounds_ref.py > /tmp/ref.json && node tests/myrounds_node.js /tmp/ref.json`、`MYR_URL=http://127.0.0.1:埠/reports/ myrounds.py dark 393`（360、1280、light 也跑） |
+| 成績→我的（桿弟記的場次）：和 Python 逐洞一致、「我的｜範例」切換、桿弟「成績明細」的「儲存這一場」、同一場匯入的和桿弟的用新的那一份 | `python3 tests/myrounds_ref.py > /tmp/ref.json && node tests/myrounds_node.js /tmp/ref.json`、`MYR_URL=http://127.0.0.1:埠/reports/ myrounds.py dark 393`（360、1280、light 也跑） |
 | 資料與備份（匯出包了哪些鍵、清空再匯入一模一樣、桿弟場次合併、壞檔不動、定期提醒的時機、桿弟記完最後一洞問一次） | `BK_URL=http://127.0.0.1:PORT/reports backup.py dark 393`、`… light 360`、`… light 1280` |
+| 作者手機的備份檔彙整進來（`scripts/ingest_backup.py`：每一洞新的為準、衝突留伺服器的、dry-run 不寫、真的跑完問題：無＋兩份匯出；在 repo 的暫存複本裡跑） | `python3 tests/ingest_backup.py`（約 30 秒） |
 | 桿弟：長草、樹林出發（樹林、離球道很遠的長草不用長桿硬幹、推回球道寫在右下、面板預選推回的桿、球道照舊、沒有紀錄時長草長桿打折） | `CAD_URL=http://127.0.0.1:埠/reports/caddie.html punch.py dark 393`、`… light 360` |
 | 桿弟：定位停住、同一頁跑好幾份、兩個分頁（看門狗補位置重開 watch、舊定位按＋用單次定位、寬度改變重畫只剩一個 watch、兩個分頁各自記的都在、記成績自己補估計的桿、已經記壞的紀錄打開時修好） | `CAD_URL=http://127.0.0.1:埠/reports/caddie.html gpsfreeze.py light 393`、`… dark 360`（約 2 分鐘；有 `~/golf_private/` 的 12/18 資料就用真的點） |
 | 桿弟：一條路＋不等 GPS（成績、影片、關於頁有權限就預先定位、切背景停；桿弟用存著的位置先畫；＋不等定位：「定位中」→ 新定位填上／20 秒用最後一個；重開 App 回到上次那一頁；影片頁開相機時停；以前貼進來的按鍵點照樣讀得到） | `CAD_URL=http://127.0.0.1:埠/reports/caddie.html gpswait.py light 393`、`… dark 360`（約 1.5 分鐘） |

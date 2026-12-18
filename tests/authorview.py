@@ -64,7 +64,7 @@ async def main():
             check(f"② {pgname} 上面一條細的", await pg.locator(".av-bar").count() == 1)
         await pg.screenshot(path=O + "2av_about.png")
         mid = await pg.evaluate(DUMP)
-        VISIT = ("mi-res", "mi-persist", "mi-caddie", "mi-caddie-force", "mi-caddie-log", "mi-backup-state")   # 只是打開那一頁就會寫的狀態（選的球場、操作紀錄、提醒），和看不看作者的高爾夫球資料無關
+        VISIT = ("mi-res", "mi-persist", "mi-caddie", "mi-caddie-force", "mi-caddie-log", "mi-backup-state", "mi-last-page")   # 只是打開那一頁就會寫的狀態（選的球場、操作紀錄、提醒），和看不看作者的高爾夫球資料無關
         mine = lambda d: {k: v for k, v in d.items() if not k.startswith("mi-av") and k not in VISIT}
         check("② 自己的資料一個位元組都沒變", mine(mid) == mine(before), [k for k in set(mine(mid)) | set(mine(before)) if mid.get(k) != before.get(k)])
         # ③
