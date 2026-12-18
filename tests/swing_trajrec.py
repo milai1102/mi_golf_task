@@ -3,15 +3,15 @@
   停止那一刻已經算好幾桿、每桿幾毫秒、錄影有沒有掉格（除錯紀錄「錄影中先算軌跡」）→ 等停止後把剩下的算完 →
   從瀏覽進回看，每一桿按「軌跡」到出現幾毫秒 → 清掉、從整個檔重算一次，兩邊的球速、起飛角、距離要一樣。
     python3 tests/swing_trajrec.py 影片.y4m 錄幾秒 至少幾桿 [--cpu 4] [--off]
---off：關掉錄影中先算（swing_cfg.tjRec false），當對照。先在專案根目錄開 python3 -m http.server 8765。"""
+--off：關掉先算（swing_cfg.tjRec false），當對照。2026-12-18 起錄影中、暫停中不算，停止之後才算（「停止那一刻已算」是 0）；--in：打開錄影中就算（swing_cfg.tjRecIn true）。先在專案根目錄開 python3 -m http.server 8765。"""
 import asyncio, sys, json, os
 from playwright.async_api import async_playwright
-Y4M = sys.argv[1]; SECS = float(sys.argv[2]); WANT = int(sys.argv[3]); CPU = float(sys.argv[sys.argv.index("--cpu") + 1]) if "--cpu" in sys.argv else 1; OFF = "--off" in sys.argv
+Y4M = sys.argv[1]; SECS = float(sys.argv[2]); WANT = int(sys.argv[3]); CPU = float(sys.argv[sys.argv.index("--cpu") + 1]) if "--cpu" in sys.argv else 1; OFF = "--off" in sys.argv; IN = "--in" in sys.argv
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(args=["--autoplay-policy=no-user-gesture-required", "--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream", "--use-file-for-fake-video-capture=" + Y4M])
         ctx = await b.new_context(viewport={"width": 393, "height": 740}, permissions=["camera"]); await ctx.add_init_script("try{localStorage.setItem('mi-swing-debug','1')}catch(e){}"); pg = await ctx.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)[:200]))
-        await pg.goto("http://localhost:%s/reports/swing.html" % os.environ.get("SWING_PORT", "8765")); await pg.evaluate("o=>{localStorage.setItem('__swing_delegate','CPU');localStorage.setItem('__tj_noauto','1');if(location.hash!=='#x')localStorage.setItem('__tj_dbg','1');if(o)localStorage.setItem('__tj_norec','1')}", OFF); await pg.reload(); await pg.wait_for_timeout(1500)
+        await pg.goto("http://localhost:%s/reports/swing.html" % os.environ.get("SWING_PORT", "8765")); await pg.evaluate("a=>{localStorage.setItem('__swing_delegate','CPU');localStorage.setItem('__tj_noauto','1');if(location.hash!=='#x')localStorage.setItem('__tj_dbg','1');if(a[0])localStorage.setItem('__tj_norec','1');if(a[1])localStorage.setItem('__swing_cfg',JSON.stringify({tjRecIn:true}))}", [OFF, IN]); await pg.reload(); await pg.wait_for_timeout(1500)
         if CPU > 1:
             cdp = await ctx.new_cdp_session(pg); await cdp.send("Emulation.setCPUThrottlingRate", {"rate": CPU})
         await pg.locator(".sw-pcam").click(); await pg.locator(".sw-rec:not([disabled])").wait_for(timeout=30000); await pg.wait_for_timeout(1500)

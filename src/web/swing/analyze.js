@@ -7,6 +7,9 @@
   /* 兩個模型都只載一次；同時有好幾個地方要用（一打開頁面的預載、分析、骨架）時共用同一個載入，不會載兩份 */
   const loadPose = () => ST.pl ? Promise.resolve(ST.pl) : (ST.plP = ST.plP || loadPose0().finally(() => { ST.plP = null; }));
   const loadImg = () => ST.pi ? Promise.resolve(ST.pi) : (ST.piP = ST.piP || (() => { const del = ST.delegate || "GPU"; return within(make("IMAGE", del), 20000).then(p => { ST.pi = p; ST.piDel = del; return p; }); })().finally(() => { ST.piP = null; }));
+  /* 放掉單張模式的模型（2026-12-18：錄影中、暫停中網頁被系統關掉三次）：錄完在相機畫面檢查「站姿那一格有沒有人」會載它，下一段開始錄的時候還留著，
+     網頁裡就同時有三份姿勢模型（邊錄邊算、站位偵測、這一份），各自一份 WebAssembly、GPU 時各自一份 WebGL。開始錄影時放掉，回看要用時再載；有人在用（ST.piUse）就等用完 */
+  const dropImg = why => { if (!ST.pi || ST.piP) return; if (ST.piUse > 0) return void setTimeout(() => dropImg(why), 300); const m = ST.pi; ST.pi = null; try { m.close && m.close(); } catch (e) {} dlog("放掉單張模型", { why }); };
   let ts = 0; const small = document.createElement("canvas"), sctx = small.getContext("2d");
   const shrink = video => { const vw = video.videoWidth || 9, vh = video.videoHeight || 16, k = Math.min(1, 480 / Math.max(vw, vh)), w = Math.max(2, Math.round(vw * k)), hh = Math.max(2, Math.round(vh * k)); if (small.width !== w || small.height !== hh) { small.width = w; small.height = hh; } sctx.drawImage(video, 0, 0, w, hh); return vw / vh; };
   const poseFull = (video, t) => { let r, asp; const t1 = performance.now(); try { asp = shrink(video); const t2 = performance.now(); ST.dDraw = ST.dDraw ? ST.dDraw * 0.9 + (t2 - t1) * 0.1 : t2 - t1; ts += 40; r = ST.pl.detectForVideo(small, ts); } catch (e) { return null; } const d = performance.now() - t1; ST.dms = ST.dms ? ST.dms * 0.9 + d * 0.1 : d;

@@ -19,7 +19,7 @@ async def main():
         await pg.goto(("http://localhost:%s/reports/swing.html" % __import__("os").environ.get("SWING_PORT", "8765"))); await pg.evaluate("()=>localStorage.setItem('__swing_delegate','CPU')"); await pg.reload(); await pg.wait_for_timeout(400)
         await pg.locator(".sw-pcam").click(); await pg.locator(".sw-rec:not([disabled])").wait_for(timeout=15000)
         cam = await pg.evaluate("()=>window.__swing.cam"); inf = await pg.locator(".sw-camov small").text_content()
-        check("開相機：有預覽，寫出解析度和每秒幾格", cam["state"] == "ready" and cam["fps"] > 0 and "格" in inf, (cam, inf)); check("相機有收音（錄下來的影片有聲音）", cam.get("audio") is True, cam)
+        check("開相機：有預覽、每秒幾格；畫面上只寫有問題的（使用者 2026-12-10 22:29：720p、每秒幾格是廢話；格數不夠才寫「每秒只有 N 格」）", cam["state"] == "ready" and cam["fps"] > 0 and ("格" not in inf or "只有" in inf), (cam, inf)); check("相機有收音（錄下來的影片有聲音）", cam.get("audio") is True, cam)
         lay = await pg.evaluate("()=>{const s=document.querySelector('.sw-stage').getBoundingClientRect(),p=document.querySelector('.sw-stage .sw-pane').getBoundingClientRect(),r=document.querySelector('.sw-rec').getBoundingClientRect(),x=document.querySelector('.sw-cxl').getBoundingClientRect(),t=document.querySelector('.sw-camov .sw-txt').getBoundingClientRect(),g=document.querySelector('.sw-stage .sw-guide');return {full:s.top<=1&&s.left<=1&&s.width>=innerWidth-1&&s.height>=innerHeight-1,round:Math.abs(r.width-r.height)<2&&r.width>=70,below:r.top>=p.bottom-1&&r.bottom<=innerHeight+1,right:x.left>r.right&&x.right<=innerWidth+1,txtOn:document.querySelector('.sw-camov .sw-txt').hidden||(t.top<p.bottom&&t.bottom>p.top),guide:!!g}}")
         await pg.screenshot(path=O + "ready.png")
         check("相機和 iPhone 相機一樣：全螢幕、圓形錄影鍵在畫面下方中間、「返回」在右邊、提示疊在畫面上（準備好時不寫提示，使用者 2026-12-10 22:29）、有站位框（使用者 2026-12-09 22:32）", all(lay.values()), lay)
@@ -28,6 +28,7 @@ async def main():
         t = await pg.locator(".sw-camov .sw-txt").text_content(); check("錄不到 3 秒：不存，寫出原因，人還在相機（使用者 2026-12-15：錄完留在相機）", "太短" in t and await pg.evaluate("()=>document.querySelector('.sw-wrap').classList.contains('sw-camon')"), t)
         await pg.locator(".sw-rec").click(); await pg.wait_for_timeout(2000)
         t = await pg.locator(".sw-camov .sw-txt").text_content(); check("錄影中顯示時間（紅底，只寫時間）、左邊有暫停鍵，錄影鍵變成閃動的紅色方塊（停止）", __import__("re").match(r"^\d+:\d\d", t) and await pg.locator(".sw-pz").is_visible() and await pg.locator(".sw-rec").get_attribute("aria-label") == "停止並分析", t); await pg.screenshot(path=O + "rec.png")
+        md = await pg.evaluate("()=>({pi:!!window.__swing.pi,drop:(window.__swing.dbg||[]).some(l=>/站位偵測.*drop.*rec/.test(l)),tj:(window.__swing.tjRec.state()||{}).off})"); check("錄影中只留一份姿勢模型（2026-12-18）：站位偵測的模型放掉、沒有單張模式的模型、錄影中不算軌跡", not md["pi"] and md["drop"] and md["tj"] == "錄影中不算", md)
         check("目標整組收起來（使用者 2026-12-16）：錄影中只寫時間，沒有滾輪", not await pg.locator(".sw-tctl").is_visible() and "目標" not in t, t)
         await pg.wait_for_timeout(7200 if Y4M else 2500); await pg.locator(".sw-rec").click(); await pg.locator(".sw-rec:not(.on):not([disabled])").wait_for(timeout=8000)
         for i in range(120):
@@ -42,16 +43,16 @@ async def main():
         if WANT is not None:
             v = await pg.evaluate("()=>window.__swing.vids.map(v=>({name:v.name,dur:v.dur}))"); check(f"從影片庫點進去走同一套流程，找到 {WANT} 桿", n == WANT and v and v[0]["name"].startswith("swing_") and v[0]["dur"] > 3, (n, v))
         else:
-            # 一桿都找不到也進回看、整段當一桿，存檔選「原始檔」（使用者 2026-12-13 22:08）
+            # 一桿都找不到也進回看、整段當一桿，存檔選「原始影片」（使用者 2026-12-13 22:08、2026-12-18）
             wh = await pg.evaluate("()=>({items:window.__swing.items.map(x=>!!x.whole),note:window.__swing.vids[0]&&window.__swing.vids[0].note||''})"); check("假畫面裡沒有人：照樣進回看、整段當一桿，寫出原因", wh["items"] == [True] and "找不到" in wh["note"], wh)
             ly = await pg.evaluate("()=>{const a=document.querySelector('.sw-acts').getBoundingClientRect(),n=document.querySelector('.sw-onv');return {bottom:Math.round(a.bottom),h:innerHeight,onv:!!n}}"); check("整段的說明疊在影片上，「存檔」「返回」都在畫面裡（使用者 2026-12-14 01:46：被擠到畫面外）", ly["onv"] and ly["bottom"] <= ly["h"], ly)
             dis = await pg.evaluate("()=>[...document.querySelectorAll('.sw-acts button')].filter(b=>b.disabled).map(b=>b.textContent)"); check("畫面裡沒有人：「骨架」「分析」灰掉（使用者 2026-12-14 01:58）", "骨架" in dis and "分析" in dis, dis)
-            await pg.locator(".sw-rsave").click(); await pg.wait_for_timeout(300); mb = await pg.locator(".sw-menu button").all_inner_texts(); check("整段的存檔選單只有「原始檔」和「取消」", mb == ["原始檔", "取消"], mb); await pg.screenshot(path=O + "raw.png")
-            async with pg.expect_download(timeout=8000) as dl: await pg.locator(".sw-menu button", has_text="原始檔").click()
+            await pg.locator(".sw-rsave").click(); await pg.wait_for_timeout(300); mb = await pg.locator(".sw-menu .sw-mrow button").all_inner_texts(); dseg = await pg.locator(".sw-menu .sw-mdelseg").count(); check("整段的存檔選單只有「原始影片」和「取消」，最下面隔開「刪除這段影片」（2026-12-18）", mb == ["原始影片", "取消"] and dseg == 1, (mb, dseg)); await pg.screenshot(path=O + "raw.png")
+            async with pg.expect_download(timeout=8000) as dl: await pg.locator(".sw-menu button", has_text="原始影片").click()
             d = await dl.value; lc = await pg.evaluate("()=>window.__swing.lastCut"); check("存下來的是整段原始錄影（剪接、第一格在 0 秒）", "原始" in d.suggested_filename and lc and lc.get("info") and lc["info"]["raw"], (d.suggested_filename, lc and lc.get("why")))
             await pg.locator(".sw-ov button", has_text="關閉").click(); await pg.wait_for_timeout(300)
             df = await pg.evaluate("()=>{localStorage.setItem('mi-swing-debug','1');const f=window.__swing.dbgFiles().map(x=>x.name);localStorage.removeItem('mi-swing-debug');return f}"); check("存檔不帶除錯紀錄的檔案（用「複製除錯紀錄」，使用者 2026-12-14 02:00）", len(df) == 0, df)
-        await pg.locator(".sw-acts button", has_text="返回").click(); await pg.locator(".sw-lcard").first.wait_for(timeout=8000); check("回看按「返回」：回到瀏覽頁面", await pg.locator(".sw-lib").count() == 1)
+        await pg.locator(".sw-nback").click(); await pg.locator(".sw-lcard").first.wait_for(timeout=8000); check("回看按「‹ 回暫存區」（清單那一排最右邊，2026-12-17）：回到暫存區", await pg.locator(".sw-lib").count() == 1)
         # 保險：錄到一半網頁被關掉（重新載入）→ 下次打開自己放進影片庫（2026-12-16，不再問「繼續分析」）。暫停、連錄、存到相簿、返回的層次在 tests/swing_flow.py
         await pg.goto(("http://localhost:%s/reports/swing.html" % __import__("os").environ.get("SWING_PORT", "8765"))); await pg.wait_for_timeout(600)
         await pg.locator(".sw-pcam").click(); await pg.locator(".sw-rec:not([disabled])").wait_for(timeout=15000); await pg.locator(".sw-rec").click(); await pg.wait_for_timeout(14000); await pg.reload(); await pg.wait_for_timeout(800)
@@ -64,6 +65,6 @@ async def main():
         for i in range(300):
             await pg.wait_for_timeout(1000)
             if (await pg.locator(".sw-acts").count() and not await pg.locator(".sw-ov").count()) or await pg.locator(".sw-err").count(): break
-        rv = await pg.evaluate("()=>({log:(window.__swing.log||[]),n:window.__swing.vids.length,err:(document.querySelector('.sw-err')||{}).textContent||'',back:[...document.querySelectorAll('.sw-acts button')].some(b=>b.textContent==='返回')})"); check("救回來的那一段從影片庫打開：走完同一套分析，右下是「返回」", rv["n"] == 1 and rv["back"] and "打不開" not in rv["err"], rv)
+        rv = await pg.evaluate("()=>({log:(window.__swing.log||[]),n:window.__swing.vids.length,err:(document.querySelector('.sw-err')||{}).textContent||'',back:!!document.querySelector('.sw-nback')})"); check("救回來的那一段從影片庫打開：走完同一套分析，清單那一排最右邊有「‹ 回暫存區」", rv["n"] == 1 and rv["back"] and "打不開" not in rv["err"], rv)
         check("沒有程式錯誤", not errs, errs); print("全部通過" if not fails else f"失敗 {len(fails)} 項：{fails}"); await b.close()
 asyncio.run(main())
