@@ -180,3 +180,4 @@ html body .rfbox .rf-seg,html body .mdbox .md-ref .rf-seg{padding:3px;gap:3px;bo
 html body .rfbox .rf-seg button,html body .mdbox .md-ref .rf-seg button{border-radius:var(--r-in)}
 /* 面板的「確認」一直看得到（2026-12-18：360 寬記成績要往下捲才按得到確認）：最下面那一排貼在面板底部，內容在它後面捲 */
 .cad-sheet .box>.finbar,.cad-sheet .box .finbar:last-child{position:sticky;bottom:calc(-14px - env(safe-area-inset-bottom));z-index:2;margin:14px -14px calc(-14px - env(safe-area-inset-bottom));padding:10px 14px calc(14px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--surface) 90%,var(--ink) 10%);box-shadow:0 -8px 14px -6px rgba(0,0,0,.28)}
+.cad-map .hud.br .refb.refgo{display:block;font:inherit;font-size:13px;font-weight:700;color:#ffd23f;background:rgba(255,210,63,.14);border:1px solid rgba(255,210,63,.55);border-radius:var(--r-in);padding:5px 8px;margin:0 0 4px;cursor:pointer;min-height:30px}
