@@ -1,8 +1,8 @@
-# 第一 帕瑪：洞號照實際計分卡、18 洞都選得到；位置暫放的洞（11、12）寫「圖未確認・只記 GPS」、不給建議，按＋照樣記
+# 第一 帕瑪：洞號照實際計分卡、18 洞都選得到；位置還沒確認的洞（11、12、14）退化成示意洞（寫「示意圖」、照碼數給建議），按＋照樣記（2026-12-19 起，原本是「圖未確認・只記 GPS」不給建議）
 # 用法：palmer18.py [dark|light] [寬度]
 import asyncio, json, sys, os
 from playwright.async_api import async_playwright
-R0 = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + '/'
+PORT = os.environ.get('MI_PORT', '8765'); R0 = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + '/'
 rep = open(R0 + 'reports/caddie.html', encoding='utf-8').read(); D = json.JSONDecoder().raw_decode(rep[rep.index('const REPORT = ') + 15:])[0]
 D = __import__("cadlib").fill(D)   # 桿弟用球場簡圖時，球場資料從 data/course_model 轉（tests/cadlib.py）
 sec = [x for x in D['sections'] if x.get('kind') == 'caddie'][0]; CI = [i for i, c in enumerate(sec['data']) if c['short'] == '第一' and any(L['cid'] == '032569' for L in c['layouts'])][0]   # 第一有兩組（阿諾、帕瑪）各一筆
@@ -17,13 +17,13 @@ def check(name, cond, extra=""):
     ok.append(bool(cond)); print(("OK  " if cond else "BAD ") + name, extra)
 check("帕瑪 18 洞，洞號 1–18", [H['h'] for H in HS] == list(range(1, 19)), [H['h'] for H in HS])
 check("每洞 Par、碼數和計分卡一樣", all((H['par'], H['yd']) == CARD[H['h']] for H in HS), [(H['h'], H['par'], H['yd']) for H in HS if (H['par'], H['yd']) != CARD[H['h']]])
-check("11、12、14 洞標成圖未確認", [H["h"] for H in HS if H.get("unk")] == [11, 12, 14])
+check("11、12、14 洞是示意洞", [H["h"] for H in HS if H.get("sch")] == [11, 12, 14])
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(); H11 = HS[10]; g = ll(H11, [H11['tee'][0] + 10, H11['tee'][1] - 40])
         ctx = await b.new_context(viewport={"width": W, "height": 760}, device_scale_factor=2, color_scheme=SCH, timezone_id="Asia/Taipei", permissions=["geolocation"], geolocation={"latitude": g[0], "longitude": g[1], "accuracy": 5})
         pg = await ctx.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e))); pg.on("console", lambda m: errs.append(m.text[:200]) if m.type == "error" else None)
-        await pg.goto("http://localhost:8765/reports/caddie.html"); await pg.wait_for_timeout(300)
+        await pg.goto(f"http://localhost:{PORT}/reports/caddie.html"); await pg.wait_for_timeout(300)
         await pg.evaluate("([ci,li])=>{localStorage.clear();const d=new Date().toLocaleDateString('sv');localStorage.__cad_noask=1;localStorage.setItem('mi-caddie',JSON.stringify([ci,li,'第一',0,d]));localStorage.setItem('mi-caddie-mode',JSON.stringify({day:d,mode:'live',d,man:true}))}", [CI, LI])
         await pg.reload(); await pg.wait_for_timeout(3500)
         seen = []
@@ -33,8 +33,9 @@ async def main():
             if k in (10, 11, 13, 16, 17): await pg.screenshot(path=O + f"h{k + 1}.png")
             if k == 10:
                 txt = await pg.evaluate("()=>[...document.querySelectorAll('.hud')].map(e=>e.textContent).join(' | ')")
-                check("第 11 洞：寫圖未確認・只記 GPS", "圖未確認" in txt and "只記 GPS" in txt, txt)
-                check("第 11 洞：沒有建議幾 ON", "建議" not in txt, txt)
+                at = await pg.evaluate("()=>[...document.querySelectorAll('.cad-attr')].map(e=>e.textContent).join('')")
+                check("第 11 洞：寫示意圖、不寫圖未確認", "示意圖" in at and "圖未確認" not in txt, at + " | " + txt)
+                check("第 11 洞：照樣給建議幾 ON", "建議" in txt and "ON" in txt, txt)
                 await pg.click(".cad-add"); await pg.wait_for_timeout(500)
                 s = await pg.evaluate("()=>{const o=JSON.parse(localStorage.getItem('mi-caddie-shots')||'{}').holes||{};return Object.entries(o).filter(([k])=>k.endsWith('|11')).map(([k,v])=>v.s)}")
                 check("第 11 洞：按＋照樣記下、有原始 GPS", s and len(s[0]) == 1 and s[0][0].get('f'), s)
