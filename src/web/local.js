@@ -97,7 +97,7 @@ const LOCAL = (() => {
       const pv = holes.map(x => x[4]).filter(v => v != null), len = {}; D.H.filter(h => h.round_id === r.round_id && h.length_yd > 0).forEach(h => { len[h.seq] = pround(h.length_yd); });
       out.push({ date: r.date, course: r.course, short: r.course_short, tag: tags[r.category] || "", cat: { full_18: "full", short_course: "short" }[r.category] || "partial", n: r.holes_played, strokes: r.strokes, over: r.over_par, hcp: r.differential,
         putts: pv.length ? sum(pv) : null, est: holes.some(x => x[5]), holes, len, clubs: clubTable(r.round_id), gps: r.x.gps || null, site: !!r.x.site, parts: r.x.parts || null, combo: r.x.combo || "" }); });
-    const T = targets || {}, note = "由新到舊排列，預設只列完整打完 18 洞的場次，上方按鈕可加入未打完與短球場的場次。每張卡片的柱子是每一洞超出標準桿幾桿（Par 是一小段綠色、Birdie 是往下的藍色），下面的紅點是三推以上的洞；綠色的數字代表達到目標（總桿 " + T.score + "、推桿 " + T.putts + "、三推 " + T.three + " 洞、爆桿 " + T.blow + " 洞以下）。點任一場看計分卡與細節。擊球欄是被手錶記錄到的擊球，依序為球桿與距離（碼）。沒有手錶紀錄的洞，推桿數由「總桿 − 記錄擊球 − 罰桿」推算。";
+    const T = targets || {}, note = "由新到舊排列，預設只列完整打完 18 洞的場次，上方按鈕可加入未打完與短球場的場次。每張卡片的柱子是每一洞超出標準桿幾桿（Par 是一小段綠色、Birdie 是往下的藍色），下面的紅點是三推以上的洞；" + (T.putts != null ? "綠色的數字代表達到目標（總桿 " + T.score + "、推桿 " + T.putts + "、三推 " + T.three + " 洞、爆桿 " + T.blow + " 洞以下）。" : "") + "點任一場看計分卡與細節。擊球欄是被手錶記錄到的擊球，依序為球桿與距離（碼）。沒有手錶紀錄的洞，推桿數由「總桿 − 記錄擊球 − 罰桿」推算。";
     return { id: "rounds", title: "場次", note, kind: "roundlist", data: out, targets: T, table: { head: [], rows: [] } }; };
 
   /* ---- stats.section_chip_once ---- */
@@ -154,7 +154,7 @@ const LOCAL = (() => {
       opts: { unit: "", step: 5, plain: true, line: "差點指數", dot: "每一場的差點" } }; };
 
   /* ---- stats.section_score_pair、section_putt_count ---- */
-  const TARGET_OVER = 1.0, TARGET_ROUND_PUTTS = 40, TARGET_PUTTS = 2.0;
+  const TGT = () => (typeof REPORT !== "undefined" && REPORT.targets) || {};   /* 個人目標：data/config.json 的 targets，預設沒有（2026-12-18：網站上不放作者個人的目標） */
   const holesNS = D => D.H.filter(h => D.rid(h.round_id).category !== "short_course");
   const section_score_pair = D => { const C = cfg(), RN = C.RECENT, recent = recentIds(D, RN), rows = holesNS(D).map(h => [h.round_id, Math.min(h.par, 5), h.over_par]);
     const nFull = cnt(D.R, r => r.category === "full_18"), per = {}; D.H.forEach(h => { if (D.rid(h.round_id).category === "full_18") { const p = Math.min(h.par, 5); per[p] = (per[p] || 0) + 1; } });
@@ -163,14 +163,14 @@ const LOCAL = (() => {
       if (!nFull || !(par in per)) throw new Error("score_pair: no full rounds"); const mo = mean(old), mn = mean(nw), k = per[par] / nFull;
       groups.push({ label: name, old: pround(mo, 2), new: pround(mn, 2), foot: [fx(k, 0) + " 洞", `${fx(mo * k, 1)} → ${fx(mn * k, 1)} 桿`] }); trows.push([name, old.length, nw.length, pround(mo, 2), pround(mn, 2), pround(k, 1), pround(mo * k, 1), pround(mn * k, 1)]); });
     const note = `柱子是每洞平均超出標準桿幾桿：淡色是過去，實色是最近 ${RN} 場，過去不包含最近 ${RN} 場。不含中油短球場；六桿洞併入五桿洞。目標線：每洞都打 Bogey 就是總桿 90。每場合計＝每洞平均 × 一場平均有幾個這種洞。`;
-    return { id: "score-par", title: "各洞型每洞平均超出標準桿幾桿", note, kind: "pair", data: { groups, mode: "over", step: 0.5, target: TARGET_OVER, targetLabel: "目標：每洞 Bogey（等於總桿 90）", foot: [["每場有", 38], ["每場合計丟", 55]] },
+    return { id: "score-par", title: "各洞型每洞平均超出標準桿幾桿", note, kind: "pair", data: { groups, mode: "over", step: 0.5, target: TGT().over != null ? TGT().over : null, targetLabel: TGT().over != null ? "目標：每洞超出 " + TGT().over + " 桿" : "", foot: [["每場有", 38], ["每場合計丟", 55]] },
       table: { head: ["洞型", "過去洞數", "近期洞數", "過去每洞", "近期每洞", "每場幾洞", "過去每場合計", "近期每場合計"], rows: trows } }; };
   const section_putt_count = D => { const C = cfg(), RN = C.RECENT, recent = recentIds(D, RN), rows = holesNS(D).filter(h => h.putts != null), old = rows.filter(h => !recent.has(h.round_id)).map(h => h.putts), nw = rows.filter(h => recent.has(h.round_id)).map(h => h.putts);
     if (!old.length || !nw.length) throw new Error("putt_count: need past and recent"); const groups = [], trows = [];
     [["一推", p => p === 1], ["兩推", p => p === 2], ["三推以上", p => p >= 3]].forEach(([name, t]) => { const vo = 18 * cnt(old, t) / old.length, vn = 18 * cnt(nw, t) / nw.length; groups.push({ label: name, old: pround(vo, 1), new: pround(vn, 1) }); trows.push([name, pround(vo, 1), pround(vn, 1)]); });
     const ao = mean(old), an = mean(nw);
     const note = `把每一洞依推桿數分成一推、兩推、三推以上，換算成 18 洞裡各有幾洞。淡色是過去，實色是最近 ${RN} 場，過去不包含最近 ${RN} 場。不含中油短球場。沒有手錶紀錄的洞，推桿數由「總桿 − 記錄擊球 − 罰桿」推算，上限 3 推。每洞平均推桿：過去 ${fx(ao, 2)}，最近 ${RN} 場 ${fx(an, 2)}。`;
-    return { id: "putt-count", title: "推桿：18 洞裡一推、兩推、三推各幾洞", note, kind: "pair", data: { groups, mode: "holes", step: 3, unit: " 洞", foot: [], legendNote: `每場推桿：${fx(ao * 18, 1)} → ${fx(an * 18, 1)}（目標 ${TARGET_ROUND_PUTTS} 以下）` },
+    return { id: "putt-count", title: "推桿：18 洞裡一推、兩推、三推各幾洞", note, kind: "pair", data: { groups, mode: "holes", step: 3, unit: " 洞", foot: [], legendNote: `每場推桿：${fx(ao * 18, 1)} → ${fx(an * 18, 1)}` + (TGT().putts ? `（目標 ${TGT().putts} 以下）` : "") },
       table: { head: ["", "過去（洞）", `最近 ${RN} 場（洞）`], rows: trows.concat([["每洞平均推桿", pround(ao, 2), pround(an, 2)]]) } }; };
 
   /* 各頁有哪些圖、每一張至少要幾場才畫得出來（不夠就寫「再記 N 場就會出現」）。need(D) 回傳還差幾場，0＝夠了 */

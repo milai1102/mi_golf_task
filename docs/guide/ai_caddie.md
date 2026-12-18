@@ -410,7 +410,9 @@
 
 開發紀錄在 `docs/2026-12/2026-12-18_桿弟改用球場簡圖.md`，格式在 `docs/guide/course_model.md`。
 
-- **來源**：`data/config.json` 的 `caddie_src`，`"model"`＝球場簡圖（`data/course_model/<簡稱>.txt`），`"old"`＝原本的 `REPORT.geo`（Garmin 描的輪廓、空拍建的揚昇、每洞照片）。測試比新舊用環境變數 `MI_CADDIE_SRC=old`。
+- **來源**：一律是球場簡圖（`data/course_model/<簡稱>.txt`）。原本的 `REPORT.geo`（Garmin 描的輪廓、空拍建的揚昇）和隨網站附帶的每洞照片（`data/photos`）不再進桿弟頁（2026-12-18 晚上，`caddie_src` 設定拿掉）；只有回歸測試用環境變數 `MI_CADDIE_SRC=old` 產生一份舊的來比（`tests/coursedata_node.js`）。
+- **推測的輪廓要標出來**：沒有描過輪廓、照格式推的洞（`H.inf`）圖下方寫小字「輪廓為推測」（和照片來源同一行 `.cad-attr`）。照片來源寫「影像：內政部國土測繪中心」。
+- **第一 阿諾／帕瑪的舊紀錄**：PR #359 之前手機上第一的兩個 18 洞都存成「第一|0|洞」。打開桿弟時（`MIG`）照每一桿的 GPS 離哪一個分區的同一洞近（離原本的分區 60 公尺以上、離另一個 60 公尺以內）搬到「第一|1|洞」；目標已經有紀錄就不動、任何一筆都不丟，除錯紀錄 `mig`（`REPORT.mig` 是兩個分區每一洞的發球台、旗桿，`tests/mig_first.py`）。作者自己的 `data/raw/caddie` 存的是分區代碼，不受影響（12/15 那一場 GPS 對過是阿諾）。
 - **分層**：`src/report/coursedata.py` 產生索引 `REPORT.cm`；`src/web/caddie/coursedata.js`（`CD`，只有桿弟頁）讀 .txt、轉成桿弟原本的 `sec.data`／`REPORT.geo`、存在手機（IndexedDB `mi-course`）、下載空拍圖。`caddie.js` 只有幾個掛勾（`CDON`）：照片只在下載過的球場畫、`locate()` 先讀附近的球場、沒有位置的洞照 GPS 放在整座球場圖上、選球場的搜尋框、設定球場的「空拍圖」一列、`cd-loaded` 重畫、地形格子跟著輪廓換。
 - **每一洞三種**：有 `frame`（打過的，和原本一模一樣）；有發球台和旗桿（自己擺圖框，沒有輪廓照格式的預設推長草帶、球道，`H.inf`）；沒有位置（`nopos`＋`unk`：整座球場範圍的圖框、只記 GPS、示意球道、不給建議）。還沒讀到的球場先畫「讀取球場…」（`H.ld`，不給建議、`__cadDec` 不寫）。
 - **空拍圖**：設定球場的「下載空拍圖」把國土測繪中心 PHOTO2 的 16–19 級圖磚（球場範圍＋每一洞向外 60 公尺）存在手機，同時 4 張；有下載才有照片鍵和照片底圖，沒下載不上網抓。

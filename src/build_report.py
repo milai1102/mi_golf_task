@@ -10,7 +10,7 @@ from report.pages import *          # 各頁的區塊（report/ 底下的模組�
 from report.swing import section_swing, SWING_ON
 from report.about import section_about, ABOUT_ON
 from report.howto import section_howto
-from report.coursedata import course_index, model_cad, CADDIE_SRC   # 桿弟的球場改用球場簡圖（data/course_model/），caddie_src: "old" 照舊
+from report.coursedata import course_index, model_cad, mig_anchors, CADDIE_SRC   # 桿弟的球場改用球場簡圖（data/course_model/），caddie_src: "old" 照舊
 
 # 頁面樣板：src/web/ 底下的片段照 ORDER 的順序接起來（HTML、CSS、各個繪圖程式）
 WEB = os.path.join(os.path.dirname(os.path.abspath(__file__)), "web")
@@ -49,7 +49,7 @@ def main():
     try: CAD = section_caddie(con); CC = my_course_table(CAD)                 # 桿弟的球場資料只算一次：桿弟頁用，「成績→我的」把手機上的桿弟紀錄轉成場次也要用（CC）
     except Exception as e: CAD = CC = None; skipped.append(f"caddie.html：section_caddie（{type(e).__name__}: {e}）")
     GCAD = copy.deepcopy(GEO); GEO.clear(); GEO.update(G0)
-    CMI = course_index(CAD["data"] if CAD else []) if CADDIE_SRC == "model" else None
+    CMI = course_index(CAD["data"] if CAD and not LOCAL_ON else []) if CADDIE_SRC == "model" else None   # 公開網站：球場不照作者打過的排、不帶打過幾場
     if CMI is not None:                                                              # 「成績→我的」的分區要和桿弟頁（球場簡圖）一樣：第一 阿諾／帕瑪是同一座的兩個分區
         try: CC = my_course_table({"data": model_cad(CMI)})
         except Exception as e: skipped.append(f"caddie.html：my_course_table（{type(e).__name__}: {e}）")
@@ -68,9 +68,10 @@ def main():
         for x in secs: x["short"] = NAV_SHORT.get(x["id"], x["title"])          # 導覽列只放簡稱，不放說明
         report = {"abbr": ABBR, "clubs": {"driver": DRIVER, "fairway": FAIRWAY, "chip": CHIP_CLUB, "sand": SAND_CLUB}, "meta": meta, "ver": ver, "built": f"{datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8))):%m/%d %H:%M}", "title": title, "link": link, "success": SUCCESS, "recent_n": RECENT_N, "backup_days": int(CFG.get("backup_days", 7)), "sections": secs, "tabs": tabs, "tab": "index.html" if fname in RES_ON else tab, "sub": RES, "subon": RES_ON.get(fname), "page": fname, "geo": (GCAD if any(x["kind"] == "caddie" for x in secs) else GEO) if any(x["kind"] in ("roundlist", "courses", "caddie") for x in secs) else {}, "photos": PHOTOS if any(x["kind"] == "caddie" for x in secs) else {}}
         if CC and any(x["kind"] in ("roundlist", "caddie") for x in secs): report["cc"] = CC
-        if CADDIE_SRC == "model" and any(x["kind"] == "caddie" for x in secs): report.update(cm=CMI, geo={}, photos={})   # 空拍圖不隨網站附帶：使用者在桿弟「下載空拍圖」才存到手機
+        if CADDIE_SRC == "model" and any(x["kind"] == "caddie" for x in secs): report.update(cm=CMI, geo={}, photos={}, mig=mig_anchors())   # 空拍圖不隨網站附帶：使用者在桿弟「下載空拍圖」才存到手機
         if LOCALP:
-            report["local"] = 1; report["navshort"] = NAV_SHORT; report["targets"] = {"score": PLAN_GOAL["score"], "putts": TARGET_ROUND_PUTTS, "three": PLAN_THREE, "blow": PLAN_BLOW}
+            report["local"] = 1; report["navshort"] = NAV_SHORT; TG = CFG.get("targets")
+            if TG: report["targets"] = TG if isinstance(TG, dict) else {"score": PLAN_GOAL["score"], "putts": TARGET_ROUND_PUTTS, "three": PLAN_THREE, "blow": PLAN_BLOW, "over": 1.0}   # 個人目標（總桿、推桿、爆桿…）：data/config.json 的 targets，預設不開（使用者 2026-12-18：網站上不放作者個人的東西）
             if CC: report["cc"] = CC
             if fname in ("index.html", "courses.html"): report["geo"] = GCAD             # 自己的場次可能在任何一個球場：每個球場的輪廓都帶
         path = os.path.join(os.path.dirname(OUT), fname)
