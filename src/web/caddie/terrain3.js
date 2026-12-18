@@ -263,10 +263,10 @@ const TERR3 = (() => {
       let R = regionOf(H, geo); if (!R) return false;
       const ck = [key, th, "ill"].join("|"), V = [vb.x, vb.y, vb.x + vb.width, vb.y + vb.height];
       const covers = e => e.R[0] <= Math.max(R[0], V[0]) + 1 && e.R[1] <= Math.max(R[1], V[1]) + 1 && e.R[2] >= Math.min(R[2], V[2]) - 1 && e.R[3] >= Math.min(R[3], V[3]) - 1;
-      let ent = cache.find(e => e.ck === ck && e.geo === geo && e.p === pb && covers(e));
+      let ent = cache.find(e => e.ck === ck && e.geo === geo && e.pb === pb && covers(e));
       if (!ent) {
         let p = pb; if ((R[2] - R[0]) * (R[3] - R[1]) * p * p > MAXPX) { const mx = (V[2] - V[0]) * 0.25, my = (V[3] - V[1]) * 0.25; R = [Math.max(R[0], V[0] - mx), Math.max(R[1], V[1] - my), Math.min(R[2], V[2] + mx), Math.min(R[3], V[3] + my)]; if (R[2] <= R[0] || R[3] <= R[1]) return false; while ((R[2] - R[0]) * (R[3] - R[1]) * p * p > MAXPX) p /= Math.SQRT2; }
-        const out = render(H, geo, R, p, dpr, pal, key); if (!out) return false; ent = { ck, geo, p: pb, R, cv: out.cv, px: out.cv.width * out.cv.height };
+        const out = render(H, geo, R, p, dpr, pal, key); if (!out) return false; ent = { ck, geo, p, pb, R, cv: out.cv, px: out.cv.width * out.cv.height };
         out.cv.className = "cad-terr"; cache.unshift(ent); let tot = 0; for (let i = 0; i < cache.length; i++) { tot += cache[i].px; if (i >= KEEP || (i && tot > TOTPX)) { cache[i].cv.width = cache[i].cv.height = 0; cache.splice(i--, 1); } }
         window.__terrMs = out.ms; if (log) try { log("terrain", { ms: out.ms, px: out.cv.width + "x" + out.cv.height, trees: out.n, dpr, style: "ill" }); } catch (e) {}
       } else { cache.splice(cache.indexOf(ent), 1); cache.unshift(ent); }
