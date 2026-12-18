@@ -1,0 +1,14 @@
+COURSE 中興新村高爾夫球場（中華民國公教人員高爾夫研習會球場）
+URL https://web.archive.org/web/20260607192659/http://shotnavi.jp/world/158/1/gc_111.htm, http://www.golf.tw/course/7?componentId=70
+SOURCE_KIND html（第三方）
+TEES 白,女
+HOLE - 1 par=5 白=552 女=491 hcp=5
+HOLE - 2 par=3 白=130 女=130 hcp=6
+HOLE - 3 par=4 白=460 女=440 hcp=2
+HOLE - 4 par=3 白=125 女=125 hcp=8
+HOLE - 5 par=4 白=409 女=372 hcp=1
+HOLE - 6 par=5 白=545 女=500 hcp=4
+HOLE - 7 par=4 白=433 女=356 hcp=3
+HOLE - 8 par=4 白=324 女=324 hcp=9
+HOLE - 9 par=4 白=355 女=355 hcp=7
+NOTE 九洞 par 36、白 3333；golf.tw 第 1 洞寫 520，但總數 3333 只有 552 加得起來

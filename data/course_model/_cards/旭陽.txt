@@ -1,0 +1,24 @@
+COURSE 旭陽高爾夫俱樂部
+URL https://www.svgolfclub.tw/球道攻略.html
+SOURCE_KIND html（官網）
+TEES 長
+HOLE - 1 par=4 長=419
+HOLE - 2 par=4 長=382
+HOLE - 3 par=4 長=484
+HOLE - 4 par=3 長=172
+HOLE - 5 par=4 長=446
+HOLE - 6 par=5 長=530
+HOLE - 7 par=4 長=425
+HOLE - 8 par=3 長=159
+HOLE - 9 par=5 長=571
+HOLE - 10 par=5 長=523
+HOLE - 11 par=3 長=171
+HOLE - 12 par=4 長=429
+HOLE - 13 par=4 長=469
+HOLE - 14 par=5 長=495
+HOLE - 15 par=4 長=393
+HOLE - 16 par=3 長=200
+HOLE - 17 par=4 長=369
+HOLE - 18 par=4 長=455
+MAP https://www.svgolfclub.tw/images/hole/map.gif
+NOTE 官網每洞只有一個碼數（沒寫哪一色，應該是最長的），加起來 7092；官網介紹寫 6860、觀光署寫 7128

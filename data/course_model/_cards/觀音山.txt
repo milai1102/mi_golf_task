@@ -1,0 +1,23 @@
+COURSE 觀音山高爾夫俱樂部
+URL http://www.golf.tw/course/10?componentId=22, https://www.golfpass.com/courses/37812-guanyin-mountain-golf-course/scorecard-and-layout
+SOURCE_KIND html（第三方）
+TEES 藍
+HOLE - 1 par=5 藍=520
+HOLE - 2 par=4 藍=440
+HOLE - 3 par=4 藍=410
+HOLE - 4 par=4 藍=340
+HOLE - 5 par=5 藍=610
+HOLE - 6 par=4 藍=460
+HOLE - 7 par=4 藍=400
+HOLE - 8 par=3 藍=180
+HOLE - 9 par=3 藍=150
+HOLE - 10 par=4 藍=450 hcp=6
+HOLE - 11 par=4 藍=360 hcp=12
+HOLE - 12 par=3 藍=170 hcp=8
+HOLE - 13 par=4 藍=320 hcp=14
+HOLE - 14 par=5 藍=640 hcp=4
+HOLE - 15 par=4 藍=460 hcp=2
+HOLE - 16 par=3 藍=180 hcp=16
+HOLE - 17 par=5 藍=600 hcp=10
+HOLE - 18 par=4 藍=340 hcp=18
+NOTE 前九用 golf.tw 的洞序（空拍看：第 5 洞從會館到西南角是長的五桿洞、第 9 洞約 158 碼，GolfPass 的洞序放不進去，2026-12-17）；後九兩邊一致、hcp 只留後九（GolfPass）

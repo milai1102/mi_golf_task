@@ -1,0 +1,23 @@
+COURSE 南峰高爾夫俱樂部
+URL http://www.golf.tw/course/7?componentId=69, https://www.golfpass.com/courses/37759-nan-fong-golf-club/scorecard-and-layout
+SOURCE_KIND html（第三方）
+TEES 藍,白,黃,紅
+HOLE - 1 par=5 藍=590 白=560 黃=490 紅=470 hcp=3
+HOLE - 2 par=4 藍=385 白=360 黃=310 紅=300 hcp=9
+HOLE - 3 par=4 藍=385 白=360 黃=300 紅=280 hcp=15
+HOLE - 4 par=3 藍=195 白=165 黃=165 紅=145 hcp=13
+HOLE - 5 par=4 藍=425 白=410 黃=370 紅=340 hcp=5
+HOLE - 6 par=4 藍=420 白=405 黃=330 紅=280 hcp=1
+HOLE - 7 par=3 藍=165 白=140 黃=125 紅=115 hcp=17
+HOLE - 8 par=5 藍=550 白=520 黃=510 紅=460 hcp=11
+HOLE - 9 par=4 藍=415 白=400 黃=350 紅=310 hcp=7
+HOLE - 10 par=5 藍=570 白=540 黃=530 紅=470 hcp=4
+HOLE - 11 par=3 藍=170 白=160 黃=130 紅=120 hcp=18
+HOLE - 12 par=4 藍=395 白=370 黃=320 紅=300 hcp=10
+HOLE - 13 par=4 藍=420 白=400 黃=335 紅=315 hcp=6
+HOLE - 14 par=3 藍=200 白=165 黃=130 紅=120 hcp=14
+HOLE - 15 par=4 藍=405 白=390 黃=340 紅=290 hcp=2
+HOLE - 16 par=5 藍=540 白=510 黃=440 紅=410 hcp=8
+HOLE - 17 par=4 藍=385 白=370 黃=350 紅=250 hcp=12
+HOLE - 18 par=4 藍=390 白=375 黃=310 紅=290 hcp=16
+NOTE 黃梯、hcp 只有 GolfPass；13 洞藍梯 golf.tw 420、GolfPass 402，用 420（總數 7005 對得上）

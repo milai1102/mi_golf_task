@@ -1,0 +1,24 @@
+COURSE 全國高爾夫俱樂部
+URL https://www.ngcc.com.tw/擊球服務/
+SOURCE_KIND html（官網）
+TEES 藍,白,紅
+HOLE - 1 par=4 藍=414 白=393 紅=338 hcp=17
+HOLE - 2 par=4 藍=391 白=381 紅=301 hcp=11
+HOLE - 3 par=5 藍=564 白=518 紅=440 hcp=9
+HOLE - 4 par=4 藍=411 白=387 紅=332 hcp=5
+HOLE - 5 par=3 藍=178 白=161 紅=125 hcp=13
+HOLE - 6 par=4 藍=447 白=428 紅=368 hcp=1
+HOLE - 7 par=5 藍=555 白=525 紅=455 hcp=3
+HOLE - 8 par=3 藍=180 白=178 紅=155 hcp=15
+HOLE - 9 par=4 藍=380 白=362 紅=312 hcp=7
+HOLE - 10 par=4 藍=380 白=338 紅=316 hcp=18
+HOLE - 11 par=3 藍=185 白=168 紅=132 hcp=16
+HOLE - 12 par=4 藍=403 白=376 紅=303 hcp=12
+HOLE - 13 par=5 藍=502 白=479 紅=425 hcp=10
+HOLE - 14 par=3 藍=226 白=206 紅=119 hcp=14
+HOLE - 15 par=4 藍=482 白=426 紅=340 hcp=2
+HOLE - 16 par=5 藍=523 白=494 紅=468 hcp=4
+HOLE - 17 par=4 藍=486 白=447 紅=318 hcp=6
+HOLE - 18 par=4 藍=396 白=382 紅=302 hcp=8
+MAP https://www.ngcc.com.tw/wp-content/uploads/2026/04/Full-Map-scaled.png
+NOTE 官網白梯總數 6149 是筆誤（3333＋3316＝6649）

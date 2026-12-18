@@ -1,0 +1,23 @@
+COURSE 花蓮高爾夫俱樂部
+URL https://18birdies.com/golf-courses/club/d0725c10-86ac-11e4-8c28-020000005b00/hualien-golf-course, http://www.golf.tw/course/14?componentId=80
+SOURCE_KIND html（第三方）
+TEES 藍,白,紅
+HOLE - 1 par=4 藍=374 白=359 紅=331 hcp=10
+HOLE - 2 par=3 藍=155 白=139 紅=135 hcp=18
+HOLE - 3 par=5 藍=512 白=502 紅=444 hcp=14
+HOLE - 4 par=4 藍=372 白=367 紅=364 hcp=2
+HOLE - 5 par=3 藍=140 白=128 紅=125 hcp=16
+HOLE - 6 par=5 藍=550 白=504 紅=476 hcp=8
+HOLE - 7 par=3 藍=158 白=155 紅=150 hcp=12
+HOLE - 8 par=5 藍=544 白=534 紅=471 hcp=4
+HOLE - 9 par=4 藍=360 白=350 紅=332 hcp=6
+HOLE - 10 par=4 藍=414 白=404 紅=334 hcp=3
+HOLE - 11 par=3 藍=245 白=220 紅=151 hcp=5
+HOLE - 12 par=4 藍=309 白=294 紅=287 hcp=11
+HOLE - 13 par=3 藍=160 白=157 紅=131 hcp=17
+HOLE - 14 par=5 藍=602 白=592 紅=563 hcp=1
+HOLE - 15 par=5 藍=544 白=534 紅=530 hcp=9
+HOLE - 16 par=4 藍=357 白=347 紅=343 hcp=15
+HOLE - 17 par=3 藍=206 白=196 紅=161 hcp=13
+HOLE - 18 par=5 藍=544 白=539 紅=497 hcp=7
+NOTE 藍梯、hcp 來自 18Birdies，白、紅來自 golf.tw；標準桿兩邊一致

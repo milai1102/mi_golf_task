@@ -1,0 +1,23 @@
+COURSE 統帥高爾夫俱樂部
+URL http://www.golf.tw/course/2?componentId=47
+SOURCE_KIND html（第三方，2009 年；舊官網已不在）
+TEES 藍,白,紅
+HOLE - 1 par=5 藍=612 白=592 紅=572 hcp=3
+HOLE - 2 par=4 藍=318 白=302 紅=290 hcp=11
+HOLE - 3 par=4 藍=390 白=380 紅=372 hcp=5
+HOLE - 4 par=4 藍=360 白=348 紅=338 hcp=9
+HOLE - 5 par=4 藍=452 白=440 紅=432 hcp=1
+HOLE - 6 par=3 藍=136 白=130 紅=102 hcp=17
+HOLE - 7 par=4 藍=376 白=366 紅=356 hcp=7
+HOLE - 8 par=3 藍=156 白=132 紅=118 hcp=15
+HOLE - 9 par=5 藍=500 白=472 紅=450 hcp=13
+HOLE - 10 par=4 藍=366 白=360 紅=342 hcp=8
+HOLE - 11 par=4 藍=426 白=416 紅=402 hcp=2
+HOLE - 12 par=5 藍=496 白=480 紅=462 hcp=14
+HOLE - 13 par=3 藍=156 白=146 紅=140 hcp=18
+HOLE - 14 par=4 藍=436 白=426 紅=420 hcp=6
+HOLE - 15 par=4 藍=432 白=416 紅=400 hcp=4
+HOLE - 16 par=5 藍=550 白=540 紅=523 hcp=12
+HOLE - 17 par=3 藍=190 白=182 紅=162 hcp=16
+HOLE - 18 par=4 藍=410 白=390 紅=386 hcp=10
+NOTE 只有這一個來源（2009 年）

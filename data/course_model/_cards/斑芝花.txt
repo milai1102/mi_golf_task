@@ -1,0 +1,33 @@
+COURSE 斑芝花高爾夫俱樂部
+URL http://www.golf.tw/course/9?componentId=21
+SOURCE_KIND html（第三方）
+NINES 青山,綠水,黃金
+TEES 藍,白,紅
+HOLE 青山 1 par=4 藍=385 白=362 紅=311 hcp=15
+HOLE 青山 2 par=3 藍=197 白=177 紅=135 hcp=13
+HOLE 青山 3 par=4 藍=412 白=378 紅=291 hcp=3
+HOLE 青山 4 par=4 藍=296 白=278 紅=239 hcp=7
+HOLE 青山 5 par=5 藍=543 白=511 紅=450 hcp=5
+HOLE 青山 6 par=4 藍=435 白=393 紅=320 hcp=1
+HOLE 青山 7 par=4 藍=403 白=381 紅=337 hcp=17
+HOLE 青山 8 par=3 藍=184 白=149 紅=110 hcp=11
+HOLE 青山 9 par=5 藍=489 白=469 紅=377 hcp=9
+HOLE 綠水 1 par=4 藍=403 白=380 紅=295 hcp=10
+HOLE 綠水 2 par=3 藍=229 白=209 紅=161 hcp=18
+HOLE 綠水 3 par=4 藍=465 白=448 紅=375 hcp=6
+HOLE 綠水 4 par=5 藍=580 白=563 紅=463 hcp=4
+HOLE 綠水 5 par=4 藍=405 白=385 紅=272 hcp=14
+HOLE 綠水 6 par=4 藍=435 白=397 紅=332 hcp=2
+HOLE 綠水 7 par=5 藍=685 白=657 紅=587 hcp=8
+HOLE 綠水 8 par=3 藍=194 白=180 紅=100 hcp=12
+HOLE 綠水 9 par=4 藍=358 白=336 紅=215 hcp=16
+HOLE 黃金 1 par=4 藍=288 白=253 紅=203 hcp=8
+HOLE 黃金 2 par=3 藍=205 白=174 紅=156 hcp=9
+HOLE 黃金 3 par=5 藍=461 白=454 紅=430 hcp=3
+HOLE 黃金 4 par=3 藍=177 白=164 紅=146 hcp=6
+HOLE 黃金 5 par=4 藍=246 白=224 紅=203 hcp=5
+HOLE 黃金 6 par=4 藍=222 白=217 紅=151 hcp=4
+HOLE 黃金 7 par=4 藍=298 白=266 紅=261 hcp=1
+HOLE 黃金 8 par=3 藍=159 白=150 紅=113 hcp=7
+HOLE 黃金 9 par=5 藍=391 白=376 紅=357 hcp=2
+NOTE 黃金區很短（四桿洞 222–298 碼、par 35），同網站另一頁寫 2325 碼，可能是舊的

@@ -1,0 +1,23 @@
+COURSE 八里國際高爾夫俱樂部
+URL http://www.golf.tw/course/1?componentId=36
+SOURCE_KIND html（第三方，2009 年；官網沒有計分卡）
+TEES 藍,白,紅
+HOLE - 1 par=4 藍=415 白=385 紅=320 hcp=5
+HOLE - 2 par=4 藍=390 白=370 紅=315 hcp=3
+HOLE - 3 par=4 藍=440 白=370 紅=295 hcp=13
+HOLE - 4 par=4 藍=380 白=345 紅=225 hcp=15
+HOLE - 5 par=3 藍=175 白=155 紅=120 hcp=11
+HOLE - 6 par=5 藍=530 白=495 紅=450 hcp=9
+HOLE - 7 par=5 藍=560 白=530 紅=445 hcp=7
+HOLE - 8 par=3 藍=160 白=135 紅=110 hcp=17
+HOLE - 9 par=4 藍=430 白=400 紅=350 hcp=1
+HOLE - 10 par=4 藍=335 白=315 紅=235 hcp=12
+HOLE - 11 par=4 藍=365 白=335 紅=290 hcp=8
+HOLE - 12 par=3 藍=186 白=178 紅=133 hcp=18
+HOLE - 13 par=5 藍=510 白=485 紅=415 hcp=4
+HOLE - 14 par=4 藍=405 白=370 紅=315 hcp=6
+HOLE - 15 par=4 藍=410 白=375 紅=310 hcp=2
+HOLE - 16 par=3 藍=162 白=160 紅=100 hcp=10
+HOLE - 17 par=4 藍=385 白=345 紅=280 hcp=14
+HOLE - 18 par=5 藍=490 白=475 紅=420 hcp=16
+NOTE 2009 年的資料；觀光署寫 6142 碼，現在的卡可能不同

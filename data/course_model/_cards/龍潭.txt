@@ -1,0 +1,24 @@
+COURSE 龍潭高爾夫俱樂部
+URL https://www.lungtangolf.com.tw/venue-introduction.html, https://www.golfpass.com/travel-advisor/courses/37753-lung-tan-golf-club/scorecard-and-layout
+SOURCE_KIND image（官網簡介的計分卡：金梯）＋GolfPass（藍白紅）
+TEES 金,藍,白,紅
+HOLE - 1 par=4 金=375 藍=341 白=319 紅=295 hcp=11
+HOLE - 2 par=4 金=428 藍=387 白=371 紅=351 hcp=3
+HOLE - 3 par=3 金=208 藍=189 白=164 紅=137 hcp=15
+HOLE - 4 par=5 金=518 藍=494 白=473 紅=395 hcp=7
+HOLE - 5 par=4 金=410 藍=383 白=361 紅=303 hcp=13
+HOLE - 6 par=4 金=346 藍=333 白=317 紅=293 hcp=9
+HOLE - 7 par=3 金=177 藍=160 白=158 紅=134 hcp=17
+HOLE - 8 par=5 金=539 藍=505 白=490 紅=458 hcp=5
+HOLE - 9 par=4 金=449 藍=408 白=379 紅=337 hcp=1
+HOLE - 10 par=4 金=404 藍=382 白=357 紅=319 hcp=10
+HOLE - 11 par=4 金=424 藍=401 白=380 紅=348 hcp=14
+HOLE - 12 par=3 金=205 藍=187 白=172 紅=135 hcp=16
+HOLE - 13 par=4 金=413 藍=390 白=367 紅=346 hcp=12
+HOLE - 14 par=5 金=563 藍=545 白=506 紅=460 hcp=4
+HOLE - 15 par=4 金=420 藍=401 白=384 紅=318 hcp=8
+HOLE - 16 par=3 金=195 藍=182 白=161 紅=133 hcp=18
+HOLE - 17 par=4 金=466 藍=453 白=422 紅=375 hcp=2
+HOLE - 18 par=5 金=539 藍=520 白=482 紅=417 hcp=6
+MAP https://static.iyp.tw/40745/files/cc3c74ff-2359-45b6-932b-919bb397de81.jpg
+NOTE 只有金梯和標準桿是官網的；藍白紅和 hcp 來自 GolfPass，前九可能是舊的

@@ -1,0 +1,32 @@
+COURSE 山湖觀高爾夫球場（原台鳳）
+URL http://www.golf.tw/course/12?componentId=24
+SOURCE_KIND html（第三方）
+NINES 翠林,碧湖,御苑
+TEES 藍,白,紅
+HOLE 翠林 1 par=5 藍=557 白=500 紅=441 hcp=2
+HOLE 翠林 2 par=4 藍=389 白=346 紅=309 hcp=6
+HOLE 翠林 3 par=3 藍=179 白=154 紅=115 hcp=9
+HOLE 翠林 4 par=4 藍=393 白=356 紅=319 hcp=5
+HOLE 翠林 5 par=5 藍=541 白=508 紅=448 hcp=3
+HOLE 翠林 6 par=4 藍=382 白=351 紅=308 hcp=7
+HOLE 翠林 7 par=3 藍=201 白=176 紅=142 hcp=8
+HOLE 翠林 8 par=4 藍=456 白=423 紅=369 hcp=1
+HOLE 翠林 9 par=4 藍=414 白=373 紅=331 hcp=4
+HOLE 碧湖 1 par=4 藍=431 白=385 紅=327 hcp=3
+HOLE 碧湖 2 par=4 藍=389 白=351 紅=304 hcp=7
+HOLE 碧湖 3 par=3 藍=171 白=153 紅=100 hcp=8
+HOLE 碧湖 4 par=5 藍=545 白=505 紅=438 hcp=2
+HOLE 碧湖 5 par=4 藍=411 白=378 紅=331 hcp=4
+HOLE 碧湖 6 par=4 藍=407 白=373 紅=332 hcp=6
+HOLE 碧湖 7 par=3 藍=165 白=140 紅=109 hcp=9
+HOLE 碧湖 8 par=5 藍=580 白=526 紅=474 hcp=1
+HOLE 碧湖 9 par=4 藍=409 白=373 紅=335 hcp=5
+HOLE 御苑 1 par=4 藍=405 白=366 紅=333 hcp=5
+HOLE 御苑 2 par=4 藍=351 白=311 紅=285 hcp=7
+HOLE 御苑 3 par=3 藍=212 白=190 紅=162 hcp=8
+HOLE 御苑 4 par=5 藍=549 白=501 紅=434 hcp=3
+HOLE 御苑 5 par=4 藍=439 白=387 紅=366 hcp=1
+HOLE 御苑 6 par=4 藍=419 白=384 紅=330 hcp=4
+HOLE 御苑 7 par=3 藍=181 白=160 紅=143 hcp=9
+HOLE 御苑 8 par=5 藍=557 白=519 紅=466 hcp=2
+HOLE 御苑 9 par=4 藍=390 白=351 紅=308 hcp=6

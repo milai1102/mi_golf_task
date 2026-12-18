@@ -23,3 +23,7 @@ ins_*.png
 # 揮桿影片與分析用的測試影片（個人影像、檔案大，不放進公開的 repository）
 data/swing/
 .claude/worktrees/
+
+# 球場簡圖：OSM 分區的原始快照很大、可以重抓（每座球場切出來的 _osm/<簡稱>.json 要進版控）；空拍圖不散布
+data/course_model/_osm/region_*.json
+data/aerial_local/

@@ -1,0 +1,43 @@
+COURSE 台北高爾夫俱樂部
+URL https://www.taipeigolf.com.tw/page/fairway.asp
+SOURCE_KIND image（官網每洞的圖，2025-12）
+NINES A,B,C,D
+TEES 藍,白,紅
+HOLE A 1 par=5 藍=557 白=535 紅=516 hcp=2
+HOLE A 2 par=5 藍=536 白=505 紅=450 hcp=6
+HOLE A 3 par=4 藍=354 白=340 紅=290 hcp=9
+HOLE A 4 par=3 藍=178 白=164 紅=130 hcp=7
+HOLE A 5 par=4 藍=464 白=433 紅=390 hcp=3
+HOLE A 6 par=3 藍=166 白=144 紅=120 hcp=8
+HOLE A 7 par=4 藍=420 白=401 紅=338 hcp=1
+HOLE A 8 par=4 藍=392 白=376 紅=348 hcp=5
+HOLE A 9 par=4 藍=437 白=421 紅=364 hcp=4
+HOLE B 1 par=5 藍=524 白=494 紅=454 hcp=4
+HOLE B 2 par=3 藍=196 白=183 紅=152 hcp=6
+HOLE B 3 par=4 藍=297 白=289 紅=221 hcp=5
+HOLE B 4 par=4 藍=407 白=370 紅=320 hcp=2
+HOLE B 5 par=4 藍=287 白=267 紅=216 hcp=7
+HOLE B 6 par=4 藍=388 白=322 紅=290 hcp=3
+HOLE B 7 par=3 藍=138 白=114 紅=100 hcp=9
+HOLE B 8 par=5 藍=458 白=448 紅=416 hcp=8
+HOLE B 9 par=4 藍=438 白=430 紅=392 hcp=1
+HOLE C 1 par=4 藍=390 白=375 紅=363 hcp=1
+HOLE C 2 par=5 藍=626 白=575 紅=532 hcp=1
+HOLE C 3 par=4 藍=473 白=436 紅=342 hcp=2
+HOLE C 4 par=3 藍=198 白=177 紅=133 hcp=6
+HOLE C 5 par=4 藍=381 白=366 紅=348 hcp=3
+HOLE C 6 par=4 藍=420 白=395 紅=346 hcp=4
+HOLE C 7 par=5 藍=535 白=503 紅=457 hcp=7
+HOLE C 8 par=3 藍=207 白=183 紅=158 hcp=8
+HOLE C 9 par=4 藍=366 白=354 紅=310 hcp=9
+HOLE D 1 par=4 藍=398 白=382 紅=356 hcp=4
+HOLE D 2 par=3 藍=208 白=185 紅=170 hcp=5
+HOLE D 3 par=4 藍=443 白=427 紅=373 hcp=3
+HOLE D 4 par=4 藍=347 白=319 紅=286 hcp=7
+HOLE D 5 par=4 藍=336 白=324 紅=282 hcp=8
+HOLE D 6 par=5 藍=487 白=467 紅=426 hcp=6
+HOLE D 7 par=5 藍=556 白=544 紅=488 hcp=2
+HOLE D 8 par=4 藍=443 白=358 紅=333 hcp=1
+HOLE D 9 par=3 藍=147 白=133 紅=105 hcp=9
+NOTE 北區＝A＋B、南區＝C＋D；教學用的短 9（中區）官網沒有計分卡
+NOTE hcp 是每一區裡 1–9 的排序（C1、C2 都印 1，照原樣）

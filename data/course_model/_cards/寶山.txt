@@ -1,0 +1,24 @@
+COURSE 寶山高爾夫俱樂部
+URL https://www.pao-shan.com.tw/course/
+SOURCE_KIND image（官網每洞的圖）
+TEES B,W,W2,R
+HOLE - 1 par=5 B=556 W=540 W2=502 R=429 hcp=11
+HOLE - 2 par=4 B=396 W=360 W2=322 R=275 hcp=5
+HOLE - 3 par=4 B=405 W=359 W2=327 R=312 hcp=9
+HOLE - 4 par=4 B=420 W=405 W2=378 R=327 hcp=3
+HOLE - 5 par=3 B=208 W=170 W2=161 R=130 hcp=17
+HOLE - 6 par=5 B=505 W=458 W2=429 R=409 hcp=13
+HOLE - 7 par=4 B=415 W=378 W2=348 R=307 hcp=1
+HOLE - 8 par=3 B=216 W=166 W2=151 R=126 hcp=15
+HOLE - 9 par=4 B=416 W=399 W2=373 R=301 hcp=7
+HOLE - 10 par=4 B=350 W=328 W2=312 R=286 hcp=10
+HOLE - 11 par=5 B=555 W=532 W2=503 R=435 hcp=12
+HOLE - 12 par=4 B=393 W=367 W2=343 R=321 hcp=6
+HOLE - 13 par=3 B=242 W=202 W2=171 R=129 hcp=16
+HOLE - 14 par=4 B=425 W=398 W2=365 R=293 hcp=4
+HOLE - 15 par=4 B=541 W=511 W2=483 R=420 hcp=14
+HOLE - 16 par=4 B=390 W=342 W2=310 R=276 hcp=2
+HOLE - 17 par=3 B=173 W=142 W2=111 R=86 hcp=18
+HOLE - 18 par=4 B=401 W=372 W2=365 R=339 hcp=8
+NOTE 第 15 洞官網寫 PAR4 但有 541 碼，可能其實是五桿洞（全場就是 72），要人確認
+NOTE W2 是印在 W 下面的第二個白梯碼數；圖很小，9 洞紅、15 洞白、17／18 洞 W2 的數字可能看錯

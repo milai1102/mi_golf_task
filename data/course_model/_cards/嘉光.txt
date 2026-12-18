@@ -1,0 +1,14 @@
+COURSE 嘉光高爾夫俱樂部
+URL https://web.archive.org/web/20260607203507/http://shotnavi.jp/world/158/1/gc_103.htm
+SOURCE_KIND html（第三方，只有這一個來源）
+TEES Back,Regular
+HOLE - 1 par=4 Back=435 Regular=390 hcp=3
+HOLE - 2 par=4 Back=420 Regular=385 hcp=7
+HOLE - 3 par=4 Back=420 Regular=380 hcp=9
+HOLE - 4 par=5 Back=495 Regular=440 hcp=13
+HOLE - 5 par=3 Back=120 Regular=110 hcp=15
+HOLE - 6 par=4 Back=350 Regular=290 hcp=17
+HOLE - 7 par=5 Back=480 Regular=435 hcp=5
+HOLE - 8 par=4 Back=380 Regular=310 hcp=1
+HOLE - 9 par=3 Back=160 Regular=150 hcp=11
+NOTE 九洞 par 36；沒有發球台顏色（Back／Regular）

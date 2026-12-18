@@ -1,0 +1,23 @@
+COURSE 空軍清泉崗高爾夫俱樂部
+URL https://www.golfpass.com/courses/37734-ching-chuan-kang-golf-course/scorecard-and-layout
+SOURCE_KIND html（第三方；找不到官網，可信度低）
+TEES 藍,白,紅
+HOLE - 1 par=4 藍=355 白=257 紅=281 hcp=11
+HOLE - 2 par=4 藍=489 白=456 紅=381 hcp=1
+HOLE - 3 par=4 藍=475 白=442 紅=377 hcp=5
+HOLE - 4 par=3 藍=250 白=231 紅=218 hcp=9
+HOLE - 5 par=4 藍=469 白=436 紅=351 hcp=3
+HOLE - 6 par=4 藍=366 白=334 紅=316 hcp=15
+HOLE - 7 par=5 藍=580 白=547 紅=419 hcp=7
+HOLE - 8 par=4 藍=447 白=414 紅=303 hcp=13
+HOLE - 9 par=4 藍=369 白=336 紅=301 hcp=17
+HOLE - 10 par=4 藍=492 白=459 紅=437 hcp=4
+HOLE - 11 par=3 藍=246 白=213 紅=191 hcp=12
+HOLE - 12 par=4 藍=427 白=394 紅=372 hcp=16
+HOLE - 13 par=5 藍=525 白=492 紅=470 hcp=8
+HOLE - 14 par=4 藍=470 白=437 紅=416 hcp=10
+HOLE - 15 par=4 藍=476 白=454 紅=421 hcp=2
+HOLE - 16 par=5 藍=662 白=645 紅=552 hcp=6
+HOLE - 17 par=3 藍=202 白=170 紅=148 hcp=18
+HOLE - 18 par=4 藍=476 白=443 紅=421 hcp=14
+NOTE 可信度低：GolfPass 藍梯加起來 7776，自己的表寫 7070（觀光署也是 7070）；第 1 洞白比紅短；可能混了公尺和碼。碼數不要當真，標準桿也要人確認

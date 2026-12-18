@@ -1,0 +1,23 @@
+COURSE 礁溪高爾夫俱樂部
+URL http://www.golf.tw/course/13?componentId=79
+SOURCE_KIND html（第三方，只有這一個來源）
+TEES 藍,白,紅
+HOLE - 1 par=4 藍=412 白=400 紅=360 hcp=10
+HOLE - 2 par=4 藍=460 白=440 紅=405 hcp=2
+HOLE - 3 par=3 藍=142 白=120 紅=115 hcp=15
+HOLE - 4 par=4 藍=445 白=415 紅=391 hcp=1
+HOLE - 5 par=4 藍=344 白=312 紅=295 hcp=13
+HOLE - 6 par=5 藍=536 白=525 紅=485 hcp=11
+HOLE - 7 par=5 藍=518 白=507 紅=469 hcp=7
+HOLE - 8 par=3 藍=187 白=170 紅=147 hcp=16
+HOLE - 9 par=4 藍=404 白=397 紅=364 hcp=5
+HOLE - 10 par=4 藍=373 白=358 紅=323 hcp=17
+HOLE - 11 par=5 藍=526 白=518 紅=466 hcp=8
+HOLE - 12 par=3 藍=215 白=200 紅=160 hcp=18
+HOLE - 13 par=4 藍=427 白=405 紅=367 hcp=6
+HOLE - 14 par=4 藍=458 白=433 紅=382 hcp=4
+HOLE - 15 par=3 藍=230 白=218 紅=175 hcp=3
+HOLE - 16 par=5 藍=598 白=537 紅=506 hcp=9
+HOLE - 17 par=4 藍=352 白=348 紅=310 hcp=14
+HOLE - 18 par=4 藍=365 白=360 紅=325 hcp=12
+NOTE hcp 不是乾淨的 1–18，可能有誤

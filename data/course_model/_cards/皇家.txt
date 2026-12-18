@@ -1,0 +1,23 @@
+COURSE 皇家高爾夫俱樂部
+URL https://www.golfpass.com/courses/37773-royal-country-club/scorecard-and-layout
+SOURCE_KIND html（第三方；找不到官網）
+TEES 藍,白,紅
+HOLE - 1 par=4 藍=390 白=365 紅=320 hcp=3
+HOLE - 2 par=5 藍=490 白=470 紅=430 hcp=7
+HOLE - 3 par=3 藍=195 白=165 紅=120 hcp=11
+HOLE - 4 par=4 藍=320 白=290 紅=260 hcp=9
+HOLE - 5 par=4 藍=435 白=410 紅=360 hcp=5
+HOLE - 6 par=4 藍=355 白=335 紅=305 hcp=15
+HOLE - 7 par=5 藍=540 白=515 紅=480 hcp=1
+HOLE - 8 par=3 藍=140 白=120 紅=100 hcp=17
+HOLE - 9 par=4 藍=415 白=390 紅=355 hcp=13
+HOLE - 10 par=5 藍=490 白=460 紅=425 hcp=4
+HOLE - 11 par=4 藍=380 白=360 紅=320 hcp=8
+HOLE - 12 par=4 藍=335 白=310 紅=285 hcp=12
+HOLE - 13 par=4 藍=410 白=385 紅=340 hcp=10
+HOLE - 14 par=3 藍=205 白=170 紅=120 hcp=6
+HOLE - 15 par=4 藍=355 白=315 紅=270 hcp=16
+HOLE - 16 par=3 藍=175 白=160 紅=115 hcp=2
+HOLE - 17 par=4 藍=375 白=350 紅=310 hcp=18
+HOLE - 18 par=5 藍=515 白=470 紅=430 hcp=14
+NOTE 碼數多是 5 的倍數，可能是舊的或約略的

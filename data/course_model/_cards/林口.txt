@@ -1,0 +1,34 @@
+COURSE 林口高爾夫俱樂部
+URL http://www.golf.tw/course/1?componentId=16, https://www.golfpass.com/travel-advisor/courses/37750-linkou-international-golf-country-club-east-course/scorecard-and-layout
+SOURCE_KIND html（第三方；官網沒有計分卡）
+NINES 東,南,西
+TEES 藍,白,紅
+HOLE 東 1 par=3 藍=150 白=146 紅=122 hcp=8
+HOLE 東 2 par=4 藍=400 白=386 紅=360 hcp=3
+HOLE 東 3 par=5 藍=530 白=526 紅=485 hcp=7
+HOLE 東 4 par=4 藍=400 白=385 紅=328 hcp=1
+HOLE 東 5 par=4 藍=395 白=383 紅=310 hcp=5
+HOLE 東 6 par=3 藍=192 白=170 紅=150 hcp=6
+HOLE 東 7 par=4 藍=388 白=380 紅=332 hcp=2
+HOLE 東 8 par=4 藍=395 白=383 紅=332 hcp=4
+HOLE 東 9 par=5 藍=560 白=546 紅=500 hcp=9
+HOLE 南 1 par=5 藍=515 白=506 紅=475 hcp=8
+HOLE 南 2 par=4 藍=400 白=387 紅=328 hcp=2
+HOLE 南 3 par=4 藍=381 白=366 紅=312 hcp=6
+HOLE 南 4 par=5 藍=535 白=526 紅=455 hcp=5
+HOLE 南 5 par=3 藍=200 白=166 紅=130 hcp=7
+HOLE 南 6 par=4 藍=424 白=395 紅=345 hcp=4
+HOLE 南 7 par=4 藍=431 白=410 紅=360 hcp=3
+HOLE 南 8 par=3 藍=165 白=147 紅=130 hcp=9
+HOLE 南 9 par=4 藍=449 白=416 紅=364 hcp=1
+HOLE 西 1 par=5 藍=545 白=526 紅=490 hcp=8
+HOLE 西 2 par=3 藍=165 白=150 紅=130 hcp=6
+HOLE 西 3 par=4 藍=403 白=375 紅=328 hcp=4
+HOLE 西 4 par=4 藍=445 白=415 紅=345 hcp=1
+HOLE 西 5 par=4 藍=415 白=390 紅=364 hcp=2
+HOLE 西 6 par=4 藍=420 白=406 紅=345 hcp=3
+HOLE 西 7 par=4 藍=380 白=366 紅=325 hcp=5
+HOLE 西 8 par=3 藍=175 白=166 紅=145 hcp=7
+HOLE 西 9 par=5 藍=560 白=535 紅=470 hcp=9
+NOTE 東、南兩區 GolfPass 和 golf.tw 一致（東 8 白梯 golf.tw 寫 282 應是筆誤，用 383）；西區只有 golf.tw
+NOTE hcp 是每一區裡 1–9 的排序
