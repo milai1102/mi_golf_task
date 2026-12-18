@@ -1,0 +1,34 @@
+COURSE 長庚高爾夫俱樂部 (Chang Gung Golf Club)
+URL https://www.cggc.com.tw/hole-south-S1.html (S1..S9, hole-middle-M1..M9, hole-north-N1..N9), https://www.golfify.io/courses/chang-gung-golf-club-south
+SOURCE_KIND html 官網 球道介紹 per-hole pages (site © 2018; fetched 2026-12-18); matches golfify.io
+NINES 南,中,北
+TEES 藍,白,紅
+HOLE 南 1 par=5 藍=615 白=595 紅=525 hcp=6
+HOLE 南 2 par=5 藍=525 白=515 紅=430 hcp=2
+HOLE 南 3 par=4 藍=425 白=400 紅=375 hcp=5
+HOLE 南 4 par=3 藍=190 白=175 紅=140 hcp=9
+HOLE 南 5 par=4 藍=460 白=445 紅=405 hcp=4
+HOLE 南 6 par=4 藍=400 白=375 紅=325 hcp=3
+HOLE 南 7 par=3 藍=190 白=175 紅=135 hcp=7
+HOLE 南 8 par=4 藍=330 白=310 紅=255 hcp=8
+HOLE 南 9 par=4 藍=500 白=485 紅=355 hcp=1
+HOLE 中 1 par=4 藍=410 白=395 紅=360 hcp=4
+HOLE 中 2 par=4 藍=375 白=365 紅=335 hcp=6
+HOLE 中 3 par=5 藍=550 白=520 紅=500 hcp=7
+HOLE 中 4 par=3 藍=190 白=180 紅=140 hcp=9
+HOLE 中 5 par=5 藍=605 白=590 紅=570 hcp=1
+HOLE 中 6 par=4 藍=460 白=445 紅=400 hcp=3
+HOLE 中 7 par=4 藍=400 白=385 紅=320 hcp=5
+HOLE 中 8 par=3 藍=180 白=160 紅=140 hcp=8
+HOLE 中 9 par=4 藍=435 白=390 紅=370 hcp=2
+HOLE 北 1 par=3 藍=220 白=200 紅=160 hcp=7
+HOLE 北 2 par=4 藍=450 白=400 紅=350 hcp=4
+HOLE 北 3 par=5 藍=525 白=500 紅=480 hcp=6
+HOLE 北 4 par=4 藍=440 白=420 紅=380 hcp=2
+HOLE 北 5 par=4 藍=450 白=430 紅=385 hcp=1
+HOLE 北 6 par=4 藍=410 白=380 紅=360 hcp=9
+HOLE 北 7 par=5 藍=540 白=525 紅=485 hcp=3
+HOLE 北 8 par=3 藍=190 白=180 紅=135 hcp=8
+HOLE 北 9 par=4 藍=410 白=360 紅=335 hcp=5
+NOTE hcp is 1-9 within each nine (official). GolfPass center card instead shows 18-hole style hcp 7,11,13,17,1,5,9,15,3.
+NOTE Round 5-yd numbers on the official site too.

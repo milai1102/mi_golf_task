@@ -190,16 +190,21 @@ def apply_place(M, place, why, used):
         if H is None: continue
         for t in d.get("todo", []):
             H["items"] = [x for x in H["items"] if not (x["kind"] == "todo" and x["note"].startswith("位置還沒有"))]
-            H["items"].append({"kind": "todo", "note": t, "words": [], "attrs": {}})
+            if not any(x["kind"] == "todo" and x["note"] == t for x in H["items"]): H["items"].append({"kind": "todo", "note": t, "words": [], "attrs": {}})
         if "tee" not in d or "pin" not in d: continue
         H["items"] = [x for x in H["items"] if not (x["kind"] == "todo" and x["note"].startswith("位置還沒有"))]
-        if fmt.one(H, "pin"):                                    # 原本（OSM）就有位置、但被確認是錯的（臺灣 9 其實是第 7 洞的路線）：手點的整洞換掉
+        keep_pin = next((x for x in fmt.items(H, "pin") if x.get("src") in ("gps", "garmin")), None)       # 實打、Garmin 的旗桿不換
+        if any(x.get("src") == "gps" for x in fmt.items(H, "tee")): continue                                   # 實打的發球台不換
+        if keep_pin:                                             # 打過的球場從檔重做（build.py from_file）：只換發球台、路線，重跑結果一樣
+            d = dict(d, pin=keep_pin["coords"][0])
+            H["items"] = [x for x in H["items"] if x["kind"] not in ("tee", "route")]
+        elif fmt.one(H, "pin"):                                  # 原本（OSM）就有位置、但被確認是錯的（臺灣 9 其實是第 7 洞的路線）：手點的整洞換掉
             H["items"] = [x for x in H["items"] if x["kind"] in ("todo", "info") and not x["note"].startswith(("OSM 標成第", "路線長", "OSM 路線"))]
             why.append((nine, n, "全部", "原本的位置是錯的，換成手點的"))
         pts = [d["tee"]] + d.get("via", []) + [d["pin"]]
         yd = round(polyline_len(pts) / YD)
         H["items"].append(item("tee", [d["tee"]], d["src"], d["conf"], note=d["note"] or "看空拍點的", attrs={"yd": yd}))
-        H["items"].append(item("pin", [d["pin"]], d["src"], d["conf"], note="果嶺中心"))
+        if not keep_pin: H["items"].append(item("pin", [d["pin"]], d["src"], d["conf"], note="果嶺中心"))
         if d.get("via"): H["items"].append(item("route", pts, d["src"], d["conf"], note="轉彎的洞：發球台 → 轉折點 → 旗桿"))
         if not fmt.items(H, "green"): H["items"].append(item("green", infer_green(d["pin"], d["tee"]), "inferred", note="以旗桿為中心的預設大小（28×24 公尺）"))
         used.update({d["src"], "inferred"}); why.append((nine, n, "發球台/旗桿", d["src"]))

@@ -1,0 +1,36 @@
+COURSE 大溪高爾夫俱樂部 (Ta Shee / Tashee Golf & Country Club)
+URL http://www.tasheegolf.com.tw/east.html, http://www.tasheegolf.com.tw/mid.html, http://www.tasheegolf.com.tw/west.html, https://www.golfify.io/courses/ta-shee-golf-country-club-east-kingfisher
+SOURCE_KIND html 官網 球洞介紹 (27洞介紹; fetched 2026-12-18, no date shown)
+NINES E,C,W
+TEES 藍,白,紅
+HOLE E 1 par=5 藍=550 白=515 紅=423 hcp=7
+HOLE E 2 par=3 藍=208 白=173 紅=107 hcp=6
+HOLE E 3 par=4 藍=433 白=397 紅=363 hcp=1
+HOLE E 4 par=4 藍=472 白=449 紅=387 hcp=3
+HOLE E 5 par=5 藍=601 白=558 紅=471 hcp=4
+HOLE E 6 par=4 藍=407 白=382 紅=332 hcp=9
+HOLE E 7 par=4 藍=435 白=386 紅=341 hcp=2
+HOLE E 8 par=4 藍=411 白=382 紅=302 hcp=5
+HOLE E 9 par=3 藍=233 白=185 紅=166 hcp=8
+HOLE C 1 par=4 藍=406 白=375 紅=294 hcp=3
+HOLE C 2 par=4 藍=370 白=351 紅=313 hcp=7
+HOLE C 3 par=5 藍=535 白=517 紅=454 hcp=6
+HOLE C 4 par=4 藍=423 白=396 紅=343 hcp=1
+HOLE C 5 par=3 藍=190 白=168 紅=133 hcp=9
+HOLE C 6 par=5 藍=540 白=518 紅=476 hcp=4
+HOLE C 7 par=3 藍=182 白=164 紅=148 hcp=5
+HOLE C 8 par=4 藍=358 白=349 紅=260 hcp=8
+HOLE C 9 par=4 藍=396 白=362 紅=303 hcp=2
+HOLE W 1 par=4 藍=337 白=315 紅=278 hcp=7
+HOLE W 2 par=4 藍=346 白=330 紅=316 hcp=9
+HOLE W 3 par=3 藍=151 白=135 紅=92 hcp=8
+HOLE W 4 par=4 藍=425 白=419 紅=395 hcp=1
+HOLE W 5 par=5 藍=492 白=472 紅=434 hcp=3
+HOLE W 6 par=5 藍=517 白=487 紅=430 hcp=5
+HOLE W 7 par=4 藍=356 白=348 紅=275 hcp=4
+HOLE W 8 par=3 藍=130 白=105 紅=90 hcp=6
+HOLE W 9 par=4 藍=372 白=345 紅=295 hcp=2
+NOTE Official site gives par + yards per hole only; hcp shown is from golfify.io (1-9 within each nine), not official.
+NOTE Official nine names: 東區・翠鳥區, 中區・白鷺區, 西區・畫眉區. Tee colours not stated (Pro/Men/Ladies); GolfPass calls West tees Blue/White/Red, so Pro≈藍, Men≈白, Ladies≈紅.
+NOTE golfify differs from official on: 東9 Men 207 (official 185); 西4 Pro 442 (official 425); 西7 Ladies 264 (official 275). Official used above.
+NOTE 區名：E＝東區・翠鳥、C＝中區・白鷺、W＝西區・畫眉（OSM 的區名）；官網的梯台叫 Pro／Men／Ladies，照 GolfPass 對成藍／白／紅

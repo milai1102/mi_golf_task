@@ -1,0 +1,35 @@
+COURSE 桃園高爾夫俱樂部 (Tao Yuan Golf & Country Club)
+URL https://www.golfify.io/courses/tao-yuan-golf-and-country-club-east, https://www.golfify.io/courses/tao-yuan-golf-and-country-club-south, https://www.golfify.io/courses/tao-yuan-golf-and-country-club-west, https://www.golfpass.com/courses/37803-tao-yuan-golf-country-club-west-course/scorecard-and-layout, https://www.golfpass.com/courses/37801-tao-yuan-golf-country-club-east-course/scorecard-and-layout
+SOURCE_KIND html golfify.io directory scorecards per nine (no date; fetched 2026-12-18)
+NINES 東,南,西
+TEES 藍,白,紅
+HOLE 東 1 par=6 藍=756 白=736 紅=635 hcp=2
+HOLE 東 2 par=4 藍=440 白=429 紅=381 hcp=6
+HOLE 東 3 par=3 藍=210 白=190 紅=161 hcp=7
+HOLE 東 4 par=4 藍=371 白=356 紅=276 hcp=4
+HOLE 東 5 par=4 藍=396 白=369 紅=306 hcp=8
+HOLE 東 6 par=5 藍=502 白=485 紅=403 hcp=3
+HOLE 東 7 par=3 藍=230 白=212 紅=185 hcp=5
+HOLE 東 8 par=4 藍=456 白=442 紅=384 hcp=1
+HOLE 東 9 par=4 藍=305 白=292 紅=285 hcp=9
+HOLE 南 1 par=3 藍=178 白=160 紅=130 hcp=9
+HOLE 南 2 par=4 藍=486 白=461 紅=388 hcp=1
+HOLE 南 3 par=4 藍=399 白=384 紅=318 hcp=6
+HOLE 南 4 par=4 藍=395 白=373 紅=332 hcp=4
+HOLE 南 5 par=5 藍=565 白=545 紅=473 hcp=5
+HOLE 南 6 par=5 藍=492 白=469 紅=400 hcp=7
+HOLE 南 7 par=3 藍=220 白=196 紅=176 hcp=8
+HOLE 南 8 par=4 藍=400 白=387 紅=347 hcp=3
+HOLE 南 9 par=4 藍=474 白=460 紅=402 hcp=2
+HOLE 西 1 par=4 藍=439 白=410 紅=325 hcp=1
+HOLE 西 2 par=3 藍=215 白=200 紅=174 hcp=5
+HOLE 西 3 par=5 藍=594 白=564 紅=505 hcp=6
+HOLE 西 4 par=4 藍=422 白=382 紅=339 hcp=2
+HOLE 西 5 par=4 藍=312 白=296 紅=270 hcp=8
+HOLE 西 6 par=4 藍=430 白=400 紅=347 hcp=3
+HOLE 西 7 par=5 藍=545 白=522 紅=456 hcp=7
+HOLE 西 8 par=4 藍=436 白=399 紅=320 hcp=4
+HOLE 西 9 par=3 藍=162 白=145 紅=128 hcp=9
+NOTE 東1 is par 6 (756/736/635) - taiwan.net.tw also says 東區第一洞 par 6, 756碼; 東 par 37.
+NOTE taiwan.net.tw nine totals 東3666 南3609 match golfify 藍; taiwan.net.tw 西 3,541 vs golfify 西 藍 3555 (mismatch); 白 西: golfify 3318 vs GolfPass 3329 (GolfPass 西 白 8=396 9=159; golfify 8=399 9=145). 東 白 matches GolfPass (736,429,190,356,369,485,212,442,292=3511).
+NOTE hcp are 1-9 within each nine (golfify).

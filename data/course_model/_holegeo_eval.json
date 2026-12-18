@@ -1,0 +1,44 @@
+{
+ "courses": [
+  "永漢",
+  "長庚",
+  "楊梅",
+  "桃園",
+  "南寶",
+  "林口"
+ ],
+ "summary": {
+  "sand": {
+   "holes": 135,
+   "det": 240,
+   "precision": 0.804,
+   "truth": 360,
+   "recall": 0.567
+  },
+  "water": {
+   "holes": 135,
+   "det": 53,
+   "precision": 0.887,
+   "truth": 88,
+   "recall": 0.511
+  },
+  "fairway": {
+   "holes": 114,
+   "iou_shift_median": 0.0,
+   "ge05": 0.14
+  },
+  "green": {
+   "holes": 117,
+   "found": 94,
+   "iou_shift_median_found": 0.407,
+   "ellipse_median": 0.51,
+   "ellipse_median_same": 0.518
+  }
+ },
+ "accept": [
+  "sand",
+  "water",
+  "outline"
+ ],
+ "rule": "沙坑：準確 ≥ 0.8、找到 ≥ 0.5；水：準確 ≥ 0.8、找到 ≥ 0.5（答案只算 350 m² 以上的水；寧可少畫）；球道：對位後 IoU 中位數 ≥ 0.5；果嶺：比預設橢圓高 0.05 以上；範圍：沒有答案可以比（Garmin 的是大橢圓），看圖驗收"
+}

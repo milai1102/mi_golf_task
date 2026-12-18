@@ -1,0 +1,24 @@
+COURSE 東方高爾夫鄉村俱樂部 (The Orient Golf & Country Club)
+URL https://www.golfify.io/courses/the-orient-golf-country-club
+SOURCE_KIND html golfify.io directory scorecard (no date; fetched 2026-12-18)
+NINES -
+TEES 藍,白,紅
+HOLE - 1 par=5 藍=535 白=525 紅=448 hcp=18
+HOLE - 2 par=3 藍=185 白=165 紅=125 hcp=12
+HOLE - 3 par=4 藍=406 白=391 紅=335 hcp=6
+HOLE - 4 par=4 藍=385 白=365 紅=324 hcp=14
+HOLE - 5 par=5 藍=556 白=536 紅=430 hcp=10
+HOLE - 6 par=4 藍=446 白=417 紅=398 hcp=2
+HOLE - 7 par=3 藍=190 白=175 紅=127 hcp=16
+HOLE - 8 par=4 藍=368 白=348 紅=298 hcp=8
+HOLE - 9 par=4 藍=439 白=417 紅=365 hcp=4
+HOLE - 10 par=5 藍=536 白=515 紅=463 hcp=15
+HOLE - 11 par=4 藍=445 白=430 紅=383 hcp=9
+HOLE - 12 par=4 藍=418 白=386 紅=322 hcp=7
+HOLE - 13 par=3 藍=178 白=158 紅=128 hcp=13
+HOLE - 14 par=4 藍=468 白=443 紅=396 hcp=3
+HOLE - 15 par=4 藍=362 白=342 紅=293 hcp=17
+HOLE - 16 par=3 藍=215 白=202 紅=151 hcp=5
+HOLE - 17 par=4 藍=478 白=460 紅=403 hcp=1
+HOLE - 18 par=5 藍=558 白=533 紅=469 hcp=11
+NOTE Totals 藍7168 白6808 紅5858 match taiwan.net.tw (2023-02-24 update).
