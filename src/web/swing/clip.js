@@ -89,4 +89,11 @@
   const mp4Info = head => { const b = head; for (let i = 4; i + 4 < b.length; i++) if (b[i] === 77 && b[i + 1] === 73 && b[i + 2] === 115 && b[i + 3] === 119) { const sz = ((b[i - 4] << 24) | (b[i - 3] << 16) | (b[i - 2] << 8) | b[i - 1]) >>> 0; try { return JSON.parse(new TextDecoder().decode(b.subarray(i + 4, i - 4 + sz))); } catch (e) { return null; } } return null; };
   /* 讀檔案裡寫的 MIlg（除錯紀錄的文字），沒有就 null */
   const mp4Log = head => { const b = head; for (let i = 4; i + 4 < b.length; i++) if (b[i] === 77 && b[i + 1] === 73 && b[i + 2] === 108 && b[i + 3] === 103) { const sz = ((b[i - 4] << 24) | (b[i - 3] << 16) | (b[i - 2] << 8) | b[i - 1]) >>> 0; if (sz < 8 || i - 4 + sz > b.length) continue; try { return new TextDecoder().decode(b.subarray(i + 4, i - 4 + sz)); } catch (e) { return null; } } return null; };
-  Object.assign(SWING, { mp4Log, mp4Cut, mp4Info, mp4Track: h => track(h) });
+  /* 影片檔的內容對不對得上檔頭（2026-12-18 上場：錄影保險救回來的兩段整段黑畫面，檔頭說第一格在 X，X 那裡其實是別的東西）：照檔頭的樣本表讀第一格、中間一格、最後一格的開頭，
+     H.264／HEVC 每一格是一串「長度＋NAL」，長度要剛好接得起來、NAL 的第一個位元要是 0。不解碼、只讀三小塊（每塊最多 256 KB）。
+     head＝ftyp＋moov 的位元組，read(位移, 長度) → Promise<Uint8Array>，size＝檔案大小。回傳 { ok: true／false／null（讀不懂、不是 H.264／HEVC，不判斷）, k, why } */
+  const mp4Sane = async (head, read, size) => { try { const Q = track(head); if (!Q || !Q.S || !Q.S.N || !Q.cfg) return { ok: null, why: "讀不懂" }; const S = Q.S, c = Q.cfg.raw, nl = Q.cfg.type === "avcC" && c.length > 4 ? (c[4] & 3) + 1 : Q.cfg.type === "hvcC" && c.length > 21 ? (c[21] & 3) + 1 : 0; if (!nl) return { ok: null, why: "不是 H.264／HEVC" };
+      for (const k of [...new Set([0, S.N >> 1, S.N - 1])]) { const o = S.off[k], z = S.size[k]; if (!(z > nl) || !(o >= 0) || (size && o + z > size)) return { ok: false, k, why: "超出檔案" }; const b = await read(o, Math.min(z, 262144)); let p = 0, n = 0;
+        while (p + nl <= b.length) { let L = 0; for (let i = 0; i < nl; i++) L = L * 256 + b[p + i]; if (L < 1 || p + nl + L > z || (p + nl < b.length && (b[p + nl] & 0x80))) return { ok: false, k, why: "NAL 接不起來" }; p += nl + L; n++; } if (!n) return { ok: false, k, why: "空的" }; }
+      return { ok: true, n: S.N }; } catch (e) { return { ok: null, why: String(e && e.message || e).slice(0, 60) }; } };
+  Object.assign(SWING, { mp4Log, mp4Cut, mp4Info, mp4Sane, mp4Track: h => track(h) });

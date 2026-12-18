@@ -14,6 +14,9 @@
      原本校正關鍵畫面用另一支影片元件「播放／跳到那一格」再算，一桿 6 秒裡七成在等影片；改成和掃描一樣直接解碼要的那幾格。
      decodeEach(file, times, fn)：times 是原檔的秒，每一個時間找到「顯示時間蓋住它」的那一格，從前一個關鍵格開始解，轉正後交給 fn(畫布, t)；做不到回傳 false（照舊用影片元件） ---- */
   const upc = document.createElement("canvas"), upx = upc.getContext("2d");
+  /* 檔案的內容對不對得上檔頭（clip.js 的 SWING.mp4Sane；只讀檔頭和三小塊）。讀不懂回 { ok: null } */
+  const saneOf = async file => { try { const H = await headOf(file); if (!H) return { ok: null, why: "沒有 moov" }; return await SWING.mp4Sane(H.head, async (o, n) => new Uint8Array(await file.slice(o, o + n).arrayBuffer()), file.size); } catch (e) { return { ok: null, why: String(e && e.message || e).slice(0, 60) }; } };
+  ST.saneOf = saneOf;
   const trackOf = async file => { if (!file) return null; if (file.__trk !== undefined) return file.__trk; let T = null; try { const H = await headOf(file), Q = H && SWING.mp4Track(H.head); if (Q && Q.cfg && Q.S && Q.S.N) T = Q; } catch (e) {} if (T) { const S = T.S, conf = Object.assign({ codec: codecOf(T.cfg), optimizeForLatency: true }, T.cfg.type === "vpcC" ? {} : { description: T.cfg.raw }); let ok = false; try { ok = !!window.VideoDecoder && (await VideoDecoder.isConfigSupported(conf)).supported; } catch (e) {} if (ok) { T.conf = conf; T.P = Array.from({ length: S.N }, (_, i) => T.pres(i)); T.ord = T.P.map((p, i) => i).sort((a, b) => T.P[a] - T.P[b]); } else T = null; } try { file.__trk = T; } catch (e) {} return T; };
   const decodeEach = async (file, times, fn, tok, crop) => { /* crop(sw, sh)：只畫畫面裡的這一塊 [x, y, w, h]（轉正之後的座標；切球確認有沒有打到球用，hitchk.js），畫布的 videoWidth／videoHeight 照舊是整個畫面 */ const T = await trackOf(file); if (!T || !times.length) return !!T; const S = T.S, P = T.P, O = T.ord, want = new Map();
     for (const t of times) { let lo = 0, hi = O.length - 1; while (lo < hi) { const m = (lo + hi + 1) >> 1; if (P[O[m]] <= t + 1e-6) lo = m; else hi = m - 1; } const k = O[lo]; if (!want.has(k)) want.set(k, []); want.get(k).push(t); }

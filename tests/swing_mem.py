@@ -5,15 +5,19 @@
   1. 假相機實錄：python3 tests/swing_mem.py rec 影片.y4m 秒數 [--cfg '{"live":false}'] [--norec]
      開相機錄 N 秒 → 停止 → 等存進影片庫、停止後的軌跡算完。分成「錄影中」「停止到存好」「之後」三段，各列最高。
      --norec：關掉錄影中先算軌跡；--cfg：swing_cfg 覆寫（例如關掉邊錄邊算 {"live":false}）。
+     --pause 錄,停：每錄幾秒就按暫停、停幾秒再繼續（一段錄好幾個人，2026-12-18）；秒數只算錄的時間。--max 秒：swing_cfg.camMax（預設照網頁）。
   2. 直接餵停止那一段：python3 tests/swing_mem.py stop 分段的錄影.mp4（檔案要放在網站根目錄、叫 __src.mp4，例如 ln -s 檔案 __src.mp4；做測試檔：
      ffmpeg -f lavfi -i "testsrc2=s=1080x1920:r=30,noise=alls=40:allf=t" -f lavfi -i sine -t 75 -c:v libx264 -preset ultrafast -b:v 30M -minrate 30M -maxrate 30M -bufsize 15M -g 30 -c:a aac -movflags frag_keyframe+empty_moov+default_base_moof frag75.mp4）
      把檔案切成每秒一塊放進記憶體（和 MediaRecorder 一樣），交給影片庫存（LIB.add：重排、剪接、寫 IndexedDB、縮圖），量最高。
-SWING_PORT 指定網站的埠（預設 8765）。結果多印一行 JSON 方便貼進開發紀錄。"""
+SWING_PORT 指定網站的埠（預設 8765），SWING_PAGE 指定頁面（預設 swing.html，改版前後比較時放另一份）。結果多印一行 JSON 方便貼進開發紀錄。"""
 import asyncio, sys, os, json, time, threading, psutil
 from playwright.async_api import async_playwright
 MODE = sys.argv[1]; SRC = sys.argv[2]; SECS = float(sys.argv[3]) if MODE == "rec" and len(sys.argv) > 3 else 0
 CFG = sys.argv[sys.argv.index("--cfg") + 1] if "--cfg" in sys.argv else ""; NOREC = "--norec" in sys.argv; IDLE = "--idle" in sys.argv; JS = sys.argv[sys.argv.index("--js") + 1] if "--js" in sys.argv else ""
-URL = "http://localhost:%s/reports/swing.html" % os.environ.get("SWING_PORT", "8765")
+PZ = [float(x) for x in sys.argv[sys.argv.index("--pause") + 1].split(",")] if "--pause" in sys.argv else None
+if "--max" in sys.argv:
+    _c = json.loads(CFG) if CFG else {}; _c["camMax"] = float(sys.argv[sys.argv.index("--max") + 1]); CFG = json.dumps(_c)
+URL = "http://localhost:%s/reports/%s" % (os.environ.get("SWING_PORT", "8765"), os.environ.get("SWING_PAGE", "swing.html"))
 MB = 1048576
 
 def procs():
@@ -65,9 +69,12 @@ async def main():
             T["cam"] = time.time()
             if not IDLE: await pg.locator(".sw-rec").click()
             T["rec"] = time.time()
+            R["暫停"] = []
             for k in range(int(SECS)):
                 await pg.wait_for_timeout(1000)
                 if k % 10 == 9: heap.append(await hp())
+                if PZ and (k + 1) % int(PZ[0]) == 0 and k + 1 < int(SECS):
+                    t1 = time.time(); await pg.locator(".sw-pz").click(); await pg.wait_for_timeout(int(PZ[1] * 1000)); await pg.locator(".sw-rec").click(); R["暫停"].append(peak(t1, time.time()).get("page"))
             R["JS heap 每10秒"] = heap
             if IDLE:
                 T["stop"] = time.time(); await pg.evaluate("()=>{if(window.gc)gc()}"); await pg.wait_for_timeout(3000); R["base(相機開著)"] = base = peak(T["cam"] - 1.2, T["cam"]); R["相機開著不錄"] = peak(T["rec"], T["stop"], base); R["gc 之後"] = peak(T["stop"] + 1.5, T["stop"] + 3, base); R["每10秒"] = [peak(T["rec"] + k, T["rec"] + k + 10, base).get("+page") for k in range(0, int(SECS), 10)]
