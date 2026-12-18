@@ -1,0 +1,24 @@
+COURSE 北投國華高爾夫俱樂部
+URL https://www.golfpass.com/travel-advisor/courses/37748-kuo-hua-golf-country-club/scorecard-and-layout, https://www.golfify.io/courses/kuo-huo-golf-and-country-club, https://khgolf.net/golf-course-map/
+SOURCE_KIND html（第三方：GolfPass 藍白紅＋讓桿；golfify 白紅＋讓桿相同；官網球場攻略只有標準桿）
+TEES 藍,白,紅
+HOLE - 1 par=4 藍=372 白=284 紅=269 hcp=17
+HOLE - 2 par=4 藍=433 白=414 紅=341 hcp=5
+HOLE - 3 par=3 藍=182 白=140 紅=126 hcp=15
+HOLE - 4 par=5 藍=605 白=565 紅=521 hcp=1
+HOLE - 5 par=3 藍=215 白=182 紅=156 hcp=11
+HOLE - 6 par=4 藍=453 白=411 紅=321 hcp=7
+HOLE - 7 par=4 藍=385 白=371 紅=291 hcp=13
+HOLE - 8 par=5 藍=586 白=539 紅=496 hcp=3
+HOLE - 9 par=4 藍=378 白=356 紅=307 hcp=9
+HOLE - 10 par=4 藍=426 白=406 紅=368 hcp=12
+HOLE - 11 par=3 藍=185 白=149 紅=122 hcp=14
+HOLE - 12 par=5 藍=523 白=479 紅=407 hcp=6
+HOLE - 13 par=4 藍=406 白=377 紅=355 hcp=16
+HOLE - 14 par=4 藍=398 白=357 紅=328 hcp=2
+HOLE - 15 par=3 藍=196 白=170 紅=148 hcp=18
+HOLE - 16 par=5 藍=527 白=484 紅=433 hcp=10
+HOLE - 17 par=4 藍=432 白=400 紅=380 hcp=4
+HOLE - 18 par=4 藍=388 白=332 紅=310 hcp=8
+NOTE 官網球場攻略的目錄把第 3 洞寫成 Par 4，內文是「短三桿洞」，GolfPass、golfify 都是 3 桿，取 3
+NOTE golf.tw 有這座球場的頁面但沒有計分卡（總長 7,090 碼＝GolfPass 藍梯）

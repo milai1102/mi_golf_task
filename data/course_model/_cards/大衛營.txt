@@ -1,0 +1,27 @@
+COURSE 大衛營高爾夫俱樂部
+URL https://www.golfingrecord.com/golf-scorecard/c80b5021-e50f-429e-aca0-53196e91e168, https://www.golfingrecord.com/golf-scorecard/cfc82e7a-d914-4bb5-8090-351216ecbef9, https://www.golfpass.com/courses/37724-david-camp-golf-course/scorecard-and-layout
+SOURCE_KIND html（第三方：golfingrecord「Camp David - Right Tees／Left Tees」兩張 9 洞卡；hcp 取自 GolfPass；找不到官網；fetched 2026-12-19）
+NINES 右,左
+TEES 藍,白,紅
+HOLE 右 1 par=4 藍=446 白=418 紅=358 hcp=1
+HOLE 右 2 par=3 藍=193 白=176 紅=105 hcp=9
+HOLE 右 3 par=4 藍=429 白=402 紅=325 hcp=4
+HOLE 右 4 par=5 藍=481 白=457 紅=374 hcp=2
+HOLE 右 5 par=3 藍=193 白=150 紅=127 hcp=8
+HOLE 右 6 par=4 藍=333 白=300 紅=278 hcp=7
+HOLE 右 7 par=4 藍=344 白=328 紅=289 hcp=5
+HOLE 右 8 par=4 藍=326 白=307 紅=260 hcp=6
+HOLE 右 9 par=5 藍=473 白=440 紅=396 hcp=3
+HOLE 左 1 par=4 藍=471 白=432 紅=383 hcp=1
+HOLE 左 2 par=3 藍=160 白=143 紅=72 hcp=9
+HOLE 左 3 par=4 藍=369 白=341 紅=364 hcp=4
+HOLE 左 4 par=5 藍=492 白=486 紅=385 hcp=2
+HOLE 左 5 par=3 藍=171 白=132 紅=105 hcp=8
+HOLE 左 6 par=4 藍=357 白=324 紅=302 hcp=7
+HOLE 左 7 par=4 藍=312 白=296 紅=258 hcp=5
+HOLE 左 8 par=4 藍=338 白=319 紅=272 hcp=6
+HOLE 左 9 par=5 藍=451 白=418 紅=374 hcp=3
+NOTE 大衛營是 9 洞雙果嶺：檔裡的「右」「左」＝右、左果嶺（檔裡每一洞「左」的旗桿都在「右」的左邊 23–49 公尺）；golfingrecord 的 Right Tees／Left Tees 照名稱對應右、左（碼數和檔裡實打的距離也是這樣對得比較好）
+NOTE golfingrecord 兩張卡的 SI 都是 1–9 照洞號排，看起來是預設值，不用；hcp 用 GolfPass「Camp David Villa」卡的讓桿（1,17,7,3,15,13,9,11,5）換成 1–9，兩邊果嶺同一套（GolfPass 只有一張卡）
+NOTE GolfPass 的碼數是整數 5、10 碼（藍 3295），和 golfingrecord 不同，不用；左果嶺第 2 洞紅梯 72 是 golfingrecord 原樣
+NOTE golfingrecord 沒寫單位，當作碼

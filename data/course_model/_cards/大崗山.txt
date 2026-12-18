@@ -1,0 +1,45 @@
+COURSE 大崗山高爾夫球場
+URL https://www.golfpass.com/travel-advisor/courses/37782-ta-kang-shan-golf/scorecard-and-layout, https://web.archive.org/web/2026/https://shotnavi.jp/world/158/1/gc_58.htm
+SOURCE_KIND html（第三方：GolfPass「Green Right Scorecard」、ShotNavi 舊卡；找不到官網；fetched 2026-12-19）
+NINES Hole_19,左
+TEES 藍,白1,白2,橘,紅,Back,Regular,Ladies
+HOLE Hole_19 1 par=4 藍=387 白1=387 白2=368 橘=347 紅=306 hcp=11
+HOLE Hole_19 2 par=5 藍=611 白1=598 白2=577 橘=545 紅=482 hcp=1
+HOLE Hole_19 3 par=3 藍=215 白1=215 白2=197 橘=179 紅=152 hcp=9
+HOLE Hole_19 4 par=4 藍=412 白1=412 白2=399 橘=374 紅=349 hcp=3
+HOLE Hole_19 5 par=5 藍=575 白1=575 白2=565 橘=565 紅=480 hcp=5
+HOLE Hole_19 6 par=4 藍=413 白1=413 白2=398 橘=376 紅=344 hcp=15
+HOLE Hole_19 7 par=4 藍=380 白1=380 白2=362 橘=338 紅=285 hcp=7
+HOLE Hole_19 8 par=3 藍=191 白1=191 白2=174 橘=158 紅=97 hcp=13
+HOLE Hole_19 9 par=4 藍=394 白1=382 白2=369 橘=351 紅=298 hcp=17
+HOLE Hole_19 10 par=4 藍=445 白1=445 白2=389 橘=389 紅=372 hcp=4
+HOLE Hole_19 11 par=4 藍=402 白1=388 白2=370 橘=335 紅=277 hcp=18
+HOLE Hole_19 12 par=4 藍=466 白1=466 白2=441 橘=407 紅=366 hcp=2
+HOLE Hole_19 13 par=3 藍=225 白1=225 白2=200 橘=174 紅=144 hcp=8
+HOLE Hole_19 14 par=5 藍=485 白1=485 白2=464 橘=464 紅=427 hcp=16
+HOLE Hole_19 15 par=4 藍=365 白1=365 白2=358 橘=353 紅=303 hcp=14
+HOLE Hole_19 16 par=3 藍=201 白1=201 白2=201 橘=201 紅=156 hcp=12
+HOLE Hole_19 17 par=5 藍=505 白1=505 白2=494 橘=475 紅=400 hcp=10
+HOLE Hole_19 18 par=4 藍=399 白1=399 白2=381 橘=349 紅=280 hcp=6
+HOLE 左 1 par=4 Back=407 Regular=385 Ladies=328 hcp=11
+HOLE 左 2 par=5 Back=611 Regular=507 Ladies=477 hcp=1
+HOLE 左 3 par=3 Back=209 Regular=184 Ladies=149 hcp=9
+HOLE 左 4 par=4 Back=427 Regular=407 Ladies=365 hcp=3
+HOLE 左 5 par=5 Back=578 Regular=550 Ladies=462 hcp=5
+HOLE 左 6 par=4 Back=385 Regular=359 Ladies=306 hcp=15
+HOLE 左 7 par=4 Back=418 Regular=398 Ladies=328 hcp=7
+HOLE 左 8 par=3 Back=231 Regular=215 Ladies=147 hcp=13
+HOLE 左 9 par=4 Back=365 Regular=345 Ladies=295 hcp=17
+HOLE 左 10 par=4 Back=495 Regular=468 Ladies=396 hcp=4
+HOLE 左 11 par=4 Back=377 Regular=373 Ladies=296 hcp=18
+HOLE 左 12 par=4 Back=457 Regular=429 Ladies=361 hcp=2
+HOLE 左 13 par=3 Back=228 Regular=212 Ladies=156 hcp=8
+HOLE 左 14 par=5 Back=473 Regular=452 Ladies=369 hcp=16
+HOLE 左 15 par=4 Back=361 Regular=345 Ladies=306 hcp=14
+HOLE 左 16 par=3 Back=226 Regular=185 Ladies=161 hcp=12
+HOLE 左 17 par=5 Back=495 Regular=475 Ladies=405 hcp=10
+HOLE 左 18 par=4 Back=440 Regular=420 Ladies=319 hcp=6
+NOTE 大崗山是 18 洞雙果嶺：檔裡的 Hole_19（18 洞）＝右果嶺、左（14 洞）＝左果嶺（檔裡每一洞「左」的旗桿都在 Hole_19 旗桿的左邊 26–52 公尺，第 11 洞同一點）
+NOTE Hole_19 用 GolfPass 的「Green Right Scorecard」（藍 7071；白 I、白 II 寫成 白1、白2）
+NOTE 左 用 ShotNavi（Back 7183／Regular 6709／Ladies 5626），ShotNavi 沒寫是哪一邊果嶺，碼數和 GolfPass 右果嶺不同，所以放在左果嶺；不確定，可能只是舊卡
+NOTE 兩份的標準桿和 hcp 逐洞完全相同；左果嶺 15–18 洞檔裡還沒有（只有 14 洞），這裡照樣寫

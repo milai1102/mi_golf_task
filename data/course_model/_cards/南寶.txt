@@ -1,0 +1,35 @@
+COURSE 南寶高爾夫鄉村俱樂部
+URL https://www.golfify.io/courses/nan-pao-golf-club-a, https://www.golfify.io/courses/nan-pao-golf-club-b, https://www.golfify.io/courses/nan-pao-golf-club-c, https://www.golfpass.com/courses/37760-nan-pao-golf-club-a-course/scorecard-and-layout, https://www.golfpass.com/courses/37761-nan-pao-golf-club-b-course/scorecard-and-layout
+SOURCE_KIND html（第三方：golfify 每一區的計分卡，fetched 2026-12-19；找不到官網）
+NINES C,A,B
+TEES 藍,白,紅
+HOLE C 1 par=4 藍=398 白=376 紅=355 hcp=7
+HOLE C 2 par=5 藍=544 白=530 紅=503 hcp=6
+HOLE C 3 par=4 藍=404 白=388 紅=367 hcp=5
+HOLE C 4 par=4 藍=420 白=401 紅=379 hcp=1
+HOLE C 5 par=3 藍=188 白=156 紅=144 hcp=8
+HOLE C 6 par=5 藍=545 白=528 紅=500 hcp=4
+HOLE C 7 par=4 藍=372 白=358 紅=335 hcp=2
+HOLE C 8 par=3 藍=153 白=132 紅=121 hcp=9
+HOLE C 9 par=4 藍=398 白=384 紅=348 hcp=3
+HOLE A 1 par=4 藍=361 白=326 紅=312 hcp=4
+HOLE A 2 par=5 藍=487 白=461 紅=425 hcp=7
+HOLE A 3 par=3 藍=177 白=159 紅=140 hcp=5
+HOLE A 4 par=4 藍=398 白=374 紅=345 hcp=2
+HOLE A 5 par=4 藍=335 白=327 紅=304 hcp=9
+HOLE A 6 par=4 藍=368 白=337 紅=316 hcp=8
+HOLE A 7 par=4 藍=418 白=399 紅=368 hcp=1
+HOLE A 8 par=3 藍=181 白=172 紅=158 hcp=6
+HOLE A 9 par=5 藍=552 白=532 紅=505 hcp=3
+HOLE B 1 par=5 藍=608 白=582 紅=577 hcp=5
+HOLE B 2 par=3 藍=183 白=172 紅=160 hcp=4
+HOLE B 3 par=4 藍=386 白=353 紅=333 hcp=8
+HOLE B 4 par=4 藍=374 白=358 紅=348 hcp=7
+HOLE B 5 par=4 藍=449 白=430 紅=398 hcp=1
+HOLE B 6 par=3 藍=195 白=173 紅=161 hcp=9
+HOLE B 7 par=5 藍=490 白=471 紅=456 hcp=6
+HOLE B 8 par=4 藍=441 白=424 紅=409 hcp=2
+HOLE B 9 par=4 藍=375 白=357 紅=347 hcp=3
+NOTE 區名照 golfify／GolfPass 的 A、B、C，標準桿逐洞和檔裡的 A、B、C 一致；hcp 是每一區自己的 1–9（golfify 的 SI）
+NOTE 用 golfify：三區的總長和 GolfPass 頁面「Tees」表的總長相同（A 藍 3277、C 3422；B 3501 vs 3483），GolfPass 的計分卡是另一份較舊的碼數（A 藍 3211、B 3424），標準桿和讓桿順序一樣
+NOTE GolfPass 的 hcp（A/C、B/A 卡的 18 洞奇數讓桿）換成 1–9 之後和 golfify 的 SI 逐洞相同

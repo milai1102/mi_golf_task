@@ -2,24 +2,25 @@ COURSE 立益高爾夫俱樂部
 URL https://www.lilygolf.com.tw/index.php?page=about&ty=2
 SOURCE_KIND image（官網每洞的圖）
 TEES 藍,白,紅
-HOLE - 1 par=4 藍=378 白=364 紅=294
-HOLE - 2 par=4 藍=300 白=285 紅=265
-HOLE - 3 par=4 藍=460 白=440 紅=410
-HOLE - 4 par=4 藍=360 白=330 紅=290
-HOLE - 5 par=4 藍=423 白=369 紅=280
-HOLE - 6 par=3 藍=164 白=154 紅=144
-HOLE - 7 par=5 藍=516 白=487 紅=427
-HOLE - 8 par=3 藍=173 白=165 紅=81
-HOLE - 9 par=4 藍=390 白=370 紅=315
-HOLE - 10 par=4 藍=352 白=338 紅=309
-HOLE - 11 par=5 藍=581 白=527 紅=427
-HOLE - 12 par=4 藍=383 白=371 紅=327
-HOLE - 13 par=3 藍=223 白=196 紅=161
-HOLE - 14 par=5 藍=520 白=463 紅=442
-HOLE - 15 par=3 藍=180 白=168 紅=143
-HOLE - 16 par=5 藍=601 白=568 紅=511
-HOLE - 17 par=4 藍=443 白=433 紅=377
-HOLE - 18 par=4 藍=401 白=380 紅=342
+HOLE - 1 par=4 藍=378 白=364 紅=294 hcp=11
+HOLE - 2 par=4 藍=300 白=285 紅=265 hcp=17
+HOLE - 3 par=4 藍=460 白=440 紅=410 hcp=1
+HOLE - 4 par=4 藍=360 白=330 紅=290 hcp=13
+HOLE - 5 par=4 藍=423 白=369 紅=280 hcp=5
+HOLE - 6 par=3 藍=164 白=154 紅=144 hcp=15
+HOLE - 7 par=5 藍=516 白=487 紅=427 hcp=7
+HOLE - 8 par=3 藍=173 白=165 紅=81 hcp=3
+HOLE - 9 par=4 藍=390 白=370 紅=315 hcp=9
+HOLE - 10 par=4 藍=352 白=338 紅=309 hcp=18
+HOLE - 11 par=5 藍=581 白=527 紅=427 hcp=8
+HOLE - 12 par=4 藍=383 白=371 紅=327 hcp=2
+HOLE - 13 par=3 藍=223 白=196 紅=161 hcp=12
+HOLE - 14 par=5 藍=520 白=463 紅=442 hcp=10
+HOLE - 15 par=3 藍=180 白=168 紅=143 hcp=6
+HOLE - 16 par=5 藍=601 白=568 紅=511 hcp=14
+HOLE - 17 par=4 藍=443 白=433 紅=377 hcp=4
+HOLE - 18 par=4 藍=401 白=380 紅=342 hcp=16
 MAP http://www.lilygolf.com.tw/upload/images/images/2022-0809-HOLE18.png
 NOTE 官網每洞的圖沒寫標準桿，標準桿取自 GolfPass（和官網文字的短洞、長洞一致）；第 8 洞紅梯 81 碼是官網原樣
 NOTE 官網評等表的白梯總長 6382 和每洞加起來 6408 不同
+NOTE hcp 取自 GolfPass（https://www.golfpass.com/courses/37749-lily-golf-country-club/scorecard-and-layout，2026-12-19）：標準桿和藍、白碼數逐洞和官網一致（只有第 13 洞紅梯 GolfPass 寫 120、官網 161）

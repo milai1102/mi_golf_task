@@ -1,0 +1,25 @@
+COURSE 濱海高爾夫球場（Ocean Golf Club）
+URL https://www.golf.tw/course/1?componentId=37, https://18birdies.com/golf-courses/club/170bd0e0-5054-11ef-9dcc-06780482e2ce/ocean-view-golf-course
+SOURCE_KIND html（第三方：golf.tw，頁面寫標準 18 洞 2014-03-29 啟用；18Birdies「Ocean View」藍梯與讓桿相同）
+NINES 右
+TEES 藍,白,紅
+HOLE 右 1 par=5 藍=563 白=540 紅=507 hcp=15
+HOLE 右 2 par=3 藍=211 白=186 紅=112 hcp=7
+HOLE 右 3 par=4 藍=363 白=340 紅=311 hcp=13
+HOLE 右 4 par=4 藍=385 白=361 紅=331 hcp=9
+HOLE 右 5 par=4 藍=417 白=394 紅=360 hcp=3
+HOLE 右 6 par=4 藍=346 白=329 紅=306 hcp=17
+HOLE 右 7 par=3 藍=209 白=181 紅=158 hcp=5
+HOLE 右 8 par=5 藍=570 白=530 紅=498 hcp=11
+HOLE 右 9 par=4 藍=442 白=418 紅=393 hcp=1
+HOLE 右 10 par=4 藍=450 白=434 紅=354 hcp=16
+HOLE 右 11 par=3 藍=163 白=163 紅=140 hcp=18
+HOLE 右 12 par=5 藍=473 白=473 紅=340 hcp=8
+HOLE 右 13 par=4 藍=341 白=333 紅=319 hcp=12
+HOLE 右 14 par=3 藍=153 白=140 紅=118 hcp=14
+HOLE 右 15 par=4 藍=432 白=423 紅=347 hcp=4
+HOLE 右 16 par=4 藍=347 白=336 紅=317 hcp=10
+HOLE 右 17 par=5 藍=558 白=544 紅=482 hcp=6
+HOLE 右 18 par=4 藍=432 白=415 紅=363 hcp=2
+NOTE 檔裡只有一區「右」（18 洞連號），計分卡 1–18 照洞號對
+NOTE 18Birdies 另有一筆「Ocean Golf Club」標準桿 71（後九 4 3 5 4 3 4 4 3 5），是 2014 年改成標準 18 洞以前的舊卡，不用

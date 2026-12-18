@@ -35,6 +35,7 @@ todo 位置還沒有（只有計分卡）
 
 hole 8 par=4 Back=380 Regular=310 hcp=1
 todo 位置還沒有（只有計分卡）
+shape dogleg=R trees=L,R | web mid | orientgolf、golfit：第8洞右狗腿、球道窄、兩側樹林濃密（全場最難）
 
 hole 9 par=3 Back=160 Regular=150 hcp=11
 todo 位置還沒有（只有計分卡）

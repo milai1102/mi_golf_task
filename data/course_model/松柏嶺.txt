@@ -14,6 +14,7 @@ boundary | 23.815213,120.654832 23.815879,120.655868 23.816075,120.655943 23.816
 
 hole 1 par=5 藍=505 白=490 紅=456 hcp=3
 todo 位置還沒有（只有計分卡）
+shape dogleg=L | web low | borchwen.blogspot.com 2020-11-01 打球記：第 1 洞左狗腿
 
 hole 2 par=4 藍=360 白=345 紅=315 hcp=13
 todo 位置還沒有（只有計分卡）
@@ -23,9 +24,11 @@ todo 位置還沒有（只有計分卡）
 
 hole 4 par=3 藍=130 白=120 紅=110 hcp=17
 todo 位置還沒有（只有計分卡）
+shape dogleg=N water=X | web mid | YouTube 羅開高爾夫新聞「南投松柏嶺球場魔鬼洞」說明：第 4 洞三桿 130/120/110 碼，由上往下打，球道中間大水池要飛越
 
 hole 5 par=5 藍=596 白=553 紅=510 hcp=1
 todo 位置還沒有（只有計分卡）
+shape dogleg=LR | web mid | Yahoo 新聞「松柏嶺球場老樹林立」：596 碼上坡五桿，S 型，先往左彎再右拐，攻果嶺還得朝左打
 
 hole 6 par=3 藍=170 白=160 紅=155 hcp=15
 todo 位置還沒有（只有計分卡）
@@ -41,6 +44,7 @@ todo 位置還沒有（只有計分卡）
 
 hole 10 par=4 藍=390 白=378 紅=360 hcp=10
 todo 位置還沒有（只有計分卡）
+shape sand=R:150 ob=L | web mid | GolfDigest 文摘 article/4626：下坡四桿，球道左側 OB，右側約 150 碼沙坑
 
 hole 11 par=5 藍=590 白=552 紅=503 hcp=4
 todo 位置還沒有（只有計分卡）

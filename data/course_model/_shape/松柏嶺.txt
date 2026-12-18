@@ -1,0 +1,5 @@
+# 松柏嶺：報導、影片說明、部落格
+- 1 dogleg=L | web low | borchwen.blogspot.com 2020-11-01 打球記：第 1 洞左狗腿
+- 4 dogleg=N water=X | web mid | YouTube 羅開高爾夫新聞「南投松柏嶺球場魔鬼洞」說明：第 4 洞三桿 130/120/110 碼，由上往下打，球道中間大水池要飛越
+- 5 dogleg=LR | web mid | Yahoo 新聞「松柏嶺球場老樹林立」：596 碼上坡五桿，S 型，先往左彎再右拐，攻果嶺還得朝左打
+- 10 sand=R:150 ob=L | web mid | GolfDigest 文摘 article/4626：下坡四桿，球道左側 OB，右側約 150 碼沙坑

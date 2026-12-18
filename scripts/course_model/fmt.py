@@ -18,7 +18,7 @@ POINT = ("tee", "pin")
 LINE = ("route",)
 POLY = ("green", "fairway", "sand", "water", "tree", "outline", "ob", "teebox")
 TEXT = ("todo", "info")
-KINDS = POINT + LINE + POLY + TEXT + ("frame",)
+KINDS = POINT + LINE + POLY + TEXT + ("frame", "shape")
 SRCS = ("gps", "garmin", "osm", "web", "aerial", "aerial_auto", "scorecard", "inferred", "manual")
 CONF = ("high", "mid", "low")
 DEF_CONF = {"gps": "high", "garmin": "high", "manual": "high", "scorecard": "mid", "osm": "mid", "web": "mid", "aerial": "mid", "aerial_auto": "low", "inferred": "low"}
@@ -78,6 +78,10 @@ def parse(text):
                 if kind in TEXT: it["note"] = line[len(kind):].strip(); it["words"] = []; it["attrs"] = {}; hole["items"].append(it); continue
                 if kind == "frame":
                     it["coords"] = _coords(f[1]); hole["items"].append(it); continue
+                if kind == "shape":                      # 沒有座標、只有形狀：「shape 屬性… | 來源 可信度 | 備註」
+                    sc = (f[1].split() if len(f) > 1 else []) or ["web"]
+                    it["coords"] = []; it["src"] = sc[0]; it["conf"] = sc[1] if len(sc) > 1 else DEF_CONF.get(sc[0], "mid"); it["note"] = f[2] if len(f) > 2 else ""
+                    hole["items"].append(it); continue
                 it["coords"] = _coords(f[1]) if len(f) > 1 and f[1] else []
                 sc = (f[2].split() if len(f) > 2 else []) or ["manual"]
                 it["src"] = sc[0]; it["conf"] = sc[1] if len(sc) > 1 else DEF_CONF.get(sc[0], "mid")
@@ -120,6 +124,9 @@ def dump(M):
             nd = 7 if it["kind"] in POINT + ("frame",) else 6
             cs = " ".join(_c(p, nd) for p in it["coords"])
             if it["kind"] == "frame": L.append(f"{head} | {cs}"); continue
+            if it["kind"] == "shape":
+                s = f"{head} | {it.get('src', 'web')} {it.get('conf', 'mid')}"
+                L.append(s + (f" | {it['note']}" if it.get("note") else "")); continue
             s = f"{head} | {cs} | {it.get('src', 'manual')} {it.get('conf', 'mid')}"
             if it.get("note"): s += f" | {it['note']}"
             L.append(s)

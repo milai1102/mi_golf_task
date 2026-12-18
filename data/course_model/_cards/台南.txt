@@ -1,0 +1,23 @@
+COURSE 台南高爾夫俱樂部（新化）
+URL https://www.golfpass.com/courses/37795-tainan-golf-club/scorecard-and-layout, https://www.golf.tw/course/9?componentId=71
+SOURCE_KIND html（第三方：GolfPass 藍白紅＋讓桿；golf.tw 2009 只有碼數）
+TEES 藍,白,紅
+HOLE - 1 par=5 藍=525 白=515 紅=450 hcp=5
+HOLE - 2 par=4 藍=310 白=284 紅=252 hcp=13
+HOLE - 3 par=3 藍=190 白=170 紅=130 hcp=17
+HOLE - 4 par=4 藍=360 白=340 紅=295 hcp=9
+HOLE - 5 par=3 藍=230 白=210 紅=178 hcp=11
+HOLE - 6 par=5 藍=535 白=520 紅=450 hcp=3
+HOLE - 7 par=4 藍=425 白=410 紅=346 hcp=1
+HOLE - 8 par=4 藍=400 白=365 紅=342 hcp=7
+HOLE - 9 par=4 藍=355 白=340 紅=310 hcp=15
+HOLE - 10 par=4 藍=443 白=406 紅=377 hcp=12
+HOLE - 11 par=4 藍=355 白=335 紅=290 hcp=14
+HOLE - 12 par=4 藍=430 白=360 紅=320 hcp=4
+HOLE - 13 par=3 藍=220 白=185 紅=162 hcp=18
+HOLE - 14 par=4 藍=305 白=275 紅=250 hcp=10
+HOLE - 15 par=5 藍=530 白=503 紅=473 hcp=2
+HOLE - 16 par=4 藍=325 白=295 紅=270 hcp=6
+HOLE - 17 par=3 藍=190 白=170 紅=140 hcp=16
+HOLE - 18 par=5 藍=480 白=455 紅=430 hcp=8
+NOTE 兩家只有第 10 洞不同：GolfPass 443/406/377，golf.tw 345/306/280（golf.tw 總長 6,510＝它 2009 的介紹文字；GolfPass 總長 6,608＝觀光署現在寫的 6,608 碼），取 GolfPass；檔裡第 10 洞是 359 碼，比較像 golf.tw 的舊碼數，待確認

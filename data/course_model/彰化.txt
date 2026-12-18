@@ -14,54 +14,72 @@ boundary | 24.050819,120.552403 24.051136,120.552068 24.051653,120.551896 24.051
 
 hole 1 par=5 藍=530 白=519 紅=490 hcp=3
 todo 位置還沒有（只有計分卡）
+shape dogleg=L ob=L,R | web mid | 官網第1洞：左狗腿，左側一段為OB（官網寫280Y至100Y）、右側一路OB
 
 hole 2 par=3 藍=183 白=159 紅=122 hcp=17
 todo 位置還沒有（只有計分卡）
+shape dogleg=N ob=L | web mid | 官網第2洞：左側一路為OB
 
 hole 3 par=4 藍=418 白=395 紅=335 hcp=1
 todo 位置還沒有（只有計分卡）
+shape ob=R sand=GR | web mid | 官網第3洞：右側山坡OB，開球瞄果嶺右側沙坑
 
 hole 4 par=4 藍=416 白=383 紅=298 hcp=11
 todo 位置還沒有（只有計分卡）
+shape dogleg=L ob=R sand=L trees=L | web mid | 官網第4洞：左狗腿，右側一路OB，左側落點有沙坑及突出大樹
 
 hole 5 par=4 藍=401 白=340 紅=302 hcp=7
 todo 位置還沒有（只有計分卡）
+shape sand=L,R ob=R | web mid | 官網第5洞：右側過沙坑後為OB，開球朝左側沙坑右角
 
 hole 6 par=5 藍=477 白=462 紅=416 hcp=13
 todo 位置還沒有（只有計分卡）
+shape dogleg=R ob=R | web mid | 官網第6洞：上坡右狗腿，右側一路OB
 
 hole 7 par=4 藍=355 白=335 紅=295 hcp=9
 todo 位置還沒有（只有計分卡）
+shape ob=R trees=R | web mid | 官網第7洞：右側山坡OB，球道有沙坑，右側大樹擋進攻角度
 
 hole 8 par=4 藍=370 白=359 紅=320 hcp=5
 todo 位置還沒有（只有計分卡）
+shape dogleg=L water=GL | web mid | 官網第8洞：左狗腿，果嶺左側有大水池
 
 hole 9 par=3 藍=182 白=154 紅=136 hcp=15
 todo 位置還沒有（只有計分卡）
+shape dogleg=N | web mid | 官網第9洞：三桿洞，果嶺微上坡
 
 hole 10 par=5 藍=438 白=423 紅=400 hcp=4
 todo 位置還沒有（只有計分卡）
+shape dogleg=R trees=C | web mid | 官網第10洞：上坡右狗腿，球道中間有樹
 
 hole 11 par=3 藍=191 白=153 紅=131 hcp=16
 todo 位置還沒有（只有計分卡）
+shape dogleg=N ob=L | web mid | 官網第11洞：上坡三桿洞，左側一路OB
 
 hole 12 par=4 藍=398 白=375 紅=326 hcp=2
 todo 位置還沒有（只有計分卡）
+shape dogleg=L ob=L sand=GF | web mid | 官網第12洞：左狗腿，左側一路OB，果嶺前有沙坑
 
 hole 13 par=4 藍=375 白=354 紅=312 hcp=18
 todo 位置還沒有（只有計分卡）
+shape sand=GL | web mid | 官網第13洞：開球朝果嶺左側沙坑右角
 
 hole 14 par=4 藍=388 白=360 紅=327 hcp=6
 todo 位置還沒有（只有計分卡）
+shape dogleg=L ob=L | web mid | 官網第14洞：左狗腿，左側一路OB
 
 hole 15 par=4 藍=381 白=368 紅=317 hcp=8
 todo 位置還沒有（只有計分卡）
+shape dogleg=N | web mid | 官網第15洞：球道筆直開闊
 
 hole 16 par=3 藍=212 白=179 紅=154 hcp=14
 todo 位置還沒有（只有計分卡）
+shape dogleg=N | web mid | 官網第16洞：三桿洞，開球減15碼
 
 hole 17 par=5 藍=531 白=519 紅=459 hcp=10
 todo 位置還沒有（只有計分卡）
+shape dogleg=N | web mid | 官網第17洞：筆直的上坡
 
 hole 18 par=5 藍=570 白=534 紅=475 hcp=12
 todo 位置還沒有（只有計分卡）
+shape dogleg=L water=GR sand=GL | web mid | 官網第18洞：左狗腿下坡，果嶺右側噴水池、左側沙坑

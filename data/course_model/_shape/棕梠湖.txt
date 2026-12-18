@@ -1,0 +1,17 @@
+# 來源：官網球道指南 https://www.palmlakes.com.tw/?section=3、KIMIGOLF https://kimigolf.com/en/taiwan/palm-lakes（碼數照藍梯）
+- 1 dogleg=N water=R sand=L | web mid | 官網、KIMIGOLF：直線五桿，下坡開球，右側水池、左側大沙坑夾住果嶺前
+- 2 dogleg=R | web mid | 官網、KIMIGOLF：球道向右彎，果嶺偏左，果嶺左前方斜坡
+- 3 water=G:g | web mid | 官網、KIMIGOLF：果嶺浮在湖中，水包住約八成，下坡三桿洞
+- 5 dogleg=L turn=220 water=L:220-402 | web mid | KIMIGOLF：微左彎，湖從離發球台約 220 碼的左轉角一直到果嶺左邊；官網：沿湖左彎
+- 6 water=GF:g sand=GL:g | web mid | 官網、KIMIGOLF：越湖的長三桿洞，果嶺左前方大沙坑
+- 7 dogleg=R trees=L,R | web mid | KIMIGOLF：微右彎，兩側棕櫚夾住很窄的球道；官網：兩側椰林、果嶺在上坡
+- 8 trees=L sand=GF:g | web mid | 官網：右側山丘、左側椰林長草斜坡，果嶺前貝殼形大沙坑
+- 9 dogleg=N sand=R water=GR:g | web mid | 官網、KIMIGOLF：直的長四桿，右側大沙坑，果嶺前右側湖泊橫斷半邊球道
+- 10 trees=L | web mid | 官網：起伏的球道沿左方原始森林
+- 11 dogleg=L | web mid | 官網：向左轉 90 度的狗腿洞
+- 12 dogleg=N ob=R sand=GF:g | web mid | KIMIGOLF：幾乎直的長四桿，果嶺前深沙坑，右邊出界很近；官網：難度最高
+- 13 sand=L | web mid | 官網：長五桿，平坦球道，左側沙坑、右側起伏山坡
+- 14 water=X | web mid | 官網、KIMIGOLF：越過湖的長三桿，149 碼處另有小島（大洞杯）
+- 15 water=X sand=GL:g,GR:g trees=L | web mid | 官網：發球台前的湖、左側椰林，果嶺左右有沙坑
+- 16 trees=R | web mid | 官網：廣闊的球道右側是最大的檳榔椰林
+- 18 dogleg=N water=R:368-488,GL:g | web mid | KIMIGOLF：直的五桿，離果嶺約 120 碼起右邊水切進球道，果嶺左半邊被水包住（碼數照藍梯 488 換算）

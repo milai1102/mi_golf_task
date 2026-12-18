@@ -14,6 +14,7 @@ boundary | 24.601217,120.925397 24.6013,120.925828 24.600831,120.926643 24.60093
 
 hole 1 par=4 藍=390 白=365 紅=320 hcp=3
 todo 位置還沒有（只有計分卡）
+shape dogleg=L sand=R ob=L,R | web mid | cshao570824.pixnet.net：上坡左狗腿，左右都是 OB，右邊落球區一個沙坑
 
 hole 2 par=5 藍=490 白=470 紅=430 hcp=7
 todo 位置還沒有（只有計分卡）
@@ -41,6 +42,7 @@ todo 位置還沒有（只有計分卡）
 
 hole 10 par=5 藍=490 白=460 紅=425 hcp=4
 todo 位置還沒有（只有計分卡）
+shape dogleg=R water=L,GR sand=GL | web mid | cshao570824.pixnet.net：招牌洞，大右狗腿五桿，左邊大水池（有小橋），果嶺右側水、左側沙坑
 
 hole 11 par=4 藍=380 白=360 紅=320 hcp=8
 todo 位置還沒有（只有計分卡）

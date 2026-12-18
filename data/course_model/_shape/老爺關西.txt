@@ -1,0 +1,6 @@
+# 老爺關西：第 5–9 洞的形狀，取自官網「場地介紹／球道攻略」的文字（royalkuanhsi.com/course-tour/，2026-12-19 讀）。
+- 5 dogleg=L sand=L:250,R:250,GL,GB | web mid | royalkuanhsi.com/course-tour：左狗腿，約 250 碼球道兩側沙坑，果嶺左、後沙坑；官網寫 372 碼
+- 6 dogleg=R water=L:0-150 sand=R:190-250 | web mid | royalkuanhsi.com/course-tour：右狗腿上坡，左邊水池到約 150 碼、170 碼起左邊長草，右邊 190–250 碼三個連續沙坑；第二桿多算約 10 碼
+- 7 dogleg=N water=GL sand=GF | web mid | royalkuanhsi.com/course-tour：高台發球，果嶺前兩個大沙坑、左邊水池，果嶺右高，瞄右
+- 8 sand=R:220,L:360,GL,GR,GB | web mid | royalkuanhsi.com/course-tour：全場最長，右邊約 220 碼沙坑；離果嶺約 150 碼左邊沙坑（換算離發球台約 360 碼）；果嶺左前、右前、後沙坑；瞄會館屋頂
+- 9 water=L,GF sand=GF ob=GB | web mid | royalkuanhsi.com/course-tour：開球左邊水池（瞄左邊四棵椰子樹），第二桿要過果嶺前水池和沙坑，果嶺後 OB；官網寫 352 碼

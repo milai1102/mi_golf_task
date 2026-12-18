@@ -1,0 +1,25 @@
+COURSE 霧峰高爾夫俱樂部
+URL https://www.golf.tw/course/5?componentId=64, https://18birdies.com/golf-courses/club/d0837310-86ac-11e4-8c28-020000005b00/wu-fong-golf-course
+SOURCE_KIND html（第三方：golf.tw 2009；18Birdies 藍梯與讓桿相同；找不到官網）
+TEES 藍,白,紅
+HOLE - 1 par=4 藍=412 白=396 紅=350 hcp=3
+HOLE - 2 par=3 藍=198 白=191 紅=167 hcp=9
+HOLE - 3 par=5 藍=562 白=542 紅=453 hcp=7
+HOLE - 4 par=3 藍=219 白=196 紅=151 hcp=15
+HOLE - 5 par=4 藍=373 白=357 紅=305 hcp=17
+HOLE - 6 par=4 藍=405 白=384 紅=340 hcp=5
+HOLE - 7 par=4 藍=450 白=438 紅=400 hcp=1
+HOLE - 8 par=4 藍=401 白=384 紅=356 hcp=13
+HOLE - 9 par=5 藍=608 白=573 紅=491 hcp=11
+HOLE - 10 par=4 藍=500 白=478 紅=400 hcp=6
+HOLE - 11 par=4 藍=435 白=415 紅=331 hcp=8
+HOLE - 12 par=5 藍=555 白=536 紅=485 hcp=10
+HOLE - 13 par=3 藍=141 白=141 紅=116 hcp=16
+HOLE - 14 par=4 藍=402 白=402 紅=360 hcp=14
+HOLE - 15 par=5 藍=585 白=569 紅=515 hcp=4
+HOLE - 16 par=4 藍=365 白=355 紅=291 hcp=12
+HOLE - 17 par=3 藍=110 白=110 紅=100 hcp=18
+HOLE - 18 par=4 藍=484 白=464 紅=365 hcp=2
+NOTE 觀光署寫全長 6,505 碼（和這張的 7,205／6,911 都不同）；2026-04 新聞：球場正在重新調整藍、白、銀、紅各色發球台，這張卡可能是舊的
+NOTE 檔裡實打的發球台碼數幾乎每洞都比白梯短一成以上（多半打的是前面的梯台）
+NOTE golf.tw 前九白梯逐洞加起來 3,461，它的小計寫 3,441（有一洞差 20 碼，不知道哪一洞）

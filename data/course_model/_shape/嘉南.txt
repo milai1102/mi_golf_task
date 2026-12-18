@@ -1,0 +1,10 @@
+# 來源：KIMIGOLF https://kimigolf.com/en/taiwan/chianan（只有這幾洞有介紹）
+- 3 dogleg=N water=R,GB:g sand=GF:g | web mid | KIMIGOLF：直的短四桿，小溪沿右邊流到果嶺後面，果嶺前沙坑
+- 4 dogleg=L ob=L,R water=L,X | web mid | KIMIGOLF：難的左狗腿，落球區很窄，右邊出界、左邊小溪和出界，小溪橫過球道流到果嶺右邊
+- 5 sand=GL:g,GR:g water=GR:g | web mid | KIMIGOLF：長三桿，果嶺兩側沙坑，右沙坑旁是水池
+- 6 dogleg=R sand=R,GL:g,GR:g | web mid | KIMIGOLF：上坡右狗腿，右邊球道沙坑，果嶺兩側沙坑、入口窄
+- 10 dogleg=R water=R,GL:g | web mid | KIMIGOLF：微右彎，下坡開球右邊水池，果嶺左邊水池、果嶺伸進水裡
+- 11 dogleg=R water=X,GL:g sand=GL:g,GR:g | web mid | KIMIGOLF：右狗腿，開球要過水池，果嶺兩側深沙坑、左邊水池
+- 14 water=GL:g sand=GF:g | web mid | KIMIGOLF：長三桿，果嶺左邊小溪，前面深沙坑，三層果嶺右高左低
+- 15 dogleg=N water=L,X:430 | web mid | KIMIGOLF：直的短五桿，左邊水池，果嶺前約 50 公尺小溪橫過球道（碼數照藍梯 485 換算），果嶺高起
+- 18 dogleg=R water=R,GL:g | web mid | KIMIGOLF：微右彎，開球右邊水池，第二桿上坡，果嶺左邊水池

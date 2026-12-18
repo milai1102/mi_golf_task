@@ -1,0 +1,35 @@
+# 南一：官網 nanyigolf.com.tw/course-guide/hole-N-guide/（右＝右果嶺、左＝左果嶺）；kimigolf.com Nan-Yi 評論（沒寫哪一邊果嶺）
+右 1 water=L:150 sand=L:220-260 | web mid | 官網：開球朝左邊沙坑右側 220–260 碼，左邊 150 碼外有大水池
+左 1 water=L:150 sand=L:220-260 | web mid | 官網：開球朝左邊沙坑右側 220–260 碼，左邊 150 碼外有大水池
+左 2 water=X:0-180 | web mid | 官網：左果嶺雙球道，開球要飛過水池（180 碼以上）
+左 3 water=GF sand=GF | web mid | 官網：左果嶺前有水池與沙坑
+右 3 sand=GF | web mid | 官網：右果嶺前有沙坑
+左 4 dogleg=L ob=R water=R trees=L | web mid | 官網：右邊都是 OB、球道左高右低；kimigolf（438 碼）：左狗腿、右邊河、左邊樹
+右 4 ob=R sand=G | web mid | 官網：右邊都是 OB；右果嶺三個沙坑包圍
+左 5 dogleg=L ob=R sand=GF | web mid | 官網：左狗腿、右邊全部 OB、落點窄；左果嶺前大沙坑、後面 OB（kimigolf 寫右狗腿，和官網不同，照官網）
+右 5 dogleg=L ob=R | web mid | 官網：左狗腿、右邊全部 OB
+左 6 ob=R water=L | web mid | 官網：右邊全部 OB、左邊水池，開球 220–260
+右 6 ob=R water=L sand=GF,GB | web mid | 官網：右邊全部 OB、左邊水池；右果嶺前後有沙坑、後面與右側 OB
+左 7 sand=R,GF | web mid | 官網：開球注意右邊沙坑；果嶺前有沙坑
+右 7 sand=R,GF | web mid | 官網：開球注意右邊沙坑；果嶺前有沙坑
+右 8 water=GF sand=GF,GB,GR | web mid | 官網：右果嶺前有水池，前後和右邊三個沙坑
+左 9 water=L,R:260 sand=G | web mid | 官網：開球左右各一個水池，右邊水池 260 碼以上；左果嶺三個沙坑
+右 9 water=L,R:260 sand=GF | web mid | 官網：開球左右各一個水池，右邊水池 260 碼以上；右果嶺前有沙坑
+左 10 ob=L sand=R:250-270,GF | web mid | 官網：發球台到果嶺左邊全是 OB，開球放右邊沙坑左側
+右 10 ob=L sand=R:250-270,GF | web mid | 官網：左邊全是 OB；右果嶺前沙坑壁高
+左 11 water=R sand=L:220-240,GF,GR ob=L | web mid | 官網：開球左邊落點有沙坑（240 碼可越過）、右邊水池；第二桿離果嶺 150 碼右側水池、左側 OB
+右 11 water=R sand=L:220-240,GL ob=L | web mid | 官網：同左果嶺；右果嶺三段式、左側沙坑
+左 12 water=L,R | web mid | 官網：球道左右兩側都有水池，開球 230–250
+右 12 water=L,R | web mid | 官網：球道左右兩側都有水池，開球 230–250
+左 13 water=GF,GL,GB | web mid | kimigolf：越過水池，果嶺前、左、後都是水（沒寫哪一邊果嶺）；官網左果嶺前後皆有（沙坑）
+右 13 water=GF,GL,GB | web mid | kimigolf：越過水池，果嶺前、左、後都是水
+左 14 dogleg=R water=R ob=L | web mid | 官網：右狗腿、右邊大水池、左邊 OB，260 碼以上可直接越過水池（kimigolf 寫先左再右的 S 形）
+右 14 dogleg=R water=R ob=L | web mid | 官網：右狗腿、右邊大水池、左邊 OB
+左 15 sand=GL | web mid | 官網：左果嶺左側沙坑
+右 15 sand=GB | web mid | 官網：右果嶺後面沙坑
+左 16 ob=L trees=L | web mid | 官網：球道右高左低，左邊樹林 OB
+右 16 ob=L trees=L | web mid | 官網：左邊樹林 OB
+左 17 trees=L,R water=L sand=GF | web mid | 官網：兩側樹林、球道窄，第二桿注意左邊水池；左果嶺前三個沙坑
+右 17 trees=L,R water=L sand=G | web mid | 官網：兩側樹林，第二桿注意左邊水池；右果嶺四個沙坑、後面 OB
+左 18 water=R:230 | web mid | 官網：開球 230 碼以上可越過右邊水池
+右 18 water=R:230 sand=GF | web mid | 官網：開球 230 碼以上越過右邊水池；右果嶺前沙坑、後面 OB

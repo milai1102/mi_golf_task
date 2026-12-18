@@ -1,0 +1,10 @@
+# 大崗山：kimigolf.com/Taiwan/Tai-Kang-Shan/Tai-Kang-Shan-E.htm（雙果嶺，評論沒寫哪一邊果嶺；只寫球道上的、兩邊共用的）
+Hole_19 2 dogleg=N water=R sand=L:250 ob=R | web mid | kimigolf（583 碼）：幾乎直的，右邊水池（第二桿）、左邊沙坑約 250 碼、右邊 OB
+Hole_19 4 dogleg=N water=R | web mid | kimigolf（427 碼）：直的，右邊水池（第二桿）
+Hole_19 11 dogleg=R sand=GF | web mid | kimigolf（377 碼）：小右狗腿，果嶺前沙坑
+Hole_19 14 sand=GF ob=GB | web mid | kimigolf（470 碼）：果嶺前沙坑、後面 OB
+Hole_19 17 sand=R:250 ob=L | web mid | kimigolf（490 碼）：S 形五桿洞（方向沒寫）、右邊沙坑約 250 碼、左邊 OB
+左 2 dogleg=N water=R sand=L:250 ob=R | web mid | kimigolf（583 碼）：幾乎直的，右邊水池（第二桿）、左邊沙坑約 250 碼、右邊 OB
+左 4 dogleg=N water=R | web mid | kimigolf（427 碼）：直的，右邊水池（第二桿）
+左 11 dogleg=R sand=GF | web mid | kimigolf（377 碼）：小右狗腿，果嶺前沙坑
+左 14 sand=GF ob=GB | web mid | kimigolf（470 碼）：果嶺前沙坑、後面 OB

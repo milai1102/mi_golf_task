@@ -2,22 +2,23 @@ COURSE 再興高爾夫俱樂部
 URL http://www.the-club.com.tw/tw/modules/pages/main/
 SOURCE_KIND html（官網）
 TEES 藍,白,紅
-HOLE - 1 par=4 藍=399 白=377 紅=334
-HOLE - 2 par=4 藍=420 白=400 紅=343
-HOLE - 3 par=3 藍=224 白=201 紅=179
-HOLE - 4 par=5 藍=516 白=501 紅=486
-HOLE - 5 par=4 藍=479 白=468 紅=441
-HOLE - 6 par=4 藍=355 白=337 紅=316
-HOLE - 7 par=4 藍=357 白=324 紅=297
-HOLE - 8 par=3 藍=189 白=164 紅=137
-HOLE - 9 par=5 藍=533 白=505 紅=480
-HOLE - 10 par=4 藍=358 白=328 紅=287
-HOLE - 11 par=5 藍=533 白=510 紅=460
-HOLE - 12 par=4 藍=362 白=344 紅=312
-HOLE - 13 par=3 藍=182 白=150 紅=112
-HOLE - 14 par=4 藍=400 白=384 紅=363
-HOLE - 15 par=4 藍=398 白=376 紅=355
-HOLE - 16 par=3 藍=210 白=200 紅=180
-HOLE - 17 par=5 藍=519 白=516 紅=493
-HOLE - 18 par=4 藍=457 白=417 紅=381
+HOLE - 1 par=4 藍=399 白=377 紅=334 hcp=7
+HOLE - 2 par=4 藍=420 白=400 紅=343 hcp=1
+HOLE - 3 par=3 藍=224 白=201 紅=179 hcp=5
+HOLE - 4 par=5 藍=516 白=501 紅=486 hcp=13
+HOLE - 5 par=4 藍=479 白=468 紅=441 hcp=3
+HOLE - 6 par=4 藍=355 白=337 紅=316 hcp=9
+HOLE - 7 par=4 藍=357 白=324 紅=297 hcp=11
+HOLE - 8 par=3 藍=189 白=164 紅=137 hcp=17
+HOLE - 9 par=5 藍=533 白=505 紅=480 hcp=15
+HOLE - 10 par=4 藍=358 白=328 紅=287 hcp=12
+HOLE - 11 par=5 藍=533 白=510 紅=460 hcp=2
+HOLE - 12 par=4 藍=362 白=344 紅=312 hcp=18
+HOLE - 13 par=3 藍=182 白=150 紅=112 hcp=10
+HOLE - 14 par=4 藍=400 白=384 紅=363 hcp=6
+HOLE - 15 par=4 藍=398 白=376 紅=355 hcp=14
+HOLE - 16 par=3 藍=210 白=200 紅=180 hcp=8
+HOLE - 17 par=5 藍=519 白=516 紅=493 hcp=16
+HOLE - 18 par=4 藍=457 白=417 紅=381 hcp=4
 NOTE 官網沒有 hcp
+NOTE hcp 取自 golfingrecord「Tsai Hsing Elite Club」白梯卡（https://www.golfingrecord.com/golf-scorecard/090b1c5c-4906-4e2b-bbfb-bb89199a537a，2026-12-19）：標準桿逐洞一致、碼數是公尺（345 m＝377 碼，和這裡的白梯相同）；GolfPass 的卡是第 5 洞還是五桿洞的舊版（讓桿 3,1,7,13,15,5,9,11,17／10,2,4,14,8,12,16,6,18），golfify 的 SI 是照洞號排的預設值，都不用
