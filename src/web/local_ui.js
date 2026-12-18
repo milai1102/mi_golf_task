@@ -1,8 +1,8 @@
 /* 把這台裝置上的資料（匯入的歷史＋桿弟記的場次，LOCAL.db()）算成各頁的圖，放進 REPORT.sections，boot.js 照常畫。
-   - 成績的四頁（REPORT.local）：網站本身沒有任何人的成績。一場都沒有時最上面一行「還沒有成績。先看作者的資料當範例，或用桿弟記第一場。」＋兩顆鍵（使用者 2026-12-18：不放編出來的範例卡片）；
+   - 成績的四頁（REPORT.local）：網站本身沒有任何人的成績。一場都沒有時最上面一行「還沒有成績。先看作者的高爾夫球資料當範例，或用桿弟記第一場。」＋上下兩顆大鍵（使用者 2026-12-18：不放編出來的範例卡片）；
      資料不夠的圖寫「再記 N 場就會出現」。
-   - 看作者的資料（authorview.js）時，讀的是作者的檔，最上面一塊「正在看作者的資料」＋「回到原來的狀態」，場次最下面「用桿弟記你的第一場」。
-   - 桿弟頁：有自己的紀錄（或正在看作者的資料）就把「依紀錄」的模型換成算出來的（LOCAL.caddieModel，和 Python 的 caddie_model 同一套）；沒有的人照舊只有「我設定的距離」。 */
+   - 看作者的高爾夫球資料（authorview.js）時，讀的是作者的檔，最上面一塊「正在看作者的高爾夫球資料」＋「回到原來的狀態」，場次最下面「用桿弟記你的第一場」。
+   - 桿弟頁：有自己的紀錄（或正在看作者的高爾夫球資料）就把「依紀錄」的模型換成算出來的（LOCAL.caddieModel，和 Python 的 caddie_model 同一套）；沒有的人照舊只有「我設定的距離」。 */
 (() => {
   if (typeof REPORT === "undefined" || typeof LOCAL === "undefined") return;
   const MIN_CLUB = 10, MIN_ROUNDS = 3, MIN_E = 10;
@@ -38,10 +38,14 @@
     if (id === "rounds" && !n) return;
     const need = S ? S.need(D) : 1; if (need > 0) { out.push(Object.assign(base, { kind: "need", need })); return; }
     try { const sec = S.f(D, REPORT.targets || {}); sec.short = NS[id] || sec.title; out.push(sec); } catch (e) { console.error(id, e); out.push(Object.assign(base, { kind: "need", need: 0 })); } });
-  if (av && REPORT.page === "index.html") out.push(Object.assign({ id: "mine", title: "", short: "", kind: "lmine" }, X));   /* 看作者的資料時：場次最下面一顆，馬上可以開始記自己的 */
+  if (av && REPORT.page === "index.html") out.push(Object.assign({ id: "mine", title: "", short: "", kind: "lmine" }, X));   /* 看作者的高爾夫球資料時：場次最下面一顆，馬上可以開始記自己的 */
   REPORT.sections = out;
 })();
 DRAW.need = (sec, host) => { const b = h("div", "lneed", host); h("b", "", b, sec.need ? `再記 ${sec.need} 場就會出現` : "場次還不夠，這張圖算不出來"); };
-/* 一場都沒有（也沒在看作者的資料）：一行說明＋兩顆鍵（使用者 2026-12-18：「看作者的資料」就是範例，第一次來的人要一眼看懂） */
-DRAW.lempty = (sec, host) => { const b = h("div", "lfirst", host); h("p", "", b, "還沒有成績。先看作者的資料當範例，或用桿弟記第一場。"); const row = h("div", "lfr", b); if (typeof AV !== "undefined") AV.button(row, "go", REPORT.page); const a = h("a", "go2", row, "用桿弟記第一場 ›"); a.href = "caddie.html"; };
+/* 一場都沒有（也沒在看作者的高爾夫球資料）：一行說明＋上下兩顆大鍵，和影片頁入口的「開相機錄／選影片」同一種（圖示＋標題＋一行小字；使用者 2026-12-18：「看作者的高爾夫球資料」就是範例，第一次來的人要一眼看懂） */
+const LICO = { av: '<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>', cad: '<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 21V3l11 4.5L6 12"/><path d="M3 21h8"/></svg>' };
+const lbig = (el, ico, title, sub) => { el.classList.add("lbig"); el.textContent = ""; const i = h("span", "lbico", el); i.innerHTML = ico; const t = h("span", "lbtx", el); h("b", "", t, title); if (sub) h("small", "", t, sub); return el; };
+DRAW.lempty = (sec, host) => { const b = h("div", "lfirst l0", host); h("p", "", b, "還沒有成績。先看作者的高爾夫球資料當範例，或用桿弟記第一場。"); const col = h("div", "lfc", b);
+  if (typeof AV !== "undefined") { const n = REPORT.avn && REPORT.avn.n; lbig(AV.button(col, "go", REPORT.page), LICO.av, AV.LABEL, n ? n + " 場真實紀錄・記一陣子之後會長這樣" : "真實紀錄・記一陣子之後會長這樣"); }
+  const a = lbig(h("a", "go2", col), LICO.cad, "用桿弟記第一場", "上場時用桿弟記，成績會出現在這裡"); a.href = "caddie.html"; };
 DRAW.lmine = (sec, host) => { const b = h("div", "lfirst lmine", host), row = h("div", "lfr", b), a = h("a", "go", row, "用桿弟記你的第一場 ›"); a.href = "caddie.html"; };

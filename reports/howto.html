@@ -194,11 +194,17 @@ header h1 .ver{flex-direction:column;justify-content:center;line-height:1.1;gap:
 .rsc.rsc9 .c b.b{font-size:17px;font-weight:900}
 /* 記完成績：右上角原本「＋第 N 桿」的位置變成「✎ 改成績」（次要按鍵：中性外框），下面只剩成績表（使用者 2026-12-18） */
 .cad-gps .cad-add.fix{background:var(--surface);color:var(--ink);border:2px solid var(--axis)}.cad-map .cad-gps .cad-add.fix b{font-size:30px}.cad-map .cad-gps .cad-add.fix span{font-size:16px}.cad-finb[hidden]{display:none!important}.cad-done .cad-wrap>.cad-side>.cad-gps>.cad-add{grid-column:1/-1}
-/* 成績頁沒有資料時的一行＋兩顆鍵、「再記 N 場就會出現」、看作者的資料（使用者 2026-12-18） */
+/* 成績頁沒有資料時的一行＋兩顆鍵、「再記 N 場就會出現」、看作者的高爾夫球資料（使用者 2026-12-18） */
 .lfirst{display:flex;flex-direction:column;gap:12px;padding:16px;margin:0 0 12px;border:1px dashed var(--axis);border-radius:14px;background:var(--surface)}.lfirst p{margin:0;font-size:17px;line-height:1.5;color:var(--ink);font-weight:600}.lfr{display:flex;flex-wrap:wrap;gap:10px}.lfr a,.lfr button{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 18px;border-radius:10px;border:1px solid var(--axis);background:var(--page);color:var(--ink);font:inherit;font-size:16px;font-weight:700;text-decoration:none;cursor:pointer}.lfr .go{background:var(--acc);border-color:var(--acc);color:#fff}.lfirst.lmine{margin-top:4px;border-style:solid}.lneed{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding:18px 16px;border:1px dashed var(--axis);border-radius:12px;background:var(--surface)}.lneed b{font-size:17px;color:var(--ink)}
 .av-top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 14px;margin:12px 0 4px;padding:12px 14px;border:2px solid #f59e0b;border-radius:14px;background:rgba(245,158,11,.12)}.av-t{display:flex;flex-direction:column;gap:2px}.av-t b{font-size:17px;color:var(--ink)}.av-t span{font-size:14px;color:var(--muted)}.av-back{min-height:48px;padding:0 20px;border-radius:12px;border:0;background:var(--acc);color:#fff;font:inherit;font-size:17px;font-weight:800;cursor:pointer}
 .av-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:6px 0;padding:4px 6px 4px 12px;border-radius:10px;background:rgba(245,158,11,.16);border:1px solid rgba(245,158,11,.6);font-size:13px;color:var(--ink)}.av-bar span{min-width:0;line-height:1.35}.av-bar button{flex:none;min-height:34px;padding:0 12px;border-radius:8px;border:1px solid var(--axis);background:var(--page);color:var(--ink);font:inherit;font-size:13px;font-weight:700;cursor:pointer}
 section#av,section#first,section#mine{background:none;border:0;padding:0;margin-top:10px;border-radius:0;box-shadow:none}.ab-av{margin-top:12px}.ab-av button{min-height:46px;padding:0 18px;border-radius:10px;border:1px solid var(--acc);background:var(--page);color:var(--acc-txt);font:inherit;font-size:16px;font-weight:700;cursor:pointer}.ab-av .on{display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-size:15px;color:var(--ink)}
+/* 成績一場都沒有：上下兩顆大鍵，和影片頁入口（開相機錄／選影片／暫存區）同一種：圖示＋標題＋一行小字（使用者 2026-12-18） */
+.lfirst.l0{border:0;background:none;padding:4px 0;gap:14px;max-width:640px}.lfc{display:flex;flex-direction:column;gap:12px}
+.lbig{display:flex;align-items:center;gap:14px;width:100%;min-height:84px;padding:14px 18px;margin:0;border-radius:18px;text-align:left;box-sizing:border-box;font:inherit;text-decoration:none;cursor:pointer;touch-action:manipulation;background:var(--surface);color:var(--ink);border:1.5px solid var(--border)}
+.lbig.go{background:var(--acc);color:#fff;border:0}.lbig:disabled{opacity:.7;cursor:default}
+.lbico{flex:0 0 52px;height:52px;border-radius:14px;display:grid;place-items:center;background:rgba(22,163,74,.13);color:var(--acc-txt)}.lbig.go .lbico{background:rgba(255,255,255,.18);color:#fff}
+.lbtx{display:flex;flex-direction:column;gap:3px;min-width:0}.lbtx b{font-size:20px;font-weight:800;line-height:1.3}.lbtx small{font-size:13px;font-weight:500;opacity:.8;line-height:1.4}
 #howto{background:none;border:0;padding:0;margin-top:4px;box-shadow:none}#howto>h2,#howto>details{display:none}
 .ht{--ac:#17a34a;max-width:1040px;margin:0 auto}
 .ht-top{display:flex;align-items:center;justify-content:space-between;margin:0 2px 6px}
@@ -385,7 +391,7 @@ section{padding:14px 12px 12px;margin-top:14px;border-radius:10px}section h2{fon
 <pattern id="pTree" width="22" height="22" patternUnits="userSpaceOnUse"><rect width="22" height="22" fill="#14351b"/><circle cx="6" cy="6" r="5.2" fill="#1f5128"/><circle cx="4.8" cy="4.8" r="2.4" fill="#2c6a35"/><circle cx="17" cy="16" r="5.6" fill="#1b4723"/><circle cx="15.8" cy="14.8" r="2.6" fill="#2a6332"/><circle cx="17" cy="4" r="3.2" fill="#193f20"/><circle cx="5" cy="17" r="3.4" fill="#1d4a25"/></pattern>
 </defs></svg><nav id="nav"></nav><main id="main"></main><p class="morelink"><a id="link"></a></p><p class="pmeta" id="meta"></p></div>
 <script>
-const REPORT = {"abbr": {"一號木桿": "1W", "三號木杆": "3W", "鐵木桿": "H", "6鐵": "6i", "7鐵": "7i", "8鐵": "8i", "9鐵": "9i", "P杆": "P", "A杆": "A", "54度": "54°", "60度": "60°", "Putter": "PT"}, "clubs": {"driver": "一號木桿", "fairway": "鐵木桿", "chip": "A杆", "sand": "54度"}, "meta": "v366・產生時間 2026-12-18 21:06", "ver": "366", "built": "12/18 21:06", "title": "MI 高球實驗室", "link": null, "success": 0.9, "recent_n": 10, "backup_days": 7, "sections": [{"id": "howto", "title": "這個網站能做什麼", "note": "", "kind": "howto", "data": {"cover": {"title": "MI 高球實驗室", "line": "記成績、幫你選桿、錄揮桿畫軌跡。\n打開網址就能用。", "points": ["不用下載、不用註冊", "資料只在你的手機，不上傳"]}, "cards": [{"key": "swing", "tag": "影片", "img": "howto/swing.jpg", "pain": "幫球友錄一大段，回家還要自己找、自己剪，也看不出球飛去哪。", "head": "錄一整段，每一桿自動剪好", "solve": "架好手機一直錄，按停止就把每一桿切出來，放進暫存區。", "hi": "打開「軌跡」畫出球的飛行線，估飛行距離、球速、起飛角；存成帶軌跡和片尾總表的影片，直接分享。", "steps": ["「開相機錄」，按錄影鍵開始，再按一次停止", "點左下角的縮圖看每一桿，不要的刪掉", "打開「軌跡」→「存檔」→「全部 N 桿」"], "img_d": "howto/swing_d.jpg"}, {"key": "caddie", "tag": "桿弟", "img": "howto/caddie.jpg", "pain": "上場記成績很麻煩；不知道該拿哪支桿，碰到水、沙坑也不知道怎麼避。", "head": "打完按「＋」，其他都幫你選好", "solve": "位置用手機 GPS 自動記，球桿、球位都先選好，通常按「確認」就好。", "hi": "照你的球桿距離（還沒有紀錄就用一般球友的），避開這洞的水和沙坑排好路線：每桿用哪支、「建議幾 ON」，打得到就標「拼」。", "steps": ["點左上的球場名稱，選球場和前後九", "打完一桿按「＋」→「確認」", "打完一洞按「記錄成績」，點幾 ON 幾推"], "tip": "打得到果嶺時，旗桿距離旁多寫果嶺「後／前」。", "img_d": "howto/caddie_d.jpg"}, {"key": "preview", "tag": "預覽", "img": "howto/preview.jpg", "pain": "沒打過的球場，站上發球台才知道哪裡有水。", "head": "出發前，在家把整場走一遍", "solve": "不在球場時桿弟是「預覽」：長按地圖任何一點，球就移過去，馬上看從那裡怎麼打。", "hi": "哪一洞開球不要拿一號木、哪一桿要放短，上場前就心裡有數。練習記的桿不算成績。", "steps": ["打開「桿弟」，右上角模式選「預覽」", "選球場，「上一洞／下一洞」換洞", "長按地圖放球，看右下的建議"], "img_d": "howto/preview_d.jpg"}, {"key": "rounds", "tag": "成績", "img": "howto/rounds.jpg", "pain": "成績寫在計分卡、記事本，事後還要自己整理。", "head": "記完一場，自動變成成績卡", "solve": "用桿弟記完，按「儲存這一場」，「成績」就多一張你自己的成績卡。", "hi": "每洞超出標準桿幾桿、推桿幾次，一眼看完。資料只存在你的手機，不上傳。", "steps": ["每一洞都按「記錄成績」記好", "點桿弟下方的計分卡 →「儲存這一場」", "到「成績」看你的成績卡"], "tip": "還沒有成績時，可以先按「看作者的資料」當範例。", "img_d": "howto/rounds_d.jpg"}, {"key": "clubs", "tag": "球桿距離", "img": "howto/clubs.jpg", "pain": "剛開始用，桿弟怎麼知道你每支桿打多遠？", "head": "沒有紀錄，也能馬上用", "solve": "內建一般球友的距離，打開就有建議；改成你自己的碼數，建議就跟著你。", "hi": "很少用的桿點一下標成「不用」，規劃就不會排它。設定記在這支手機。", "steps": ["桿弟右上角點模式（預覽／正式）", "「球桿距離」選「我設定的距離」", "「改距離 ›」調好碼數，按「確認」"], "img_d": "howto/clubs_d.jpg"}, {"key": "backup", "tag": "備份", "img": "howto/backup.jpg", "pain": "換手機、清掉瀏覽器資料，紀錄就不見了。", "head": "資料在你手上，一鍵備份", "solve": "所有紀錄只存在這支手機、不經過任何伺服器；在「關於」匯出一個備份檔。", "hi": "換手機時「匯入備份」就放回來，已經有的場次會合併、不會重複。", "steps": ["到「關於」→「資料與備份」", "按「匯出備份」，iPhone 選「儲存到檔案」", "新手機按「匯入備份」，選這個檔"], "tip": "影片不在備份檔裡，要留的請存到相簿。", "img_d": "howto/backup_d.jpg"}], "faq": [["錄到一半網頁跳掉了？", "重新打開「影片」，剛才那一段會自己放回暫存區。"], ["為什麼有一桿沒有軌跡？", "球被人擋住、太暗或飛出畫面，看不清楚就不畫，不給錯的數字。"], ["一段可以錄多久？", "最長 2 分鐘，到了自動停，可以馬上接著錄下一段。中間可以按「暫停」換下一位。"], ["上場怎麼最快打開桿弟？", "先把網站加到主畫面。iPhone 的「捷徑」App 新增一個捷徑，動作選「打開 URL」，網址填 webapp:// 加上桿弟這一頁的網址（例如 webapp://https://milai1102.github.io/mi_golf_task/reports/caddie.html）；再到設定 →「動作按鈕」選這個捷徑。之後長按動作按鈕就在桿弟上，打完按「＋」。"], ["怎麼放到手機主畫面當 App？", "iPhone：用 Safari 打開，按分享 →「加入主畫面」。Android：用 Chrome 打開，右上角選單 →「加到主畫面」。"]]}, "table": {"head": [], "rows": []}, "short": "這個網站能做什麼"}], "tabs": [["index.html", "成績"], ["caddie.html", "桿弟"], ["swing.html", "影片"], ["about.html", "關於"]], "tab": "about.html", "sub": [["index.html", "場次"], ["data.html", "數據"], ["courses.html", "球場"]], "subon": null, "page": "howto.html", "geo": {}, "photos": {}};
+const REPORT = {"abbr": {"一號木桿": "1W", "三號木杆": "3W", "鐵木桿": "H", "6鐵": "6i", "7鐵": "7i", "8鐵": "8i", "9鐵": "9i", "P杆": "P", "A杆": "A", "54度": "54°", "60度": "60°", "Putter": "PT"}, "clubs": {"driver": "一號木桿", "fairway": "鐵木桿", "chip": "A杆", "sand": "54度"}, "meta": "v366・產生時間 2026-12-18 21:06", "ver": "366", "built": "12/18 21:06", "title": "MI 高球實驗室", "link": null, "success": 0.9, "recent_n": 10, "backup_days": 7, "sections": [{"id": "howto", "title": "這個網站能做什麼", "note": "", "kind": "howto", "data": {"cover": {"title": "MI 高球實驗室", "line": "記成績、幫你選桿、錄揮桿畫軌跡。\n打開網址就能用。", "points": ["不用下載、不用註冊", "資料只在你的手機，不上傳"]}, "cards": [{"key": "swing", "tag": "影片", "img": "howto/swing.jpg", "pain": "幫球友錄一大段，回家還要自己找、自己剪，也看不出球飛去哪。", "head": "錄一整段，每一桿自動剪好", "solve": "架好手機一直錄，按停止就把每一桿切出來，放進暫存區。", "hi": "打開「軌跡」畫出球的飛行線，估飛行距離、球速、起飛角；存成帶軌跡和片尾總表的影片，直接分享。", "steps": ["「開相機錄」，按錄影鍵開始，再按一次停止", "點左下角的縮圖看每一桿，不要的刪掉", "打開「軌跡」→「存檔」→「全部 N 桿」"], "img_d": "howto/swing_d.jpg"}, {"key": "caddie", "tag": "桿弟", "img": "howto/caddie.jpg", "pain": "上場記成績很麻煩；不知道該拿哪支桿，碰到水、沙坑也不知道怎麼避。", "head": "打完按「＋」，其他都幫你選好", "solve": "位置用手機 GPS 自動記，球桿、球位都先選好，通常按「確認」就好。", "hi": "照你的球桿距離（還沒有紀錄就用一般球友的），避開這洞的水和沙坑排好路線：每桿用哪支、「建議幾 ON」，打得到就標「拼」。", "steps": ["點左上的球場名稱，選球場和前後九", "打完一桿按「＋」→「確認」", "打完一洞按「記錄成績」，點幾 ON 幾推"], "tip": "打得到果嶺時，旗桿距離旁多寫果嶺「後／前」。", "img_d": "howto/caddie_d.jpg"}, {"key": "preview", "tag": "預覽", "img": "howto/preview.jpg", "pain": "沒打過的球場，站上發球台才知道哪裡有水。", "head": "出發前，在家把整場走一遍", "solve": "不在球場時桿弟是「預覽」：長按地圖任何一點，球就移過去，馬上看從那裡怎麼打。", "hi": "哪一洞開球不要拿一號木、哪一桿要放短，上場前就心裡有數。練習記的桿不算成績。", "steps": ["打開「桿弟」，右上角模式選「預覽」", "選球場，「上一洞／下一洞」換洞", "長按地圖放球，看右下的建議"], "img_d": "howto/preview_d.jpg"}, {"key": "rounds", "tag": "成績", "img": "howto/rounds.jpg", "pain": "成績寫在計分卡、記事本，事後還要自己整理。", "head": "記完一場，自動變成成績卡", "solve": "用桿弟記完，按「儲存這一場」，「成績」就多一張你自己的成績卡。", "hi": "每洞超出標準桿幾桿、推桿幾次，一眼看完。資料只存在你的手機，不上傳。", "steps": ["每一洞都按「記錄成績」記好", "點桿弟下方的計分卡 →「儲存這一場」", "到「成績」看你的成績卡"], "tip": "還沒有成績時，可以先按「看作者的高爾夫球資料」當範例。", "img_d": "howto/rounds_d.jpg"}, {"key": "clubs", "tag": "球桿距離", "img": "howto/clubs.jpg", "pain": "剛開始用，桿弟怎麼知道你每支桿打多遠？", "head": "沒有紀錄，也能馬上用", "solve": "內建一般球友的距離，打開就有建議；改成你自己的碼數，建議就跟著你。", "hi": "很少用的桿點一下標成「不用」，規劃就不會排它。設定記在這支手機。", "steps": ["桿弟右上角點模式（預覽／正式）", "「球桿距離」選「我設定的距離」", "「改距離 ›」調好碼數，按「確認」"], "img_d": "howto/clubs_d.jpg"}, {"key": "backup", "tag": "備份", "img": "howto/backup.jpg", "pain": "換手機、清掉瀏覽器資料，紀錄就不見了。", "head": "資料在你手上，一鍵備份", "solve": "所有紀錄只存在這支手機、不經過任何伺服器；在「關於」匯出一個備份檔。", "hi": "換手機時「匯入備份」就放回來，已經有的場次會合併、不會重複。", "steps": ["到「關於」→「資料與備份」", "按「匯出備份」，iPhone 選「儲存到檔案」", "新手機按「匯入備份」，選這個檔"], "tip": "影片不在備份檔裡，要留的請存到相簿。", "img_d": "howto/backup_d.jpg"}], "faq": [["錄到一半網頁跳掉了？", "重新打開「影片」，剛才那一段會自己放回暫存區。"], ["為什麼有一桿沒有軌跡？", "球被人擋住、太暗或飛出畫面，看不清楚就不畫，不給錯的數字。"], ["一段可以錄多久？", "最長 2 分鐘，到了自動停，可以馬上接著錄下一段。中間可以按「暫停」換下一位。"], ["上場怎麼最快打開桿弟？", "先把網站加到主畫面。iPhone 的「捷徑」App 新增一個捷徑，動作選「打開 URL」，網址填 webapp:// 加上桿弟這一頁的網址（例如 webapp://https://milai1102.github.io/mi_golf_task/reports/caddie.html）；再到設定 →「動作按鈕」選這個捷徑。之後長按動作按鈕就在桿弟上，打完按「＋」。"], ["怎麼放到手機主畫面當 App？", "iPhone：用 Safari 打開，按分享 →「加入主畫面」。Android：用 Chrome 打開，右上角選單 →「加到主畫面」。"]]}, "table": {"head": [], "rows": []}, "short": "這個網站能做什麼"}], "tabs": [["index.html", "成績"], ["caddie.html", "桿弟"], ["swing.html", "影片"], ["about.html", "關於"]], "tab": "about.html", "sub": [["index.html", "場次"], ["data.html", "數據"], ["courses.html", "球場"]], "subon": null, "page": "howto.html", "geo": {}, "photos": {}};
 const NS = "http://www.w3.org/2000/svg";
 const el = (tag, attrs, parent, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; };
 const h = (tag, cls, parent, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; };
@@ -615,14 +621,14 @@ const MYR = (() => {
   const save = (date, short) => { if (!ready(date, short)) return false; const o = savedAll(); o[date + "|" + short] = new Date().toISOString(); try { localStorage.setItem(VK2, JSON.stringify(o)); } catch (e) {} return true; };
   return { sync, rowsAll, rowsOf, save, saved, ready, build, toRaw, stores, holeIdx, has, AK };
 })();
-/* 看作者的資料（使用者 2026-12-18）：作者自己真實、長期的紀錄當範例。
-   - 「關於 → 關於作者」和成績頁一場都沒有時的「看作者的資料」：下載網站上公開的 author_data.json（scripts/export_personal.py --public 產生），存在這台裝置（mi-av-data，存不下就只放這次開著的分頁），
-     打開 mi-av 這個開關。開著的時候成績四頁、桿弟的「依紀錄」讀作者的資料；每一頁最上面寫「正在看作者的資料」＋「回到原來的狀態」。
+/* 看作者的高爾夫球資料（使用者 2026-12-18）：作者自己真實、長期的紀錄當範例。
+   - 「關於 → 關於作者」和成績頁一場都沒有時的「看作者的高爾夫球資料」：下載網站上公開的 author_data.json（scripts/export_personal.py --public 產生），存在這台裝置（mi-av-data，存不下就只放這次開著的分頁），
+     打開 mi-av 這個開關。開著的時候成績四頁、桿弟的「依紀錄」讀作者的資料；每一頁最上面寫「正在看作者的高爾夫球資料」＋「回到原來的狀態」。
    - 只換讀的來源：這台裝置自己的資料（mi-hist、mi-caddie-*、mi-caddie-rounds…）一個字都不讀寫；桿弟記的桿照樣記在自己的紀錄裡。
    - 「回到原來的狀態」＝關掉開關、丟掉暫存的檔，不刪任何自己的資料。
    - 作者自己要把它變成自己的：「關於 → 匯入備份」選同一個檔（backup.js 認得 mi-golf-history）。 */
 const AV = (() => {
-  const K = "mi-av", KD = "mi-av-data", FILE = "author_data.json";
+  const K = "mi-av", KD = "mi-av-data", FILE = "author_data.json", LABEL = "看作者的高爾夫球資料";   /* 使用者 2026-12-18：只寫「作者的資料」不知道是什麼資料 */
   const J = s => { try { return JSON.parse(s); } catch (e) { return null; } };
   const flag = () => { try { return J(localStorage.getItem(K)); } catch (e) { return null; } };
   const raw = () => { let t = null; try { t = localStorage.getItem(KD); } catch (e) {} if (!t) try { t = sessionStorage.getItem(KD); } catch (e) {} return t; };
@@ -639,18 +645,18 @@ const AV = (() => {
     const ds = o.rounds.map(R => R && R.r && R.r[1]).filter(Boolean).sort(); if (!store(txt)) throw new Error("這台裝置存不下");
     try { localStorage.setItem(K, JSON.stringify({ on: 1, n: ds.length, first: ds[0] || "", last: ds[ds.length - 1] || "", at: o.exported || "" })); } catch (e) { throw new Error("這台裝置存不下"); }
     H = undefined; return ds.length; };
-  const start = async (btn, go) => { if (btn) { btn.disabled = true; btn.dataset.t = btn.textContent; btn.textContent = "下載中…"; }
-    try { await load(); location.href = go || "index.html"; } catch (e) { if (btn) { btn.disabled = false; btn.textContent = btn.dataset.t; } alert("作者的資料下載不了（" + e.message + "），請確認有網路再試一次"); } };
+  const start = async (btn, go) => { const lab = btn && (btn.querySelector("b") || btn), was = lab && lab.textContent; if (btn) { btn.disabled = true; lab.textContent = "下載中…"; }
+    try { await load(); location.href = go || "index.html"; } catch (e) { if (btn) { btn.disabled = false; lab.textContent = was; } alert("作者的資料下載不了（" + e.message + "），請確認有網路再試一次"); } };
   const stop = () => { try { localStorage.removeItem(K); localStorage.removeItem(KD); } catch (e) {} try { sessionStorage.removeItem(KD); } catch (e) {} H = null; location.reload(); };
-  /* 按鍵：看作者的資料（已經在看就不出現） */
-  const button = (host, cls, go) => { const b = h("button", cls || "av-go", host, "看作者的資料"); b.type = "button"; b.addEventListener("click", () => start(b, go)); return b; };
+  /* 按鍵：看作者的高爾夫球資料（已經在看就不出現） */
+  const button = (host, cls, go) => { const b = h("button", cls || "av-go", host, LABEL); b.type = "button"; b.addEventListener("click", () => start(b, go)); return b; };
   /* 成績四頁最上面（切換列正下方）：大的「回到原來的狀態」 */
-  const block = host => { const b = h("div", "av-top", host), t = h("div", "av-t", b); h("b", "", t, "正在看作者的資料"); const ex = extent(); if (ex) h("span", "", t, ex); const x = h("button", "av-back", b, "回到原來的狀態"); x.type = "button"; x.addEventListener("click", stop); return b; };
+  const block = host => { const b = h("div", "av-top", host), t = h("div", "av-t", b); h("b", "", t, "正在看作者的高爾夫球資料"); const ex = extent(); if (ex) h("span", "", t, ex); const x = h("button", "av-back", b, "回到原來的狀態"); x.type = "button"; x.addEventListener("click", stop); return b; };
   /* 其他頁：細的一條 */
-  const bar = () => { if (!on() || document.querySelector(".av-bar,.av-top")) return; const w = document.getElementById("main"); if (!w) return; const b = document.createElement("div"); b.className = "av-bar"; const t = h("span", "", b); h("b", "", t, "正在看作者的資料"); const ex = extent(); if (ex) h("span", "", t, "・" + ex); const x = h("button", "", b, "回到原來的狀態"); x.type = "button"; x.addEventListener("click", stop); w.before(b); };
+  const bar = () => { if (!on() || document.querySelector(".av-bar,.av-top")) return; const w = document.getElementById("main"); if (!w) return; const b = document.createElement("div"); b.className = "av-bar"; const t = h("span", "", b); h("b", "", t, "正在看作者的高爾夫球資料"); const ex = extent(); if (ex) h("span", "", t, "・" + ex); const x = h("button", "", b, "回到原來的狀態"); x.type = "button"; x.addEventListener("click", stop); w.before(b); };
   /* 開關開著、可是暫存的檔不見了（例如只放在分頁裡、分頁關掉了）：在背景重新下載一次再重新整理，下載不了就關掉開關 */
   const heal = () => { if (on() && !raw()) load().then(() => location.reload(), () => { try { localStorage.removeItem(K); } catch (e) {} }); };
-  return { on, hist, meta, extent, start, stop, button, block, bar, heal, K, KD };
+  return { on, hist, meta, extent, start, stop, button, block, bar, heal, K, KD, LABEL };
 })();
 if (typeof window !== "undefined") window.AV = AV;
 DRAW.avtop = (sec, host) => AV.block(host);
@@ -703,7 +709,7 @@ const LOCAL = (() => {
   const obj = (cols, a) => { const o = {}; cols.forEach((c, i) => { o[c] = a[i] === undefined ? null : a[i]; }); return o; };
   /* 一場＝{key, r, h, s, x}（欄位照 COLS）；mi-hist＝{v, at, rounds: {key: 一場（多一個 t：匯入的時間）}, cad} */
   const histOwn = () => { const o = J(HK, null); return o && o.rounds && typeof o.rounds === "object" ? o : { v: 1, rounds: {}, cad: null }; };
-  /* 看作者的資料（authorview.js，使用者 2026-12-18）：只換讀的來源，這台裝置自己的資料（mi-hist、桿弟記的場次）一個字都不動 */
+  /* 看作者的高爾夫球資料（authorview.js，使用者 2026-12-18）：只換讀的來源，這台裝置自己的資料（mi-hist、桿弟記的場次）一個字都不動 */
   const avOn = () => typeof AV !== "undefined" && AV.on() && !!AV.hist(), hist = () => (avOn() && AV.hist()) || histOwn();
   /* 匯入的歷史和桿弟記的合在一起：同一場（日期｜球場）兩邊都有時用匯入的（作者的伺服器已經把手錶和桿弟合併過） */
   const allRounds = () => { const H = hist(), out = {}; Object.values(H.rounds).forEach(R => { if (R && R.r) out[R.key] = R; });
@@ -1023,10 +1029,10 @@ if (typeof window !== "undefined") window.LOCAL = LOCAL;
   reg("caddie_model", caddie_model, D => Math.max(0, 1 - D.R.length));
 })();
 /* 把這台裝置上的資料（匯入的歷史＋桿弟記的場次，LOCAL.db()）算成各頁的圖，放進 REPORT.sections，boot.js 照常畫。
-   - 成績的四頁（REPORT.local）：網站本身沒有任何人的成績。一場都沒有時最上面一行「還沒有成績。先看作者的資料當範例，或用桿弟記第一場。」＋兩顆鍵（使用者 2026-12-18：不放編出來的範例卡片）；
+   - 成績的四頁（REPORT.local）：網站本身沒有任何人的成績。一場都沒有時最上面一行「還沒有成績。先看作者的高爾夫球資料當範例，或用桿弟記第一場。」＋上下兩顆大鍵（使用者 2026-12-18：不放編出來的範例卡片）；
      資料不夠的圖寫「再記 N 場就會出現」。
-   - 看作者的資料（authorview.js）時，讀的是作者的檔，最上面一塊「正在看作者的資料」＋「回到原來的狀態」，場次最下面「用桿弟記你的第一場」。
-   - 桿弟頁：有自己的紀錄（或正在看作者的資料）就把「依紀錄」的模型換成算出來的（LOCAL.caddieModel，和 Python 的 caddie_model 同一套）；沒有的人照舊只有「我設定的距離」。 */
+   - 看作者的高爾夫球資料（authorview.js）時，讀的是作者的檔，最上面一塊「正在看作者的高爾夫球資料」＋「回到原來的狀態」，場次最下面「用桿弟記你的第一場」。
+   - 桿弟頁：有自己的紀錄（或正在看作者的高爾夫球資料）就把「依紀錄」的模型換成算出來的（LOCAL.caddieModel，和 Python 的 caddie_model 同一套）；沒有的人照舊只有「我設定的距離」。 */
 (() => {
   if (typeof REPORT === "undefined" || typeof LOCAL === "undefined") return;
   const MIN_CLUB = 10, MIN_ROUNDS = 3, MIN_E = 10;
@@ -1062,12 +1068,16 @@ if (typeof window !== "undefined") window.LOCAL = LOCAL;
     if (id === "rounds" && !n) return;
     const need = S ? S.need(D) : 1; if (need > 0) { out.push(Object.assign(base, { kind: "need", need })); return; }
     try { const sec = S.f(D, REPORT.targets || {}); sec.short = NS[id] || sec.title; out.push(sec); } catch (e) { console.error(id, e); out.push(Object.assign(base, { kind: "need", need: 0 })); } });
-  if (av && REPORT.page === "index.html") out.push(Object.assign({ id: "mine", title: "", short: "", kind: "lmine" }, X));   /* 看作者的資料時：場次最下面一顆，馬上可以開始記自己的 */
+  if (av && REPORT.page === "index.html") out.push(Object.assign({ id: "mine", title: "", short: "", kind: "lmine" }, X));   /* 看作者的高爾夫球資料時：場次最下面一顆，馬上可以開始記自己的 */
   REPORT.sections = out;
 })();
 DRAW.need = (sec, host) => { const b = h("div", "lneed", host); h("b", "", b, sec.need ? `再記 ${sec.need} 場就會出現` : "場次還不夠，這張圖算不出來"); };
-/* 一場都沒有（也沒在看作者的資料）：一行說明＋兩顆鍵（使用者 2026-12-18：「看作者的資料」就是範例，第一次來的人要一眼看懂） */
-DRAW.lempty = (sec, host) => { const b = h("div", "lfirst", host); h("p", "", b, "還沒有成績。先看作者的資料當範例，或用桿弟記第一場。"); const row = h("div", "lfr", b); if (typeof AV !== "undefined") AV.button(row, "go", REPORT.page); const a = h("a", "go2", row, "用桿弟記第一場 ›"); a.href = "caddie.html"; };
+/* 一場都沒有（也沒在看作者的高爾夫球資料）：一行說明＋上下兩顆大鍵，和影片頁入口的「開相機錄／選影片」同一種（圖示＋標題＋一行小字；使用者 2026-12-18：「看作者的高爾夫球資料」就是範例，第一次來的人要一眼看懂） */
+const LICO = { av: '<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>', cad: '<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 21V3l11 4.5L6 12"/><path d="M3 21h8"/></svg>' };
+const lbig = (el, ico, title, sub) => { el.classList.add("lbig"); el.textContent = ""; const i = h("span", "lbico", el); i.innerHTML = ico; const t = h("span", "lbtx", el); h("b", "", t, title); if (sub) h("small", "", t, sub); return el; };
+DRAW.lempty = (sec, host) => { const b = h("div", "lfirst l0", host); h("p", "", b, "還沒有成績。先看作者的高爾夫球資料當範例，或用桿弟記第一場。"); const col = h("div", "lfc", b);
+  if (typeof AV !== "undefined") { const n = REPORT.avn && REPORT.avn.n; lbig(AV.button(col, "go", REPORT.page), LICO.av, AV.LABEL, n ? n + " 場真實紀錄・記一陣子之後會長這樣" : "真實紀錄・記一陣子之後會長這樣"); }
+  const a = lbig(h("a", "go2", col), LICO.cad, "用桿弟記第一場", "上場時用桿弟記，成績會出現在這裡"); a.href = "caddie.html"; };
 DRAW.lmine = (sec, host) => { const b = h("div", "lfirst lmine", host), row = h("div", "lfr", b), a = h("a", "go", row, "用桿弟記你的第一場 ›"); a.href = "caddie.html"; };
 DRAW.heat = (sec, host) => {
   const d = sec.data, W = wide(host, 560, 640), rh = 50, m = { l: 118, r: 16, t: 34, b: 62 }, H = m.t + rh * d.rows.length + m.b;
@@ -2016,7 +2026,7 @@ DRAW.plan = (sec, host) => {
 const MIBK = (() => {
   const APP = "mi-golf-backup", FMT = 1, LAST = "mi-backup-last", STATE = "mi-backup-state", DAY = 86400000;
   /* 不包的鍵：只對今天有效的狀態、這台裝置自己的暫存、除錯用的；其他 mi-* 一律包（之後新加的設定自動帶到） */
-  const SKIP = { "mi-av": "正在看作者的資料（只是讀的來源，不是自己的資料）", "mi-av-data": "作者的資料暫存（網站上就有）", "mi-backup-last": "備份本身的時間（這台裝置的）", "mi-backup-state": "提醒的狀態（這台裝置的）", "mi-backup-ask": "問過的紀錄",
+  const SKIP = { "mi-av": "正在看作者的高爾夫球資料（只是讀的來源，不是自己的資料）", "mi-av-data": "作者的資料暫存（網站上就有）", "mi-backup-last": "備份本身的時間（這台裝置的）", "mi-backup-state": "提醒的狀態（這台裝置的）", "mi-backup-ask": "問過的紀錄",
     "mi-caddie": "上次看的球場和洞（今天的狀態）", "mi-last-page": "這台裝置上次看的那一頁（重開 App 回到那一頁）", "mi-gps-last": "這台裝置最後一次的定位", "mi-gps-ok": "這台裝置給過定位權限", "mi-caddie-mode": "今天的模式", "mi-caddie-force": "今天手動選的洞", "mi-caddie-start": "今天從第幾洞開打", "mi-caddie-round": "今天選的場次", "mi-caddie-combo": "今天的前後九",
     "mi-caddie-view": "預覽的練習紀錄（不算成績）", "mi-caddie-track": "舊版暫存", "mi-caddie-sim": "舊版暫存",
     "mi-res": "上次看的成績分頁", "mi-persist": "瀏覽器同不同意保留資料（這台裝置的）",
@@ -2180,7 +2190,7 @@ function render() {
     const host = h("div", "chart", s);
     if (!DRAW[sec.kind]) { host.textContent = "場次還不夠，這一頁的統計算不出來。多打幾場再回來看。"; } else { try { DRAW[sec.kind](sec, host); } catch (e) { host.textContent = sec.kind === "caddie" ? "桿弟需要更多場次的擊球紀錄才能給建議（大約 5 場以上）。" : "這張圖畫不出來（資料不足）"; console.error(sec.id, e); } }
     if (host.classList.contains("scroll")) { const hint = h("div", "hint", null, "↔ 可左右滑動"); host.before(hint); }
-    if (sec.kind === "caddie" || sec.kind === "swing" || sec.kind === "about" || sec.kind === "need" || sec.kind === "avtop" || sec.kind === "lempty" || sec.kind === "lmine") continue;   /* 「再記 N 場」、看作者的資料、一場都沒有的提示沒有數字表 */
+    if (sec.kind === "caddie" || sec.kind === "swing" || sec.kind === "about" || sec.kind === "need" || sec.kind === "avtop" || sec.kind === "lempty" || sec.kind === "lmine") continue;   /* 「再記 N 場」、看作者的高爾夫球資料、一場都沒有的提示沒有數字表 */
     const det = h("details", "", s); h("summary", "", det, sec.table.head.length ? "數字表與計算方式" : "說明"); h("p", "note", det, sec.note);
     const t = h("table", "", det), hr = h("tr", "", t);
     sec.table.head.forEach(label => h("th", "", hr, label));
@@ -2188,7 +2198,7 @@ function render() {
   }
 }
 render();
-try { if (typeof AV !== "undefined") AV.bar(); } catch (e) {}   /* 看作者的資料時，成績以外的頁最上面一條細的（成績四頁是 local_ui.js 放的那一塊） */
+try { if (typeof AV !== "undefined") AV.bar(); } catch (e) {}   /* 看作者的高爾夫球資料時，成績以外的頁最上面一條細的（成績四頁是 local_ui.js 放的那一塊） */
 let rt, lastW = innerWidth;   // 手機捲動時網址列收合也會觸發 resize，只有寬度真的變了才重畫
 addEventListener("resize", () => { if (innerWidth === lastW || document.querySelector(".sw-wrap")) return; lastW = innerWidth; clearTimeout(rt); rt = setTimeout(render, 150); });
 try { if (navigator.storage && navigator.storage.persist) navigator.storage.persisted().then(p => p ? true : navigator.storage.persist()).then(p => { try { localStorage.setItem("mi-persist", p ? "1" : "0"); } catch (e) {} }).catch(() => {}); } catch (e) {}   /* 所有頁：向瀏覽器要求這個網站的資料不要自動清（桿弟設定與紀錄、影片庫），使用者 2026-12-16 */

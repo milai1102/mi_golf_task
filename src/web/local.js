@@ -47,7 +47,7 @@ const LOCAL = (() => {
   const obj = (cols, a) => { const o = {}; cols.forEach((c, i) => { o[c] = a[i] === undefined ? null : a[i]; }); return o; };
   /* 一場＝{key, r, h, s, x}（欄位照 COLS）；mi-hist＝{v, at, rounds: {key: 一場（多一個 t：匯入的時間）}, cad} */
   const histOwn = () => { const o = J(HK, null); return o && o.rounds && typeof o.rounds === "object" ? o : { v: 1, rounds: {}, cad: null }; };
-  /* 看作者的資料（authorview.js，使用者 2026-12-18）：只換讀的來源，這台裝置自己的資料（mi-hist、桿弟記的場次）一個字都不動 */
+  /* 看作者的高爾夫球資料（authorview.js，使用者 2026-12-18）：只換讀的來源，這台裝置自己的資料（mi-hist、桿弟記的場次）一個字都不動 */
   const avOn = () => typeof AV !== "undefined" && AV.on() && !!AV.hist(), hist = () => (avOn() && AV.hist()) || histOwn();
   /* 匯入的歷史和桿弟記的合在一起：同一場（日期｜球場）兩邊都有時用匯入的（作者的伺服器已經把手錶和桿弟合併過） */
   const allRounds = () => { const H = hist(), out = {}; Object.values(H.rounds).forEach(R => { if (R && R.r) out[R.key] = R; });
