@@ -78,8 +78,11 @@ async def main(base, theme):
         await pg.click(".cad-add"); await pg.wait_for_timeout(700)
         y = await pg.evaluate("()=>{const b=document.querySelector('.cad-sheet .box');return b.getBoundingClientRect().bottom+scrollY}")
         await shot(pg, "caddie" + sfx + ".jpg", y - H)                                     # 下半：球桿已選好建議的那支＋「確認」
-        # 預覽：長按地圖把球放到球道中間，看右下的建議
+        # 動作按鈕：長按後直接打開的桿弟畫面（頁籤下面的桿弟第一屏）
+        if theme == "dark": await pg.evaluate("()=>localStorage.setItem('mi-theme-cad','dark')")   # 桿弟預設淺色，深色那一套要另外指定
         await pg.reload(); await pg.wait_for_timeout(1800)
+        await shot(pg, "action" + sfx + ".jpg", await pg.evaluate(top) + 4)
+        # 預覽：長按地圖把球放到球道中間，看右下的建議
         m = await pg.locator(".cad-map").bounding_box()
         await pg.mouse.move(m["x"] + m["width"] * 0.42, m["y"] + m["height"] * 0.5); await pg.mouse.down(); await pg.wait_for_timeout(700); await pg.mouse.up(); await pg.wait_for_timeout(900)
         await shot(pg, "preview" + sfx + ".jpg", m["y"] + m["height"] - H)

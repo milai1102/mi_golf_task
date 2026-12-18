@@ -3,8 +3,6 @@ DRAW.howto = (sec, host) => {
   const d = sec.data || {}, cards = d.cards || [], N = cards.length + 2;
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const box = h("div", "ht", host);
-  const top = h("div", "ht-top", box), back = h("a", "ht-back", top, "‹ 關於"); back.href = "about.html";
-  const cnt = h("span", "ht-cnt", top);
   const stage = h("div", "ht-stage", box);
   const prev = h("button", "ht-arr prev", stage, "‹"), track = h("div", "ht-track", stage), next = h("button", "ht-arr next", stage, "›");
   prev.type = next.type = "button"; prev.setAttribute("aria-label", "上一張"); next.setAttribute("aria-label", "下一張");
@@ -34,16 +32,14 @@ DRAW.howto = (sec, host) => {
   });
   const cf = slide("ht-faq"); h("h3", "ht-head", cf, "常見問題");
   const dl = h("dl", "ht-qa", cf); (d.faq || []).forEach(([q, a]) => { h("dt", "", dl, q); h("dd", "", dl, a); });
-  const fb = h("a", "ht-done", cf, "回到「關於」"); fb.href = "about.html";
-  const nav = h("div", "ht-nav", box), dots = h("div", "ht-dots", nav), nb = h("button", "ht-next", nav); nb.type = "button";
+  const nav = h("div", "ht-nav", box), dots = h("div", "ht-dots", nav), nb = h("a", "ht-back", nav, "‹ 返回"); nb.href = "about.html";
   const dl2 = slides.map((s, i) => { const b = h("button", "", dots); b.type = "button"; b.setAttribute("aria-label", "第 " + (i + 1) + " 張"); b.addEventListener("click", () => go(i)); return b; });
   let cur = -1;
   const at = () => { const x = track.scrollLeft; let k = 0, bd = 1e9; slides.forEach((s, i) => { const v = Math.abs(s.offsetLeft - track.offsetLeft - x); if (v < bd) { bd = v; k = i; } }); return k; };
-  const paint = k => { if (k === cur) return; cur = k; cnt.textContent = (k + 1) + " / " + N; dl2.forEach((b, i) => { b.classList.toggle("on", i === k); b.setAttribute("aria-current", i === k ? "true" : "false"); }); prev.disabled = k === 0; next.disabled = k === N - 1; nb.textContent = k === 0 ? "開始看 ›" : k === N - 1 ? "回到第一張" : "下一張 ›"; slides.forEach((s, i) => s.setAttribute("aria-hidden", i === k ? "false" : "true")); };
+  const paint = k => { if (k === cur) return; cur = k; dl2.forEach((b, i) => { b.classList.toggle("on", i === k); b.setAttribute("aria-current", i === k ? "true" : "false"); }); prev.disabled = k === 0; next.disabled = k === N - 1; slides.forEach((s, i) => s.setAttribute("aria-hidden", i === k ? "false" : "true")); };
   const go = k => { k = Math.max(0, Math.min(N - 1, k)); track.scrollTo({ left: slides[k].offsetLeft - track.offsetLeft, behavior: calm ? "auto" : "smooth" }); paint(k); };
   let tm = 0; track.addEventListener("scroll", () => { clearTimeout(tm); tm = setTimeout(() => paint(at()), 60); }, { passive: true });
   prev.addEventListener("click", () => go(cur - 1)); next.addEventListener("click", () => go(cur + 1));
-  nb.addEventListener("click", () => go(cur === N - 1 ? 0 : cur + 1));
   document.addEventListener("keydown", e => { if (e.altKey || e.ctrlKey || e.metaKey || /INPUT|TEXTAREA|SELECT/.test((e.target || {}).tagName || "")) return; if (document.querySelector(".ht-zoom")) { if (e.key === "Escape") document.querySelector(".ht-zoom").remove(); return; } if (e.key === "ArrowRight") { e.preventDefault(); go(cur + 1); } else if (e.key === "ArrowLeft") { e.preventDefault(); go(cur - 1); } });
   const k0 = Math.max(0, cards.findIndex(c => "#" + c.key === location.hash) + 1);
   paint(0); if (k0) requestAnimationFrame(() => go(k0));
