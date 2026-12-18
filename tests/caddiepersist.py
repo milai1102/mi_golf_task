@@ -13,7 +13,7 @@ def check(name, cond, extra=""):
     ok.append(bool(cond)); print(("OK  " if cond else "BAD ") + name, "" if cond else extra)
 rep = open(R0 + 'reports/caddie.html', encoding='utf-8').read(); D = json.JSONDecoder().raw_decode(rep[rep.index('const REPORT = ') + 15:])[0]
 D = __import__("cadlib").fill(D)   # 桿弟用球場簡圖時，球場資料從 data/course_model 轉（tests/cadlib.py）
-D = __import__("cadlib").author_model(D)   # 公開網站的桿弟頁沒有作者的球桿樣本（PR #360）：照原本的算法算回來，瀏覽器用「看作者的資料」
+D = __import__("cadlib").author_model(D)   # 公開網站的桿弟頁沒有作者的球桿樣本（PR #360）：照原本的算法算回來，瀏覽器用「看作者的高爾夫球資料」
 sec = [x for x in D['sections'] if x.get('kind') == 'caddie'][0]; DATA = sec['data']
 IDX = lambda sh: [k for k, C in enumerate(DATA) if C['short'] == sh]
 ST = "()=>({c:document.querySelector('.cad-course').textContent.replace('▾',''),h:document.querySelector('.cad-hole .hn b').textContent,m:document.querySelector('.cad-mode').textContent,seg:[...document.querySelectorAll('.cad-seg button.on')].map(b=>b.textContent).join(','),ph:localStorage.getItem('mi-caddie-photo'),ref:(window.__cadRef()||{}).use,sv:JSON.parse(localStorage.getItem('mi-caddie')||'null')})"

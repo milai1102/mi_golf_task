@@ -54,6 +54,11 @@ def main():
         try: CC = my_course_table({"data": model_cad(CMI)})
         except Exception as e: skipped.append(f"caddie.html：my_course_table（{type(e).__name__}: {e}）")
     if LOCAL_ON and CAD: CAD = public_caddie(CAD)                           # 新版：桿弟頁只留球場（輪廓、發球台、旗桿、路線）和引擎的預設表，拿掉作者每一桿的位置和各桿的樣本
+    AVN = {}                                                                 # 成績一場都沒有時「看作者的高爾夫球資料」那顆鍵的小字：作者的檔有幾場（使用者 2026-12-18）
+    try:
+        _ds = sorted(R["r"][1] for R in json.load(open(os.path.join(os.path.dirname(OUT), "author_data.json"), encoding="utf-8"))["rounds"])
+        if _ds: AVN = {"n": len(_ds), "last": _ds[-1]}
+    except Exception: pass
     for fname, title, sections, link, tab in pages:
         secs = []
         LOCALP = LOCAL_ON and fname in ("index.html", "data.html", "more.html", "courses.html")   # 新版：這幾頁的圖全部在瀏覽器裡算（src/web/local_ui.js 照 REPORT.page 放進來）
@@ -68,6 +73,7 @@ def main():
         for x in secs: x["short"] = NAV_SHORT.get(x["id"], x["title"])          # 導覽列只放簡稱，不放說明
         report = {"abbr": ABBR, "clubs": {"driver": DRIVER, "fairway": FAIRWAY, "chip": CHIP_CLUB, "sand": SAND_CLUB}, "meta": meta, "ver": ver, "built": f"{datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8))):%m/%d %H:%M}", "title": title, "link": link, "success": SUCCESS, "recent_n": RECENT_N, "backup_days": int(CFG.get("backup_days", 7)), "sections": secs, "tabs": tabs, "tab": "index.html" if fname in RES_ON else tab, "sub": RES, "subon": RES_ON.get(fname), "page": fname, "geo": (GCAD if any(x["kind"] == "caddie" for x in secs) else GEO) if any(x["kind"] in ("roundlist", "courses", "caddie") for x in secs) else {}, "photos": PHOTOS if any(x["kind"] == "caddie" for x in secs) else {}}
         if CC and any(x["kind"] in ("roundlist", "caddie") for x in secs): report["cc"] = CC
+        if LOCALP and AVN: report["avn"] = AVN
         if CADDIE_SRC == "model" and any(x["kind"] == "caddie" for x in secs): report.update(cm=CMI, geo={}, photos={}, mig=mig_anchors())   # 空拍圖不隨網站附帶：使用者在桿弟「下載空拍圖」才存到手機
         if LOCALP:
             report["local"] = 1; report["navshort"] = NAV_SHORT; TG = CFG.get("targets")
