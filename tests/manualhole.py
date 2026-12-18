@@ -56,7 +56,7 @@ async def main():
         if c:
             await pg.mouse.move(c[0], c[1]); await pg.mouse.down()
             for k in range(1, 8): await pg.mouse.move(c[0] + k * 6, c[1] - k * 4); await pg.wait_for_timeout(30)
-            await pg.mouse.up(); await pg.wait_for_timeout(800)
+            await pg.mouse.up(); await pg.wait_for_timeout(400); await pg.click(".cad-msg .cad-dragq"); await pg.wait_for_timeout(600)   # 拖完要按「確認」
         s2 = (await st()).get("楊梅|0|1", {}).get("s", [])
         check("拖圈改位置", c and len(s2) == 4 and s2[2]["p"] != s[2]["p"] and s2[0]["p"] == p0, (c, s2[2]["p"] if len(s2) > 2 else None))
         await pg.screenshot(path=O + "4drag.png")

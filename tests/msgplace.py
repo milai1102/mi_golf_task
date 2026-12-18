@@ -31,6 +31,14 @@ async def main():
             await pg.mouse.move(*c); await pg.mouse.down()
             for k in range(1, 8): await pg.mouse.move(c[0] + k * 4, c[1] + k * 2); await pg.wait_for_timeout(30)
             await pg.mouse.up(); await pg.wait_for_timeout(250)
+            q = (await M.inner_text()).replace("\n", "/"); print(" 放開後問：", q); ok &= "移到這裡" in q   # 拖圈放開先問（2026-12-18：不小心拖到不能默默改）
+            if i == 2:   # 第 3 桿按「復原」：回到原位
+                await pg.click(".cad-msg .askb:not(.ok)"); await pg.wait_for_timeout(300); c2 = await circ(i)
+                print(" 復原後位置差", round(c2[0] - c[0]), round(c2[1] - c[1])); ok &= abs(c2[0] - c[0]) < 2 and abs(c2[1] - c[1]) < 2
+                await pg.mouse.move(*c); await pg.mouse.down()
+                for k in range(1, 8): await pg.mouse.move(c[0] + k * 4, c[1] + k * 2); await pg.wait_for_timeout(30)
+                await pg.mouse.up(); await pg.wait_for_timeout(250)
+            await pg.click(".cad-msg .cad-dragq"); await pg.wait_for_timeout(200)
             st = await state(f"drag{i+1}"); print(st); ok &= st[1] == "" and any("已更新" in x for x in st[2])
             await pg.screenshot(path=f"{O}{sch}{W}_drag{i+1}.png")
             await pg.wait_for_timeout(2300); n = await pg.locator(".cad-tag").count(); print(" tag after 2.3s:", n); ok &= n == 0
