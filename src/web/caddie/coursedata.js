@@ -70,6 +70,38 @@ const CD = (() => {
     return { H, g };
   };
 
+  /* 示意洞照 shape 行彎（2026-12-19，docs/guide/course_model.md「shape 行」）：沒有座標、只有網路上找到的形狀（狗腿方向、轉折碼數、水和沙坑在哪一側幾碼）。
+     只改路線、球道、範圍、兩側樹林，並放上水、沙坑；果嶺、圖框、旗桿和發球台的位置不動。碼數是離發球台的距離，換成沿路線的比例。 */
+  const schBend = (sc, a) => {
+    const H = sc.H, g = sc.g, k = H.k, yp = v => v / k, X = 365, YP = 110, YT = 650, yd = H.yd; if (!a) return;
+    const dog = a.dogleg || "N", turns = String(a.turn || "").split(",").filter(Boolean).map(Number), pts = [[X, YT]];
+    const sg = dog === "L" ? [1] : dog === "R" ? [-1] : dog === "LR" ? [1, -1] : dog === "RL" ? [-1, 1] : [];
+    sg.forEach((d, i) => { const t = turns[i] || (sg.length === 2 ? yd * (i ? 0.7 : 0.4) : yd * 0.55); pts.push([X + d * yp(Math.min(0.18 * yd, 60)), YT - 540 * Math.min(0.9, Math.max(0.15, t / yd))]); });
+    pts.push([X, YP]); if (pts.length === 2 && !Object.keys(a).some(q => /^(water|sand)$/.test(q))) return;
+    const seg = []; let len = 0; for (let i = 1; i < pts.length; i++) { const dx = pts[i][0] - pts[i - 1][0], dy = pts[i][1] - pts[i - 1][1], d = Math.hypot(dx, dy); seg.push([len, d, pts[i - 1], dx / d, dy / d]); len += d; }
+    const at = s => { const z = s <= 0 ? seg[0] : (seg.find(q => s <= q[0] + q[1]) || seg[seg.length - 1]), t = s - z[0]; return [z[2][0] + z[3] * t, z[2][1] + z[4] * t, z[3], z[4]]; };
+    const lat = (s, d) => { const [x, y, ux, uy] = at(s); return [Math.round(x + uy * d), Math.round(y - ux * d)]; };
+    const strip = (s0, s1, d0, d1) => { const A = [], B = []; for (let s = s0; ; s = Math.min(s1, s + yp(10))) { A.push(lat(s, d0)); B.push(lat(s, d1)); if (s >= s1) break; } return A.concat(B.reverse()); };
+    const par = H.par; if (pts.length > 2) {
+      g.outline = [strip(-yp(18), len + yp(26), yp(-46), yp(46))];
+      if (par >= 4) { const s0 = Math.max(yp(par === 5 ? 150 : 110), len / 3); g.fairway = [strip(s0, len - yp(24), yp(-16), yp(16))]; }
+      g.tree = [strip(-yp(12), len + yp(20), yp(26), yp(66)), strip(-yp(12), len + yp(20), yp(-66), yp(-26))]; g.tree.forEach(pl => { pl.dens = 0.85; });
+    }
+    const spot = (kind, part) => {
+      const m = /^([A-Z]+)(?::(\d+(?:-\d+)?|g))?$/.exec(part); if (!m) return null; const sd = m[1], q = m[2];
+      const oval = (c, ux, uy, ra, rb) => Array.from({ length: 14 }, (_, i) => { const t = i / 14 * 2 * Math.PI, u = Math.cos(t) * ra, v = Math.sin(t) * rb; return [Math.round(c[0] + ux * u + uy * v), Math.round(c[1] + uy * u - ux * v)]; });
+      const rb = yp(kind === "water" ? 11 : 8);
+      if (sd[0] === "G") { const c0 = at(len), off = { GL: [0, 20], GR: [0, -20], GF: [-18, 0], GB: [18, 0], G: [0, 22] }[sd]; if (!off) return null; const c = [c0[0] + c0[2] * yp(off[0]) + c0[3] * yp(off[1]), c0[1] + c0[3] * yp(off[0]) - c0[2] * yp(off[1])]; return oval(c, c0[2], c0[3], yp(10), rb); }
+      if (!q || q === "g") return null; const [lo, hi] = q.split("-").map(Number), a0 = Math.min(lo, hi || lo), a1 = Math.max(lo, hi || lo), mid = Math.min(0.97, Math.max(0.03, (a0 + a1) / 2 / yd)) * len, ra = yp(Math.min(40, Math.max(12, (a1 - a0) / 2)));
+      const c = at(mid), d = sd === "L" ? 24 : sd === "R" ? -24 : 0, cc = lat(mid, d);
+      if (sd === "X") return strip(mid - ra, mid + ra, yp(-20), yp(20));
+      return oval(cc, c[2], c[3], ra, rb);
+    };
+    ["water", "sand"].forEach(kind => { const pl = String(a[kind] || "").split(",").map(x => spot(kind, x)).filter(Boolean); if (pl.length) g[kind] = (g[kind] || []).concat(pl); });
+    if (pts.length > 2) H.path = pts.map(q => [Math.round(q[0]), Math.round(q[1])]);
+    H.shp = 1;
+  };
+
   /* 沿一條折線（公尺座標）兩側各 w 公尺的帶子，從 s0 到 s1 公尺 */
   const band = (pl, w, s0, s1) => {
     const seg = []; let tot = 0; for (let i = 1; i < pl.length; i++) { const d = Math.hypot(pl[i][0] - pl[i - 1][0], pl[i][1] - pl[i - 1][1]); seg.push([tot, d, pl[i - 1], pl[i]]); tot += d; }
@@ -106,7 +138,7 @@ const CD = (() => {
           const o = band(pl, par === 3 ? 30 : 40, -15, tot + 25); if (o) { g.outline = [o.map(q => rnd(P(back(q))))]; H.inf = (H.inf || 0) | 1; }
           if (!g.fairway && par >= 4) { const f = band(pl, 15, Math.max(par === 5 ? 150 : 110, tot / 3), tot - 22); if (f) { g.fairway = [f.map(q => rnd(P(back(q))))]; H.inf = (H.inf || 0) | 2; } }
         }
-      } else { const sc = schHole(Hm.n, Hm.par, card || tyd, fr0 ? fr0.c : null); H = sc.H; Object.assign(g, sc.g); }
+      } else { const sc = schHole(Hm.n, Hm.par, card || tyd, fr0 ? fr0.c : null), sh = one("shape"); if (sh) schBend(sc, sh.attrs); H = sc.H; Object.assign(g, sc.g); }
       if (!H) return;
       Ly.holes.push(H); geo[Ly.cid] = geo[Ly.cid] || {}; geo[Ly.cid][String(H.h)] = g;
     });

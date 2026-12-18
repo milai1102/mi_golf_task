@@ -66,7 +66,7 @@ shape dogleg=R turn=230 water=L:180-220 sand=R:240-260,GF | web mid | 球場官�
 | `turn` | 轉折點離發球台約幾碼（雙狗腿用逗號寫兩個） |
 | `water` `sand` `ob` `trees` | 逗號分隔的項目，`側:起-迄` 或 `側:碼` 或 `側:g`。側：`L` 左、`R` 右、`C` 球道中間、`X` 橫跨球道、`G` 果嶺旁（`GL` 左、`GR` 右、`GF` 前、`GB` 後）；碼數是離中間那個發球台的距離 |
 
-只寫有出處的；不知道就省略，不猜。輸入檔 `data/course_model/_shape/<簡稱>.txt`，一行一洞（`<區或-> <洞> 屬性… | 來源 可信度 | 備註`），`scripts/course_model/shape.py` 就地寫進球場檔（`build.py` 的 `finish()` 也會套）。解析器（`fmt.py`）認得這一行；桿弟頁的 `coursedata.js` 把它當一般項目放著、沒有座標，不影響畫圖。**沒有位置的洞要畫示意洞時照這一行彎**。補不齊的洞列在 `docs/guide/course_gaps.md`。
+只寫有出處的；不知道就省略，不猜。輸入檔 `data/course_model/_shape/<簡稱>.txt`，一行一洞（`<區或-> <洞> 屬性… | 來源 可信度 | 備註`），`scripts/course_model/shape.py` 就地寫進球場檔（`build.py` 的 `finish()` 也會套）。解析器（`fmt.py`）認得這一行；桿弟頁的 `coursedata.js`：有位置的洞不看它；**沒有位置的洞畫示意洞時照這一行彎**（`schBend`：狗腿在轉折碼數轉 25–35°，水、沙坑放在指定那一側）。補不齊的洞列在 `docs/guide/course_gaps.md`。
 
 ### 來源與可信度
 
