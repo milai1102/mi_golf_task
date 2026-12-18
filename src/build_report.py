@@ -10,7 +10,7 @@ from report.pages import *          # 各頁的區塊（report/ 底下的模組�
 from report.swing import section_swing, SWING_ON
 from report.about import section_about, ABOUT_ON
 from report.howto import section_howto
-from report.coursedata import course_index, model_cad, CADDIE_SRC   # 桿弟的球場改用球場簡圖（data/course_model/），caddie_src: "old" 照舊
+from report.coursedata import course_index, model_cad, mig_anchors, CADDIE_SRC   # 桿弟的球場改用球場簡圖（data/course_model/），caddie_src: "old" 照舊
 
 # 頁面樣板：src/web/ 底下的片段照 ORDER 的順序接起來（HTML、CSS、各個繪圖程式）
 WEB = os.path.join(os.path.dirname(os.path.abspath(__file__)), "web")
@@ -68,7 +68,7 @@ def main():
         for x in secs: x["short"] = NAV_SHORT.get(x["id"], x["title"])          # 導覽列只放簡稱，不放說明
         report = {"abbr": ABBR, "clubs": {"driver": DRIVER, "fairway": FAIRWAY, "chip": CHIP_CLUB, "sand": SAND_CLUB}, "meta": meta, "ver": ver, "built": f"{datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8))):%m/%d %H:%M}", "title": title, "link": link, "success": SUCCESS, "recent_n": RECENT_N, "backup_days": int(CFG.get("backup_days", 7)), "sections": secs, "tabs": tabs, "tab": "index.html" if fname in RES_ON else tab, "sub": RES, "subon": RES_ON.get(fname), "page": fname, "geo": (GCAD if any(x["kind"] == "caddie" for x in secs) else GEO) if any(x["kind"] in ("roundlist", "courses", "caddie") for x in secs) else {}, "photos": PHOTOS if any(x["kind"] == "caddie" for x in secs) else {}}
         if CC and any(x["kind"] in ("roundlist", "caddie") for x in secs): report["cc"] = CC
-        if CADDIE_SRC == "model" and any(x["kind"] == "caddie" for x in secs): report.update(cm=CMI, geo={}, photos={})   # 空拍圖不隨網站附帶：使用者在桿弟「下載空拍圖」才存到手機
+        if CADDIE_SRC == "model" and any(x["kind"] == "caddie" for x in secs): report.update(cm=CMI, geo={}, photos={}, mig=mig_anchors())   # 空拍圖不隨網站附帶：使用者在桿弟「下載空拍圖」才存到手機
         if LOCALP:
             report["local"] = 1; report["navshort"] = NAV_SHORT; report["targets"] = {"score": PLAN_GOAL["score"], "putts": TARGET_ROUND_PUTTS, "three": PLAN_THREE, "blow": PLAN_BLOW}
             if CC: report["cc"] = CC

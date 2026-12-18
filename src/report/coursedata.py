@@ -3,14 +3,14 @@
 這裡只產生一份很小的索引（全台每一座球場：簡稱、全名、別名、地區、中心、九洞分區、每一洞的標準桿和計分卡碼數、有沒有位置），
 寫進桿弟頁的 REPORT.cm。球場本身的位置、輪廓由瀏覽器在選到那一座時讀 .txt（src/web/caddie/coursedata.js），讀過的存在手機裡。
 
-設定：data/config.json 的 caddie_src，"model"（預設）＝用球場簡圖；"old"＝照舊用 Garmin／空拍建的資料（REPORT.geo）。
+舊的資料（Garmin／空拍建的 REPORT.geo、隨網站附帶的空拍照片）不再上網站；只有回歸測試用環境變數 MI_CADDIE_SRC=old 產生一份舊的桿弟頁來比（tests/coursedata_node.js）。
 """
 import csv, hashlib, math, os
 from .common import ROOT, CFG
 
 MODEL_DIR = os.path.join(ROOT, "data/course_model")
 TW_CSV = os.path.join(ROOT, "scripts/course_model/tw_courses.csv")
-CADDIE_SRC = os.environ.get("MI_CADDIE_SRC") or CFG.get("caddie_src", "model")   # 環境變數給測試比新舊
+CADDIE_SRC = os.environ.get("MI_CADDIE_SRC") or "model"   # 只給測試比新舊
 
 
 def _head(text):
@@ -121,4 +121,21 @@ def model_cad(index):
             else: Ls[j]["holes"].append({"h": H["n"], "par": H["par"] or 4, "yd": _card(M, H) or H.get("yd")})
         Ls = [L for L in Ls if L["holes"]]
         if Ls: out.append({"short": x["s"], "name": x["nm"], "layouts": Ls})
+    return out
+
+MIG_COURSES = ("第一",)   # 舊版桿弟把兩個分區放在同一個鍵（簡稱|0|洞）的球場：第一 阿諾／帕瑪原本是兩筆「第一」、「第一（新）」，手機上的紀錄都存成 第一|0|洞
+
+def mig_anchors():
+    """手機上舊紀錄搬到正確分區用的：{簡稱: [分區 0 的 [[洞, 發球台緯度, 經度, 旗桿緯度, 經度], …], 分區 1 的 …]}（caddie.js 的 migSplit）。"""
+    out = {}
+    for short in MIG_COURSES:
+        f = os.path.join(MODEL_DIR, short + ".txt")
+        if not os.path.exists(f): continue
+        M = _head(open(f, encoding="utf-8").read()); labs = [n["label"] for n in M["nines"]]
+        if len(labs) < 2: continue
+        L = [[] for _ in labs]
+        for H in M["holes"]:
+            if "tee" in H and "pin" in H and H["nine"] in labs:
+                t, p = H["tee"][0], H["pin"][0]; L[labs.index(H["nine"])].append([H["n"], round(t[0], 6), round(t[1], 6), round(p[0], 6), round(p[1], 6)])
+        out[short] = L
     return out
