@@ -34,7 +34,9 @@ def hole_pin(H):
     return (round(pin[0], 7), round(pin[1], 7)) if pin else None
 
 def hole_len_m(H):
-    """洞長（公尺）：球洞圖上發球台到旗桿的距離。"""
+    """洞長（公尺）＝計分卡的碼數（H["yd"]）。球場簡圖（#359）上發球台到旗桿的直線距離不是洞長（12/15 第一第 2 洞計分卡 139 碼＝127 m，簡圖量出 122 m），
+    只有沒有計分卡碼數的洞才退回用它。"""
+    if H.get("yd"): return round(H["yd"] / 1.09361)
     yd = ((H["pin"][0] - H["tee"][0]) ** 2 + (H["pin"][1] - H["tee"][1]) ** 2) ** 0.5 * H["k"] if H.get("tee") and H.get("k") else None
     return round(yd / 1.09361) if yd else None
 

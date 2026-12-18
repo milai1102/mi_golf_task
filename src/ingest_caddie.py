@@ -97,7 +97,7 @@ def one(L, day, post_keys=()):
                           "drag": drag, "ins": 1 if s.get("ins") else None, "auto": 1 if s.get("auto") else None, "est": 1 if s.get("est") else None}.items() if val is not None})
         out[ck] = {k: val for k, val in {"on": v.get("on"), "putts": v.get("putts"), "steps": v.get("steps"), "st": v.get("st"), "post": 1 if key in post_keys else None, "shots": shots}.items() if val is not None}
     short = next(iter(holes)).split("|")[0]
-    dst = os.path.join(ROOT, "data/raw/caddie", f"{date}_{short}.json")
+    dst = os.path.join(os.environ.get("MI_CADDIE_OUT") or os.path.join(ROOT, "data/raw/caddie"), f"{date}_{short}.json")   # 測試把 MI_CADDIE_OUT 設成暫存資料夾，絕不碰真的 data/raw/caddie（2026-12-18）
     os.makedirs(os.path.dirname(dst), exist_ok=True)
     json.dump({"date": date, "course_short": short, "source": "mi-caddie", "exported": L.get("exported"), "holes": out},
               open(dst, "w", encoding="utf-8"), ensure_ascii=False, indent=1)

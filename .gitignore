@@ -30,3 +30,6 @@ data/aerial_local/
 
 # 新版：scripts/export_personal.py 匯出的作者完整歷史（個人資料，不進版控）
 data/export/
+
+# 手錶每一桿的原始 GPS 軌跡（個人的位置資料，2026-12-18 起不進公開的 repository；只留在伺服器的工作副本，備份在 ~/golf_private/raw_gps_backup_*）
+data/raw/gps/

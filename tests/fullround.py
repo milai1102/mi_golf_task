@@ -4,7 +4,7 @@
 # 每洞打完走上果嶺按「記錄成績」：幾 ON（自動）→ 推桿 → 第一推幾步 → 完成；下一洞手動換
 # 另外插入一次「第 5 洞第 2 桿打進水裡」，檢查罰桿記在那一桿、匯入後變成下一桿的球位 W
 # 用法：fullround.py [dark|light] [寬度]　約 10 分鐘
-import asyncio, json, sys, os, math, re, subprocess, glob
+import asyncio, tempfile, json, sys, os, math, re, subprocess, glob
 from playwright.async_api import async_playwright
 R0 = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + '/'
 SCH = sys.argv[1] if len(sys.argv) > 1 else 'dark'; W = int(sys.argv[2]) if len(sys.argv) > 2 else 393
@@ -112,8 +112,9 @@ async def main():
         await b.close()
     # 匯出 → 匯入 → 逐洞比對
     tmp = "/tmp/fullround_log.json"; json.dump({"app": "mi-caddie-log", "ver": 1, "day": st, "days": {}, "post": {}, "cids": {}}, open(tmp, "w"), ensure_ascii=False)
-    subprocess.run(['python3', R0 + 'src/ingest_caddie.py', tmp], capture_output=True, text=True)
-    out = json.load(open(R0 + f"data/raw/caddie/{st['day']}_楊梅.json"))
+    OUTD = tempfile.mkdtemp(prefix='caddie_out_')   # 匯入寫到暫存資料夾，真的 data/raw/caddie 一個檔都不碰（2026-12-18）
+    subprocess.run(['python3', R0 + 'src/ingest_caddie.py', tmp], capture_output=True, text=True, env=dict(os.environ, MI_CADDIE_OUT=OUTD))
+    out = json.load(open(OUTD + f"/{st['day']}_楊梅.json"))
     for key in ORDER:
         a, z = SRC['holes'][key], out['holes'].get(key, {})
         sa, sz = a['shots'], z.get('shots', [])
@@ -125,9 +126,6 @@ async def main():
         check(f"匯入 {key}：位置和 GPS 一樣（差 {dmax:.1f} 公尺）", dmax < 1.5)
         for i in hz:
             check(f"匯入 {key}：第 {i+1} 桿下水 → 第 {i+2} 桿球位 W、罰 1", sz[i + 1].get('lie') == 'W' and sz[i + 1].get('pen') == 1 and not sz[i].get('pen'), sz[i + 1])
-    subprocess.run(['git', '-C', R0, 'checkout', '-q', 'data/raw/caddie'])
-    for f in glob.glob(R0 + 'data/raw/caddie/*'):
-        if subprocess.run(['git', '-C', R0, 'ls-files', '--error-unmatch', f], capture_output=True).returncode: os.remove(f)
     print("errs:", errs); check("沒有 JS 錯誤", not errs)
     print(f"共檢查 {len(ok)} 項，" + ("全部通過" if all(ok) else f"有 {ok.count(False)} 項沒過：" + "、".join(bad[:10])))
 asyncio.run(main())
