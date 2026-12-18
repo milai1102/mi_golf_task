@@ -3,7 +3,7 @@
 # B. 按＋那一刻的定位已經很舊：這一桿的位置改用同一下另外要的那一次定位（shotfix）
 # C. 頁面寬度變了整頁重畫（手機轉橫再轉回來）：舊的那一份要收掉，只剩一個 watch；重畫之後記的桿照樣存得住
 # D. 兩個分頁同時開著：各自記的桿合併，不會後寫的蓋掉先寫的
-# E. 同一桿長按捷徑又按＋（第 5、6 洞：差 3–25 秒）→ 貼上不重複；第 4 洞只按了發球台的＋、其他三桿長按，記完成績已經補了 3 個估計的桿 → 貼上之後換成真的點、不多不少
+# E. 第 4 洞只按了發球台的＋，記完成績自己補估計的桿（2026-12-18 晚上「📋 貼上揮桿紀錄」整個拿掉，原本這裡還測貼上）。原本：補了 3 個估計的桿 → 貼上之後換成真的點、不多不少
 # F. 已經記壞的紀錄（f 很舊、g 是對的）打開時自己修好：第 5 洞 1W 184、H 149、16、15；第 6 洞 1W 191、H 127、H 129、10（±6 碼）
 # 點：有 ~/golf_private/golf_pts_20261218.txt（GOLF_PTS 可改）就用使用者當天真的按鍵點（不進版控），沒有就沿球洞路線造一組一樣結構的點
 # 用法：[CAD_URL=http://127.0.0.1:埠/reports/caddie.html] python3 tests/gpsfreeze.py [dark|light] [寬度]　約 2 分鐘
@@ -62,11 +62,6 @@ async def main():
         logs = lambda ev: pg.evaluate("ev=>{window.__cadLogFlush&&window.__cadLogFlush();return JSON.parse(localStorage.getItem('mi-caddie-log')||'[]').filter(x=>x.ev===ev)}", ev)
         light = lambda: pg.evaluate("()=>document.querySelector('.cad-here span').textContent")
         setpos = lambda q: pg.evaluate("q=>{__geo.lat=q[0];__geo.lon=q[1]}", list(q))
-        async def open_score():                                         # 記完成績的洞：下面那一條是成績明細，從「修改成績」進記成績面板
-            if await pg.locator(".cad-add.fix").count(): await pg.click(".cad-add.fix"); await pg.wait_for_timeout(500); return   # #357 之後：右上「✎ 改成績」直接開
-            await pg.click(".cad-finb"); await pg.wait_for_timeout(500)
-            if not await pg.locator(".cad-sheet .cad-paste").count():
-                await pg.locator(".cad-sheet button", has_text="修改成績").first.click(); await pg.wait_for_timeout(500)
         async def plus():
             await pg.click(".cad-add"); await pg.wait_for_timeout(400); await pg.locator(".cad-sheet .finbar .ok").click(); await pg.wait_for_timeout(600)
         check("一開始有定位", await light() != "沒有GPS", await light())
@@ -117,7 +112,7 @@ async def main():
         await pg.locator(".cad-sheet .finbar .ok").click(); await pg.wait_for_timeout(600)
         check("D. 第一個分頁改了一桿、寫回去：第二個分頁那一桿還在", len((await store("揚昇|0|4"))['s']) == n2, len((await store("揚昇|0|4"))['s']))
         await pg2.close()
-        # E. 第 4 洞：只按了發球台的＋、記完成績補了估計的桿 → 貼上換成真的點
+        # E. 第 4 洞：只按了發球台的＋、記完成績補了估計的桿
         await pg.evaluate("()=>{const o=JSON.parse(localStorage.getItem('mi-caddie-shots'));delete o.holes['揚昇|0|4'];localStorage.setItem('mi-caddie-shots',JSON.stringify(o))}")
         await pg.reload(); await pg.wait_for_timeout(2500)
         await setpos(PTS[4][0][1:]); await pg.wait_for_timeout(2500); await plus()
@@ -130,41 +125,6 @@ async def main():
         await pg.locator(".cad-sheet .nums").nth(2).locator("button", has_text="6").first.click(); await pg.wait_for_timeout(150)
         await pg.locator(".cad-sheet .finbar .ok").click(); await pg.wait_for_timeout(800)
         r = await store("揚昇|0|4"); check("E. 記完成績：補了 3 個估計的桿", r and len(r['s']) == 4 and sum(1 for z in r['s'] if z.get('est')) == 3, r and [z.get('est') for z in r['s']])
-        txt = "\n".join(f"MIGOLF,{t.isoformat(timespec='seconds')},{a:.6f},{c:.6f}" for t, a, c in pts4)
-        await pg.evaluate("t=>navigator.clipboard.writeText(t)", txt)
-        await open_score()
-        await pg.locator(".cad-sheet .cad-paste .pbtn").click(); await pg.wait_for_timeout(700)
-        msg = await pg.locator(".cad-sheet .cad-paste .pm").inner_text()
-        await pg.screenshot(path=f"/tmp/golf_tests/gpsfreeze_{SCH}{W}_paste4.png")
-        await pg.locator(".cad-sheet .finbar .ok").click(); await pg.wait_for_timeout(800)
-        r = await store("揚昇|0|4"); s = r['s']; bp = await logs("btnpaste")
-        print("   第 4 洞貼上：", msg, bp[-1] if bp else None, [(z.get('c'), z.get('src'), z.get('est')) for z in s])
-        check("E. 貼上：沒有估計的桿、發球台那一點和＋是同一桿", len(s) == 4 and not any(z.get('est') for z in s) and sum(1 for z in s if z.get('src') == 'btn') == 3, [(z.get('src'), z.get('est')) for z in s])
-        check("E. 訊息寫抓到 4 桿", msg == "抓到 4 桿", msg)
-        # 一般的順序：先貼上、再點幾 ON → 果嶺邊上那一點先當推桿，幾 ON 點完還少一桿時拿來補（不補估計的桿）
-        await pg.evaluate("()=>{const o=JSON.parse(localStorage.getItem('mi-caddie-shots'));delete o.holes['揚昇|0|4'];localStorage.setItem('mi-caddie-shots',JSON.stringify(o))}")
-        await pg.reload(); await pg.wait_for_timeout(2500); await setpos(PTS[4][0][1:]); await pg.wait_for_timeout(2500); await plus()
-        sh = datetime.fromtimestamp((await store("揚昇|0|4"))['s'][0]['t'] / 1000, TW) - (T0 + timedelta(seconds=60)); pts4 = [(z[0] + sh, z[1], z[2]) for z in PTS[4]]
-        await pg.evaluate("t=>navigator.clipboard.writeText(t)", "\n".join(f"MIGOLF,{t.isoformat(timespec='seconds')},{a:.6f},{c:.6f}" for t, a, c in pts4))
-        await open_score(); await pg.locator(".cad-sheet .cad-paste .pbtn").click(); await pg.wait_for_timeout(700)
-        await pg.locator(".cad-sheet .nums").nth(0).locator("button", has_text="4").first.click(); await pg.wait_for_timeout(150)
-        await pg.locator(".cad-sheet .nums").nth(1).locator("button", has_text="1").first.click(); await pg.wait_for_timeout(150)
-        await pg.locator(".cad-sheet .nums").nth(2).locator("button", has_text="6").first.click(); await pg.wait_for_timeout(150)
-        await pg.locator(".cad-sheet .finbar .ok").click(); await pg.wait_for_timeout(800)
-        s = (await store("揚昇|0|4"))['s']
-        check("E. 先貼再記成績：4 桿都是真的點、沒有估計的桿", len(s) == 4 and not any(z.get('est') for z in s), [(z.get('src'), z.get('est')) for z in s])
-        # 第 5 洞：＋和長按同一下（差 3–25 秒、位置一樣）→ 貼上不多
-        H5 = HS[HN[5]]; await pg.evaluate("n=>{const o=JSON.parse(localStorage.getItem('mi-caddie'));o[3]=n;delete o[6];localStorage.setItem('mi-caddie',JSON.stringify(o))}", HN[5])
-        await pg.reload(); await pg.wait_for_timeout(2500); lines = []
-        for f, dt in ((0.0, -4), (0.5, -25), (0.93, -13)):
-            q = ll(H5, along(H5, f)); await setpos(q); await pg.wait_for_timeout(2300); await plus()
-            t = datetime.fromtimestamp((await store("揚昇|0|5"))['s'][-1]['t'] / 1000, TW) + timedelta(seconds=dt)
-            lines.append(f"MIGOLF,{t.isoformat(timespec='seconds')},{q[0] + 0.00002:.6f},{q[1]:.6f}")
-        await pg.evaluate("t=>navigator.clipboard.writeText(t)", "\n".join(lines))
-        await pg.click(".cad-finb"); await pg.wait_for_timeout(500); await pg.locator(".cad-sheet .cad-paste .pbtn").click(); await pg.wait_for_timeout(700)
-        msg5 = await pg.locator(".cad-sheet .cad-paste .pm").inner_text(); s5 = (await store("揚昇|0|5"))['s']
-        check("E. 第 5 洞＋和長按同一桿：貼上之後還是 3 桿、都是＋記的", len(s5) == 3 and not any(z.get('src') == 'btn' for z in s5) and msg5 == "抓到 3 桿", (len(s5), msg5))
-        await pg.locator(".cad-sheet .finbar .cxl").click(); await pg.wait_for_timeout(300)
         # F. 已經記壞的紀錄打開時修好（用使用者當天匯出的第 5、6 洞，有的話）
         EX = os.path.expanduser("~/golf_private/caddie_20261218_before.json")
         if os.path.exists(EX):

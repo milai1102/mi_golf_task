@@ -14,7 +14,7 @@ def check(name, cond, extra=""):
 async def main():
     async with async_playwright() as p:
         args = ["--autoplay-policy=no-user-gesture-required", "--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream"] + (["--use-file-for-fake-video-capture=" + Y4M] if Y4M else [])
-        b = await p.chromium.launch(args=args); ctx = await b.new_context(viewport={"width": 393, "height": 740}, device_scale_factor=2, color_scheme="dark", permissions=["camera"])
+        b = await p.chromium.launch(args=args); ctx = await b.new_context(viewport={"width": 393, "height": 740}, device_scale_factor=2, color_scheme="dark", permissions=["camera", "geolocation"], geolocation={"latitude": 24.9, "longitude": 121.15, "accuracy": 5})   # 給過定位權限：全站預先定位（gps_pre.js）照樣在跑，相機、錄影不受影響（2026-12-18）
         pg = await ctx.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)[:300]))
         await pg.goto(("http://localhost:%s/reports/swing.html" % __import__("os").environ.get("SWING_PORT", "8765"))); await pg.evaluate("()=>localStorage.setItem('__swing_delegate','CPU')"); await pg.reload(); await pg.wait_for_timeout(400)
         await pg.locator(".sw-pcam").click(); await pg.locator(".sw-rec:not([disabled])").wait_for(timeout=15000)
