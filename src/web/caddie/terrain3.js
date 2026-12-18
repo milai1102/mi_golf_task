@@ -81,7 +81,9 @@ const TERR3 = (() => {
     const yd = v => v / K, route = H.nopos ? null : routeOf(H), par = H.par || 4, Wr = par === 3 ? 50 : 62, G = k => polys(geo[k]);
     const near = (pl, lim) => !route || pl.some((q, i) => i % 3 === 0 && lineD(q, route) * K < lim) || lineD(cent(pl), route) * K < lim;
     let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity; const add = q => { x0 = Math.min(x0, q[0]); y0 = Math.min(y0, q[1]); x1 = Math.max(x1, q[0]); y1 = Math.max(y1, q[1]); };
-    if (route) route.forEach(add); else G("outline").forEach(pl => pl.forEach(add)); if (!isFinite(x0)) return null;
+    /* 碰到路線附近的水整個包進島裡（不在島邊切斷）；太大的（別洞共用的大湖，超過 450 碼）只照帶子 */
+    const WAT = route ? G("water").filter(pl => near(pl, Wr + 25)).filter(pl => { let a = Infinity, b = Infinity, c2 = -Infinity, d = -Infinity; pl.forEach(q => { a = Math.min(a, q[0]); b = Math.min(b, q[1]); c2 = Math.max(c2, q[0]); d = Math.max(d, q[1]); }); return Math.max(c2 - a, d - b) * K < 450; }) : [];
+    if (route) { route.forEach(add); WAT.forEach(pl => pl.forEach(add)); } else G("outline").forEach(pl => pl.forEach(add)); if (!isFinite(x0)) return null;
     const M = yd(H.nopos ? 30 : 110); x0 -= M; y0 -= M; x1 += M; y1 += M;
     let gs = yd(3); while ((x1 - x0) / gs > 420 || (y1 - y0) / gs > 420) gs *= 1.25;
     const w = Math.ceil((x1 - x0) / gs) + 1, h = Math.ceil((y1 - y0) / gs) + 1, cv = mk(w, h), c = cv.getContext("2d", { willReadFrequently: true });
@@ -96,12 +98,13 @@ const TERR3 = (() => {
       disc(H.tee, 24); disc(H.pin, Wr);
       fairwayOf(H, geo).filter(pl => near(pl, Wr + 20)).forEach(pl => blob(pl, 8));
       G("green").filter(pl => lineD(cent(pl), [H.pin]) * K < 45).forEach(pl => blob(pl, 10));
-      G("sand").filter(pl => lineD(cent(pl), route) * K < Wr + 10).forEach(pl => blob(pl, 7)); G("water").filter(pl => near(pl, Wr + 25)).forEach(pl => blob(pl, 8));
+      G("sand").filter(pl => lineD(cent(pl), route) * K < Wr + 10).forEach(pl => blob(pl, 7)); WAT.forEach(pl => blob(pl, 8));
       /* 球洞範圍（打得到的草地）：只取路線兩側一定距離內的，空拍建的球洞範圍常常連到別洞 */
       const ol = G("outline"); if (ol.length) { const o2 = mk(w, h), oc = o2.getContext("2d"); oc.setTransform(1 / gs, 0, 0, 1 / gs, -x0 / gs, -y0 / gs); oc.fillStyle = oc.strokeStyle = "#fff"; ol.forEach(pl => { pathL(oc, pl, true); oc.fill(); }); oc.globalCompositeOperation = "destination-in"; oc.lineCap = oc.lineJoin = "round"; pathL(oc, route, false); oc.lineWidth = yd(2 * (Wr + 8)); oc.stroke(); oc.beginPath(); oc.arc(H.pin[0], H.pin[1], yd(Wr + 10), 0, Math.PI * 2); oc.fill(); c.setTransform(1, 0, 0, 1, 0, 0); c.drawImage(o2, 0, 0); }
     } else G("outline").forEach(pl => blob(pl, 0));
     const id = c.getImageData(0, 0, w, h).data, f = new Float32Array(w * h); for (let i = 0; i < w * h; i++) f[i] = id[i * 4] / 255;
     boxBlur(f, w, h, Math.max(1, Math.round(yd(H.nopos ? 6 : 15) / gs)));
+    if (WAT.length) { const w2 = mk(w, h), wc = w2.getContext("2d", { willReadFrequently: true }); wc.setTransform(1 / gs, 0, 0, 1 / gs, -x0 / gs, -y0 / gs); wc.fillStyle = wc.strokeStyle = "#fff"; wc.lineJoin = "round"; wc.lineWidth = yd(14); WAT.forEach(pl => { pathL(wc, pl, true); wc.fill(); wc.stroke(); }); const wd = wc.getImageData(0, 0, w, h).data, wf = new Float32Array(w * h); for (let i = 0; i < w * h; i++) wf[i] = wd[i * 4] / 255; boxBlur(wf, w, h, 2); for (let i = 0; i < w * h; i++) if (wf[i] > f[i]) f[i] = wf[i]; }
     const th = 0.34, loops = contours(f, w, h, th); if (!loops.length) return null;
     let best = loops[0], ba = 0; loops.forEach(lp => { const a = Math.abs(areaOf(lp)); if (a > ba) { ba = a; best = lp; } });
     const ring = chaikin(simplifyRing(best, 0.35), 2).map(q => [x0 + q[0] * gs, y0 + q[1] * gs]);
@@ -111,7 +114,7 @@ const TERR3 = (() => {
     for (let y = h - 1; y >= 0; y--) for (let x = w - 1; x >= 0; x--) { const i = y * w + x; if (!din[i]) continue; let v = din[i]; if (x < w - 1) v = Math.min(v, din[i + 1] + 1); if (y < h - 1) { v = Math.min(v, din[i + w] + 1); if (x < w - 1) v = Math.min(v, din[i + w + 1] + s2); if (x) v = Math.min(v, din[i + w - 1] + s2); } din[i] = v; }
     const edge = (ux, uy) => { const i = Math.round((ux - x0) / gs), j = Math.round((uy - y0) / gs); return i < 0 || j < 0 || i >= w || j >= h ? 0 : din[j * w + i] * gs * K; };
     let bx0 = Infinity, by0 = Infinity, bx1 = -Infinity, by1 = -Infinity; ring.forEach(q => { bx0 = Math.min(bx0, q[0]); by0 = Math.min(by0, q[1]); bx1 = Math.max(bx1, q[0]); by1 = Math.max(by1, q[1]); });
-    const isl = { ring, edge, bb: [bx0, by0, bx1, by1], route, Wr };
+    const rl = route ? route.slice(1).reduce((a, q, i) => a + Math.hypot(q[0] - route[i][0], q[1] - route[i][1]), 0) * K : 0, isl = { ring, edge, bb: [bx0, by0, bx1, by1], route, Wr, rl };
     ISL.set(geo, { k: K, tee: String(H.tee), pin: String(H.pin), isl }); return isl; };
 
   /* ---------- 平滑過的形狀（每一洞算一次） ---------- */
@@ -126,19 +129,20 @@ const TERR3 = (() => {
   /* ---------- 樹冠小圖（照大小、顏色、造型快取，換洞共用） ---------- */
   const tiles = new Map();
   const crown = (rp, kind, v) => { const k = rp + "|" + kind + "|" + v; let c = tiles.get(k); if (c) return c; const S = Math.ceil(rp * 2.5) + 2; c = mk(S, S); const x = c.getContext("2d"), m = S / 2, r = rng(57 + v * 131 + kind * 7), base = C.trees[kind];
-    const lobes = [[0, 0, 0.7]], nl = 6 + (v % 3); for (let i = 0; i < nl; i++) { const a = (i + 0.2 + r() * 0.6) / nl * Math.PI * 2, d = 0.44 + r() * 0.06; lobes.push([Math.cos(a) * d, Math.sin(a) * d, 0.44 + r() * 0.08]); }
-    const blob = () => { x.beginPath(); lobes.forEach(([lx, ly, lr]) => { x.moveTo(m + (lx + lr) * rp, m + ly * rp); x.arc(m + lx * rp, m + ly * rp, lr * rp, 0, Math.PI * 2); }); };
+    const lobes = [[0, 0, 0.74]], nl = 5 + (v % 3); for (let i = 0; i < nl; i++) { const a = (i + 0.2 + r() * 0.6) / nl * Math.PI * 2, d = 0.42 + r() * 0.06; lobes.push([Math.cos(a) * d, Math.sin(a) * d, 0.48 + r() * 0.08]); }
+    const blob = (d = 0) => { x.beginPath(); lobes.forEach(([lx, ly, lr]) => { const R = Math.max(0.05, lr - d) * rp; x.moveTo(m + lx * rp + R, m + ly * rp); x.arc(m + lx * rp, m + ly * rp, R, 0, Math.PI * 2); }); };
     const g = x.createRadialGradient(m - 0.42 * rp, m - 0.46 * rp, rp * 0.05, m - 0.1 * rp, m - 0.1 * rp, rp * 1.15); g.addColorStop(0, shadeC(base, 1.32)); g.addColorStop(0.5, base); g.addColorStop(1, shadeC(base, 0.6));
-    blob(); x.fillStyle = g; x.fill();
+    /* 外緣：先塗一層深色的整個輪廓，再把樹冠縮一點點蓋上去（不 stroke：每一團小圓的邊都會被描出來，看起來一圈一圈的） */
+    blob(); x.fillStyle = shadeC(base, 0.5); x.globalAlpha = 0.55; x.fill(); x.globalAlpha = 1; blob(Math.max(0.03, 0.8 / rp)); x.fillStyle = g; x.fill();
     x.save(); blob(); x.clip();
     /* 每一團小葉子自己的受光面（左上亮），讓樹冠看起來一團一團的 */
     lobes.forEach(([lx, ly, lr], i) => { if (i && lx + ly > 0.25) return; const cx = m + lx * rp, cy = m + ly * rp, R = lr * rp, gg = x.createRadialGradient(cx - R * 0.35, cy - R * 0.4, 0, cx - R * 0.1, cy - R * 0.1, R); gg.addColorStop(0, "rgba(255,255,215," + (i ? 0.26 : 0.14) + ")"); gg.addColorStop(1, "rgba(255,255,215,0)"); x.fillStyle = gg; x.beginPath(); x.arc(cx, cy, R, 0, Math.PI * 2); x.fill(); });
     /* 葉子的細點：左上亮、右下暗，很淡 */
-    if (rp >= 5) for (let i = 0; i < 9; i++) { const a = r() * Math.PI * 2, d = Math.sqrt(r()) * 0.85, px = Math.cos(a) * d, py = Math.sin(a) * d, lit = px + py < 0; x.fillStyle = lit ? "rgba(255,255,210,.16)" : "rgba(10,35,0,.14)"; x.beginPath(); x.arc(m + px * rp, m + py * rp, rp * (0.08 + r() * 0.07), 0, Math.PI * 2); x.fill(); }
+    if (rp >= 12) for (let i = 0; i < 7; i++) { const a = r() * Math.PI * 2, d = Math.sqrt(r()) * 0.85, px = Math.cos(a) * d, py = Math.sin(a) * d, lit = px + py < 0; x.fillStyle = lit ? "rgba(255,255,210,.16)" : "rgba(10,35,0,.14)"; x.beginPath(); x.arc(m + px * rp, m + py * rp, rp * (0.08 + r() * 0.07), 0, Math.PI * 2); x.fill(); }
     const sh = x.createRadialGradient(m + 0.6 * rp, m + 0.65 * rp, rp * 0.15, m + 0.55 * rp, m + 0.6 * rp, rp * 1.05); sh.addColorStop(0, "rgba(10,30,0,.30)"); sh.addColorStop(1, "rgba(10,30,0,0)"); x.fillStyle = sh; x.fillRect(0, 0, S, S); x.restore();
-    blob(); x.lineWidth = Math.max(0.6, rp * 0.045); x.strokeStyle = shadeC(base, 0.55); x.globalAlpha = 0.22; x.stroke(); x.globalAlpha = 1;
+    
     tiles.set(k, c); return c; };
-  const shadowSp = rp => { const k = "s" + rp; let c = tiles.get(k); if (c) return c; const S = Math.ceil(rp * 2.6) + 2; c = mk(S, S); const x = c.getContext("2d"), m = S / 2, g = x.createRadialGradient(m, m, rp * 0.9, m, m, rp * 1.01); g.addColorStop(0, C.shadowInk); g.addColorStop(1, "rgba(28,50,16,0)"); x.fillStyle = g; x.beginPath(); x.arc(m, m, rp * 1.08, 0, Math.PI * 2); x.fill(); tiles.set(k, c); return c; };
+  const shadowSp = rp => { const k = "s" + rp; let c = tiles.get(k); if (c) return c; const S = Math.ceil(rp * 2.6) + 2; c = mk(S, S); const x = c.getContext("2d"), m = S / 2, g = x.createRadialGradient(m, m, rp * 0.84, m, m, rp * 1.0); g.addColorStop(0, C.shadowInk); g.addColorStop(1, "rgba(28,50,16,0)"); x.fillStyle = g; x.beginPath(); x.arc(m, m, rp * 1.08, 0, Math.PI * 2); x.fill(); tiles.set(k, c); return c; };
   /* 小圖只做幾種大小（√2 倍一級），畫的時候縮到實際大小：換縮放等級不用重做幾百張 */
   const qr = rp => Math.min(64, Math.max(2, Math.pow(2, Math.ceil(Math.log2(rp) * 2) / 2)));
 
@@ -154,20 +158,29 @@ const TERR3 = (() => {
     /* 每一點是什麼：1 長草、2 樹林（綠色通道＝密度）、3 球道、4 水、5 沙坑、6 果嶺、7 發球台 */
     cc.setTransform(q, 0, 0, q, -x0 * q, -y0 * q); const seam = 1.8 / (K * 0.9144), poly = (pl, col, st) => { cc.beginPath(); pl.forEach((p, i) => i ? cc.lineTo(p[0], p[1]) : cc.moveTo(p[0], p[1])); cc.closePath(); cc.fillStyle = col; cc.fill(); if (st) { cc.lineWidth = st; cc.strokeStyle = col; cc.lineJoin = "round"; cc.stroke(); } };
     poly(isl.ring, "rgb(36,0,0)");
-    G("tree").forEach(pl => poly(pl, `rgb(72,${Math.round(250 * (pl.dens >= 0 ? pl.dens : DENS))},0)`, seam));
+    /* 藍色通道：這塊樹林是不是人描的、實打的（gps／garmin／manual）；空拍自動找的樹林在打球的走廊裡不畫 */
+    G("tree").forEach(pl => poly(pl, `rgb(72,${Math.round(250 * (pl.dens >= 0 ? pl.dens : DENS))},${/^(gps|garmin|manual)$/.test(pl.src || "") ? 255 : 0})`, seam));
     const S = shapesOf(H, geo, isl); S.fairway.forEach(pl => poly(pl, "rgb(108,0,0)", 7 / K)); S.water.forEach(pl => poly(pl, "rgb(144,0,0)", 5 / K)); S.sand.forEach(pl => poly(pl, "rgb(180,0,0)", 5 / K)); S.green.forEach(pl => poly(pl, "rgb(216,0,0)", 8 / K));
     if (H.tee && !H.nopos) { cc.beginPath(); cc.arc(H.tee[0], H.tee[1], 12 / K, 0, Math.PI * 2); cc.fillStyle = "rgb(252,0,0)"; cc.fill(); }
-    const cd = cc.getImageData(0, 0, CW, CH).data, look = (ux, uy) => { const i = Math.floor((ux - x0) * q), j = Math.floor((uy - y0) * q); if (i < 0 || j < 0 || i >= CW || j >= CH) return [0, 0]; const o = (j * CW + i) * 4; return [Math.round(cd[o] / 36), cd[o + 1] / 250]; };
+    const cd = cc.getImageData(0, 0, CW, CH).data, look = (ux, uy) => { const i = Math.floor((ux - x0) * q), j = Math.floor((uy - y0) * q); if (i < 0 || j < 0 || i >= CW || j >= CH) return [0, 0, 0]; const o = (j * CW + i) * 4; return [Math.round(cd[o] / 36), cd[o + 1] / 250, cd[o + 2] > 127]; };
+    /* 打球的走廊：路線、球道往外 12 碼 */
+    const cw = mk(CW, CH).getContext("2d", { willReadFrequently: true }); cw.setTransform(q, 0, 0, q, -x0 * q, -y0 * q); cw.fillStyle = cw.strokeStyle = "#fff"; cw.lineJoin = cw.lineCap = "round"; cw.lineWidth = 24 / K;
+    if (isl.route) { cw.beginPath(); isl.route.forEach((p, i) => i ? cw.lineTo(p[0], p[1]) : cw.moveTo(p[0], p[1])); cw.stroke(); } S.fairway.forEach(pl => { cw.beginPath(); pl.forEach((p, i) => i ? cw.lineTo(p[0], p[1]) : cw.moveTo(p[0], p[1])); cw.closePath(); cw.fill(); cw.stroke(); });
+    const wd = cw.getImageData(0, 0, CW, CH).data, inCor = (ux, uy) => { const i = Math.floor((ux - x0) * q), j = Math.floor((uy - y0) * q); return i >= 0 && j >= 0 && i < CW && j < CH && wd[(j * CW + i) * 4 + 3] > 127; };
     /* 叢聚的低頻雜訊（約 45 碼一個起伏）：同樣的密度，有的地方一叢、有的地方空 */
     const vn = (u, w) => { const xi = Math.floor(u), yi = Math.floor(w), fx = u - xi, fy = w - yi, sm = t => t * t * (3 - 2 * t), A = hash(xi, yi, seed), B = hash(xi + 1, yi, seed), Cc = hash(xi, yi + 1, seed), D = hash(xi + 1, yi + 1, seed), uu = sm(fx), vv = sm(fy); return A + (B - A) * uu + (Cc - A) * vv + (A - B - Cc + D) * uu * vv; };
-    const R0 = H.nopos ? 9 : 7.6, sp = R0 * 1.25, t = [], route = isl.route;
+    /* 樹冠大小跟著這一洞的長度（整洞放進畫面時一棵一棵看得出來）；格子比樹冠大，樹和樹之間看得到地面 */
+    const R0 = Math.max(7, Math.min(11, 5 + isl.rl * 0.011)), sp = R0 * 1.4, t = [], route = isl.route;
     for (let j = Math.floor(y0 * K / sp); j <= Math.ceil(y1 * K / sp); j++) for (let i = Math.floor(x0 * K / sp); i <= Math.ceil(x1 * K / sp); i++) {
       const hx = hash(i, j, seed), hy = hash(j * 7 + 3, i * 11 + 5, seed), ux = (i + 0.15 + hx * 0.7) * sp / K, uy = (j + 0.15 + hy * 0.7) * sp / K, [k, dn] = look(ux, uy); if (!k) continue;
-      const e = isl.edge(ux, uy), r = R0 * (0.78 + 0.5 * hash(i * 5 + 1, j * 3 + 2, seed)), cl = vn(ux * K / 45, uy * K / 45);
+      const e = isl.edge(ux, uy), r = R0 * (0.82 + 0.36 * hash(i * 5 + 1, j * 3 + 2, seed)), cl = vn(ux * K / 45, uy * K / 45), trusted = k === 2 && look(ux, uy)[2];
       if (e < r * 0.55) continue;
       let P = 0;
-      if (k === 2) P = Math.min(0.95, (0.12 + dn * 0.72) * (0.5 + 0.9 * cl));
-      else if (k === 1) { const dr = route ? lineD([ux, uy], route) * K : 1e3; if (e < 18 && dr > 24) P = (e < 11 ? 0.62 : 0.3) * (0.55 + 0.9 * cl); else if (dr > isl.Wr + 6 && e < 34) P = 0.1 * cl; }
+      if (!trusted && inCor(ux, uy)) continue;
+      /* 島邊一到三排、越往裡越少（裡面的樹叢很少）；dens 只在這個範圍裡調疏密 */
+      const row = e < sp * 1.2 ? 1 : e < sp * 2.3 ? 0.62 : e < sp * 3.4 ? 0.3 : 0.08;
+      if (k === 2) P = (0.34 + 0.5 * dn) * row * (0.55 + 0.8 * cl);
+      else if (k === 1) { const dr = route ? lineD([ux, uy], route) * K : 1e3; if (dr > 24) P = (row >= 1 ? 0.5 : row > 0.5 ? 0.18 : 0.03) * (0.55 + 0.8 * cl); }
       if (P <= 0 || hash(i * 13 + 7, j * 17 + 1, seed) > P) continue;
       /* 樹冠不蓋到球道、果嶺、沙坑、水、發球台（邊上四點） */
       const rr = r * 0.62 / K; if ([[rr, 0], [-rr, 0], [0, rr], [0, -rr]].some(([dx, dy]) => look(ux + dx, uy + dy)[0] >= 3)) continue;
@@ -221,9 +234,9 @@ const TERR3 = (() => {
       /* 影子另外畫在一半大小的圖上（影子本來就是柔的），重疊的地方不會越疊越黑，最後一次疊上去 */
       const hs = 0.5, SW = Math.ceil(W * hs), SH = Math.ceil(Hh * hs);
       if (!scratch || scratch.width < SW || scratch.height < SH) { if (scratch) scratch.width = scratch.height = 0; scratch = mk(SW, SH); } const sx = scratch.getContext("2d");
-      let bx0 = SW, by0 = SH, bx1 = 0, by1 = 0; const dr = vis.map(([ux, uy, r]) => { const rp = r * p * hs, tq = qr(rp), s = shadowSp(tq), f = rp / tq, w = s.width * f, hh = s.height * f, X0 = ((ux - R[0]) * p) * hs + rp * 0.78 - w / 2, Y0 = ((uy - R[1]) * p) * hs + rp * 0.9 - hh / 2; bx0 = Math.min(bx0, X0); by0 = Math.min(by0, Y0); bx1 = Math.max(bx1, X0 + w); by1 = Math.max(by1, Y0 + hh); return [s, X0, Y0, w, hh]; });
+      let bx0 = SW, by0 = SH, bx1 = 0, by1 = 0; const dr = vis.map(([ux, uy, r]) => { const rp = r * p * hs, tq = qr(rp), s = shadowSp(tq), f = rp / tq * 1.18, w = s.width * f, hh = s.height * f, X0 = ((ux - R[0]) * p) * hs + rp * 0.9 - w / 2, Y0 = ((uy - R[1]) * p) * hs + rp * 1.05 - hh / 2; bx0 = Math.min(bx0, X0); by0 = Math.min(by0, Y0); bx1 = Math.max(bx1, X0 + w); by1 = Math.max(by1, Y0 + hh); return [s, X0, Y0, w, hh]; });
       bx0 = Math.max(0, Math.floor(bx0)); by0 = Math.max(0, Math.floor(by0)); bx1 = Math.min(SW, Math.ceil(bx1)); by1 = Math.min(SH, Math.ceil(by1));
-      if (bx1 > bx0 && by1 > by0) { sx.clearRect(bx0, by0, bx1 - bx0, by1 - by0); dr.forEach(([s, X0, Y0, w, hh]) => sx.drawImage(s, X0, Y0, w, hh)); x.globalAlpha = 0.58; x.drawImage(scratch, bx0, by0, bx1 - bx0, by1 - by0, bx0 / hs, by0 / hs, (bx1 - bx0) / hs, (by1 - by0) / hs); x.globalAlpha = 1; }
+      if (bx1 > bx0 && by1 > by0) { sx.clearRect(bx0, by0, bx1 - bx0, by1 - by0); dr.forEach(([s, X0, Y0, w, hh]) => sx.drawImage(s, X0, Y0, w, hh)); x.globalAlpha = 0.55; x.drawImage(scratch, bx0, by0, bx1 - bx0, by1 - by0, bx0 / hs, by0 / hs, (bx1 - bx0) / hs, (by1 - by0) / hs); x.globalAlpha = 1; }
     }
     if (window.__terrFlush) x.getImageData(0, 0, 1, 1); TM.shadow = Math.round(performance.now() - t0);
     /* 島的內側一圈柔和的暗邊（像斜坡） */

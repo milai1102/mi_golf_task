@@ -80,7 +80,7 @@ const CD = (() => {
         if (todo.some(x => /圖未確認/.test(x))) H.unk = 1;
         if (todo.some(x => /發球台是猜的/.test(x))) H.tee_guess = 1;
         /* 樹林：dens（0–1，多密）跟著多邊形走（畫圖用，沒有＝預設）；同時包住發球台和旗桿的「樹林」一定是錯的（例如描的時候洞不見了、整張圖都是樹林，2026-12-18 揚昇 4、8 洞），不用 */
-        ["outline", "fairway", "green", "sand", "water", "tree"].forEach(kd => all(kd).forEach(it => { if (it.coords.length < 3) return; const pl = it.coords.map(q => rnd(P(q))); if (kd === "tree") { if (inPoly(H.tee, pl) && inPoly(H.pin, pl)) { H.badTree = (H.badTree || 0) + 1; return; } const dn = parseFloat(it.attrs.dens); if (dn >= 0 && dn <= 1) pl.dens = dn; } (g[kd] = g[kd] || []).push(pl); }));
+        ["outline", "fairway", "green", "sand", "water", "tree"].forEach(kd => all(kd).forEach(it => { if (it.coords.length < 3) return; const pl = it.coords.map(q => rnd(P(q))); if (kd === "tree") { if (inPoly(H.tee, pl) && inPoly(H.pin, pl)) { H.badTree = (H.badTree || 0) + 1; return; } const dn = parseFloat(it.attrs.dens); if (dn >= 0 && dn <= 1) pl.dens = dn; if (it.src) pl.src = it.src; } (g[kd] = g[kd] || []).push(pl); }));
         if (!g.outline) {
           /* 沒有球洞範圍（不是從 Garmin 描的）：照格式的預設推，桿弟的球位、樹林判斷才有東西可以看（docs/guide/course_model.md「缺的東西怎麼畫」） */
           const lat0 = p.coords[0][0], kx = mlon(lat0), loc = q => [(q[1] - p.coords[0][1]) * kx, (q[0] - lat0) * MLAT], back = q => [lat0 + q[1] / MLAT, p.coords[0][1] + q[0] / kx];
