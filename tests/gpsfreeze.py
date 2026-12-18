@@ -62,6 +62,7 @@ async def main():
         light = lambda: pg.evaluate("()=>document.querySelector('.cad-here span').textContent")
         setpos = lambda q: pg.evaluate("q=>{__geo.lat=q[0];__geo.lon=q[1]}", list(q))
         async def open_score():                                         # 記完成績的洞：下面那一條是成績明細，從「修改成績」進記成績面板
+            if await pg.locator(".cad-add.fix").count(): await pg.click(".cad-add.fix"); await pg.wait_for_timeout(500); return   # #357 之後：右上「✎ 改成績」直接開
             await pg.click(".cad-finb"); await pg.wait_for_timeout(500)
             if not await pg.locator(".cad-sheet .cad-paste").count():
                 await pg.locator(".cad-sheet button", has_text="修改成績").first.click(); await pg.wait_for_timeout(500)
