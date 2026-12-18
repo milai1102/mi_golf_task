@@ -14,27 +14,36 @@ boundary | 24.132972,120.754956 24.132931,120.755441 24.133139,120.756131 24.133
 
 hole 1 par=4 藍=373 白=353 紅=320 hcp=4
 todo 位置還沒有（只有計分卡）
+shape dogleg=R turn=260 sand=L:240 water=L:320 ob=GL,GB | web mid | golfclub.com.tw/hole-01：上坡右曲，約 260 碼最彎；左側約 240 碼起沙坑、約 320 碼起水池；果嶺左方至後方界外
 
 hole 2 par=5 藍=578 白=553 紅=518 hcp=1
 todo 位置還沒有（只有計分卡）
+shape sand=R:240,R:510 | web mid | golfclub.com.tw/hole-02：S 形彎曲的上坡；右側約 240、510 碼起各一座沙坑；果嶺左前、左後、右前有障礙；右側是山谷
 
 hole 3 par=4 藍=319 白=303 紅=298 hcp=8
 todo 位置還沒有（只有計分卡）
+shape sand=R:260-319 water=R | web mid | golfclub.com.tw/hole-03：右側約 260 碼起至果嶺右側長條沙坑，沙坑右側是水池；官網建議開球 180 碼以內偏左
 
 hole 4 par=5 藍=504 白=484 紅=442 hcp=3
 todo 位置還沒有（只有計分卡）
+shape dogleg=R water=R sand=L:180,L:420,R:260,R:430 ob=GB | web mid | golfclub.com.tw/hole-04：略右曲上坡；發球台右側水池；左側約 180 碼起沙坑、近果嶺左側一座；右側約 260、430 碼起各一座；距果嶺約 80 碼左側沙坑（約 420 碼）；果嶺後方界外
 
 hole 5 par=4 藍=322 白=312 紅=307 hcp=7
 todo 位置還沒有（只有計分卡）
+shape dogleg=L water=L:230-322 | web mid | golfclub.com.tw/hole-05：左曲上坡；左側約 230 碼起至果嶺左側是水池，橫亙球道中央；官網建議穩健打 170–180 碼內偏右
 
 hole 6 par=3 藍=187 白=166 紅=146 hcp=5
 todo 位置還沒有（只有計分卡）
+shape dogleg=N | web mid | golfclub.com.tw/hole-06：下坡短洞，發球台前短陡下坡、中段長草區，右側斜坡高地
 
 hole 7 par=4 藍=342 白=342 紅=322 hcp=6
 todo 位置還沒有（只有計分卡）
+shape dogleg=R water=R sand=L:260,L:280 | web mid | golfclub.com.tw/hole-07：小幅右曲上坡；發球台右前方水池；左側約 260、280 碼起各一座沙坑；雙果嶺
 
 hole 8 par=4 藍=417 白=407 紅=387 hcp=2
 todo 位置還沒有（只有計分卡）
+shape dogleg=L turn=260 water=L | web mid | golfclub.com.tw/hole-08：大幅左曲下坡，約 260 碼最彎，左側水池；左側兩個沙坑（官網說開球以它們為目標）
 
 hole 9 par=3 藍=179 白=179 紅=169 hcp=9
 todo 位置還沒有（只有計分卡）
+shape dogleg=N | web mid | golfclub.com.tw/hole-09：落差短洞，中段一大片長草窪地（山谷）

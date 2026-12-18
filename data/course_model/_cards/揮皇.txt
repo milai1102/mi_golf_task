@@ -1,0 +1,25 @@
+COURSE 揮皇高爾夫俱樂部（原新淡水高爾夫球場）
+URL https://www.golfify.io/courses/new-tamsui-golf-club, https://18birdies.com/golf-courses/club/d0928e40-86ac-11e4-8c28-020000005b00/new-tamsui-golf-club-augusto-crown-golf-club, https://www.golfpass.com/travel-advisor/courses/37766-new-tamsui-golf-club/scorecard-and-layout, https://www.golf.tw/course/1?componentId=31
+SOURCE_KIND html（第三方：golfify 藍白紅＋讓桿，18Birdies 藍梯與讓桿相同；找不到官網）
+TEES 藍,白,紅
+HOLE - 1 par=5 藍=510 白=480 紅=450 hcp=5
+HOLE - 2 par=5 藍=495 白=475 紅=400 hcp=3
+HOLE - 3 par=4 藍=400 白=375 紅=350 hcp=7
+HOLE - 4 par=3 藍=175 白=155 紅=135 hcp=11
+HOLE - 5 par=4 藍=400 白=360 紅=320 hcp=1
+HOLE - 6 par=4 藍=328 白=308 紅=288 hcp=15
+HOLE - 7 par=3 藍=140 白=130 紅=110 hcp=17
+HOLE - 8 par=4 藍=317 白=290 紅=268 hcp=13
+HOLE - 9 par=4 藍=420 白=390 紅=370 hcp=9
+HOLE - 10 par=5 藍=490 白=470 紅=450 hcp=12
+HOLE - 11 par=4 藍=442 白=370 紅=335 hcp=6
+HOLE - 12 par=3 藍=154 白=130 紅=110 hcp=18
+HOLE - 13 par=4 藍=395 白=350 紅=330 hcp=8
+HOLE - 14 par=5 藍=560 白=540 紅=520 hcp=2
+HOLE - 15 par=4 藍=235 白=220 紅=200 hcp=16
+HOLE - 16 par=3 藍=165 白=145 紅=120 hcp=10
+HOLE - 17 par=4 藍=415 白=390 紅=315 hcp=4
+HOLE - 18 par=4 藍=440 白=400 紅=350 hcp=14
+NOTE 揮皇＝原新淡水球場（新聞：原名新淡水高爾夫球場，全長 6,651 碼）
+NOTE 舊卡（golf.tw 2009、GolfPass）白梯 510/528/415/199/396/350/150/314/435｜500/375/154/400/572/287/185/400(golf.tw 440)/410，讓桿 5 3 11 7 1 13 17 15 9｜10 6 14 8 2 16 12 4 18；標準桿和這張相同。取 golfify／18Birdies（兩家一致、碼數和檔裡實打的位置比較近）
+NOTE 之前找到的 ShotNavi gc_97 前九 Back 400/143/424/393/333/564/454/177/446 標準桿 4 3 4 4 4 5 5 3 4，讓桿和舊卡相同，但標準桿排列、碼數都對不上（後九也是），不用

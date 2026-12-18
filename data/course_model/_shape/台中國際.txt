@@ -1,0 +1,13 @@
+# 台中國際：沒有位置的 11 洞，形狀取自官網「東／中／西區球道攻略」每洞的文字（ticcgolf.com.tw，2026-12-19 讀）。
+# 官網寫「離果嶺 N 碼」的，用 T2 的碼數換成離發球台。
+東 1 dogleg=L sand=R:210 trees=L | web mid | ticcgolf.com.tw 東區攻略：左狗腿，開球瞄球道左半、太左是樹林斜坡；右邊約 210 碼沙坑；第二桿打高果嶺
+東 2 dogleg=L ob=R sand=L:200,R:200,L:250 | web mid | ticcgolf.com.tw 東區攻略：左狗腿，右邊出界；離梯台 200 碼球道兩側各一個沙坑，左邊 250 碼一個很大的沙坑；第二桿約剩挖起桿距離
+東 3 dogleg=N water=R | web mid | ticcgolf.com.tw 東區攻略：很長的三桿洞，右邊大水池，要靠左、打足
+東 9 | web mid | ticcgolf.com.tw 東區攻略：開球往左半邊（約會館中央方向），不能偏右；第二桿看風加 10–15 碼
+中 3 dogleg=N water=X | web mid | ticcgolf.com.tw 中區攻略：很短的三桿洞，越過水池只要 120 碼；打過頭是草坑
+中 4 dogleg=L ob=L sand=L:270,L:394,R:414 | web mid | ticcgolf.com.tw 中區攻略：90 度左轉的五桿洞，中間偏左的沙坑要開 270 碼才過，切左邊小心出界；離果嶺 120 碼左邊、100 碼右邊各一個沙坑；兩層果嶺
+中 7 dogleg=N water=GR | web mid | ticcgolf.com.tw 中區攻略：果嶺右邊有水的三桿洞，風常從右吹來
+中 9 water=L:230,GL sand=GR | web mid | ticcgolf.com.tw 中區攻略：可兩桿上的五桿洞，球道左邊水池 230 碼就會下去；果嶺右沙坑，左邊的水池很接近果嶺且看不到
+西 1 dogleg=L ob=L sand=R:403 | web mid | ticcgolf.com.tw 西區攻略：大下坡、向左轉的五桿洞，左邊出界，開球可往轉彎處切；離果嶺 150 碼右前方一個沙坑
+西 2 ob=L | web mid | ticcgolf.com.tw 西區攻略：左邊山谷是出界區，開球要越過，最短 220 碼、越偏左越遠；偏右上山坡；果嶺高很多，第二桿加 10–15 碼
+西 5 water=R:230,GR | web mid | ticcgolf.com.tw 西區攻略：難度 1，果嶺右前方兩個水池：第一個開球 230 碼就會下去，第二個擋在上果嶺的路上；全程偏左打

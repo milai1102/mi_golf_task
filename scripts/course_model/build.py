@@ -396,6 +396,8 @@ def finish(short, M, why):
         web.apply_place(M, place, why, used)
         if any(fmt.one(H, "pin") for H in M["holes"]):
             M["notes"] = [t for t in M["notes"] if not t.startswith("最低限度")]
+    import shape                                           # 形狀（狗腿、水、沙坑在哪一側）：網路上找到的、沒有座標（_shape/<簡稱>.txt）
+    if shape.apply(M, short, why): used.add("web")
     bad = web.yard_check(M) if M.get("tees") else []
     M.pop("_minimal", None)
     if not M.get("boundary"):

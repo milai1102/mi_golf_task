@@ -49,6 +49,7 @@ todo 位置還沒有（只有計分卡）
 
 hole 3 par=3 nine=碧湖 藍=171 白=153 紅=100 hcp=8
 todo 位置還沒有（只有計分卡）
+shape dogleg=N water=G | web mid | orientgolf：碧湖區171碼的第3洞是四周環水的島狀果嶺
 
 hole 4 par=5 nine=碧湖 藍=545 白=505 紅=438 hcp=2
 todo 位置還沒有（只有計分卡）

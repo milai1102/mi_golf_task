@@ -1,0 +1,15 @@
+# 來源：KIMIGOLF https://kimigolf.com/en/taiwan/miramar/north-west、/east-south（它的 A／B 球場和區名對不上官網，照碼數＋標準桿對到官網的區）
+S 3 dogleg=N sand=GF:g | web mid | KIMIGOLF（A3 552 碼五桿）：幾乎直、一路上坡，果嶺前大而深的沙坑
+S 5 dogleg=R water=R sand=GL:g | web mid | KIMIGOLF（A5 420）：緩上坡右狗腿，開球右邊有水池，果嶺偏左、左邊深沙坑
+S 6 sand=GF:g | web mid | KIMIGOLF（A6 178）：稍上坡三桿洞，果嶺前好幾個沙坑
+S 8 dogleg=N sand=GR:g | web mid | KIMIGOLF（A8 438）：直，大下坡開球，果嶺右邊兩個深沙坑
+S 9 dogleg=L sand=C:240 water=L | web mid | KIMIGOLF（A9 500）：左狗腿，離發球台約 240 碼球道中間一個大沙坑，太左有水池，果嶺高起
+N 3 sand=GF:g | web mid | KIMIGOLF（A12 209）：果嶺橫長，前面沙坑，右邊有障礙區
+N 4 dogleg=N | web mid | KIMIGOLF（A13 427）：直、緩下坡
+N 9 dogleg=N water=R,GR:g sand=GL:g | web mid | KIMIGOLF（A18 428）：長而直，球道和果嶺右邊都是水，左邊兩個沙坑
+E 5 dogleg=R water=X sand=GL:g | web mid | KIMIGOLF（B5 416）：右狗腿，開球要過水池，抄捷徑過大沙坑要飛 270 碼，果嶺左邊深沙坑（KIMIGOLF 寫五桿，官網是四桿）
+E 7 water=GL:g sand=GL:g | web mid | KIMIGOLF（B7 190）：左邊水池，果嶺左前方大沙坑
+E 8 dogleg=R ob=R sand=G:g | web mid | KIMIGOLF（B8 510）：短五桿微右彎，下坡開球，右邊出界，果嶺被沙坑圍住
+E 9 dogleg=N | web mid | KIMIGOLF（B9 435）：長而幾乎直，果嶺窄長高起，偏左或過長會滾下坡進障礙
+W 4 dogleg=R sand=C,GL:g | web mid | KIMIGOLF（B13 438）：右狗腿，兩個沙坑把球道分成兩條，右邊捷徑開 220 碼可到，果嶺左邊沙坑
+W 6 dogleg=N water=GF:g | web mid | KIMIGOLF（B15 415）：直，下坡開球，果嶺稍偏左、前面水池

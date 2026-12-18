@@ -14,54 +14,72 @@ boundary | 23.993927,120.58864 23.992335,120.589556 23.991957,120.589564 23.9890
 
 hole 1 par=4 藍=390 白=380 銀=362 紅=357 hcp=17
 todo 位置還沒有（只有計分卡）
+shape dogleg=R trees=L sand=GL ob=GL | web mid | 官網1洞：下坡右轉短四桿，右邊斜坡是第10洞，果嶺右側長草、左側沙坑之後出界
 
 hole 2 par=3 藍=165 白=160 銀=136 紅=125 hcp=15
 todo 位置還沒有（只有計分卡）
+shape dogleg=N water=G sand=GL,GR | web mid | 官網2洞：大下坡三桿，果嶺一側生態水池、左右各有沙坑
 
 hole 3 par=5 藍=526 白=500 銀=482 紅=448 hcp=3
 todo 位置還沒有（只有計分卡）
+shape dogleg=R sand=L,GL,GR | web mid | 官網3洞：右彎上坡五桿，開球瞄左側沙坑右角，果嶺左右都有沙坑
 
 hole 4 par=4 藍=389 白=379 銀=335 紅=316 hcp=11
 todo 位置還沒有（只有計分卡）
+shape dogleg=L sand=R:230 trees=L ob=R,GB | web mid | 官網4洞：左彎上坡，開球230碼瞄右邊沙坑，偏左樹林、偏右出界，果嶺後方出界
 
 hole 5 par=5 藍=625 白=604 銀=555 紅=514 hcp=9
 todo 位置還沒有（只有計分卡）
+shape dogleg=L sand=GF | web mid | 官網5洞：長距離下坡左轉五桿，第三桿避開前方沙坑
 
 hole 6 par=4 藍=493 白=463 銀=396 紅=354 hcp=1
 todo 位置還沒有（只有計分卡）
+shape ob=R sand=L | web mid | 官網6洞：下坡四桿，梯台到果嶺右邊都是出界，球道左側有沙坑（第二桿可放短在沙坑前）
 
 hole 7 par=4 藍=395 白=355 銀=337 紅=301 hcp=5
 todo 位置還沒有（只有計分卡）
+shape dogleg=R sand=GL,GR | web mid | 官網7洞：右轉上坡四桿，第二桿要避開左右相對應的沙坑
 
 hole 8 par=3 藍=194 白=188 銀=172 紅=152 hcp=13
 todo 位置還沒有（只有計分卡）
+shape dogleg=N sand=GL,GR | web mid | 官網8洞：三桿洞，果嶺左右各有沙坑
 
 hole 9 par=4 藍=392 白=366 銀=339 紅=329 hcp=7
 todo 位置還沒有（只有計分卡）
+shape sand=L:235,GF | web mid | 官網9洞：越過山谷，飛235碼可越左邊沙坑，果嶺前有沙坑
 
 hole 10 par=4 藍=400 白=392 銀=381 紅=378 hcp=12
 todo 位置還沒有（只有計分卡）
+shape dogleg=R sand=R | web mid | 官網10洞：下坡右轉四桿，球道右半邊有一個沙坑（開球220碼以上不必擔心）
 
 hole 11 par=4 藍=385 白=373 銀=366 紅=360 hcp=14
 todo 位置還沒有（只有計分卡）
+shape water=GL,GR | web mid | 官網11洞：相當窄的四桿，第二桿左右有生態水池
 
 hole 12 par=3 藍=180 白=159 銀=132 紅=117 hcp=16
 todo 位置還沒有（只有計分卡）
+shape dogleg=N water=GF | web mid | 官網12洞：三桿洞，果嶺前生態水池
 
 hole 13 par=4 藍=383 白=375 銀=331 紅=325 hcp=10
 todo 位置還沒有（只有計分卡）
+shape ob=R | web mid | 官網13洞：右邊出界的中距離四桿，開球約230碼
 
 hole 14 par=4 藍=369 白=360 銀=341 紅=316 hcp=2
 todo 位置還沒有（只有計分卡）
+shape dogleg=N sand=GF | web mid | 官網14洞：筆直上坡四桿，果嶺前兩個沙坑
 
 hole 15 par=3 藍=220 白=182 銀=152 紅=140 hcp=6
 todo 位置還沒有（只有計分卡）
+shape dogleg=N sand=GF trees=L | web mid | 官網15洞：三桿洞，左上斜坡樹林，果嶺前有沙坑
 
 hole 16 par=4 藍=472 白=439 銀=422 紅=395 hcp=4
 todo 位置還沒有（只有計分卡）
+shape trees=C sand=L | web mid | 官網16洞：長下坡四桿，球道中間有樹，左邊沙坑（可放短在沙坑前）
 
 hole 17 par=5 藍=493 白=486 銀=473 紅=437 hcp=18
 todo 位置還沒有（只有計分卡）
+shape dogleg=R sand=L,R,GL,GR | web mid | 官網17洞：後段上坡右轉五桿，開球瞄左右球道沙坑中間，果嶺左右沙坑
 
 hole 18 par=5 藍=560 白=555 銀=484 紅=478 hcp=8
 todo 位置還沒有（只有計分卡）
+shape sand=R trees=L ob=GL | web mid | 官網18洞：落點上坡，右邊三個沙坑、左邊樹林，果嶺左邊出界

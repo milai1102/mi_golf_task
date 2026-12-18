@@ -1,0 +1,24 @@
+COURSE 嘉南高爾夫俱樂部
+URL https://www.golfpass.com/travel-advisor/courses/37732-chia-nan-golf-country-club/scorecard-and-layout, https://www.golf.tw/course/9?componentId=73, https://kimigolf.com/en/taiwan/chianan
+SOURCE_KIND html（第三方：GolfPass 藍白紅＋讓桿；官網 chianangolf.com.tw 的球道攻略只有圖）
+TEES 藍,白,紅
+HOLE - 1 par=4 藍=406 白=392 紅=346 hcp=9
+HOLE - 2 par=5 藍=493 白=476 紅=427 hcp=11
+HOLE - 3 par=4 藍=366 白=347 紅=285 hcp=17
+HOLE - 4 par=4 藍=419 白=382 紅=336 hcp=1
+HOLE - 5 par=3 藍=217 白=183 紅=161 hcp=7
+HOLE - 6 par=4 藍=423 白=405 紅=376 hcp=3
+HOLE - 7 par=4 藍=373 白=362 紅=338 hcp=13
+HOLE - 8 par=3 藍=162 白=154 紅=135 hcp=15
+HOLE - 9 par=5 藍=544 白=506 紅=466 hcp=5
+HOLE - 10 par=4 藍=398 白=337 紅=289 hcp=12
+HOLE - 11 par=4 藍=406 白=314 紅=314 hcp=2
+HOLE - 12 par=3 藍=212 白=183 紅=161 hcp=14
+HOLE - 13 par=4 藍=376 白=359 紅=294 hcp=16
+HOLE - 14 par=3 藍=215 白=198 紅=150 hcp=10
+HOLE - 15 par=5 藍=485 白=455 紅=424 hcp=8
+HOLE - 16 par=4 藍=364 白=340 紅=333 hcp=18
+HOLE - 17 par=5 藍=531 白=456 紅=389 hcp=6
+HOLE - 18 par=4 藍=425 白=393 紅=292 hcp=4
+NOTE GolfPass 標題寫藍梯 6,825（＝觀光署、KIMIGOLF 的 6,825 碼），逐洞加起來是 6,815；golf.tw 2009（總長 6,809）讓桿相同，第 2 洞藍梯寫成 439（比白梯短，筆誤）、後九幾洞差 2–15 碼
+NOTE KIMIGOLF 的藍梯：第 14 洞 217、第 15 洞 495（GolfPass 215、485）

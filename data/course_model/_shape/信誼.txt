@@ -1,0 +1,18 @@
+# 信誼：官網「球道介紹」（https://hsinyigolf.com.tw/intro2.html）的文字；雙果嶺，下面的果嶺旁沙坑是兩個果嶺合起來說的
+- 1 sand=L trees=R ob=R | web mid | hsinyigolf.com.tw/intro2.html：平、寬、長；左側沙坑，右側全區密植雜林（出去多罰一桿）；果嶺靠右側雜林區
+- 2 sand=L,GL,GR trees=R | web mid | hsinyigolf.com.tw/intro2.html：下坡，杉樹從右側侵入球道，要翻越轉角；左側沙坑；兩個果嶺左右各有果嶺旁沙坑
+- 3 dogleg=N water=C sand=GF,GL,GR ob=R | web mid | hsinyigolf.com.tw/intro2.html：長短洞，中間有水；左果嶺前全被沙坑封住；右側易 OB
+- 4 dogleg=R sand=L,GF | web mid | hsinyigolf.com.tw/intro2.html：上坡，第一落點區右狗腿，要翻越轉角內側小山與樹林；左側沙坑；兩個果嶺前被沙封住
+- 5 ob=L,R sand=GF | web mid | hsinyigolf.com.tw/intro2.html：一路下坡約 40 公尺、球道窄，兩側 OB，球道往右傾向「美人窩」；果嶺前有沙
+- 6 dogleg=N water=GF sand=GF,GL,GR ob=R,GB | web mid | hsinyigolf.com.tw/intro2.html：長短洞，果嶺前沙坑與大水池，後面與右側 OB
+- 7 dogleg=L sand=GL,GR | web mid | hsinyigolf.com.tw/intro2.html：上坡，偏左狗腿，球道中段左側一群小假山；兩個果嶺旁都有沙
+- 8 dogleg=R sand=L,R,GF ob=R,GL,GB | web mid | hsinyigolf.com.tw/intro2.html：上坡長五桿；開球區左右沙坑；第二桿要越過右側轉角林區、順右曲走，著球區右側兩個沙坑和 OB；右果嶺前沙坑，左果嶺左前沙坑、左方後方 OB
+- 9 water=GF sand=GL,GR ob=R,GB | web mid | hsinyigolf.com.tw/intro2.html：開球放中左側約 250 碼；攻右果嶺要面對中央大水池、左前與右後大沙坑，右方後方 OB
+- 10 dogleg=L sand=R,GF trees=L | web mid | hsinyigolf.com.tw/intro2.html：平寬左曲狗腿，要打過中段轉角；左側林區、右側沙坑；右果嶺右前方沙，左果嶺左前方沙
+- 11 dogleg=L sand=R,GL,GR trees=L | web mid | hsinyigolf.com.tw/intro2.html：長下坡左曲狗腿，要翻越左側轉角高大林木、避開落球區右側大坑；左果嶺左方、右果嶺右方深沙坑
+- 13 dogleg=N water=GF sand=GF ob=R | web mid | hsinyigolf.com.tw/intro2.html：左右果嶺前大水池、佈滿沙，球道右邊全是 OB
+- 14 dogleg=L sand=R,GF ob=R,GB | web mid | hsinyigolf.com.tw/intro2.html：左偏狗腿上坡，翻越左側邊坡；右偏進右側大沙坑或 OB；果嶺右側與後方 OB，左果嶺左前深沙坑
+- 15 ob=R sand=GL,GR,GB | web mid | hsinyigolf.com.tw/intro2.html：上坡長五桿，右側全部 OB、球道右傾；兩個果嶺周圍沙坑
+- 16 dogleg=R sand=R,GF ob=L | web mid | hsinyigolf.com.tw/intro2.html：大型極曲右狗腿，轉角有大沙坑、右側邊坡林木；太左穿出球道罰桿
+- 17 dogleg=N water=GF sand=GB ob=GB | web mid | hsinyigolf.com.tw/intro2.html：高往低打，兩個果嶺緊臨前面水池，後方沙與 OB
+- 18 water=C trees=C ob=L sand=GB | web mid | hsinyigolf.com.tw/intro2.html：上坡五桿，左中央水池與大樹、球道窄、左側 OB；兩個果嶺後有沙

@@ -12,3 +12,4 @@ HOLE - 7 par=4 白=400 紅=356
 HOLE - 8 par=5 白=515 紅=445
 HOLE - 9 par=3 白=179 紅=179
 NOTE 第 6 洞標準桿 GolfPass 寫 3（246 碼），shotnavi 寫 4，要人確認
+NOTE 2026-12-19 查 hcp：GolfPass 的讓桿是照洞號排的 1,3,5…17（預設值，不用）；ShotNavi gc_56 已下架、Wayback 沒有存檔；hole19、golfify 沒有這座，hcp 仍缺

@@ -23,6 +23,7 @@ todo 位置還沒有（只有計分卡）
 
 hole 4 par=4 藍=372 白=367 紅=364 hcp=2
 todo 位置還沒有（只有計分卡）
+shape sand=L,R trees=C | web mid | taiwan.net.tw m1.aspx?sNo=0030361&gid=61：最難的一洞，球道寬平但中央有大樹，之後球道變窄，兩旁沙坑
 
 hole 5 par=3 藍=140 白=128 紅=125 hcp=16
 todo 位置還沒有（只有計分卡）

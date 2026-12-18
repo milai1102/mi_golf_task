@@ -1,0 +1,18 @@
+# 來源：官網球場攻略 https://khgolf.net/golf-course-map/（每洞一段文字）
+- 1 water=R ob=R trees=L sand=G:g | web mid | 官網：短四桿，右邊水池算出界、左邊大樹擋道，果嶺旁大沙坑、上坡
+- 2 dogleg=L ob=R sand=L | web mid | 官網：長距離稍微左轉，右邊出界、左邊球道上一個大沙坑，果嶺高起
+- 4 trees=R | web mid | 官網：開球打球道左半邊，第二桿注意右邊樹林、打過轉角；果嶺高起
+- 5 sand=GL:g,GR:g | web mid | 官網：斜長形果嶺，左、右前方都有大的深沙坑
+- 6 dogleg=R sand=R,GL:g ob=R trees=L | web mid | 官網：右轉狗腿，右側先有沙坑再出去出界，球道中間一棵樹，左邊是第 4 洞的樹林；果嶺前左大半邊是沙坑
+- 7 dogleg=R sand=R trees=R | web low | 官網：右邊轉角有沙坑與樹林，開球放球道左半邊（「轉角」推論右彎）
+- 8 trees=R | web mid | 官網：開球別往右翻過樹林，落球區窄；果嶺前有高樹
+- 9 dogleg=L | web mid | 官網：左狗腿短四桿，果嶺高起
+- 10 dogleg=R sand=R water=R ob=L,R,GB trees=L | web mid | 官網：右狗腿，右邊轉角是沙坑、水池與出界，左邊斜坡樹林再上去出界，果嶺後方出界
+- 11 sand=GR:g | web mid | 官網：過山谷的三桿洞，右沙坑
+- 12 ob=L trees=R | web mid | 官網：短五桿，開球只有左邊出界，右邊樹林擋角度；果嶺前左右都有沙坑
+- 13 sand=R ob=GB | web mid | 官網：大下坡短四桿，左邊斜坡長草、右邊沙坑與斜坡，果嶺後面出界
+- 14 trees=L,R | web mid | 官網：一路上坡，左右兩邊都有樹
+- 15 sand=GL:g,GR:g | web mid | 官網：下坡三桿洞，要過前面兩邊的沙坑
+- 16 dogleg=L ob=L sand=GF:g | web mid | 官網：前段直、後段稍微左轉的短五桿，左邊出界，果嶺前深沙坑與大樹
+- 17 ob=L trees=L | web mid | 官網：上坡盲眼長四桿，左邊樹林之後出界
+- 18 sand=L,R,GF:g ob=R trees=L | web mid | 官網：左邊沙坑與大樹，球道右邊沙坑再出去出界，果嶺高起、前方沙坑

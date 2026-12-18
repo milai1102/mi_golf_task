@@ -1,0 +1,24 @@
+COURSE 棕梠湖渡假村高爾夫球場（Palm Lakes Resort）
+URL https://www.golf.tw/course/8?componentId=18, https://kimigolf.com/en/taiwan/palm-lakes, https://www.palmlakes.com.tw/?section=3
+SOURCE_KIND html（第三方：golf.tw；官網球道指南只有文字、沒有計分卡；KIMIGOLF 列的藍梯碼數相同）
+TEES 藍,白,紅
+HOLE - 1 par=5 藍=511 白=495 紅=429 hcp=9
+HOLE - 2 par=4 藍=430 白=390 紅=357 hcp=3
+HOLE - 3 par=3 藍=191 白=154 紅=100 hcp=15
+HOLE - 4 par=4 藍=340 白=314 紅=253 hcp=13
+HOLE - 5 par=4 藍=402 白=341 紅=282 hcp=1
+HOLE - 6 par=3 藍=221 白=180 紅=126 hcp=7
+HOLE - 7 par=4 藍=413 白=374 紅=319 hcp=11
+HOLE - 8 par=5 藍=513 白=485 紅=425 hcp=17
+HOLE - 9 par=4 藍=461 白=397 紅=361 hcp=5
+HOLE - 10 par=4 藍=391 白=359 紅=306 hcp=10
+HOLE - 11 par=4 藍=409 白=390 紅=317 hcp=16
+HOLE - 12 par=4 藍=463 白=408 紅=360 hcp=4
+HOLE - 13 par=5 藍=617 白=567 紅=510 hcp=2
+HOLE - 14 par=3 藍=207 白=173 紅=141 hcp=8
+HOLE - 15 par=4 藍=436 白=410 紅=332 hcp=14
+HOLE - 16 par=4 藍=407 白=363 紅=302 hcp=12
+HOLE - 17 par=3 藍=164 白=149 紅=75 hcp=18
+HOLE - 18 par=5 藍=488 白=478 紅=426 hcp=6
+NOTE KIMIGOLF：最長的是金梯（平常只開給職業比賽），沒有列碼數；golf.tw 藍梯總長 7,064
+NOTE 2022 年起 18 洞都有夏季果嶺（位置和 Bent 果嶺不同），碼數可能跟著變

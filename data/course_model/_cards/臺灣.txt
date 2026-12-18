@@ -21,3 +21,4 @@ HOLE - 16 par=4 藍=399 白=364 紅=349
 HOLE - 17 par=3 藍=217 白=181 紅=156
 HOLE - 18 par=4 藍=369 白=355 紅=294
 NOTE 官網沒有 hcp；前九 hcp 取自 golf.tw／GolfPass（一致），後九兩邊不同、不寫
+NOTE 2026-12-19 再查：golfify（taiwan-golf-and-country-club）的 SI 前九就和 golf.tw／GolfPass 不同（15,17,11,7,9,3,5,13,1），後九 2,12,16,14,8,10,6,18,4 也和 GolfPass（4,8,14,12,2,18,6,16,10）不同；ShotNavi gc_79 已下架、沒有存檔，後九 hcp 仍不寫

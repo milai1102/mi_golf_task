@@ -1,0 +1,6 @@
+# 全國：沒有位置的 5 洞，形狀取自官網「擊球服務」每洞的攻略文字（ngcc.com.tw，2026-12-19 讀）。
+- 3 dogleg=L | web mid | ngcc.com.tw 擊球服務：左狗腿，開球瞄左邊轉角；第二桿約 230 碼下坡打向高台果嶺
+- 4 water=R | web mid | ngcc.com.tw 擊球服務：右邊大水池，開球約 230 碼放球道左半，第二桿約 120 碼；果嶺右高
+- 5 dogleg=N water=X,GF,GR | web mid | ngcc.com.tw 擊球服務：越過大水池的三桿洞，果嶺長橢圓、前低後高，右前方是水；常有側風
+- 11 sand=GR | web mid | ngcc.com.tw 擊球服務：果嶺右邊沙坑（旗插右邊時要注意）
+- 12 dogleg=L trees=R | web mid | ngcc.com.tw 擊球服務：S 形，從冠軍梯打是左狗腿；白梯的轉角有球道沙坑（沒寫哪一側）、右邊樹；開球飛約 270 碼可越過障礙、剩約 50 碼

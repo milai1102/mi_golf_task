@@ -1,0 +1,19 @@
+# 彰化：官網每洞球道介紹 http://www.chgccgolf.com.tw/fairway_1.php?id=16..35（文字）
+- 1 dogleg=L ob=L,R | web mid | 官網第1洞：左狗腿，左側一段為OB（官網寫280Y至100Y）、右側一路OB
+- 2 dogleg=N ob=L | web mid | 官網第2洞：左側一路為OB
+- 3 ob=R sand=GR | web mid | 官網第3洞：右側山坡OB，開球瞄果嶺右側沙坑
+- 4 dogleg=L ob=R sand=L trees=L | web mid | 官網第4洞：左狗腿，右側一路OB，左側落點有沙坑及突出大樹
+- 5 sand=L,R ob=R | web mid | 官網第5洞：右側過沙坑後為OB，開球朝左側沙坑右角
+- 6 dogleg=R ob=R | web mid | 官網第6洞：上坡右狗腿，右側一路OB
+- 7 ob=R trees=R | web mid | 官網第7洞：右側山坡OB，球道有沙坑，右側大樹擋進攻角度
+- 8 dogleg=L water=GL | web mid | 官網第8洞：左狗腿，果嶺左側有大水池
+- 9 dogleg=N | web mid | 官網第9洞：三桿洞，果嶺微上坡
+- 10 dogleg=R trees=C | web mid | 官網第10洞：上坡右狗腿，球道中間有樹
+- 11 dogleg=N ob=L | web mid | 官網第11洞：上坡三桿洞，左側一路OB
+- 12 dogleg=L ob=L sand=GF | web mid | 官網第12洞：左狗腿，左側一路OB，果嶺前有沙坑
+- 13 sand=GL | web mid | 官網第13洞：開球朝果嶺左側沙坑右角
+- 14 dogleg=L ob=L | web mid | 官網第14洞：左狗腿，左側一路OB
+- 15 dogleg=N | web mid | 官網第15洞：球道筆直開闊
+- 16 dogleg=N | web mid | 官網第16洞：三桿洞，開球減15碼
+- 17 dogleg=N | web mid | 官網第17洞：筆直的上坡
+- 18 dogleg=L water=GR sand=GL | web mid | 官網第18洞：左狗腿下坡，果嶺右側噴水池、左側沙坑

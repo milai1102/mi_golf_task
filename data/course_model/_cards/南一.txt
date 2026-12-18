@@ -1,0 +1,45 @@
+COURSE 南一高爾夫鄉村俱樂部
+URL https://nanyigolf.com.tw/course-guide/ (hole-1-guide … hole-18-guide), https://www.golfpass.com/courses/37763-nan-yi-golf-country-club/scorecard-and-layout
+SOURCE_KIND html（官網每洞的球道攻略：左、右果嶺各一組 紅／銀／白／藍 碼數和差點；fetched 2026-12-19）
+NINES 右,左
+TEES 藍,白,銀,紅
+HOLE 右 1 par=5 藍=520 白=509 銀=463 紅=455 hcp=11
+HOLE 右 2 par=4 藍=400 白=387 銀=334 紅=332 hcp=7
+HOLE 右 3 par=3 藍=169 白=159 銀=144 紅=138 hcp=13
+HOLE 右 4 par=4 藍=424 白=401 銀=331 紅=320 hcp=5
+HOLE 右 5 par=4 藍=381 白=364 銀=310 紅=302 hcp=1
+HOLE 右 6 par=4 藍=410 白=389 銀=332 紅=320 hcp=15
+HOLE 右 7 par=4 藍=461 白=447 銀=381 紅=374 hcp=3
+HOLE 右 8 par=3 藍=123 白=122 銀=116 紅=114 hcp=17
+HOLE 右 9 par=5 藍=519 白=513 銀=468 紅=460 hcp=9
+HOLE 右 10 par=4 藍=380 白=375 銀=323 紅=318 hcp=16
+HOLE 右 11 par=5 藍=525 白=511 銀=497 紅=421 hcp=12
+HOLE 右 12 par=4 藍=400 白=388 銀=336 紅=328 hcp=10
+HOLE 右 13 par=3 藍=206 白=185 銀=134 紅=128 hcp=14
+HOLE 右 14 par=4 藍=471 白=464 銀=376 紅=369 hcp=4
+HOLE 右 15 par=3 藍=159 白=143 銀=129 紅=124 hcp=18
+HOLE 右 16 par=4 藍=445 白=426 銀=370 紅=364 hcp=6
+HOLE 右 17 par=5 藍=587 白=580 銀=515 紅=506 hcp=8
+HOLE 右 18 par=4 藍=489 白=480 銀=459 紅=416 hcp=2
+HOLE 左 1 par=5 藍=540 白=524 銀=487 紅=482 hcp=7
+HOLE 左 2 par=4 藍=392 白=377 銀=322 紅=320 hcp=11
+HOLE 左 3 par=3 藍=172 白=172 銀=144 紅=141 hcp=13
+HOLE 左 4 par=4 藍=439 白=433 銀=351 紅=343 hcp=1
+HOLE 左 5 par=4 藍=413 白=404 銀=359 紅=340 hcp=3
+HOLE 左 6 par=4 藍=410 白=389 銀=332 紅=320 hcp=17
+HOLE 左 7 par=4 藍=449 白=441 銀=371 紅=367 hcp=5
+HOLE 左 8 par=3 藍=135 白=132 銀=127 紅=125 hcp=15
+HOLE 左 9 par=5 藍=519 白=513 銀=489 紅=479 hcp=9
+HOLE 左 10 par=4 藍=419 白=406 銀=337 紅=330 hcp=12
+HOLE 左 11 par=5 藍=551 白=544 銀=461 紅=454 hcp=10
+HOLE 左 12 par=4 藍=400 白=388 銀=336 紅=328 hcp=16
+HOLE 左 13 par=3 藍=209 白=188 銀=137 紅=131 hcp=14
+HOLE 左 14 par=4 藍=485 白=478 銀=390 紅=383 hcp=2
+HOLE 左 15 par=3 藍=178 白=168 銀=148 紅=138 hcp=18
+HOLE 左 16 par=4 藍=473 白=457 銀=402 紅=396 hcp=6
+HOLE 左 17 par=5 藍=593 白=585 銀=520 紅=511 hcp=8
+HOLE 左 18 par=4 藍=479 白=466 銀=411 紅=405 hcp=4
+NOTE 南一是 18 洞雙果嶺：檔裡的「右」「左」兩個 18 洞＝右果嶺、左果嶺（官網每洞寫 HANDICAP Left/Right，碼數先左果嶺紅銀白藍、再右果嶺紅銀白藍）
+NOTE 左果嶺的碼數和 GolfPass「Green Left Scorecard」逐洞相同（藍 7256）；官網寫「碼數標示地樁之碼距以果嶺前緣為基點起算」
+NOTE 右果嶺第 11 洞銀梯 497、第 18 洞銀梯 459 和紅梯差很多，是官網原樣
+NOTE ShotNavi（舊卡，沒寫哪一邊果嶺）碼數兩邊混在一起，不用

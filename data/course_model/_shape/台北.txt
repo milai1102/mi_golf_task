@@ -1,0 +1,20 @@
+# 台北：南區 C、D 的形狀，取自官網球道介紹的文字（fairway-3.asp、fairway-4.asp，2025-12）。
+# 官網寫的「處罰區」記成 water（罰一桿，不一定是水）；沒寫碼數的就不寫。
+C 1 dogleg=N water=R trees=L | web mid | taipeigolf.com.tw fairway-3：直又長，右側處罰區，左側樹林斜坡
+C 2 water=R | web mid | taipeigolf.com.tw fairway-3：全場最長洞，右側處罰區、左側長草斜坡
+C 3 water=L:80,R | web mid | taipeigolf.com.tw fairway-3：左側 80 碼水塘，右側落差處罰區；好的開球剩約 200–210 碼；雙果嶺
+C 4 dogleg=N | web mid | taipeigolf.com.tw fairway-3：短洞，有深凹溝黃色處罰區（文字沒寫在哪一側），果嶺全場最大
+C 5 dogleg=L turn=165 water=L ob=R | web mid | taipeigolf.com.tw fairway-3：左狗腿上坡，開球落在 150–180 碼，左側處罰區、右坡 OB
+C 6 dogleg=L water=L sand=GF | web mid | taipeigolf.com.tw fairway-3：近 90 度左狗腿，左側處罰區落差大，果嶺前大沙坑
+C 7 water=L ob=R sand=GL,GR | web mid | taipeigolf.com.tw fairway-3：左側整排處罰區，右側高坡 OB，果嶺左右沙坑
+C 8 dogleg=N water=L sand=GL | web mid | taipeigolf.com.tw fairway-3：左側處罰區，果嶺左大沙坑，建議瞄右
+C 9 water=L sand=GL,GR | web mid | taipeigolf.com.tw fairway-3：左側整排處罰區，球道寬（瞄中間的樹），果嶺左右大沙坑
+D 1 water=X,R | web mid | taipeigolf.com.tw fairway-4：發球台前大水池（威脅不大），右側全是處罰區，球道窄，開球放左坡
+D 2 dogleg=N water=R sand=GB | web mid | taipeigolf.com.tw fairway-4：短洞，果嶺後沙坑，慎防右側處罰區
+D 3 water=R sand=GL,GR | web mid | taipeigolf.com.tw fairway-4：發球台到 150 碼樁下坡，右側陡坡全是處罰區，開球稍左，果嶺兩側沙坑
+D 4 water=R sand=GL,GR | web mid | taipeigolf.com.tw fairway-4：障眼洞（要桿弟指方向），右側處罰區，果嶺兩側沙坑
+D 5 water=R sand=GL,GR | web mid | taipeigolf.com.tw fairway-4：右側處罰區、左側斜坡，果嶺兩側沙坑
+D 6 sand=GF | web mid | taipeigolf.com.tw fairway-4：長洞，左側深斜坡谷，雙果嶺前沙坑，落點寬
+D 7 ob=L trees=R | web mid | taipeigolf.com.tw fairway-4：左 OB、右坡多樹，球道上有沙坑（沒寫哪一側），果嶺大而有坡
+D 8 | web mid | taipeigolf.com.tw fairway-4：球道寬、一路上坡（要多算約 15 碼），落點附近有沙坑（沒寫哪一側）
+D 9 dogleg=N sand=GL,GR,GB | web mid | taipeigolf.com.tw fairway-4：短洞，兩段果嶺，果嶺左、右、後都有沙坑

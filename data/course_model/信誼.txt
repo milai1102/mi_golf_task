@@ -8,60 +8,78 @@ note OSM 用在：球場範圍（© OpenStreetMap contributors，ODbL）
 note 最低限度：只有球場範圍和計分卡，洞的位置還沒有（桿弟只能畫範圍和你的位置，不給選桿建議）
 note 計分卡：http://www.golf.tw/course/10?componentId=23（html（第三方））
 note 計分卡備註：GolfPass 的卡差很多（藍 7854），總數對不上，沒用；golf.tw 可能是舊的
+note 計分卡備註：官網球道介紹（https://hsinyigolf.com.tw/intro2.html）每洞只寫一個碼數：392 448 235 531 408 220 374 627 472／418 449 449 206 406 530 407 194 495，標準桿和這裡一樣；第 10 洞官網 418、這裡藍 462（差一成以上），沒改
 tees 藍 白 紅
 center | 22.7648773,120.424581 | osm mid | 球場範圍的中心
 boundary | 22.765649,120.417924 22.766144,120.417729 22.766459,120.416997 22.767134,120.416688 22.767989,120.416818 22.770583,120.417908 22.770231,120.42073 22.769959,120.42082 22.768228,120.424835 22.768169,120.426429 22.769113,120.428559 22.768633,120.429584 22.767854,120.430397 22.766534,120.430332 22.765259,120.429844 22.764735,120.428933 22.763925,120.428429 22.76343,120.427811 22.762065,120.427437 22.759951,120.429454 22.759096,120.430494 22.758647,120.43043 22.757837,120.428137 22.757657,120.425583 22.758931,120.423047 22.76271,120.419485 22.764765,120.418851 | osm mid | OSM leisure=golf_course way/297233227
 
 hole 1 par=4 藍=413 白=396 紅=338 hcp=13
 todo 位置還沒有（只有計分卡）
+shape sand=L trees=R ob=R | web mid | hsinyigolf.com.tw/intro2.html：平、寬、長；左側沙坑，右側全區密植雜林（出去多罰一桿）；果嶺靠右側雜林區
 
 hole 2 par=4 藍=448 白=428 紅=318 hcp=5
 todo 位置還沒有（只有計分卡）
+shape sand=L,GL,GR trees=R | web mid | hsinyigolf.com.tw/intro2.html：下坡，杉樹從右側侵入球道，要翻越轉角；左側沙坑；兩個果嶺左右各有果嶺旁沙坑
 
 hole 3 par=3 藍=240 白=223 紅=145 hcp=7
 todo 位置還沒有（只有計分卡）
+shape dogleg=N water=C sand=GF,GL,GR ob=R | web mid | hsinyigolf.com.tw/intro2.html：長短洞，中間有水；左果嶺前全被沙坑封住；右側易 OB
 
 hole 4 par=5 藍=537 白=476 紅=430 hcp=11
 todo 位置還沒有（只有計分卡）
+shape dogleg=R sand=L,GF | web mid | hsinyigolf.com.tw/intro2.html：上坡，第一落點區右狗腿，要翻越轉角內側小山與樹林；左側沙坑；兩個果嶺前被沙封住
 
 hole 5 par=4 藍=425 白=400 紅=334 hcp=17
 todo 位置還沒有（只有計分卡）
+shape ob=L,R sand=GF | web mid | hsinyigolf.com.tw/intro2.html：一路下坡約 40 公尺、球道窄，兩側 OB，球道往右傾向「美人窩」；果嶺前有沙
 
 hole 6 par=3 藍=219 白=211 紅=140 hcp=9
 todo 位置還沒有（只有計分卡）
+shape dogleg=N water=GF sand=GF,GL,GR ob=R,GB | web mid | hsinyigolf.com.tw/intro2.html：長短洞，果嶺前沙坑與大水池，後面與右側 OB
 
 hole 7 par=4 藍=383 白=362 紅=300 hcp=15
 todo 位置還沒有（只有計分卡）
+shape dogleg=L sand=GL,GR | web mid | hsinyigolf.com.tw/intro2.html：上坡，偏左狗腿，球道中段左側一群小假山；兩個果嶺旁都有沙
 
 hole 8 par=5 藍=622 白=597 紅=483 hcp=1
 todo 位置還沒有（只有計分卡）
+shape dogleg=R sand=L,R,GF ob=R,GL,GB | web mid | hsinyigolf.com.tw/intro2.html：上坡長五桿；開球區左右沙坑；第二桿要越過右側轉角林區、順右曲走，著球區右側兩個沙坑和 OB；右果嶺前沙坑，左果嶺左前沙坑、左方後方 OB
 
 hole 9 par=4 藍=468 白=453 紅=380 hcp=3
 todo 位置還沒有（只有計分卡）
+shape water=GF sand=GL,GR ob=R,GB | web mid | hsinyigolf.com.tw/intro2.html：開球放中左側約 250 碼；攻右果嶺要面對中央大水池、左前與右後大沙坑，右方後方 OB
 
 hole 10 par=4 藍=462 白=446 紅=389 hcp=4
 todo 位置還沒有（只有計分卡）
+shape dogleg=L sand=R,GF trees=L | web mid | hsinyigolf.com.tw/intro2.html：平寬左曲狗腿，要打過中段轉角；左側林區、右側沙坑；右果嶺右前方沙，左果嶺左前方沙
 
 hole 11 par=4 藍=435 白=410 紅=382 hcp=12
 todo 位置還沒有（只有計分卡）
+shape dogleg=L sand=R,GL,GR trees=L | web mid | hsinyigolf.com.tw/intro2.html：長下坡左曲狗腿，要翻越左側轉角高大林木、避開落球區右側大坑；左果嶺左方、右果嶺右方深沙坑
 
 hole 12 par=4 藍=460 白=438 紅=329 hcp=8
 todo 位置還沒有（只有計分卡）
 
 hole 13 par=3 藍=202 白=192 紅=143 hcp=16
 todo 位置還沒有（只有計分卡）
+shape dogleg=N water=GF sand=GF ob=R | web mid | hsinyigolf.com.tw/intro2.html：左右果嶺前大水池、佈滿沙，球道右邊全是 OB
 
 hole 14 par=4 藍=406 白=386 紅=277 hcp=10
 todo 位置還沒有（只有計分卡）
+shape dogleg=L sand=R,GF ob=R,GB | web mid | hsinyigolf.com.tw/intro2.html：左偏狗腿上坡，翻越左側邊坡；右偏進右側大沙坑或 OB；果嶺右側與後方 OB，左果嶺左前深沙坑
 
 hole 15 par=5 藍=549 白=526 紅=452 hcp=2
 todo 位置還沒有（只有計分卡）
+shape ob=R sand=GL,GR,GB | web mid | hsinyigolf.com.tw/intro2.html：上坡長五桿，右側全部 OB、球道右傾；兩個果嶺周圍沙坑
 
 hole 16 par=4 藍=403 白=392 紅=354 hcp=14
 todo 位置還沒有（只有計分卡）
+shape dogleg=R sand=R,GF ob=L | web mid | hsinyigolf.com.tw/intro2.html：大型極曲右狗腿，轉角有大沙坑、右側邊坡林木；太左穿出球道罰桿
 
 hole 17 par=3 藍=198 白=178 紅=132 hcp=18
 todo 位置還沒有（只有計分卡）
+shape dogleg=N water=GF sand=GB ob=GB | web mid | hsinyigolf.com.tw/intro2.html：高往低打，兩個果嶺緊臨前面水池，後方沙與 OB
 
 hole 18 par=5 藍=507 白=490 紅=381 hcp=6
 todo 位置還沒有（只有計分卡）
+shape water=C trees=C ob=L sand=GB | web mid | hsinyigolf.com.tw/intro2.html：上坡五桿，左中央水池與大樹、球道窄、左側 OB；兩個果嶺後有沙

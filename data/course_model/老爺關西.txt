@@ -89,18 +89,23 @@ tree dens=0.8 | 24.745604,121.189553 24.745584,121.189622 24.74555,121.189628 24
 
 hole 5 par=4 黑=420 藍=402 白=372 紅=364 hcp=7
 todo 第 5 洞（Par 4、白 372 碼）還沒有位置：沒有球道圖，空拍上的候選果嶺對不出洞序。要確認：Garmin Connect 老爺關西第 5 洞的球洞圖截圖
+shape dogleg=L sand=L:250,R:250,GL,GB | web mid | royalkuanhsi.com/course-tour：左狗腿，約 250 碼球道兩側沙坑，果嶺左、後沙坑；官網寫 372 碼
 
 hole 6 par=4 黑=385 藍=372 白=363 紅=352 hcp=13
 todo 第 6 洞（Par 4、白 363 碼）還沒有位置：沒有球道圖，空拍上的候選果嶺對不出洞序。要確認：Garmin Connect 老爺關西第 6 洞的球洞圖截圖
+shape dogleg=R water=L:0-150 sand=R:190-250 | web mid | royalkuanhsi.com/course-tour：右狗腿上坡，左邊水池到約 150 碼、170 碼起左邊長草，右邊 190–250 碼三個連續沙坑；第二桿多算約 10 碼
 
 hole 7 par=3 黑=190 藍=158 白=140 紅=131 hcp=15
 todo 第 7 洞（Par 3、白 140 碼）還沒有位置：沒有球道圖，空拍上的候選果嶺對不出洞序。要確認：Garmin Connect 老爺關西第 7 洞的球洞圖截圖
+shape dogleg=N water=GL sand=GF | web mid | royalkuanhsi.com/course-tour：高台發球，果嶺前兩個大沙坑、左邊水池，果嶺右高，瞄右
 
 hole 8 par=5 黑=540 藍=524 白=514 紅=495 hcp=3
 todo 第 8 洞（Par 5、白 514 碼）還沒有位置：沒有球道圖，空拍上的候選果嶺對不出洞序。要確認：Garmin Connect 老爺關西第 8 洞的球洞圖截圖
+shape sand=R:220,L:360,GL,GR,GB | web mid | royalkuanhsi.com/course-tour：全場最長，右邊約 220 碼沙坑；離果嶺約 150 碼左邊沙坑（換算離發球台約 360 碼）；果嶺左前、右前、後沙坑；瞄會館屋頂
 
 hole 9 par=4 黑=445 藍=426 白=392 紅=387 hcp=5
 todo 第 9 洞（Par 4、白 392 碼）還沒有位置：沒有球道圖，空拍上的候選果嶺對不出洞序。要確認：Garmin Connect 老爺關西第 9 洞的球洞圖截圖
+shape water=L,GF sand=GF ob=GB | web mid | royalkuanhsi.com/course-tour：開球左邊水池（瞄左邊四棵椰子樹），第二桿要過果嶺前水池和沙坑，果嶺後 OB；官網寫 352 碼
 
 hole 10 par=4 黑=358 藍=340 白=318 紅=284 hcp=16
 tee yd=304 | 24.7524142,121.1967194 | aerial low | 洞序推的：會館西邊圓形的那塊當發球台（也可能是果嶺），往西南到有大沙坑的果嶺
