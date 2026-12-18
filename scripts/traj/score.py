@@ -15,6 +15,7 @@
   iPhone 相機  IMG_xxxx
   其他         別人傳來的、舊的
 
+空揮（noball）的「算對」＝沒有畫出線（2026-12-18 起；畫了就算離譜）。
 離譜＝寫了距離（trust 不是 none）而且明顯不可能：切球超過 60 碼、鐵桿超過 180 碼、一號木不到 100 碼、鐵木桿不到 90 碼。
 """
 import json, glob, os, re, sys, collections
@@ -47,15 +48,18 @@ def load(d):
             rows.append({"file": n, "k": i + 1, "src": source(n), "club": c, "line": bool(t.get("done")), "bad": bool(t.get("done")) and absurd(c, t), "why": t.get("why"), "yd": t.get("yd"), "trust": t.get("trust"), "sec": ((t.get("tm") or {}).get("all") or 0) / 1000})
     return rows
 def table(rows, key, order, md):
-    out = []; tot = [0, 0, 0]
+    out = []; tot = [0, 0, 0, 0]
     for g in order:
         R = [r for r in rows if r[key] == g]
         if not R: continue
-        n, l, b = len(R), sum(r["line"] for r in R), sum(r["bad"] for r in R); tot = [tot[0] + n, tot[1] + l, tot[2] + b]; out.append((g, n, l, b))
+        n, l, b = len(R), sum(r["line"] for r in R), sum(r["bad"] for r in R)
+        ok = n - l if g == "空揮" else l - b  # 空揮（noball）：沒有球，畫出任何線都是錯的（2026-12-18 起「算對」＝沒有畫線）
+        if g == "空揮": b = l
+        tot = [tot[0] + n, tot[1] + l, tot[2] + b, tot[3] + ok]; out.append((g, n, l, b, ok))
     if len(out) > 1: out.append(("合計", *tot))
     if md: print("| | 桿數 | 有畫出線 | 其中離譜 | 算對 | 比例 |\n|---|---|---|---|---|---|")
-    for g, n, l, b in out:
-        print(("| %s | %d | %d | %d | %d | %.0f%% |" if md else "%-8s 桿 %3d　線 %3d　離譜 %d　算對 %3d　%3.0f%%") % (g, n, l, b, l - b, 100 * (l - b) / n))
+    for g, n, l, b, ok in out:
+        print(("| %s | %d | %d | %d | %d | %.0f%% |" if md else "%-8s 桿 %3d　線 %3d　離譜 %d　算對 %3d　%3.0f%%") % (g, n, l, b, ok, 100 * ok / n))
 def main():
     a = [x for x in sys.argv[1:] if not x.startswith("--")]; md = "--md" in sys.argv; rows = load(a[0])
     main_ = [r for r in rows if r["src"] == SRC[0]]

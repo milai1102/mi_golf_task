@@ -24,8 +24,11 @@
   /* 地平線在畫面哪一列（2026-12-17，#340）：看得到天空用天空；看不到（有屋頂的練習場、室內）就用錄影時記的手機仰角：地平線＝畫面中間＋焦距×tan(仰角)（正＝鏡頭往上，地平線往下）；
      沒有仰角、左右傾太大，或和遠方草地的上緣差太多（感應器的正負號不對之類），用草地的上緣；都沒有回傳 null（照舊當相機水平）。k＝地平線可以挪多少（畫面高的比例） */
   TJ.horizon = (a, sky, gr) => {
-    const H = a.H, f = 0.79 * H * (a.zoom && a.zoom < 1 ? 0.7 : 1), t = a.tilt; if (sky != null) return { y: sky, how: "sky", k: 0.02 };
+    const H = a.H, f = 0.79 * H * (a.zoom && a.zoom < 1 ? 0.7 : 1), t = a.tilt;
     const ty = t && isFinite(t[0]) && Math.abs(t[0]) <= 30 && !(Math.abs(t[1] || 0) > 8) ? H / 2 + f * Math.tan(rad(t[0])) : null;
+    /* 球場（2026-12-18 揚昇）：天空的下緣是樹梢、遠方的樹林，真的地平線只會在它下面（天空不會比地平線低）；樹林近的時候差到畫面高 7%，一號木落在半空中、樹上。
+       所以天空只是上限：有仰角、仰角算的地平線在天空下緣以下（低不到畫面高 12%，或高出不到 1%）就用仰角；沒有仰角、仰角算的比天空高很多（正負號不對之類）才用天空 */
+    if (sky != null) { if (ty != null && ty > 0.3 * H && ty < 0.88 * H && ty >= sky - 0.01 * H && ty - sky <= 0.12 * H) return { y: ty, how: "tilt", k: 0.02, sky }; return { y: sky, how: "sky", k: 0.02, ty }; }
     if (ty != null && ty > 0.3 * H && ty < 0.88 * H && (gr == null || Math.abs(ty - gr) <= 0.05 * H)) return { y: ty, how: "tilt", k: 0.02, gr };
     if (gr != null) return { y: gr, how: "grass", k: 0.03, ty }; return null;
   };
