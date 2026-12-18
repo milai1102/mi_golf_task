@@ -10,6 +10,7 @@ os.makedirs("/tmp/golf_tests", exist_ok=True); O = f"/tmp/golf_tests/cref_{SCH}{
 def check(name, cond, extra=""):
     ok.append(bool(cond)); print(("OK  " if cond else "BAD ") + name, "" if cond else extra)
 rep = open(R0 + 'reports/caddie.html', encoding='utf-8').read(); i = rep.index('const REPORT = ') + 15; D, j = json.JSONDecoder().raw_decode(rep[i:])
+D = __import__("cadlib").fill(D)   # 桿弟用球場簡圖時，球場資料從 data/course_model 轉（tests/cadlib.py）
 sec = [x for x in D['sections'] if x.get('kind') == 'caddie'][0]; m = sec['model']
 m['clubs'] = {}; m['bag'] = []; m['lat'] = {}; m['today'] = {}; m['cov'] = {}; m['shots'] = []
 NODATA = rep[:i] + json.dumps(D, ensure_ascii=False) + rep[i + j:]

@@ -4,7 +4,7 @@
 #   有時發球 OB、在同一個位置重打（是一桿，要猜成 OB +1）；每三洞有一洞先用＋一桿一桿記、再貼上（不能多出桿，MIX=0 不做）
 # 照上場流程一洞一洞：記錄成績 → 📋 貼上揮桿紀錄 → 點幾 ON、推桿、步數 → 完成 → 下一洞；最後回上一洞看圖
 # 報告：抓到的桿數、推桿有沒有濾掉、按兩下有沒有合併、總桿數和 ON 對不對、球桿猜對幾成（完全一樣／平常距離差 15 碼內）
-# 用法：btnround.py [場數] [dark|light] [寬度] [種子]　一場（9 洞）約 1 分鐘；截圖在 /tmp/golf_tests/btnround_*
+# 用法：btnround.py [場數] [dark|light] [寬度] [種子]（要先開 python3 -m http.server 8765：桿弟的球場簡圖從網站讀，file:// 讀不到）　一場（9 洞）約 1 分鐘；截圖在 /tmp/golf_tests/btnround_*
 import asyncio, json, sys, os, math, random, collections
 from datetime import datetime, timedelta, timezone
 from playwright.async_api import async_playwright
@@ -12,6 +12,7 @@ R0 = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + '/'
 NR = int(sys.argv[1]) if len(sys.argv) > 1 else 4; SCH = sys.argv[2] if len(sys.argv) > 2 else 'dark'
 W = int(sys.argv[3]) if len(sys.argv) > 3 else 393; SEED = int(sys.argv[4]) if len(sys.argv) > 4 else 1
 rep = open(R0 + 'reports/caddie.html', encoding='utf-8').read(); D = json.JSONDecoder().raw_decode(rep[rep.index('const REPORT = ') + 15:])[0]
+D = __import__("cadlib").fill(D, plays=True)   # 桿弟用球場簡圖時，球場資料從 data/course_model 轉（tests/cadlib.py）
 sec = [x for x in D['sections'] if x.get('kind') == 'caddie'][0]; MED = {k: v.get('med') for k, v in sec['model']['clubs'].items()}
 TW = timezone(timedelta(hours=8)); O = "/tmp/golf_tests/btnround_"; os.makedirs("/tmp/golf_tests", exist_ok=True)
 rnd = random.Random(SEED)
@@ -46,7 +47,7 @@ async def play(b, key, rid, tot):
     g0 = p2l(HS[0], HS[0]['tee'])
     ctx = await b.new_context(viewport={"width": W, "height": 800}, device_scale_factor=2, color_scheme=SCH, timezone_id="Asia/Taipei", permissions=["geolocation", "clipboard-read", "clipboard-write"], geolocation={"latitude": g0[0], "longitude": g0[1], "accuracy": 5})
     pg = await ctx.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
-    await pg.goto("file://" + R0 + "reports/caddie.html"); await pg.wait_for_timeout(300)
+    await pg.goto("http://localhost:8765/reports/caddie.html"); await pg.wait_for_timeout(300)
     await pg.evaluate("([ci,li,sh])=>{localStorage.clear();const d=new Date().toLocaleDateString('sv');localStorage.__cad_noask=1;localStorage.setItem('mi-caddie',JSON.stringify([ci,li,sh,0,d]));localStorage.setItem('mi-caddie-mode',JSON.stringify({day:d,mode:'live',d,man:true}))}", [ci, li, C['short']])
     await pg.reload(); await pg.wait_for_timeout(3500)
     # 猜球桿是和過去每一桿比；被模擬的這一場本身也在過去的紀錄裡，扣掉才公平（LOO=0 不扣）

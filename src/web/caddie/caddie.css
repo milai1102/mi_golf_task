@@ -1,0 +1,11 @@
+/* 桿弟：球場簡圖（coursedata.js）。只有桿弟頁帶 */
+.cad-sheet .cd-q{display:block;width:100%;height:46px;margin:4px 0 8px;padding:0 14px;font:inherit;font-size:17px;border-radius:12px;border:1px solid var(--axis);background:var(--surface);color:var(--ink);box-sizing:border-box}
+.cad-sheet .clist .note{color:var(--muted);font-size:15px;padding:14px 2px}
+.combo .cd-aer .cg{flex-wrap:wrap;align-items:center;row-gap:6px}
+.combo .cd-aer .cg button{flex:0 0 auto;height:42px;font-size:16px;font-weight:800;padding:0 14px;border-radius:10px;border:1px solid var(--axis);background:var(--surface);color:var(--ink)}
+.combo .cd-aer .cg button.arm{border-color:var(--down);color:var(--down)}
+.combo .cd-aer .cd-aer-t{flex:1 1 100%;font-size:14px;color:var(--muted);font-weight:700;line-height:1.35}
+.combo .cd-aer .cd-aer-t:first-child{flex:1 1 auto}
+.hud .cd-schem{margin-top:6px;color:inherit}
+.hud .cd-schem svg{display:block;max-width:100%}
+.hud .cd-schem-t{font-size:13px;opacity:.8;font-weight:700}

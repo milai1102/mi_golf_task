@@ -6,6 +6,7 @@ from playwright.async_api import async_playwright
 KEY, SHORT = sys.argv[1], sys.argv[2]; MODE = sys.argv[3] if len(sys.argv) > 3 else "mix"; NOISE = float(sys.argv[4]) if len(sys.argv) > 4 else 3.0
 R = __import__('os').path.dirname(__import__('os').path.dirname(__import__('os').path.abspath(__file__)))+'/'
 rep = open(R+'reports/caddie.html', encoding='utf-8').read(); D = json.JSONDecoder().raw_decode(rep[rep.index('const REPORT = ')+15:])[0]
+D = __import__("cadlib").fill(D)   # 桿弟用球場簡圖時，球場資料從 data/course_model 轉（tests/cadlib.py）
 sec = [x for x in D['sections'] if x.get('kind') == 'caddie'][0]; C = [x for x in sec['data'] if x['short'] == SHORT][0]
 ABR = D['abbr']; BAG = [v for k, v in ABR.items() if v != 'PT']
 lab = {L['cid']: (L['label'] or '') for L in C['layouts']}

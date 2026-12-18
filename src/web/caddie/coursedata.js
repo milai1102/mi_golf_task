@@ -1,0 +1,209 @@
+/* 桿弟的球場資料：MI 球場簡圖（data/course_model/<簡稱>.txt，格式 docs/guide/course_model.md）。
+   只有桿弟頁載入（src/web/caddie/）。頁面裡只有索引 REPORT.cm（全台每一座：名稱、別名、分區、每一洞的標準桿和碼數）；
+   選到一座球場才讀它的 .txt，轉成桿弟原本用的資料（sec.data 的 layouts／holes、REPORT.geo 的多邊形，像素），讀過的存在手機（IndexedDB mi-course）。
+   每一洞三種：
+   ① 有 frame（打過的球場）：照原本的圖框轉回來，和原本的桿弟一模一樣（#339 驗過 452 洞）。
+   ② 有發球台和旗桿、沒有 frame（OSM、看空拍點的）：自己擺一個圖框（旗桿在上、發球台在下）；沒有球洞範圍、球道就照格式的預設推（沿路線的帶子）。
+   ③ 沒有位置（最低限度）：圖框是整座球場的範圍（北朝上），只畫範圍、你的 GPS、記的桿，標 unk＋nopos：不給建議、只記 GPS。
+   空拍圖不隨網站附帶：設定球場裡「下載空拍圖」把國土測繪中心的圖磚存在手機，之後這座球場才有照片底圖。 */
+const CD = (() => {
+  const MLAT = 110540, YD = 0.9144, mlon = lat => 111320 * Math.cos(lat * Math.PI / 180), SIZE = 730;
+  const IDX = (typeof REPORT !== "undefined" && REPORT.cm) || [], BY = {}; IDX.forEach(x => { BY[x.s] = x; });
+  const BASE = "../data/course_model/";
+
+  /* ---------- 讀檔（和 scripts/course_model/fmt.py 的 parse 同一套） ---------- */
+  const coords = s => String(s || "").split(/\s+/).filter(Boolean).map(t => t.split(",").map(Number));
+  const attrs = ws => { const a = {}, w = []; ws.forEach(t => { const i = t.indexOf("="); if (i > 0) a[t.slice(0, i)] = t.slice(i + 1); else w.push(t); }); return [a, w]; };
+  const parse = text => {
+    const M = { course: "", name: "", region: "", garmin: [], nines: [], tees: [], notes: [], center: null, boundary: null, holes: [] }; let H = null;
+    String(text).split(/\r?\n/).forEach(raw => {
+      const line = raw.trim(); if (!line || line[0] === "#") return;
+      const f = line.split("|").map(x => x.trim()), w = f[0].split(/\s+/), kind = w[0], rest = f[0].slice(kind.length).trim();
+      if (kind === "hole") { const [a, ww] = attrs(w.slice(1)); H = { n: +ww[0], par: a.par ? +a.par : null, nine: a.nine || "", attrs: a, items: [] }; delete a.par; delete a.nine; M.holes.push(H); return; }
+      if (!H) {
+        if (kind === "course" || kind === "name" || kind === "region") M[kind] = rest;
+        else if (kind === "garmin") M.garmin.push(...w.slice(1));
+        else if (kind === "tees") M.tees = w.slice(1);
+        else if (kind === "note") M.notes.push(rest);
+        else if (kind === "nine") { const [a, ww] = attrs(w.slice(1)); M.nines.push(Object.assign({ label: ww[0] || "" }, a)); }
+        else if (kind === "center" || kind === "boundary") M[kind] = coords(f[1]);
+        return;
+      }
+      if (kind === "todo" || kind === "note") { H.items.push({ kind: kind === "note" ? "info" : "todo", note: rest, attrs: {}, words: [] }); return; }
+      const [a, ww] = attrs(w.slice(1)), sc = (f[2] || "manual").split(/\s+/);
+      H.items.push({ kind, attrs: a, words: ww, coords: coords(f[1]), src: sc[0], conf: sc[1] || "", note: f[3] || "" });
+    });
+    return M;
+  };
+
+  /* ---------- 經緯度 ↔ 圖上像素（桿弟的仿射 ll = [lat0, lon0, a, b, c, d, e, f]） ---------- */
+  const px = (ll, lat, lon) => [ll[2] * (lon - ll[1]) + ll[3] * (lat - ll[0]) + ll[4], ll[5] * (lon - ll[1]) + ll[6] * (lat - ll[0]) + ll[7]];
+  const frameLL = (cs, size) => { const [[la0, lo0], [la1, lo1], [la2, lo2]] = cs, u = [lo1 - lo0, la1 - la0], v = [lo2 - lo0, la2 - la0], det = u[0] * v[1] - u[1] * v[0]; return [la0, lo0, size * v[1] / det, -size * v[0] / det, 0, -size * u[1] / det, size * u[0] / det, 0]; };
+  /* 旗桿在 (365,110)、發球台在正下方；k＝每像素幾碼 */
+  const aimLL = (tee, pin, k) => { const lat0 = pin[0], kx = mlon(lat0), ex = (pin[1] - tee[1]) * kx, ny = (pin[0] - tee[0]) * MLAT, L = Math.hypot(ex, ny) || 1, ux = ex / L, uy = ny / L, s = 1 / (k * YD); return [pin[0], pin[1], s * kx * uy, -s * MLAT * ux, 365, -s * kx * ux, -s * MLAT * uy, 110]; };
+  /* 北朝上，中心在 (365,365) */
+  const northLL = (c, k) => { const s = 1 / (k * YD); return [c[0], c[1], s * mlon(c[0]), 0, 365, 0, -s * MLAT, 365]; };
+  const distM = (a, b) => Math.hypot((a[1] - b[1]) * mlon((a[0] + b[0]) / 2), (a[0] - b[0]) * MLAT);
+  const rnd = q => [Math.round(q[0]), Math.round(q[1])];
+
+  /* 沒有位置的洞：整座球場的範圍當圖框（同一座球場每一洞同一個圖框，GPS 記的點換洞也對得上） */
+  const courseFrame = (bb, c) => { if (!bb && !c) return null; const b = bb || [c[0] - 0.004, c[1] - 0.004, c[0] + 0.004, c[1] + 0.004], cc = [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2], w = (b[3] - b[1]) * mlon(cc[0]) / YD, hgt = (b[2] - b[0]) * MLAT / YD, k = Math.max(0.3, Math.max(w, hgt) / 600); return { ll: northLL(cc, +k.toFixed(4)), k: +k.toFixed(4), c: cc }; };
+  const noposHole = (n, par, yd, fr) => ({ h: n, par: par || 4, yd: yd || null, k: fr.k, ll: fr.ll, tee: [365, 368], pin: [365, 362], path: [[365, 368], [365, 362]], pll: fr.c, unk: 1, nopos: 1 });
+
+  /* 沿一條折線（公尺座標）兩側各 w 公尺的帶子，從 s0 到 s1 公尺 */
+  const band = (pl, w, s0, s1) => {
+    const seg = []; let tot = 0; for (let i = 1; i < pl.length; i++) { const d = Math.hypot(pl[i][0] - pl[i - 1][0], pl[i][1] - pl[i - 1][1]); seg.push([tot, d, pl[i - 1], pl[i]]); tot += d; }
+    if (!seg.length) return null; s0 = Math.max(-25, s0); s1 = Math.min(tot + 25, s1); if (s1 - s0 < 5) return null;
+    const at = s => { const g = seg.find(z => s <= z[0] + z[1]) || seg[seg.length - 1], d = g[1] || 1, t = (s - g[0]) / d, ux = (g[3][0] - g[2][0]) / d, uy = (g[3][1] - g[2][1]) / d; return [g[2][0] + ux * (s - g[0]), g[2][1] + uy * (s - g[0]), ux, uy, t]; };
+    const L = [], R = []; for (let s = s0; ; s = Math.min(s1, s + 10)) { const [x, y, ux, uy] = at(s); L.push([x - uy * w, y + ux * w]); R.push([x + uy * w, y - ux * w]); if (s >= s1) break; }
+    return L.concat(R.reverse());
+  };
+
+  /* 新格式 → 桿弟的一座球場（和 REPORT.geo 的多邊形） */
+  const toCaddie = (M, ix) => {
+    ix = ix || BY[M.course] || {}; const labs = M.nines.length ? M.nines.map(n => n.label) : [""], fr0 = courseFrame(M.boundary ? [Math.min(...M.boundary.map(p => p[0])), Math.min(...M.boundary.map(p => p[1])), Math.max(...M.boundary.map(p => p[0])), Math.max(...M.boundary.map(p => p[1]))] : ix.bb, M.center ? M.center[0] : ix.c);
+    const L = labs.map(lb => { const nn = M.nines.find(n => n.label === lb); return { cid: (nn && nn.cid) || (!M.nines.length && M.garmin[0]) || `cm:${M.course}:${lb || 0}`, label: lb.replace(/_/g, " "), holes: [] }; }), geo = {};
+    M.holes.forEach(Hm => {
+      const j = Math.max(0, labs.indexOf(Hm.nine)), Ly = L[j], one = k => Hm.items.find(i => i.kind === k), all = k => Hm.items.filter(i => i.kind === k);
+      const card = (() => { const c = {}; M.tees.forEach(t => { if (/^\d+$/.test(Hm.attrs[t] || "")) c[t] = +Hm.attrs[t]; }); if (c["白"]) return c["白"]; const ts = M.tees.filter(t => c[t]); return ts.length ? c[ts[ts.length >> 1]] : null; })();
+      const fr = one("frame"), t = one("tee"), p = one("pin"), r = one("route"), todo = all("todo").map(i => i.note), g = {};
+      const tyd = t && /^\d+$/.test(t.attrs.yd || "") ? +t.attrs.yd : null;
+      let H;
+      if (t && p) {
+        let ll, k;
+        if (fr) { ll = frameLL(fr.coords.slice(0, 3), +(fr.attrs.size || SIZE)); k = +fr.attrs.k; }
+        else { k = +Math.max(0.3, distM(t.coords[0], p.coords[0]) / YD / 540).toFixed(4); ll = aimLL(t.coords[0], p.coords[0], k); }
+        const P = q => px(ll, q[0], q[1]);
+        H = { h: Hm.n, par: Hm.par || 4, yd: tyd || card, k, ll, tee: rnd(P(t.coords[0])), pin: rnd(P(p.coords[0])), pll: p.coords[0].slice(), cm: fr ? 1 : 2 };
+        H.path = r ? r.coords.map(q => rnd(P(q))) : [H.tee.slice(), H.pin.slice()];
+        if (todo.some(x => /圖未確認/.test(x))) H.unk = 1;
+        if (todo.some(x => /發球台是猜的/.test(x))) H.tee_guess = 1;
+        ["outline", "fairway", "green", "sand", "water", "tree"].forEach(kd => all(kd).forEach(it => { if (it.coords.length >= 3) (g[kd] = g[kd] || []).push(it.coords.map(q => rnd(P(q)))); }));
+        if (!g.outline) {
+          /* 沒有球洞範圍（不是從 Garmin 描的）：照格式的預設推，桿弟的球位、樹林判斷才有東西可以看（docs/guide/course_model.md「缺的東西怎麼畫」） */
+          const lat0 = p.coords[0][0], kx = mlon(lat0), loc = q => [(q[1] - p.coords[0][1]) * kx, (q[0] - lat0) * MLAT], back = q => [lat0 + q[1] / MLAT, p.coords[0][1] + q[0] / kx];
+          const pl = (r ? r.coords : [t.coords[0], p.coords[0]]).map(loc), tot = pl.slice(1).reduce((a, q, i) => a + Math.hypot(q[0] - pl[i][0], q[1] - pl[i][1]), 0), par = H.par;
+          const o = band(pl, par === 3 ? 30 : 40, -15, tot + 25); if (o) { g.outline = [o.map(q => rnd(P(back(q))))]; H.inf = (H.inf || 0) | 1; }
+          if (!g.fairway && par >= 4) { const f = band(pl, 15, Math.max(par === 5 ? 150 : 110, tot / 3), tot - 22); if (f) { g.fairway = [f.map(q => rnd(P(back(q))))]; H.inf = (H.inf || 0) | 2; } }
+        }
+      } else if (fr0) { H = noposHole(Hm.n, Hm.par, card || tyd, fr0); if (M.boundary) g.outline = [M.boundary.map(q => rnd(px(fr0.ll, q[0], q[1])))]; else { const c = [365, 365], rr = 200; g.outline = [Array.from({ length: 24 }, (_, i) => [Math.round(c[0] + Math.cos(i / 24 * 2 * Math.PI) * rr), Math.round(c[1] + Math.sin(i / 24 * 2 * Math.PI) * rr)])]; } }
+      if (!H) return;
+      Ly.holes.push(H); geo[Ly.cid] = geo[Ly.cid] || {}; geo[Ly.cid][String(H.h)] = g;
+    });
+    const c = M.center ? M.center[0] : fr0 ? fr0.c : null;
+    return { course: { short: M.course, name: M.name, n: ix.n || 0, last: ix.last || "", region: M.region, _bnd: M.boundary || [], ll: c ? [+c[0].toFixed(5), +c[1].toFixed(5)] : null, cm: 1, full: 1, layouts: L.filter(x => x.holes.length) }, geo };
+  };
+
+  /* 還沒讀檔的球場：照索引先排好分區和每一洞（沒有位置），讀到之後同一個位置換成真的 */
+  const holder = x => { const fr = courseFrame(x.bb, x.c); return { short: x.s, name: x.nm, n: x.n || 0, last: x.last || "", region: x.rg, ll: x.c, cm: 1, full: 0, layouts: x.L.map(L => ({ cid: L.cid, label: String(L.lb || "").replace(/_/g, " "), holes: fr ? L.h.map(z => Object.assign(noposHole(z[0], z[1], z[2], fr), { ld: 1 })) : [] })).filter(L => L.holes.length) }; };
+
+  /* ---------- 瀏覽器：讀檔、存手機、空拍圖 ---------- */
+  if (typeof window === "undefined" || typeof indexedDB === "undefined") return { parse, toCaddie, holder, px, frameLL, aimLL, IDX };
+  let dbP = null; const db = () => dbP || (dbP = new Promise((ok, no) => { const q = indexedDB.open("mi-course", 1); q.onupgradeneeded = () => { const d = q.result; ["txt", "tile", "aer"].forEach(s => { if (!d.objectStoreNames.contains(s)) d.createObjectStore(s); }); }; q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); }).catch(e => { dbP = null; throw e; }));
+  const tx = (st, mode, fn) => db().then(d => new Promise((ok, no) => { const t = d.transaction(st, mode), s = t.objectStore(st); let r; const q = fn(s); if (q) q.onsuccess = () => { r = q.result; }; t.oncomplete = () => ok(r); t.onerror = () => no(t.error); t.onabort = () => no(t.error); }));
+  const get = (st, k) => tx(st, "readonly", s => s.get(k)).catch(() => null), put = (st, k, v) => tx(st, "readwrite", s => s.put(v, k)).catch(() => null), del = (st, k) => tx(st, "readwrite", s => s.delete(k)).catch(() => null);
+  const log = (ev, o) => { try { if (typeof clog === "function") clog(ev, o); } catch (e) {} };
+
+  let SEC = null; const done = {}, busy = {};
+  const apply = (short, M) => {
+    const C = SEC && SEC.data.find(c => c.short === short); if (!C) return;
+    const { course, geo } = toCaddie(M, BY[short]);
+    /* 分區和洞的順序和索引一樣（同一個檔產生的），mi-caddie、紀錄的鍵（簡稱|分區|洞號）不會跑掉 */
+    Object.assign(C, course, { layouts: course.layouts.length ? course.layouts : C.layouts });
+    Object.keys(geo).forEach(cid => { REPORT.geo[cid] = geo[cid]; });
+    done[short] = 1; window.dispatchEvent(new CustomEvent("cd-loaded", { detail: short }));
+  };
+  /* 讀一座球場：手機裡有、而且和網站上的是同一版就直接用；不同版或沒有就從網站抓，抓不到（沒網路）先用手機裡舊的 */
+  const load = short => {
+    if (done[short]) return Promise.resolve(true); if (busy[short]) return busy[short];
+    const ix = BY[short]; if (!ix) return Promise.resolve(false);
+    return (busy[short] = (async () => {
+      const t0 = Date.now(); let c = await get("txt", short), how = "cache";
+      if (!c || c.hs !== ix.hs) { try { const r = await fetch(BASE + encodeURIComponent(short) + ".txt", { cache: "no-cache" }); if (!r.ok) throw new Error("HTTP " + r.status); const txt = await r.text(); c = { hs: ix.hs, txt, t: Date.now() }; how = "net"; put("txt", short, c); } catch (e) { log("cmload", { s: short, err: String(e && e.message || e), have: !!c }); if (!c) return false; how = "stale"; } }
+      try { apply(short, parse(c.txt)); log("cmload", { s: short, how, ms: Date.now() - t0 }); return true; } catch (e) { log("cmload", { s: short, err: "parse " + (e && e.message) }); return false; }
+    })().finally(() => { delete busy[short]; }));
+  };
+  /* 人在哪一座球場附近（4 公里內）就先讀那一座：GPS 才對得到洞 */
+  const near = (lat, lon) => { IDX.forEach(x => { if (!x.c || done[x.s] || busy[x.s]) return; if (Math.hypot((lat - x.c[0]) * 111.2, (lon - x.c[1]) * 111.2 * Math.cos(lat * Math.PI / 180)) < 4) load(x.s); }); };
+  /* 人附近有球場還在讀：先不判斷在不在球場（不然一打開就被當成不在球場切到預覽），讀到之後 cd-loaded 會用最後一次定位重算 */
+  const pending = (lat, lon) => { near(lat, lon); return IDX.some(x => busy[x.s] && x.c && Math.hypot((lat - x.c[0]) * 111.2, (lon - x.c[1]) * 111.2 * Math.cos(lat * Math.PI / 180)) < 4); };
+  const inCourse = (short, lat, lon) => { const x = BY[short]; if (!x || !x.bb) return false; const m = 0.0008; return lat > x.bb[0] - m && lat < x.bb[2] + m && lon > x.bb[1] - m && lon < x.bb[3] + m; };
+
+  /* 搜尋：簡稱、全名、別名（舊名、英文名）、縣市、鄉鎮 */
+  const norm = s => String(s || "").toLowerCase().replace(/[\s・·\-（）()]/g, "").replace(/台/g, "臺");
+  const match = (short, q) => { q = norm(q); if (!q) return true; const x = BY[short]; return [short, x && x.nm, x && x.rg, ...((x && x.al) || [])].some(s => norm(s).includes(q)); };
+  /* 這座球場有多少洞有位置：2＝都有（給建議）、1＝部分、0＝只有計分卡 */
+  const level = short => { const x = BY[short]; if (!x) return 2; const hs = x.L.flatMap(L => L.h), ok = hs.filter(z => z[3] === 2).length; return ok === hs.length ? 2 : ok ? 1 : 0; };
+
+  /* ---------- 空拍圖：國土測繪中心正射影像（PHOTO2，臺灣通用）圖磚，存在手機 ---------- */
+  const TWN = (lat, lon) => lat > 21.7 && lat < 26.5 && lon > 118 && lon < 122.3, ZS = [16, 17, 18, 19], KB = 20, CONC = 4;
+  const turl = (z, x, y) => `https://wmts.nlsc.gov.tw/wmts/PHOTO2/default/GoogleMapsCompatible/${z}/${y}/${x}`;
+  const AER = {}, KEYS = new Map(); let aerReady = null;
+  const aerInit = () => aerReady || (aerReady = db().then(d => new Promise(ok => { const out = {}; try { const t = d.transaction("aer", "readonly"), s = t.objectStore("aer"), q = s.openCursor(); q.onsuccess = () => { const c = q.result; if (c) { out[c.key] = c.value; c.continue(); } else ok(out); }; q.onerror = () => ok(out); } catch (e) { ok(out); } })).then(o => { Object.assign(AER, o); Object.values(o).forEach(r => (r.keys || []).forEach(k => KEYS.set(k, (KEYS.get(k) || 0) + 1))); }).catch(() => {}));
+  /* 要哪些圖磚：球場範圍＋每一洞的發球台、旗桿、輪廓（向外 60 公尺），16 到 19 級 */
+  const tilesOf = short => {
+    const C = SEC && SEC.data.find(c => c.short === short), x = BY[short]; if (!C || !x || !x.c) return [];
+    const pts = []; C.layouts.forEach(L => L.holes.forEach(H => { if (H.nopos || !H.ll) return; const g = (REPORT.geo[L.cid] || {})[H.h] || {}, inv = q => { const a = H.ll, X = q[0] - a[4], Y = q[1] - a[7], det = a[2] * a[6] - a[3] * a[5]; return [a[0] + (-a[5] * X + a[2] * Y) / det, a[1] + (a[6] * X - a[3] * Y) / det]; }; [H.tee, H.pin, ...(H.path || [])].forEach(q => pts.push(inv(q))); (g.outline || []).forEach(poly => poly.forEach((q, i) => { if (i % 3 === 0) pts.push(inv(q)); })); }));
+    const bnd = C._bnd || []; const lat0 = x.c[0], kx = mlon(lat0), loc = q => [(q[1] - x.c[1]) * kx, (q[0] - lat0) * MLAT], P = pts.map(loc), B = bnd.map(loc);
+    const inB = q => { let c = false; for (let i = 0, k = B.length - 1; i < B.length; k = i++) { const [xi, yi] = B[i], [xk, yk] = B[k]; if ((yi > q[1]) !== (yk > q[1]) && q[0] < (xk - xi) * (q[1] - yi) / (yk - yi) + xi) c = !c; } return c; };
+    const segD = (q, a, b) => { const vx = b[0] - a[0], vy = b[1] - a[1], L2 = vx * vx + vy * vy || 1, t = Math.max(0, Math.min(1, ((q[0] - a[0]) * vx + (q[1] - a[1]) * vy) / L2)); return Math.hypot(q[0] - a[0] - t * vx, q[1] - a[1] - t * vy); };
+    const all = P.concat(B); if (!all.length) return [];
+    const la = [...pts, ...bnd].map(q => q[0]), lo = [...pts, ...bnd].map(q => q[1]), out = [];
+    ZS.forEach(z => { const n = 2 ** z, txf = l => Math.floor((l + 180) / 360 * n), tyf = l => { const r = l * Math.PI / 180; return Math.floor((1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * n); }, X2 = v => v / n * 360 - 180, Y2 = v => Math.atan(Math.sinh(Math.PI * (1 - 2 * v / n))) * 180 / Math.PI;
+      const m = 0.001, ax = txf(Math.min(...lo) - m), bx = txf(Math.max(...lo) + m), ay = tyf(Math.max(...la) + m), by = tyf(Math.min(...la) - m), half = 40075016 * Math.cos(lat0 * Math.PI / 180) / n * 0.75;
+      for (let X = ax; X <= bx; X++) for (let Y = ay; Y <= by; Y++) { const q = loc([(Y2(Y) + Y2(Y + 1)) / 2, (X2(X) + X2(X + 1)) / 2]), lim = 60 + half; let ok = B.length > 2 && inB(q); if (!ok && B.length > 1) for (let i = 0; i < B.length && !ok; i++) if (segD(q, B[i], B[(i + 1) % B.length]) <= lim) ok = true; if (!ok) for (let i = 0; i < P.length && !ok; i++) if (Math.hypot(q[0] - P[i][0], q[1] - P[i][1]) <= lim) ok = true; if (ok) out.push(`${z}/${X}/${Y}`); } });
+    return out;
+  };
+  const aerOK = short => { const x = BY[short]; return !!(x && x.c && TWN(x.c[0], x.c[1])); };
+  const aerInfo = short => { const r = AER[short]; return r ? { done: r.n >= r.want, n: r.n, want: r.want, mb: r.bytes / 1048576, t: r.t } : null; };
+  let stop = null; const RUN = { s: null, msg: "" };
+  /* 下載：一次最多 4 張，只抓還沒有的；斷了可以接著抓（已經存的不重抓） */
+  const aerGet = async (short, prog) => {
+    await aerInit(); await load(short); const keys = tilesOf(short); if (!keys.length) throw new Error("沒有範圍");
+    const r = AER[short] || { keys: [], bytes: 0, n: 0 }, have = new Set(r.keys); r.want = keys.length; let i = 0, fail = 0, cancel = false; stop = () => { cancel = true; };
+    const todo = keys.filter(k => !have.has(k) && !KEYS.has(k)), shared = keys.filter(k => !have.has(k) && KEYS.has(k));
+    shared.forEach(k => { have.add(k); KEYS.set(k, (KEYS.get(k) || 0) + 1); });
+    r.keys = [...have]; r.n = r.keys.length; prog && prog(r.n, r.want, r.bytes);
+    const one = async k => { const [z, x, y] = k.split("/"); for (let a = 0; a < 3 && !cancel; a++) { try { const res = await fetch(turl(z, x, y), { mode: "cors", credentials: "omit" }); if (!res.ok) throw new Error(res.status); const b = await res.blob(); if (!/^image\//.test(b.type || "image/jpeg")) throw new Error("type"); await put("tile", k, b); have.add(k); KEYS.set(k, (KEYS.get(k) || 0) + 1); r.bytes += b.size; return; } catch (e) { await new Promise(ok => setTimeout(ok, 800 * (a + 1))); } } fail++; };
+    const work = async () => { while (!cancel && i < todo.length) { const k = todo[i++]; await one(k); r.keys = [...have]; r.n = r.keys.length; prog && prog(r.n, r.want, r.bytes); if (r.n % 20 === 0) put("aer", short, Object.assign({}, r, { t: Date.now() })); } };
+    const t0 = Date.now(); await Promise.all(Array.from({ length: CONC }, work));
+    r.t = Date.now(); AER[short] = r; await put("aer", short, r); stop = null; log("aerget", { s: short, n: r.n, want: r.want, mb: +(r.bytes / 1048576).toFixed(1), fail, cancel, ms: Date.now() - t0 });
+    return { n: r.n, want: r.want, fail, cancel };
+  };
+  const aerDel = async short => { await aerInit(); const r = AER[short]; if (!r) return; for (const k of r.keys) { const c = (KEYS.get(k) || 1) - 1; if (c <= 0) { KEYS.delete(k); await del("tile", k); } else KEYS.set(k, c); } delete AER[short]; await del("aer", short); URLS.forEach(u => URL.revokeObjectURL(u)); URLS.clear(); log("aerdel", { s: short }); };
+  /* 畫面上要一張圖磚：手機裡有就給 blob 網址，沒有就是 null（不上網抓） */
+  const URLS = new Map();
+  const tileHref = (z, x, y) => { const k = `${z}/${x}/${y}`; if (URLS.has(k)) return Promise.resolve(URLS.get(k)); if (!KEYS.has(k)) return Promise.resolve(null); return get("tile", k).then(b => { if (!b) return null; const u = URL.createObjectURL(b); URLS.set(k, u); if (URLS.size > 700) { const f = URLS.keys().next().value; URL.revokeObjectURL(URLS.get(f)); URLS.delete(f); } return u; }); };
+  const hasAer = short => !!(AER[short] && AER[short].n);
+  const zoomOf = z => Math.max(ZS[0], Math.min(ZS[ZS.length - 1], z));
+
+  /* 設定球場面板的一列「空拍圖」：下載（約幾 MB）→ 進度、停止 → 已下載・幾 MB・刪除（按兩下） */
+  const aerRow = (pn, C, redraw) => {
+    if (!C) return; const r = h("div", "cbr cd-aer", pn); h("span", "cl", r, "空拍圖"); const g = h("span", "cg", r);
+    if (!aerOK(C.short)) { h("span", "cd-aer-t", g, "臺灣以外的球場沒有"); return; }
+    const paint = () => {
+      g.replaceChildren(); const inf = aerInfo(C.short);
+      if (RUN.s === C.short) { const t = h("span", "cd-aer-t", g, RUN.msg || "下載中…"), b = h("button", "", g, "停止"); b.addEventListener("click", () => { if (stop) stop(); b.disabled = true; }); return t; }
+      if (inf && inf.done) { h("span", "cd-aer-t", g, `已下載・${inf.mb.toFixed(1)} MB`); const b = h("button", "cd-aer-del", g, "刪除"); let arm = 0; b.addEventListener("click", async () => { if (!arm) { arm = 1; b.textContent = "再按一次刪除"; b.classList.add("arm"); setTimeout(() => { arm = 0; b.textContent = "刪除"; b.classList.remove("arm"); }, 3000); return; } await aerDel(C.short); paint(); redraw && redraw(); }); return; }
+      const go = h("button", "cd-aer-go", g, inf ? `接著下載（${inf.n}/${inf.want}）` : "下載空拍圖"), est = h("span", "cd-aer-t", g, "");
+      load(C.short).then(() => { const n = tilesOf(C.short).length; est.textContent = n ? `約 ${Math.max(1, Math.round(n * KB / 1024))} MB・${n} 張` : ""; });
+      go.addEventListener("click", () => { RUN.s = C.short; RUN.msg = "準備中…"; aerGet(C.short, (n, w, b) => { RUN.msg = `下載中 ${n}/${w}・${(b / 1048576).toFixed(1)} MB`; const t = document.querySelector(".cd-aer .cd-aer-t"); if (t && RUN.s === C.short) t.textContent = RUN.msg; }).then(res => { RUN.s = null; paint(); if (res && res.fail && !res.cancel) { const t = g.querySelector(".cd-aer-t"); if (t) t.textContent += `・${res.fail} 張沒抓到，可以再按一次`; } redraw && redraw(); }).catch(e => { RUN.s = null; stop = null; paint(); const t = g.querySelector(".cd-aer-t"); if (t) t.textContent = "下載失敗：" + (e && e.message || "網路"); }); paint(); });
+    };
+    paint();
+  };
+
+  /* 啟動：先把全台的球場排好（還沒讀的先放索引），讀上次選的那一座再畫 */
+  /* 先同步排好（還沒讀的球場畫「讀取球場…」），讀到之後發 cd-loaded，桿弟重畫那一洞：畫面不等讀檔，localStorage 的選擇也不會被晚到的畫面蓋掉 */
+  const boot = sec => {
+    SEC = sec; sec.data = IDX.map(holder).filter(c => c.layouts.length);
+    let want = null; try { const v = JSON.parse(localStorage.getItem("mi-caddie") || "null"); if (Array.isArray(v) && v[2]) want = v[2]; } catch (e) {}
+    if (!want || !BY[want]) want = sec.data[0] && sec.data[0].short;
+    aerInit().then(() => { if (want && done[want] && hasAer(want)) window.dispatchEvent(new CustomEvent("cd-loaded", { detail: want })); });
+    if (want) setTimeout(() => load(want), 0);
+  };
+  /* 沒有位置的洞：右下角畫一條直的示意球道（發球台 → 旗桿，碼數照計分卡），不是真的方向 */
+  const schem = H => { const d = h("div", "cd-schem"), sv = el("svg", { viewBox: "0 0 150 30", width: 150, height: 30 }, d); el("line", { x1: 12, y1: 15, x2: 132, y2: 15, stroke: "currentColor", "stroke-width": 6, "stroke-opacity": 0.25, "stroke-linecap": "round" }, sv); el("line", { x1: 12, y1: 15, x2: 132, y2: 15, stroke: "currentColor", "stroke-width": 1.4, "stroke-dasharray": "4 4" }, sv); el("circle", { cx: 12, cy: 15, r: 4, fill: "#fff", stroke: "#111", "stroke-width": 1.2 }, sv); el("line", { x1: 134, y1: 22, x2: 134, y2: 4, stroke: "currentColor", "stroke-width": 1.6 }, sv); el("polygon", { points: "134,4 146,8 134,12", fill: "#ff2d2d" }, sv); h("div", "cd-schem-t", d, `示意・Par ${H.par}${H.yd ? "・" + H.yd + " 碼" : ""}`); return d; };
+  return { schem, parse, toCaddie, holder, px, frameLL, aimLL, IDX, BY, load, near, pending, inCourse, match, level, boot, aerRow, aerOK, aerInfo, aerGet, aerDel, hasAer, tileHref, zoomOf, tilesOf, loaded: s => !!done[s] };
+})();
+if (typeof DRAW !== "undefined" && DRAW.caddie && CD.IDX.length) { const _cad = DRAW.caddie; DRAW.caddie = (sec, host) => { CD.boot(sec); _cad(sec, host); }; }
+if (typeof module !== "undefined") module.exports = CD;

@@ -12,20 +12,25 @@ import json, math, os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-def caddie_courses():
-    s = open(os.path.join(ROOT, "reports/caddie.html"), encoding="utf-8").read()
+def caddie_data():
+    """桿弟頁的球場資料（sec.data）。桿弟用球場簡圖（REPORT.cm，2026-12-18）時頁面裡只有索引，
+    照網頁同一套轉法（node scripts/course_model/caddie_dump.js）從 data/course_model 轉回來，球場、分區的順序和桿弟頁一樣。"""
+    p = os.path.join(ROOT, "reports/caddie.html"); s = open(p, encoding="utf-8").read()
     R = json.loads(re.search(r"const REPORT = (\{.*?\});\n", s, re.S).group(1))
     sec = [x for x in R["sections"] if x.get("kind") == "caddie"][0]
+    if not sec["data"] and R.get("cm"):
+        import subprocess
+        sec["data"] = json.loads(subprocess.run(["node", os.path.join(ROOT, "scripts/course_model/caddie_dump.js"), p], capture_output=True, text=True, check=True).stdout)["data"]
+    return sec["data"]
+
+def caddie_courses():
     out = {}
-    for c in sec["data"]: out.setdefault(c["short"], c)                 # 同一個簡稱有兩筆（第一：打過的＋預覽的帕瑪）時和桿弟頁一樣取第一筆
+    for c in caddie_data(): out.setdefault(c["short"], c)                 # 同一個簡稱有兩筆（第一：打過的＋預覽的帕瑪）時和桿弟頁一樣取第一筆
     return out
 
 def caddie_holes():
     """{(球場代碼, 洞號): (球場, 分區, 洞)}，所有球場（同一個簡稱的每一筆都算）。"""
-    s = open(os.path.join(ROOT, "reports/caddie.html"), encoding="utf-8").read()
-    R = json.loads(re.search(r"const REPORT = (\{.*?\});\n", s, re.S).group(1))
-    sec = [x for x in R["sections"] if x.get("kind") == "caddie"][0]
-    return {(L["cid"], x["h"]): (c, L, x) for c in sec["data"] for L in c["layouts"] for x in L["holes"]}
+    return {(L["cid"], x["h"]): (c, L, x) for c in caddie_data() for L in c["layouts"] for x in L["holes"]}
 
 def px_to_ll(ll, x, y):
     """球洞圖像素 → 經緯度（H.ll 的反函數）。"""
