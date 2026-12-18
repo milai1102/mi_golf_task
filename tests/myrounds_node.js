@@ -47,7 +47,7 @@ cmp("phone", myRounds());
   const t1 = e0 + 120000, dy = JSON.parse(mem["mi-caddie-days"]), hk = Object.keys(dy[D0].holes)[0]; dy[D0].holes[hk].ed = t1; mem["mi-caddie-days"] = JSON.stringify(dy); MYR.sync();
   chk("匯入之後在桿弟改", real);
   imp(t1 + 60000); chk("改完之後又匯入更新的檔", 999);
-  imp(e0 - 60000); const dy2 = JSON.parse(mem["mi-caddie-days"]); delete dy2[D0].holes[hk].ed; mem["mi-caddie-days"] = JSON.stringify(dy2); MYR.sync(); chk("沒有 ed 的舊紀錄、比記錄時間舊的檔", real);
+  imp(e0 - 60000); const dy2 = JSON.parse(mem["mi-caddie-days"]); delete dy2[D0].holes[hk].ed; mem["mi-caddie-days"] = JSON.stringify(dy2); MYR.sync(); chk("沒有 ed 的舊紀錄、比記錄時間舊的檔（逐洞：沒有 ed 的洞看記錄的時間）", real);
   imp(e0 + 1); chk("沒有 ed 的舊紀錄、之後匯出的檔", 999);
   delete mem["mi-hist"]; L.reset(); }
 /* 桿弟只留 14 天：手機上的紀錄清掉之後，存檔裡的還在 */

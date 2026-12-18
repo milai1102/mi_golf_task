@@ -96,6 +96,7 @@ DRAW.roundlist = (sec0, host) => {
     grid.scrollLeft = 0; };
   // 點開一場：計分卡在上，下面一排按鈕選要看的細節
   const detail = r => { const box = document.createElement("div"); h("div", "scname", box, r.course + (WIDE_R() ? "　" + r.date : "")); box.appendChild(card(r));
+    if (!(typeof AV !== "undefined" && AV.on())) { const ro = h("a", "ropen", box, "在桿弟看這一場 ›"); ro.href = "caddie.html#open=" + encodeURIComponent(r.date + "|" + r.short); }
     const tabs = h("div", "tabs dtabs", box), panel = h("div", "panel", box); let open = null;
     const items = [["明細", p => p.appendChild(shotsTable(r))]];
     if (r.clubs && r.clubs.length) items.push(["距離", p => clubPanel(r, p)]);

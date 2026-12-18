@@ -49,12 +49,28 @@ const LOCAL = (() => {
   const histOwn = () => { const o = J(HK, null); return o && o.rounds && typeof o.rounds === "object" ? o : { v: 1, rounds: {}, cad: null }; };
   /* 看作者的高爾夫球資料（authorview.js，使用者 2026-12-18）：只換讀的來源，這台裝置自己的資料（mi-hist、桿弟記的場次）一個字都不動 */
   const avOn = () => typeof AV !== "undefined" && AV.on() && !!AV.hist(), hist = () => (avOn() && AV.hist()) || histOwn();
-  /* 匯入的歷史和桿弟記的合在一起：同一場（日期｜球場）兩邊都有時用新的那一份（使用者 2026-12-18）：匯入的看檔案匯出的時間（t），桿弟的看最後一次改的時間（MYR.edOf：每一洞的 ed、記成績、按下去的時間取最晚）；
-     一樣新或分不出來用匯入的（作者的伺服器已經把手錶和桿弟合併過）。沒有 ed 的舊紀錄只有記錄的時間，所以比之後匯出的檔舊。
-     匯入的有同一場時，桿弟那一場沒按「儲存這一場」也算（已經是成績裡的一場，改了就要看得到）；匯入的沒有的照舊要按過儲存才列 */
+  /* 匯入的歷史和桿弟記的合在一起：同一場（日期｜球場）兩邊都有時**每一洞各自取新的**（使用者 2026-12-19：只在匯入檔的場次，在桿弟改一洞，不能讓整場換成桿弟那一份、其他洞的球桿距離就不見）：
+     桿弟那一洞有 ed（桿弟寫入時內容變了才蓋）而且晚於匯入檔的匯出時間（t）才用桿弟那一洞（成績、每一桿、擊球路線），否則用匯入檔那一洞；整場的總桿、推桿、桿差等由合起來的洞重算。
+     所以整場都比匯入檔新（每一洞都改過）只是它的特例；沒有 ed 的舊紀錄一洞都不換。匯入的有同一場時，桿弟那一場沒按「儲存這一場」也算（已經是成績裡的一場，改了就要看得到）；匯入的沒有的照舊要按過儲存才列。 */
   const tOf = R => { const t = Date.parse(R && R.t || ""); return isFinite(t) ? t : 0; };
+  const hkey = h => h[2] + "|" + h[1];
+  const mergeRound = (I, R) => {
+    const t = tOf(I), rs = {}; (R.h || []).forEach(h => { rs[hkey(h)] = h; }); const use = {};
+    (I.h || []).forEach(h => { const q = rs[hkey(h)]; if (q && (R.he || {})[q[0]] > t) use[h[0]] = q; });
+    if (!Object.keys(use).length) return I;
+    const M = JSON.parse(JSON.stringify(I)), q2i = {}; Object.keys(use).forEach(a => { q2i[use[a][0]] = +a; });
+    M.h = M.h.map(h => { const q = use[h[0]]; return q ? [h[0]].concat(q.slice(1)) : h; });
+    M.s = M.s.filter(r => !(r[0] in use)).concat(R.s.filter(r => r[0] in q2i).map(r => [q2i[r[0]]].concat(r.slice(1)))).sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+    const gx = (R.x && R.x.gps) || null, mx = M.x && M.x.gps ? M.x.gps : null;
+    if (gx) { const keep = mx ? mx.holes.filter(g => !(g.n in use)) : [], add = gx.holes.filter(g => g.n in q2i).map(g => Object.assign({}, g, { n: q2i[g.n] })); const dk = mx ? mx.drive.filter(d => !(d.hole in use)) : [], da = (gx.drive || []).filter(d => d.hole in q2i).map(d => Object.assign({}, d, { hole: q2i[d.hole] }));
+      M.x.gps = { holes: keep.concat(add).sort((a, b) => a.n - b.n), drive: dk.concat(da).sort((a, b) => a.hole - b.hole) }; }
+    else if (mx) { mx.holes = mx.holes.filter(g => !(g.n in use)); mx.drive = mx.drive.filter(d => !(d.hole in use)); }
+    const r = M.r, strokes = sum(M.h.map(h => h[4])), par = sum(M.h.map(h => h[3])), adj = sum(M.h.map(h => Math.min(h[4], h[3] + 4)));
+    r[6] = strokes; r[7] = par; r[8] = strokes - par; r[9] = sum(M.h.map(h => h[13]));
+    if (r[11] != null && r[12]) { r[14] = adj; r[15] = pround(113 / r[12] * (adj - r[11]), 1); }
+    return M; };
   const allRounds = () => { const H = hist(), out = {}; Object.values(H.rounds).forEach(R => { if (R && R.r) out[R.key] = R; });
-    if (!avOn()) try { if (typeof MYR !== "undefined") MYR.rowsAll(true).forEach(R => { const I = out[R.key]; if (I ? (+R.ed || 0) > tOf(I) : R.saved) out[R.key] = R; }); } catch (e) { console.error("MYR.rowsAll", e); }
+    if (!avOn()) try { if (typeof MYR !== "undefined") MYR.rowsAll(true).forEach(R => { const I = out[R.key]; if (I) out[R.key] = mergeRound(I, R); else if (R.saved) out[R.key] = R; }); } catch (e) { console.error("MYR.rowsAll", e); }
     return Object.values(out); };
   /* 照檔名排、從 1 編 round_id（和 build_db.py 一樣） */
   const makeDb = list => { const rs = list.slice().sort((a, b) => a.r[0] < b.r[0] ? -1 : a.r[0] > b.r[0] ? 1 : 0), R = [], Hs = [], S = [];

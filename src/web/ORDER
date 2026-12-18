@@ -21,6 +21,7 @@ courses.js
 caddie.js
 caddie/coursedata.js
 caddie/picker.js
+caddie/reopen.js
 caddie/terrain.js caddie/terrain3.js
 roundlist.js
 plan.js
