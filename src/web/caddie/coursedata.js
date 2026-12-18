@@ -64,9 +64,9 @@ const CD = (() => {
     const bar = (x0, x1, y0, y1, e) => { const m = 10, top = [], bot = [], rx = (x1 - x0) / 2, cx = (x0 + x1) / 2; for (let i = 0; i <= m; i++) { const a = Math.PI * i / m; top.push([cx - Math.cos(a) * rx, y0 + e - Math.sin(a) * e]); bot.push([cx + Math.cos(a) * rx, y1 - e + Math.sin(a) * e]); } return top.concat(bot).map(q => [Math.round(q[0]), Math.round(q[1])]); };
     g.green = [oval(X, YP, yp(14), yp(17), 20)];
     if (par >= 4) { const s0 = Math.max(par === 5 ? 150 : 110, yd / 3), w = yp(16); g.fairway = [bar(X - w, X + w, YP + yp(24), YT - yp(s0), yp(14))]; }
-    g.outline = [bar(X - yp(46), X + yp(46), YP - yp(26), YT + yp(18), yp(30))];
+    g.outline = [bar(X - yp(62), X + yp(62), YP - yp(34), YT + yp(26), yp(40))];
     const tw = (a, b) => [[X + a, YP - yp(20)], [X + b, YP - yp(20)], [X + b, YT + yp(12)], [X + a, YT + yp(12)]];
-    g.tree = [tw(-yp(66), -yp(26)), tw(yp(26), yp(66))]; g.tree.forEach(pl => { pl.dens = 0.85; });
+    g.tree = [tw(-yp(86), -yp(34)), tw(yp(34), yp(86))]; g.tree.forEach(pl => { pl.dens = 0.85; });
     return { H, g };
   };
 
