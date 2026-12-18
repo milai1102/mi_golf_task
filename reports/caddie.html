@@ -2329,7 +2329,7 @@ const TERR3 = (() => {
   /* ---------- 種樹（碼的格子＋雜湊，和縮放無關，同一洞每次一樣） ---------- */
   const TREES = new WeakMap();
   const plant = (H, geo, isl, key) => {
-    const hit = TREES.get(geo); if (hit && hit.isl === isl) return hit.t; const K = H.k || 1, seed = strHash(String(key || "")), G = k => polys(geo[k]);
+    const hit = TREES.get(geo); if (hit && hit.isl === isl) return hit.t; if (H.nopos) { TREES.set(geo, { isl, t: [] }); return []; } const K = H.k || 1, seed = strHash(String(key || "")), G = k => polys(geo[k]);
     const [x0, y0, x1, y1] = isl.bb, q = Math.min(1, 700 / Math.max(x1 - x0, y1 - y0)), CW = Math.ceil((x1 - x0) * q) + 1, CH = Math.ceil((y1 - y0) * q) + 1, cc = mk(CW, CH).getContext("2d", { willReadFrequently: true });
     /* 每一點是什麼：1 長草、2 樹林（綠色通道＝密度）、3 球道、4 水、5 沙坑、6 果嶺、7 發球台 */
     cc.setTransform(q, 0, 0, q, -x0 * q, -y0 * q); const seam = 1.8 / (K * 0.9144), poly = (pl, col, st) => { cc.beginPath(); pl.forEach((p, i) => i ? cc.lineTo(p[0], p[1]) : cc.moveTo(p[0], p[1])); cc.closePath(); cc.fillStyle = col; cc.fill(); if (st) { cc.lineWidth = st; cc.strokeStyle = col; cc.lineJoin = "round"; cc.stroke(); } };
