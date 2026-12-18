@@ -170,6 +170,7 @@ def apply_card(M, card, why, used, add_missing=True):
             H = {"n": h["n"], "par": h["par"], "nine": key[0], "attrs": {}, "items": [todo("位置還沒有（只有計分卡）")]}
             M["holes"].append(H); byk[key] = H; why.append((key[0], h["n"], "全部", "只有計分卡"))
         if h["par"]:
+            H["items"] = [x for x in H["items"] if not (x["kind"] == "todo" and x["note"].startswith("OSM 沒有標準桿"))]   # 計分卡有標準桿就不用猜
             if H.get("par") and H["par"] != h["par"]:
                 H["items"].append(todo(f"標準桿：檔裡 {H['par']}、官網計分卡 {h['par']}，用計分卡的，要人確認"))
             H["par"] = h["par"]
