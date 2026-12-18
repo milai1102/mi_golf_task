@@ -1,0 +1,103 @@
+/* 從成績打開桿弟（使用者 2026-12-19）：成績 → 場次明細「在桿弟看這一場」帶 #open=日期|球場簡稱 到桿弟頁，這裡把那一場放回桿弟的紀錄，桿弟就切到那一天、那座球場、第 1 洞。
+   任何一場都能打開，不限 14 天：
+   ① 桿弟本地（正式、補登，14 天內）已經有這一場：直接用，不轉換、不蓋改的時間（ed）。
+   ② 沒有：先看成績頁現在用的那一份（和 local.js allRounds 同一個規則：桿弟的 mi-caddie-rounds 比匯入的 mi-hist 新才用它，否則用匯入的），
+      轉成桿弟的紀錄格式放進「補登」（mi-caddie-post）：每洞的幾 ON、推桿、步數照放；有位置的桿放 GPS（f）、p 先放 [0,0]，桿弟載入球場後自己照圖框算（和 caddie.js reframeAll 同一條路），沒有位置的桿不亂放。
+      這是 myrounds.js toRaw（桿弟 → 場次紀錄）的反方向，欄位定義要一致。
+   ③ 重新打開的那一天記在 mi-caddie-keep，caddie.js 清 14 天以前的紀錄時跳過它；桿弟改過就照平常蓋 ed、成績頁自動換成新的那一份。打開不算修改。
+   純函式放在 REOPEN，不碰畫面；球場對不上時回傳 msg，由桿弟寫一句訊息並停在選球場。 */
+const REOPEN = (() => {
+  const K = { keep: "mi-caddie-keep", post: "mi-caddie-post", live: "mi-caddie-shots", days: "mi-caddie-days", mode: "mi-caddie-mode", sel: "mi-caddie", start: "mi-caddie-start", combo: "mi-caddie-combo", rounds: "mi-caddie-rounds", hist: "mi-hist" };
+  const J = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k) || "null"); return v == null ? d : v; } catch (e) { return d; } };
+  const put = (k, v) => { localStorage.setItem(k, JSON.stringify(v)); };
+  const p2 = v => String(v).padStart(2, "0");
+  const todayStr = () => { const d = new Date(); return d.getFullYear() + "-" + p2(d.getMonth() + 1) + "-" + p2(d.getDate()); };
+  const pxToLl = (ll, x, y) => { const [lat0, lon0, a, b, c, d, e, f] = ll, det = a * e - b * d; return [lat0 + (a * (y - f) - d * (x - c)) / det, lon0 + ((x - c) * e - b * (y - f)) / det]; };
+  const llToPx = (ll, lat, lon) => [Math.round(ll[2] * (lon - ll[1]) + ll[3] * (lat - ll[0]) + ll[4]), Math.round(ll[5] * (lon - ll[1]) + ll[6] * (lat - ll[0]) + ll[7])];
+  const r6 = v => Math.round(v * 1e6) / 1e6;
+  const HZ = { "下水": "W", "OB": "O1" }, HZP = { W: 1, O1: 1, O2: 2 };
+  const kept = () => { const a = J(K.keep, []); return Array.isArray(a) ? a : []; };
+  const CC = () => (typeof REPORT !== "undefined" && REPORT.cc) || null;
+  const ccHole = (cid, h, g) => { const cc = CC(); if (!cc) return null; for (const c of cc.courses) for (const L of c.layouts) if (String(L.cid) === String(cid)) { const H = L.holes.find(x => String(x[0]) === String(h)); return H ? (g && H[6]) || H[5] : null; } return null; };
+  const frSig = ll => ll.slice(2).map(q => Math.floor(q + 0.5)).join(":");
+  const hasShort = (o, short) => !!(o && o.holes && Object.keys(o.holes).some(k => k.split("|")[0] === short));
+  const layoutOf = (E, cid) => E.layouts.findIndex(L => String(L.cid) === String(cid));
+
+  /* 桿弟記的那一場（mi-caddie-rounds 的格式，myrounds.js toRaw 的輸出）→ 桿弟存的洞 */
+  const holesFromRounds = (E, short, R) => {
+    const out = {}; let miss = 0;
+    Object.entries(R.holes || {}).forEach(([ck, v]) => {
+      const [cid, h] = ck.split("_"), j = layoutOf(E, cid); if (j < 0 || !v) { miss++; return; }
+      const ll = ccHole(cid, h), raw = v.shots || [], s = raw.map(x => {
+        const o = { c: x.club || null, t: x.t || 0, p: [0, 0] };
+        if (x.lat != null && x.lon != null) o.f = [x.lat, x.lon, 5, 1];
+        if (x.drag && ll) { o.p = llToPx(ll, x.drag[0], x.drag[1]); o.mv = 1; o.fr = frSig(ll); if (!o.f) o.f = [x.drag[0], x.drag[1], 5, 1]; }
+        if (x.lie) o.l = x.lie; if (x.pen) o.pen = x.pen; if (x.ins) o.ins = 1; if (x.auto) o.auto = 1; if (x.est) o.est = 1;
+        return o; });
+      s.forEach((o, i) => { const n = s[i + 1]; if (n && HZP[n.l]) { o.hz = n.l; o.pen = n.pen || HZP[n.l]; delete n.l; delete n.pen; } });
+      const hv = { s, pen: 0, putts: v.putts != null ? v.putts : null, on: v.on != null ? v.on : null, steps: v.steps != null ? v.steps : null }; if (v.st) hv.st = v.st; if (v.ed) hv.ed = v.ed;
+      out[`${short}|${j}|${h}`] = hv; });
+    return { holes: out, miss }; };
+
+  /* 匯入的歷史（mi-hist 的一場：{r, h, s, x}，欄位照 local.js COLS）→ 桿弟存的洞。有位置的桿來自 x.gps（球洞圖上的像素），沒有就只放每洞的成績 */
+  const holesFromHist = (E, short, date, R) => {
+    const out = {}; let miss = 0; const cc = CC(), C = cc && cc.courses.find(c => c.short === short), gps = ((R.x || {}).gps || {}).holes || [], base = Date.parse(date + "T08:00:00+08:00") || 0;
+    (R.h || []).forEach(row => {
+      const [seq, h, lname, , strokes, , putts, , , pen, , , , , stg, steps] = row; if (strokes == null) return;
+      let j = -1; const Lc = C && C.layouts.find(L => L.lname === lname || (L.pl || []).includes(lname)); if (Lc) j = layoutOf(E, Lc.cid);
+      if (j < 0 && E.layouts.length === 1) j = 0; if (j < 0) { miss++; return; }
+      const G = gps.find(g => g.n === seq), ll = G && ccHole(G.cid, G.h, 1), s = [];
+      if (G && ll) G.shots.forEach((x, i) => { const [club, , sx, sy, , , , , , haz] = x; if (sx == null) return; const q = pxToLl(ll, sx, sy), o = { c: club || null, t: base + (seq * 12 + i) * 60000, p: [0, 0], f: [r6(q[0]), r6(q[1]), 5, 1] }; if (HZ[haz]) { o.hz = HZ[haz]; o.pen = HZP[o.hz]; } s.push(o); });
+      out[`${short}|${j}|${h}`] = { s, pen: 0, putts, on: stg != null ? stg : strokes - (putts || 0), steps: steps != null ? steps : null }; });
+    return { holes: out, miss }; };
+
+  /* 這一場該用哪一份：和 local.js allRounds 一樣，桿弟存的（mi-caddie-rounds）比匯入的（mi-hist）新才用它 */
+  const pickSource = (date, short) => {
+    const key = date + "|" + short, A = J(K.rounds, {}) || {}, Hh = J(K.hist, {}) || {}, I = (Hh.rounds || {})[key], R = A[key], t = I ? Date.parse(I.t || "") : 0;
+    const ed = R && typeof MYR !== "undefined" ? MYR.edOf(R) : 0;
+    if (R && (!I || ed > (isFinite(t) ? t : 0))) return { kind: "rounds", R };
+    if (I) return { kind: "hist", R: I };
+    if (R) return { kind: "rounds", R };
+    return null; };
+
+  /* 桿弟存的那一天（正式今天、之前的天、補登）：這座球場有洞就用它 */
+  const storeOf = (date, short) => {
+    const live = J(K.live, null), days = J(K.days, {}) || {}, post = J(K.post, {}) || {}, L = live && live.day === date ? live : days[date];
+    if (hasShort(L, short)) return "live"; if (hasShort(post[date], short)) return "post"; return null; };
+
+  /* 打開那一場：寫好桿弟的紀錄、球場、分區、模式。回傳 { ok, msg } */
+  const open = (list, date, short) => {
+    const E = list.find(c => c.short === short), ci = list.indexOf(E);
+    if (!E) return { ok: 0, msg: `找不到球場「${short}」\n請在「設定球場」選一座` };
+    let mode = storeOf(date, short), miss = 0;
+    if (!mode) {
+      const src = pickSource(date, short), conv = src ? (src.kind === "hist" ? holesFromHist(E, short, date, src.R) : holesFromRounds(E, short, src.R)) : { holes: {}, miss: 0 };
+      miss = conv.miss; const post = J(K.post, {}) || {}, d = post[date] && post[date].holes ? post[date] : { day: date, holes: {}, from: "reopen" };
+      Object.keys(conv.holes).forEach(k => { if (!d.holes[k]) d.holes[k] = conv.holes[k]; }); post[date] = d; put(K.post, post); mode = "post"; }
+    const ks = kept(); if (!ks.includes(date)) { ks.push(date); put(K.keep, ks); }
+    /* 分區：照桿弟存的那一天裡這座球場的洞，最早記的那一個分區；從那一區的第 1 洞開始（使用者：一洞一洞切） */
+    const S = mode === "live" ? (() => { const lv = J(K.live, null); return lv && lv.day === date ? lv : (J(K.days, {}) || {})[date]; })() : (J(K.post, {}) || {})[date];
+    const first = {}, tOf = v => { const ts = ((v.s || []).map(x => x.t || 0)).concat(v.st || 0).filter(Boolean); return ts.length ? Math.min(...ts) : 9e15; };
+    Object.entries(S.holes).forEach(([k, v]) => { const [sh, j, h] = k.split("|"); if (sh !== short || !v) return; const t = tOf(v); if (!first[j] || t < first[j].t) first[j] = { t, h }; });
+    const js = Object.keys(first).map(Number).sort((a, b) => first[a].t - first[b].t), li = js.length ? js[0] : 0, L = E.layouts[li] || E.layouts[0];
+    const hi = 0;
+    const tod = todayStr(), s10 = 1;
+    put(K.sel, [ci, li, short, hi, tod, L.cid, L.holes[hi] ? L.holes[hi].h : null]);
+    put(K.start, { day: tod, sh: short, j: li, s: s10 }); put(K.combo, { day: tod, sh: short, f: li, b: js.length > 1 ? js[1] : null });
+    put(K.mode, { day: tod, mode, d: date, man: true, onc: false });
+    return { ok: 1, msg: miss ? `有 ${miss} 洞對不上這座球場的分區，沒有放進來` : "" }; };
+
+  /* 桿弟頁一打開呼叫：網址有 #open=日期|簡稱 就處理，處理完把 # 拿掉 */
+  /* 球場清單和桿弟的 sec.data 同一份順序（coursedata.js boot：索引每一座、有分區的）；要在 CD.boot 之前跑，boot 才會讀到這裡選好的球場 */
+  const courses = sec => typeof CD !== "undefined" && CD.IDX && CD.IDX.length ? CD.IDX.map(CD.holder).filter(c => c.layouts.length) : (sec && sec.data) || [];
+  const run = sec => {
+    let m = /^#open=(.+)$/.exec(location.hash || ""); if (!m) return null;
+    try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
+    let v; try { v = decodeURIComponent(m[1]); } catch (e) { return null; }
+    const [date, short] = v.split("|"); if (!/^\d{4}-\d\d-\d\d$/.test(date || "") || !short) return null;
+    try { const r = open(courses(sec), date, short); r.date = date; r.short = short; return r; } catch (e) { return { ok: 0, msg: "打不開這一場", err: String(e).slice(0, 120) }; } };
+  const api = { last: null, run, open, kept, holesFromRounds, holesFromHist, pickSource };
+  /* 包在 coursedata.js 的 boot 外面：先處理 #open，再讓 boot 讀上次選的球場 */
+  if (typeof DRAW !== "undefined" && DRAW.caddie) { const _prev = DRAW.caddie; DRAW.caddie = (sec, host) => { try { api.last = run(sec); } catch (e) { api.last = null; } _prev(sec, host); }; }
+  return api;
+})();

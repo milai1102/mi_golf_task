@@ -48,12 +48,12 @@ const MYR = (() => {
     });
     return out;
   };
-  /* 手機上的紀錄存一份到 mi-caddie-rounds（桿弟只留 14 天；這一份不自己清）。桿弟還留著的日子以桿弟為準，整天重寫 */
+  /* 手機上的紀錄存一份到 mi-caddie-rounds（桿弟只留 14 天；這一份不自己清）。桿弟還留著的日子以桿弟為準，那一天桿弟有的球場重寫（桿弟沒有的球場不動） */
   const sync = () => {
     const cc = CC(); if (!cc) return;
     try {
       const A = J(AK, {}) || {}, S = stores(), HI = holeIdx(cc), before = JSON.stringify(A);
-      Object.entries(S).forEach(([date, d]) => { Object.keys(A).forEach(k => { if (k.split("|")[0] === date) delete A[k]; });
+      Object.entries(S).forEach(([date, d]) => { const shs = new Set(Object.keys(d.holes).map(k => k.split("|")[0])); Object.keys(A).forEach(k => { const q = k.split("|"); if (q[0] === date && shs.has(q[1])) delete A[k]; });
         Object.entries(toRaw(cc, HI, date, d.holes, d.pk)).forEach(([short, r]) => { if (Object.values(r.holes).some(x => x.on != null && x.putts != null)) A[date + "|" + short] = r; }); });
       const s = JSON.stringify(A); if (s !== before) localStorage.setItem(AK, s);
     } catch (e) { console.error("MYR.sync", e); }
