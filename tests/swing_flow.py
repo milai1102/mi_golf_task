@@ -18,7 +18,7 @@ COUNT = "(()=>{const md=navigator.mediaDevices;if(!md||md.__n!=null)return;md.__
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(args=["--autoplay-policy=no-user-gesture-required", "--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream", "--use-file-for-fake-video-capture=" + Y4M])
-        ctx = await b.new_context(viewport={"width": W, "height": 740 if W < 700 else 800}, device_scale_factor=2 if W < 700 else 1, color_scheme=TH, permissions=["camera", "microphone"], accept_downloads=True)
+        ctx = await b.new_context(viewport={"width": W, "height": 740 if W < 700 else 800}, device_scale_factor=2 if W < 700 else 1, color_scheme=TH, permissions=["camera", "microphone", "geolocation"], geolocation={"latitude": 24.9, "longitude": 121.15, "accuracy": 5}, accept_downloads=True)   # 給過定位權限：全站預先定位照樣在跑（2026-12-18）
         await ctx.add_init_script(COUNT); pg = await ctx.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)[:300]))
         await pg.goto(URL); await pg.evaluate("()=>{localStorage.setItem('__swing_delegate','CPU');localStorage.setItem('mi-theme','%s');return new Promise(r=>{const q=indexedDB.deleteDatabase('mi-swing-lib');q.onsuccess=q.onerror=q.onblocked=()=>r()})}" % TH); await pg.reload(); await pg.wait_for_timeout(500)
         gum = lambda: pg.evaluate("()=>navigator.mediaDevices.__n")
