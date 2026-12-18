@@ -15,25 +15,10 @@ YD = 1.09361
 n = lambda v: None if v in ("", None) else int(float(v))
 HOLE_CAP = 4      # 算差點時每洞最多算到標準桿 +4（正式規則是「淨 Double Bogey」，需要各洞難度排序，這裡用 +4 近似）
 
-# 球場難度 (Course Rating) 與坡度 (Slope)：Garmin 原始資料裡每張計分卡都有，用 garmin_scorecard_id 對回每一場
-RATING = {}
-for f in sorted(glob.glob(os.path.join(ROOT, "data/raw/parts/rounds_*.txt"))):
-    for row in open(f, encoding="utf-8").read().strip().split(";"):
-        c = row.split("|")
-        if len(c) > 11: RATING[c[1]] = (int(c[7] or 0), float(c[10]) if c[10] else None, float(c[11]) if c[11] else None)
+# 球場難度與坡度（Garmin 的計分卡、手動補的、分區借用的）：src/ratings.py，新版的網頁也用同一份
+from ratings import load as _load_ratings
+RATING, MANUAL, LAYOUT_CARD = _load_ratings()
 SHORT = {r["name_zh"]: r.get("short") or r["name_zh"] for r in csv.DictReader(open(os.path.join(ROOT, "data/raw/course_names.csv"), encoding="utf-8"))}   # 球場簡稱
-MANUAL = {}       # 手動補的難度與坡度（Garmin 沒給的球場）：data/course_ratings.csv，欄位 file,rating,slope
-mp = os.path.join(ROOT, "data/course_ratings.csv")
-if os.path.exists(mp):
-    for r in csv.DictReader(open(mp, encoding="utf-8-sig")): MANUAL[r["file"]] = (float(r["rating"]), float(r["slope"]))
-
-LAYOUT_CARD = {}  # 分區名稱 → 打過那一區的計分卡（只有網站紀錄的場次沒有計分卡，借同一區過去的難度與坡度）
-for _f in sorted(glob.glob(os.path.join(ROOT, "data/rounds", "*.csv"))):
-    _seen = {}
-    for _r in csv.DictReader(open(_f, encoding="utf-8-sig")):
-        if _r.get("garmin_scorecard_id"): _seen.setdefault(_r["garmin_scorecard_id"], set()).add(_r["layout"])
-    for _i, _ls in _seen.items():
-        if len(_ls) == 1 and _i in RATING and RATING[_i][1]: LAYOUT_CARD[next(iter(_ls))] = _i
 
 def rating_of(fname, ids, layouts=()):
     if not ids and layouts:

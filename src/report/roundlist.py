@@ -43,8 +43,16 @@ def my_course_table(cad):
             hs = []
             for H in L["holes"]:
                 m = hole_len_m(H) or (round(H["yd"] / 1.09361) if H.get("yd") else None); pin = hole_pin(H)      # 球場簡圖沒有位置的洞：洞長照計分卡、沒有旗桿
-                hs.append([H["h"], H.get("par"), m, round(m * 1.09361) if m else None, list(pin) if pin else None, H.get("ll")])
-            Ls.append({"cid": L["cid"], "label": L.get("label") or "", "pl": layout_labels(layout_name(L["cid"], L, nm, lay)) if nm else [], "holes": hs})
+                gf = _geofit().get((L["cid"], H["h"]))            # 擊球路線換算到球洞圖用的（rounds.round_gps 用 _geofit；桿弟頁的 ll 沒有預覽檔補的那幾洞）
+                hs.append([H["h"], H.get("par"), m, round(m * 1.09361) if m else None, list(pin) if pin else None, H.get("ll")] + ([gf] if gf and gf != H.get("ll") else []))
+            ln = layout_name(L["cid"], L, nm, lay) if nm else ""
+            Ls.append({"cid": L["cid"], "label": L.get("label") or "", "pl": layout_labels(ln) if nm else [], "holes": hs, "lname": ln})
         out.append({"short": c["short"], "name": nm["name_zh"] if nm else c.get("name") or c["short"], "layouts": Ls})
+    # 新版（2026-12-18）在瀏覽器裡算成績頁和桿弟的「依紀錄」：差點要球場難度（src/ratings.py，和 build_db.py 同一份），桿弟的模型要球袋、距離分組、球位對照
+    from ratings import load as load_ratings
+    RT, MAN, LC = load_ratings(); used = {L["lname"] for c in out for L in c["layouts"]}
+    rate = {"cards": {ln: list(RT[i]) for ln, i in LC.items() if ln in used}, "manual": {k: list(v) for k, v in MAN.items()}}
     return {"courses": out, "short_courses": CFG.get("short_courses", []), "roles": club_roles(), "driver": DRIVER, "sand": SAND_CLUB,
-            "full": CFG.get("full_clubs", []), "recent": RECENT_N, "mishit": MISHIT_RATIO, "success": SUCCESS}
+            "full": CFG.get("full_clubs", []), "recent": RECENT_N, "mishit": MISHIT_RATIO, "success": SUCCESS,
+            "fairway": FAIRWAY, "woods": sorted(WOODS), "rate": rate,
+            "cad": {"bag": CADDIE_BAG, "edges": CADDIE_EDGES, "lie": CADDIE_LIE, "half": CFG.get("caddie_recent_half", RECENT_HALF), "full": CFG.get("full_clubs", [])}}

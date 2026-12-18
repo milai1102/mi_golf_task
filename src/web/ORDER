@@ -8,6 +8,9 @@ style_tail.css
 page_body.html
 core.js
 myrounds.js
+local.js
+local_more.js
+local_geo.js
 charts.js
 courses.js
 caddie.js

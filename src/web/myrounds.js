@@ -4,7 +4,7 @@
    球場資料（標準桿、洞長、旗桿）是 build_report.py 寫進 REPORT.cc 的；tests/myrounds_node.js 和 Python（tests/myrounds_ref.py）逐洞比對。
    桿弟只保留 14 天，所以每次打開成績或桿弟頁都把轉好的存一份到 mi-caddie-rounds（不會自己清），這一份才是「我的」的來源。 */
 const MYR = (() => {
-  const AK = "mi-caddie-rounds", SK = "mi-src", YD = 1.09361, HAZ = { W: "下水", O1: "OB", O2: "OB" }, HZP = { W: 1, O1: 1, O2: 2 };
+  const AK = "mi-caddie-rounds", YD = 1.09361, HAZ = { W: "下水", O1: "OB", O2: "OB" }, HZP = { W: 1, O1: 1, O2: 2 };
   const J = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k) || "null"); return v == null ? d : v; } catch (e) { return d; } };
   const CC = () => (typeof REPORT !== "undefined" && REPORT.cc) || null;
   const distM = (a, b) => Math.hypot((a[0] - b[0]) * 111320, (a[1] - b[1]) * 111320 * Math.cos(a[0] * Math.PI / 180));
@@ -58,71 +58,60 @@ const MYR = (() => {
       const s = JSON.stringify(A); if (s !== before) localStorage.setItem(AK, s);
     } catch (e) { console.error("MYR.sync", e); }
   };
-  const has = () => { const A = J(AK, {}) || {}; return Object.keys(savedAll()).some(k => k in A); };
 
-  /* ---- 場次卡片（site_round → merge_shots → build_db → section_roundlist） ---- */
-  const pstdev = a => { const m = a.reduce((x, y) => x + y, 0) / a.length; return Math.sqrt(a.reduce((x, y) => x + (y - m) * (y - m), 0) / a.length); };
-  const pct = (a0, p) => { const a = a0.slice().sort((x, y) => x - y), i = (a.length - 1) * p, lo = Math.floor(i), hi = Math.min(lo + 1, a.length - 1); return a[lo] + (a[hi] - a[lo]) * (i - lo); };
-  const kdeMode = a => { const n = a.length, sd = pstdev(a), iqr = pct(a, .75) - pct(a, .25), hh = Math.max(0.9 * Math.min(sd, iqr ? iqr / 1.34 : sd) * Math.pow(n, -0.2), 3);
-    let best = null, peak = -1; for (let x = Math.trunc(Math.min(...a)); x <= Math.trunc(Math.max(...a)); x++) { let d = 0; for (const v of a) d += Math.exp(-0.5 * ((x - v) / hh) ** 2); if (d > peak) { best = x; peak = d; } } return best; };
-  const roundOf = (cc, HI, R) => {
+  /* ---- 一場 → 和資料庫一樣的三張表的列（site_round.py → merge_shots.merge_round → build_db.py，只有桿弟紀錄的場次）＋場次頁、球場頁要的座標（rounds.round_gps 的「只有網站紀錄」那一段） ---- */
+  const LIE = { T: "TeeBox", F: "Fairway", R: "Rough", B: "Bunker", W: "Water" };
+  const fileOf = (date, name) => date + "_" + name.replace(/ /g, "_").replace(/&/g, "and") + ".csv";
+  const rateOf = (cc, fname, layouts) => { const RT = cc.rate || { cards: {}, manual: {} }; if (!layouts.every(l => l in RT.cards)) return [null, null, 0]; if (fname in RT.manual) return RT.manual[fname].concat([0]);
+    const cards = layouts.map(l => RT.cards[l]), ok = cards.filter(c => c[1] && c[2]); if (!ok.length) return [null, null, 0]; if (cards.length === 1 || ok[0][1] > 50) return [ok[0][1], ok[0][2], 0];
+    const slope = ok.reduce((t, c) => t + c[2], 0) / ok.length; if (ok.length === cards.length && cards.length === 2) return [ok[0][1] + ok[1][1], slope, 0]; return [ok[0][1] * 2, slope, 1]; };
+  /* rounds.fairway_offset：落點離最近一段球道中線幾碼 */
+  const inside = (pt, poly) => { const [x, y] = pt; let ins = false; for (let i = 0; i < poly.length; i++) { const [x1, y1] = poly[i], [x2, y2] = poly[(i - 1 + poly.length) % poly.length]; if ((y1 > y) !== (y2 > y) && x < (x2 - x1) * (y - y1) / (y2 - y1) + x1) ins = !ins; } return ins; };
+  const fwOffset = (s, e, meters, fws) => { const L = Math.hypot(e[0] - s[0], e[1] - s[1]); if (L < 5 || !fws || !fws.length) return null; const ux = (e[0] - s[0]) / L, uy = (e[1] - s[1]) / L, nx = uy, ny = -ux, ypp = meters / L * 1.09361;
+    const hit = []; for (let t = -120; t <= 120; t++) hit.push(fws.some(p => inside([e[0] + nx * t, e[1] + ny * t], p)));
+    let best = null; for (let t = 0; t < hit.length; t++) { if (!hit[t]) continue; let u = t; while (u + 1 < hit.length && hit[u + 1]) u++; const lo = t - 120, hi = u - 120, d = lo <= 0 && 0 <= hi ? 0 : Math.min(Math.abs(lo), Math.abs(hi)); if (hi - lo >= 6 && (!best || d < best[0])) best = [d, lo, hi]; t = u; }
+    if (!best) return null; return [pround((best[2] - best[1]) * ypp), pround((best[1] + best[2]) / 2 * ypp)]; };
+  const rowsOf = (cc, R) => {
     const C = course(cc, R.course_short); if (!C) return null;
+    const HS = {}; cc.courses.forEach(c => { if (c.short !== R.course_short) return; c.layouts.forEach(L => L.holes.forEach(H => { HS[L.cid + "_" + H[0]] = { L, H }; })); });   /* caddie_holes()：同一個簡稱的每一筆都算，後面的蓋前面的 */
     const t0 = v => { const ts = (v.shots || []).map(s => s.t).filter(Boolean).concat(v.st ? [v.st] : []); const m = ts.length ? Math.min(...ts) : 0; return m || 9e15; };
-    const done = Object.entries(R.holes).filter(([k, v]) => v.putts != null && v.on != null).sort((a, b) => t0(a[1]) - t0(b[1]));
-    const holes = [];
-    done.forEach(([k, v]) => { const X = HI[k]; if (!X || X.c.short !== R.course_short) return;
-      const [h, par, lenM, lenYd, pin] = X.H, st = v.on + v.putts, pen0 = (v.shots || []).reduce((a, s) => a + (s.pen || 0), 0);
-      const ms = (v.shots || []).map(s => ({ club: s.club, s: s.drag || (s.lat != null ? [s.lat, s.lon] : null), lie: s.lie, pen: s.pen || 0, est: s.est }));
-      ms.forEach((m, i) => { const nx = ms[i + 1]; m.e = (nx && nx.s) || pin || null; m.dist = m.s && m.e ? pround(distM(m.s, m.e)) : null; m.ps = m.s && pin ? pround(distM(m.s, pin)) : null; m.haz = nx && nx.lie ? HAZ[nx.lie] || null : null; });
-      ms.forEach(m => { if (m.haz) m.dist = null; });
-      ms.forEach((m, i) => { if (m.est) { m.dist = null; if (i) ms[i - 1].dist = null; } });
-      const pen = pen0 || null, miss = Math.max(st - ms.length - (pen || 0) - v.putts, 0);
-      holes.push({ h, par, yd: lenM ? lenYd : null, cid: X.L.cid, pl: X.L.pl || [], st, putts: v.putts, on: v.on, pen, miss, ms: ms.map(m => ({ club: m.club, yd: m.dist != null ? pround(m.dist * YD) : null, haz: m.haz, ps: m.ps })) });
-    });
-    if (!holes.length) return null;
-    const n = holes.length, short = cc.short_courses.includes(C.name), cat = short ? "short_course" : n === 18 ? "full_18" : n === 9 ? "nine" : "partial";
-    /* 分區：同一個分區的洞照順序，18 洞的組合卡（兩個區名）後九用第二個 */
-    const grp = {}; holes.forEach((x, i) => (grp[x.cid] = grp[x.cid] || []).push(i)); const lab = [];
-    Object.values(grp).forEach(ix => ix.forEach((i, j) => { const L = holes[i].pl; lab[i] = L.length ? (L.length === 2 && ix.length > 9 && j >= 9 ? L[1] : L[0]) : ""; }));
-    const groups = lab.filter((x, i) => i === 0 || x !== lab[i - 1]), parts = groups.length >= 2 && groups.every(Boolean) ? lab : null;
-    const tot = holes.reduce((a, x) => a + x.st, 0), par = holes.reduce((a, x) => a + x.par, 0);
-    return { date: R.date, course: C.name, short: R.course_short, cat, n, strokes: tot, over: tot - par, hcp: null, holes, parts, combo: parts ? groups.join("＋") : "" };
+    const done = Object.entries(R.holes).filter(([, v]) => v.putts != null && v.on != null).sort((a, b) => t0(a[1]) - t0(b[1]));
+    const fname = fileOf(R.date, C.name), Hr = [], Sr = [], lays = [], pins = [], gps = [], drive = [], roles = cc.roles || {}, woods = cc.woods || [], geo = (typeof REPORT !== "undefined" && REPORT.geo) || {};
+    let tot = 0, par = 0, nsh = 0, adj = 0;
+    done.forEach(([k, v], i) => { const seq = i + 1, X = HS[k]; if (!X) return; const [h, p, lenM, , pin] = X.H, ll = X.H[6] || X.H[5], st = v.on + v.putts, lname = X.L.lname || "";
+      if (!lays.includes(lname)) lays.push(lname); if (pin) pins.push([pin[0], pin[1]]);
+      const ms = (v.shots || []).map(s => ({ club: s.club, s: s.drag ? [s.drag[0], s.drag[1]] : s.lat != null ? [s.lat, s.lon] : null, lie: s.lie || null, pen: s.pen || 0, est: s.est }));
+      ms.forEach((m, j) => { const nx = ms[j + 1]; m.e = nx ? nx.s : pin || null; m.dist = m.s && m.e ? pround(distM(m.s, m.e)) : null; m.ps = m.s && pin ? pround(distM(m.s, pin)) : null; m.pe = m.e && pin ? pround(distM(m.e, pin)) : null; m.haz = nx && nx.lie ? HAZ[nx.lie] || null : null; });
+      ms.forEach(m => { if (m.haz) m.dist = null; }); ms.forEach((m, j) => { if (m.est) { m.dist = null; if (j) ms[j - 1].dist = null; } });
+      const pen0 = ms.reduce((t, m) => t + m.pen, 0), pen = pen0 || null, unrec = Math.max(st - ms.length - (pen || 0) - v.putts, 0);
+      let fw = null; if (p >= 4 && ms.length >= 2 && ms[1].lie && ms[0].s && ms[1].s && pin) { if (ms[1].lie === "F") fw = "HIT"; else if (["R", "B", "W", "O1", "O2"].includes(ms[1].lie)) { const [y0, x0] = ms[0].s, [y1, x1] = ms[1].s, [yp, xp] = pin; fw = (xp - x0) * (y1 - y0) - (yp - y0) * (x1 - x0) > 0 ? "RIGHT" : "LEFT"; } }
+      tot += st; par += p; nsh += ms.length; adj += Math.min(st, p + 4);
+      Hr.push([seq, h, lname, p, st, st - p, v.putts, "manual", unrec, pen, fw, lenM || null, lenM ? pround(lenM * YD) : null, ms.length, v.on, v.steps == null || v.steps === "" ? null : +v.steps]);
+      ms.forEach((m, j) => { const nx = ms[j + 1], el = nx ? (nx.lie ? LIE[nx.lie] || "Unknown" : "Unknown") : "Green", stype = j === 0 ? "TEE" : m.ps != null && m.ps <= 55 ? "CHIP" : "APPROACH";
+        Sr.push([seq, j + 1, m.club, stype, LIE[m.lie] || "Unknown", el, m.dist, m.dist != null ? pround(m.dist * YD) : null, m.ps, m.pe, "site", null, m.haz]); });
+      /* 擊球路線（球洞圖上的座標）：rounds.round_gps 只有網站紀錄的那一段 */
+      if (ll) { const px = q => q ? [pround(ll[2] * (q[1] - ll[1]) + ll[3] * (q[0] - ll[0]) + ll[4]), pround(ll[5] * (q[1] - ll[1]) + ll[6] * (q[0] - ll[0]) + ll[7])] : null, pinp = px(pin), cur = { n: seq, h, cid: X.L.cid, par: p, pin: pinp, shots: [] }; gps.push(cur);
+        const pts = ms.map(m => px(m.s)), fwys = ((geo[X.L.cid] || {})[String(h)] || {}).fairway || [];
+        ms.forEach((m, j) => { const sp = pts[j], ep = j + 1 < ms.length ? pts[j + 1] : pinp; if (!sp || !ep) return; const club = m.club || "", cat = club === cc.driver ? "d" : roles[club] === "chip" ? "c" : woods.includes(club) || club.includes("木") ? "w" : "i", yd = m.dist != null ? pround(m.dist * YD) : 0;
+          cur.shots.push([m.club, cat, sp[0], sp[1], ep[0], ep[1], yd, j + 1 === ms.length ? "Green" : "", "site", m.haz || ""]);
+          if (cat === "d" && j === 0 && m.dist && !m.haz) { const fo = fwOffset(sp, ep, m.dist, fwys); drive.push({ hole: seq, yd, width: fo ? fo[0] : null, off: fo ? fo[1] : null, fw: ms.length > 1 && ms[1].lie ? ms[1].lie === "F" : !!(fo && fo[0] && Math.abs(fo[1]) <= fo[0] / 2) }); } }); } });
+    if (!Hr.length) return null;
+    const k = Hr.length, cat = (cc.short_courses || []).includes(C.name) ? "short_course" : k === 18 ? "full_18" : k === 9 ? "nine" : "partial", [rating, slope, approx] = cat === "full_18" ? rateOf(cc, fname, lays) : [null, null, 0];
+    const diff = rating ? pround(113 / slope * (adj - rating), 1) : null;
+    /* rounds.round_parts：每一洞屬於哪一區（照分區名稱分組，18 洞的組合卡後九用第二個區名） */
+    const bySeq = {}; Hr.forEach(x => { (bySeq[x[2]] = bySeq[x[2]] || []).push(x[0]); }), lab = {};
+    Object.entries(bySeq).forEach(([ln, ss]) => { const L = (C.layouts.find(z => z.lname === ln) || {}).pl || []; ss.sort((a, b) => a - b).forEach((q, j) => { lab[q] = L.length ? (L.length === 2 && ss.length > 9 && j >= 9 ? L[1] : L[0]) : ""; }); });
+    const per = Object.keys(lab).map(Number).sort((a, b) => a - b).map(q => lab[q]), groups = per.filter((x, j) => j === 0 || x !== per[j - 1]), parts = groups.length >= 2 && groups.every(Boolean) ? per : null;
+    gps.sort((a, b) => a.n - b.n); drive.sort((a, b) => a.hole - b.hole);
+    return { key: R.date + "|" + R.course_short, r: [fname, R.date, C.name, lays.join(" / "), cat, k, tot, par, tot - par, nsh, 1, rating, slope, approx, rating ? adj : null, diff, R.course_short], h: Hr, s: Sr,
+      x: { gps: gps.length ? { holes: gps, drive } : null, parts, combo: parts ? groups.join("＋") : "", site: true, cl: {}, pins } };
   };
-  const build = (cc, raws) => {
-    const HI = holeIdx(cc), R = raws.map(r => roundOf(cc, HI, r)).filter(Boolean), roles = cc.roles || {}, DRV = cc.driver, SAND = cc.sand;
-    R.sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : 0);
-    const dd = {}; R.filter(r => r.cat !== "short_course").forEach(r => r.holes.forEach(x => x.ms.forEach(m => { if (m.yd > 0) (dd[m.club] = dd[m.club] || []).push(m.yd); })));
-    const MED = {}, MODE = {}; Object.entries(dd).forEach(([c, v]) => { if (v.length >= 15) { MED[c] = v.slice().sort((a, b) => a - b)[Math.floor(v.length / 2)]; MODE[c] = kdeMode(v); } });
-    const isChip = c => roles[c] === "chip" || c === SAND;
-    const bad = (ms, k) => { const { club: c, yd: d, haz, ps } = ms[k]; if (haz) return "pen"; if (isChip(c)) return k + 1 < ms.length ? "chip" : 0;
-      if (d == null || !["full", "recovery"].includes(roles[c]) && c !== DRV) return 0;
-      const room = ps ? ps * YD : null, m = c === DRV ? MED[c] : MODE[c] || MED[c], k_ = c === DRV ? cc.mishit : cc.success;
-      if (!m) return 0; return d < k_ * m && (room == null || d < k_ * room) ? "mis" : 0; };
-    const order = R.filter(r => r.cat !== "short_course"), dist = new Map();
-    R.forEach(r => r.holes.forEach(x => x.ms.forEach(m => { if (m.yd != null) { const k = m.club; if (!dist.has(r)) dist.set(r, {}); (dist.get(r)[k] = dist.get(r)[k] || []).push(m.yd); } })));
-    const med = (rs, c) => { const d = [].concat(...rs.map(r => (dist.get(r) || {})[c] || [])).sort((a, b) => a - b); return d.length ? [Math.round(d[Math.floor((d.length - 1) / 2)]), d.length] : null; };
-    const clubs = (cc.full || []).slice(); R.forEach(r => r.holes.forEach(x => x.ms.forEach(m => { const c = m.club; if (c && !clubs.includes(c) && !isChip(c) && (roles[c] || "full") !== "practice" && m.yd != null) clubs.push(c); })));
-    const recent = cc.recent || 10;
-    return R.reverse().map(r => { const i = order.indexOf(r), prev = i >= 0 ? order.slice(0, i) : order;
-      const holes = r.holes.map(x => [x.h, x.par, x.yd, x.ms.map((m, k) => [m.club || "?", m.yd, "site", "", m.haz || "", bad(x.ms, k)]), x.putts, false, x.st, x.pen || 0, x.on, x.miss]);
-      const len = {}; r.holes.forEach((x, k) => { if (x.yd > 0) len[k + 1] = x.yd; });
-      const pv = holes.map(x => x[4]).filter(v => v != null);
-      return { date: r.date, course: r.course, short: r.short, tag: { short_course: "小九洞", partial: "未完成", nine: "9 洞" }[r.cat] || "", cat: { full_18: "full", short_course: "short" }[r.cat] || "partial", n: r.n, strokes: r.strokes, over: r.over, hcp: null,
-        putts: pv.length ? pv.reduce((a, b) => a + b, 0) : null, est: false, holes, len, clubs: clubs.filter(c => med([r], c)).map(c => [c, med([r], c), med(prev.slice(-recent), c), med(prev, c)]), gps: null, site: true, parts: r.parts, combo: r.combo, mine: 1 }; });
-  };
-  /* 「我的」只列按過「儲存這一場」、而且每一洞都記好的場次（存檔裡沒按過的也留著，不會因為桿弟只留 14 天就不見） */
-  const rounds = () => { const cc = CC(); if (!cc) return []; sync(); const A = J(AK, {}) || {}, S = savedAll(), HI = holeIdx(cc); return build(cc, Object.keys(A).filter(k => S[k] && complete(cc, HI, A[k])).map(k => A[k])); };
-  /* 讀誰的資料：mine＝這支手機上桿弟記的、demo＝網站上的（作者的）。沒選過時：有紀錄就是 mine */
-  const src = () => { let v = null; try { v = localStorage.getItem(SK); } catch (e) {} return v === "mine" || v === "demo" ? v : has() ? "mine" : "demo"; };
-  const setSrc = v => { try { localStorage.setItem(SK, v); } catch (e) {} };
+  /* 「成績」用的場次：按過「儲存這一場」、每一洞都記好的（存檔裡沒按過的也留著，不會因為桿弟只留 14 天就不見） */
+  const rowsAll = () => { const cc = CC(); if (!cc) return []; sync(); const A = J(AK, {}) || {}, S = savedAll(), HI = holeIdx(cc); return Object.keys(A).filter(k => S[k] && complete(cc, HI, A[k])).map(k => rowsOf(cc, A[k])).filter(Boolean); };
+  /* 測試用：桿弟的原始紀錄 → 場次卡片（和 Python 的 section_roundlist 比） */
+  const build = (cc, raws) => typeof LOCAL === "undefined" ? [] : LOCAL.SECTIONS.rounds.f(LOCAL.makeDb(raws.map(r => rowsOf(cc, r)).filter(Boolean))).data;
+  const has = () => rowsAll().length > 0;
   try { sync(); } catch (e) {}
-  /* 數據、球場頁這一版還沒換成「我的」：選了「我的」的人在那兩頁看到一行「範例」 */
-  if (typeof addEventListener === "function") addEventListener("DOMContentLoaded", () => { try { const rs = document.querySelector(".rsub"); if (rs && typeof REPORT !== "undefined" && REPORT.subon && (REPORT.cc || REPORT.subon !== "index.html")) { const sw = document.createElement("div"); sw.className = "srcsw2"; sw.setAttribute("role", "tablist"); const cur = src(); [["mine", "我的"], ["demo", "範例"]].forEach(([k, t]) => { const b = document.createElement("button"); b.type = "button"; b.textContent = t; b.className = k === cur ? "on" : ""; b.setAttribute("aria-selected", k === cur ? "true" : "false"); b.addEventListener("click", () => { if (k === src()) return; setSrc(k); if (k === "mine" && REPORT.subon === "courses.html") { location.href = "index.html"; return; } offC(); if (REPORT.subon === "index.html") { sw.querySelectorAll("button").forEach(x => x.className = x === b ? "on" : ""); dispatchEvent(new Event("mi-src")); } else location.reload(); }); sw.append(b); }); rs.append(sw); offC(); } } catch (e) {} });   /* 選「我的」時「球場」先關掉（使用者 2026-12-16：自己用網頁記的成績暫時沒有球場這一頁，只有範例才有）；停在球場頁又是「我的」就回到我的場次 */
-  const offC = () => { try { const a = document.querySelector('.rsub a[href="courses.html"]'); if (!a) return; const off = src() === "mine"; a.classList.toggle("off", off); if (off) { a.setAttribute("aria-disabled", "true"); a.tabIndex = -1; } else { a.removeAttribute("aria-disabled"); a.removeAttribute("tabindex"); } } catch (e) {} };
-  if (typeof addEventListener === "function") addEventListener("DOMContentLoaded", () => { try { if (typeof REPORT !== "undefined" && REPORT.subon === "courses.html" && src() === "mine") location.replace("index.html"); } catch (e) {} });
-  /* 「我的｜範例」放進最上面「場次｜數據｜球場」那一排的右邊（使用者 2026-12-16：描述的是這些是誰的資料，同一排比較緊湊一致） */
-  if (typeof addEventListener === "function") addEventListener("DOMContentLoaded", () => { try { if (typeof REPORT === "undefined" || !REPORT.subon || REPORT.subon === "index.html" || src() !== "mine") return;
-    const m = document.getElementById("main"); if (!m) return; const d = document.createElement("div"); d.className = "srcdemo"; const b = document.createElement("b"); b.textContent = "範例"; d.append(b, "這一頁還是作者的資料"); const a = document.createElement("a"); a.href = "index.html"; a.textContent = "我的場次 ›"; d.append(a); m.before(d); } catch (e) {} });
   /* 桿弟「成績明細」的「儲存這一場」（使用者 2026-12-16）：這一場每一洞都記好成績才出現；按了就列進「成績→我的」，再按一次＝更新。
      一場要幾洞：這個球場的九洞一組（18 洞的分 OUT／IN）有兩組以上就是 18 洞（任兩組記完），只有一組就是 9 洞 */
   const VK2 = "mi-caddie-saved", savedAll = () => J(VK2, {}) || {}, saved = (date, short) => savedAll()[date + "|" + short] || null;
@@ -132,5 +121,5 @@ const MYR = (() => {
     return G.filter(g => g.every(ok)).length >= Math.min(2, G.length); };
   const ready = (date, short) => { const cc = CC(); if (!cc) return false; sync(); const R = (J(AK, {}) || {})[date + "|" + short]; return !!R && complete(cc, holeIdx(cc), R); };
   const save = (date, short) => { if (!ready(date, short)) return false; const o = savedAll(); o[date + "|" + short] = new Date().toISOString(); try { localStorage.setItem(VK2, JSON.stringify(o)); } catch (e) {} return true; };
-  return { sync, rounds, save, saved, ready, build, toRaw, stores, holeIdx, src, setSrc, has, AK };
+  return { sync, rowsAll, rowsOf, save, saved, ready, build, toRaw, stores, holeIdx, has, AK };
 })();

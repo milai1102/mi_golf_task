@@ -24,7 +24,6 @@ def main():
     from report.roundlist import section_roundlist
     con = sqlite3.connect(os.path.join(T, "data/processed/golf.db"))
     out = section_roundlist(con)["data"]
-    for r in out: r.pop("gps", None)
     json.dump(out, sys.stdout, ensure_ascii=False)
     shutil.rmtree(T)
 

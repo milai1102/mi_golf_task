@@ -3,17 +3,18 @@
    用法：python3 tests/myrounds_ref.py > /tmp/ref.json && node tests/myrounds_node.js /tmp/ref.json */
 const fs = require("fs"), path = require("path"), vm = require("vm");
 const ROOT = path.join(__dirname, ".."), ref = JSON.parse(fs.readFileSync(process.argv[2], "utf8"));
-const html = fs.readFileSync(path.join(ROOT, "reports/index.html"), "utf8"), REPORT = JSON.parse(/const REPORT = (\{.*?\});\n/s.exec(html)[1]);
+const html = fs.readFileSync(path.join(ROOT, "reports/caddie.html"), "utf8"), REPORT = JSON.parse(/const REPORT = (\{.*?\});\n/s.exec(html)[1]);
 const mem = {}, localStorage = { getItem: k => k in mem ? mem[k] : null, setItem: (k, v) => { mem[k] = String(v); }, removeItem: k => { delete mem[k]; } };
 const ctx = { REPORT, localStorage, console }; vm.createContext(ctx);
-vm.runInContext(fs.readFileSync(path.join(ROOT, "src/web/myrounds.js"), "utf8") + "\nthis.MYR = MYR;", ctx);
-const MYR = ctx.MYR, cc = REPORT.cc;
+["myrounds.js", "local.js", "local_more.js"].forEach(n => vm.runInContext(fs.readFileSync(path.join(ROOT, "src/web", n), "utf8"), ctx, { filename: n }));
+vm.runInContext("this.MYR = MYR; this.LOCAL = LOCAL;", ctx);
+const MYR = ctx.MYR, L = ctx.LOCAL, cc = REPORT.cc, myRounds = () => { L.reset(); return L.SECTIONS.rounds.f(L.makeDb(MYR.rowsAll())).data; };
 const raws = fs.readdirSync(path.join(ROOT, "data/raw/caddie")).filter(f => f.endsWith(".json")).sort().map(f => JSON.parse(fs.readFileSync(path.join(ROOT, "data/raw/caddie", f), "utf8")));
 let bad = 0;
 const cmp = (tag, got) => {
   if (got.length !== ref.length) { console.log(tag, "場數不同", got.length, ref.length); bad++; return; }
   ref.forEach(R => { const G = got.find(g => g.date === R.date && g.short === R.short); if (!G) { console.log(tag, "少了", R.date, R.short); bad++; return; }
-    const keys = ["course", "cat", "tag", "n", "strokes", "over", "putts", "parts", "combo", "clubs"];
+    const keys = ["course", "cat", "tag", "n", "strokes", "over", "putts", "parts", "combo", "clubs", "site", "gps"];   /* hcp 不比：這裡的 Python 只有這幾場，借不到同一區手錶計分卡的難度（網頁用的是 REPORT.cc.rate，另外對過） */
     keys.forEach(k => { if (JSON.stringify(G[k]) !== JSON.stringify(R[k])) { console.log(tag, R.date, k, JSON.stringify(G[k]), "Python", JSON.stringify(R[k])); bad++; } });
     if (JSON.stringify(G.len) !== JSON.stringify(R.len)) { console.log(tag, R.date, "len"); bad++; }
     R.holes.forEach((h, i) => { if (JSON.stringify(G.holes[i]) !== JSON.stringify(h)) { console.log(tag, R.date, "第", i + 1, "洞", JSON.stringify(G.holes[i]), "Python", JSON.stringify(h)); bad++; } });
@@ -33,9 +34,9 @@ const ks = Object.keys(last.holes), back = ks.slice(9), front = {}, pb = {}; ks.
 mem["mi-caddie-shots"] = JSON.stringify({ day: last.day, holes: front }); mem["mi-caddie-post"] = JSON.stringify({ [last.day]: { day: last.day, holes: pb } }); mem["mi-caddie-days"] = JSON.stringify(days);
 mem["mi-caddie-view"] = JSON.stringify({ day: "2026-12-14", holes: { "南寶|0|1": { on: 2, putts: 2, s: [] } } });
 MYR.sync(); const A = JSON.parse(mem[MYR.AK]); console.log("存檔", Object.keys(A).join(" "));
-if (MYR.rounds().length) { console.log("還沒按「儲存這一場」就列出來了"); bad++; }
+if (myRounds().length) { console.log("還沒按「儲存這一場」就列出來了"); bad++; }
 Object.keys(A).forEach(k => { const [d, sh] = k.split("|"); if (!MYR.ready(d, sh) || !MYR.save(d, sh)) { console.log("每一洞都記了卻不能存", k); bad++; } });
-cmp("phone", MYR.rounds());
+cmp("phone", myRounds());
 /* 桿弟只留 14 天：手機上的紀錄清掉之後，存檔裡的還在 */
-mem["mi-caddie-days"] = "{}"; MYR.sync(); if (MYR.rounds().length !== ref.length) { console.log("清掉之後場次不見了"); bad++; } else console.log("桿弟的紀錄過期清掉之後，存檔的", ref.length, "場還在");
+mem["mi-caddie-days"] = "{}"; MYR.sync(); if (myRounds().length !== ref.length) { console.log("清掉之後場次不見了"); bad++; } else console.log("桿弟的紀錄過期清掉之後，存檔的", ref.length, "場還在");
 console.log(bad ? `不一致 ${bad} 處` : "全部一致"); process.exit(bad ? 1 : 0);
