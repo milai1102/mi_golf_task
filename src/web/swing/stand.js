@@ -98,7 +98,7 @@
     const stop = () => { on = false; clearInterval(tmr); tmr = 0; };
     /* 放掉分割模型（2026-12-18：錄影中、暫停中網頁被系統關掉三次）：它是另一份姿勢模型（自己的 WebAssembly、GPU 時自己的 WebGL），錄影中邊錄邊算已經有一份。
        開始錄影、關相機就放掉，錄完回到預覽再載（約 0.3–1 秒）；正在算的那一格算完才放 */
-    const drop = why => { const m = seg; seg = null; segP = null; if (!m) return; const go = () => { if (busy) return setTimeout(go, 100); try { m.close(); } catch (e) {} dlog("站位偵測", { drop: why }); }; go(); };
+    const drop = why => { const m = seg; seg = null; segP = null; if (!m) return; /* 出過錯（WebAssembly Aborted）的模型不能 close：closeGraph 會一直轉、整個網頁卡死（2026-12-18 swing_flow 點相機縮圖卡住就是這個），直接丟掉 */ if (dead) { dlog("站位偵測", { drop: why, close: 0 }); return; } const go = () => { if (busy) return setTimeout(go, 100); if (dead) return; try { m.close(); } catch (e) {} dlog("站位偵測", { drop: why }); }; go(); };
     return {
       start: (video, onChange) => { if (SWING.CFG.stand === false || dead) return; stop(); v = video; cb = onChange; hist = []; cur = null; lostAt = 0; rec = false; on = true; tmr = setInterval(tick, C().every); },
       /* 開始錄影：停掉、放掉模型（2026-12-18 起預設；SWING.CFG.stand.inRec: true 才照舊錄影中也偵測，那時候模型不放） */
