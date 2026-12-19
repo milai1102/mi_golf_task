@@ -187,7 +187,7 @@ const LOCAL = (() => {
     "score-trend": { f: section_score_trend, need: D => Math.max(0, 3 - nRounds(D, r => r.category === "full_18")) },
     "score-par": { f: section_score_pair, need: D => Math.max(0, (cfg().RECENT + 1) - nRounds(D)) } };
   const reg = (id, f, need) => { SECTIONS[id] = { f, need }; };
-  return { db, reset, makeDb, hist, histOwn, avOn, fromFile, mergeHist, allRounds, COLS, HK, SECTIONS, reg, cfg, byDate, nRounds, badShot,
+  return { db, reset, makeDb, hist, histOwn, avOn, fromFile, mergeHist, allRounds, areaOf, COLS, HK, SECTIONS, reg, cfg, byDate, nRounds, badShot,
     U: { pround, sum } };
 })();
 if (typeof window !== "undefined") window.LOCAL = LOCAL;

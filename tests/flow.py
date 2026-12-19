@@ -56,9 +56,9 @@ async def main():
         # 左上角 → 這一場要做什麼？
         await pg.click(".cad-mode"); await pg.wait_for_selector(".cad-sheet .md-pick"); await pg.wait_for_timeout(300); await pg.screenshot(path=O + "mode.png")
         t = await pg.inner_text(".cad-sheet"); ks = await pg.evaluate("()=>[...document.querySelectorAll('.cad-sheet .md-pick b')].map(e=>e.textContent)")
-        check("(b) 面板：這一場要做什麼？三個選項", "這一場要做什麼" in t and ks == ["上場記錄", "上場前規劃", "補登一場"], ks)
+        check("(b) 面板：這一場要做什麼？四個選項", "這一場要做什麼" in t and ks == ["上場記錄", "上場前規劃", "補登一場", "過去的比賽"], ks)
         check("(b) 預選現在的模式、日期先收起來", await pg.evaluate("(m)=>{const o=document.querySelector('.cad-sheet .md-pick.on b');const p=document.querySelector('.cad-sheet .md-post');return o&&o.textContent===m&&p&&p.hidden}", m0))
-        await pg.mouse.click(5, 5); await pg.wait_for_timeout(300); check("(b) 點外面不會關", await pg.locator(".cad-sheet .md-pick").count() == 3)
+        await pg.mouse.click(5, 5); await pg.wait_for_timeout(300); check("(b) 點外面不會關", await pg.locator(".cad-sheet .md-pick").count() == 4)
         await pg.click(".cad-sheet .md-pick[data-k=add]"); await pg.wait_for_timeout(200)
         t = await pg.inner_text(".cad-sheet"); check("(b) 補登一場才出現日期：昨天＋其他日期", "補登哪一天" in t and "昨天" in t and "其他日期" in t, t)
         await pg.screenshot(path=O + "add.png")
@@ -82,6 +82,26 @@ async def main():
         check("(c) 換成上場前規劃", m == "上場前規劃" and "sim" in await pg.get_attribute(".cad-mode", "class"), m); await pg.screenshot(path=O + "cad_today.png")
         await pg.click(".cad-mode"); await pg.wait_for_selector(".cad-sheet .md-pick"); await pg.click(".cad-sheet .md-pick[data-k=live]"); await pg.click(".cad-sheet .finbar .ok"); await pg.wait_for_timeout(6500); m = (await pg.inner_text(".cad-mode")).strip()
         check("(c) 不在球場也能選上場記錄、5 秒後不會自己跳回規劃", m == "上場記錄", m)
+        # (e) 過去的比賽：選了才出現清單（新的在上、一列＝日期、球場、總桿，44 px、16 px），點一列＋確認＝打開那一場、左上角「過去 M/D」
+        await pg.click(".cad-mode"); await pg.wait_for_selector(".cad-sheet .md-pick")
+        check("(e) 上場記錄：清單收起來", await pg.evaluate("()=>{const p=document.querySelector('.cad-sheet .md-past');return !!p&&p.hidden}"))
+        await pg.click(".cad-sheet .md-pick[data-k=past]"); await pg.wait_for_timeout(200)
+        pr = await pg.evaluate("()=>[...document.querySelectorAll('.cad-sheet .md-prow')].map(e=>{const r=e.getBoundingClientRect();return [e.querySelector('.pd').textContent,e.querySelector('.pn').textContent,e.querySelector('.pt').textContent,r.height,parseFloat(getComputedStyle(e.querySelector('.pn')).fontSize)]})")
+        md5 = f"{int(d5[5:7])}/{int(d5[8:])}"
+        check("(e) 清單有那一場：日期、楊梅、總桿；44 px、16 px", any(x[0] == md5 and x[1].startswith("楊梅") and x[2].isdigit() and x[3] >= 44 and x[4] >= 16 for x in pr), pr)
+        check("(e) 上場記錄的「今天」不在清單裡", all(x[0] != f"{datetime.date.today().month}/{datetime.date.today().day}" for x in pr), pr)
+        await pg.screenshot(path=O + "past_list.png")
+        await pg.evaluate("(md)=>{[...document.querySelectorAll('.cad-sheet .md-prow')].find(e=>e.querySelector('.pd').textContent===md).click()}", md5); await pg.wait_for_timeout(200)
+        check("(e) 點一列＝選到", await pg.locator(".cad-sheet .md-prow.on").count() == 1)
+        await pg.click(".cad-sheet .finbar .ok"); await pg.wait_for_timeout(4000)
+        st = await pg.evaluate("()=>({m:JSON.parse(localStorage.getItem('mi-caddie-mode')),sel:JSON.parse(localStorage.getItem('mi-caddie')),mode:document.querySelector('.cad-mode').textContent.trim(),u:location.href})")
+        check("(e) 打開那一場、左上角「過去 M/D」（橘色）", st["m"]["d"] == d5 and st["m"].get("k") == "past" and st["sel"][2] == "楊梅" and st["mode"] == f"過去 {md5}" and "past" in await pg.get_attribute(".cad-mode", "class") and "#" not in st["u"], st)
+        await pg.screenshot(path=O + "past_open.png")
+        await pg.reload(); await pg.wait_for_selector(".cad-course"); await pg.wait_for_timeout(2500)
+        check("(e) 重新整理（同一次開著網站）還是「過去 M/D」", (await pg.inner_text(".cad-mode")).strip() == f"過去 {md5}", await pg.inner_text(".cad-mode"))
+        await pg.click(".cad-mode"); await pg.wait_for_selector(".cad-sheet .md-pick")
+        check("(e) 過去的日子打開面板：預選過去的比賽、那一場", await pg.evaluate("(md)=>{const o=document.querySelector('.cad-sheet .md-pick.on');const r=document.querySelector('.cad-sheet .md-prow.on');return o&&o.dataset.k==='past'&&r&&r.querySelector('.pd').textContent===md}", md5))
+        await pg.click(".cad-sheet .finbar .cxl")
         errs_all += errs; await ctx.close()
         # (a) 場次頁
         for w in sorted({W, 360, 1280}):

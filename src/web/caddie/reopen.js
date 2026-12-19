@@ -66,9 +66,9 @@ const REOPEN = (() => {
     const live = J(K.live, null), days = J(K.days, {}) || {}, post = J(K.post, {}) || {}, L = live && live.day === date ? live : days[date];
     if (hasShort(L, short)) return "live"; if (hasShort(post[date], short)) return "post"; return null; };
 
-  /* 打開那一場：寫好桿弟的紀錄、球場、分區、模式。回傳 { ok, msg } */
+  /* 打開那一場：寫好桿弟的紀錄、球場、分區、模式。kind："add"＝從桿弟補登一場（按鍵寫「補登 M/D」），其他＝過去的比賽（「過去 M/D」，從成績打開、或桿弟選「過去的比賽」）。回傳 { ok, msg } */
   const avOn = () => { try { return typeof AV !== "undefined" && AV.on() && !!AV.hist(); } catch (e) { return false; } };
-  const open = (list, date, short, lname, hole) => {
+  const open = (list, date, short, lname, hole, kind) => {
     const E = list.find(c => c.short === short), ci = list.indexOf(E);
     if (!E) return { ok: 0, msg: `找不到球場「${short}」\n請在「設定球場」選一座` };
     const av = avOn(); let mode = av ? null : storeOf(date, short), miss = 0;
@@ -93,7 +93,7 @@ const REOPEN = (() => {
     const tod = todayStr(), s10 = 1;
     put(K.sel, [ci, li, short, hi, tod, L.cid, L.holes[hi] ? L.holes[hi].h : null]);
     put(K.start, { day: tod, sh: short, j: li, s: s10 }); put(K.combo, { day: tod, sh: short, f: li, b: js.length > 1 ? js[1] : null });
-    put(K.mode, { day: tod, mode, d: date, man: true, onc: false });
+    put(K.mode, { day: tod, mode, d: date, man: true, onc: false, k: kind === "add" ? "add" : "past" });
     return { ok: 1, msg: miss ? `有 ${miss} 洞對不上這座球場的分區，沒有放進來` : "" }; };
 
   /* 桿弟頁一打開呼叫：網址有 #open=日期|簡稱 就處理，處理完把 # 拿掉 */
@@ -112,8 +112,8 @@ const REOPEN = (() => {
     try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
     let v; try { v = decodeURIComponent(m[1]); } catch (e) { return null; }
     const [date, short, lname, hole, via] = v.split("|"); if (!/^\d{4}-\d\d-\d\d$/.test(date || "") || !short) return null;
-    try { const r = open(courses(sec), date, short, lname, hole); r.date = date; r.short = short; r.add = via === "add"; return r; } catch (e) { return { ok: 0, msg: "打不開這一場", err: String(e).slice(0, 120) }; } };
-  /* 刪除這一場（使用者 2026-12-19，桿弟左上角「這一場要做什麼？」最下面）：那一天、那座球場在這台手機上的每一份都拿掉——
+    try { const r = open(courses(sec), date, short, lname, hole, via === "add" ? "add" : "past"); r.date = date; r.short = short; r.add = via === "add"; return r; } catch (e) { return { ok: 0, msg: "打不開這一場", err: String(e).slice(0, 120) }; } };
+  /* 刪除這一場（使用者 2026-12-19，桿弟左上角「這一場要做什麼？」選「過去的比賽」才有，past.js）：那一天、那座球場在這台手機上的每一份都拿掉——
      桿弟的正式（今天 mi-caddie-shots、之前的天 mi-caddie-days）、補登（mi-caddie-post）裡這座球場的洞，成績頁的那一場（mi-caddie-rounds、匯入的 mi-hist、儲存的記號 mi-caddie-saved），
      那一天已經沒有任何洞時也拿掉 mi-caddie-keep 的日期。不留刪除記號：之後匯入舊的備份會把它帶回來（使用者：匯入就是覆蓋，這是預期的）。規劃（mi-caddie-view）不碰。回傳拿掉了幾樣 */
   const has = (date, short) => { const live = J(K.live, null), days = J(K.days, {}) || {}, post = J(K.post, {}) || {}, key = date + "|" + short;
