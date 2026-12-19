@@ -49,10 +49,10 @@ python3 tests/s10.py                                       # 跑單一個測試
 | 桿弟：上場最精簡的用法（手動換洞、發球台按＋、走路只動藍點、記成績自動補桿、拖圈） | `manualhole.py dark 393`、`manualhole.py light 360` |
 | 桿弟：模式（預覽／正式／補登）、日期、補登估位置、匯出 | `modes.py dark 393`、`modes.py light 360`（印出 OK／BAD，最後一行要是「全部通過」） |
 | 桿弟：定位、鎖定 | `flow2.py`、`lock.py`、`manual.py`（定位全錯也要記得下成績） |
-| 成績 → 場次明細「在桿弟看這一場」（14 天內／40 天前只在 mi-caddie-rounds／只在 mi-hist／看作者資料不出現／打開不改不蓋 ed／球場對不上） | `REO_URL=http://127.0.0.1:埠/reports/ reopen.py light 393`、`… dark 393`、`… light 360`、`… light 1280`（約 2 分鐘） |
+| 成績 → 場次明細「在桿弟看這一場」（14 天內／40 天前只在 mi-caddie-rounds／只在 mi-hist／看作者資料用預覽、從指定的洞開始／打開不改不蓋 ed／球場對不上） | `REO_URL=http://127.0.0.1:埠/reports/ reopen.py light 393`、`… dark 393`、`… light 360`、`… light 1280`（約 2 分鐘） |
 | 桿弟：訊息、上方按鈕、版面 | `msgplace.py dark 393`、`msgplace.py light 360`（訊息不擋重點、點旁小字）、`msgx.py`、`tabs.py`、`tl.py`、`cs4.py`、`pc.py`（電腦版） |
 | 桿弟：縮放、球洞圖 | `pinch.py`、`sweep2.py`（全部球洞跑一遍）、`ym.py`（楊梅 18 洞截圖） |
-| 場次頁、揮桿圖 | `site_maps.py`、`states.py`、`roundmap.py`（明細的球洞圖和開球散布圖） |
+| 場次頁、回顧、開球 | `site_maps.py`、`states.py`、`roundmap.py`（開球散布圖）、`review.py`（回顧：失誤清單、多花的桿數、看作者資料用預覽打開桿弟） |
 | 測試紀錄 | `logtop.py` |
 | 整場回放（很久，先告訴使用者） | `synth.py 楊梅`（合成整場，約 5 分鐘）、`sim.py <Garmin 球場名關鍵字> <簡稱>`（用過去實際的座標回放，一場 2 到 7 分鐘） |
 

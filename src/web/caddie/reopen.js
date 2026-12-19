@@ -1,13 +1,14 @@
-/* 從成績打開桿弟（使用者 2026-12-19）：成績 → 場次明細「在桿弟看這一場」帶 #open=日期|球場簡稱 到桿弟頁，這裡把那一場放回桿弟的紀錄，桿弟就切到那一天、那座球場、第 1 洞。
+/* 從成績打開桿弟（使用者 2026-12-19）：成績 → 場次明細「在桿弟看這一場」帶 #open=日期|球場簡稱（|分區名|洞號：從那一洞開始）到桿弟頁，這裡把那一場放回桿弟的紀錄，桿弟就切到那一天、那座球場、第 1 洞。
    任何一場都能打開，不限 14 天：
    ① 桿弟本地（正式、補登，14 天內）已經有這一場：直接用，不轉換、不蓋改的時間（ed）。
    ② 沒有：先看成績頁現在用的那一份（和 local.js allRounds 同一個規則：桿弟的 mi-caddie-rounds 比匯入的 mi-hist 新才用它，否則用匯入的），
       轉成桿弟的紀錄格式放進「補登」（mi-caddie-post）：每洞的幾 ON、推桿、步數照放；有位置的桿放 GPS（f）、p 先放 [0,0]，桿弟載入球場後自己照圖框算（和 caddie.js reframeAll 同一條路），沒有位置的桿不亂放。
       這是 myrounds.js toRaw（桿弟 → 場次紀錄）的反方向，欄位定義要一致。
    ③ 重新打開的那一天記在 mi-caddie-keep，caddie.js 清 14 天以前的紀錄時跳過它；桿弟改過就照平常蓋 ed、成績頁自動換成新的那一份。打開不算修改。
+   ④ 看作者的高爾夫球資料（AV 開著）時改用預覽：轉好的洞放進預覽的紀錄（mi-caddie-view，另外存、不算成績），不碰自己的正式、補登、keep。
    純函式放在 REOPEN，不碰畫面；球場對不上時回傳 msg，由桿弟寫一句訊息並停在選球場。 */
 const REOPEN = (() => {
-  const K = { keep: "mi-caddie-keep", post: "mi-caddie-post", live: "mi-caddie-shots", days: "mi-caddie-days", mode: "mi-caddie-mode", sel: "mi-caddie", start: "mi-caddie-start", combo: "mi-caddie-combo", rounds: "mi-caddie-rounds", hist: "mi-hist" };
+  const K = { keep: "mi-caddie-keep", post: "mi-caddie-post", live: "mi-caddie-shots", days: "mi-caddie-days", mode: "mi-caddie-mode", sel: "mi-caddie", start: "mi-caddie-start", combo: "mi-caddie-combo", rounds: "mi-caddie-rounds", hist: "mi-hist", view: "mi-caddie-view" };
   const J = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k) || "null"); return v == null ? d : v; } catch (e) { return d; } };
   const put = (k, v) => { localStorage.setItem(k, JSON.stringify(v)); };
   const p2 = v => String(v).padStart(2, "0");
@@ -66,21 +67,29 @@ const REOPEN = (() => {
     if (hasShort(L, short)) return "live"; if (hasShort(post[date], short)) return "post"; return null; };
 
   /* 打開那一場：寫好桿弟的紀錄、球場、分區、模式。回傳 { ok, msg } */
-  const open = (list, date, short) => {
+  const avOn = () => { try { return typeof AV !== "undefined" && AV.on() && !!AV.hist(); } catch (e) { return false; } };
+  const open = (list, date, short, lname, hole) => {
     const E = list.find(c => c.short === short), ci = list.indexOf(E);
     if (!E) return { ok: 0, msg: `找不到球場「${short}」\n請在「設定球場」選一座` };
-    let mode = storeOf(date, short), miss = 0;
-    if (!mode) {
+    const av = avOn(); let mode = av ? null : storeOf(date, short), miss = 0;
+    if (av) {
+      /* 看作者的高爾夫球資料時：用預覽打開，放進預覽的紀錄（另外存、不算成績），不寫進自己的正式、補登，也不記 keep；回到原來的狀態之後自己的成績不會多出作者的場次 */
+      const I = ((AV.hist() || {}).rounds || {})[date + "|" + short], conv = I ? holesFromHist(E, short, date, I) : { holes: {}, miss: 0 };
+      miss = conv.miss; put(K.view, { day: todayStr(), holes: conv.holes }); mode = "view";
+    } else if (!mode) {
       const src = pickSource(date, short), conv = src ? (src.kind === "hist" ? holesFromHist(E, short, date, src.R) : holesFromRounds(E, short, src.R)) : { holes: {}, miss: 0 };
       miss = conv.miss; const post = J(K.post, {}) || {}, d = post[date] && post[date].holes ? post[date] : { day: date, holes: {}, from: "reopen" };
       Object.keys(conv.holes).forEach(k => { if (!d.holes[k]) d.holes[k] = conv.holes[k]; }); post[date] = d; put(K.post, post); mode = "post"; }
-    const ks = kept(); if (!ks.includes(date)) { ks.push(date); put(K.keep, ks); }
+    if (!av) { const ks = kept(); if (!ks.includes(date)) { ks.push(date); put(K.keep, ks); } }
     /* 分區：照桿弟存的那一天裡這座球場的洞，最早記的那一個分區；從那一區的第 1 洞開始（使用者：一洞一洞切） */
-    const S = mode === "live" ? (() => { const lv = J(K.live, null); return lv && lv.day === date ? lv : (J(K.days, {}) || {})[date]; })() : (J(K.post, {}) || {})[date];
+    const S = mode === "view" ? J(K.view, { holes: {} }) : mode === "live" ? (() => { const lv = J(K.live, null); return lv && lv.day === date ? lv : (J(K.days, {}) || {})[date]; })() : (J(K.post, {}) || {})[date];
     const first = {}, tOf = v => { const ts = ((v.s || []).map(x => x.t || 0)).concat(v.st || 0).filter(Boolean); return ts.length ? Math.min(...ts) : 9e15; };
     Object.entries(S.holes).forEach(([k, v]) => { const [sh, j, h] = k.split("|"); if (sh !== short || !v) return; const t = tOf(v); if (!first[j] || t < first[j].t) first[j] = { t, h }; });
-    const js = Object.keys(first).map(Number).sort((a, b) => first[a].t - first[b].t), li = js.length ? js[0] : 0, L = E.layouts[li] || E.layouts[0];
-    const hi = 0;
+    const js = Object.keys(first).map(Number).sort((a, b) => first[a].t - first[b].t); let li = js.length ? js[0] : 0, hi = 0;
+    /* 從指定的洞開始（成績的「回顧」點一筆失誤）：分區用名字找、洞用洞號找，找不到就從第 1 洞 */
+    if (lname && hole != null) { const cc = CC(), C = cc && cc.courses.find(c => c.short === short), Lc = C && C.layouts.find(q => q.lname === lname || (q.pl || []).includes(lname)), j = Lc ? layoutOf(E, Lc.cid) : -1;
+      if (j >= 0) { const k = E.layouts[j].holes.findIndex(x => String(x.h) === String(hole)); if (k >= 0) { li = j; hi = k; } } }
+    const L = E.layouts[li] || E.layouts[0];
     const tod = todayStr(), s10 = 1;
     put(K.sel, [ci, li, short, hi, tod, L.cid, L.holes[hi] ? L.holes[hi].h : null]);
     put(K.start, { day: tod, sh: short, j: li, s: s10 }); put(K.combo, { day: tod, sh: short, f: li, b: js.length > 1 ? js[1] : null });
@@ -94,8 +103,8 @@ const REOPEN = (() => {
     let m = /^#open=(.+)$/.exec(location.hash || ""); if (!m) return null;
     try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
     let v; try { v = decodeURIComponent(m[1]); } catch (e) { return null; }
-    const [date, short] = v.split("|"); if (!/^\d{4}-\d\d-\d\d$/.test(date || "") || !short) return null;
-    try { const r = open(courses(sec), date, short); r.date = date; r.short = short; return r; } catch (e) { return { ok: 0, msg: "打不開這一場", err: String(e).slice(0, 120) }; } };
+    const [date, short, lname, hole] = v.split("|"); if (!/^\d{4}-\d\d-\d\d$/.test(date || "") || !short) return null;
+    try { const r = open(courses(sec), date, short, lname, hole); r.date = date; r.short = short; return r; } catch (e) { return { ok: 0, msg: "打不開這一場", err: String(e).slice(0, 120) }; } };
   const api = { last: null, run, open, kept, holesFromRounds, holesFromHist, pickSource };
   /* 包在 coursedata.js 的 boot 外面：先處理 #open，再讓 boot 讀上次選的球場 */
   if (typeof DRAW !== "undefined" && DRAW.caddie) { const _prev = DRAW.caddie; DRAW.caddie = (sec, host) => { try { api.last = run(sec); } catch (e) { api.last = null; } _prev(sec, host); }; }
