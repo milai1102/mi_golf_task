@@ -56,11 +56,11 @@ async def main():
         check("沒按「儲存這一場」的不列（還是空的）", await pg.evaluate("()=>!!document.querySelector('.lfirst')") and await pg.evaluate(cards) == 0)
         await pg.evaluate("()=>{localStorage.setItem('mi-caddie-saved',JSON.stringify({'2026-12-01|楊梅':'x','2026-12-15|第一':'x'}));}"); await pg.reload(); await pg.wait_for_timeout(500)
         q = await pg.evaluate("()=>[!!document.querySelector('.lfirst,.lsmp'), document.body.innerText.includes('範例')]"); check("有紀錄：那一行不見", q == [False, False], q)
-        got = await pg.evaluate("()=>[...document.querySelectorAll('#rounds .rcard')].map(c=>[c.querySelector('.rdate').textContent,c.querySelector('.rname').textContent,+c.querySelector('.rtot b').textContent,c.querySelector('.rstk b').textContent,[...c.querySelectorAll('.rsc .c b')].map(x=>x.textContent).join(',')])")
+        got = await pg.evaluate("()=>[...document.querySelectorAll('#rounds .rcard')].map(c=>[c.querySelector('.rdate').textContent,c.querySelector('.rname').textContent,+c.querySelector('.rtot b').textContent,c.querySelector('.rstk b').textContent,[...c.querySelectorAll('.rsc .c .m')].map(x=>x.textContent).join(',')])")
         check("2 場、最新在上", len(got) == 2 and got[0][0] == "12/15", got)
         for g, r in zip(got, sorted(PICK, key=lambda r: r["date"], reverse=True)):
             s = next(x for x in SITE if x["date"] == r["date"] and x["short"] == r["course_short"])
-            lv = ",".join((str(d) if d > 0 else "●" if d == 0 else "−" + str(-d)) for d in (x[6] - x[1] for x in s["holes"]))
+            lv = ",".join(str(x[6]) for x in s["holes"])
             check(f"{r['date']} {r['course_short']}：總桿 {g[2]}、推桿 {g[3]} 和 Python 一樣、每洞一樣", g[2] == s["strokes"] and g[3] == str(s["putts"]) and g[4] == lv, (g, s["strokes"], s["putts"], lv))
         A = await pg.evaluate("()=>Object.keys(JSON.parse(localStorage.getItem('mi-caddie-rounds')||'{}')).sort()")
         check("存了一份到 mi-caddie-rounds", A == ["2026-12-01|楊梅", "2026-12-15|第一"], A)
