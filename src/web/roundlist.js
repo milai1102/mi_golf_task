@@ -16,18 +16,13 @@ DRAW.roundlist = (sec0, host) => {
     return box; };
   // 點開一場：計分卡在上，下面一排按鈕選要看的細節
   const detail = r => { const box = document.createElement("div"); h("div", "scname", box, r.course + (WIDE_R() ? "　" + r.date : "")); box.appendChild(card(r));
-    if (!(typeof AV !== "undefined" && AV.on())) { const ro = h("a", "ropen", box, "在桿弟看這一場 ›"); ro.href = "caddie.html#open=" + encodeURIComponent(r.date + "|" + r.short); }
     const tabs = h("div", "tabs dtabs", box), panel = h("div", "panel", box); let open = null;
-    const items = [["明細", p => p.appendChild(shotsTable(r))]];
-    if (r.clubs && r.clubs.length) items.push(["距離", p => clubPanel(r, p)]);
-    if (r.gps) { items.push(["開球", p => RMAP.drive(r, p)]); items.push(["揮桿圖", p => RMAP.map(r, p)]); }
+    const items = [["明細", p => p.appendChild(shotsTable(r))], ["回顧", p => RVW.draw(r, p)]];
+    if (r.gps) items.push(["開球", p => RMAP.drive(r, p)]);
     items.forEach(([label, fill]) => { const b = h("button", "fchip", tabs, label);
       b.addEventListener("click", () => { const was = open === label; open = was ? null : label; panel.replaceChildren(); [...tabs.children].forEach(c => c.classList.toggle("on", !was && c === b)); if (!was) fill(panel); }); });
+    { const go = h("a", "fchip go", tabs, "桿弟 ›"); go.href = RVW.hrefOf(r, null, null); }   /* 一整場從第 1 洞開始：只帶日期和球場 */
     return box; };
-  const clubPanel = (r, p) => { const tb = h("table", "ptab", p), hr = h("tr", "", tb); ["球桿", "這一場", "之前 " + REPORT.recent_n + " 場", "之前全部"].forEach(x => h("th", "", hr, x));
-    const cell = (tr, v, strong) => { const td = h("td", strong ? "strong" : "", tr); if (!v) { td.textContent = "—"; return; } td.textContent = v[0]; const sm = h("span", "", td, " (" + v[1] + ")"); sm.style.cssText = "font-size:11px;font-weight:400;color:var(--muted)"; };
-    r.clubs.forEach(([c, a, b, d]) => { const tr = h("tr", "", tb); h("td", "", tr, c); cell(tr, a, 1); cell(tr, b); cell(tr, d); });
-    h("div", "cap", p, "常態距離（中位數，碼），括號是球數"); };
   const mistOf = hs => { const c = { pen: 0, mis: 0, chip: 0 }; hs.forEach(x => x[3].forEach(y => { if (y[5]) c[y[5]] = (c[y[5]] || 0) + 1; })); const p3 = hs.filter(x => x[4] != null && x[4] >= 3).length, ps = [["罰桿", c.pen], ["打壞", c.mis], ["切不上", c.chip], ["三推", p3]].filter(q => q[1]); return { n: c.pen + c.mis + c.chip + p3, txt: ps.map(q => q[0] + " " + q[1]).join("・") }; };
   const shotsTable = r => { const box = document.createElement("div"), tb = h("table", "rt", box), hh = h("tr", "", tb);
     ["洞", "Par", "碼", "擊球", "ON", "推", "桿", "±"].forEach(x => h("th", "", hh, x));
@@ -41,7 +36,7 @@ DRAW.roundlist = (sec0, host) => {
       h("td", dv >= 3 ? "bad" : dv === 2 ? "dbl2" : dv <= 0 ? "good" : "", tr, dv > 0 ? "+" + dv : dv === 0 ? "E" : dv);
       if (r.holes.length > 9 && (i % 9 === 8 || i === r.holes.length - 1)) { const k = i - i % 9, part = r.holes.slice(k, i + 1), t2 = h("tr", "tot nine", tb), nm = h("td", "", t2, r.parts && r.parts[k] ? r.parts[k] : part[0] ? nineLab(part[0][0], part[part.length - 1][0]) : ""); nm.colSpan = 3; nm.style.textAlign = "left"; { const m = mistOf(part), mc = h("td", "shots", t2); if (m.n && r.site) h("b", "mist", mc, m.txt); }
         h("td", "", t2, part.every(x => x[8] != null) ? part.reduce((a, x) => a + x[8], 0) : ""); h("td", "", t2, part.every(x => x[4] != null) ? part.reduce((a, x) => a + x[4], 0) : ""); h("td", "", t2, part.reduce((a, x) => a + x[6], 0)); h("td", "", t2, ""); } });
-    h("p", "note", box, "桿數的記號和上面的計分卡一樣：圓圈＝Birdie、黃框＝Bogey、紅雙框＝Double、紅底＝+3 以上（整列淡紅）；推桿紅字＝三推以上　紅框＝失誤：罰桿（下水、OB）、打壞（一號木不到常態七成；鐵桿、鐵木桿不到正常距離的九成）、切不上（切了還要再打一桿）；三推以上另外算　？＝沒記到的一桿　ON＝幾桿上果嶺　每一桿的距離看揮桿圖");
+    h("p", "note", box, "桿數的記號和上面的計分卡一樣：圓圈＝Birdie、黃框＝Bogey、紅雙框＝Double、紅底＝+3 以上（整列淡紅）；推桿紅字＝三推以上　紅框＝失誤：罰桿（下水、OB）、打壞（一號木不到常態七成；鐵桿、鐵木桿不到正常距離的九成）、切不上（切了還要再打一桿）；三推以上另外算　？＝沒記到的一桿　ON＝幾桿上果嶺　每一桿的位置和距離到桿弟看");
     return box; };
   const T = sec.targets || {}, full = r => r.cat === "full";
   const FLAT = 2, FULL = sec.data.filter(full), F5 = FULL.slice(0, 5), AVG5 = F5.length ? F5.reduce((a, r) => a + r.strokes, 0) / F5.length : null;
