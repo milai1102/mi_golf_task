@@ -212,3 +212,9 @@ html body .ptabs a,html body .rsub a,html body .rseg button,html body .rsegrow .
 .mdbox .md-ref .rr-s{font-size:16px}.mdbox .md-pick{width:100%}.mdbox .md-post[hidden]{display:none}.cad-sheet .md-reset .rst{min-height:44px;font-size:16px}.cad-sheet .md-rdel{margin-top:var(--gap-sec);padding-top:var(--gap-sec);border-top:1px solid var(--grid)}.cad-sheet .md-rdel .rst{align-self:stretch;width:100%}.cad-sheet .mdbox>*{flex-shrink:0}.cad-sheet .md-days>.md-o{font-size:16px}
 
 .cad-top .cad-mode{white-space:nowrap;display:flex;flex-direction:row;align-items:center;justify-content:center}.cad-top .cad-mode b::after{content:"▾";font-size:12px;font-weight:400;color:var(--muted);margin-left:2px}
+.cad-top .cad-seg button{font-size:16px;min-width:44px;padding:0 8px}
+.mdbox .cd-aer{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 10px;margin-top:12px;padding:12px 16px;border-radius:var(--r-card);border:1.5px solid var(--axis)}
+.mdbox .cd-aer .cl{font-size:20px;font-weight:800}
+.mdbox .cd-aer .cg{display:flex;align-items:center;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+.mdbox .cd-aer button{min-height:44px;padding:0 14px;font:inherit;font-size:16px;font-weight:700;border-radius:var(--r);border:1px solid var(--axis);background:var(--surface);color:var(--acc-txt);cursor:pointer}
+.mdbox .cd-aer .cd-aer-t{font-size:15px;color:var(--ink2)}

@@ -6,7 +6,7 @@
    ② 有發球台和旗桿、沒有 frame（OSM、看空拍點的）：自己擺一個圖框（旗桿在上、發球台在下）；沒有球洞範圍、球道就照格式的預設推（沿路線的帶子）。
    ③ 沒有位置（或標了「圖未確認」）：退化成示意洞（schHole，標 sch）：發球台在下、旗桿在上一直線，長度＝計分卡碼數，兩側樹林，照樣給建議、能記桿；上場有 GPS 才錨定到真的位置（caddie.js 的 schSync）。
       還沒讀到檔的球場（holder）暫時是整座球場範圍的樣子（unk＋nopos，只記 GPS），讀到之後換成真的。
-   空拍圖不隨網站附帶：設定球場裡「下載空拍圖」把國土測繪中心的圖磚存在手機，之後這座球場才有照片底圖。 */
+   空拍圖不隨網站附帶：「球場▾」面板裡「下載空拍圖」把國土測繪中心的圖磚存在手機，之後這座球場才有照片底圖。 */
 const CD = (() => {
   const MLAT = 110540, YD = 0.9144, mlon = lat => 111320 * Math.cos(lat * Math.PI / 180), SIZE = 730;
   const IDX = (typeof REPORT !== "undefined" && REPORT.cm) || [], BY = {}; IDX.forEach(x => { BY[x.s] = x; });
@@ -229,7 +229,7 @@ const CD = (() => {
   const hasAer = short => !!(AER[short] && AER[short].n);
   const zoomOf = z => Math.max(ZS[0], Math.min(ZS[ZS.length - 1], z));
 
-  /* 設定球場面板的一列「空拍圖」：下載（約幾 MB）→ 進度、停止 → 已下載・幾 MB・刪除（按兩下） */
+  /* 「球場▾」面板的一列「空拍圖」：下載（約幾 MB）→ 進度、停止 → 已下載・幾 MB・刪除（按兩下） */
   const aerRow = (pn, C, redraw) => {
     if (!C) return; const r = h("div", "cbr cd-aer", pn); h("span", "cl", r, "空拍圖"); const g = h("span", "cg", r);
     if (!aerOK(C.short)) { h("span", "cd-aer-t", g, "臺灣以外的球場沒有"); return; } if (level(C.short) === 0 && !hasAer(C.short)) { h("span", "cd-aer-t", g, "還沒有每一洞的位置，暫時用不到"); return; }
