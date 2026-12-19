@@ -8,7 +8,7 @@ async def main():
         await pg.locator(".rcard").first.click(); await pg.wait_for_timeout(600)
         tabs=await pg.locator(".dtabs").first.inner_text(); print("tabs:",tabs.replace("\n"," "))
         for i,nm in enumerate(["開球","揮桿圖"]):
-            await pg.locator(f'.dtabs button:has-text("{nm}")').first.click(); await pg.wait_for_timeout(800)
+            await pg.locator(f'.rseg button:has-text("{nm}")').first.click(); await pg.wait_for_timeout(800)
             el=pg.locator(".dtabs").first
             box=await el.bounding_box(); await pg.evaluate(f"window.scrollTo(0,{box['y']}+window.scrollY-60)"); await pg.wait_for_timeout(300)
             await pg.screenshot(path=f"/tmp/golf_tests/site_{i}.png")

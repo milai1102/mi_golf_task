@@ -1,7 +1,7 @@
-# 場次明細的「回顧」（使用者 2026-12-19：這一場輸在哪裡）：
-# ① 失誤清單：筆數＝場次卡片的「失誤 N」、每一行有洞號和球桿、點一行打開桿弟那一洞
-# ② 多花的桿數：四類加起來＝用到的洞的總桿 − 期望；只用 3 場（一般球友的表）時，每一類和 Python 另外算的一樣
-# ③ 各桿距離和平常比
+# 場次的「回顧」（使用者 2026-12-19：這一場打壞了幾個、平常幾個）：
+# ① 一排四格＝打壞、切不上、三推、罰桿的次數，加起來＝場次卡片的「失誤 N」；「平常」＝用 Python 從資料庫另外算的以前同類型場次平均；結論句寫多最多的那一類
+# ② 失誤分組、點一組才出現洞號（只寫數字）、點洞號到桿弟那一洞
+# ③ 手機：點卡片換到這一場自己的一頁（#r=日期|球場），返回回到列表同一個捲動位置；直接開網址、重整都停在同一場同一個頁籤；電腦：右欄
 # ④ 看作者的高爾夫球資料時「桿弟 ›」用預覽打開，回到我的資料之後自己的成績場次不變
 # 用法：RV_URL=http://127.0.0.1:埠/reports/ python3 tests/review.py [dark|light] [寬度] [輸出資料夾]
 import asyncio, json, os, re, sys
@@ -11,41 +11,29 @@ R0 = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + "/"
 URL = os.environ.get("RV_URL", "http://127.0.0.1:8793/reports/")
 SCH = sys.argv[1] if len(sys.argv) > 1 else "light"; W = int(sys.argv[2]) if len(sys.argv) > 2 else 393
 OUT = sys.argv[3] if len(sys.argv) > 3 else "/tmp/golf_tests"; os.makedirs(OUT, exist_ok=True)
-ROUNDS = [("揚昇", "2026-12-18"), ("第一", "2026-12-15")]
+ROUNDS = [("揚昇", "2026-12-18"), ("第一", "2026-12-15"), ("楊梅", "2026-12-01")]
 ok = []
 def check(n, c, x=""): ok.append(bool(c)); print(("OK  " if c else "BAD ") + n, "" if c else x)
 AD = json.load(open(R0 + "reports/author_data.json"))
-from report.caddie import GENERIC_E
-CAT_N = ["開球", "攻果嶺", "短切", "推桿"]; LIE = {"TeeBox": "T", "Fairway": "F", "Rough": "R", "Unknown": "R", "Bunker": "B", "Waste": "B", "Green": "G"}
 async def tab_review(pg):
-    b = pg.locator('.dtabs button:has-text("回顧")').first
+    b = pg.locator('.rseg button:has-text("回顧")').first
     if "on" not in (await b.get_attribute("class") or "").split(): await b.click()
-def interp(t, d):
-    if d <= t[0][0]: return t[0][1]
-    if d >= t[-1][0]: return t[-1][1]
-    for a, b in zip(t, t[1:]):
-        if a[0] <= d <= b[0]: return a[1] + (b[1] - a[1]) * (d - a[0]) / (b[0] - a[0])
-def expect_sg(key):
-    """用一般球友的表，另外算一遍：{cat: [四類], used, strokes, exp}"""
-    x = next(r for r in AD["rounds"] if r["key"] == key); cs = AD["cols"]["h"]; ss = AD["cols"]["s"]; cat = [0.0] * 4; used = strokes = 0; exp = 0.0; skip = 0
-    E = {g: [(a, b) for a, b, *_ in GENERIC_E[g]] for g in "FRT"}; green = 2.1; bunker = 0.3
-    def e(lie, d):
-        g = LIE.get(lie, "R")
-        return green if g == "G" else interp(E["R"], d) + bunker if g == "B" else interp(E[g], d)
-    for hr in x["h"]:
-        h = dict(zip(cs, hr)); shots = sorted([dict(zip(ss, s)) for s in x["s"] if s[0] == h["seq"] and s[3] != "PUTT"], key=lambda s: s["shot_no"]); pen = h["penalties"] or 0
-        if h["strokes"] is None: continue
-        if not shots or h["putts"] is None or h["unrecorded"] or any(s["to_pin_start_m"] is None for s in shots) or len(shots) + pen + h["putts"] != h["strokes"] or (pen and not any(s["hazard"] for s in shots)): skip += 1; continue
-        hz = next(i for i, s in enumerate(shots) if s["hazard"]) if pen else -1
-        for k, s in enumerate(shots):
-            ds = s["to_pin_start_m"] * 1.09361; before = e(s["start_lie"], ds)
-            after = e(shots[k + 1]["start_lie"], shots[k + 1]["to_pin_start_m"] * 1.09361) if k + 1 < len(shots) else (green if h["putts"] > 0 else 0)
-            c = 0 if k == 0 and h["par"] >= 4 else 2 if ds <= 50 else 1
-            cat[c] += 1 + (pen if k == hz else 0) + after - before
-            if k == 0: exp += before
-        if h["putts"] > 0: cat[3] += h["putts"] - green
-        used += 1; strokes += h["strokes"]
-    return {"cat": cat, "used": used, "strokes": strokes, "exp": exp, "skip": skip}
+def expected(date, short):
+    """用 report.roundlist 的資料另外算：這場四類失誤次數、以前同類型（同洞數、有擊球紀錄）的每場平均"""
+    import sqlite3, shutil, tempfile
+    from report.roundlist import section_roundlist
+    t = os.path.join(tempfile.mkdtemp(), "g.db"); shutil.copyfile(R0 + "data/processed/golf.db", t)
+    d = section_roundlist(sqlite3.connect(t))["data"]; m = {"mis": 0, "chip": 1, "pen": 3}
+    def cnt(r):
+        c = [0] * 4
+        for h in r["holes"]:
+            for s in h[3]:
+                if s[5] in m: c[m[s[5]]] += 1
+            if h[4] is not None and h[4] >= 3: c[2] += 1
+        return c
+    r = next(x for x in d if x["date"] == date and x["short"] == short)
+    P = [x for x in d if x["site"] and x["cat"] == r["cat"] and x["n"] == r["n"] and x["date"] < date]
+    return cnt(r), ([sum(cnt(x)[k] for x in P) / len(P) for k in range(4)] if P else None)
 async def card_of(pg, short, date):
     card = pg.locator(".rcard").filter(has_text=short); n = await card.count(); idx = 0
     for i in range(n):
@@ -58,42 +46,71 @@ async def main():
         pg = await ctx.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
         await pg.goto(URL + "index.html"); await pg.evaluate("t=>{localStorage.clear();localStorage.setItem('mi-theme',t)}", SCH); await pg.reload(); await pg.wait_for_timeout(600)
         await pg.locator(".lfirst .lfc button.go").click(); await pg.wait_for_url("**/index.html", timeout=15000); await pg.wait_for_timeout(1500)
-        tabs = await pg.evaluate("()=>{const c=document.querySelector('.rcard');c.click();return [...document.querySelectorAll('.dtabs > *')].map(x=>x.textContent.trim()+'|'+x.tagName)}"); await pg.wait_for_timeout(300)
-        check("四個頁籤：明細、回顧、開球、桿弟 ›（揮桿圖、距離、「在桿弟看這一場」都沒了）", tabs[:2] == ["明細|BUTTON", "回顧|BUTTON"] and tabs[-1] == "桿弟 ›|A" and not await pg.locator(".ropen").count(), tabs)
-        d = await pg.evaluate("()=>({scg:document.querySelectorAll('.scg,.sclg,.rdh').length,on:[...document.querySelectorAll('.dtabs .on')].map(x=>x.textContent.trim()),next:document.querySelector('.rcard.on')?.nextSibling?.className,rv:!!document.querySelector('.rdet .rv')})")
-        check("點開：緊接在卡片下面、沒有重複的計分卡／圖例／收合條，預設選「回顧」", d["scg"] == 0 and d["on"] == ["回顧"] and d["next"] == "rdet" and d["rv"], d)
-        await pg.locator(".rcard.on").click(); await pg.wait_for_timeout(300)
-        check("再點同一張卡片＝收起來", await pg.locator(".rdet").count() == 0 and await pg.locator(".rcard.on").count() == 0)
+        await pg.evaluate("()=>{scrollTo(0,300)}"); y0 = await pg.evaluate("scrollY")
+        await pg.evaluate("()=>{const c=[...document.querySelectorAll('.rcard')].find(c=>c.getBoundingClientRect().top>150)||document.querySelector('.rcard');c.click()}"); await pg.wait_for_timeout(500)
+        tabs = await pg.evaluate("()=>[...document.querySelectorAll('.rseg button')].map(x=>x.textContent.trim())")
+        check("三個頁籤：回顧、明細、開球（桿弟 › 在標題列，不在頁籤裡）", tabs[:2] == ["回顧", "明細"] and "桿弟" not in "".join(tabs) and await pg.locator(".rpt a.rpb").count() == 1, tabs)
+        d = await pg.evaluate("()=>({scg:document.querySelectorAll('.scg,.sclg,.rdh,.rdet,.dtabs').length,on:[...document.querySelectorAll('.rseg .on')].map(x=>x.textContent.trim()),rv:!!document.querySelector('.rv'),card:!!document.querySelector('.rpc .rsc9')})")
+        check("點開：標題列、計分卡、切換列、內容；預設選「回顧」", d["scg"] == 0 and d["on"] == ["回顧"] and d["rv"] and (d["card"] or W >= 900), d)
+        if W < 900:
+            check("手機：網址 #r=日期|球場、列表和別的區塊收起來", "#r=" in pg.url and await pg.evaluate("()=>document.body.classList.contains('rpg')") and not await pg.locator(".r1").is_visible())
+            await pg.locator(".rseg button:has-text('明細')").click(); await pg.wait_for_timeout(300)
+            check("切到明細：網址帶頁籤、重新整理還在", "%7C%E6%98%8E%E7%B4%B0" in pg.url); await pg.reload(); await pg.wait_for_timeout(1500)
+            check("重新整理停在這一場的明細", await pg.evaluate("()=>document.querySelector('.rseg .on')?.textContent") == "明細" and await pg.locator(".rpage").count() == 1)
+            await pg.evaluate("()=>scrollTo(0,99999)"); await pg.wait_for_timeout(300)
+            stuck = await pg.evaluate("()=>[document.querySelector('.rsegrow').getBoundingClientRect().top,document.getElementById('ptabs').getBoundingClientRect().bottom]")
+            check("往下捲到底：切換列黏在頁首下面", abs(stuck[0] - stuck[1]) < 2, stuck)
+            await pg.locator(".rseg button:has-text('回顧')").click(); await pg.wait_for_timeout(400)
+            st2 = await pg.evaluate("()=>[document.querySelector('.rsegrow').getBoundingClientRect().top,document.getElementById('ptabs').getBoundingClientRect().bottom]")
+            check("深處切頁籤：切換列停在剛好黏住的地方（沒跳回最上面）", abs(st2[0] - st2[1]) < 2 and await pg.evaluate("scrollY") > 100, st2)
+            await pg.go_back(); await pg.wait_for_timeout(500)
+            ysb = await pg.evaluate("scrollY"); check("瀏覽器返回：回到列表、捲動位置一樣", "#r=" not in pg.url and abs(ysb - y0) < 60 and await pg.locator(".rpage").count() == 0, (ysb, y0, pg.url))
+            await pg.goto(URL + "index.html#r=2026-12-15%7C%E7%AC%AC%E4%B8%80%7C%E6%98%8E%E7%B4%B0"); await pg.wait_for_timeout(1500)
+            check("直接開網址：停在第一 12/15 的明細", await pg.evaluate("()=>document.querySelector('.rseg .on')?.textContent+'|'+document.querySelector('.rpti').textContent") == "明細|12/15第一")
+            await pg.locator(".rpt button.rpb").click(); await pg.wait_for_timeout(400)
+            check("沒有上一頁時「‹ 場次」＝回列表", await pg.locator(".rpage").count() == 0 and await pg.locator(".rcard").first.is_visible())
+        else:
+            check("電腦：右欄有標題＋桿弟 ›、切換列、沒有計分卡；網址 #r=", await pg.locator(".rpane .rpt2 a.rpb").count() == 1 and await pg.locator(".rpane .rpc, .rpane .rsc9").count() == 0 and await pg.locator(".rpane .rseg").count() == 1 and "#r=" in pg.url)
+        await pg.goto(URL + "index.html"); await pg.wait_for_timeout(1500)
+        d_ = await pg.evaluate("()=>{const c=document.querySelector('.rcard');c.click();return 1}"); await pg.wait_for_timeout(300)
         await pg.goto(URL + "index.html"); await pg.wait_for_timeout(1500)
         for short, date in ROUNDS:
             key = f"{date}|{short}"; tag = f"{short}{date[5:]}"; card = await card_of(pg, short, date)
             await card.scroll_into_view_if_needed(); await card.click(); await pg.wait_for_timeout(500)
-            mist = await pg.evaluate("(k)=>{const c=[...document.querySelectorAll('.rcard.on')][0];const d=[...c.querySelectorAll('.mid > div')].find(x=>x.textContent.startsWith('失誤'));return d?+d.querySelector('b').textContent:null}", key)
+            mist = await pg.evaluate("(k)=>{const c=document.querySelector('.rpc, .rcard.on');const d=[...c.querySelectorAll('.mid > div')].find(x=>x.textContent.startsWith('失誤'));return d?+d.querySelector('b').textContent:null}", key)
             await tab_review(pg); await pg.wait_for_timeout(600)
             gp = await pg.evaluate("()=>[...document.querySelectorAll('.rv .rvq')].map(q=>({t:q.querySelector('.rvx2 b').textContent,open:!q.querySelector('.rvhs').hidden,n:q.querySelectorAll('.rvc').length}))")
             tot_g = sum(int(re.search(r"(\d+) 次", g["t"]).group(1)) for g in gp)
             check(f"{tag} ② 失誤分 {len(gp)} 組（最多 5 行）、次數加總 {tot_g}＝卡片的「失誤 {mist}」", mist is not None and 0 < len(gp) <= 5 and tot_g == mist, (gp, mist))
             check(f"{tag} ② 預設全部收起、每組有洞號方塊", all(not g["open"] and g["n"] > 0 for g in gp), gp)
             sm = await pg.locator(".rv .rvsum").inner_text(); print("   結論：", sm)
-            sg = await pg.evaluate("()=>RVW.last")
-            if sg:
-                check(f"{tag} ② 四格、各自寫幾球", await pg.locator(".rv .rvg").count() == 4 and await pg.locator(".rv .rvg small").count() == 4)
-                tt = sg["strokes"] - sg["exp"]; worst = max(range(4), key=lambda k: sg["cat"][k])
-                check(f"{tag} ② 結論句寫「比平常{'少' if tt < 0 else '多'} {abs(tt):.1f} 桿」和輸最多的那一類（{CAT_N[worst]}）", f"比平常{'少' if tt < 0 else '多'} {abs(tt):.1f} 桿" in sm and (sg["cat"][worst] <= 0.3 or f"{CAT_N[worst]}（多 {sg['cat'][worst]:.1f} 桿）" in sm), sm)
-                print("   四類", [round(v, 2) for v in sg["cat"]], "合計", round(sum(sg["cat"]), 2), "果嶺基準", sg.get("green"))
-                tot = sum(sg["cat"]); check(f"{tag} ② 四類加起來＝{sg['strokes']} 桿 − 期望 {sg['exp']:.2f}", abs(tot - (sg["strokes"] - sg["exp"])) < 1e-6, (tot, sg["strokes"], sg["exp"]))
-            else: check(f"{tag} ② 沒有位置的場次不畫這一塊", await pg.locator(".rv .rvg").count() == 0)
-            check(f"{tag} ③ 「各桿距離和平常比」那一塊拿掉了", await pg.locator(".rv .rvd").count() == 0 and "各桿距離" not in await pg.locator(".rv").inner_text())
+            lastv = await pg.evaluate("()=>RVW.last"); cn, us = expected(date, short)
+            cells = await pg.evaluate("()=>[...document.querySelectorAll('.rv .rvg')].map(g=>({k:g.querySelector('.rvl').textContent,n:+g.querySelector('b').textContent,u:g.querySelector('small').textContent.trim(),cls:g.querySelector('b').className}))")
+            check(f"{tag} ② 一排四格：打壞｜切不上｜三推｜罰桿，次數和 Python 另外算的一樣 {cn}", [c["k"] for c in cells] == ["打壞", "切不上", "三推", "罰桿"] and [c["n"] for c in cells] == cn, cells)
+            check(f"{tag} ② 四格加起來＝卡片的「失誤 {mist}」", sum(cn) == mist == sum(c["n"] for c in cells), (cn, mist))
+            if us:
+                fu = lambda v: str(round(v, 1)) if v < 1 else str(int(v + 0.5))
+                check(f"{tag} ② 平常＝以前同類型場次的平均 {[round(v, 2) for v in us]}", [c["u"] for c in cells] == ["平常 " + fu(v) for v in us], (cells, us))
+                check(f"{tag} ② 比平常多 1 以上紅、少 1 以上綠、其他一般", all(c["cls"] == ("ls" if n - u >= 1 else "sv" if n - u <= -1 else "") for c, n, u in zip(cells, cn, us)), cells)
+                tot, ut = sum(cn), sum(us); d_ = tot - ut; ex = [a - b for a, b in zip(cn, us)]; k = max(range(4), key=lambda k: ex[k]); N = ['打壞', '切不上', '三推', '罰桿']
+                if d_ >= 1: want = f"失誤 {tot} 次，比平常多 {int(d_ + 0.5)} 次，主要多在{N[k]}（{cn[k]} 次，平常 {fu(us[k])} 次）。"
+                else:
+                    want = f"失誤 {tot} 次，和平常差不多" if abs(d_) < 1 else f"失誤 {tot} 次，比平常少 {int(-d_ + 0.5)} 次"
+                    want += (f"，但{N[k]}多了{'一倍' if us[k] > 0 and abs(cn[k] / us[k] - 2) < 0.1 else ' %d 次' % int(cn[k] - (us[k] if us[k] < 1 else int(us[k] + 0.5)) + 0.5)}（{cn[k]} 次，平常 {fu(us[k])} 次）。" if ex[k] >= 2 else "。")
+                check(f"{tag} ② 結論句：{want}", sm == want, sm)
+            check(f"{tag} ② 「多花的桿數」拿掉了", "桿）" not in sm and await pg.locator(".rv .rvg small:has-text('球')").count() == 0)
             await pg.locator(".rv .rvr2").nth(0).click(); await pg.wait_for_timeout(200)
             check(f"{tag} ③ 點開一組才出現洞號方塊", await pg.locator(".rv .rvq.on .rvc:visible").count() > 0 and await pg.locator(".rv .rvhs:not([hidden])").count() == 1)
+            bx = await pg.evaluate("()=>[...document.querySelectorAll('.rv .rvhs:not([hidden]) .rvc')].map(a=>[a.textContent,Math.round(a.getBoundingClientRect().width),Math.round(a.getBoundingClientRect().height),a.getAttribute('href')])")
+            check(f"{tag} ③ 洞號方塊只寫數字、44×44、連到 caddie.html#open=", bx and all(re.fullmatch(r"\d+", t) and w == 44 and h == 44 and x.startswith("caddie.html#open=") for t, w, h, x in bx), bx)
             await pg.locator(".rv .rvr2").nth(0).click(); await pg.wait_for_timeout(100)
-            await pg.evaluate("()=>document.querySelector('.dtabs').scrollIntoView()"); await pg.wait_for_timeout(300)
+            await pg.evaluate("()=>document.querySelector('.rseg').scrollIntoView()"); await pg.wait_for_timeout(300)
             await pg.evaluate("()=>document.querySelectorAll('*').forEach(e=>{const p=getComputedStyle(e).position;if(p==='sticky'||p==='fixed')e.style.visibility='hidden'})")
-            await pg.locator(".rdet, .rpane").first.screenshot(path=f"{OUT}/rv_{SCH}{W}_{tag}_review.png")
+            await pg.locator(".rpage, .rpane").first.screenshot(path=f"{OUT}/rv_{SCH}{W}_{tag}_review.png")
             await pg.evaluate("()=>document.querySelectorAll('*').forEach(e=>{if(e.style.visibility==='hidden')e.style.visibility=''})")
             await pg.wait_for_timeout(1200)
-            if not await pg.locator(".dtabs").count(): card = await card_of(pg, short, date); await card.scroll_into_view_if_needed(); await card.click(); await pg.wait_for_timeout(500)   # 整塊截圖時視窗暫時變大，場次清單會重畫、收起來
-            await pg.locator('.dtabs button:has-text("開球")').first.click(); await pg.wait_for_timeout(2200)
+            if not await pg.locator(".rseg").count(): card = await card_of(pg, short, date); await card.scroll_into_view_if_needed(); await card.click(); await pg.wait_for_timeout(500)   # 整塊截圖時視窗暫時變大，場次清單會重畫、收起來
+            await pg.locator('.rseg button:has-text("開球")').first.click(); await pg.wait_for_timeout(2200)
             await pg.evaluate("()=>document.querySelectorAll('*').forEach(e=>{const p=getComputedStyle(e).position;if(p==='sticky'||p==='fixed')e.style.visibility='hidden'})")
             await pg.locator(".panel").first.screenshot(path=f"{OUT}/rv_{SCH}{W}_{tag}_drive.png")
             whys = await pg.evaluate("()=>[...document.querySelectorAll('.rmwhy')].map(x=>x.textContent)")
@@ -105,10 +122,10 @@ async def main():
         short, date = ROUNDS[1]; card = await card_of(pg, short, date); await card.scroll_into_view_if_needed(); await card.click(); await pg.wait_for_timeout(400)
         await tab_review(pg); await pg.wait_for_timeout(500)
         before = await pg.evaluate("()=>({post:localStorage.getItem('mi-caddie-post'),days:localStorage.getItem('mi-caddie-days'),keep:localStorage.getItem('mi-caddie-keep'),rounds:localStorage.getItem('mi-caddie-rounds'),hist:localStorage.getItem('mi-hist')})")
-        await pg.locator(".rv .rvr2").last.click(); await pg.wait_for_timeout(200); row = pg.locator(".rv .rvhs:not([hidden]) .rvc").first; txt = await row.inner_text(); hole = int(re.search(r"第 (\d+) 洞", txt).group(1)); await row.click()
+        await pg.locator(".rv .rvr2").last.click(); await pg.wait_for_timeout(200); row = pg.locator(".rv .rvhs:not([hidden]) .rvc").first; txt = await row.inner_text(); hole = int(txt); await row.click()
         await pg.wait_for_url("**/caddie.html*", timeout=15000); await pg.wait_for_timeout(5000)
-        st = await pg.evaluate("()=>({m:JSON.parse(localStorage.getItem('mi-caddie-mode')),sel:JSON.parse(localStorage.getItem('mi-caddie')),view:Object.keys((JSON.parse(localStorage.getItem('mi-caddie-view'))||{}).holes||{}).length,shots:Object.values((JSON.parse(localStorage.getItem('mi-caddie-view'))||{}).holes||{}).reduce((a,v)=>a+(v.s||[]).length,0),post:localStorage.getItem('mi-caddie-post'),days:localStorage.getItem('mi-caddie-days'),keep:localStorage.getItem('mi-caddie-keep'),rounds:localStorage.getItem('mi-caddie-rounds'),pill:document.querySelector('.cad-mode').textContent.replace(/\\s+/g,''),hole:document.querySelector('.cad-hole').textContent.replace(/\\s+/g,''),url:location.href})")
-        check(f"看作者資料：點「{txt[:14]}…」→ 桿弟用預覽、停在第 {hole} 洞", st["m"]["mode"] == "view" and st["sel"][6] == hole and f"第{hole}洞" in st["hole"] and "預覽" in st["pill"], st)
+        st = await pg.evaluate("()=>({m:JSON.parse(localStorage.getItem('mi-caddie-mode')),sel:JSON.parse(localStorage.getItem('mi-caddie')),view:Object.keys((JSON.parse(localStorage.getItem('mi-caddie-avview'))||{}).holes||{}).length,shots:Object.values((JSON.parse(localStorage.getItem('mi-caddie-avview'))||{}).holes||{}).reduce((a,v)=>a+(v.s||[]).length,0),post:localStorage.getItem('mi-caddie-post'),days:localStorage.getItem('mi-caddie-days'),keep:localStorage.getItem('mi-caddie-keep'),rounds:localStorage.getItem('mi-caddie-rounds'),pill:document.querySelector('.cad-mode').textContent.replace(/\\s+/g,''),hole:document.querySelector('.cad-hole').textContent.replace(/\\s+/g,''),url:location.href})")
+        check(f"看作者資料：點「{txt[:14]}…」→ 桿弟用預覽、停在第 {hole} 洞", st["m"]["mode"] == "view" and st["sel"][6] == hole and f"第{hole}洞" in st["hole"], st)
         check("預覽裡有那一場的桿（%d 洞、%d 桿）" % (st["view"], st["shots"]), st["view"] >= 9 and st["shots"] >= 20, st)
         check("沒有寫進自己的正式、補登、keep、成績", st["post"] == before["post"] and st["days"] == before["days"] and st["keep"] == before["keep"] and st["rounds"] == before["rounds"], (st["post"], before["post"]))
         await pg.screenshot(path=f"{OUT}/rv_{SCH}{W}_caddie_preview.png")
@@ -116,17 +133,6 @@ async def main():
         await pg.locator("header .av-pill").click(); await pg.wait_for_timeout(300); await pg.locator(".av-sheet button:has-text('回到我的資料')").click(); await pg.wait_for_timeout(1500)
         n_cards = await pg.locator("#rounds .rcard, .rcard").count(); aft = await pg.evaluate("()=>({post:localStorage.getItem('mi-caddie-post'),rounds:localStorage.getItem('mi-caddie-rounds'),hist:localStorage.getItem('mi-hist')})")
         check("回到我的資料：成績頁沒有場次（自己沒有資料）、自己的資料沒多東西", n_cards == 0 and aft["post"] == before["post"] and aft["rounds"] == before["rounds"] and aft["hist"] == before["hist"], (n_cards, aft))
-        # ---- 一般球友的表：只放 3 場，每一類和 Python 另外算的一樣 ----
-        keys = [f"{d}|{s}" for s, d in ROUNDS] + [next(r["key"] for r in AD["rounds"] if r["key"].startswith("2026-11"))]
-        await pg.evaluate("([ad,keys])=>{const H=LOCAL.fromFile(ad);Object.keys(H.rounds).forEach(k=>{if(!keys.includes(k))delete H.rounds[k]});localStorage.setItem('mi-hist',JSON.stringify(H))}", [AD, keys]); await pg.reload(); await pg.wait_for_timeout(1500)
-        for short, date in ROUNDS:
-            tag = f"{short}{date[5:]}"; card = await card_of(pg, short, date); await card.scroll_into_view_if_needed(); await card.click(); await pg.wait_for_timeout(400)
-            await tab_review(pg); await pg.wait_for_timeout(500)
-            got = await pg.evaluate("()=>RVW.last"); want = expect_sg(f"{date}|{short}")
-            check(f"{tag} ② 一般球友的表：{want['used']} 洞用到、四類和 Python 另外算的一樣 " + "、".join(f"{c}{v:.2f}" for c, v in zip(CAT_N, want["cat"])),
-                  got and got["used"] == want["used"] and not got["own"] and all(abs(a - c) < 0.01 for a, c in zip(got["cat"], want["cat"])), (got, want))
-            check(f"{tag} ② 一般球友的表：四類加起來＝這些洞的總桿 {want['strokes']} − 期望 {want['exp']:.2f}，標題也寫出來", got and abs(sum(got["cat"]) - (want["strokes"] - want["exp"])) < 0.01 and abs(got["exp"] - want["exp"]) < 0.01 and "一般球友" in await pg.locator(".rv .rvsum").inner_text(), got)
-            await pg.goto(URL + "index.html"); await pg.wait_for_timeout(1200)
         check("沒有 JS 錯誤", not errs, errs[:3])
         await b.close()
     print("全部通過" if all(ok) else f"有 {ok.count(False)} 項沒過"); sys.exit(0 if all(ok) else 1)

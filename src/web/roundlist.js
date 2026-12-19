@@ -1,16 +1,13 @@
 DRAW.roundlist = (sec0, host) => {
   const sec = sec0;
   const nineLab = (a, b) => a === 1 && b === 9 ? "OUT" : a === 10 && b === 18 ? "IN" : `${a}–${b}`;
-  /* 點開一場：緊接在卡片下面就是四顆頁籤，預設「回顧」（使用者 2026-12-19：上面的計分卡和圖例和卡片重複） */
-  const detail = r => { const box = document.createElement("div");
-    const tabs = h("div", "tabs dtabs", box), panel = h("div", "panel", box); let open = null;
-    const items = [["明細", p => p.appendChild(shotsTable(r))], ["回顧", p => RVW.draw(r, p)]];
-    if (r.gps) items.push(["開球", p => RMAP.drive(r, p)]);
-    items.forEach(([label, fill]) => { const b = h("button", "fchip", tabs, label);
-      b.addEventListener("click", () => { const was = open === label; open = was ? null : label; panel.replaceChildren(); [...tabs.children].forEach(c => c.classList.toggle("on", !was && c === b)); if (!was) fill(panel); }); });
-    tabs.children[1].click();
-    { const go = h("a", "fchip go", tabs, "桿弟 ›"); go.href = RVW.hrefOf(r, null, null); }   /* 一整場從第 1 洞開始：只帶日期和球場 */
-    return box; };
+  /* 一場的內容：分段切換「回顧｜明細｜開球」＋內容。手機是這一場自己的一頁（標題列在最上面，切換列 sticky），電腦是右欄（切換列右邊「桿弟 ›」）；兩邊同一個函式（使用者 2026-12-19：展開還是換一頁，換一頁功能選單就可以放到最上面） */
+  const TABS = ["回顧", "明細", "開球"];
+  const detail = (r, tab0, onTab) => { const row = h("div", "rsegrow"), seg = h("div", "rseg", row), panel = h("div", "panel"), bs = {}; let cur = null;
+    const items = { 回顧: p => RVW.draw(r, p, sec.data), 明細: p => p.appendChild(shotsTable(r)) }; if (r.gps) items["開球"] = p => RMAP.drive(r, p);
+    const show = (label, user) => { cur = label; panel.replaceChildren(); Object.keys(bs).forEach(k => { bs[k].classList.toggle("on", k === label); bs[k].setAttribute("aria-selected", String(k === label)); }); items[label](panel); if (user && onTab) onTab(label); };
+    TABS.filter(k => items[k]).forEach(k => { const b = h("button", "", seg, k); b.type = "button"; b.setAttribute("role", "tab"); bs[k] = b; b.addEventListener("click", () => { if (cur !== k) show(k, true); }); });
+    show(items[tab0] ? tab0 : "回顧", false); return { row, panel, tab: () => cur }; };
   const mistOf = hs => { const c = { pen: 0, mis: 0, chip: 0 }; hs.forEach(x => x[3].forEach(y => { if (y[5]) c[y[5]] = (c[y[5]] || 0) + 1; })); const p3 = hs.filter(x => x[4] != null && x[4] >= 3).length, ps = [["罰桿", c.pen], ["打壞", c.mis], ["切不上", c.chip], ["三推", p3]].filter(q => q[1]); return { n: c.pen + c.mis + c.chip + p3, txt: ps.map(q => q[0] + " " + q[1]).join("・") }; };
   const shotsTable = r => { const box = document.createElement("div"), tb = h("table", "rt", box), hh = h("tr", "", tb);
     ["洞", "Par", "碼", "擊球", "ON", "推", "桿", "±"].forEach(x => h("th", "", hh, x));
@@ -24,7 +21,6 @@ DRAW.roundlist = (sec0, host) => {
       h("td", dv >= 3 ? "bad" : dv === 2 ? "dbl2" : dv <= 0 ? "good" : "", tr, dv > 0 ? "+" + dv : dv === 0 ? "E" : dv);
       if (r.holes.length > 9 && (i % 9 === 8 || i === r.holes.length - 1)) { const k = i - i % 9, part = r.holes.slice(k, i + 1), t2 = h("tr", "tot nine", tb), nm = h("td", "", t2, r.parts && r.parts[k] ? r.parts[k] : part[0] ? nineLab(part[0][0], part[part.length - 1][0]) : ""); nm.colSpan = 3; nm.style.textAlign = "left"; { const m = mistOf(part), mc = h("td", "shots", t2); if (m.n && r.site) h("b", "mist", mc, m.txt); }
         h("td", "", t2, part.every(x => x[8] != null) ? part.reduce((a, x) => a + x[8], 0) : ""); h("td", "", t2, part.every(x => x[4] != null) ? part.reduce((a, x) => a + x[4], 0) : ""); h("td", "", t2, part.reduce((a, x) => a + x[6], 0)); h("td", "", t2, ""); } });
-    h("p", "note", box, "桿數的記號和上面的計分卡一樣：圓圈＝Birdie、黃框＝Bogey、紅雙框＝Double、紅底＝+3 以上（整列淡紅）；推桿紅字＝三推以上　紅框＝失誤：罰桿（下水、OB）、打壞（一號木不到常態七成；鐵桿、鐵木桿不到正常距離的九成）、切不上（切了還要再打一桿）；三推以上另外算　？＝沒記到的一桿　ON＝幾桿上果嶺　每一桿的位置和距離到桿弟看");
     return box; };
   const T = sec.targets || {}, full = r => r.cat === "full";
   const FLAT = 2, FULL = sec.data.filter(full), F5 = FULL.slice(0, 5), AVG5 = F5.length ? F5.reduce((a, r) => a + r.strokes, 0) / F5.length : null;
@@ -46,20 +42,34 @@ DRAW.roundlist = (sec0, host) => {
     const mid = h("span", "mid", ft); { const nb = r.holes.filter(x => x[6] < x[1]).length; if (nb) { const d = h("div", "", mid); h("b", "bd", d, "★"); h("b", "", d, " " + nb); } } stat(mid, "Par", r.holes.filter(x => x[6] === x[1]).length, false, "pd"); stat(mid, "爆桿", blowOf(r), full(r) && blowOf(r) <= T.blow, "sq"); if (r.site) stat(mid, "失誤", mistOf(r.holes).n, false, "mx");
     if (two) sub(9); else h("span", "rs", ft);
     return c; };
-  const WIDE = innerWidth >= 900; let sel = null;
+  const WIDE = innerWidth >= 900; let sel = null, tabNow = "回顧", pageEl = null;
   const head = h("div", "rhd", host), bar2 = h("div", "filters", host), wrap = h("div", WIDE ? "r2" : "r1", host), list = h("div", "rlist", wrap), pane = WIDE ? h("div", "rpane", wrap) : null;
+  const keyOf = (r, tab) => "#r=" + encodeURIComponent([r.date, r.short].concat(tab && tab !== "回顧" ? [tab] : []).join("|"));
+  const fromHash = () => { let m = /^#r=(.+)$/.exec(location.hash); if (!m) return null; let a; try { a = decodeURIComponent(m[1]).split("|"); } catch (e) { return null; } const r = sec.data.find(x => x.date === a[0] && x.short === a[1]); return r ? { r, tab: a[2] || "回顧" } : null; };
+  const cardOf = r => [...list.querySelectorAll(".rcard")][sec.data.indexOf(r)];
+  const closePage = () => { if (pageEl) pageEl.remove(); pageEl = null; document.body.classList.remove("rpg"); };
+  /* 手機：換到這一場自己的一頁（網址 #r=日期|球場簡稱[|頁籤]，用 pushState：返回、從左邊滑回來都回到列表） */
+  const titleBar = (r, back) => { const top = h("div", "rpt" + (back ? "" : " rpt2")); if (back) { const bk = h("button", "rpb", top, "‹ 場次"); bk.type = "button";
+      bk.addEventListener("click", () => { if (history.state && history.state.rp) history.back(); else { history.replaceState(null, "", location.pathname + location.search); closePage(); const c = cardOf(r); if (c) c.scrollIntoView({ block: "center" }); } }); }
+    const ti = h("div", "rpti", top); h("span", "d", ti, r.date.slice(5).replace("-", "/")); h("span", "n", ti, r.short);
+    const go = h("a", "rpb", top, "桿弟 ›"); go.href = RVW.hrefOf(r, null, null); return top; };
+  const sheet = r => { const c = cardEl(r); c.classList.add("rpc"); c.removeAttribute("tabindex"); return c; };
+  const showPage = (r, tab) => { closePage(); document.body.classList.add("rpg"); const pg = pageEl = h("div", "rpage", host), c = sheet(r);
+    const d = detail(r, tab, t => { const stuck = d.row.getBoundingClientRect().top <= (parseFloat(getComputedStyle(document.body).getPropertyValue("--tabh")) || 0) + 1; history.replaceState(history.state, "", keyOf(r, t));
+      if (stuck) scrollTo(0, c.getBoundingClientRect().bottom + scrollY + (parseFloat(getComputedStyle(c).marginBottom) || 0) - (parseFloat(getComputedStyle(document.body).getPropertyValue("--tabh")) || 0)); });
+    pg.append(titleBar(r, true), c, d.row, d.panel); };
   const draw = () => { list.replaceChildren(); if (pane) pane.replaceChildren();
     const rows = sec.data; let month = "";
-    const pick = (r, c) => { if (WIDE) { list.querySelectorAll(".rcard.on").forEach(x => x.classList.remove("on")); c.classList.add("on"); sel = r; pane.replaceChildren(); pane.appendChild(detail(r)); pane.scrollTop = 0; return; }
-      const nx = c.nextSibling, was = nx && nx.classList.contains("rdet"); const top0 = c.getBoundingClientRect().top;
-      list.querySelectorAll(".rdet").forEach(d => d.remove()); list.querySelectorAll(".rcard.on").forEach(x => x.classList.remove("on"));
-      if (!was) { const d = document.createElement("div"); d.className = "rdet"; d.appendChild(detail(r)); c.after(d); c.classList.add("on"); }
-      if (was) scrollBy(0, c.getBoundingClientRect().top - top0); else c.scrollIntoView({ block: "start" }); };
+    const pick = (r, c) => { if (WIDE) { list.querySelectorAll(".rcard.on").forEach(x => x.classList.remove("on")); c.classList.add("on"); sel = r; pane.replaceChildren(); const d = detail(r, tabNow, t => { tabNow = t; history.replaceState(null, "", keyOf(r, t)); }); pane.append(titleBar(r, false), d.row, d.panel); history.replaceState(null, "", keyOf(r, tabNow)); pane.scrollTop = 0; return; }
+      history.replaceState({ y: scrollY }, "", location.pathname + location.search); history.pushState({ rp: 1 }, "", keyOf(r)); showPage(r, "回顧"); scrollTo(0, 0); };
     rows.forEach(r => { const m = r.date.slice(0, 7); if (m !== month) { month = m; h("div", "rmonth", list, m.slice(0, 4) + " 年 " + (+m.slice(5)) + " 月"); }
       const c = cardEl(r); list.appendChild(c); c.addEventListener("click", () => pick(r, c));
       [5, 10, 20].forEach(n => { if (FULL.length >= n && r === FULL[n - 1]) { const g = FULL.slice(0, n), e5 = h("div", "r5", list), sp = h("span", "", e5); sp.append("最近 " + n + " 場　平均 "); h("b", "", sp, (g.reduce((a, x) => a + x.strokes, 0) / n).toFixed(1)); sp.append("　最好 "); h("b", "", sp, Math.min(...g.map(x => x.strokes))); } });
       c.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(r, c); } const dir = e.key === "ArrowDown" ? 1 : e.key === "ArrowUp" ? -1 : 0; if (!dir) return; e.preventDefault(); const cs = [...list.querySelectorAll(".rcard")], t2 = cs[cs.indexOf(c) + dir]; if (t2) { t2.focus(); if (WIDE) t2.click(); } }); });
-    if (WIDE && rows.length) { const cs = [...list.querySelectorAll(".rcard")], i = Math.max(0, rows.indexOf(sel)); pick(rows[i], cs[i]); } };
+    if (WIDE && rows.length) { const hs = fromHash(), cs = [...list.querySelectorAll(".rcard")], i = Math.max(0, rows.indexOf(hs ? hs.r : sel)); if (hs) tabNow = hs.tab; pick(rows[i], cs[i]); }
+    else if (!WIDE) { const hs = fromHash(); if (hs) showPage(hs.r, hs.tab); else closePage(); } };
+  if (window.__rlpop) removeEventListener("popstate", window.__rlpop);
+  if (!WIDE) { try { history.scrollRestoration = "manual"; } catch (e) {} window.__rlpop = () => { const hs = fromHash(); if (hs) { showPage(hs.r, hs.tab); scrollTo(0, 0); } else { closePage(); const y = (history.state && history.state.y) || 0; scrollTo(0, y); requestAnimationFrame(() => scrollTo(0, y)); } }; addEventListener("popstate", window.__rlpop); }
   head.remove();
   /* 不再分「完整／小九洞／未完成」（使用者 2026-12-16：要不要再區分？那排膠囊和上面風格不一致）：全部照日期列，卡片上本來就寫「小九洞」「未完成」 */ bar2.remove();
   { const lg = h("div", "rlg", host); if (AVG5 != null) { const s3 = h("span", "", lg); h("b", "dn", s3, "▼"); s3.append(" 比最近 " + F5.length + " 場平均少　"); h("b", "up", s3, "▲"); s3.append(" 多（差 " + FLAT + " 桿以內不標）"); } }

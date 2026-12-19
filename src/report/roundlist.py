@@ -55,5 +55,4 @@ def my_course_table(cad):
     return {"courses": out, "short_courses": CFG.get("short_courses", []), "roles": club_roles(), "driver": DRIVER, "sand": SAND_CLUB,
             "full": CFG.get("full_clubs", []), "recent": RECENT_N, "mishit": MISHIT_RATIO, "success": SUCCESS,
             "fairway": FAIRWAY, "woods": sorted(WOODS), "rate": rate,
-            "cad": {"bag": CADDIE_BAG, "edges": CADDIE_EDGES, "lie": CADDIE_LIE, "half": CFG.get("caddie_recent_half", RECENT_HALF), "full": CFG.get("full_clubs", []),
-                    "gen": {"E": GENERIC["E"], "bunker": GENERIC["bunker"], "green": GENERIC["green"]}}}   # 成績的「回顧」算多花的桿數：自己的場次不夠多時用一般球友的表（和桿弟同一份）
+            "cad": {"bag": CADDIE_BAG, "edges": CADDIE_EDGES, "lie": CADDIE_LIE, "half": CFG.get("caddie_recent_half", RECENT_HALF), "full": CFG.get("full_clubs", [])}}
