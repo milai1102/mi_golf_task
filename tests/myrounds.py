@@ -50,7 +50,7 @@ async def main():
         await pg.screenshot(path=O + "1empty.png")
         await pg.goto(BASE + "data.html"); await pg.wait_for_timeout(400)
         t = await pg.evaluate("()=>[...document.querySelectorAll('.lneed b')].map(b=>b.textContent)")
-        check("數據頁：每張都是「再記 N 場就會出現」", len(t) == 5 and all("再記" in x for x in t), t)
+        check("數據頁：每張都是「再記 N 場就會出現」", len(t) == 3 and all("再記" in x for x in t), t)
         # ② 有桿弟紀錄
         await pg.goto(BASE + "index.html"); await pg.evaluate("(d)=>{localStorage.clear();localStorage.setItem('mi-caddie-days',JSON.stringify(d));}", DAYS); await pg.reload(); await pg.wait_for_timeout(500)
         check("沒按「儲存這一場」的不列（還是空的）", await pg.evaluate("()=>!!document.querySelector('.lfirst')") and await pg.evaluate(cards) == 0)
@@ -73,7 +73,7 @@ async def main():
         await pg.screenshot(path=O + "4detail.png", full_page=W < 900)
         await pg.goto(BASE + "data.html"); await pg.wait_for_timeout(400)
         t = await pg.evaluate("()=>[...document.querySelectorAll('.lneed b')].map(b=>b.textContent)")
-        check("數據頁：兩場還不夠，寫「再記 N 場」、沒有「用桿弟記一場」", len(t) == 5 and not await pg.evaluate("()=>!!document.querySelector('.lneed a')"), t); await pg.screenshot(path=O + "5data.png")
+        check("數據頁：兩場還不夠，寫「再記 N 場」、沒有「用桿弟記一場」", len(t) == 3 and not await pg.evaluate("()=>!!document.querySelector('.lneed a')"), t); await pg.screenshot(path=O + "5data.png")
         # ③ 桿弟頁：打開也存一份；桿弟自己的紀錄不動
         await pg.goto(BASE + "caddie.html"); await pg.evaluate("(d)=>{localStorage.clear();localStorage.__cad_noask=1;localStorage.setItem('mi-caddie-days',JSON.stringify(d));}", DAYS); await pg.reload(); await pg.wait_for_timeout(1500)
         A = await pg.evaluate("()=>Object.keys(JSON.parse(localStorage.getItem('mi-caddie-rounds')||'{}')).sort()")

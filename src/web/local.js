@@ -152,7 +152,7 @@ const LOCAL = (() => {
     const total = sum([...by.values()].map(a => a.length)), totalR = sum([...byR.values()].map(a => a.length));
     data.forEach(d => { d.share = pround(100 * d.n / total); d.success = pround(100 * cnt(d.pts, v => v >= C.SUC * d.mode) / d.n); const rc = byR.get(d.club) || [];
       if (!totalR) throw new Error("division by zero"); d.share10 = pround(100 * rc.length / totalR); d.success10 = rc.length >= MIN_N ? pround(100 * cnt(rc, v => v >= C.SUC * d.mode) / rc.length) : null; });
-    let note = "切球桿的成功率是另一種定義：每一洞第一次在離旗桿 60 碼內切球，只切一次就上果嶺的比例，不分球桿，整組共用一個數字（細節見第二頁「切球一次上果嶺的比例」）。近 10 場的兩列只算最近 10 場，箭頭代表和全部場次相比升或降 3 個百分點以上；近 10 場不到 10 桿的球桿不算成功率。使用率＝該桿佔全部擊球的比例。成功率＝該桿打到眾數的 90% 以上的比例。粗體數字是眾數（最常打出的距離，由核密度估計的最高點求得），細線旁的小字是中位數。平均會被打壞的球拉低，所以不標在圖上。色條每格 10 碼，顏色是球落在該距離的機率（以該桿最高的一格為紅）。色條只畫成功的範圍（眾數的 90% 以上，到第 95 百分位為止），彩色的點是成功的球，灰點是沒成功的球。每洞最後一筆被記錄的擊球，Garmin 不知道落點，會當成打到旗桿，所以那一桿的距離其實是「擊球點到旗桿」的距離。球桿用途依 data/club_roles.csv 分組：全揮桿的桿子排除切球與救球，切球桿與救球桿則全部計入，所以三組的距離不能互相比較。";
+    let note = "切球桿的成功率是另一種定義：每一洞第一次在離旗桿 60 碼內切球，只切一次就上果嶺的比例，不分球桿，整組共用一個數字。近 10 場的兩列只算最近 10 場，箭頭代表和全部場次相比升或降 3 個百分點以上；近 10 場不到 10 桿的球桿不算成功率。使用率＝該桿佔全部擊球的比例。成功率＝該桿打到眾數的 90% 以上的比例。粗體數字是眾數（最常打出的距離，由核密度估計的最高點求得），細線旁的小字是中位數。平均會被打壞的球拉低，所以不標在圖上。色條每格 10 碼，顏色是球落在該距離的機率（以該桿最高的一格為紅）。色條只畫成功的範圍（眾數的 90% 以上，到第 95 百分位為止），彩色的點是成功的球，灰點是沒成功的球。每洞最後一筆被記錄的擊球，Garmin 不知道落點，會當成打到旗桿，所以那一桿的距離其實是「擊球點到旗桿」的距離。球桿用途依 data/club_roles.csv 分組：全揮桿的桿子排除切球與救球，切球桿與救球桿則全部計入，所以三組的距離不能互相比較。";
     if (skipped.length) note += ` 樣本不足 ${MIN_N} 桿未列入：${skipped.join("、")}。`;
     const cols = [["club", "球桿"], ["share", "使用率 %"], ["share10", "近 10 場使用率 %"], ["success", "成功率 %"], ["success10", "近 10 場成功率 %"], ["n", "桿數"], ["mode", "眾數"], ["p5", "5%"], ["q1", "25%"], ["med", "中位數"], ["q3", "75%"], ["p95", "95%"], ["mean", "平均"]];
     if (data.some(d => d.role === "chip")) { const [past, rec] = section_chip_once(D).data.cols; data.forEach(d => { if (d.role === "chip") { d.success = pround(100 * (past.x + rec.x) / (past.n + rec.n)); d.success10 = pround(rec.v); d.grouped = true; } }); }
@@ -160,20 +160,13 @@ const LOCAL = (() => {
     const table = { head: cols.map(c => c[1]), rows: data.map(d => cols.map(([k]) => d[k] == null ? "—" : d[k])) };
     return { id: "club-distance", title: "各球桿擊球距離（碼）", note, kind: "box", data, table }; };
 
-  /* ---- stats.section_score_trend、section_handicap ---- */
+  /* ---- stats.section_score_trend ---- */
   const section_score_trend = D => { const rows = byDate(D.R.filter(r => r.category === "full_18")), data = rows.map((r, i) => { const last = rows.slice(Math.max(0, i - 4), i + 1).map(x => x.strokes);
       return { date: r.date, course: r.course, v: r.strokes, measured: true, extra: "+" + r.over_par, avg: last.length >= 3 ? pround(mean(last), 1) : null }; });
     const sec = { id: "score-trend", title: "總桿的變化", note: "只列完整打完 18 洞的場次，不含中油短球場與未打完的場次。折線是最近 5 場的移動平均。", kind: "trend", data, table: { head: ["日期", "球場", "總桿", "超出標準桿", "近 5 場平均"], rows: data.map(d => [d.date, d.course, d.v, d.extra, d.avg || ""]) }, opts: { unit: " 桿", step: 5, plain: true } };
     return addTrend(sec, " 桿"); };
-  const hcpIndex = diffs => { const d = diffs.slice(-20).sort((a, b) => a - b), n = d.length; if (n < 3) return null;
-    const T = { 3: [1, -2.0], 4: [1, -1.0], 5: [1, 0], 6: [2, -1.0] }, [k, adj] = T[n] || [n <= 8 ? 2 : n <= 11 ? 3 : n <= 14 ? 4 : n <= 16 ? 5 : n <= 18 ? 6 : n === 19 ? 7 : 8, 0]; return pround(sum(d.slice(0, k)) / k + adj, 1); };
-  const section_handicap = D => { const rows = byDate(D.R.filter(r => r.category === "full_18" && r.differential != null)), diffs = [], data = rows.map(r => { diffs.push(r.differential); return { date: r.date, course: r.course, v: r.differential, measured: true, extra: r.strokes + " 桿", avg: hcpIndex(diffs) }; });
-    if (!data.length) throw new Error("no handicap"); const now = data[data.length - 1].avg;
-    const note = "每一個點是那一場的差點微分：(總桿 − 球場難度) × 113 ÷ 坡度，數字越低代表打得越好，而且已經把球場的難易算進去，不同球場可以互相比較。折線是差點指數：最近 20 場裡最好的 8 場取平均（場數不足時照世界差點系統的對照表）。球場難度與坡度來自 Garmin。近似的地方：每洞最多算到標準桿 +4（正式規則是淨 Double Bogey）；前九後九分開記的球場把兩個半場的難度相加；Long Bien 缺一個半場的難度，用另一個半場的兩倍代替。";
-    return { id: "handicap", title: "差點：目前 " + (now == null ? "None" : pf(now)), note, kind: "trend", data, table: { head: ["日期", "球場", "總桿", "球場難度", "坡度", "本場差點", "差點指數"], rows: data.map((d, i) => [d.date, d.course, rows[i].strokes, pround(rows[i].rating, 1), pround(rows[i].slope), d.v, d.avg || ""]) },
-      opts: { unit: "", step: 5, plain: true, line: "差點指數", dot: "每一場的差點" } }; };
 
-  /* ---- stats.section_score_pair、section_putt_count ---- */
+  /* ---- stats.section_score_pair ---- */
   const TGT = () => (typeof REPORT !== "undefined" && REPORT.targets) || {};   /* 個人目標：data/config.json 的 targets，預設沒有（2026-12-18：網站上不放作者個人的目標） */
   const holesNS = D => D.H.filter(h => D.rid(h.round_id).category !== "short_course");
   const section_score_pair = D => { const C = cfg(), RN = C.RECENT, recent = recentIds(D, RN), rows = holesNS(D).map(h => [h.round_id, Math.min(h.par, 5), h.over_par]);
@@ -185,13 +178,6 @@ const LOCAL = (() => {
     const note = `柱子是每洞平均超出標準桿幾桿：淡色是過去，實色是最近 ${RN} 場，過去不包含最近 ${RN} 場。不含中油短球場；六桿洞併入五桿洞。目標線：每洞都打 Bogey 就是總桿 90。每場合計＝每洞平均 × 一場平均有幾個這種洞。`;
     return { id: "score-par", title: "各洞型每洞平均超出標準桿幾桿", note, kind: "pair", data: { groups, mode: "over", step: 0.5, target: TGT().over != null ? TGT().over : null, targetLabel: TGT().over != null ? "目標：每洞超出 " + TGT().over + " 桿" : "", foot: [["每場有", 38], ["每場合計丟", 55]] },
       table: { head: ["洞型", "過去洞數", "近期洞數", "過去每洞", "近期每洞", "每場幾洞", "過去每場合計", "近期每場合計"], rows: trows } }; };
-  const section_putt_count = D => { const C = cfg(), RN = C.RECENT, recent = recentIds(D, RN), rows = holesNS(D).filter(h => h.putts != null), old = rows.filter(h => !recent.has(h.round_id)).map(h => h.putts), nw = rows.filter(h => recent.has(h.round_id)).map(h => h.putts);
-    if (!old.length || !nw.length) throw new Error("putt_count: need past and recent"); const groups = [], trows = [];
-    [["一推", p => p === 1], ["兩推", p => p === 2], ["三推以上", p => p >= 3]].forEach(([name, t]) => { const vo = 18 * cnt(old, t) / old.length, vn = 18 * cnt(nw, t) / nw.length; groups.push({ label: name, old: pround(vo, 1), new: pround(vn, 1) }); trows.push([name, pround(vo, 1), pround(vn, 1)]); });
-    const ao = mean(old), an = mean(nw);
-    const note = `把每一洞依推桿數分成一推、兩推、三推以上，換算成 18 洞裡各有幾洞。淡色是過去，實色是最近 ${RN} 場，過去不包含最近 ${RN} 場。不含中油短球場。沒有手錶紀錄的洞，推桿數由「總桿 − 記錄擊球 − 罰桿」推算，上限 3 推。每洞平均推桿：過去 ${fx(ao, 2)}，最近 ${RN} 場 ${fx(an, 2)}。`;
-    return { id: "putt-count", title: "推桿：18 洞裡一推、兩推、三推各幾洞", note, kind: "pair", data: { groups, mode: "holes", step: 3, unit: " 洞", foot: [], legendNote: `每場推桿：${fx(ao * 18, 1)} → ${fx(an * 18, 1)}` + (TGT().putts ? `（目標 ${TGT().putts} 以下）` : "") },
-      table: { head: ["", "過去（洞）", `最近 ${RN} 場（洞）`], rows: trows.concat([["每洞平均推桿", pround(ao, 2), pround(an, 2)]]) } }; };
 
   /* 各頁有哪些圖、每一張至少要幾場才畫得出來（不夠就寫「再記 N 場就會出現」）。need(D) 回傳還差幾場，0＝夠了 */
   const nRounds = (D, f) => cnt(D.R, f || (r => r.category !== "short_course"));
@@ -199,12 +185,9 @@ const LOCAL = (() => {
     rounds: { f: section_roundlist, need: D => Math.max(0, 1 - D.R.length) },
     "club-distance": { f: section_club_distance, need: D => Math.max(0, 3 - nRounds(D)) },
     "score-trend": { f: section_score_trend, need: D => Math.max(0, 3 - nRounds(D, r => r.category === "full_18")) },
-    handicap: { f: section_handicap, need: D => Math.max(0, 3 - nRounds(D, r => r.category === "full_18" && r.differential != null)) },
-    "score-par": { f: section_score_pair, need: D => Math.max(0, (cfg().RECENT + 1) - nRounds(D)) },
-    "putt-count": { f: section_putt_count, need: D => Math.max(0, (cfg().RECENT + 1) - nRounds(D)) },
-    "chip-once": { f: section_chip_once, need: D => Math.max(0, (cfg().RECENT + 1) - nRounds(D)) } };
+    "score-par": { f: section_score_pair, need: D => Math.max(0, (cfg().RECENT + 1) - nRounds(D)) } };
   const reg = (id, f, need) => { SECTIONS[id] = { f, need }; };
-  return { db, reset, makeDb, hist, histOwn, avOn, fromFile, mergeHist, allRounds, COLS, HK, SECTIONS, reg, cfg, byDate, recentIds, nRounds, holesNS, lastNo, badShot,
-    U: { pround, pf, fx, fsign, mean, median, pstdev, pct, kdeMode, sum, cnt, tPvalue, erfc, wilson, addTrend, hcpIndex, YD, MIN_N, ROLE_LABEL, ROLE_ORDER } };
+  return { db, reset, makeDb, hist, histOwn, avOn, fromFile, mergeHist, allRounds, COLS, HK, SECTIONS, reg, cfg, byDate, nRounds, badShot,
+    U: { pround, sum } };
 })();
 if (typeof window !== "undefined") window.LOCAL = LOCAL;

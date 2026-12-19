@@ -6,11 +6,8 @@
 (() => {
   if (typeof REPORT === "undefined" || typeof LOCAL === "undefined") return;
   const MIN_CLUB = 10, MIN_ROUNDS = 3, MIN_E = 10;
-  const PAGES = { "index.html": ["rounds"], "data.html": ["club-distance", "score-trend", "handicap", "score-par", "putt-count"], "more.html": LOCAL.MORE || [], "courses.html": ["courses"] };
-  const TITLES = { rounds: "場次", "club-distance": "各球桿擊球距離（碼）", "score-trend": "總桿的變化", handicap: "差點", "score-par": "各洞型每洞平均超出標準桿幾桿", "putt-count": "推桿：18 洞裡一推、兩推、三推各幾洞", courses: "球場收集",
-    "putt-holes": "每月的推桿：18 洞裡幾洞一推、兩推、三推", "club-recent": "各球桿：最近 10 場與過去比較（碼）", "seq-cost": "一洞裡全揮桿失敗幾次與該洞成績", "mishit-trend": "每場的打壞率", "mishit-club": "各球桿的打壞率（按季）", "seq-club": "各球桿的成功與失敗（由前後擊球判斷）",
-    "seq-chain": "上一桿的結果會不會影響這一桿", chip: "切球之後還要幾桿進洞", "chip-once": "切球一次上果嶺的比例", "score-par-dist": "各洞型的成績分布", "length-par3": "三桿洞：洞長與成績", "length-par4": "四桿洞：洞長與成績", "length-par5": "五桿洞：洞長與成績",
-    blowup: "爆桿的洞多打在哪裡", "putt-trend": "每場推桿數（換算 18 洞）", "putt-share": "推桿佔總桿的比例", "putt-par": "各洞型的推桿數", "putt-approach": "上果嶺那一桿的距離與推桿數", "putt-course": "各球場的推桿數" };
+  const PAGES = { "index.html": ["rounds"], "data.html": ["club-distance", "score-trend", "score-par"], "courses.html": ["courses"] };
+  const TITLES = { rounds: "場次", "club-distance": "各球桿擊球距離（碼）", "score-trend": "總桿的變化", "score-par": "各洞型每洞平均超出標準桿幾桿", courses: "球場收集" };
 
   /* ---- 桿弟頁：依紀錄的模型換成這台裝置算的 ---- */
   const caddie = () => { const sec = (REPORT.sections || []).find(s => s.kind === "caddie"); if (!sec || !sec.model || !REPORT.cc || !REPORT.cc.cad) return;

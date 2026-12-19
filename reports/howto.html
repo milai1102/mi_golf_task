@@ -161,7 +161,6 @@ header h1{display:flex;align-items:center;gap:0}header h1 .logo{width:30px;heigh
 .pthm{border:0;padding:0}.pthm .thb{font:inherit;display:inline-flex;align-items:center;gap:5px;height:40px;padding:0 14px;border-radius:var(--r);border:1px solid var(--axis);background:var(--surface);color:var(--ink);font-size:14px;font-weight:700;cursor:pointer}.pthm .thb .ic{font-size:17px;line-height:1}header h1 .ver{height:40px;padding:0 14px;font-size:14px;font-weight:700;color:var(--ink2);border-color:var(--axis);background:var(--surface);display:inline-flex;align-items:center}header h1 .ver.new{color:#111;background:#ffd23f;border-color:#e6b400}body.tabs-top .ptabs>header{min-height:44px;margin:0 2px 6px;gap:8px}body.tabs-top .ptabs>header h1{font-size:18px;overflow:visible}body.tabs-top .ptabs>header h1 .logo{width:28px;height:28px}body.tabs-top .ptabs>header .pthm .thb{height:40px;padding:0 12px}@media(max-width:380px){header h1 .ver{padding:0 10px}.pthm .thb{padding:0 10px!important}.pthm .thb .tx{display:none}}
 .pthm .thb{min-width:40px;justify-content:center}.pthm .thb .ic{display:inline-flex}
 .rsub{display:flex;gap:4px;margin:16px 0 0;padding:4px;max-width:440px;border:1px solid var(--axis);border-radius:var(--r);background:var(--surface)}.rsub a{flex:1;display:flex;align-items:center;justify-content:center;height:42px;border-radius:var(--r-in);font-size:16px;font-weight:700;color:var(--ink2);text-decoration:none;white-space:nowrap}.rsub a.on{background:var(--sel-bg);color:var(--sel-ink);box-shadow:none;font-weight:800}.rsub a:not(.on):hover{color:var(--ink);background:var(--page)}@media(max-width:640px){.rsub{margin:4px 0 0;max-width:none}}
-.morelink{margin:20px 0 0}.morelink a{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:52px;padding:0 18px;border:1px solid var(--border);border-radius:var(--r);background:var(--surface);color:var(--ink);font-size:16px;font-weight:700;text-decoration:none}.morelink a[href="more.html"]::after{content:"›";font-size:24px;line-height:1;color:var(--muted)}.morelink a:hover{border-color:var(--axis)}
 section#rounds,section#courses{background:none;border:0;padding:0;margin-top:16px;border-radius:0}@media(max-width:640px){section#rounds,section#courses{margin-top:10px}}#rounds .rmonth{background:var(--page)}
 .rfbox .rf-c{display:flex!important;flex-direction:column!important;align-items:center;justify-content:center;line-height:1.05;gap:2px}.rfbox .rf-c small{display:block;font-size:11px;font-weight:700;opacity:.75}.rfbox .rf-c:not(.on) small{color:#d14;opacity:1}.rfbox .rf-hd{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--muted);font-weight:700;padding:0 2px}.rfbox .rf-hd .c{flex:0 0 58px;text-align:center}.rfbox .rf-hd .v{flex:1;text-align:center}.rfbox .rf-hd .g{flex:0 0 70px;text-align:center}
 .rfbox .rf-c:not(.on){border-style:dashed;border-color:#d14}
@@ -422,9 +421,9 @@ section{padding:14px 12px 12px;margin-top:14px;border-radius:var(--r-card)}secti
 <pattern id="pFw2" width="16" height="16" patternUnits="userSpaceOnUse" patternTransform="rotate(40)"><rect width="16" height="16" fill="#79c64c"/><rect width="8" height="16" fill="#8ad85c"/></pattern><pattern id="pTree2" width="18" height="18" patternUnits="userSpaceOnUse"><rect width="18" height="18" fill="#163a1b"/><circle cx="5" cy="5" r="4.2" fill="#1d4723"/><circle cx="14" cy="13" r="4.6" fill="#1b4320"/><circle cx="14" cy="3.5" r="2.6" fill="#1a401f"/><circle cx="4" cy="14" r="2.8" fill="#1c4421"/></pattern>
 <pattern id="pFw" width="14" height="14" patternUnits="userSpaceOnUse" patternTransform="rotate(40)"><rect width="14" height="14" fill="#7fc95a"/><rect width="7" height="14" fill="#8ed667"/></pattern>
 <pattern id="pTree" width="22" height="22" patternUnits="userSpaceOnUse"><rect width="22" height="22" fill="#14351b"/><circle cx="6" cy="6" r="5.2" fill="#1f5128"/><circle cx="4.8" cy="4.8" r="2.4" fill="#2c6a35"/><circle cx="17" cy="16" r="5.6" fill="#1b4723"/><circle cx="15.8" cy="14.8" r="2.6" fill="#2a6332"/><circle cx="17" cy="4" r="3.2" fill="#193f20"/><circle cx="5" cy="17" r="3.4" fill="#1d4a25"/></pattern>
-</defs></svg><nav id="nav"></nav><main id="main"></main><p class="morelink"><a id="link"></a></p><p class="pmeta" id="meta"></p></div>
+</defs></svg><nav id="nav"></nav><main id="main"></main><p class="pmeta" id="meta"></p></div>
 <script>
-const REPORT = {"abbr": {"一號木桿": "1W", "三號木杆": "3W", "鐵木桿": "H", "6鐵": "6i", "7鐵": "7i", "8鐵": "8i", "9鐵": "9i", "P杆": "P", "A杆": "A", "54度": "54°", "60度": "60°", "Putter": "PT"}, "clubs": {"driver": "一號木桿", "fairway": "鐵木桿", "chip": "A杆", "sand": "54度"}, "meta": "v409・產生時間 2026-12-19 17:28", "ver": "409", "built": "12/19 17:28", "title": "MI 高球實驗室", "link": null, "success": 0.9, "recent_n": 10, "backup_days": 7, "sections": [{"id": "howto", "title": "這個網站能做什麼", "note": "", "kind": "howto", "data": {"cover": {"title": "MI 高球實驗室", "line": "記成績、幫你選桿、錄揮桿畫軌跡。\n打開網址就能用。", "points": ["不用下載、不用註冊", "資料只在你的手機，不上傳"]}, "cards": [{"key": "swing", "tag": "影片", "img": "howto/swing.jpg", "pain": "幫球友錄一大段，回家還要自己找、自己剪，也看不出球飛去哪。", "head": "錄一整段，每一桿自動剪好", "solve": "架好手機一直錄，按停止就把每一桿切出來，放進暫存區。", "hi": "打開「軌跡」畫出球的飛行線，估飛行距離、球速、起飛角；存成帶軌跡和片尾總表的影片，直接分享。", "steps": ["「開相機錄」，按錄影鍵開始，再按一次停止", "點左下角的縮圖看每一桿，不要的刪掉", "打開「軌跡」→「存檔」→「全部 N 桿」"], "img_d": "howto/swing_d.jpg"}, {"key": "caddie", "tag": "桿弟", "img": "howto/caddie.jpg", "pain": "上場記成績很麻煩；不知道該拿哪支桿，碰到水、沙坑也不知道怎麼避。", "head": "打完按「＋」，其他都幫你選好", "solve": "位置用手機 GPS 自動記，球桿、球位都先選好，通常按「確認」就好。", "hi": "照你的球桿距離（還沒有紀錄就用一般球友的），避開這洞的水和沙坑排好路線：每桿用哪支、「建議幾 ON」，打得到就標「拼」。", "steps": ["點左上的球場名稱，選球場和前後九", "打完一桿按「＋」→「確認」", "打完一洞按「記錄成績」，點幾 ON 幾推"], "tip": "打得到果嶺時，旗桿距離旁多寫果嶺「後／前」。", "img_d": "howto/caddie_d.jpg"}, {"key": "action", "tag": "動作按鈕", "img": "howto/action.jpg", "pain": "上場時手機在口袋裡，要解鎖、找 App、點進桿弟，打完一桿都過了好一會兒。", "head": "長按一下，直接打開桿弟", "solve": "iPhone 的動作按鈕設成一個捷徑，長按就打開加到主畫面的桿弟，回到你上次看的那一頁。", "hi": "鎖著螢幕也能直接長按：打完一桿，手機不用拿出來解鎖找 App，長按、按「＋」就記好。要先把網站「加入主畫面」。", "steps": ["「捷徑」App 新增捷徑，動作選「打開 URL」，網址填 webapp:// 加桿弟的網址", "設定 →「動作按鈕」→「捷徑」，選剛做的捷徑", "上場長按動作按鈕，桿弟打開後按「＋」"], "tip": "iPhone 15 Pro 以後才有動作按鈕；沒有的話用「設定 → 輔助使用 → 觸控 → 背面輕點」設同一個捷徑。", "img_d": "howto/action_d.jpg"}, {"key": "preview", "tag": "規劃", "img": "howto/preview.jpg", "pain": "沒打過的球場，站上發球台才知道哪裡有水。", "head": "出發前，在家把整場走一遍", "solve": "不在球場時桿弟是「規劃」：長按地圖任何一點，球就移過去，馬上看從那裡怎麼打；按「＋」記下的桿，就是這一洞上場時的規劃。", "hi": "哪一洞開球不要拿一號木、哪一桿要放短，上場前就心裡有數。規劃記的桿不算成績，到球場那一洞還沒打時照它畫。", "steps": ["在家打開「桿弟」，最上面寫「規劃」", "選球場，「上一洞／下一洞」換洞", "長按地圖放球，看右下的建議"], "img_d": "howto/preview_d.jpg"}, {"key": "rounds", "tag": "成績", "img": "howto/rounds.jpg", "pain": "成績寫在計分卡、記事本，事後還要自己整理。", "head": "記完一場，自動變成成績卡", "solve": "用桿弟記完，按「儲存這一場」，「成績」就多一張你自己的成績卡。", "hi": "每洞的桿數、記號和推桿幾次，一眼看完。資料只存在你的手機，不上傳。", "steps": ["每一洞都按「記錄成績」記好", "點桿弟下方的計分卡 →「儲存這一場」", "到「成績」看你的成績卡"], "tip": "還沒有成績時，可以先按「看作者的高爾夫球資料」當範例。", "img_d": "howto/rounds_d.jpg"}, {"key": "clubs", "tag": "球桿距離", "img": "howto/clubs.jpg", "pain": "剛開始用，桿弟怎麼知道你每支桿打多遠？", "head": "沒有紀錄，也能馬上用", "solve": "內建一般球友的距離，打開就有建議；改成你自己的碼數，建議就跟著你。", "hi": "很少用的桿點一下標成「不用」，規劃就不會排它。設定記在這支手機。", "steps": ["桿弟點最上面的球場（球場▾）", "「球桿距離」選「我設定的距離」", "「改距離 ›」調好碼數，按「確認」"], "img_d": "howto/clubs_d.jpg"}, {"key": "backup", "tag": "備份", "img": "howto/backup.jpg", "pain": "換手機、清掉瀏覽器資料，紀錄就不見了。", "head": "資料在你手上，一鍵備份", "solve": "所有紀錄只存在這支手機、不經過任何伺服器；在「關於」匯出一個備份檔。", "hi": "換手機時「匯入備份」就放回來，已經有的場次會合併、不會重複。", "steps": ["到「關於」→「資料與備份」", "按「匯出備份」，iPhone 選「儲存到檔案」", "新手機按「匯入備份」，選這個檔"], "tip": "影片不在備份檔裡，要留的請存到相簿。", "img_d": "howto/backup_d.jpg"}], "faq": [["錄到一半網頁跳掉了？", "重新打開「影片」，剛才那一段會自己放回暫存區。"], ["為什麼有一桿沒有軌跡？", "球被人擋住、太暗或飛出畫面，看不清楚就不畫，不給錯的數字。"], ["一段可以錄多久？", "最長 2 分鐘，到了自動停，可以馬上接著錄下一段。中間可以按「暫停」換下一位。"], ["上場怎麼最快打開桿弟？", "先把網站加到主畫面。iPhone 的「捷徑」App 新增一個捷徑，動作選「打開 URL」，網址填 webapp:// 加上桿弟這一頁的網址（例如 webapp://https://milai1102.github.io/mi_golf_task/reports/caddie.html）；再到設定 →「動作按鈕」選這個捷徑。之後長按動作按鈕就在桿弟上，打完按「＋」。"], ["怎麼放到手機主畫面當 App？", "iPhone：用 Safari 打開，按分享 →「加入主畫面」。Android：用 Chrome 打開，右上角選單 →「加到主畫面」。"]]}, "table": {"head": [], "rows": []}, "short": "這個網站能做什麼"}], "tabs": [["index.html", "成績"], ["caddie.html", "桿弟"], ["swing.html", "影片"], ["about.html", "關於"]], "tab": "about.html", "sub": [["index.html", "場次"], ["data.html", "數據"], ["courses.html", "球場"]], "subon": null, "page": "howto.html", "geo": {}, "photos": {}};
+const REPORT = {"abbr": {"一號木桿": "1W", "三號木杆": "3W", "鐵木桿": "H", "6鐵": "6i", "7鐵": "7i", "8鐵": "8i", "9鐵": "9i", "P杆": "P", "A杆": "A", "54度": "54°", "60度": "60°", "Putter": "PT"}, "clubs": {"driver": "一號木桿", "fairway": "鐵木桿", "chip": "A杆", "sand": "54度"}, "meta": "v410・產生時間 2026-12-19 22:20", "ver": "410", "built": "12/19 22:20", "title": "MI 高球實驗室", "success": 0.9, "recent_n": 10, "backup_days": 7, "sections": [{"id": "howto", "title": "這個網站能做什麼", "note": "", "kind": "howto", "data": {"cover": {"title": "MI 高球實驗室", "line": "記成績、幫你選桿、錄揮桿畫軌跡。\n打開網址就能用。", "points": ["不用下載、不用註冊", "資料只在你的手機，不上傳"]}, "cards": [{"key": "swing", "tag": "影片", "img": "howto/swing.jpg", "pain": "幫球友錄一大段，回家還要自己找、自己剪，也看不出球飛去哪。", "head": "錄一整段，每一桿自動剪好", "solve": "架好手機一直錄，按停止就把每一桿切出來，放進暫存區。", "hi": "打開「軌跡」畫出球的飛行線，估飛行距離、球速、起飛角；存成帶軌跡和片尾總表的影片，直接分享。", "steps": ["「開相機錄」，按錄影鍵開始，再按一次停止", "點左下角的縮圖看每一桿，不要的刪掉", "打開「軌跡」→「存檔」→「全部 N 桿」"], "img_d": "howto/swing_d.jpg"}, {"key": "caddie", "tag": "桿弟", "img": "howto/caddie.jpg", "pain": "上場記成績很麻煩；不知道該拿哪支桿，碰到水、沙坑也不知道怎麼避。", "head": "打完按「＋」，其他都幫你選好", "solve": "位置用手機 GPS 自動記，球桿、球位都先選好，通常按「確認」就好。", "hi": "照你的球桿距離（還沒有紀錄就用一般球友的），避開這洞的水和沙坑排好路線：每桿用哪支、「建議幾 ON」，打得到就標「拼」。", "steps": ["點左上的球場名稱，選球場和前後九", "打完一桿按「＋」→「確認」", "打完一洞按「記錄成績」，點幾 ON 幾推"], "tip": "打得到果嶺時，旗桿距離旁多寫果嶺「後／前」。", "img_d": "howto/caddie_d.jpg"}, {"key": "action", "tag": "動作按鈕", "img": "howto/action.jpg", "pain": "上場時手機在口袋裡，要解鎖、找 App、點進桿弟，打完一桿都過了好一會兒。", "head": "長按一下，直接打開桿弟", "solve": "iPhone 的動作按鈕設成一個捷徑，長按就打開加到主畫面的桿弟，回到你上次看的那一頁。", "hi": "鎖著螢幕也能直接長按：打完一桿，手機不用拿出來解鎖找 App，長按、按「＋」就記好。要先把網站「加入主畫面」。", "steps": ["「捷徑」App 新增捷徑，動作選「打開 URL」，網址填 webapp:// 加桿弟的網址", "設定 →「動作按鈕」→「捷徑」，選剛做的捷徑", "上場長按動作按鈕，桿弟打開後按「＋」"], "tip": "iPhone 15 Pro 以後才有動作按鈕；沒有的話用「設定 → 輔助使用 → 觸控 → 背面輕點」設同一個捷徑。", "img_d": "howto/action_d.jpg"}, {"key": "preview", "tag": "規劃", "img": "howto/preview.jpg", "pain": "沒打過的球場，站上發球台才知道哪裡有水。", "head": "出發前，在家把整場走一遍", "solve": "不在球場時桿弟是「規劃」：長按地圖任何一點，球就移過去，馬上看從那裡怎麼打；按「＋」記下的桿，就是這一洞上場時的規劃。", "hi": "哪一洞開球不要拿一號木、哪一桿要放短，上場前就心裡有數。規劃記的桿不算成績，到球場那一洞還沒打時照它畫。", "steps": ["在家打開「桿弟」，最上面寫「規劃」", "選球場，「上一洞／下一洞」換洞", "長按地圖放球，看右下的建議"], "img_d": "howto/preview_d.jpg"}, {"key": "rounds", "tag": "成績", "img": "howto/rounds.jpg", "pain": "成績寫在計分卡、記事本，事後還要自己整理。", "head": "記完一場，自動變成成績卡", "solve": "用桿弟記完，按「儲存這一場」，「成績」就多一張你自己的成績卡。", "hi": "每洞的桿數、記號和推桿幾次，一眼看完。資料只存在你的手機，不上傳。", "steps": ["每一洞都按「記錄成績」記好", "點桿弟下方的計分卡 →「儲存這一場」", "到「成績」看你的成績卡"], "tip": "還沒有成績時，可以先按「看作者的高爾夫球資料」當範例。", "img_d": "howto/rounds_d.jpg"}, {"key": "clubs", "tag": "球桿距離", "img": "howto/clubs.jpg", "pain": "剛開始用，桿弟怎麼知道你每支桿打多遠？", "head": "沒有紀錄，也能馬上用", "solve": "內建一般球友的距離，打開就有建議；改成你自己的碼數，建議就跟著你。", "hi": "很少用的桿點一下標成「不用」，規劃就不會排它。設定記在這支手機。", "steps": ["桿弟點最上面的球場（球場▾）", "「球桿距離」選「我設定的距離」", "「改距離 ›」調好碼數，按「確認」"], "img_d": "howto/clubs_d.jpg"}, {"key": "backup", "tag": "備份", "img": "howto/backup.jpg", "pain": "換手機、清掉瀏覽器資料，紀錄就不見了。", "head": "資料在你手上，一鍵備份", "solve": "所有紀錄只存在這支手機、不經過任何伺服器；在「關於」匯出一個備份檔。", "hi": "換手機時「匯入備份」就放回來，已經有的場次會合併、不會重複。", "steps": ["到「關於」→「資料與備份」", "按「匯出備份」，iPhone 選「儲存到檔案」", "新手機按「匯入備份」，選這個檔"], "tip": "影片不在備份檔裡，要留的請存到相簿。", "img_d": "howto/backup_d.jpg"}], "faq": [["錄到一半網頁跳掉了？", "重新打開「影片」，剛才那一段會自己放回暫存區。"], ["為什麼有一桿沒有軌跡？", "球被人擋住、太暗或飛出畫面，看不清楚就不畫，不給錯的數字。"], ["一段可以錄多久？", "最長 2 分鐘，到了自動停，可以馬上接著錄下一段。中間可以按「暫停」換下一位。"], ["上場怎麼最快打開桿弟？", "先把網站加到主畫面。iPhone 的「捷徑」App 新增一個捷徑，動作選「打開 URL」，網址填 webapp:// 加上桿弟這一頁的網址（例如 webapp://https://milai1102.github.io/mi_golf_task/reports/caddie.html）；再到設定 →「動作按鈕」選這個捷徑。之後長按動作按鈕就在桿弟上，打完按「＋」。"], ["怎麼放到手機主畫面當 App？", "iPhone：用 Safari 打開，按分享 →「加入主畫面」。Android：用 Chrome 打開，右上角選單 →「加到主畫面」。"]]}, "table": {"head": [], "rows": []}, "short": "這個網站能做什麼"}], "tabs": [["index.html", "成績"], ["caddie.html", "桿弟"], ["swing.html", "影片"], ["about.html", "關於"]], "tab": "about.html", "sub": [["index.html", "場次"], ["data.html", "數據"], ["courses.html", "球場"]], "subon": null, "page": "howto.html", "geo": {}, "photos": {}};
 const NS = "http://www.w3.org/2000/svg";
 const el = (tag, attrs, parent, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; };
 const h = (tag, cls, parent, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; };
@@ -432,9 +431,6 @@ const h = (tag, cls, parent, text) => { const e = document.createElement(tag); i
 const BIN = 10;   // 色條每格 10 碼
 const OK = REPORT.success;   // 成功門檻：眾數的幾成
 const THEME = document.documentElement.dataset.theme || "", DARK = THEME ? THEME === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
-const STOPS = DARK ? [[57, 135, 229], [138, 138, 132], [235, 96, 96]] : [[42, 120, 214], [226, 224, 216], [227, 73, 72]];   // 少=藍 → 中性 → 多=紅
-const heat = t => { const u = t * 2, a = STOPS[u < 1 ? 0 : 1], b = STOPS[u < 1 ? 1 : 2], f = u < 1 ? u : u - 1;
-  return "rgb(" + a.map((v, i) => Math.round(v + (b[i] - v) * f)).join(",") + ")"; };
 // 球桿距離圖專用的機率色階：藍（少）→ 紫 → 紅（多），中間不經過灰色，才不會和「沒成功的灰點」混淆
 const PSTOPS = DARK ? [[57, 135, 229], [170, 105, 215], [235, 96, 96]] : [[42, 120, 214], [150, 90, 200], [227, 73, 72]];
 const prob = t => { const u = t * 2, a = PSTOPS[u < 1 ? 0 : 1], b = PSTOPS[u < 1 ? 1 : 2], f = u < 1 ? u : u - 1;
@@ -857,7 +853,7 @@ const LOCAL = (() => {
     const total = sum([...by.values()].map(a => a.length)), totalR = sum([...byR.values()].map(a => a.length));
     data.forEach(d => { d.share = pround(100 * d.n / total); d.success = pround(100 * cnt(d.pts, v => v >= C.SUC * d.mode) / d.n); const rc = byR.get(d.club) || [];
       if (!totalR) throw new Error("division by zero"); d.share10 = pround(100 * rc.length / totalR); d.success10 = rc.length >= MIN_N ? pround(100 * cnt(rc, v => v >= C.SUC * d.mode) / rc.length) : null; });
-    let note = "切球桿的成功率是另一種定義：每一洞第一次在離旗桿 60 碼內切球，只切一次就上果嶺的比例，不分球桿，整組共用一個數字（細節見第二頁「切球一次上果嶺的比例」）。近 10 場的兩列只算最近 10 場，箭頭代表和全部場次相比升或降 3 個百分點以上；近 10 場不到 10 桿的球桿不算成功率。使用率＝該桿佔全部擊球的比例。成功率＝該桿打到眾數的 90% 以上的比例。粗體數字是眾數（最常打出的距離，由核密度估計的最高點求得），細線旁的小字是中位數。平均會被打壞的球拉低，所以不標在圖上。色條每格 10 碼，顏色是球落在該距離的機率（以該桿最高的一格為紅）。色條只畫成功的範圍（眾數的 90% 以上，到第 95 百分位為止），彩色的點是成功的球，灰點是沒成功的球。每洞最後一筆被記錄的擊球，Garmin 不知道落點，會當成打到旗桿，所以那一桿的距離其實是「擊球點到旗桿」的距離。球桿用途依 data/club_roles.csv 分組：全揮桿的桿子排除切球與救球，切球桿與救球桿則全部計入，所以三組的距離不能互相比較。";
+    let note = "切球桿的成功率是另一種定義：每一洞第一次在離旗桿 60 碼內切球，只切一次就上果嶺的比例，不分球桿，整組共用一個數字。近 10 場的兩列只算最近 10 場，箭頭代表和全部場次相比升或降 3 個百分點以上；近 10 場不到 10 桿的球桿不算成功率。使用率＝該桿佔全部擊球的比例。成功率＝該桿打到眾數的 90% 以上的比例。粗體數字是眾數（最常打出的距離，由核密度估計的最高點求得），細線旁的小字是中位數。平均會被打壞的球拉低，所以不標在圖上。色條每格 10 碼，顏色是球落在該距離的機率（以該桿最高的一格為紅）。色條只畫成功的範圍（眾數的 90% 以上，到第 95 百分位為止），彩色的點是成功的球，灰點是沒成功的球。每洞最後一筆被記錄的擊球，Garmin 不知道落點，會當成打到旗桿，所以那一桿的距離其實是「擊球點到旗桿」的距離。球桿用途依 data/club_roles.csv 分組：全揮桿的桿子排除切球與救球，切球桿與救球桿則全部計入，所以三組的距離不能互相比較。";
     if (skipped.length) note += ` 樣本不足 ${MIN_N} 桿未列入：${skipped.join("、")}。`;
     const cols = [["club", "球桿"], ["share", "使用率 %"], ["share10", "近 10 場使用率 %"], ["success", "成功率 %"], ["success10", "近 10 場成功率 %"], ["n", "桿數"], ["mode", "眾數"], ["p5", "5%"], ["q1", "25%"], ["med", "中位數"], ["q3", "75%"], ["p95", "95%"], ["mean", "平均"]];
     if (data.some(d => d.role === "chip")) { const [past, rec] = section_chip_once(D).data.cols; data.forEach(d => { if (d.role === "chip") { d.success = pround(100 * (past.x + rec.x) / (past.n + rec.n)); d.success10 = pround(rec.v); d.grouped = true; } }); }
@@ -865,20 +861,13 @@ const LOCAL = (() => {
     const table = { head: cols.map(c => c[1]), rows: data.map(d => cols.map(([k]) => d[k] == null ? "—" : d[k])) };
     return { id: "club-distance", title: "各球桿擊球距離（碼）", note, kind: "box", data, table }; };
 
-  /* ---- stats.section_score_trend、section_handicap ---- */
+  /* ---- stats.section_score_trend ---- */
   const section_score_trend = D => { const rows = byDate(D.R.filter(r => r.category === "full_18")), data = rows.map((r, i) => { const last = rows.slice(Math.max(0, i - 4), i + 1).map(x => x.strokes);
       return { date: r.date, course: r.course, v: r.strokes, measured: true, extra: "+" + r.over_par, avg: last.length >= 3 ? pround(mean(last), 1) : null }; });
     const sec = { id: "score-trend", title: "總桿的變化", note: "只列完整打完 18 洞的場次，不含中油短球場與未打完的場次。折線是最近 5 場的移動平均。", kind: "trend", data, table: { head: ["日期", "球場", "總桿", "超出標準桿", "近 5 場平均"], rows: data.map(d => [d.date, d.course, d.v, d.extra, d.avg || ""]) }, opts: { unit: " 桿", step: 5, plain: true } };
     return addTrend(sec, " 桿"); };
-  const hcpIndex = diffs => { const d = diffs.slice(-20).sort((a, b) => a - b), n = d.length; if (n < 3) return null;
-    const T = { 3: [1, -2.0], 4: [1, -1.0], 5: [1, 0], 6: [2, -1.0] }, [k, adj] = T[n] || [n <= 8 ? 2 : n <= 11 ? 3 : n <= 14 ? 4 : n <= 16 ? 5 : n <= 18 ? 6 : n === 19 ? 7 : 8, 0]; return pround(sum(d.slice(0, k)) / k + adj, 1); };
-  const section_handicap = D => { const rows = byDate(D.R.filter(r => r.category === "full_18" && r.differential != null)), diffs = [], data = rows.map(r => { diffs.push(r.differential); return { date: r.date, course: r.course, v: r.differential, measured: true, extra: r.strokes + " 桿", avg: hcpIndex(diffs) }; });
-    if (!data.length) throw new Error("no handicap"); const now = data[data.length - 1].avg;
-    const note = "每一個點是那一場的差點微分：(總桿 − 球場難度) × 113 ÷ 坡度，數字越低代表打得越好，而且已經把球場的難易算進去，不同球場可以互相比較。折線是差點指數：最近 20 場裡最好的 8 場取平均（場數不足時照世界差點系統的對照表）。球場難度與坡度來自 Garmin。近似的地方：每洞最多算到標準桿 +4（正式規則是淨 Double Bogey）；前九後九分開記的球場把兩個半場的難度相加；Long Bien 缺一個半場的難度，用另一個半場的兩倍代替。";
-    return { id: "handicap", title: "差點：目前 " + (now == null ? "None" : pf(now)), note, kind: "trend", data, table: { head: ["日期", "球場", "總桿", "球場難度", "坡度", "本場差點", "差點指數"], rows: data.map((d, i) => [d.date, d.course, rows[i].strokes, pround(rows[i].rating, 1), pround(rows[i].slope), d.v, d.avg || ""]) },
-      opts: { unit: "", step: 5, plain: true, line: "差點指數", dot: "每一場的差點" } }; };
 
-  /* ---- stats.section_score_pair、section_putt_count ---- */
+  /* ---- stats.section_score_pair ---- */
   const TGT = () => (typeof REPORT !== "undefined" && REPORT.targets) || {};   /* 個人目標：data/config.json 的 targets，預設沒有（2026-12-18：網站上不放作者個人的目標） */
   const holesNS = D => D.H.filter(h => D.rid(h.round_id).category !== "short_course");
   const section_score_pair = D => { const C = cfg(), RN = C.RECENT, recent = recentIds(D, RN), rows = holesNS(D).map(h => [h.round_id, Math.min(h.par, 5), h.over_par]);
@@ -890,13 +879,6 @@ const LOCAL = (() => {
     const note = `柱子是每洞平均超出標準桿幾桿：淡色是過去，實色是最近 ${RN} 場，過去不包含最近 ${RN} 場。不含中油短球場；六桿洞併入五桿洞。目標線：每洞都打 Bogey 就是總桿 90。每場合計＝每洞平均 × 一場平均有幾個這種洞。`;
     return { id: "score-par", title: "各洞型每洞平均超出標準桿幾桿", note, kind: "pair", data: { groups, mode: "over", step: 0.5, target: TGT().over != null ? TGT().over : null, targetLabel: TGT().over != null ? "目標：每洞超出 " + TGT().over + " 桿" : "", foot: [["每場有", 38], ["每場合計丟", 55]] },
       table: { head: ["洞型", "過去洞數", "近期洞數", "過去每洞", "近期每洞", "每場幾洞", "過去每場合計", "近期每場合計"], rows: trows } }; };
-  const section_putt_count = D => { const C = cfg(), RN = C.RECENT, recent = recentIds(D, RN), rows = holesNS(D).filter(h => h.putts != null), old = rows.filter(h => !recent.has(h.round_id)).map(h => h.putts), nw = rows.filter(h => recent.has(h.round_id)).map(h => h.putts);
-    if (!old.length || !nw.length) throw new Error("putt_count: need past and recent"); const groups = [], trows = [];
-    [["一推", p => p === 1], ["兩推", p => p === 2], ["三推以上", p => p >= 3]].forEach(([name, t]) => { const vo = 18 * cnt(old, t) / old.length, vn = 18 * cnt(nw, t) / nw.length; groups.push({ label: name, old: pround(vo, 1), new: pround(vn, 1) }); trows.push([name, pround(vo, 1), pround(vn, 1)]); });
-    const ao = mean(old), an = mean(nw);
-    const note = `把每一洞依推桿數分成一推、兩推、三推以上，換算成 18 洞裡各有幾洞。淡色是過去，實色是最近 ${RN} 場，過去不包含最近 ${RN} 場。不含中油短球場。沒有手錶紀錄的洞，推桿數由「總桿 − 記錄擊球 − 罰桿」推算，上限 3 推。每洞平均推桿：過去 ${fx(ao, 2)}，最近 ${RN} 場 ${fx(an, 2)}。`;
-    return { id: "putt-count", title: "推桿：18 洞裡一推、兩推、三推各幾洞", note, kind: "pair", data: { groups, mode: "holes", step: 3, unit: " 洞", foot: [], legendNote: `每場推桿：${fx(ao * 18, 1)} → ${fx(an * 18, 1)}` + (TGT().putts ? `（目標 ${TGT().putts} 以下）` : "") },
-      table: { head: ["", "過去（洞）", `最近 ${RN} 場（洞）`], rows: trows.concat([["每洞平均推桿", pround(ao, 2), pround(an, 2)]]) } }; };
 
   /* 各頁有哪些圖、每一張至少要幾場才畫得出來（不夠就寫「再記 N 場就會出現」）。need(D) 回傳還差幾場，0＝夠了 */
   const nRounds = (D, f) => cnt(D.R, f || (r => r.category !== "short_course"));
@@ -904,137 +886,12 @@ const LOCAL = (() => {
     rounds: { f: section_roundlist, need: D => Math.max(0, 1 - D.R.length) },
     "club-distance": { f: section_club_distance, need: D => Math.max(0, 3 - nRounds(D)) },
     "score-trend": { f: section_score_trend, need: D => Math.max(0, 3 - nRounds(D, r => r.category === "full_18")) },
-    handicap: { f: section_handicap, need: D => Math.max(0, 3 - nRounds(D, r => r.category === "full_18" && r.differential != null)) },
-    "score-par": { f: section_score_pair, need: D => Math.max(0, (cfg().RECENT + 1) - nRounds(D)) },
-    "putt-count": { f: section_putt_count, need: D => Math.max(0, (cfg().RECENT + 1) - nRounds(D)) },
-    "chip-once": { f: section_chip_once, need: D => Math.max(0, (cfg().RECENT + 1) - nRounds(D)) } };
+    "score-par": { f: section_score_pair, need: D => Math.max(0, (cfg().RECENT + 1) - nRounds(D)) } };
   const reg = (id, f, need) => { SECTIONS[id] = { f, need }; };
-  return { db, reset, makeDb, hist, histOwn, avOn, fromFile, mergeHist, allRounds, COLS, HK, SECTIONS, reg, cfg, byDate, recentIds, nRounds, holesNS, lastNo, badShot,
-    U: { pround, pf, fx, fsign, mean, median, pstdev, pct, kdeMode, sum, cnt, tPvalue, erfc, wilson, addTrend, hcpIndex, YD, MIN_N, ROLE_LABEL, ROLE_ORDER } };
+  return { db, reset, makeDb, hist, histOwn, avOn, fromFile, mergeHist, allRounds, COLS, HK, SECTIONS, reg, cfg, byDate, nRounds, badShot,
+    U: { pround, sum } };
 })();
 if (typeof window !== "undefined") window.LOCAL = LOCAL;
-/* 新版：「更多分析」的 19 張圖，在瀏覽器裡用這台裝置上的資料算（src/report/stats.py 同名函式的逐行翻譯；tests/local_node.js 和 Python 逐數字比）。 */
-(() => {
-  const { U, reg, cfg, recentIds, byDate, holesNS, lastNo, nRounds } = LOCAL, { pround, pf, fx, mean, median, pct, kdeMode, sum, cnt, addTrend, YD, MIN_N, ROLE_LABEL, ROLE_ORDER } = U;
-  const NS = (D, x) => D.rid(x.round_id).category !== "short_course";
-  const grp = (rows, keyf) => { const m = new Map(); rows.forEach(r => { const k = keyf(r); if (!m.has(k)) m.set(k, []); m.get(k).push(r); }); return m; };
-  const sorted = (D, s) => D.shots(s.round_id, s.seq);
-  const pctS = v => pf(v) + "%";
-
-  /* ---- 推桿 ---- */
-  const PUTT_ROWS = ["1 推", "2 推", "3 推以上"];
-  const puttCol = (label, a, unit = "洞") => { const c = [cnt(a, p => p === 1), cnt(a, p => p === 2), cnt(a, p => p >= 3)], m = pround(mean(a), 2); return { label, n: a.length, mean: m, top: `平均 ${fx(m, 2)} 推`, sub: `${a.length} ${unit}`, p: c.map(x => pround(100 * x / a.length, 1)) }; };
-  const puttTable = (first, cols) => ({ head: [first, "洞數"].concat(PUTT_ROWS, ["平均推桿"]), rows: cols.map(c => [c.label, c.n].concat(c.p.map(pctS), [c.mean])) });
-  /* 每場一列（GROUP BY round）：只算非短球場、照日期排 */
-  const perRound = (D, f) => byDate(D.R.filter(r => r.category !== "short_course")).map(r => f(r, D.H.filter(h => h.round_id === r.round_id))).filter(Boolean);
-  const avg5 = (rows, i, k) => { const last = rows.slice(Math.max(0, i - 4), i + 1).map(r => r[k]); return last.length >= 3 ? pround(mean(last), 1) : null; };
-  const plain = (f, unit) => D => { const s = addTrend(f(D), unit); s.opts.plain = true; return s; };
-  const putt_trend = D => { const rows = perRound(D, (r, hs) => { const p = hs.filter(h => h.putts != null).map(h => h.putts); if (!p.length) throw new Error("AVG is NULL"); return { r, p18: sum(p) / p.length * 18 }; });
-    const data = rows.map((x, i) => ({ date: x.r.date, course: x.r.course, v: pround(x.p18, 1), measured: !!x.r.has_putts, holes: x.r.holes_played, avg: avg5(rows, i, "p18") }));
-    return { id: "putt-trend", title: "每場推桿數（換算 18 洞）", note: "每場的推桿數換算成 18 洞（平均每洞推桿 × 18），不含中油短球場。空心點是估算值（總桿 − 記錄擊球 − 罰桿，限 1 到 3），實心點是手錶實際輸入。估算值可能略為高估。折線是最近 5 場的移動平均。", kind: "trend", data,
-      table: { head: ["日期", "球場", "洞數", "推桿／18 洞", "來源", "近 5 場平均"], rows: data.map(d => [d.date, d.course, d.holes, d.v, d.measured ? "實際" : "估算", d.avg || ""]) } }; };
-  const putt_share = D => { const rows = perRound(D, (r, hs) => { const a = hs.filter(h => h.putts != null); if (!a.length) return null; return { r, v: 100.0 * sum(a.map(h => h.putts)) / sum(a.map(h => h.strokes)) }; });
-    const data = rows.map((x, i) => ({ date: x.r.date, course: x.r.course, v: pround(x.v, 1), measured: !!x.r.has_putts, holes: x.r.holes_played, avg: avg5(rows, i, "v") }));
-    return { id: "putt-share", title: "推桿佔總桿的比例", note: "每場的推桿數 ÷ 總桿（只算有推桿數的洞），不含中油短球場。空心點的推桿是估算值。折線是最近 5 場的移動平均。", kind: "trend", data,
-      table: { head: ["日期", "球場", "洞數", "推桿佔比 %", "來源", "近 5 場平均"], rows: data.map(d => [d.date, d.course, d.holes, d.v, d.measured ? "實際" : "估算", d.avg || ""]) }, opts: { unit: "%", step: 5 } }; };
-  const putt_par = D => { const rows = holesNS(D).filter(h => h.putts != null), names = { 3: "三桿洞", 4: "四桿洞", 5: "五桿洞" }, cols = [3, 4, 5].map(p => puttCol(names[p], rows.filter(h => Math.min(h.par, 5) === p).map(h => h.putts)));
-    return { id: "putt-par", title: "各洞型的推桿數", note: "不含中油短球場；六桿洞併入五桿洞。推桿數多數是估算值（見上一張圖的說明）。每一欄的機率加總為 100%。", kind: "heat", data: { cols, rows: PUTT_ROWS, xlabel: "" }, table: puttTable("洞型", cols) }; };
-  const APPROACH = [[0, 20], [20, 40], [40, 70], [70, 110], [110, 150], [150, 999]];
-  const putt_approach = D => { const rows = []; D.S.forEach(s => { if (!NS(D, s)) return; const h = D.hole(s.round_id, s.seq); if (h.putts == null || s.end_lie !== "Green" || s.shot_type === "PUTT" || s.shot_type == null || s.to_pin_start_m == null || s.shot_no !== lastNo(D, s)) return; rows.push([s.to_pin_start_m * YD, h.putts]); });
-    const cols = []; APPROACH.forEach(([lo, hi]) => { const a = rows.filter(([y]) => lo <= y && y < hi).map(x => x[1]); if (a.length) cols.push(puttCol(lo === 0 ? `${hi} 內` : hi === 999 ? `${lo} 以上` : `${lo}–${hi}`, a)); });
-    return { id: "putt-approach", title: "上果嶺那一桿的距離與推桿數", note: "只算最後一筆記錄擊球停在果嶺上的洞，以那一桿擊球前離旗桿的距離分組。不含中油短球場。推桿數多數是估算值。", kind: "heat", data: { cols, rows: PUTT_ROWS, xlabel: "上果嶺那一桿離旗桿（碼）" }, table: puttTable("離旗桿（碼）", cols) }; };
-  const putt_course = D => { const by = grp(holesNS(D).filter(h => h.putts != null), h => D.rid(h.round_id).course), short = n => n.replace("高爾夫鄉村俱樂部", "").replace("高爾夫俱樂部", "").replace("高爾夫球場", "").replace("國際", "");
-    const cols = [...by].filter(([, a]) => a.length >= 36).map(([c, a]) => puttCol(short(c), a.map(h => h.putts))).sort((a, b) => a.mean - b.mean);
-    return { id: "putt-course", title: "各球場的推桿數", note: "只列打過 36 洞以上的球場，由平均推桿少到多排列。不含中油短球場。推桿數多數是估算值。", kind: "heat", data: { cols, rows: PUTT_ROWS, xlabel: "" }, table: puttTable("球場", cols) }; };
-  const putt_holes = D => { const C = cfg(), RN = C.RECENT, rows = perRound(D, (r, hs) => { const p = hs.filter(h => h.putts != null).map(h => h.putts); if (p.length < 9) return null; return { r, a: cnt(p, x => x === 1), b: cnt(p, x => x === 2), e: cnt(p, x => x >= 3), n: p.length, avg: sum(p) / p.length }; });
-    const rounds = rows.map(x => ({ date: x.r.date, course: x.r.course, c: [pround(18 * x.a / x.n, 1), pround(18 * x.b / x.n, 1), pround(18 * x.e / x.n, 1)], avg: pround(x.avg, 2), v: 18 * x.e / x.n }));
-    const tmp = addTrend({ data: rounds, note: "" }, " 洞"), trend = tmp.opts.trend, recent = recentIds(D, RN), rp = holesNS(D).filter(h => h.putts != null && recent.has(h.round_id)).map(h => h.putts);
-    if (!rp.length) throw new Error("recent AVG is NULL"); const rec = sum(rp) / rp.length; rounds.forEach(r => { delete r.v; });
-    const bym = new Map(); rows.forEach(x => { const ym = x.r.date.slice(0, 7); if (!bym.has(ym)) bym.set(ym, [0, 0, 0, 0, 0, 0.0]); const k = bym.get(ym); k[0] += x.a; k[1] += x.b; k[2] += x.e; k[3] += x.n; k[4] += 1; k[5] += x.avg * x.n; });
-    const months = [...bym].sort((a, b) => a[0] < b[0] ? -1 : 1).map(([ym, k]) => ({ label: `${+ym.slice(0, 4)}/${+ym.slice(5)}`, rounds: k[4], c: [0, 1, 2].map(j => pround(18 * k[j] / k[3], 1)), avg: pround(k[5] / k[3], 2) }));
-    const note = "每個月三根柱子：把該月所有洞依推桿數分成一推、兩推、三推以上，換算成 18 洞裡有幾洞。不含中油短球場。沒有手錶紀錄的洞，推桿數由「總桿 − 記錄擊球 − 罰桿」推算，上限 3 推。" + tmp.note;
-    return { id: "putt-holes", title: "每月的推桿：18 洞裡幾洞一推、兩推、三推", note, kind: "putts", data: { months, trend, recent: pround(rec, 2), target: 2.0 }, table: { head: ["月份", "場數", "一推（洞）", "兩推（洞）", "三推以上（洞）", "每洞平均"], rows: months.map(m => [m.label, m.rounds].concat(m.c, [m.avg])) } }; };
-
-  /* ---- 球桿比較 ---- */
-  const BAD_CLUB = new Set(["", "Putter", "已刪除球桿", "未知球桿"]);
-  const club_recent = D => { const C = cfg(), RN = C.RECENT, roles = C.roles, role = c => roles[c] || "full", recent = recentIds(D, RN), by = new Map();
-    D.S.forEach(s => { if (s.shot_type === "PUTT" || s.shot_type == null || s.distance_yd == null || s.club == null || BAD_CLUB.has(s.club)) return; if (["full", "practice"].includes(role(s.club)) && ["CHIP", "RECOVERY"].includes(s.shot_type)) return; if (!by.has(s.club)) by.set(s.club, [[], []]); by.get(s.club)[recent.has(s.round_id) ? 1 : 0].push(s.distance_yd); });
-    const totO = sum([...by.values()].map(x => x[0].length)), totN = sum([...by.values()].map(x => x[1].length)), data = [];
-    by.forEach(([old, nw], club) => { if (old.length < 30 || nw.length < 30) return; const ref = kdeMode(old.concat(nw)), side = a => ({ pts: a.slice().sort((x, y) => x - y), n: a.length, p10: pround(pct(a, .05)), p90: pround(pct(a, .95)), mode: kdeMode(a), success: pround(100 * cnt(a, v => v >= C.SUC * ref) / a.length) });
-      const r = role(club), d = { club, role: r, group: ROLE_LABEL[r], ref, old: side(old), new: side(nw) }; d.old.share = pround(100 * old.length / totO); d.new.share = pround(100 * nw.length / totN); data.push(d); });
-    data.sort((a, b) => ROLE_ORDER.indexOf(a.role) - ROLE_ORDER.indexOf(b.role) || b.ref - a.ref);
-    return { id: "club-recent", title: `各球桿：最近 ${RN} 場與過去比較（碼）`, note: `每支桿左邊窄的是過去（最近 ${RN} 場之前）、右邊寬的是最近 ${RN} 場。色條涵蓋 90% 的球，數字是眾數。兩個時期都至少要有 30 桿才列入。`, kind: "compare", data,
-      table: { head: ["球桿", "過去桿數", "近期桿數", "過去使用率 %", "近期使用率 %", "過去眾數", "近期眾數", "過去成功率 %", "近期成功率 %"], rows: data.map(d => [d.club, d.old.n, d.new.n, d.old.share, d.new.share, d.old.mode, d.new.mode, d.old.success, d.new.success]) } }; };
-
-  /* ---- 由前後擊球判斷成敗（classified_shots） ---- */
-  const SEQ_GOOD = 0.9, SEQ_BAD = 0.5, SEQ_ROWS = ["成功", "普通", "失敗"];
-  const SEQ_NOTE = "判斷方式：看下一桿從哪裡打，算出這一桿朝旗桿前進了多少，再除以目標（該桿的眾數距離，離旗桿比較近時取離旗桿的距離）。達到 90% 以上算成功，不到 50% 算失敗；一洞最後一筆記錄擊球之後只剩推桿，視為成功。只算全揮桿球桿，不含中油短球場。";
-  const classified = D => { const roles = cfg().roles, full = D.S.filter(s => NS(D, s) && roles[s.club] === "full" && !["CHIP", "RECOVERY", "PUTT"].includes(s.shot_type) && s.distance_yd != null && s.to_pin_start_m != null && s.to_pin_end_m != null);
-    const by = grp(full, s => s.club), mode = {}; by.forEach((a, c) => { if (a.length >= MIN_N) mode[c] = kdeMode(a.map(s => s.distance_yd)); });
-    const out = []; full.forEach(s => { if (!(s.club in mode)) return; const target = Math.min(mode[s.club], s.to_pin_start_m * YD); if (target < 40) return; const last = s.shot_no === lastNo(D, s);
-      const ratio = last && s.to_pin_end_m === 0 ? 1.0 : (s.to_pin_start_m - s.to_pin_end_m) * YD / target; out.push([s.round_id, s.seq, s.shot_no, s.club, ratio >= SEQ_GOOD ? 0 : ratio >= SEQ_BAD ? 1 : 2]); });
-    return out; };
-  const seqCol = (label, a, sub) => ({ label, n: a.length, top: "", sub: sub || `${a.length} 桿`, p: [0, 1, 2].map(k => pround(100 * cnt(a, v => v === k) / a.length, 1)) });
-  const seqTable = (first, cols) => ({ head: [first, "桿數"].concat(SEQ_ROWS.map(r => r + " %")), rows: cols.map(c => [c.label, c.n].concat(c.p)) });
-  const seq_club = D => { const by = grp(classified(D), x => x[3]), cols = [...by].filter(([, a]) => a.length >= 20).map(([c, a]) => seqCol(c, a.map(x => x[4]))).sort((a, b) => b.n - a.n);
-    return { id: "seq-club", title: "各球桿的成功與失敗（由前後擊球判斷）", note: SEQ_NOTE, kind: "heat", data: { cols, rows: SEQ_ROWS, xlabel: "" }, table: seqTable("球桿", cols) }; };
-  const seq_chain = D => { const sh = classified(D), prev = new Map(sh.map(x => [x[0] + "_" + x[1] + "_" + x[2], x[4]])), G = { "上一桿成功": [], "上一桿普通": [], "上一桿失敗": [] }, first = [];
-    sh.forEach(([r, q, n, , res]) => { const p = prev.get(r + "_" + q + "_" + (n - 1)); (p === undefined ? first : G[["上一桿成功", "上一桿普通", "上一桿失敗"][p]]).push(res); });
-    const cols = [seqCol("該洞第一桿", first)].concat(Object.entries(G).filter(([, a]) => a.length).map(([k, a]) => seqCol(k, a)));
-    return { id: "seq-chain", title: "上一桿的結果會不會影響這一桿", note: SEQ_NOTE + " 每一欄是「這一桿」的結果分布。", kind: "heat", data: { cols, rows: SEQ_ROWS, xlabel: "" }, table: seqTable("情況", cols) }; };
-
-  /* ---- 成績分布 ---- */
-  const SCORE_ROWS = ["Par 以內", "Bogey", "Double", "Triple 以上（爆桿）"];
-  const scoreCol = (label, a) => { const c = [cnt(a, v => v <= 0), cnt(a, v => v === 1), cnt(a, v => v === 2), cnt(a, v => v >= 3)], m = mean(a); return { label, n: a.length, mean: pround(m, 2), top: `平均 +${fx(m, 2)}`, sub: `${a.length} 洞`, p: c.map(x => pround(100 * x / a.length, 1)) }; };
-  const scoreTable = (first, cols) => ({ head: [first, "洞數"].concat(SCORE_ROWS, ["平均超出標準桿"]), rows: cols.map(c => [c.label, c.n].concat(c.p.map(pctS), [c.mean])) });
-  const seq_cost = D => { const fails = new Map(); classified(D).forEach(([r, q, , , res]) => { const k = r + "_" + q; fails.set(k, (fails.get(k) || 0) + (res === 2 ? 1 : 0)); });
-    const G = [["沒有失敗", []], ["失敗 1 次", []], ["失敗 2 次以上", []]]; fails.forEach((k, key) => { const [r, q] = key.split("_").map(Number); G[Math.min(k, 2)][1].push(D.hole(r, q).over_par); });
-    const cols = G.filter(([, a]) => a.length).map(([n, a]) => scoreCol(n, a));
-    return { id: "seq-cost", title: "一洞裡全揮桿失敗幾次與該洞成績", note: SEQ_NOTE, kind: "stack", data: { cols, rows: SCORE_ROWS, xlabel: "" }, table: scoreTable("該洞全揮桿失敗次數", cols) }; };
-  const score_par = D => { const rows = holesNS(D), cols = [[3, "三桿洞"], [4, "四桿洞"], [5, "五桿洞"]].map(([p, n]) => scoreCol(n, rows.filter(h => Math.min(h.par, 5) === p).map(h => h.over_par)));
-    return { id: "score-par-dist", title: "各洞型的成績分布", note: "不含中油短球場；六桿洞併入五桿洞。每一欄的機率加總為 100%。", kind: "heat", data: { cols, rows: SCORE_ROWS, xlabel: "" }, table: scoreTable("洞型", cols) }; };
-  const lengthSec = (par, name, buckets) => D => { const rows = holesNS(D).filter(h => h.par === par && h.length_yd != null), cols = [];
-    buckets.forEach(([lo, hi]) => { const a = rows.filter(h => lo <= h.length_yd && h.length_yd < hi).map(h => h.over_par); if (a.length) cols.push(scoreCol(lo === 0 ? `${hi} 以下` : hi === 999 ? `${lo} 以上` : `${lo}–${hi}`, a)); });
-    return { id: `length-par${par}`, title: `${name}：洞長與成績`, note: "洞長是開球點到旗桿的直線距離（由手錶紀錄推算），沒有開球紀錄的洞不列入。不含中油短球場。", kind: "heat", data: { cols, rows: SCORE_ROWS, xlabel: "洞長（碼）" }, table: scoreTable("洞長（碼）", cols) }; };
-  const blowup = D => { const rows = holesNS(D).filter(h => h.putts != null).map(h => { const ss = sorted(D, h), c = f => cnt(ss, s => f(s.shot_type)); return [h.over_par >= 3, h.strokes, h.putts || 0, h.penalties || 0, h.unrecorded || 0, c(t => t === "TEE"), c(t => ["APPROACH", "LAYUP", "UNKNOWN"].includes(t)), c(t => t === "CHIP"), c(t => t === "RECOVERY")]; });
-    const labels = ["開球", "長桿", "切球", "救球", "罰桿", "推桿", "手錶漏記的擊球"];
-    const col = (name, sel) => { const a = rows.filter(r => r[0] === sel), vals = [5, 6, 7, 8, 3, 2, 4].map(i => mean(a.map(r => r[i]))); return { label: name, n: a.length, top: `平均 ${fx(mean(a.map(r => r[1])), 1)} 桿`, sub: `${a.length} 洞`, p: vals.map(v => pround(v, 2)) }; };
-    const cols = [col("一般的洞（+2 以內）", false), col("爆桿的洞（+3 以上）", true)]; cols.push({ label: "爆桿洞多打的桿數", n: 1, top: "", sub: "", p: cols[0].p.map((a, i) => Math.max(pround(cols[1].p[i] - a, 2), 0)) });
-    return { id: "blowup", title: "爆桿的洞多打在哪裡", note: "每格是平均每洞打了幾桿。長桿包含進攻果嶺與過渡的擊球。推桿多數是估算值（上限 3），超出的部分會算在「手錶漏記的擊球」。不含中油短球場。", kind: "heat", data: { cols, rows: labels, xlabel: "", unit: "" },
-      table: { head: ["類別"].concat(cols.map(c => c.label)), rows: labels.map((l, i) => [l].concat(cols.map(c => c.p[i]))) } }; };
-
-  /* ---- 切球 ---- */
-  const CHIP_B = [[0, 20], [20, 30], [30, 40], [40, 60], [60, 80], [80, 100]], CHIP_ROWS = ["再 1 桿內進洞", "再 2 桿", "再 3 桿", "再 4 桿以上"];
-  const chip = D => { const roles = cfg().roles, clubs = Object.keys(roles).filter(c => roles[c] === "chip"), rows = D.S.filter(s => s.shot_type !== "PUTT" && s.shot_type != null && s.to_pin_start_m != null && clubs.includes(s.club)).map(s => [s.to_pin_start_m, D.hole(s.round_id, s.seq).strokes - s.shot_no]);
-    const cols = CHIP_B.map(([lo, hi]) => { const rem = rows.filter(([m]) => lo <= m * YD && m * YD < hi).map(([, r]) => Math.max(r, 0)), c = [cnt(rem, r => r <= 1), cnt(rem, r => r === 2), cnt(rem, r => r === 3), cnt(rem, r => r >= 4)], m = rem.length ? pround(mean(rem), 2) : null;
-      return { label: lo ? `${lo}–${hi}` : `${hi} 內`, n: rem.length, mean: m, top: rem.length ? `平均再 ${fx(m, 1)} 桿` : "", sub: `${rem.length} 桿`, p: c.map(x => rem.length ? pround(100 * x / rem.length, 1) : 0), _e: !rem.length }; });
-    const table = { head: ["離旗桿（碼）", "桿數"].concat(CHIP_ROWS, ["平均再幾桿"]), rows: cols.map(c => [c.label, c.n].concat(c.p.map(v => c._e ? v + "%" : pctS(v)), [c.mean])) }; cols.forEach(c => { delete c._e; });
-    return { id: "chip", title: "切球之後還要幾桿進洞", note: `對象是切球桿（${clubs.join("、")}）在 100 碼內的每一次擊球。「再幾桿進洞」= 該洞總桿 − 這一桿是該洞第幾筆紀錄；前面如果有沒被手錶記錄到的擊球，這個數字會偏高。每一欄的機率加總為 100%。`, kind: "heat", data: { cols, rows: CHIP_ROWS, xlabel: "切球前離旗桿（碼）" }, table }; };
-
-  /* ---- 打壞 ---- */
-  const MIS = () => cfg().MIS;
-  const fullSwing = D => { const roles = cfg().roles, rows = []; byDate(D.R).forEach(r => D.S.forEach(s => { if (s.round_id !== r.round_id || ["CHIP", "RECOVERY", "PUTT"].includes(s.shot_type) || s.shot_type == null || s.distance_yd == null || roles[s.club] !== "full") return; rows.push([r.round_id, r.date, r.course, s.club, s.distance_yd]); }));
-    const by = grp(rows, x => x[3]), med = {}; by.forEach((a, c) => { med[c] = median(a.map(x => x[4])); }); return rows.map(r => r.concat([r[4] < MIS() * med[r[3]]])); };
-  const mishit_trend = D => { const by = grp(fullSwing(D), x => x[1] + "\u0000" + x[2]), rows = [...by].sort((a, b) => a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0).map(([k, a]) => { const [d, c] = k.split("\u0000"); return { d, c, v: 100 * cnt(a, x => x[5]) / a.length, n: a.length }; }).filter(x => x.n >= 10);
-    const data = rows.map((x, i) => ({ date: x.d, course: x.c, v: pround(x.v, 1), measured: true, extra: `${x.n} 桿`, avg: avg5(rows, i, "v") }));
-    const sec = { id: "mishit-trend", title: "每場的打壞率", note: `打壞的定義：全揮桿球桿的擊球距離低於該桿整體中位數的 ${Math.trunc(MIS() * 100)}%。每場至少 10 桿全揮桿才列入。折線是最近 5 場的移動平均。`, kind: "trend", data,
-      table: { head: ["日期", "球場", "全揮桿桿數", "打壞率 %", "近 5 場平均"], rows: data.map(d => [d.date, d.course, d.extra, d.v, d.avg || ""]) }, opts: { unit: "%", step: 5, plain: true } };
-    return addTrend(sec, " 個百分點"); };
-  const mishit_club = D => { const C = cfg(), G = { [C.DRIVER]: "一號木桿", [C.FAIRWAY]: "鐵木桿" }, RL = ["一號木桿", "鐵木桿", "7 鐵到 P 桿"], q = d => `${d.slice(0, 4)} Q${Math.floor((+d.slice(5, 7) - 1) / 3) + 1}`, by = {};
-    fullSwing(D).forEach(x => { const k = q(x[1]), g = G[x[3]] || "7 鐵到 P 桿"; ((by[k] = by[k] || {})[g] = by[k][g] || []).push(x[5]); });
-    const cols = Object.keys(by).sort().map(k => { const all = [].concat(...Object.values(by[k])); return { label: k, n: all.length, top: `整體 ${fx(100 * cnt(all, b => b) / all.length, 0)}%`, sub: `${all.length} 桿`, p: RL.map(g => by[k][g] && by[k][g].length ? pround(100 * cnt(by[k][g], b => b) / by[k][g].length, 1) : 0), ns: RL.map(g => (by[k][g] || []).length), _h: RL.map(g => !!(by[k][g] && by[k][g].length)) }; });
-    const table = { head: ["季", "桿數"].concat(RL.map(g => `${g} 打壞率（桿數）`)), rows: cols.map(c => [c.label, c.n].concat(c.p.map((v, i) => `${c._h[i] ? pf(v) : v}%（${c.ns[i]}）`))) }; cols.forEach(c => { delete c._h; });
-    return { id: "mishit-club", title: "各球桿的打壞率（按季）", note: `每格是該季該球桿的打壞率（距離低於該桿中位數的 ${Math.trunc(MIS() * 100)}%）。樣本數見數字表；一格少於 20 桿時不要下結論。`, kind: "heat", data: { cols, rows: RL, xlabel: "" }, table }; };
-
-  /* 每一張至少要幾場：趨勢圖 3 場、和「最近 10 場」比的要 11 場、分布圖 3 場 */
-  const n3 = D => Math.max(0, 3 - nRounds(D)), n11 = D => Math.max(0, cfg().RECENT + 1 - nRounds(D));
-  reg("putt-holes", putt_holes, n11); reg("club-recent", club_recent, n11); reg("seq-cost", seq_cost, n3); reg("mishit-trend", mishit_trend, n3); reg("mishit-club", mishit_club, n3);
-  reg("seq-club", seq_club, n3); reg("seq-chain", seq_chain, n3); reg("chip", chip, n3); reg("score-par-dist", score_par, n3);
-  reg("length-par3", lengthSec(3, "三桿洞", [[0, 120], [120, 150], [150, 180], [180, 999]]), n3); reg("length-par4", lengthSec(4, "四桿洞", [[0, 300], [300, 330], [330, 360], [360, 400], [400, 999]]), n3);
-  reg("length-par5", lengthSec(5, "五桿洞", [[0, 430], [430, 470], [470, 510], [510, 999]]), n3); reg("blowup", blowup, n3); reg("putt-trend", plain(putt_trend, " 推"), n3); reg("putt-share", plain(putt_share, " 個百分點"), n3);
-  reg("putt-par", putt_par, n3); reg("putt-approach", putt_approach, n3); reg("putt-course", putt_course, n3);
-  LOCAL.MORE = ["putt-holes", "club-recent", "seq-cost", "mishit-trend", "mishit-club", "seq-club", "seq-chain", "chip", "chip-once", "score-par-dist", "length-par3", "length-par4", "length-par5", "blowup", "putt-trend", "putt-share", "putt-par", "putt-approach", "putt-course"];
-})();
 /* 新版：「球場」頁（rounds.section_collect，球場收集）和桿弟「依紀錄」的模型（caddie.caddie_model），在瀏覽器裡用這台裝置上的資料算。
    和 Python 同名函式逐行翻譯，tests/local_node.js 逐數字比。左右偏差（lat、cov）要沿著每一洞的路線量，這一版還用匯入檔裡 Python 算好的（mi-hist 的 cad）。 */
 (() => {
@@ -1086,11 +943,8 @@ if (typeof window !== "undefined") window.LOCAL = LOCAL;
 (() => {
   if (typeof REPORT === "undefined" || typeof LOCAL === "undefined") return;
   const MIN_CLUB = 10, MIN_ROUNDS = 3, MIN_E = 10;
-  const PAGES = { "index.html": ["rounds"], "data.html": ["club-distance", "score-trend", "handicap", "score-par", "putt-count"], "more.html": LOCAL.MORE || [], "courses.html": ["courses"] };
-  const TITLES = { rounds: "場次", "club-distance": "各球桿擊球距離（碼）", "score-trend": "總桿的變化", handicap: "差點", "score-par": "各洞型每洞平均超出標準桿幾桿", "putt-count": "推桿：18 洞裡一推、兩推、三推各幾洞", courses: "球場收集",
-    "putt-holes": "每月的推桿：18 洞裡幾洞一推、兩推、三推", "club-recent": "各球桿：最近 10 場與過去比較（碼）", "seq-cost": "一洞裡全揮桿失敗幾次與該洞成績", "mishit-trend": "每場的打壞率", "mishit-club": "各球桿的打壞率（按季）", "seq-club": "各球桿的成功與失敗（由前後擊球判斷）",
-    "seq-chain": "上一桿的結果會不會影響這一桿", chip: "切球之後還要幾桿進洞", "chip-once": "切球一次上果嶺的比例", "score-par-dist": "各洞型的成績分布", "length-par3": "三桿洞：洞長與成績", "length-par4": "四桿洞：洞長與成績", "length-par5": "五桿洞：洞長與成績",
-    blowup: "爆桿的洞多打在哪裡", "putt-trend": "每場推桿數（換算 18 洞）", "putt-share": "推桿佔總桿的比例", "putt-par": "各洞型的推桿數", "putt-approach": "上果嶺那一桿的距離與推桿數", "putt-course": "各球場的推桿數" };
+  const PAGES = { "index.html": ["rounds"], "data.html": ["club-distance", "score-trend", "score-par"], "courses.html": ["courses"] };
+  const TITLES = { rounds: "場次", "club-distance": "各球桿擊球距離（碼）", "score-trend": "總桿的變化", "score-par": "各洞型每洞平均超出標準桿幾桿", courses: "球場收集" };
 
   /* ---- 桿弟頁：依紀錄的模型換成這台裝置算的 ---- */
   const caddie = () => { const sec = (REPORT.sections || []).find(s => s.kind === "caddie"); if (!sec || !sec.model || !REPORT.cc || !REPORT.cc.cad) return;
@@ -1128,22 +982,6 @@ DRAW.lempty = (sec, host) => { const b = h("div", "lfirst l0", host); h("p", "",
   if (typeof AV !== "undefined") { const n = REPORT.avn && REPORT.avn.n; lbig(AV.button(col, "go", REPORT.page), LICO.av, AV.LABEL, n ? n + " 場真實紀錄・記一陣子之後會長這樣" : "真實紀錄・記一陣子之後會長這樣"); }
   const a = lbig(h("a", "go2", col), LICO.cad, "用桿弟記第一場", "上場時用桿弟記，成績會出現在這裡"); a.href = "caddie.html"; };
 DRAW.lmine = (sec, host) => { const b = h("div", "lfirst lmine", host), row = h("div", "lfr", b), a = h("a", "go", row, "用桿弟記你的第一場 ›"); a.href = "caddie.html"; };
-DRAW.heat = (sec, host) => {
-  const d = sec.data, W = wide(host, 560, 640), rh = 50, m = { l: 118, r: 16, t: 34, b: 62 }, H = m.t + rh * d.rows.length + m.b;
-  const cw = (W - m.l - m.r) / d.cols.length, peak = Math.max(...d.cols.flatMap(c => c.p));
-  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": sec.title }, host);
-  d.rows.forEach((r, j) => el("text", { x: m.l - 10, y: m.t + rh * (j + 0.5) + 5, "text-anchor": "end", class: "xl" }, svg, r));
-  d.cols.forEach((c, i) => { const x = m.l + cw * i;
-    el("text", { x: x + cw / 2, y: m.t - 12, "text-anchor": "middle", class: "xn" }, svg, c.n ? c.top : "");
-    c.p.forEach((v, j) => { const t = v / peak, mid = t > 0.3 && t < 0.72;
-      el("rect", { x: x + 1.5, y: m.t + rh * j + 1.5, width: cw - 3, height: rh - 3, rx: 4, fill: c.n ? heat(t) : "var(--grid)" }, svg);
-      if (c.n) el("text", { x: x + cw / 2, y: m.t + rh * (j + 0.5) + 6, "text-anchor": "middle", "font-size": 16, "font-weight": 600,
-        fill: mid ? (DARK ? "#fff" : "#0b0b0b") : "#fff", style: "font-variant-numeric:tabular-nums" }, svg, d.unit === "" ? v.toFixed(1) : Math.round(v) + "%"); });
-    el("text", { x: x + cw / 2, y: H - m.b + 20, "text-anchor": "middle", class: "xl" }, svg, c.label);
-    el("text", { x: x + cw / 2, y: H - m.b + 38, "text-anchor": "middle", class: "xn" }, svg, c.sub); });
-  el("text", { x: m.l + (W - m.l - m.r) / 2, y: H - 6, "text-anchor": "middle", class: "xn" }, svg, d.xlabel);
-};
-
 DRAW.trend = (sec, host) => {
   const d = sec.data, o = Object.assign({ unit: " 推", step: 5, line: "近 5 場平均", dot: "每一場" }, sec.opts), tr = o.trend, n = d.length;
   const W = Math.max(host.clientWidth, 320), H = 370, m = { l: 44, r: 52, t: 34, b: 40 };
@@ -1176,79 +1014,6 @@ DRAW.trend = (sec, host) => {
   host.after(lg);
 };
 
-// 堆疊直方圖：每一欄是一根 100% 的柱子，由下到上依序是各種結果（好的在下、壞的在上，藍到紅）
-DRAW.stack = (sec, host) => {
-  const d = sec.data, k = d.rows.length, W = wide(host, 560, 640), H = 400, m = { l: 44, r: 16, t: 34, b: d.xlabel ? 74 : 58 };
-  const band = (W - m.l - m.r) / d.cols.length, bw = Math.min(84, band * 0.62), ph = H - m.t - m.b, t = j => (k === 1 ? 1 : j / (k - 1));
-  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": sec.title }, host);
-  [0, 25, 50, 75, 100].forEach(v => { const yy = m.t + ph * (1 - v / 100);
-    el("line", { x1: m.l, x2: W - m.r, y1: yy, y2: yy, stroke: v ? "var(--grid)" : "var(--axis)" }, svg);
-    el("text", { x: m.l - 8, y: yy + 4, "text-anchor": "end", class: "tick" }, svg, v + "%"); });
-  d.cols.forEach((c, i) => { const cx = m.l + band * (i + 0.5); let acc = 0;
-    c.p.forEach((v, j) => { const hh = ph * v / 100, y1 = m.t + ph * (1 - acc / 100) - hh; acc += v; if (hh < 1) return;
-      el("rect", { x: cx - bw / 2, y: y1 + 1, width: bw, height: Math.max(hh - 2, 1), rx: 3, fill: heat(t(j)) }, svg);
-      if (hh >= 20) el("text", { x: cx, y: y1 + hh / 2 + 5, "text-anchor": "middle", "font-size": 14, "font-weight": 600,
-        fill: t(j) > 0.3 && t(j) < 0.72 ? (DARK ? "#fff" : "#0b0b0b") : "#fff", style: "font-variant-numeric:tabular-nums" }, svg, Math.round(v) + "%"); });
-    el("text", { x: cx, y: m.t - 12, "text-anchor": "middle", class: "xl", "font-weight": 600 }, svg, c.top);
-    el("text", { x: cx, y: m.t + ph + 20, "text-anchor": "middle", class: "xl" }, svg, c.label);
-    el("text", { x: cx, y: m.t + ph + 38, "text-anchor": "middle", class: "xn" }, svg, c.sub); });
-  if (d.xlabel) el("text", { x: m.l + (W - m.l - m.r) / 2, y: H - 8, "text-anchor": "middle", class: "xn" }, svg, d.xlabel);
-  const lg = h("div", "legend", null);
-  lg.innerHTML = d.rows.map((r, j) => `<span><svg width="14" height="14"><rect x="1" y="1" width="12" height="12" rx="3" fill="${heat(t(j))}"/></svg>${r}</span>`).reverse().join("");
-  host.after(lg);
-};
-
-// 比率直方圖：每一欄一根柱子，附 95% 信賴區間
-DRAW.rate = (sec, host) => {
-  const d = sec.data, W = wide(host, 560, 640), H = 340, m = { l: 44, r: 16, t: 34, b: 58 }, ph = H - m.t - m.b;
-  const band = (W - m.l - m.r) / d.cols.length, bw = Math.min(84, band * 0.4), y = v => m.t + ph * (1 - v / 100);
-  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": sec.title }, host);
-  [0, 25, 50, 75, 100].forEach(v => { el("line", { x1: m.l, x2: W - m.r, y1: y(v), y2: y(v), stroke: v ? "var(--grid)" : "var(--axis)" }, svg);
-    el("text", { x: m.l - 8, y: y(v) + 4, "text-anchor": "end", class: "tick" }, svg, v + "%"); });
-  el("text", { x: m.l, y: m.t - 14, class: "xl", "font-weight": 600 }, svg, d.verdict);
-  d.cols.forEach((c, i) => { const cx = m.l + band * (i + 0.5);
-    el("path", { d: `M${cx - bw / 2},${y(0)} V${y(c.v) + 4} q0,-4 4,-4 H${cx + bw / 2 - 4} q4,0 4,4 V${y(0)} z`, fill: "var(--series)" }, svg);
-    el("line", { x1: cx, x2: cx, y1: y(c.hi), y2: y(c.lo), stroke: "var(--ink)", "stroke-width": 2 }, svg);
-    [c.lo, c.hi].forEach(v => el("line", { x1: cx - 9, x2: cx + 9, y1: y(v), y2: y(v), stroke: "var(--ink)", "stroke-width": 2 }, svg));
-    el("text", { x: cx + bw / 2 + 10, y: y(c.v) + 5, class: "xl", "font-weight": 700, "font-size": 16 }, svg, Math.round(c.v) + "%");
-    el("text", { x: cx, y: m.t + ph + 20, "text-anchor": "middle", class: "xl" }, svg, c.label);
-    el("text", { x: cx, y: m.t + ph + 38, "text-anchor": "middle", class: "xn" }, svg, c.sub); });
-  const lg = h("div", "legend", null);
-  lg.innerHTML = '<span><svg width="14" height="14"><line x1="7" y1="1" x2="7" y2="13" stroke="var(--ink)" stroke-width="2"/><line x1="2" y1="1" x2="12" y2="1" stroke="var(--ink)" stroke-width="2"/><line x1="2" y1="13" x2="12" y2="13" stroke="var(--ink)" stroke-width="2"/></svg>95% 信賴區間</span>';
-  host.after(lg);
-};
-
-DRAW.compare = (sec, host) => {
-  const d = sec.data, W = wide(host, 560, 1000), H = 500, m = { l: 48, r: 20, t: 12, b: 84 };
-  const top = Math.ceil(Math.max(...d.flatMap(c => [c.old.p90, c.new.p90])) * 1.08 / 50) * 50;
-  const y = v => m.t + (H - m.t - m.b) * (1 - v / top), band = (W - m.l - m.r) / d.length, bw = Math.min(34, band * 0.16);
-  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": sec.title }, host);
-  for (let v = 0; v <= top; v += 50) { el("line", { x1: m.l, x2: W - m.r, y1: y(v), y2: y(v), stroke: v ? "var(--grid)" : "var(--axis)" }, svg);
-    el("text", { x: m.l - 8, y: y(v) + 4, "text-anchor": "end", class: "tick" }, svg, v); }
-  el("text", { x: m.l - 8, y: H - m.b + 38, "text-anchor": "end", class: "xn" }, svg, "眾數");
-  const groups = []; d.forEach((c, i) => { const g = groups[groups.length - 1]; if (g && g.name === c.group) g.to = i; else groups.push({ name: c.group, from: i, to: i }); });
-  groups.forEach((g, gi) => { const x1 = m.l + band * g.from + 8, x2 = m.l + band * (g.to + 1) - 8, yy = H - m.b + 54;
-    el("line", { x1, x2, y1: yy, y2: yy, stroke: "var(--axis)", "stroke-width": 1.5 }, svg);
-    el("text", { x: (x1 + x2) / 2, y: yy + 18, "text-anchor": "middle", class: "xl", "font-weight": 600 }, svg, g.name);
-    if (gi) el("line", { x1: x1 - 8, x2: x1 - 8, y1: m.t, y2: H - m.b, stroke: "var(--axis)", "stroke-dasharray": "3 4" }, svg); });
-  // 過去：窄而淡；最近 10 場：寬而實。不畫外框。
-  const strip = (side, cx, w, recent) => { const bins = {}; side.pts.forEach(v => { const k = Math.floor(v / BIN); bins[k] = (bins[k] || 0) + 1; });
-    const peak = Math.max(...Object.values(bins));
-    for (const k in bins) { const lo = Math.max(k * BIN, side.p10), hi = Math.min(k * BIN + BIN, side.p90); if (hi - lo < 1) continue;
-      el("rect", { x: cx - w / 2, y: y(hi) + 0.5, width: w, height: Math.max(y(lo) - y(hi) - 1, 1), rx: 2, fill: heat(bins[k] / peak), "fill-opacity": recent ? 1 : 0.6 }, svg); }
-    const ym = y(side.mode);
-    if (recent) { el("path", { d: `M${cx + w / 2 + 3},${ym} l8,-5 v10 z`, fill: "var(--ink)" }, svg);
-      el("text", { x: cx + w / 2 + 14, y: ym + 5, class: "xl", "font-weight": 700, "font-size": 14 }, svg, side.mode); }
-    else el("path", { d: `M${cx - w / 2 - 3},${ym} l-7,-4 v8 z`, fill: "var(--muted)" }, svg); };
-  d.forEach((c, i) => { const mid = m.l + band * (i + 0.5);
-    strip(c.old, mid - bw * 0.8, bw * 0.6, false); strip(c.new, mid + bw * 0.25, bw, true);
-    el("text", { x: mid, y: H - m.b + 20, "text-anchor": "middle", class: "xl" }, svg, c.club);
-    el("text", { x: mid, y: H - m.b + 38, "text-anchor": "middle", class: "xn" }, svg, `${c.old.mode} → ${c.new.mode}`); });
-  const lg = h("div", "legend", null);
-  lg.innerHTML = '<span><svg width="12" height="16"><rect x="3" y="1" width="6" height="14" rx="2" fill="var(--muted)" fill-opacity=".6"/></svg>過去（窄）</span><span><svg width="14" height="16"><rect x="1" y="1" width="12" height="14" rx="2" fill="var(--muted)"/></svg>最近 10 場（寬）</span><span><svg width="12" height="14"><path d="M1,7 l9,-5 v10 z" fill="var(--ink)"/></svg>眾數</span><span>色條涵蓋 90% 的球</span>';
-  host.after(lg);
-};
-
 // 成對直方圖：每組兩根（過去、最近 10 場），可選一條目標線。簡單就好，不在柱子裡再切段。
 DRAW.pair = (sec, host) => {
   const d = sec.data, over = d.mode === "over", W = Math.max(host.clientWidth, 320), H = 380, nar = host.clientWidth < 560, m = { l: nar ? 76 : 96, r: nar ? 6 : 16, t: 24, b: d.foot.length ? 78 : 44 }, ph = H - m.t - m.b;
@@ -1268,34 +1033,6 @@ DRAW.pair = (sec, host) => {
     (g.foot || []).forEach((t, k) => el("text", Object.assign({ x: mid, y: m.t + ph + d.foot[k][1], "text-anchor": "middle", class: "xn" }, nar ? { "font-size": 11 } : {}), svg, nar ? t.replace(/ → /, "→") : t)); });
   const lg = h("div", "legend", null), sw = (o, t) => `<span><svg width="14" height="14"><rect x="1" y="1" width="12" height="12" rx="3" fill="var(--series)" fill-opacity="${o}"/></svg>${t}</span>`;
   lg.innerHTML = sw(0.42, "過去") + sw(1, "最近 10 場") + (d.target != null ? `<span><svg width="20" height="14"><line x1="1" y1="7" x2="19" y2="7" stroke="var(--ink)" stroke-width="1.75" stroke-dasharray="5 4"/></svg>${d.targetLabel}</span>` : "") + (d.legendNote ? `<span>${d.legendNote}</span>` : "");
-  host.after(lg);
-};
-
-// 推桿：每個月三根柱子，18 洞裡一推、兩推、三推以上各幾洞
-DRAW.putts = (sec, host) => {
-  const d = sec.data, mo = d.months, n = mo.length, W = wide(host, 560, 1000), H = 400, m = { l: 48, r: 16, t: 62, b: 58 }, ph = H - m.t - m.b;
-  const top = Math.ceil(Math.max(...mo.flatMap(p => p.c)) / 3) * 3, y = v => m.t + ph * (1 - v / top);
-  const band = (W - m.l - m.r) / n, bw = Math.min(22, band * 0.24), col = [heat(0), heat(0.5), heat(1)];
-  const read = h("div", "read", host); read.textContent = " ";
-  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": sec.title }, host);
-  for (let v = 0; v <= top; v += 3) { el("line", { x1: m.l, x2: W - m.r, y1: y(v), y2: y(v), stroke: v ? "var(--grid)" : "var(--axis)" }, svg);
-    el("text", { x: m.l - 8, y: y(v) + 4, "text-anchor": "end", class: "tick" }, svg, v + " 洞"); }
-  mo.forEach((p, i) => { const mid = m.l + band * (i + 0.5), g = el("g", {}, svg);
-    p.c.forEach((v, j) => { const cx = mid + (j - 1) * (bw + 3);
-      el("path", { d: `M${cx - bw / 2},${y(0)} V${y(v) + 3} q0,-3 3,-3 H${cx + bw / 2 - 3} q3,0 3,3 V${y(0)} z`, fill: col[j] }, g);
-      el("text", { x: cx, y: y(v) - 5, "text-anchor": "middle", class: "xn" }, g, Math.round(v)); });
-    el("text", { x: mid, y: m.t + ph + 20, "text-anchor": "middle", class: "xl" }, svg, p.label);
-    el("text", { x: mid, y: m.t + ph + 38, "text-anchor": "middle", class: "xn" }, svg, `每洞 ${p.avg.toFixed(2)}`);
-    const hit = el("rect", { x: mid - band / 2, y: m.t, width: band, height: ph, fill: "transparent" }, svg);
-    hit.addEventListener("mouseenter", () => { g.setAttribute("opacity", 0.8); read.textContent = `${p.label}（${p.rounds} 場）　一推 ${p.c[0]} 洞・兩推 ${p.c[1]} 洞・三推以上 ${p.c[2]} 洞　每洞平均 ${p.avg.toFixed(2)} 推`; });
-    hit.addEventListener("mouseleave", () => { g.removeAttribute("opacity"); read.textContent = " "; }); });
-  const tr = d.trend;
-  el("text", { x: m.l, y: 20, class: "xl", "font-weight": 600 }, svg, `三推以上：每 10 場 ${tr.per10 > 0 ? "+" : ""}${tr.per10} 洞` + (tr.sig ? "" : "（未達統計顯著）"));
-  el("text", { x: W - m.r, y: 30, "text-anchor": "end", "font-size": 28, "font-weight": 700, fill: "var(--ink)", style: "font-variant-numeric:tabular-nums" }, svg, d.recent.toFixed(2));
-  el("text", { x: W - m.r - 78, y: 18, "text-anchor": "end", class: "xn" }, svg, "最近 10 場每洞平均推桿");
-  el("text", { x: W - m.r - 78, y: 35, "text-anchor": "end", class: "xn" }, svg, `目標 ${d.target.toFixed(1)} 以下，還差 ${(d.recent - d.target).toFixed(2)}`);
-  const lg = h("div", "legend", null), sw = (c, t) => `<span><svg width="14" height="14"><rect x="1" y="1" width="12" height="12" rx="3" fill="${c}"/></svg>${t}</span>`;
-  lg.innerHTML = sw(col[0], "一推") + sw(col[1], "兩推") + sw(col[2], "三推以上") + "<span>柱子高度：換算成 18 洞裡有幾洞</span>";
   host.after(lg);
 };
 
@@ -2095,7 +1832,7 @@ const MIBK = (() => {
   const nag = () => { const d = nagDue(); if (!d) return; hideNag(); nagEl = h("div", "bk-nag", document.body); nagEl.setAttribute("role", "status"); h("div", "bk-nt", nagEl, lastT() ? "已經 " + d + " 天沒備份了" : "已經 " + d + " 天沒備份了（還沒備份過）"); const row = h("div", "bk-row", nagEl), a = h("button", "bk-b go", row, "現在備份"), b = h("button", "bk-b", row, "之後再說"); a.type = b.type = "button";
     a.addEventListener("click", () => { doExport({ reason: "nag" }).then(r => { if (!r.ok) return; hideNag(); document.querySelectorAll(".bk-last").forEach(e => { e.textContent = "上次備份：" + md(lastT()); }); }); });
     b.addEventListener("click", () => { const st = state(); st.snooze = now(); setState(st); hideNag(); }); };
-  const NAG_PAGES = ["index.html", "data.html", "more.html", "courses.html", "about.html"];
+  const NAG_PAGES = ["index.html", "data.html", "courses.html", "about.html"];
   if (typeof REPORT !== "undefined" && NAG_PAGES.includes(REPORT.page)) { const go = () => { if (document.querySelector(".upd-bg") || document.hidden) { setTimeout(go, 1000); return; } try { nag(); } catch (e) {} }; setTimeout(go, 1200); }
   return { export: doExport, card, check, apply, askOnce, mergers, nag, nagDue, SKIP, keys };
 })();
@@ -2151,11 +1888,10 @@ document.getElementById("meta").textContent = REPORT.meta;
 { const t1 = document.getElementById("h1"); t1.textContent = REPORT.title; { const ic = document.createElement("img"); ic.className = "logo"; ic.src = "app/icon-192.png"; ic.alt = ""; t1.prepend(ic); } if (REPORT.ver) { const vb = h("button", "ver", t1), vSet = v => { vb.replaceChildren(); h("b", "", vb, "v" + v + " ↻"); }; vSet(REPORT.ver, REPORT.built); vb.type = "button"; vb.title = "重新載入"; vb.addEventListener("click", () => { try { sessionStorage.setItem("mi-upd", REPORT.ver); } catch (e) {} vb.textContent = "更新中…"; location.replace(location.pathname + "?r=" + Date.now() + location.hash); }); const chk = () => { if (document.hidden || !/^https?:/.test(location.protocol)) return; fetch(location.pathname + "?r=" + Date.now(), { cache: "no-store" }).then(r => r.ok ? r.text() : "").then(t => { const m = /"ver": "(\d+)"/.exec(t), md = /"built": "([^"]+)"/.exec(t); if (m && +m[1] > +REPORT.ver) { vSet(m[1]); vb.firstChild.textContent = "有新版 " + vb.firstChild.textContent; vb.classList.add("new"); } }).catch(() => {}); }; setTimeout(chk, 4000); document.addEventListener("visibilitychange", chk); } } document.title = REPORT.title;
 { const S = REPORT.sub || [], ok = k => S.some(x => x[0] === k); let last = ""; try { if (REPORT.subon) localStorage.setItem("mi-res", REPORT.subon); last = localStorage.getItem("mi-res") || ""; } catch (e) {} if (!ok(last)) last = ""; (REPORT.tabs || []).filter(t => t[2] !== "m" || matchMedia("(max-width:640px)").matches || t[0] === REPORT.page).forEach(([href, label]) => { const a = h("a", href === (REPORT.tab || REPORT.page) ? "on" : "", document.getElementById("ptabs"), label); a.href = href === "index.html" && last ? last : href; }); if (S.length && REPORT.subon) { const sw = document.createElement("div"); sw.className = "rsub"; sw.setAttribute("role", "tablist"); S.forEach(([href, label]) => { const a = h("a", href === REPORT.subon ? "on" : "", sw, label); a.href = href; if (href === REPORT.subon) a.setAttribute("aria-current", "page"); }); document.getElementById("ptabs").after(sw); } }   /* 成績＝場次／數據／球場三頁，最上面一排切換；頁籤「成績」帶到上次看的那一頁（mi-res） */
 if (matchMedia("(max-width:640px)").matches && (REPORT.tabs || []).length) { const B = document.body, nv = document.getElementById("ptabs"), gp = document.createElement("div"); gp.className = "tabgrip"; B.append(gp); B.prepend(nv); { const hd = document.querySelector(".wrap > header"); if (hd) nv.prepend(hd); } B.classList.add("tabs-top"); const th = () => B.style.setProperty("--tabh", nv.offsetHeight + "px"); th(); addEventListener("resize", th); }   /* 手機：頁籤固定在每一頁最上面，不收起來（使用者 2026-11-28） */
-{ const a = document.getElementById("link"); if (REPORT.link) { a.textContent = REPORT.link[1]; a.href = REPORT.link[0]; } else a.parentNode.style.display = "none"; }
 const main = document.getElementById("main"), nav = document.getElementById("nav");
 function render() {
   main.replaceChildren(); nav.replaceChildren();
-  const showNav = REPORT.sections.length > 6; nav.style.display = showNav ? "" : "none";   /* 圖少的頁不放目錄（數據 5 張，往下滑就看完；更多分析 19 張才需要） */
+  const showNav = REPORT.sections.length > 6; nav.style.display = showNav ? "" : "none";   /* 圖少的頁不放目錄（數據 3 張，往下滑就看完） */
   for (const sec of REPORT.sections) {
     if (showNav) { const a = h("a", "", nav, sec.short || sec.title); a.href = "#" + sec.id; }
     const s = h("section", ["roundlist", "courses", "caddie", "swing", "about", "lempty", "lmine"].includes(sec.kind) ? "solo" : "", main); s.id = sec.id;
