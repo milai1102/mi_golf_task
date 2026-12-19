@@ -66,8 +66,8 @@ async def main():
             await pg.go_back(); await pg.wait_for_timeout(500)
             ysb = await pg.evaluate("scrollY"); check("瀏覽器返回：回到列表、捲動位置一樣", "#r=" not in pg.url and abs(ysb - y0) < 60 and await pg.locator(".rpage").count() == 0, (ysb, y0, pg.url))
             await pg.goto(URL + "index.html#r=2026-12-15%7C%E7%AC%AC%E4%B8%80%7C%E6%98%8E%E7%B4%B0"); await pg.wait_for_timeout(1500)
-            check("直接開網址：停在明細、標題列只有「‹ 場次」", await pg.evaluate("()=>document.querySelector('.rseg .on')?.textContent+'|'+document.querySelector('.rpt').textContent.replace(/\\s/g,'')") == "明細|‹場次")
-            await pg.locator(".rpt button.rpb").click(); await pg.wait_for_timeout(400)
+            check("直接開網址：停在明細、卡片左上角「‹」", await pg.evaluate("()=>document.querySelector('.rseg .on')?.textContent+'|'+document.querySelector('.rpc .rcb')?.textContent") == "明細|‹")
+            await pg.locator(".rpc button.rcb").click(); await pg.wait_for_timeout(400)
             check("沒有上一頁時「‹ 場次」＝回列表", await pg.locator(".rpage").count() == 0 and await pg.locator(".rcard").first.is_visible())
         else:
             check("電腦：右欄有標題、切換列（桿弟 › 在同一排）、沒有計分卡；網址 #r=", await pg.locator(".rpane .rpt2 .rpti").count() == 1 and await pg.locator(".rpane .rsegrow a.rgo").count() == 1 and await pg.locator(".rpane .rpc, .rpane .rsc9").count() == 0 and await pg.locator(".rpane .rseg").count() == 1 and "#r=" in pg.url)
