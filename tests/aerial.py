@@ -29,7 +29,7 @@ async def main():
         await pg.evaluate(SETUP, [CI, SH]); await pg.reload(); await pg.wait_for_timeout(3500)
         s = await pg.evaluate(ST); check("沒下載：沒有切換鍵", not s['btn'], s)
         if os.environ.get('MI_SHOTS'): await pg.screenshot(path=OUT + f"aer_{SH}_{SCH}{W}_ins.png")
-        await pg.click(".cad-course"); await pg.wait_for_timeout(500)
+        await pg.click(".cad-course"); await pg.wait_for_timeout(250); await pg.click(".cad-sheet .md-course .rr-ed"); await pg.wait_for_timeout(500)
         if SH == '礁溪':
             t = await pg.evaluate("()=>document.querySelector('.cd-aer').textContent"); check("沒有每洞位置的球場：不給下載、寫原因", '用不到' in t and not await pg.locator('.cd-aer-go').count(), t)
             check("沒有頁面錯誤", not errs, errs[:2]); await b.close(); return
@@ -46,7 +46,7 @@ async def main():
         check("重新整理照記住的（插畫）", s['btn'] == ['空拍'] and s['img'] == 0, s)
         await pg.click(".cad-ph"); await pg.wait_for_timeout(1500); await pg.reload(); await pg.wait_for_timeout(3500); s = await pg.evaluate(ST)
         check("重新整理照記住的（空拍）", s['btn'] == ['插畫'] and s['img'] > 0, s)
-        await pg.click(".cad-course"); await pg.wait_for_timeout(500)
+        await pg.click(".cad-course"); await pg.wait_for_timeout(250); await pg.click(".cad-sheet .md-course .rr-ed"); await pg.wait_for_timeout(500)
         await pg.click(".cd-aer .cd-aer-del"); await pg.click(".cd-aer .cd-aer-del"); await pg.wait_for_timeout(800)
         await pg.evaluate("()=>{const o=[...document.querySelectorAll('.cad-sheet .finbar .ok')];if(o[0])o[0].click()}"); await pg.wait_for_timeout(2000)
         s = await pg.evaluate(ST); check("刪除後鍵消失、回插畫", not s['btn'] and s['img'] == 0, s)

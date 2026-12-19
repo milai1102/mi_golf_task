@@ -49,7 +49,7 @@ async def main():
         await pg.evaluate("()=>{scrollTo(0,300)}"); y0 = await pg.evaluate("scrollY")
         await pg.evaluate("()=>{const c=[...document.querySelectorAll('.rcard')].find(c=>c.getBoundingClientRect().top>150)||document.querySelector('.rcard');c.click()}"); await pg.wait_for_timeout(500)
         tabs = await pg.evaluate("()=>[...document.querySelectorAll('.rseg button')].map(x=>x.textContent.trim())")
-        check("三個頁籤：回顧、明細、開球（桿弟 › 在標題列，不在頁籤裡）", tabs[:2] == ["回顧", "明細"] and "桿弟" not in "".join(tabs) and await pg.locator(".rpt a.rpb").count() == 1, tabs)
+        check("三個頁籤：回顧、明細、開球（桿弟 › 在同一排最右邊、不在頁籤裡）", tabs[:2] == ["回顧", "明細"] and "桿弟" not in "".join(tabs) and await pg.locator(".rsegrow a.rgo").count() == 1 and await pg.locator(".rseg a").count() == 0, tabs)
         d = await pg.evaluate("()=>({scg:document.querySelectorAll('.scg,.sclg,.rdh,.rdet,.dtabs').length,on:[...document.querySelectorAll('.rseg .on')].map(x=>x.textContent.trim()),rv:!!document.querySelector('.rv'),card:!!document.querySelector('.rpc .rsc9')})")
         check("點開：標題列、計分卡、切換列、內容；預設選「回顧」", d["scg"] == 0 and d["on"] == ["回顧"] and d["rv"] and (d["card"] or W >= 900), d)
         if W < 900:
@@ -66,11 +66,11 @@ async def main():
             await pg.go_back(); await pg.wait_for_timeout(500)
             ysb = await pg.evaluate("scrollY"); check("瀏覽器返回：回到列表、捲動位置一樣", "#r=" not in pg.url and abs(ysb - y0) < 60 and await pg.locator(".rpage").count() == 0, (ysb, y0, pg.url))
             await pg.goto(URL + "index.html#r=2026-12-15%7C%E7%AC%AC%E4%B8%80%7C%E6%98%8E%E7%B4%B0"); await pg.wait_for_timeout(1500)
-            check("直接開網址：停在第一 12/15 的明細", await pg.evaluate("()=>document.querySelector('.rseg .on')?.textContent+'|'+document.querySelector('.rpti').textContent") == "明細|12/15第一")
+            check("直接開網址：停在明細、標題列只有「‹ 場次」", await pg.evaluate("()=>document.querySelector('.rseg .on')?.textContent+'|'+document.querySelector('.rpt').textContent.replace(/\\s/g,'')") == "明細|‹場次")
             await pg.locator(".rpt button.rpb").click(); await pg.wait_for_timeout(400)
             check("沒有上一頁時「‹ 場次」＝回列表", await pg.locator(".rpage").count() == 0 and await pg.locator(".rcard").first.is_visible())
         else:
-            check("電腦：右欄有標題＋桿弟 ›、切換列、沒有計分卡；網址 #r=", await pg.locator(".rpane .rpt2 a.rpb").count() == 1 and await pg.locator(".rpane .rpc, .rpane .rsc9").count() == 0 and await pg.locator(".rpane .rseg").count() == 1 and "#r=" in pg.url)
+            check("電腦：右欄有標題、切換列（桿弟 › 在同一排）、沒有計分卡；網址 #r=", await pg.locator(".rpane .rpt2 .rpti").count() == 1 and await pg.locator(".rpane .rsegrow a.rgo").count() == 1 and await pg.locator(".rpane .rpc, .rpane .rsc9").count() == 0 and await pg.locator(".rpane .rseg").count() == 1 and "#r=" in pg.url)
         await pg.goto(URL + "index.html"); await pg.wait_for_timeout(1500)
         d_ = await pg.evaluate("()=>{const c=document.querySelector('.rcard');c.click();return 1}"); await pg.wait_for_timeout(300)
         await pg.goto(URL + "index.html"); await pg.wait_for_timeout(1500)

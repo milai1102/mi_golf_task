@@ -32,6 +32,9 @@ async def label(pg): return await pg.evaluate("()=>[document.querySelector('.cad
 async def view(pg): return await pg.evaluate("()=>JSON.parse(localStorage.getItem('mi-caddie-view')||'{}').holes||{}")
 async def next_hole(pg):
     await pg.click(".cad-nb.nx"); await pg.wait_for_timeout(300); await pg.evaluate("()=>{const b=document.querySelector('.cad-msg .askb:not(.ok)');if(b)b.click()}"); await pg.wait_for_timeout(400)
+async def to_day(pg, d, short=None):
+    """過去的日子：成績「＋ 補記一場」走 #open（tests/flow.py 驗）；這裡的測試在「看作者的資料」下跑，#open 會改用預覽，所以直接寫 reopen.js 打開補記／正式那一天會寫的模式"""
+    await pg.evaluate("(d)=>{const o=JSON.parse(localStorage.getItem('mi-caddie-days')||'{}');const t=new Date().toLocaleDateString('sv');localStorage.setItem('mi-caddie-mode',JSON.stringify({day:t,mode:o[d]&&o[d].holes&&Object.keys(o[d].holes).length?'live':'post',d:d,man:true,onc:false}));sessionStorage.setItem('mi-cad-past',d);setTimeout(()=>location.reload(),0)}", d); await pg.wait_for_timeout(2000)
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()
@@ -42,8 +45,8 @@ async def main():
         await pg.reload(); await pg.wait_for_timeout(2500)
         lb = await label(pg); check("① 不在球場：最上面寫「規劃」", lb[1] == "規劃" and lb[0].startswith("楊梅") and not lb[2], lb)
         await pg.screenshot(path=O + "1a_plan_empty.png")
-        await pg.click(".cad-mode"); await pg.wait_for_timeout(300); t = await pg.inner_text(".cad-sheet"); await pg.screenshot(path=O + "1b_panel.png")
-        check("① 小面板：球場＋日期、沒有「預覽／正式／補登」可選", "換球場" in t and "今天" in t and "預覽" not in t and "正式" not in t and "補登" not in t, t[:90].replace("\n", " "))
+        await pg.click(".cad-course"); await pg.wait_for_timeout(300); t = await pg.inner_text(".cad-sheet"); await pg.screenshot(path=O + "1b_panel.png")
+        check("① 小面板：球場、球桿距離、沒有日期和「預覽／正式／補登」可選", "換球場" in t and "球桿距離" in t and "日期" not in t and "預覽" not in t and "正式" not in t and "補登" not in t, t[:90].replace("\n", " "))
         check("① 小面板：球桿距離還在", "球桿距離" in t)
         await pg.click(".cad-sheet .finbar .cxl"); await pg.wait_for_timeout(200)
         await cadlib.club(pg, "1W"); await cadlib.club(pg, "H"); await cadlib.club(pg, "A"); await pg.wait_for_timeout(300)
@@ -73,7 +76,7 @@ async def main():
         check("① 重新規劃：清掉舊的、記第一桿（只剩 1 桿、沒有成績）", len(V["楊梅|0|2"]["s"]) == 1 and V["楊梅|0|2"].get("putts") is None, V.get("楊梅|0|2"))
         # 補記：選過去的日子
         d3 = P2(TODAY - datetime.timedelta(days=3))
-        await pg.click(".cad-mode"); await pg.wait_for_timeout(200); await pg.locator(f'.cad-sheet .md-d[data-d="{d3}"]').click(); await pg.click(".cad-sheet .finbar .ok"); await pg.wait_for_timeout(500)
+        await to_day(pg, d3)
         lb = await label(pg); mm = await pg.evaluate("()=>JSON.parse(localStorage.getItem('mi-caddie-mode'))")
         check("① 補記：選過去的日期、最上面寫日期、旁邊「回到今天」", lb[2] and lb[1] == f"{TODAY.month - 0 if False else (TODAY - datetime.timedelta(days=3)).month}/{(TODAY - datetime.timedelta(days=3)).day}" and mm["mode"] == "post" and mm["d"] == d3, (lb, mm))
         await pg.screenshot(path=O + "1e_post.png")
@@ -140,7 +143,7 @@ async def main():
         await pg.evaluate("([ci,o,d])=>{localStorage.clear();localStorage.__cad_noask=1;localStorage.setItem('mi-caddie',JSON.stringify([ci,0,'"+CN+"',0,d]));localStorage.setItem('mi-caddie-view',JSON.stringify({day:d,holes:o}))}", [CJ, yv, P2(TODAY)])
         await pg.reload(); await pg.wait_for_timeout(2500)
         lb = await label(pg); print("  ⑤ 球場", lb)
-        await pg.click(".cad-mode"); await pg.wait_for_timeout(300); t = await pg.inner_text(".cad-sheet"); await pg.screenshot(path=O + "5a_btn.png")
+        await pg.click(".cad-course"); await pg.wait_for_timeout(300); t = await pg.inner_text(".cad-sheet"); await pg.screenshot(path=O + "5a_btn.png")
         check("⑤ 面板有「重置這座球場的規劃（2 洞）」", "重置這座球場的規劃（2 洞）" in t, t[:120].replace("\n", " "))
         await pg.locator(".cad-sheet .rst").click(); await pg.wait_for_timeout(200); t = await pg.inner_text(".cad-sheet"); await pg.screenshot(path=O + "5b_ask.png")
         check("⑤ 先問：其他球場不受影響＋重置／取消", "2 洞的規劃都會清掉，其他球場不受影響" in t and await pg.locator(".cad-sheet .rst-yes").count() == 1, t[:160].replace("\n", " "))
@@ -149,7 +152,7 @@ async def main():
         await pg.locator(".cad-sheet .rst").click(); await pg.locator(".cad-sheet .rst-yes").click(); await pg.wait_for_timeout(500); V = await view(pg); await pg.screenshot(path=O + "5c_done.png")
         check("⑤ 重置：CN 0 洞、楊梅還在", list(V) == ["楊梅|0|1"], list(V))
         check("⑤ 面板關了", await pg.locator(".cad-sheet .box").count() == 0)
-        await pg.click(".cad-mode"); await pg.wait_for_timeout(300); check("⑤ 再開面板：不再有重置鍵", await pg.locator(".cad-sheet .rst").count() == 0)
+        await pg.click(".cad-course"); await pg.wait_for_timeout(300); check("⑤ 再開面板：不再有重置鍵", await pg.locator(".cad-sheet .rst").count() == 0)
         await pg.click(".cad-sheet .finbar .cxl"); await pg.wait_for_timeout(200)
         await pg.click(".cad-card"); await pg.wait_for_timeout(300); t = await pg.inner_text(".cad-sheet"); check("⑤ 成績明細沒有「清空全部規劃」", "清空全部規劃" not in t)
         check("⑤ 沒有 JS 錯誤", not errs, errs); await ctx.close()
@@ -162,7 +165,7 @@ async def main():
         for _ in range(10):
             if lb[1] != '…': break
             await pg.wait_for_timeout(1500); lb = await label(pg)
-        await pg.click(".cad-mode"); await pg.wait_for_timeout(300)
+        await pg.click(".cad-course"); await pg.wait_for_timeout(300)
         check("⑤ 記錄模式：面板沒有重置鍵", lb[1] == "今天" and await pg.locator(".cad-sheet .rst").count() == 0, lb)
         await ctx.close()
         await b.close()
