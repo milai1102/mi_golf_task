@@ -30,7 +30,7 @@ def fairway_offset(s, e, meters, fairways):
     _, lo, hi = best
     return round((hi - lo) * ypp), round((lo + hi) / 2 * ypp)
 
-_LAYOUT_ZH = {"East": "東", "West": "西", "South": "南", "North": "北", "Center": "中", "Mountain": "青山", "Lake": "綠水", "Left": "左", "Right": "右"}
+_LAYOUT_ZH = {"East": "東", "West": "西", "South": "南", "North": "北", "Center": "中", "Mountain": "青山", "Lake": "綠水", "Left": "左", "Right": "右", "Arnold": "阿諾", "Palmer": "帕瑪"}
 _LAYOUT_OVERRIDE = None
 
 def layout_labels(layout):
