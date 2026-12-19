@@ -5,10 +5,10 @@
       轉成桿弟的紀錄格式放進「補登」（mi-caddie-post）：每洞的幾 ON、推桿、步數照放；有位置的桿放 GPS（f）、p 先放 [0,0]，桿弟載入球場後自己照圖框算（和 caddie.js reframeAll 同一條路），沒有位置的桿不亂放。
       這是 myrounds.js toRaw（桿弟 → 場次紀錄）的反方向，欄位定義要一致。
    ③ 重新打開的那一天記在 mi-caddie-keep，caddie.js 清 14 天以前的紀錄時跳過它；桿弟改過就照平常蓋 ed、成績頁自動換成新的那一份。打開不算修改。
-   ④ 看作者的高爾夫球資料（AV 開著）時改用預覽：轉好的洞放進預覽的紀錄（mi-caddie-view，另外存、不算成績），不碰自己的正式、補登、keep。
+   ④ 看作者的高爾夫球資料（AV 開著）時改用預覽：轉好的洞放進另一個鍵 mi-caddie-avview（另外存、不算成績；mi-caddie-view 是自己的規劃，不能蓋掉），不碰自己的正式、補登、keep、規劃。
    純函式放在 REOPEN，不碰畫面；球場對不上時回傳 msg，由桿弟寫一句訊息並停在選球場。 */
 const REOPEN = (() => {
-  const K = { keep: "mi-caddie-keep", post: "mi-caddie-post", live: "mi-caddie-shots", days: "mi-caddie-days", mode: "mi-caddie-mode", sel: "mi-caddie", start: "mi-caddie-start", combo: "mi-caddie-combo", rounds: "mi-caddie-rounds", hist: "mi-hist", view: "mi-caddie-view" };
+  const K = { keep: "mi-caddie-keep", post: "mi-caddie-post", live: "mi-caddie-shots", days: "mi-caddie-days", mode: "mi-caddie-mode", sel: "mi-caddie", start: "mi-caddie-start", combo: "mi-caddie-combo", rounds: "mi-caddie-rounds", hist: "mi-hist", view: "mi-caddie-view", av: "mi-caddie-avview" };
   const J = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k) || "null"); return v == null ? d : v; } catch (e) { return d; } };
   const put = (k, v) => { localStorage.setItem(k, JSON.stringify(v)); };
   const p2 = v => String(v).padStart(2, "0");
@@ -73,16 +73,16 @@ const REOPEN = (() => {
     if (!E) return { ok: 0, msg: `找不到球場「${short}」\n請在「設定球場」選一座` };
     const av = avOn(); let mode = av ? null : storeOf(date, short), miss = 0;
     if (av) {
-      /* 看作者的高爾夫球資料時：用預覽打開，放進預覽的紀錄（另外存、不算成績），不寫進自己的正式、補登，也不記 keep；回到原來的狀態之後自己的成績不會多出作者的場次 */
+      /* 看作者的高爾夫球資料時：用預覽打開，放進預覽的紀錄（mi-caddie-avview，另外存、不算成績），不寫進自己的正式、補登，也不記 keep；回到原來的狀態之後自己的成績不會多出作者的場次 */
       const I = ((AV.hist() || {}).rounds || {})[date + "|" + short], conv = I ? holesFromHist(E, short, date, I) : { holes: {}, miss: 0 };
-      miss = conv.miss; put(K.view, { day: todayStr(), holes: conv.holes }); mode = "view";
+      miss = conv.miss; put(K.av, { day: date, holes: conv.holes }); mode = "view";
     } else if (!mode) {
       const src = pickSource(date, short), conv = src ? (src.kind === "hist" ? holesFromHist(E, short, date, src.R) : holesFromRounds(E, short, src.R)) : { holes: {}, miss: 0 };
       miss = conv.miss; const post = J(K.post, {}) || {}, d = post[date] && post[date].holes ? post[date] : { day: date, holes: {}, from: "reopen" };
       Object.keys(conv.holes).forEach(k => { if (!d.holes[k]) d.holes[k] = conv.holes[k]; }); post[date] = d; put(K.post, post); mode = "post"; }
     if (!av) { const ks = kept(); if (!ks.includes(date)) { ks.push(date); put(K.keep, ks); } }
     /* 分區：照桿弟存的那一天裡這座球場的洞，最早記的那一個分區；從那一區的第 1 洞開始（使用者：一洞一洞切） */
-    const S = mode === "view" ? J(K.view, { holes: {} }) : mode === "live" ? (() => { const lv = J(K.live, null); return lv && lv.day === date ? lv : (J(K.days, {}) || {})[date]; })() : (J(K.post, {}) || {})[date];
+    const S = mode === "view" ? J(K.av, { holes: {} }) : mode === "live" ? (() => { const lv = J(K.live, null); return lv && lv.day === date ? lv : (J(K.days, {}) || {})[date]; })() : (J(K.post, {}) || {})[date];
     const first = {}, tOf = v => { const ts = ((v.s || []).map(x => x.t || 0)).concat(v.st || 0).filter(Boolean); return ts.length ? Math.min(...ts) : 9e15; };
     Object.entries(S.holes).forEach(([k, v]) => { const [sh, j, h] = k.split("|"); if (sh !== short || !v) return; const t = tOf(v); if (!first[j] || t < first[j].t) first[j] = { t, h }; });
     const js = Object.keys(first).map(Number).sort((a, b) => first[a].t - first[b].t); let li = js.length ? js[0] : 0, hi = 0;
