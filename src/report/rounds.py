@@ -218,3 +218,17 @@ def section_courses(con):
         out.append({"short": c["short"], "name": c["name"], "n": len(c["rounds"]), "last": c["last"], "layouts": lays, "ll": ll, "region": ("北台灣" if ll[0] > 24.5 else "中台灣" if ll[0] > 23.6 else "南台灣") if tw else ("越南河內" if 20 < ll[0] < 22 and 105 < ll[1] < 106.6 else "越南" if 8 < ll[0] < 23.5 and 102 < ll[1] < 110 else "國外") if ll else "其他"})
     note = "每一洞把歷次的擊球路線疊在同一張圖上，最近一次最清楚，越早的越淡。紅＝一號木、橘＝鐵木桿、藍＝鐵桿、細白線＝切球桿。球場輪廓是依 Garmin 地圖重新描的示意圖。"
     return {"id": "courses", "title": "打過的球場", "note": note, "kind": "courses", "data": out, "table": {"head": [], "rows": []}}
+
+
+def section_collect(con):
+    """成績→球場（球場收集）：每座打過的球場打過幾場、第一次、最近一次、最好的總桿（同類場次比：18 洞 > 短球場 > 九洞）。
+    分母（全台有幾座球場）由網頁用 REPORT.cm 算；網站在瀏覽器裡算時照 src/web/local_geo.js 的 section_collect，兩邊同一個定義。"""
+    by = {}
+    for short, course, date, st, cat in con.execute("SELECT course_short, course, date, strokes, category FROM rounds ORDER BY date, round_id"):
+        if short: by.setdefault(short, {"short": short, "name": course, "rs": []})["rs"].append((date, st, cat))
+    out = []
+    for c in by.values():
+        ds = sorted(r[0] for r in c["rs"]); cat = next((k for k in ("full_18", "short_course", "nine") if any(r[2] == k for r in c["rs"])), None)
+        ss = [r[1] for r in c["rs"] if r[2] == cat and r[1] is not None] if cat else []
+        out.append({"short": c["short"], "name": c["name"], "n": len(c["rs"]), "first": ds[0], "last": ds[-1], "best": min(ss) if ss else None})
+    return {"id": "courses", "title": "", "note": "", "kind": "courses", "data": out, "table": {"head": [], "rows": []}}

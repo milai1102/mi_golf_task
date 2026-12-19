@@ -88,17 +88,11 @@ async def main():
         first = await pg.evaluate("()=>[...document.querySelectorAll('.cpk-list .cpk-row')].filter(r=>!r.closest('h4'))[1].dataset.s") if False else None
         check("有定位：地圖上畫出藍點、名單右邊寫公里", await pg.locator(".tw-map .me .c").count() == 1 and "公里" in t)
         await pg.screenshot(path=O + "gps.png")
-        # 成績的球場頁（看作者的高爾夫球資料）：同一張台灣圖、不載外部
+        # 成績的球場頁（球場收集）：同一張台灣圖、不載外部（內容的驗證在 tests/collect.py）
         c2 = await b.new_context(viewport={"width": W, "height": 800}, device_scale_factor=1, color_scheme=SCH, timezone_id="Asia/Taipei"); await __import__("cadlib").author(c2)
         pg2 = await c2.new_page(); pg2.on("pageerror", lambda e: errs.append(str(e))); pg2.on("request", lambda r: reqs.append(r.url))
         await pg2.goto(CURL); await pg2.wait_for_timeout(2000)
-        check("成績球場頁：換成自己畫的台灣圖（縣市界、球場的點）", await pg2.locator(".cmap .ld path").count() >= 20 and await pg2.locator(".cmap .pn").count() >= 2, await pg2.locator(".cmap .pn").count())
-        sel0 = await pg2.evaluate("()=>document.querySelector('.cmap .pn.sel text')&&document.querySelector('.cmap .pn.sel text').textContent")
-        other = await pg2.evaluate("()=>{const a=[...document.querySelectorAll('.cmap .pn:not(.sel)')];return a.length?a[0].dataset.s:null}")
-        if other:
-            await pg2.evaluate("s=>document.querySelector(`.cmap .pn[data-s=\"${s}\"]`).dispatchEvent(new MouseEvent('click',{bubbles:true}))", other); await pg2.wait_for_timeout(600)
-            check("點地圖上的球場：換到那座球場的內容", await pg2.evaluate("()=>document.querySelector('.cmap .pn.sel').dataset.s") == other and other in await pg2.evaluate("()=>[...document.querySelectorAll('.fchip.on')].map(b=>b.textContent).join('|')"), other)
-        await pg2.screenshot(path=O + "courses.png")
+        check("成績球場頁：自己畫的台灣圖（縣市界、球場的點）", await pg2.locator(".cl-map .ld path").count() >= 20 and await pg2.locator(".cl-map .pn").count() >= 2, await pg2.locator(".cl-map .pn").count())
         ext = [u for u in reqs if "unpkg" in u or "openstreetmap" in u]; check("沒有載入 unpkg／OSM 圖磚", not ext, ext)
         check("沒有頁面錯誤", not errs, errs)
         await b.close()

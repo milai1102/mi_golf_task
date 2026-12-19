@@ -31,9 +31,11 @@ async def main():
         check("① 兩顆鍵", await pg.locator(".lfirst .lfc button.go").count() == 1 and await pg.locator(".lfirst .lfc a[href='caddie.html']").count() == 1)
         check("① 沒有範例卡片", await pg.locator(".rcard,.lsmp").count() == 0 and await pg.evaluate("()=>!REPORT.sections.some(s=>s.sample)"))
         await pg.screenshot(path=O + "1empty.png", full_page=False)
-        for pgname in ("data.html", "courses.html"):
+        for pgname in ("data.html",):
             await pg.goto(URL + pgname); await pg.wait_for_timeout(500)
             check(f"① {pgname} 也有同一行", await pg.locator(".lfirst p").count() == 1)
+        await pg.goto(URL + "courses.html"); await pg.wait_for_timeout(800)
+        check("① 球場頁是球場收集（0 座）、沒有那一行", await pg.locator(".cl-num b").text_content() == "0" and await pg.locator(".lfirst").count() == 0)
         before = await pg.evaluate(DUMP)
         # ②
         await pg.goto(URL + "index.html"); await pg.wait_for_timeout(500)
@@ -45,7 +47,7 @@ async def main():
         check("② 場次最下面「用桿弟記你的第一場」", await pg.locator("#mine a[href='caddie.html']").count() == 1)
         await pg.screenshot(path=O + "2av_index.png")
         if REF:
-            for pgname in ("index.html", "data.html", "more.html", "courses.html"):
+            for pgname in ("index.html", "data.html", "more.html"):
                 await pg.goto(URL + pgname); await pg.wait_for_timeout(1200)
                 got = norm(await pg.evaluate("()=>REPORT.sections")); want = norm(rep(os.path.join(REF, pgname))["sections"])
                 diff = [w.get("id") for g, w in zip(got, want) if g != w]

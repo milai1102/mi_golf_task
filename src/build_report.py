@@ -17,7 +17,7 @@ from report.coursedata import course_index, model_cad, mig_anchors, CADDIE_SRC  
 WEB = os.path.join(os.path.dirname(os.path.abspath(__file__)), "web")
 _ORDER = open(os.path.join(WEB, "ORDER"), encoding="utf-8").read().split()
 _read = lambda n: open(os.path.join(WEB, n), encoding="utf-8", newline="").read()
-_OWN = {"swing.html": "swing/", "about.html": "about/", "howto.html": "howto/", "caddie.html": "caddie/"}                           # 只有那一頁用的片段放在自己的資料夾，其他頁不帶（issue #147：原本每一頁都多載入錄影頁的 24 萬字）
+_OWN = {"swing.html": "swing/", "about.html": "about/", "howto.html": "howto/", "caddie.html": "caddie/", "courses.html": "collect/"}                           # 只有那一頁用的片段放在自己的資料夾，其他頁不帶（issue #147：原本每一頁都多載入錄影頁的 24 萬字）
 _SHARE = {"twmap/": {"caddie.html", "courses.html"}, "roundmap/": {"index.html"}}                              # 台灣地圖元件（選球場、成績的球場頁共用）：只有這兩頁帶
 _ALSO = {"about.html": {"swing/dbglog.js"}, "index.html": {"caddie/coursedata.js"}}                                       # 關於頁的除錯模式卡片要讀錄影頁的除錯紀錄（使用者 2026-12-16）
 _page = lambda fname: "".join(_read(n) for n in _ORDER if n in _ALSO.get(fname, ()) or (not any(n.startswith(d) for f, d in _OWN.items() if f != fname) and all(fname in v for d, v in _SHARE.items() if n.startswith(d))))
@@ -36,7 +36,7 @@ def main():
     pages = [("index.html", T0, MAIN, None, None),
              ("data.html", T0, DATA, ["more.html", "更多分析・另外 %d 張圖" % len(MORE)], None),
              ("more.html", T0, MORE, ["data.html", "← 回數據"], None),
-             ("courses.html", T0, [section_courses], None, None),
+             ("courses.html", T0, [section_collect], None, None),
              ("plan.html", T0, [section_plan], None, None),
              ("caddie.html", T0, [section_caddie], None, None)]
     tabs = [["index.html", "成績"], ["plan.html", "計劃"], ["caddie.html", "桿弟"]]   # 場次、數據、球場合成一個頁籤「成績」（使用者 2026-12-16），進去最上面一排切換
@@ -75,16 +75,17 @@ def main():
                 skipped.append(f"{fname}：{getattr(f, '__name__', '區塊')}（{type(e).__name__}: {e}）")
         if not secs and not LOCALP: secs = [{"id": "empty", "title": "資料還不夠", "note": "", "kind": "empty", "data": [], "table": {"head": [], "rows": []}}]
         for x in secs: x["short"] = NAV_SHORT.get(x["id"], x["title"])          # 導覽列只放簡稱，不放說明
-        report = {"abbr": ABBR, "clubs": {"driver": DRIVER, "fairway": FAIRWAY, "chip": CHIP_CLUB, "sand": SAND_CLUB}, "meta": meta, "ver": ver, "built": f"{datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8))):%m/%d %H:%M}", "title": title, "link": link, "success": SUCCESS, "recent_n": RECENT_N, "backup_days": int(CFG.get("backup_days", 7)), "sections": secs, "tabs": tabs, "tab": "index.html" if fname in RES_ON else tab, "sub": RES, "subon": RES_ON.get(fname), "page": fname, "geo": (GCAD if any(x["kind"] == "caddie" for x in secs) else GEO) if any(x["kind"] in ("roundlist", "courses", "caddie") for x in secs) else {}, "photos": PHOTOS if any(x["kind"] == "caddie" for x in secs) else {}}
+        report = {"abbr": ABBR, "clubs": {"driver": DRIVER, "fairway": FAIRWAY, "chip": CHIP_CLUB, "sand": SAND_CLUB}, "meta": meta, "ver": ver, "built": f"{datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8))):%m/%d %H:%M}", "title": title, "link": link, "success": SUCCESS, "recent_n": RECENT_N, "backup_days": int(CFG.get("backup_days", 7)), "sections": secs, "tabs": tabs, "tab": "index.html" if fname in RES_ON else tab, "sub": RES, "subon": RES_ON.get(fname), "page": fname, "geo": (GCAD if any(x["kind"] == "caddie" for x in secs) else GEO) if any(x["kind"] in ("roundlist", "caddie") for x in secs) else {}, "photos": PHOTOS if any(x["kind"] == "caddie" for x in secs) else {}}
         if CC and any(x["kind"] in ("roundlist", "caddie") for x in secs): report["cc"] = CC
         if fname in ("caddie.html", "courses.html"): report["tw"] = tw_basemap()           # 台灣地圖的底圖（縣市界，約 9 KB）：選球場和成績的球場頁
+        if fname == "courses.html": report["cm"] = [{k: c[k] for k in ("s", "nm", "co", "tn", "z", "c")} for c in (CMI or course_index([]))]   # 球場收集：全台每一座的名稱、縣市、位置（分母）；不帶分區和洞
         if LOCALP and AVN: report["avn"] = AVN
         if CADDIE_SRC == "model" and any(x["kind"] == "caddie" for x in secs): report.update(cm=CMI, geo={}, photos={}, mig=mig_anchors())   # 空拍圖不隨網站附帶：使用者在桿弟「下載空拍圖」才存到手機
         if LOCALP:
             report["local"] = 1; report["navshort"] = NAV_SHORT; TG = CFG.get("targets")
             if TG: report["targets"] = TG if isinstance(TG, dict) else {"score": PLAN_GOAL["score"], "putts": TARGET_ROUND_PUTTS, "three": PLAN_THREE, "blow": PLAN_BLOW, "over": 1.0}   # 個人目標（總桿、推桿、爆桿…）：data/config.json 的 targets，預設不開（使用者 2026-12-18：網站上不放作者個人的東西）
             if CC: report["cc"] = CC
-            if fname in ("index.html", "courses.html"): report["geo"] = GCAD             # 自己的場次可能在任何一個球場：每個球場的輪廓都帶
+            if fname == "index.html": report["geo"] = GCAD             # 自己的場次可能在任何一個球場：每個球場的輪廓都帶
         path = os.path.join(os.path.dirname(OUT), fname)
         open(path, "w", encoding="utf-8").write(_page(fname).replace("__TITLE__", title).replace("__APPNAME__", APP_NAME).replace("__DATA__", json.dumps(report, ensure_ascii=False)))
         print("已產生", path, "|", len(sections), "個區塊")

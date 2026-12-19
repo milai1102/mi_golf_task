@@ -99,13 +99,21 @@ const REOPEN = (() => {
   /* 桿弟頁一打開呼叫：網址有 #open=日期|簡稱 就處理，處理完把 # 拿掉 */
   /* 球場清單和桿弟的 sec.data 同一份順序（coursedata.js boot：索引每一座、有分區的）；要在 CD.boot 之前跑，boot 才會讀到這裡選好的球場 */
   const courses = sec => typeof CD !== "undefined" && CD.IDX && CD.IDX.length ? CD.IDX.map(CD.holder).filter(c => c.layouts.length) : (sec && sec.data) || [];
+  /* 成績 → 球場收集的小卡「在桿弟規劃 ›」帶 #course=簡稱：選好那座球場（第一個分區、第 1 洞），模式切到預覽（規劃）。不碰任何紀錄 */
+  const planCourse = (sec, short) => { const list = courses(sec), E = list.find(c => c.short === short), ci = list.indexOf(E);
+    if (!E) return { ok: 0, msg: `找不到球場「${short}」\n請在「設定球場」選一座` };
+    const L = E.layouts[0], tod = todayStr();
+    put(K.sel, [ci, 0, short, 0, tod, L.cid, L.holes[0] ? L.holes[0].h : null]); put(K.start, { day: tod, sh: short, j: 0, s: 1 }); put(K.combo, { day: tod, sh: short, f: 0, b: null }); put(K.mode, { day: tod, mode: "view", man: true, onc: false });
+    return { ok: 0, msg: "", plan: short }; };
   const run = sec => {
+    const pc = /^#course=(.+)$/.exec(location.hash || "");
+    if (pc) { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {} let v; try { v = decodeURIComponent(pc[1]); } catch (e) { return null; } try { return planCourse(sec, v); } catch (e) { return { ok: 0, msg: "打不開這座球場", err: String(e).slice(0, 120) }; } }
     let m = /^#open=(.+)$/.exec(location.hash || ""); if (!m) return null;
     try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
     let v; try { v = decodeURIComponent(m[1]); } catch (e) { return null; }
     const [date, short, lname, hole] = v.split("|"); if (!/^\d{4}-\d\d-\d\d$/.test(date || "") || !short) return null;
     try { const r = open(courses(sec), date, short, lname, hole); r.date = date; r.short = short; return r; } catch (e) { return { ok: 0, msg: "打不開這一場", err: String(e).slice(0, 120) }; } };
-  const api = { last: null, run, open, kept, holesFromRounds, holesFromHist, pickSource };
+  const api = { last: null, run, open, planCourse, kept, holesFromRounds, holesFromHist, pickSource };
   /* 包在 coursedata.js 的 boot 外面：先處理 #open，再讓 boot 讀上次選的球場 */
   if (typeof DRAW !== "undefined" && DRAW.caddie) { const _prev = DRAW.caddie; DRAW.caddie = (sec, host) => { try { api.last = run(sec); } catch (e) { api.last = null; } _prev(sec, host); }; }
   return api;
