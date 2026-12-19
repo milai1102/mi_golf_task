@@ -1,6 +1,6 @@
 # 場次頁和桿弟最上面的整理（使用者 2026-12-19）：
-# (a) 場次頁「桿弟 ›」在「回顧｜明細｜開球」那排最右邊（和分段切換同一排、同高）；手機標題列只有「‹ 場次」，沒有日期球場；電腦右欄保留日期球場。
-# (b) 場次列表最上面「＋ 補記一場」：選 12/10＋楊梅 → 桿弟是 12/10、楊梅、空白一場；看作者資料時不出現。
+# (a) 場次頁「桿弟 ›」在「成績單｜回顧｜明細｜開球」那排最右邊（和分段切換同一排、同高）；手機沒有標題列、卡片沒有「‹」，預設成績單；電腦右欄保留日期球場、沒有成績單。
+# (b) 補記在桿弟「球場▾」面板的「補記過去的一場 ›」（場次列表沒有補記鍵）：選日期＋楊梅 → 桿弟是那一天、楊梅、空白一場，沒有「‹ 成績」；看作者資料時不出現。
 # (c) 桿弟最上面：日期在最前面、純顯示（點了沒反應）、球場▾ 開「球場」面板，面板沒有日期。
 # 用法：FLOW_URL=http://127.0.0.1:埠/reports/ python3 tests/flow.py [dark|light] [寬度]　截圖在 /tmp/golf_tests/flow_*
 import asyncio, datetime, json, os, re, sys
@@ -36,22 +36,24 @@ async def main():
         ctx, pg, errs = await ctx_pg(b)
         await pg.goto(BASE + "index.html"); await pg.evaluate("([d,days])=>{localStorage.clear();localStorage.setItem('mi-caddie-days',JSON.stringify({[d]:days}));localStorage.setItem('mi-caddie-saved',JSON.stringify({[d+'|楊梅']:'x'}))}", [d5, to_phone(r)]); await pg.reload()
         await pg.wait_for_selector('#rounds .rlist .rcard'); await pg.wait_for_timeout(400)
-        # (b) 補記一場
-        _r = await pg.evaluate("()=>{const m=document.querySelector('#rounds .rlist .rmonth'),b=m.querySelector('.radd');const bb=b.getBoundingClientRect(),mb=m.getBoundingClientRect();return [document.querySelectorAll('.radd').length,bb.height,bb.right,mb.right,mb.height]}"); check("(b) 補記鍵在第一個月份標題右邊、不佔一排、只有一顆", _r[0] == 1 and _r[1] >= 44 and _r[2] <= _r[3] + 1 and _r[4] < 36, _r)
-        y1 = await pg.evaluate("document.querySelector('#rounds .rlist .rcard').getBoundingClientRect().top"); await pg.evaluate("document.querySelector('.radd').remove()"); y2 = await pg.evaluate("document.querySelector('#rounds .rlist .rcard').getBoundingClientRect().top"); check("(b) 有沒有補記鍵，第一張卡片的位置一樣", abs(y1 - y2) < 0.5, (y1, y2)); await pg.reload(); await pg.wait_for_selector('#rounds .rlist .rcard'); await pg.wait_for_timeout(400)
+        # (b) 補記一場：場次列表沒有補記鍵，在桿弟「球場▾」面板
+        check("(b) 場次列表沒有補記鍵", await pg.locator(".radd").count() == 0 and "補記" not in await pg.inner_text("#rounds"))
         await pg.screenshot(path=O + "list.png")
-        await pg.click(".radd"); await pg.wait_for_selector(".cad-sheet .md-days"); await pg.wait_for_timeout(300); await pg.screenshot(path=O + "add.png")
-        t = await pg.inner_text(".cad-sheet"); check("(b) 補記面板：日期＋球場＋確認", "日期" in t and "昨天" in t and "確認" in t and "球場" in t, t)
+        await pg.goto(BASE + "caddie.html"); await pg.wait_for_selector(".cad-course"); await pg.wait_for_timeout(2500)
+        await pg.click(".cad-course"); await pg.wait_for_timeout(300); check("(b) 球場面板有「補記過去的一場 ›」", (await pg.locator(".md-addp").inner_text()).strip() == "補記過去的一場 ›")
+        await pg.click(".md-addp"); await pg.wait_for_selector(".cad-sheet .md-days"); await pg.wait_for_timeout(300); await pg.screenshot(path=O + "add.png")
+        t = await pg.inner_text(".cad-sheet:has(.md-days)"); check("(b) 補記面板：日期＋球場＋確認", "日期" in t and "昨天" in t and "確認" in t and "球場" in t, t)
         y = ago(9); await pg.evaluate("(v)=>{const i=document.querySelector('.cad-sheet .md-in');i.value=v;i.dispatchEvent(new Event('change',{bubbles:true}))}", ago(9))
         check("(b) 其他日期選得到", await pg.evaluate("(v)=>!document.querySelector('.cad-sheet .md-d.on')&&true", y))
         await pg.click(".cad-sheet .md-course .rr-ed"); await pg.wait_for_selector(".cad-sheet .cpk"); await pg.wait_for_timeout(500); await pg.screenshot(path=O + "pick.png")
         await pg.fill(".cad-sheet .cpk-q", "楊梅"); await pg.wait_for_timeout(300)
         await pg.evaluate("()=>{const r=[...document.querySelectorAll('.cad-sheet .cpk-list .tap, .cad-sheet .cpk-list [class*=row]')].find(x=>x.textContent.includes('楊梅'));r.click()}"); await pg.wait_for_timeout(400)
-        t = await pg.inner_text(".cad-sheet .md-course"); check("(b) 選到楊梅", "楊梅" in t, t)
-        await pg.click(".cad-sheet .finbar .ok"); await pg.wait_for_timeout(4000)
+        t = await pg.inner_text(".cad-sheet:has(.md-days) .md-course"); check("(b) 選到楊梅", "楊梅" in t, t)
+        await pg.click(".cad-sheet:has(.md-days) .finbar .ok"); await pg.wait_for_timeout(4000)
         st = await pg.evaluate("()=>({m:JSON.parse(localStorage.getItem('mi-caddie-mode')),sel:JSON.parse(localStorage.getItem('mi-caddie')),post:JSON.parse(localStorage.getItem('mi-caddie-post')||'{}'),mode:document.querySelector('.cad-mode').textContent,u:location.href})")
         check("(b) 桿弟：補登、日期是選的那天、楊梅、空白", st["m"]["d"] == y and st["m"]["mode"] == "post" and st["sel"][2] == "楊梅" and not st["post"].get(y, {}).get("holes") and "#" not in st["u"], st)
         check("(c) 日期鍵顯示過去的日子（橘色）", st["mode"].strip() == f"{int(y[5:7])}/{int(y[8:])}" and "past" in await pg.get_attribute(".cad-mode", "class"), st["mode"])
+        check("(b) 從桿弟補記：沒有「‹ 成績」、有「回到今天」", await pg.evaluate("()=>{const bk=document.querySelector('.cad-back'),td=document.querySelector('.cad-today');return (!bk||bk.hidden)&&td&&!td.hidden}"))
         await pg.screenshot(path=O + "cad_past.png")
         # (c) 日期鍵純顯示、球場面板
         await pg.click(".cad-mode", force=True, timeout=1500) if False else None
@@ -75,10 +77,10 @@ async def main():
             await pg.goto(BASE + "index.html"); await pg.evaluate("([d,days])=>{localStorage.clear();localStorage.setItem('mi-caddie-days',JSON.stringify({[d]:days}));localStorage.setItem('mi-caddie-saved',JSON.stringify({[d+'|楊梅']:'x'}))}", [d5, to_phone(r)]); await pg.reload()
             await pg.wait_for_selector('#rounds .rlist .rcard'); await pg.wait_for_timeout(300)
             if w < 900: await pg.click('#rounds .rlist .rcard'); await pg.wait_for_timeout(400)
-            a = await pg.evaluate("()=>{const q=s=>{const e=document.querySelector(s);return e&&e.getBoundingClientRect()};const g=q('.rgo'),sg=q('.rseg');const t=document.querySelector('.rpt');const cb=q('.rpc .rcb');return {cb:cb&&[cb.width,cb.height],cbt:document.querySelector('.rpc .rttl')?.textContent,go:g&&[g.left,g.right,g.top,g.height],seg:sg&&[sg.left,sg.right,sg.top,sg.height],vw:innerWidth,title:t?t.textContent.replace(/\\s+/g,''):null,old:!!document.querySelector('.rpt a')}}")
+            a = await pg.evaluate("()=>{const q=s=>{const e=document.querySelector(s);return e&&e.getBoundingClientRect()};const g=q('.rgo'),sg=q('.rseg');const t=document.querySelector('.rpt');return {cb:document.querySelectorAll('.rcb').length,on:document.querySelector('.rseg .on')?.textContent,first:document.querySelector('.rseg button')?.textContent,prev:document.querySelector('.rpage')&&document.querySelector('.rpage').firstElementChild.className,go:g&&[g.left,g.right,g.top,g.height],seg:sg&&[sg.left,sg.right,sg.top,sg.height],vw:innerWidth,title:t?t.textContent.replace(/\\s+/g,''):null,old:!!document.querySelector('.rpt a')}}")
             ok1 = a["go"] and a["seg"] and a["seg"][1] <= a["go"][0] and abs(a["go"][2] - a["seg"][2]) < 1 and abs(a["go"][3] - a["seg"][3]) < 1 and a["go"][1] <= a["vw"] + 0.5
             check(f"(a) {w}：「桿弟 ›」在分段切換同一排最右邊、同高", ok1, a)
-            if w < 900: check(f"(a) {w}：沒有獨立返回那排，‹ 在卡片裡、至少 44x44", a["title"] is None and a["cb"] and a["cb"][0] >= 44 and a["cb"][1] >= 44 and a["cbt"].startswith("‹"), a)
+            if w < 900: check(f"(a) {w}：沒有標題列、沒有「‹」；切換列直接在「場次｜數據｜球場」下面，第一個「成績單」、預設選它", a["title"] is None and a["cb"] == 0 and a["first"] == "成績單" and a["on"] == "成績單" and a["prev"] == "rsegrow", a)
             else: check(f"(a) {w}：右欄保留日期球場標題", a["title"] and "楊梅" in a["title"], a)
             await pg.screenshot(path=O + f"round_{w}.png")
             href = await pg.get_attribute(".rgo", "href"); check(f"(a) {w}：桿弟鍵連到 #open", "caddie.html#open=" in href, href)
@@ -86,7 +88,9 @@ async def main():
         # 看作者資料：沒有「＋ 補記一場」
         ctx, pg, errs = await ctx_pg(b)
         await pg.goto(BASE + "index.html"); await pg.evaluate("()=>localStorage.clear()"); await pg.reload(); await pg.wait_for_selector(".lfirst button.go"); await pg.click(".lfirst button.go"); await pg.wait_for_selector('#rounds .rlist .rcard', timeout=20000); await pg.wait_for_timeout(500)
-        check("(b) 看作者資料（範例）時沒有「＋ 補記一場」", await pg.locator(".radd").count() == 0)
+        await pg.goto(BASE + "caddie.html"); await pg.wait_for_selector(".cad-course"); await pg.wait_for_timeout(2500); await pg.click(".cad-course"); await pg.wait_for_timeout(300)
+        check("(b) 看作者資料（範例）時桿弟沒有「補記過去的一場」", await pg.locator(".md-addp").count() == 0 and await pg.locator(".md-course").count() == 1)
+        await pg.goto(BASE + "index.html"); await pg.wait_for_selector('#rounds .rlist .rcard', timeout=20000); await pg.wait_for_timeout(500)
         # (d) 第 11 場起縮成一行；場次頁保留「場次｜數據｜球場」，位置和列表一樣，點「場次」回列表
         nrow = await pg.locator("#rounds .rlist .rcard").count(); nfull = await pg.locator("#rounds .rlist .rcard:not(.rrow)").count(); rows = await pg.locator("#rounds .rlist .rrow").count()
         check("(d) 完整卡片 10 張、其餘一行", nfull == 10 and rows == nrow - 10 and rows > 0, (nrow, nfull, rows))

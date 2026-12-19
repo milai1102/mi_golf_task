@@ -35,7 +35,7 @@ def to_phone(r):
         holes[f"{r['course_short']}|{li}|{h}"] = {"on": v["on"], "putts": v["putts"], "s": s, **({"steps": v["steps"]} if v.get("steps") is not None else {}), **({"st": v["st"]} if v.get("st") else {})}
     return {"day": r["date"], "holes": holes}
 
-SHORTS = "()=>[...document.querySelectorAll('#rounds .rlist .rcard')].map(c=>[c.querySelector('.rdate').textContent,+c.querySelector('.rtot b').textContent,c.querySelector('.rstk b').textContent])"
+SHORTS = "()=>[...document.querySelectorAll('#rounds .rlist .rcard')].map(c=>[c.querySelector('.rdate').textContent,+c.querySelector('.rtot b').textContent,([...c.querySelectorAll('.rsum .mid > div')].find(x=>x.textContent.startsWith('推桿'))||{textContent:'推桿 —'}).textContent.replace('推桿','').trim()])"
 async def card_open(pg):
     await pg.wait_for_selector('#rounds .rlist .rcard'); await pg.wait_for_timeout(300)
     await pg.click('#rounds .rlist .rcard'); await pg.wait_for_timeout(300)
@@ -181,8 +181,8 @@ async def main():
         await pg.click('.cad-back'); await pg.wait_for_timeout(800)
         u = await pg.evaluate("()=>location.pathname.split('/').pop()+location.hash")
         check("(f) 「‹ 成績」回到 index.html#r=日期|球場|回顧（場次明細自己的一頁）", u.startswith("index.html#r=") and urllib.parse.unquote(u) == "index.html#r=%s|楊梅|回顧" % d6 and "%7C" in u, u)
-        await pg.wait_for_timeout(1200); lp = await pg.evaluate("()=>[!!document.querySelector('.rpage'),document.querySelector('.rseg .on')&&document.querySelector('.rseg .on').textContent,document.querySelector('.rpc')&&document.querySelector('.rpc').textContent]")
-        check("(f) 落在場次自己的一頁、頁籤是「回顧」、計分卡是這一場", lp[0] and lp[1] == "回顧" and "楊梅" in lp[2], lp)
+        await pg.wait_for_timeout(1200); lp = await pg.evaluate("()=>[!!document.querySelector('.rpage'),document.querySelector('.rseg .on')&&document.querySelector('.rseg .on').textContent,decodeURIComponent(location.hash)]")
+        check("(f) 落在場次自己的一頁、頁籤是「回顧」、是這一場", lp[0] and lp[1] == "回顧" and "楊梅" in lp[2], lp)
         check("(f) 沒有 JS 錯誤", not errs, errs); await ctx.close()
         await b.close()
     print("全部通過" if all(ok) else f"有 {ok.count(False)} 項沒過")
