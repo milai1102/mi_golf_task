@@ -21,7 +21,6 @@ DRAW.roundlist = (sec0, host) => {
       h("td", dv >= 3 ? "bad" : dv === 2 ? "dbl2" : dv <= 0 ? "good" : "", tr, dv > 0 ? "+" + dv : dv === 0 ? "E" : dv);
       if (r.holes.length > 9 && (i % 9 === 8 || i === r.holes.length - 1)) { const k = i - i % 9, part = r.holes.slice(k, i + 1), t2 = h("tr", "tot nine", tb), nm = h("td", "", t2, r.parts && r.parts[k] ? r.parts[k] : part[0] ? nineLab(part[0][0], part[part.length - 1][0]) : ""); nm.colSpan = 3; nm.style.textAlign = "left"; { const m = mistOf(part), mc = h("td", "shots", t2); if (m.n && r.site) h("b", "mist", mc, m.txt); }
         h("td", "", t2, part.every(x => x[8] != null) ? part.reduce((a, x) => a + x[8], 0) : ""); h("td", "", t2, part.every(x => x[4] != null) ? part.reduce((a, x) => a + x[4], 0) : ""); h("td", "", t2, part.reduce((a, x) => a + x[6], 0)); h("td", "", t2, ""); } });
-    h("p", "note", box, "桿數的記號和上面的計分卡一樣：圓圈＝Birdie、黃框＝Bogey、紅雙框＝Double、紅底＝+3 以上（整列淡紅）；推桿紅字＝三推以上　紅框＝失誤：罰桿（下水、OB）、打壞（一號木不到常態七成；鐵桿、鐵木桿不到正常距離的九成）、切不上（切了還要再打一桿）；三推以上另外算　？＝沒記到的一桿　ON＝幾桿上果嶺　每一桿的位置和距離到桿弟看");
     return box; };
   const T = sec.targets || {}, full = r => r.cat === "full";
   const FLAT = 2, FULL = sec.data.filter(full), F5 = FULL.slice(0, 5), AVG5 = F5.length ? F5.reduce((a, r) => a + r.strokes, 0) / F5.length : null;
@@ -61,7 +60,7 @@ DRAW.roundlist = (sec0, host) => {
     pg.append(titleBar(r, true), c, d.row, d.panel); };
   const draw = () => { list.replaceChildren(); if (pane) pane.replaceChildren();
     const rows = sec.data; let month = "";
-    const pick = (r, c) => { if (WIDE) { list.querySelectorAll(".rcard.on").forEach(x => x.classList.remove("on")); c.classList.add("on"); sel = r; pane.replaceChildren(); const d = detail(r, tabNow, t => { tabNow = t; history.replaceState(null, "", keyOf(r, t)); }); pane.append(titleBar(r, false), sheet(r), d.row, d.panel); history.replaceState(null, "", keyOf(r, tabNow)); pane.scrollTop = 0; return; }
+    const pick = (r, c) => { if (WIDE) { list.querySelectorAll(".rcard.on").forEach(x => x.classList.remove("on")); c.classList.add("on"); sel = r; pane.replaceChildren(); const d = detail(r, tabNow, t => { tabNow = t; history.replaceState(null, "", keyOf(r, t)); }); pane.append(titleBar(r, false), d.row, d.panel); history.replaceState(null, "", keyOf(r, tabNow)); pane.scrollTop = 0; return; }
       history.replaceState({ y: scrollY }, "", location.pathname + location.search); history.pushState({ rp: 1 }, "", keyOf(r)); showPage(r, "回顧"); scrollTo(0, 0); };
     rows.forEach(r => { const m = r.date.slice(0, 7); if (m !== month) { month = m; h("div", "rmonth", list, m.slice(0, 4) + " 年 " + (+m.slice(5)) + " 月"); }
       const c = cardEl(r); list.appendChild(c); c.addEventListener("click", () => pick(r, c));

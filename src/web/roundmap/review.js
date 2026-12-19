@@ -32,10 +32,12 @@ const RVW = (() => {
     top.push({ title: "其他 " + rest.reduce((a, g) => a + g.n, 0) + " 次", sub: rest.map(g => g.title.replace(/ \d+ 次$/, "")).join("、"), holes: hs.sort((a, b) => a.i - b.i), n: rest.reduce((a, g) => a + g.n, 0), k: "其他" }); return top; };
   /* 結論一句：失誤幾次、和平常比、多最多的是哪一類 */
   const verdict = (c, U, F, gs) => { const tot = F.length; if (!tot) return "這一場沒有失誤。"; if (!U) return `這場失誤 ${tot} 次，最多的是${gs[0].title.replace(/ \d+ 次$/, "")}。`;
-    const ut = U.u.reduce((a, b) => a + b, 0), d = tot - ut; if (Math.abs(d) < 1) return `失誤 ${tot} 次，和平常差不多。`;
-    if (d < 0) return `失誤 ${tot} 次，比平常少 ${Math.round(-d)} 次。`;
-    const k = c.map((v, i) => v - U.u[i]).reduce((m, v, i, a) => v > a[m] ? i : m, 0);
-    return `失誤 ${tot} 次，比平常多 ${Math.round(d)} 次，主要多在${KINDS[k]}（${c[k]} 次，平常 ${fmtU(U.u[k])} 次）。`; };
+    const ut = U.u.reduce((a, b) => a + b, 0), d = tot - ut, ex = c.map((v, i) => v - U.u[i]), k = ex.reduce((m, v, i, a) => v > a[m] ? i : m, 0);
+    if (d >= 1) return `失誤 ${tot} 次，比平常多 ${Math.round(d)} 次，主要多在${KINDS[k]}（${c[k]} 次，平常 ${fmtU(U.u[k])} 次）。`;
+    const head = Math.abs(d) < 1 ? `失誤 ${tot} 次，和平常差不多` : `失誤 ${tot} 次，比平常少 ${Math.round(-d)} 次`;
+    if (ex[k] < 2) return head + "。";
+    const dbl = U.u[k] > 0 && Math.abs(c[k] / U.u[k] - 2) < 0.1;
+    return `${head}，但${KINDS[k]}多了${dbl ? "一倍" : " " + Math.round(ex[k]) + " 次"}（${c[k]} 次，平常 ${fmtU(U.u[k])} 次）。`; };
   const hrefOf = (r, D, i) => { const R = D && i != null && roundOf(D, r), hh = R && D.hole(R.round_id, i + 1); return "caddie.html#open=" + encodeURIComponent([r.date, r.short].concat(hh ? [hh.layout, hh.hole] : []).join("|")); };
   const draw = (r, p, all) => { const D = LOCAL.db(), box = h("div", "rv", p), F = fails(r, D), gs = groups(F, r), c = counts(r), U = usual(r, all); api.last = { counts: c, usual: U && U.u, n: U && U.n };
     h("div", "rvsum", box, verdict(c, U, F, gs));

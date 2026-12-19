@@ -11,7 +11,7 @@ R0 = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + "/"
 URL = os.environ.get("RV_URL", "http://127.0.0.1:8793/reports/")
 SCH = sys.argv[1] if len(sys.argv) > 1 else "light"; W = int(sys.argv[2]) if len(sys.argv) > 2 else 393
 OUT = sys.argv[3] if len(sys.argv) > 3 else "/tmp/golf_tests"; os.makedirs(OUT, exist_ok=True)
-ROUNDS = [("揚昇", "2026-12-18"), ("第一", "2026-12-15")]
+ROUNDS = [("揚昇", "2026-12-18"), ("第一", "2026-12-15"), ("楊梅", "2026-12-01")]
 ok = []
 def check(n, c, x=""): ok.append(bool(c)); print(("OK  " if c else "BAD ") + n, "" if c else x)
 AD = json.load(open(R0 + "reports/author_data.json"))
@@ -70,7 +70,7 @@ async def main():
             await pg.locator(".rpt button.rpb").click(); await pg.wait_for_timeout(400)
             check("沒有上一頁時「‹ 場次」＝回列表", await pg.locator(".rpage").count() == 0 and await pg.locator(".rcard").first.is_visible())
         else:
-            check("電腦：右欄有標題＋桿弟 ›、計分卡、切換列；網址 #r=", await pg.locator(".rpane .rpt2 a.rpb").count() == 1 and await pg.locator(".rpane .rpc").count() == 1 and "#r=" in pg.url)
+            check("電腦：右欄有標題＋桿弟 ›、切換列、沒有計分卡；網址 #r=", await pg.locator(".rpane .rpt2 a.rpb").count() == 1 and await pg.locator(".rpane .rpc, .rpane .rsc9").count() == 0 and await pg.locator(".rpane .rseg").count() == 1 and "#r=" in pg.url)
         await pg.goto(URL + "index.html"); await pg.wait_for_timeout(1500)
         d_ = await pg.evaluate("()=>{const c=document.querySelector('.rcard');c.click();return 1}"); await pg.wait_for_timeout(300)
         await pg.goto(URL + "index.html"); await pg.wait_for_timeout(1500)
@@ -92,11 +92,11 @@ async def main():
                 fu = lambda v: str(round(v, 1)) if v < 1 else str(int(v + 0.5))
                 check(f"{tag} ② 平常＝以前同類型場次的平均 {[round(v, 2) for v in us]}", [c["u"] for c in cells] == ["平常 " + fu(v) for v in us], (cells, us))
                 check(f"{tag} ② 比平常多 1 以上紅、少 1 以上綠、其他一般", all(c["cls"] == ("ls" if n - u >= 1 else "sv" if n - u <= -1 else "") for c, n, u in zip(cells, cn, us)), cells)
-                tot, ut = sum(cn), sum(us); d_ = tot - ut
-                if d_ >= 1:
-                    k = max(range(4), key=lambda k: cn[k] - us[k]); want = f"失誤 {tot} 次，比平常多 {int(d_ + 0.5)} 次，主要多在{['打壞', '切不上', '三推', '罰桿'][k]}（{cn[k]} 次，平常 {fu(us[k])} 次）。"
-                elif d_ <= -1: want = f"失誤 {tot} 次，比平常少 {int(-d_ + 0.5)} 次。"
-                else: want = f"失誤 {tot} 次，和平常差不多。"
+                tot, ut = sum(cn), sum(us); d_ = tot - ut; ex = [a - b for a, b in zip(cn, us)]; k = max(range(4), key=lambda k: ex[k]); N = ['打壞', '切不上', '三推', '罰桿']
+                if d_ >= 1: want = f"失誤 {tot} 次，比平常多 {int(d_ + 0.5)} 次，主要多在{N[k]}（{cn[k]} 次，平常 {fu(us[k])} 次）。"
+                else:
+                    want = f"失誤 {tot} 次，和平常差不多" if abs(d_) < 1 else f"失誤 {tot} 次，比平常少 {int(-d_ + 0.5)} 次"
+                    want += (f"，但{N[k]}多了{'一倍' if us[k] > 0 and abs(cn[k] / us[k] - 2) < 0.1 else ' %d 次' % int(ex[k] + 0.5)}（{cn[k]} 次，平常 {fu(us[k])} 次）。" if ex[k] >= 2 else "。")
                 check(f"{tag} ② 結論句：{want}", sm == want, sm)
             check(f"{tag} ② 「多花的桿數」拿掉了", "桿）" not in sm and await pg.locator(".rv .rvg small:has-text('球')").count() == 0)
             await pg.locator(".rv .rvr2").nth(0).click(); await pg.wait_for_timeout(200)

@@ -194,5 +194,4 @@ body.rpg .rsub,body.rpg #main>section:not(#rounds),body.rpg #rounds>h2,body.rpg 
 .rpc{cursor:default}.rpc:hover{border-color:var(--border)}
 .rsegrow{position:sticky;top:var(--tabh,0px);z-index:5;background:var(--page);padding:8px 0;margin-bottom:4px}.rpane .rsegrow{background:var(--surface);top:0}
 .rseg{display:flex;gap:4px;padding:4px;border:1px solid var(--border);border-radius:var(--r);background:var(--surface)}.rseg button{flex:1;height:var(--seg-h);border:0;border-radius:var(--r-in);background:none;font:inherit;font-size:16px;font-weight:700;color:var(--ink2);cursor:pointer}.rseg button.on{background:var(--sel-bg);color:var(--sel-ink);font-weight:800}.rpane .rseg{max-width:440px;background:var(--page)}
-.rpane .rpc{background:var(--page)}
 .rpage>.panel{min-height:calc(100vh - var(--tabh,0px) - 90px)}
