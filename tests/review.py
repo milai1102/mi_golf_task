@@ -71,6 +71,9 @@ async def main():
             sg = await pg.evaluate("()=>RVW.last")
             if sg:
                 check(f"{tag} ② 四條橫條、各自寫幾桿", await pg.locator(".rv .rvg").count() == 4 and await pg.locator(".rv .rvv small").count() == 4)
+                ttl = await pg.locator(".rv .rvh").nth(1).inner_text(); tt = sg["strokes"] - sg["exp"]
+                check(f"{tag} ② 標題寫「和作者的平均比，這場{'少' if tt < 0 else '多'} {abs(tt):.1f} 桿」（自己的表、看作者資料）", f"和作者的平均比，這場{'少' if tt < 0 else '多'} {abs(tt):.1f} 桿" in ttl, ttl)
+                print("   四類", [round(v, 2) for v in sg["cat"]], "合計", round(sum(sg["cat"]), 2), "果嶺基準", sg.get("green"))
                 tot = sum(sg["cat"]); check(f"{tag} ② 四類加起來＝{sg['strokes']} 桿 − 期望 {sg['exp']:.2f}", abs(tot - (sg["strokes"] - sg["exp"])) < 1e-6, (tot, sg["strokes"], sg["exp"]))
             else: check(f"{tag} ② 沒有位置的場次不畫這一塊", await pg.locator(".rv .rvg").count() == 0)
             n_cl = await pg.locator(".rv .rvd").count(); none = await pg.locator(".rv .rvnone").count()
@@ -112,6 +115,7 @@ async def main():
             got = await pg.evaluate("()=>RVW.last"); want = expect_sg(f"{date}|{short}")
             check(f"{tag} ② 一般球友的表：{want['used']} 洞用到、四類和 Python 另外算的一樣 " + "、".join(f"{c}{v:.2f}" for c, v in zip(CAT_N, want["cat"])),
                   got and got["used"] == want["used"] and not got["own"] and all(abs(a - c) < 0.01 for a, c in zip(got["cat"], want["cat"])), (got, want))
+            check(f"{tag} ② 一般球友的表：四類加起來＝這些洞的總桿 {want['strokes']} − 期望 {want['exp']:.2f}，標題也寫出來", got and abs(sum(got["cat"]) - (want["strokes"] - want["exp"])) < 0.01 and abs(got["exp"] - want["exp"]) < 0.01 and "和一般球友比，這場" in await pg.locator(".rv .rvh").nth(1).inner_text(), got)
             await pg.goto(URL + "index.html"); await pg.wait_for_timeout(1200)
         check("沒有 JS 錯誤", not errs, errs[:3])
         await b.close()

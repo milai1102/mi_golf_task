@@ -17,7 +17,7 @@ const RVW = (() => {
   const roundOf = (D, r) => D.R.find(x => x.date === r.date && x.course_short === r.short) || null;
   /* 多花的桿數：回傳 { cat: [四類多花的桿], n: [四類的桿數], used, skip, strokes, exp, own } 或 null */
   const sg = (r, D) => { const R = D && roundOf(D, r); if (!R || !REPORT.cc || !REPORT.cc.cad || !REPORT.cc.cad.gen) return null;
-    const T = tables(D), o = { cat: [0, 0, 0, 0], n: [0, 0, 0, 0], used: 0, skip: 0, strokes: 0, exp: 0, own: T.own };
+    const T = tables(D), o = { cat: [0, 0, 0, 0], n: [0, 0, 0, 0], used: 0, skip: 0, strokes: 0, exp: 0, own: T.own, green: T.green };
     D.H.filter(h => h.round_id === R.round_id).sort((a, b) => a.seq - b.seq).forEach(h => { if (h.strokes == null) return;
       const ss = D.shots(R.round_id, h.seq).filter(s => s.shot_type !== "PUTT").sort((a, b) => a.shot_no - b.shot_no), pen = h.penalties || 0;
       if (!ss.length || h.putts == null || h.unrecorded || !ss.every(s => s.to_pin_start_m != null) || ss.length + pen + h.putts !== h.strokes || (pen && !ss.some(s => s.hazard))) { o.skip++; return; }
@@ -45,7 +45,7 @@ const RVW = (() => {
     if (!F.length) h("div", "rvnone", box, "這一場沒有失誤");
     F.forEach(f => { const a = h("a", "rvr", box); a.href = hrefOf(r, D, f.i); h("span", "rvt t" + CATS_TAG.indexOf(f.tag), a, f.tag); h("b", "", a, `第 ${f.hole} 洞`); h("span", "rvx", a, f.text); h("i", "", a, "›"); });
     const S = sg(r, D); api.last = S;
-    if (S) { h("div", "rvh", box, `多花的桿數（和${S.own ? "你的平均" : "一般球友"}比）`); const mx = Math.max(1, ...S.cat.map(Math.abs)), bars = h("div", "rvb", box);
+    if (S) { const tot = S.strokes - S.exp, who = S.own ? (typeof AV !== "undefined" && AV.on() ? "作者" : "你") + "的平均" : "一般球友"; h("div", "rvh", box, `多花的桿數（和${who}比，這場${tot < 0 ? "少" : "多"} ${Math.abs(tot).toFixed(1)} 桿）`); const mx = Math.max(1, ...S.cat.map(Math.abs)), bars = h("div", "rvb", box);
       S.cat.forEach((v, k) => { const row = h("div", "rvg", bars), neg = v < 0; h("span", "rvl", row, CATS[k]); const tr = h("div", "rvk", row), fill = h("i", neg ? "sv" : "ls", tr); fill.style.width = Math.min(100, Math.abs(v) / mx * 100) / 2 + "%"; fill.style[neg ? "right" : "left"] = "50%";
         const tx = h("div", "rvv", row); h("b", neg ? "sv" : "ls", tx, Math.abs(v) < 0.05 ? "持平" : (neg ? "少 " : "多 ") + Math.abs(v).toFixed(1) + " 桿"); h("small", "", tx, `${S.n[k]} 桿`); });
       if (S.skip) h("div", "rvnote", box, `有 ${S.skip} 洞少記了桿或沒有位置，沒有算`); }
