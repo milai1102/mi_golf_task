@@ -1,31 +1,17 @@
-/* 成績 → 場次 → 一場的明細裡的「回顧」（使用者 2026-12-19：這一場輸在哪裡）。只有成績的場次頁（index.html）載入。三層：
-   ① 最上面一句結論＋四條橫條：多花的桿數（每一桿的「打之前還要幾桿 − 打之後還要幾桿 − 1」加總成開球、攻果嶺、短切、推桿；表用桿弟同一套：自己的場次夠多（MIN_E）就用自己的，不然用一般球友的 REPORT.cc.cad.gen；有位置才算：每一桿都要有離旗桿的距離、桿數對得上）。
-   ② 失誤照規律分組，每組一行，照次數排，最多五行（同一支桿＋同一種失誤一組；超過五組的併成「其他 N 次」）。筆數加總＝場次卡片的「失誤 N」。
-   ③ 細節收起來：點一組才出現洞號，點洞號打開桿弟的那一洞。 */
+/* 成績 → 場次 → 一場的明細裡的「回顧」（使用者 2026-12-19：這一場打壞了幾個、平常幾個，就知道壞在哪裡）。只有成績的場次頁（index.html）載入。三層：
+   ① 一句結論＋一排四格＝四種失誤的次數（打壞、切不上、三推、罰桿；加起來＝場次卡片的「失誤 N」），每格下面小字「平常 N」＝這場以前同類型（同樣洞數）每場平均。
+   ② 失誤照規律分組，每組一行，照次數排，最多五行（同一支桿＋同一種失誤一組；超過五組的併成「其他 N 次」）。
+   ③ 細節收起來：點一組才出現洞號方塊（只寫數字），點洞號打開桿弟的那一洞。 */
 const RVW = (() => {
   const api = { last: null };
-  const YD = 1.09361, MIN_E = 10, NEAR = 50, MAXROW = 5, CATS = ["開球", "攻果嶺", "短切", "推桿"];
+  const MAXROW = 5, KINDS = ["打壞", "切不上", "三推", "罰桿"];
   const abOf = c => { const AB = REPORT.abbr || {}; return AB[c] || String(c).replace(/^(\d)鐵$/, "$1i").replace(/^(\d\d)度$/, "$1°"); };
-  const interp = (t, d) => { if (d <= t[0][0]) return t[0][1]; if (d >= t[t.length - 1][0]) return t[t.length - 1][1]; for (let i = 0; i + 1 < t.length; i++) { const a = t[i], b = t[i + 1]; if (a[0] <= d && d <= b[0]) return a[1] + (b[1] - a[1]) * (d - a[0]) / (b[0] - a[0]); } return t[0][1]; };
-  const cache = new WeakMap();
-  const tables = D => { if (cache.has(D)) return cache.get(D); const K = (REPORT.cc && REPORT.cc.cad) || {}, g = K.gen || {}; let T = { E: g.E, bunker: g.bunker, green: g.green, own: false };
-    try { if (LOCAL.nRounds(D) >= MIN_E) { const m = LOCAL.caddieModel(D, {}); if ("FRT".split("").every(x => m.E[x] && m.E[x].length)) T = { E: m.E, bunker: m.bunker, green: m.green, own: true }; } } catch (e) {}
-    cache.set(D, T); return T; };
-  const eOf = (T, lie, ds) => lie === "G" ? T.green : lie === "B" ? interp(T.E.R, ds) + T.bunker : interp(T.E[lie] || T.E.R, ds);
-  const lieOf = x => ((REPORT.cc && REPORT.cc.cad && REPORT.cc.cad.lie) || {})[x] || "R";
   const roundOf = (D, r) => D.R.find(x => x.date === r.date && x.course_short === r.short) || null;
-  /* 多花的桿數：回傳 { cat: [四類多花的桿], n: [四類的桿數], used, skip, strokes, exp, own } 或 null */
-  const sg = (r, D) => { const R = D && roundOf(D, r); if (!R || !REPORT.cc || !REPORT.cc.cad || !REPORT.cc.cad.gen) return null;
-    const T = tables(D), o = { cat: [0, 0, 0, 0], n: [0, 0, 0, 0], used: 0, skip: 0, strokes: 0, exp: 0, own: T.own, green: T.green };
-    D.H.filter(h => h.round_id === R.round_id).sort((a, b) => a.seq - b.seq).forEach(h => { if (h.strokes == null) return;
-      const ss = D.shots(R.round_id, h.seq).filter(s => s.shot_type !== "PUTT").sort((a, b) => a.shot_no - b.shot_no), pen = h.penalties || 0;
-      if (!ss.length || h.putts == null || h.unrecorded || !ss.every(s => s.to_pin_start_m != null) || ss.length + pen + h.putts !== h.strokes || (pen && !ss.some(s => s.hazard))) { o.skip++; return; }
-      const E = s => eOf(T, lieOf(s.start_lie), s.to_pin_start_m * YD), hz = ss.findIndex(s => s.hazard);
-      ss.forEach((s, k) => { const before = E(s), after = k + 1 < ss.length ? E(ss[k + 1]) : h.putts > 0 ? T.green : 0, c = k === 0 && h.par >= 4 ? 0 : s.to_pin_start_m * YD <= NEAR ? 2 : 1;
-        o.cat[c] += 1 + (k === hz ? pen : 0) + after - before; o.n[c]++; if (k === 0) o.exp += before; });
-      if (h.putts > 0) { o.cat[3] += h.putts - T.green; o.n[3] += h.putts; }
-      o.used++; o.strokes += h.strokes; });
-    return o.used >= 3 ? o : null; };
+  /* 四種失誤各幾次：[打壞, 切不上, 三推, 罰桿]；定義和場次卡片的「失誤 N」同一套（罰桿＝下水、OB 的那一桿） */
+  const counts = r => { const c = [0, 0, 0, 0]; r.holes.forEach(x => { x[3].forEach(y => { if (y[5] === "mis") c[0]++; else if (y[5] === "chip") c[1]++; else if (y[5] === "pen") c[3]++; }); if (x[4] != null && x[4] >= 3) c[2]++; }); return c; };
+  /* 平常：這場以前、同類型同洞數、有擊球紀錄的每一場平均；沒有以前的場次回傳 null */
+  const usual = (r, all) => { const P = (all || []).filter(x => x.site && x.cat === r.cat && x.n === r.n && x.date < r.date); if (!P.length) return null; const u = [0, 0, 0, 0]; P.forEach(x => counts(x).forEach((v, k) => { u[k] += v / P.length; })); return { u, n: P.length }; };
+  const fmtU = v => v < 1 ? (Math.round(v * 10) / 10).toString() : String(Math.round(v));
   /* 失誤清單：[{ i（第幾洞，從 0）, hole（洞號）, kind（下水／OB／打壞／切不上／三推）, club, d（碼）, steps }]，順序照洞、照桿 */
   const fails = (r, D) => { const R = D && roundOf(D, r), out = [];
     r.holes.forEach(([hole, par, , shots, putts], i) => {
@@ -44,22 +30,22 @@ const RVW = (() => {
     gs.sort((a, b) => b.n - a.n); if (gs.length <= MAXROW) return gs;
     const top = gs.slice(0, MAXROW - 1), rest = gs.slice(MAXROW - 1), hs = [], seen = new Set(); rest.forEach(g => g.holes.forEach(x => { if (!seen.has(x.i)) { seen.add(x.i); hs.push(x); } }));
     top.push({ title: "其他 " + rest.reduce((a, g) => a + g.n, 0) + " 次", sub: rest.map(g => g.title.replace(/ \d+ 次$/, "")).join("、"), holes: hs.sort((a, b) => a.i - b.i), n: rest.reduce((a, g) => a + g.n, 0), k: "其他" }); return top; };
-  /* 結論一句：好的類別列出來、輸最多的一兩類寫出來 */
-  const verdict = (S, F, gs) => { if (S) { const tot = S.strokes - S.exp, who = S.own ? "平常" : "一般球友", cs = S.cat.map((v, k) => ({ k, v })), good = cs.filter(x => x.v < -0.3).sort((a, b) => a.v - b.v), bad = cs.filter(x => x.v > 0.3).sort((a, b) => b.v - a.v).slice(0, 2), nm = L => L.map(x => CATS[x.k]).join("和");
-      const head = Math.abs(tot) < 0.05 ? `這場和${who}差不多` : `這場比${who}${tot < 0 ? "少" : "多"} ${Math.abs(tot).toFixed(1)} 桿`;
-      return head + "：" + (good.length ? nm(good) + "比" + who + "好" : "") + (good.length && bad.length ? "，" : "") + (bad.length ? "輸在" + bad.map(x => `${CATS[x.k]}（多 ${x.v.toFixed(1)} 桿）`).join("和") : "") + (!good.length && !bad.length ? "每一類都差不多" : "") + "。"; }
-    return F.length ? `這場失誤 ${F.length} 次，最多的是${gs[0].title.replace(/ \d+ 次$/, "")}。` : "這一場沒有失誤。"; };
+  /* 結論一句：失誤幾次、和平常比、多最多的是哪一類 */
+  const verdict = (c, U, F, gs) => { const tot = F.length; if (!tot) return "這一場沒有失誤。"; if (!U) return `這場失誤 ${tot} 次，最多的是${gs[0].title.replace(/ \d+ 次$/, "")}。`;
+    const ut = U.u.reduce((a, b) => a + b, 0), d = tot - ut; if (Math.abs(d) < 1) return `失誤 ${tot} 次，和平常差不多。`;
+    if (d < 0) return `失誤 ${tot} 次，比平常少 ${Math.round(-d)} 次。`;
+    const k = c.map((v, i) => v - U.u[i]).reduce((m, v, i, a) => v > a[m] ? i : m, 0);
+    return `失誤 ${tot} 次，比平常多 ${Math.round(d)} 次，主要多在${KINDS[k]}（${c[k]} 次，平常 ${fmtU(U.u[k])} 次）。`; };
   const hrefOf = (r, D, i) => { const R = D && i != null && roundOf(D, r), hh = R && D.hole(R.round_id, i + 1); return "caddie.html#open=" + encodeURIComponent([r.date, r.short].concat(hh ? [hh.layout, hh.hole] : []).join("|")); };
-  const draw = (r, p) => { const D = LOCAL.db(), box = h("div", "rv", p), F = fails(r, D), gs = groups(F, r), S = sg(r, D); api.last = S;
-    h("div", "rvsum", box, verdict(S, F, gs));
-    if (S) { const bars = h("div", "rvb", box);
-      S.cat.forEach((v, k) => { const row = h("div", "rvg", bars), neg = v < 0, z = Math.abs(v) < 0.05; h("span", "rvl", row, CATS[k]); h("b", z ? "" : neg ? "sv" : "ls", row, z ? "持平" : (neg ? "少 " : "多 ") + Math.abs(v).toFixed(1)); h("small", "", row, `${S.n[k]} 球`); });
-      if (S.skip) h("div", "rvnote", box, `有 ${S.skip} 洞少記了桿或沒有位置，沒有算`); }
+  const draw = (r, p, all) => { const D = LOCAL.db(), box = h("div", "rv", p), F = fails(r, D), gs = groups(F, r), c = counts(r), U = usual(r, all); api.last = { counts: c, usual: U && U.u, n: U && U.n };
+    h("div", "rvsum", box, verdict(c, U, F, gs));
+    { const bars = h("div", "rvb", box);
+      c.forEach((v, k) => { const row = h("div", "rvg", bars), d = U ? v - U.u[k] : 0; h("span", "rvl", row, KINDS[k]); h("b", d >= 1 ? "ls" : d <= -1 ? "sv" : "", row, v); h("small", "", row, U ? "平常 " + fmtU(U.u[k]) : "\u00a0"); }); }
     if (gs.length) { h("div", "rvh", box, `失誤 ${F.length} 次`);
       gs.forEach(g => { const row = h("div", "rvq", box), hd = h("button", "rvr2", row); hd.setAttribute("aria-expanded", "false"); const tx = h("span", "rvx2", hd); h("b", "", tx, g.title); if (g.sub) h("small", "", tx, g.sub); h("i", "", hd, "›");
-        const det = h("div", "rvhs", row); det.hidden = true; g.holes.forEach(x => { const a = h("a", "rvc", det, `第 ${x.hole} 洞`); a.href = hrefOf(r, D, x.i); });
+        const det = h("div", "rvhs", row); det.hidden = true; g.holes.forEach(x => { const a = h("a", "rvc", det, String(x.hole)); a.setAttribute("aria-label", `第 ${x.hole} 洞`); a.href = hrefOf(r, D, x.i); });
         hd.addEventListener("click", () => { det.hidden = !det.hidden; hd.setAttribute("aria-expanded", String(!det.hidden)); row.classList.toggle("on", !det.hidden); }); }); }
     return box; };
-  Object.assign(api, { draw, sg, fails, groups, hrefOf });
+  Object.assign(api, { draw, counts, usual, fails, groups, hrefOf });
   return api;
 })();

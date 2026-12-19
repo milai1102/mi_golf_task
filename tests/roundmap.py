@@ -31,8 +31,8 @@ async def main():
                 t = await card.nth(i).inner_text()
                 if (date[5:].replace("-", "/") in t or date in t): idx = i; break
             await card.nth(idx).scroll_into_view_if_needed(); await card.nth(idx).click(); await pg.wait_for_timeout(600)
-            await pg.locator('.dtabs button:has-text("開球")').first.click(); await pg.wait_for_timeout(2200)
-            await pg.evaluate("()=>document.querySelector('.dtabs').scrollIntoView()"); await pg.wait_for_timeout(300)
+            await pg.locator('.rseg button:has-text("開球")').first.click(); await pg.wait_for_timeout(2200)
+            await pg.evaluate("()=>document.querySelector('.rseg').scrollIntoView()"); await pg.wait_for_timeout(300)
             svgs = await pg.locator(".panel svg[aria-label]").count(); dots = await pg.locator(".panel svg g[data-hole]").count(); want = expect_drive(key)
             check(f"{tag} 開球只有一張圖、點數＝{want}", svgs == 1 and dots == want, (svgs, dots, want))
             if want:
