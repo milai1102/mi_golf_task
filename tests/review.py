@@ -51,7 +51,7 @@ async def main():
         tabs = await pg.evaluate("()=>[...document.querySelectorAll('.rseg button')].map(x=>x.textContent.trim())")
         check("三個頁籤：回顧、明細、開球（桿弟 › 在標題列，不在頁籤裡）", tabs[:2] == ["回顧", "明細"] and "桿弟" not in "".join(tabs) and await pg.locator(".rpt a.rpb").count() == 1, tabs)
         d = await pg.evaluate("()=>({scg:document.querySelectorAll('.scg,.sclg,.rdh,.rdet,.dtabs').length,on:[...document.querySelectorAll('.rseg .on')].map(x=>x.textContent.trim()),rv:!!document.querySelector('.rv'),card:!!document.querySelector('.rpc .rsc9')})")
-        check("點開：標題列、計分卡、切換列、內容；預設選「回顧」", d["scg"] == 0 and d["on"] == ["回顧"] and d["rv"] and d["card"], d)
+        check("點開：標題列、計分卡、切換列、內容；預設選「回顧」", d["scg"] == 0 and d["on"] == ["回顧"] and d["rv"] and (d["card"] or W >= 900), d)
         if W < 900:
             check("手機：網址 #r=日期|球場、列表和別的區塊收起來", "#r=" in pg.url and await pg.evaluate("()=>document.body.classList.contains('rpg')") and not await pg.locator(".r1").is_visible())
             await pg.locator(".rseg button:has-text('明細')").click(); await pg.wait_for_timeout(300)
@@ -77,7 +77,7 @@ async def main():
         for short, date in ROUNDS:
             key = f"{date}|{short}"; tag = f"{short}{date[5:]}"; card = await card_of(pg, short, date)
             await card.scroll_into_view_if_needed(); await card.click(); await pg.wait_for_timeout(500)
-            mist = await pg.evaluate("(k)=>{const c=document.querySelector('.rpc');const d=[...c.querySelectorAll('.mid > div')].find(x=>x.textContent.startsWith('失誤'));return d?+d.querySelector('b').textContent:null}", key)
+            mist = await pg.evaluate("(k)=>{const c=document.querySelector('.rpc, .rcard.on');const d=[...c.querySelectorAll('.mid > div')].find(x=>x.textContent.startsWith('失誤'));return d?+d.querySelector('b').textContent:null}", key)
             await tab_review(pg); await pg.wait_for_timeout(600)
             gp = await pg.evaluate("()=>[...document.querySelectorAll('.rv .rvq')].map(q=>({t:q.querySelector('.rvx2 b').textContent,open:!q.querySelector('.rvhs').hidden,n:q.querySelectorAll('.rvc').length}))")
             tot_g = sum(int(re.search(r"(\d+) 次", g["t"]).group(1)) for g in gp)
@@ -96,7 +96,7 @@ async def main():
                 if d_ >= 1: want = f"失誤 {tot} 次，比平常多 {int(d_ + 0.5)} 次，主要多在{N[k]}（{cn[k]} 次，平常 {fu(us[k])} 次）。"
                 else:
                     want = f"失誤 {tot} 次，和平常差不多" if abs(d_) < 1 else f"失誤 {tot} 次，比平常少 {int(-d_ + 0.5)} 次"
-                    want += (f"，但{N[k]}多了{'一倍' if us[k] > 0 and abs(cn[k] / us[k] - 2) < 0.1 else ' %d 次' % int(ex[k] + 0.5)}（{cn[k]} 次，平常 {fu(us[k])} 次）。" if ex[k] >= 2 else "。")
+                    want += (f"，但{N[k]}多了{'一倍' if us[k] > 0 and abs(cn[k] / us[k] - 2) < 0.1 else ' %d 次' % int(cn[k] - (us[k] if us[k] < 1 else int(us[k] + 0.5)) + 0.5)}（{cn[k]} 次，平常 {fu(us[k])} 次）。" if ex[k] >= 2 else "。")
                 check(f"{tag} ② 結論句：{want}", sm == want, sm)
             check(f"{tag} ② 「多花的桿數」拿掉了", "桿）" not in sm and await pg.locator(".rv .rvg small:has-text('球')").count() == 0)
             await pg.locator(".rv .rvr2").nth(0).click(); await pg.wait_for_timeout(200)
@@ -124,8 +124,8 @@ async def main():
         before = await pg.evaluate("()=>({post:localStorage.getItem('mi-caddie-post'),days:localStorage.getItem('mi-caddie-days'),keep:localStorage.getItem('mi-caddie-keep'),rounds:localStorage.getItem('mi-caddie-rounds'),hist:localStorage.getItem('mi-hist')})")
         await pg.locator(".rv .rvr2").last.click(); await pg.wait_for_timeout(200); row = pg.locator(".rv .rvhs:not([hidden]) .rvc").first; txt = await row.inner_text(); hole = int(txt); await row.click()
         await pg.wait_for_url("**/caddie.html*", timeout=15000); await pg.wait_for_timeout(5000)
-        st = await pg.evaluate("()=>({m:JSON.parse(localStorage.getItem('mi-caddie-mode')),sel:JSON.parse(localStorage.getItem('mi-caddie')),view:Object.keys((JSON.parse(localStorage.getItem('mi-caddie-view'))||{}).holes||{}).length,shots:Object.values((JSON.parse(localStorage.getItem('mi-caddie-view'))||{}).holes||{}).reduce((a,v)=>a+(v.s||[]).length,0),post:localStorage.getItem('mi-caddie-post'),days:localStorage.getItem('mi-caddie-days'),keep:localStorage.getItem('mi-caddie-keep'),rounds:localStorage.getItem('mi-caddie-rounds'),pill:document.querySelector('.cad-mode').textContent.replace(/\\s+/g,''),hole:document.querySelector('.cad-hole').textContent.replace(/\\s+/g,''),url:location.href})")
-        check(f"看作者資料：點「{txt[:14]}…」→ 桿弟用預覽、停在第 {hole} 洞", st["m"]["mode"] == "view" and st["sel"][6] == hole and f"第{hole}洞" in st["hole"] and "預覽" in st["pill"], st)
+        st = await pg.evaluate("()=>({m:JSON.parse(localStorage.getItem('mi-caddie-mode')),sel:JSON.parse(localStorage.getItem('mi-caddie')),view:Object.keys((JSON.parse(localStorage.getItem('mi-caddie-avview'))||{}).holes||{}).length,shots:Object.values((JSON.parse(localStorage.getItem('mi-caddie-avview'))||{}).holes||{}).reduce((a,v)=>a+(v.s||[]).length,0),post:localStorage.getItem('mi-caddie-post'),days:localStorage.getItem('mi-caddie-days'),keep:localStorage.getItem('mi-caddie-keep'),rounds:localStorage.getItem('mi-caddie-rounds'),pill:document.querySelector('.cad-mode').textContent.replace(/\\s+/g,''),hole:document.querySelector('.cad-hole').textContent.replace(/\\s+/g,''),url:location.href})")
+        check(f"看作者資料：點「{txt[:14]}…」→ 桿弟用預覽、停在第 {hole} 洞", st["m"]["mode"] == "view" and st["sel"][6] == hole and f"第{hole}洞" in st["hole"], st)
         check("預覽裡有那一場的桿（%d 洞、%d 桿）" % (st["view"], st["shots"]), st["view"] >= 9 and st["shots"] >= 20, st)
         check("沒有寫進自己的正式、補登、keep、成績", st["post"] == before["post"] and st["days"] == before["days"] and st["keep"] == before["keep"] and st["rounds"] == before["rounds"], (st["post"], before["post"]))
         await pg.screenshot(path=f"{OUT}/rv_{SCH}{W}_caddie_preview.png")

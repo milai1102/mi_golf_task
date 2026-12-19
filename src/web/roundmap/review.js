@@ -36,8 +36,8 @@ const RVW = (() => {
     if (d >= 1) return `失誤 ${tot} 次，比平常多 ${Math.round(d)} 次，主要多在${KINDS[k]}（${c[k]} 次，平常 ${fmtU(U.u[k])} 次）。`;
     const head = Math.abs(d) < 1 ? `失誤 ${tot} 次，和平常差不多` : `失誤 ${tot} 次，比平常少 ${Math.round(-d)} 次`;
     if (ex[k] < 2) return head + "。";
-    const dbl = U.u[k] > 0 && Math.abs(c[k] / U.u[k] - 2) < 0.1;
-    return `${head}，但${KINDS[k]}多了${dbl ? "一倍" : " " + Math.round(ex[k]) + " 次"}（${c[k]} 次，平常 ${fmtU(U.u[k])} 次）。`; };
+    const dbl = U.u[k] > 0 && Math.abs(c[k] / U.u[k] - 2) < 0.1, shown = c[k] - (U.u[k] < 1 ? U.u[k] : Math.round(U.u[k]));
+    return `${head}，但${KINDS[k]}多了${dbl ? "一倍" : " " + Math.round(shown) + " 次"}（${c[k]} 次，平常 ${fmtU(U.u[k])} 次）。`; };
   const hrefOf = (r, D, i) => { const R = D && i != null && roundOf(D, r), hh = R && D.hole(R.round_id, i + 1); return "caddie.html#open=" + encodeURIComponent([r.date, r.short].concat(hh ? [hh.layout, hh.hole] : []).join("|")); };
   const draw = (r, p, all) => { const D = LOCAL.db(), box = h("div", "rv", p), F = fails(r, D), gs = groups(F, r), c = counts(r), U = usual(r, all); api.last = { counts: c, usual: U && U.u, n: U && U.n };
     h("div", "rvsum", box, verdict(c, U, F, gs));
