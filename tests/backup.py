@@ -21,7 +21,7 @@ SEED = {
     "mi-caddie-days": json.dumps({D(5): R1}),
     "mi-caddie-post": json.dumps({D(3): R2}),
     "mi-caddie-shots": json.dumps({"day": TODAY.isoformat(), "holes": {}}),
-    "mi-caddie-route": json.dumps({"楊梅|0|1": {"s": [], "at": D(2)}}),
+    "mi-caddie-view": json.dumps({"day": D(2), "holes": {"楊梅|0|1": {"s": [], "pen": 0}}}),
     "mi-caddie-photo": "0",
     "mi-caddie-log": json.dumps([{"t": "2026-12-10T01:00:00.000Z", "ev": "score", "c": "楊梅"}]),
     "mi-swing-hand": "L", "mi-swing-lens": "1", "mi-swing-debug": "1", "mi-swing-tgt2": json.dumps({"d": 150, "sz": "中"}),
@@ -30,7 +30,7 @@ SEED = {
     "mi-caddie-saved": json.dumps({f"{D(5)}|楊梅": "2026-12-11T10:00:00.000Z"}),
     "mi-src": "mine",
 }
-SKIPPED = {"mi-caddie-mode": json.dumps({"day": TODAY.isoformat(), "mode": "live"}), "mi-res": "data.html", "mi-swing-crumb": "{}", "mi-swing-sharen": "5", "mi-persist": "1", "mi-caddie-view": json.dumps({"day": TODAY.isoformat(), "holes": {}})}
+SKIPPED = {"mi-caddie-mode": json.dumps({"day": TODAY.isoformat(), "mode": "live"}), "mi-res": "data.html", "mi-swing-crumb": "{}", "mi-swing-sharen": "5", "mi-persist": "1", "mi-caddie-avview": json.dumps({"day": TODAY.isoformat(), "holes": {}})}
 SETLS = "o=>{localStorage.clear();for(const k in o)localStorage.setItem(k,o[k]);}"
 DUMP = "()=>{const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);o[k]=localStorage.getItem(k);}return o;}"
 async def main():
@@ -50,7 +50,7 @@ async def main():
         check("檔名：網站名_備份_YYYYMMDD.json", d.suggested_filename.endswith("_備份_" + TODAY.strftime("%Y%m%d") + ".json") and " " not in d.suggested_filename, d.suggested_filename)
         check("檔案有格式版本、版號、匯出時間、裝置", F.get("app") == "mi-golf-backup" and F.get("fmt") == 1 and F.get("ver") and F.get("exported") and F.get("ua"), {k: F.get(k) for k in ("app", "fmt", "ver", "exported", "ua")})
         check("包了全部該包的鍵", all(F["keys"].get(k) == v for k, v in SEED.items()), set(SEED) - set(F["keys"]))
-        check("沒包今天的狀態、暫存、預覽", not (set(SKIPPED) & set(F["keys"])), set(SKIPPED) & set(F["keys"]))
+        check("沒包今天的狀態、暫存", not (set(SKIPPED) & set(F["keys"])), set(SKIPPED) & set(F["keys"]))
         await pg.wait_for_timeout(300); lt = await pg.locator(".bk-last").text_content()
         check(f"記下上次備份（{lt}）", lt == f"上次備份：{TODAY.month}/{TODAY.day}" and await pg.evaluate("()=>!!localStorage.getItem('mi-backup-last')"), lt)
         # ② 清空 → 匯入

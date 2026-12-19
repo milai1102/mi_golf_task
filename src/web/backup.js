@@ -7,7 +7,7 @@ const MIBK = (() => {
   /* 不包的鍵：只對今天有效的狀態、這台裝置自己的暫存、除錯用的；其他 mi-* 一律包（之後新加的設定自動帶到） */
   const SKIP = { "mi-av": "正在看作者的高爾夫球資料（只是讀的來源，不是自己的資料）", "mi-av-data": "作者的資料暫存（網站上就有）", "mi-backup-last": "備份本身的時間（這台裝置的）", "mi-backup-state": "提醒的狀態（這台裝置的）", "mi-backup-ask": "問過的紀錄",
     "mi-caddie": "上次看的球場和洞（今天的狀態）", "mi-last-page": "這台裝置上次看的那一頁（重開 App 回到那一頁）", "mi-gps-last": "這台裝置最後一次的定位", "mi-gps-ok": "這台裝置給過定位權限", "mi-caddie-mode": "今天的模式", "mi-caddie-force": "今天手動選的洞", "mi-caddie-start": "今天從第幾洞開打", "mi-caddie-round": "今天選的場次", "mi-caddie-combo": "今天的前後九",
-    "mi-caddie-view": "預覽的練習紀錄（不算成績）", "mi-caddie-track": "舊版暫存", "mi-caddie-sim": "舊版暫存",
+    "mi-caddie-avview": "看作者資料時打開的過去一場（暫存）", "mi-caddie-track": "舊版暫存", "mi-caddie-sim": "舊版暫存",
     "mi-res": "上次看的成績分頁", "mi-persist": "瀏覽器同不同意保留資料（這台裝置的）",
     "mi-swing-crumb": "錄影當掉時的除錯紀錄", "mi-swing-sharen": "這台裝置分享選單一次能交幾段", "mi-swing-tiltsg": "這台裝置感應器的正負號", "mi-swing-club": "舊版暫存" };
   const ROUNDS = ["mi-caddie-shots", "mi-caddie-days", "mi-caddie-post"];
@@ -43,7 +43,9 @@ const MIBK = (() => {
   const rStamp = r => { let m = 0; Object.values((r && r.holes) || {}).forEach(x => { if (!x) return; m = Math.max(m, +x.st || 0, +x.ed || 0); (Array.isArray(x.shots) ? x.shots : Array.isArray(x.s) ? x.s : []).forEach(z => { m = Math.max(m, z && +z.t || 0); }); }); return m; };
   const byKey = pick => (a, b) => { const A = J(a), B = J(b); if (!A || typeof A !== "object" || Array.isArray(A)) return b; if (!B || typeof B !== "object" || Array.isArray(B)) return a; const o = Object.assign({}, A); Object.keys(B).forEach(k => { o[k] = k in A ? pick(A[k], B[k]) : B[k]; }); return JSON.stringify(o); };
   const unionList = (a, b) => { const x = J(a), y = J(b), l = (Array.isArray(x) ? x : []).concat(Array.isArray(y) ? y : []); return JSON.stringify([...new Set(l)].sort()); };
-  const mergers = { "mi-caddie-keep": unionList, "mi-caddie-log": mergeLog, "mi-caddie-rounds": byKey((a, b) => rStamp(b) > rStamp(a) || (rStamp(b) === rStamp(a) && Object.keys((b && b.holes) || {}).length > Object.keys((a && a.holes) || {}).length) ? b : a), "mi-caddie-saved": byKey((a, b) => String(b || "") > String(a || "") ? b : a), "mi-caddie-btnraw": byKey((a, b) => b || a), "mi-caddie-anchor": byKey((a, b) => a && a.br == null && b && b.br != null ? b : a),
+  /* 規劃（mi-caddie-view：{day, holes: {簡稱|分區|洞號: {s: […]}}}，每座球場每一洞一份）：兩邊都有的洞取最後記的那一份，只有一邊有的都留 */
+  const planMerge = (a, b) => { const A = J(a), B = J(b); if (!A || !A.holes) return b; if (!B || !B.holes) return a; const o = Object.assign({}, A, { holes: Object.assign({}, A.holes) }), t = r => Math.max(0, ...((r && Array.isArray(r.s) ? r.s : []).map(z => +(z && z.t) || 0))); Object.keys(B.holes).forEach(k => { const x = o.holes[k], y = B.holes[k]; if (!x || t(y) > t(x)) o.holes[k] = y; }); return JSON.stringify(o); };
+  const mergers = { "mi-caddie-view": planMerge, "mi-caddie-keep": unionList, "mi-caddie-log": mergeLog, "mi-caddie-rounds": byKey((a, b) => rStamp(b) > rStamp(a) || (rStamp(b) === rStamp(a) && Object.keys((b && b.holes) || {}).length > Object.keys((a && a.holes) || {}).length) ? b : a), "mi-caddie-saved": byKey((a, b) => String(b || "") > String(a || "") ? b : a), "mi-caddie-btnraw": byKey((a, b) => b || a), "mi-caddie-anchor": byKey((a, b) => a && a.br == null && b && b.br != null ? b : a),
     "mi-hist": (a, b) => { const A = J(a), B = J(b); if (!A || !A.rounds) return b; if (!B || !B.rounds) return a; return JSON.stringify(typeof LOCAL !== "undefined" ? LOCAL.mergeHist(A, B) : B); } };
   const uaShort = () => { const u = navigator.userAgent || "", dev = /iPhone/.test(u) ? "iPhone" : /iPad/.test(u) ? "iPad" : /Android/.test(u) ? "Android" : /Mac/.test(u) ? "Mac" : /Windows/.test(u) ? "Windows" : /Linux/.test(u) ? "Linux" : "其他", br = /CriOS|Chrome/.test(u) && !/Edg/.test(u) ? "Chrome" : /Edg/.test(u) ? "Edge" : /FxiOS|Firefox/.test(u) ? "Firefox" : /Safari/.test(u) ? "Safari" : "其他", os = (/OS (\d+)[_.](\d+)/.exec(u) || /Android (\d+)/.exec(u) || []).slice(1).join("."); return dev + (os ? " " + os : "") + " " + br; };
   const sigNow = () => { const R = roundsOf(get), a = []; Object.keys(R.live).sort().forEach(d => { if (nHoles(R.live[d])) a.push("L" + d + ":" + stamp(R.live[d]) + ":" + nHoles(R.live[d])); }); Object.keys(R.post).sort().forEach(d => { if (nHoles(R.post[d])) a.push("P" + d + ":" + stamp(R.post[d]) + ":" + nHoles(R.post[d])); }); return { n: a.length, s: a.join("|") + "#" + (get("mi-caddie-ref") || "") + "#" + (get("mi-caddie-route") || "") }; };
@@ -69,6 +71,7 @@ const MIBK = (() => {
     { const a = J(K["mi-caddie-rounds"]); take(has("mi-caddie-rounds"), (a && typeof a === "object" ? Object.keys(a).length : 0) + " 場成績", ["mi-caddie-rounds", "mi-caddie-saved", "mi-src"]); }
     take(ROUNDS.some(has), nR + " 場桿弟紀錄", ROUNDS);
     { const a = J(K["mi-hist"]); take(has("mi-hist"), (a && a.rounds ? Object.keys(a.rounds).length : 0) + " 場歷史成績", ["mi-hist"]); }
+    take(has("mi-caddie-view"), "桿弟規劃", ["mi-caddie-view"]);
     take(has("mi-caddie-route"), "桿弟預設路線", ["mi-caddie-route"]);
     take(has("mi-caddie-photo"), "桿弟設定", ["mi-caddie-photo"]);
     { const a = J(K["mi-caddie-log"]); take(has("mi-caddie-log"), "桿弟測試紀錄 " + (Array.isArray(a) ? a.length : 0) + " 筆", ["mi-caddie-log"]); }

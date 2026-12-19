@@ -45,9 +45,9 @@ python3 tests/s10.py                                       # 跑單一個測試
 | 桿弟：果嶺前緣、後緣（遠的只寫旗桿、打得到果嶺改寫前後、越走越近、果嶺上不寫） | `greenfb.py dark 393`、`greenfb.py light 360` |
 | 桿弟：整場重演（12/1 楊梅 18 洞真實 GPS 與球桿，照「打完按＋→坐車→重新規劃→走到球邊再規劃→記成績」做，最後匯出匯入逐洞比對，約 10 分鐘，先告訴使用者） | `fullround.py dark 393`、`fullround.py light 360` |
 | 桿弟：一洞完整走一遍給人看（發球台按＋、選桿提示、坐球車往前距離跟著變、記成績提示下一步、取消），每一步截圖在 `/tmp/golf_tests/walk_*` | `walkthrough.py dark 393`、`walkthrough.py light 360` |
-| 桿弟：上場的預設桿子規劃（預覽設成預設、正式照它畫、記第一桿後回到建議、壞資料不當） | `route.py dark 393`、`route.py light 360` |
+| 桿弟：情境與規劃（沒有正式／預覽／補登可選、規劃＝這座球場每一洞一份跟著球場不帶日期、換日期還在、記錄模式還沒打的洞照規劃畫＋打了第一桿收起、清掉一洞、從成績打開過去的一場後換球場回到今天、舊預設路線搬進規劃） | `CAD_BASE=http://localhost:埠 plan.py light 393`、`plan.py dark 360`（印出 OK／BAD，最後一行要是「全部通過」） |
 | 桿弟：上場最精簡的用法（手動換洞、發球台按＋、走路只動藍點、記成績自動補桿、拖圈） | `manualhole.py dark 393`、`manualhole.py light 360` |
-| 桿弟：模式（預覽／正式／補登）、日期、補登估位置、匯出 | `modes.py dark 393`、`modes.py light 360`（印出 OK／BAD，最後一行要是「全部通過」） |
+| 桿弟：今天（記錄）／規劃自動切換、補記的日期、補記估位置、記錄不估 | `modes.py dark 393`、`modes.py light 360`（印出 OK／BAD，最後一行要是「全部通過」） |
 | 桿弟：定位、鎖定 | `flow2.py`、`lock.py`、`manual.py`（定位全錯也要記得下成績） |
 | 成績 → 場次明細「在桿弟看這一場」（14 天內／40 天前只在 mi-caddie-rounds／只在 mi-hist／看作者資料用預覽、從指定的洞開始／打開不改不蓋 ed／球場對不上） | `REO_URL=http://127.0.0.1:埠/reports/ reopen.py light 393`、`… dark 393`、`… light 360`、`… light 1280`（約 2 分鐘） |
 | 桿弟：訊息、上方按鈕、版面 | `msgplace.py dark 393`、`msgplace.py light 360`（訊息不擋重點、點旁小字）、`msgx.py`、`tabs.py`、`tl.py`、`cs4.py`、`pc.py`（電腦版） |
