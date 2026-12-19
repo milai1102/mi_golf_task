@@ -37,7 +37,8 @@ async def main():
         await pg.goto(BASE + "index.html"); await pg.evaluate("([d,days])=>{localStorage.clear();localStorage.setItem('mi-caddie-days',JSON.stringify({[d]:days}));localStorage.setItem('mi-caddie-saved',JSON.stringify({[d+'|楊梅']:'x'}))}", [d5, to_phone(r)]); await pg.reload()
         await pg.wait_for_selector('#rounds .rlist .rcard'); await pg.wait_for_timeout(400)
         # (b) 補記一場
-        check("(b) 列表最上面有「＋ 補記一場」", await pg.evaluate("()=>{const l=document.querySelector('#rounds .rlist');return l.firstElementChild.classList.contains('radd')&&l.firstElementChild.textContent.includes('補記一場')}"))
+        _r = await pg.evaluate("()=>{const m=document.querySelector('#rounds .rlist .rmonth'),b=m.querySelector('.radd');const bb=b.getBoundingClientRect(),mb=m.getBoundingClientRect();return [document.querySelectorAll('.radd').length,bb.height,bb.right,mb.right,mb.height]}"); check("(b) 補記鍵在第一個月份標題右邊、不佔一排、只有一顆", _r[0] == 1 and _r[1] >= 44 and _r[2] <= _r[3] + 1 and _r[4] < 36, _r)
+        y1 = await pg.evaluate("document.querySelector('#rounds .rlist .rcard').getBoundingClientRect().top"); await pg.evaluate("document.querySelector('.radd').remove()"); y2 = await pg.evaluate("document.querySelector('#rounds .rlist .rcard').getBoundingClientRect().top"); check("(b) 有沒有補記鍵，第一張卡片的位置一樣", abs(y1 - y2) < 0.5, (y1, y2)); await pg.reload(); await pg.wait_for_selector('#rounds .rlist .rcard'); await pg.wait_for_timeout(400)
         await pg.screenshot(path=O + "list.png")
         await pg.click(".radd"); await pg.wait_for_selector(".cad-sheet .md-days"); await pg.wait_for_timeout(300); await pg.screenshot(path=O + "add.png")
         t = await pg.inner_text(".cad-sheet"); check("(b) 補記面板：日期＋球場＋確認", "日期" in t and "昨天" in t and "確認" in t and "球場" in t, t)
@@ -74,10 +75,10 @@ async def main():
             await pg.goto(BASE + "index.html"); await pg.evaluate("([d,days])=>{localStorage.clear();localStorage.setItem('mi-caddie-days',JSON.stringify({[d]:days}));localStorage.setItem('mi-caddie-saved',JSON.stringify({[d+'|楊梅']:'x'}))}", [d5, to_phone(r)]); await pg.reload()
             await pg.wait_for_selector('#rounds .rlist .rcard'); await pg.wait_for_timeout(300)
             if w < 900: await pg.click('#rounds .rlist .rcard'); await pg.wait_for_timeout(400)
-            a = await pg.evaluate("()=>{const q=s=>{const e=document.querySelector(s);return e&&e.getBoundingClientRect()};const g=q('.rgo'),sg=q('.rseg');const t=document.querySelector('.rpt');return {go:g&&[g.left,g.right,g.top,g.height],seg:sg&&[sg.left,sg.right,sg.top,sg.height],vw:innerWidth,title:t?t.textContent.replace(/\\s+/g,''):null,old:!!document.querySelector('.rpt a')}}")
+            a = await pg.evaluate("()=>{const q=s=>{const e=document.querySelector(s);return e&&e.getBoundingClientRect()};const g=q('.rgo'),sg=q('.rseg');const t=document.querySelector('.rpt');const cb=q('.rpc .rcb');return {cb:cb&&[cb.width,cb.height],cbt:document.querySelector('.rpc .rttl')?.textContent,go:g&&[g.left,g.right,g.top,g.height],seg:sg&&[sg.left,sg.right,sg.top,sg.height],vw:innerWidth,title:t?t.textContent.replace(/\\s+/g,''):null,old:!!document.querySelector('.rpt a')}}")
             ok1 = a["go"] and a["seg"] and a["seg"][1] <= a["go"][0] and abs(a["go"][2] - a["seg"][2]) < 1 and abs(a["go"][3] - a["seg"][3]) < 1 and a["go"][1] <= a["vw"] + 0.5
             check(f"(a) {w}：「桿弟 ›」在分段切換同一排最右邊、同高", ok1, a)
-            if w < 900: check(f"(a) {w}：標題列只有「‹ 場次」", a["title"] == "‹場次" and not a["old"], a)
+            if w < 900: check(f"(a) {w}：沒有獨立返回那排，‹ 在卡片裡、至少 44x44", a["title"] is None and a["cb"] and a["cb"][0] >= 44 and a["cb"][1] >= 44 and a["cbt"].startswith("‹"), a)
             else: check(f"(a) {w}：右欄保留日期球場標題", a["title"] and "楊梅" in a["title"], a)
             await pg.screenshot(path=O + f"round_{w}.png")
             href = await pg.get_attribute(".rgo", "href"); check(f"(a) {w}：桿弟鍵連到 #open", "caddie.html#open=" in href, href)

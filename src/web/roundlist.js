@@ -25,8 +25,8 @@ DRAW.roundlist = (sec0, host) => {
   const T = sec.targets || {}, full = r => r.cat === "full";
   const FLAT = 2, FULL = sec.data.filter(full), F5 = FULL.slice(0, 5), AVG5 = F5.length ? F5.reduce((a, r) => a + r.strokes, 0) / F5.length : null;
   const blowOf = r => r.holes.filter(x => x[6] - x[1] >= 3).length, threeOf = r => r.holes.filter(x => x[4] >= 3).length;
-    const cardEl = r => { const c = document.createElement("div"); c.className = "rcard"; c.tabIndex = 0;
-    const top = h("div", "rc1", c), L = h("div", "rttl", top); h("span", "rdate", L, (r.date.slice(0, 4) !== String(new Date().getFullYear()) ? r.date.slice(2, 4) + "/" : "") + r.date.slice(5).replace("-", "/")); h("span", "rname", L, r.short);
+    const cardEl = (r, back) => { const c = document.createElement("div"); c.className = "rcard"; c.tabIndex = 0;
+    const top = h("div", "rc1", c), L = h("div", "rttl", top); if (back) { const bk = h("button", "rcb", L, "‹"); bk.type = "button"; bk.setAttribute("aria-label", "回場次列表"); bk.addEventListener("click", e => { e.stopPropagation(); goBack(r); }); } h("span", "rdate", L, (r.date.slice(0, 4) !== String(new Date().getFullYear()) ? r.date.slice(2, 4) + "/" : "") + r.date.slice(5).replace("-", "/")); h("span", "rname", L, r.short);
     [r.tag, r.n !== 18 ? r.n + " 洞" : ""].filter(Boolean).forEach(x => h("span", "rsub", L, x));
     const stat = (box, k, v, ok, ic) => { const d = h("div", "", box); if (ic && ic !== "dot") h("i", ic, d); h("span", ic === "dot" ? "p3" : "", d, k + " "); h("b", ok ? "ok" : "", d, v == null ? "—" : v); };
     const s2 = h("div", "rstk", top); stat(s2, "推桿", r.putts, full(r) && r.putts != null && r.putts <= T.putts);
@@ -34,7 +34,7 @@ DRAW.roundlist = (sec0, host) => {
     h("b", dir, R, r.strokes); h("i", dir, R, dir ? (dir === "dn" ? "▼" : "▲") : "");
     /* 一列九洞（使用者 2026-12-16：球友多半有點年紀，字要大；前九一列、後九一列，左邊寫是哪九洞、右邊是這九洞的桿數） */
     const nineOf = i => { const part = r.holes.slice(i, i + 9); return r.parts && r.parts[i] ? r.parts[i] : (part[0] ? nineLab(part[0][0], part[part.length - 1][0]) : ""); };
-    for (let i0 = 0; i0 < r.holes.length; i0 += 9) { const part = r.holes.slice(i0, i0 + 9), sc = h("div", "rsc rsc9", c), many = r.holes.length > 9; { const lb = h("div", "lb", sc); h("u", "", lb, many ? nineOf(i0) : "\u00a0"); }
+    for (let i0 = 0; i0 < r.holes.length; i0 += 9) { const part = r.holes.slice(i0, i0 + 9), many = r.holes.length > 9; if (many) h("div", "rnl", c, nineOf(i0)); const sc = h("div", "rsc rsc9", c);
       part.forEach(x => SCM.cell(sc, x[1], x[6], x[4]));
       for (let k = part.length; k < 9; k++) h("div", "c", sc); const tt = h("div", "tt", sc); h("u", "", tt, "\u00a0"); h("b", "", tt, many ? part.reduce((a, x) => a + x[6], 0) : ""); }
     const ft = h("div", "rsum", c), two = false, sub = () => {};
@@ -52,22 +52,20 @@ DRAW.roundlist = (sec0, host) => {
   const cardOf = r => [...list.querySelectorAll(".rcard")][rowsNow().indexOf(r)];
   const closePage = () => { if (pageEl) pageEl.remove(); pageEl = null; document.body.classList.remove("rpg"); };
   /* 手機：換到這一場自己的一頁（網址 #r=日期|球場簡稱[|頁籤]，用 pushState：返回、從左邊滑回來都回到列表） */
-  const titleBar = (r, back) => { const top = h("div", "rpt" + (back ? "" : " rpt2")); if (back) { const bk = h("button", "rpb", top, "‹ 場次"); bk.type = "button";
-      bk.addEventListener("click", () => { if (history.state && history.state.rp) history.back(); else { history.replaceState(null, "", location.pathname + location.search); closePage(); const c = cardOf(r); if (c) c.scrollIntoView({ block: "center" }); } }); }
-    if (!back) { const ti = h("div", "rpti", top); h("span", "d", ti, r.date.slice(5).replace("-", "/")); h("span", "n", ti, r.short); } return top; };
-  const sheet = r => { const c = cardEl(r); c.classList.add("rpc"); c.removeAttribute("tabindex"); return c; };
+  const goBack = r => { if (history.state && history.state.rp) history.back(); else { history.replaceState(null, "", location.pathname + location.search); closePage(); const c = cardOf(r); if (c) c.scrollIntoView({ block: "center" }); } };
+  const titleBar = r => { const top = h("div", "rpt rpt2"), ti = h("div", "rpti", top); h("span", "d", ti, r.date.slice(5).replace("-", "/")); h("span", "n", ti, r.short); return top; };
+  const sheet = r => { const c = cardEl(r, true); c.classList.add("rpc"); c.removeAttribute("tabindex"); return c; };
   const showPage = (r, tab) => { closePage(); document.body.classList.add("rpg"); const pg = pageEl = h("div", "rpage", host), c = sheet(r);
     const d = detail(r, tab, t => { const stuck = d.row.getBoundingClientRect().top <= (parseFloat(getComputedStyle(document.body).getPropertyValue("--tabh")) || 0) + 1; history.replaceState(history.state, "", keyOf(r, t));
       if (stuck) scrollTo(0, c.getBoundingClientRect().bottom + scrollY + (parseFloat(getComputedStyle(c).marginBottom) || 0) - (parseFloat(getComputedStyle(document.body).getPropertyValue("--tabh")) || 0)); });
-    pg.append(titleBar(r, true), c, d.row, d.panel); };
+    pg.append(c, d.row, d.panel); };
   const avOnNow = () => { try { return typeof AV !== "undefined" && AV.on(); } catch (e) { return false; } };
   const draw = () => { list.replaceChildren(); if (pane) pane.replaceChildren(); fbar.replaceChildren(); fbar.hidden = !filt;
-    if (!avOnNow() && typeof RADD !== "undefined" && RADD.ready()) { const ab = h("button", "radd", list, "＋ 補記一場"); ab.type = "button"; ab.addEventListener("click", () => RADD.open(sec.data)); }
     if (filt) { h("span", "", fbar, "只看 " + filt); const x = h("button", "", fbar, "✕"); x.type = "button"; x.setAttribute("aria-label", "取消只看這座球場"); x.addEventListener("click", () => { filt = null; if (/^#c=/.test(location.hash)) history.replaceState(null, "", location.pathname + location.search); draw(); }); if (!rowsNow().length) h("div", "lneed", list, "這座球場還沒有場次"); }
     const rows = rowsNow(); let month = "";
-    const pick = (r, c) => { if (WIDE) { list.querySelectorAll(".rcard.on").forEach(x => x.classList.remove("on")); c.classList.add("on"); sel = r; pane.replaceChildren(); const d = detail(r, tabNow, t => { tabNow = t; history.replaceState(null, "", keyOf(r, t)); }); pane.append(titleBar(r, false), d.row, d.panel); history.replaceState(null, "", keyOf(r, tabNow)); pane.scrollTop = 0; return; }
+    const pick = (r, c) => { if (WIDE) { list.querySelectorAll(".rcard.on").forEach(x => x.classList.remove("on")); c.classList.add("on"); sel = r; pane.replaceChildren(); const d = detail(r, tabNow, t => { tabNow = t; history.replaceState(null, "", keyOf(r, t)); }); pane.append(titleBar(r), d.row, d.panel); history.replaceState(null, "", keyOf(r, tabNow)); pane.scrollTop = 0; return; }
       history.replaceState({ y: scrollY }, "", location.pathname + location.search); history.pushState({ rp: 1 }, "", keyOf(r)); showPage(r, "回顧"); scrollTo(0, 0); };
-    rows.forEach(r => { const m = r.date.slice(0, 7); if (m !== month) { month = m; h("div", "rmonth", list, m.slice(0, 4) + " 年 " + (+m.slice(5)) + " 月"); }
+    rows.forEach(r => { const m = r.date.slice(0, 7); if (m !== month) { const first = !month; month = m; const mh = h("div", "rmonth", list, m.slice(0, 4) + " 年 " + (+m.slice(5)) + " 月"); if (first && !avOnNow() && typeof RADD !== "undefined" && RADD.ready()) { const bt = h("button", "radd", mh, "＋ 補記"); bt.type = "button"; bt.setAttribute("aria-label", "補記一場"); bt.addEventListener("click", () => RADD.open(sec.data)); } }
       const c = cardEl(r); list.appendChild(c); c.addEventListener("click", () => pick(r, c));
       [5, 10, 20].forEach(n => { if (!filt && FULL.length >= n && r === FULL[n - 1]) { const g = FULL.slice(0, n), e5 = h("div", "r5", list), sp = h("span", "", e5); sp.append("最近 " + n + " 場　平均 "); h("b", "", sp, (g.reduce((a, x) => a + x.strokes, 0) / n).toFixed(1)); sp.append("　最好 "); h("b", "", sp, Math.min(...g.map(x => x.strokes))); } });
       c.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(r, c); } const dir = e.key === "ArrowDown" ? 1 : e.key === "ArrowUp" ? -1 : 0; if (!dir) return; e.preventDefault(); const cs = [...list.querySelectorAll(".rcard")], t2 = cs[cs.indexOf(c) + dir]; if (t2) { t2.focus(); if (WIDE) t2.click(); } }); });
