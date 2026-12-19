@@ -87,6 +87,22 @@ async def main():
         ctx, pg, errs = await ctx_pg(b)
         await pg.goto(BASE + "index.html"); await pg.evaluate("()=>localStorage.clear()"); await pg.reload(); await pg.wait_for_selector(".lfirst button.go"); await pg.click(".lfirst button.go"); await pg.wait_for_selector('#rounds .rlist .rcard', timeout=20000); await pg.wait_for_timeout(500)
         check("(b) 看作者資料（範例）時沒有「＋ 補記一場」", await pg.locator(".radd").count() == 0)
+        # (d) 第 11 場起縮成一行；場次頁保留「場次｜數據｜球場」，位置和列表一樣，點「場次」回列表
+        nrow = await pg.locator("#rounds .rlist .rcard").count(); nfull = await pg.locator("#rounds .rlist .rcard:not(.rrow)").count(); rows = await pg.locator("#rounds .rlist .rrow").count()
+        check("(d) 完整卡片 10 張、其餘一行", nfull == 10 and rows == nrow - 10 and rows > 0, (nrow, nfull, rows))
+        hh = await pg.evaluate("()=>[...document.querySelectorAll('#rounds .rrow')].every(x=>x.getBoundingClientRect().height>=44)"); check("(d) 一行至少 44 px 高", hh)
+        txt = (await pg.locator("#rounds .rrow").first.inner_text()).replace("\n", " "); check("(d) 一行有日期、球場、總桿", re.search(r"\d\d/\d\d.+\d+$", txt) is not None, txt)
+        ys = await pg.evaluate("()=>{const a=document.querySelector('.rsub').getBoundingClientRect();return [a.top,a.height]}")
+        if W < 900:
+            await pg.locator("#rounds .rrow").first.scroll_into_view_if_needed(); await pg.screenshot(path=O + "d_list.png")
+            await pg.locator("#rounds .rrow").first.click(); await pg.wait_for_selector(".rpage"); await pg.wait_for_timeout(300)
+            ys2 = await pg.evaluate("()=>{const a=document.querySelector('.rsub');if(!a)return null;const r=a.getBoundingClientRect();return [r.top+scrollY,r.height,getComputedStyle(a).display]}")
+            check("(d) 場次頁有「場次｜數據｜球場」、同一個 y", ys2 and ys2[2] != "none" and abs(ys2[0] - (ys[0] + 0)) < 60 and abs(ys2[1] - ys[1]) < 1, (ys, ys2))
+            await pg.screenshot(path=O + "d_page.png"); await pg.evaluate("()=>scrollTo(0,0)")
+            await pg.click(".rsub a.on"); await pg.wait_for_timeout(300); check("(d) 點「場次」回列表", await pg.locator(".rpage").count() == 0 and await pg.locator("#rounds .rlist .rcard").count() == nrow)
+        else:
+            await pg.locator("#rounds .rrow").first.click(); await pg.wait_for_timeout(300); check("(d) 電腦點一行右欄換那一場、選到的一行有 on", await pg.locator("#rounds .rrow.on").count() == 1)
+            await pg.screenshot(path=O + "d_wide.png")
         errs_all += errs; await ctx.close(); await b.close()
         check("沒有 JavaScript 錯誤", not errs_all, errs_all)
     print("errs:", errs_all, "全部通過" if all(ok) else "有失敗")
