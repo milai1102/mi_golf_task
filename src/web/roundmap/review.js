@@ -52,9 +52,8 @@ const RVW = (() => {
   const hrefOf = (r, D, i) => { const R = D && i != null && roundOf(D, r), hh = R && D.hole(R.round_id, i + 1); return "caddie.html#open=" + encodeURIComponent([r.date, r.short].concat(hh ? [hh.layout, hh.hole] : []).join("|")); };
   const draw = (r, p) => { const D = LOCAL.db(), box = h("div", "rv", p), F = fails(r, D), gs = groups(F, r), S = sg(r, D); api.last = S;
     h("div", "rvsum", box, verdict(S, F, gs));
-    if (S) { const mx = Math.max(1, ...S.cat.map(Math.abs)), bars = h("div", "rvb", box);
-      S.cat.forEach((v, k) => { const row = h("div", "rvg", bars), neg = v < 0; h("span", "rvl", row, CATS[k]); const tr = h("div", "rvk", row), fill = h("i", neg ? "sv" : "ls", tr); fill.style.width = Math.min(100, Math.abs(v) / mx * 100) / 2 + "%"; fill.style[neg ? "right" : "left"] = "50%";
-        const tx = h("div", "rvv", row); h("b", neg ? "sv" : "ls", tx, Math.abs(v) < 0.05 ? "持平" : (neg ? "少 " : "多 ") + Math.abs(v).toFixed(1) + " 桿"); h("small", "", tx, `${S.n[k]} 桿`); });
+    if (S) { const bars = h("div", "rvb", box);
+      S.cat.forEach((v, k) => { const row = h("div", "rvg", bars), neg = v < 0, z = Math.abs(v) < 0.05; h("span", "rvl", row, CATS[k]); h("b", z ? "" : neg ? "sv" : "ls", row, z ? "持平" : (neg ? "少 " : "多 ") + Math.abs(v).toFixed(1)); h("small", "", row, `${S.n[k]} 球`); });
       if (S.skip) h("div", "rvnote", box, `有 ${S.skip} 洞少記了桿或沒有位置，沒有算`); }
     if (gs.length) { h("div", "rvh", box, `失誤 ${F.length} 次`);
       gs.forEach(g => { const row = h("div", "rvq", box), hd = h("button", "rvr2", row); hd.setAttribute("aria-expanded", "false"); const tx = h("span", "rvx2", hd); h("b", "", tx, g.title); if (g.sub) h("small", "", tx, g.sub); h("i", "", hd, "›");

@@ -77,7 +77,7 @@ async def main():
             sm = await pg.locator(".rv .rvsum").inner_text(); print("   結論：", sm)
             sg = await pg.evaluate("()=>RVW.last")
             if sg:
-                check(f"{tag} ② 四條橫條、各自寫幾桿", await pg.locator(".rv .rvg").count() == 4 and await pg.locator(".rv .rvv small").count() == 4)
+                check(f"{tag} ② 四格、各自寫幾球", await pg.locator(".rv .rvg").count() == 4 and await pg.locator(".rv .rvg small").count() == 4)
                 tt = sg["strokes"] - sg["exp"]; worst = max(range(4), key=lambda k: sg["cat"][k])
                 check(f"{tag} ② 結論句寫「比平常{'少' if tt < 0 else '多'} {abs(tt):.1f} 桿」和輸最多的那一類（{CAT_N[worst]}）", f"比平常{'少' if tt < 0 else '多'} {abs(tt):.1f} 桿" in sm and (sg["cat"][worst] <= 0.3 or f"{CAT_N[worst]}（多 {sg['cat'][worst]:.1f} 桿）" in sm), sm)
                 print("   四類", [round(v, 2) for v in sg["cat"]], "合計", round(sum(sg["cat"]), 2), "果嶺基準", sg.get("green"))
