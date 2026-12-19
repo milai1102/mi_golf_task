@@ -33,6 +33,6 @@ async def main():
         await pg.locator('.cad-sheet .shots button').nth(1).click(); await pg.wait_for_timeout(300)
         await pg.click('.cad-sheet .lies button[data-l="W"]'); await pg.click('.cad-sheet .clubs3 button[data-c="H"]'); await pg.evaluate("()=>{const b=document.querySelector('.cad-sheet .finbar .ok');if(b&&document.querySelector('.cad-sheet .clubs3'))b.click()}"); await pg.wait_for_timeout(400); await shot(5)
         await pg.click('.cad-sheet .x'); await pg.wait_for_timeout(200)
-        await pg.click('.cad-course'); await pg.wait_for_timeout(250); await pg.click(".cad-sheet .md-course .rr-ed"); await pg.wait_for_timeout(300); await shot(6)
+        await pg.click('.cad-course'); await pg.wait_for_timeout(250); await pg.click(".cad-sheet .md-cbtn"); await pg.wait_for_timeout(300); await shot(6)
         print(errs); await b.close()
 asyncio.run(main())

@@ -113,7 +113,20 @@ const REOPEN = (() => {
     let v; try { v = decodeURIComponent(m[1]); } catch (e) { return null; }
     const [date, short, lname, hole, via] = v.split("|"); if (!/^\d{4}-\d\d-\d\d$/.test(date || "") || !short) return null;
     try { const r = open(courses(sec), date, short, lname, hole); r.date = date; r.short = short; r.add = via === "add"; return r; } catch (e) { return { ok: 0, msg: "打不開這一場", err: String(e).slice(0, 120) }; } };
-  const api = { last: null, run, open, planCourse, kept, holesFromRounds, holesFromHist, pickSource };
+  /* 刪除這一場（使用者 2026-12-19，桿弟左上角「這一場要做什麼？」最下面）：那一天、那座球場在這台手機上的每一份都拿掉——
+     桿弟的正式（今天 mi-caddie-shots、之前的天 mi-caddie-days）、補登（mi-caddie-post）裡這座球場的洞，成績頁的那一場（mi-caddie-rounds、匯入的 mi-hist、儲存的記號 mi-caddie-saved），
+     那一天已經沒有任何洞時也拿掉 mi-caddie-keep 的日期。不留刪除記號：之後匯入舊的備份會把它帶回來（使用者：匯入就是覆蓋，這是預期的）。規劃（mi-caddie-view）不碰。回傳拿掉了幾樣 */
+  const has = (date, short) => { const live = J(K.live, null), days = J(K.days, {}) || {}, post = J(K.post, {}) || {}, key = date + "|" + short;
+    return hasShort(live && live.day === date ? live : null, short) || hasShort(days[date], short) || hasShort(post[date], short) || !!(J(K.rounds, {}) || {})[key] || !!((J(K.hist, {}) || {}).rounds || {})[key]; };
+  const drop = (date, short) => { let n = 0; const key = date + "|" + short, cut = o => { if (!o || !o.holes) return false; let c = false; Object.keys(o.holes).forEach(k => { if (k.split("|")[0] === short) { delete o.holes[k]; c = true; n++; } }); return c; }, left = o => !!(o && o.holes && Object.keys(o.holes).length);
+    const live = J(K.live, null); if (live && live.day === date && cut(live)) put(K.live, live);
+    [K.days, K.post].forEach(k => { const A = J(k, {}) || {}; if (cut(A[date])) { if (!left(A[date])) delete A[date]; put(k, A); } });
+    const A = J(K.rounds, {}) || {}; if (A[key]) { delete A[key]; put(K.rounds, A); n++; }
+    const Hh = J(K.hist, null); if (Hh && Hh.rounds && Hh.rounds[key]) { delete Hh.rounds[key]; put(K.hist, Hh); n++; }
+    const S = J("mi-caddie-saved", null); if (S && S[key]) { delete S[key]; put("mi-caddie-saved", S); }
+    const lv = J(K.live, null), dd = J(K.days, {}) || {}, pp = J(K.post, {}) || {}; if (!left(lv && lv.day === date ? lv : null) && !left(dd[date]) && !left(pp[date])) { const ks = kept(); if (ks.includes(date)) put(K.keep, ks.filter(x => x !== date)); }
+    return n; };
+  const api = { last: null, run, open, planCourse, kept, holesFromRounds, holesFromHist, pickSource, has, drop };
   /* 包在 coursedata.js 的 boot 外面：先處理 #open，再讓 boot 讀上次選的球場 */
   if (typeof DRAW !== "undefined" && DRAW.caddie) { const _prev = DRAW.caddie; DRAW.caddie = (sec, host) => { try { api.last = run(sec); } catch (e) { api.last = null; } _prev(sec, host); }; }
   return api;

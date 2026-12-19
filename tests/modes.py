@@ -25,7 +25,7 @@ async def main():
         ctx = await b.new_context(viewport={"width": W, "height": 760}, device_scale_factor=2, color_scheme=SCH, timezone_id="Asia/Taipei", permissions=["geolocation"], geolocation={"latitude": 25.03, "longitude": 121.56, "accuracy": 8})
         await __import__("cadlib").author(ctx)   # 公開網站沒有作者的紀錄（PR #360）
         pg = await ctx.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
-        await pg.goto("http://localhost:8765/reports/caddie.html"); await pg.wait_for_timeout(800)
+        await pg.goto(os.environ.get("CAD_BASE", "http://localhost:8765") + "/reports/caddie.html"); await pg.wait_for_timeout(800)
         day = await pg.evaluate("()=>new Date().toLocaleDateString('sv')")
         y1 = await pg.evaluate("()=>{const d=new Date();d.setDate(d.getDate()-1);return d.toLocaleDateString('sv')}")
         y2 = await pg.evaluate("()=>{const d=new Date();d.setDate(d.getDate()-2);return d.toLocaleDateString('sv')}")
@@ -36,7 +36,7 @@ async def main():
         await pg.reload(); await pg.wait_for_timeout(2500)
         st = await pg.evaluate("()=>({mode:document.querySelector('.cad-mode').textContent, post:JSON.parse(localStorage.getItem('mi-caddie-post')||'{}'), sim:localStorage.getItem('mi-caddie-sim'), msg:document.querySelector('.cad-msg').textContent, cls:document.querySelector('.cad-mode').className, host:document.querySelector('.cad-sim,.cad-view')?document.querySelector('.cad-view')?'view':'sim':''})")
         check("舊模擬資料搬到補登（標 sim）", st['post'].get(y1, {}).get('from') == 'sim' and st['sim'] is None)
-        check("離開球場、今天沒紀錄 → 自動規劃，不跳訊息", st['mode'].startswith('規劃') and st['msg'] == '', st)
+        check("離開球場、今天沒紀錄 → 自動規劃，不跳訊息", st['mode'].startswith('上場前規劃') and st['msg'] == '', st)
         await pg.screenshot(path=O + "1view.png")
         async def add(c):
             await pg.click(".cad-add"); await pg.wait_for_timeout(150); await pg.locator(f'.cad-sheet .clubs3 button[data-c="{c}"]').first.click(); await pg.evaluate("()=>{const b=document.querySelector('.cad-sheet .finbar .ok');if(b&&document.querySelector('.cad-sheet .clubs3'))b.click()}"); await pg.wait_for_timeout(400)
@@ -63,7 +63,7 @@ async def main():
         txt = await pg.inner_text(".cad-sheet")
         check("選單：換球場、球桿距離，沒有日期、預覽／正式／補登", all(k in txt for k in ["換球場", "球桿距離"]) and not any(k in txt for k in ["日期", "預覽", "正式", "補登"]), txt.replace("\n", " ")[:200])
         await pg.click(".cad-sheet .finbar .cxl"); await to_day(pg, y2)
-        md = await pg.inner_text(".cad-mode"); check("切到補記（兩天前）", md.replace("\n", " ")[0].isdigit() and await pg.locator(".cad-today").is_visible(), md)
+        md = await pg.inner_text(".cad-mode"); check("切到補登（兩天前）：左上角「補登 M/D」", md.startswith("補登 ") and md[3].isdigit(), md)
         await pg.screenshot(path=O + "3post.png")
         # 補登：第一桿在發球台、第二桿沿路線估
         await add("1W"); await add("H")
@@ -83,7 +83,7 @@ async def main():
         # 過去的正式
         await to_day(pg, y1)
         md = await pg.inner_text(".cad-mode"); cls = await pg.get_attribute(".cad-mode", "class")
-        check("過去的一天（有正式紀錄）：按鈕顯示日期、換顏色", md[0].isdigit() and "past" in cls, (md, cls))
+        check("過去的一天（有正式紀錄）：按鈕寫「補登 M/D」、換顏色", md.startswith("補登 ") and "past" in cls, (md, cls))
         await pg.screenshot(path=O + "5past.png")
         await pg.click(".cad-card"); await pg.wait_for_timeout(300); hd = await pg.inner_text(".cad-sheet"); await pg.screenshot(path=O + "6round.png")
         check("過去那天的成績表", "的正式紀錄" in hd, hd.replace("\n", " ")[:120]); await pg.click(".cad-sheet .hd .x")
@@ -92,10 +92,10 @@ async def main():
         pk = await pg.evaluate("()=>{const o=JSON.parse(localStorage.getItem('mi-caddie-post'));return Object.keys(o)}")
         check("補記存成日期", y2 in pk and y1 in pk, pk)
         # 到球場 → 預覽自動切正式（先切回預覽）
-        await pg.click(".cad-today"); await pg.wait_for_timeout(400)
+        await pg.click(".cad-mode"); await pg.click(".cad-sheet .md-pick[data-k=view]"); await pg.click(".cad-sheet .finbar .ok"); await pg.wait_for_timeout(400)
         await ctx.set_geolocation({"latitude": TEE[0], "longitude": TEE[1], "accuracy": 6}); await pg.click(".cad-here"); await pg.wait_for_timeout(1500)
         md = await pg.inner_text(".cad-mode"); msg = await pg.inner_text(".cad-msg")
-        check("在家規劃，到球場自動切成記錄（今天）", md.startswith("今天"), (md, msg))
+        check("在家規劃，到球場自動切成上場記錄", md.startswith("上場記錄"), (md, msg))
         await pg.screenshot(path=O + "7arrive.png")
         # 正式：同一個位置打兩桿 → 都用 GPS，不估
         await pg.wait_for_timeout(3500)
@@ -105,7 +105,7 @@ async def main():
         msgw = await pg.evaluate("()=>{const e=document.querySelector('.cad-msg');return e.textContent?e.className:''}")
         # 正式時不會自動切回預覽
         await ctx.set_geolocation({"latitude": 25.03, "longitude": 121.56, "accuracy": 8}); await pg.click(".cad-here"); await pg.wait_for_timeout(1500)
-        check("離開球場不會自動從記錄切走", (await pg.inner_text(".cad-mode")).startswith("今天"))
+        check("離開球場不會自動從記錄切走", (await pg.inner_text(".cad-mode")).startswith("上場記錄"))
         print("errs:", errs); check("沒有 JS 錯誤", not errs)
         await b.close()
     print("全部通過" if all(ok) else f"有 {ok.count(False)} 項沒過")

@@ -200,12 +200,15 @@ body.rpg #main>section:not(#rounds),body.rpg #rounds>h2,body.rpg .r1,body.rpg .r
 /*場次頁：「桿弟 ›」在「回顧｜明細｜開球」那排最右邊（獨立一顆，去另一頁）；列表最上面「＋ 補記一場」；桿弟最上面的日期只顯示狀態（使用者 2026-12-19）*/
 .rsegrow{display:flex;gap:var(--gap-row)}.rsegrow .rseg{flex:1;min-width:0}.rsegrow .rgo{flex:none;align-self:stretch;display:inline-flex;align-items:center;justify-content:center;padding:0 16px;border:1px solid var(--axis);border-radius:var(--r);background:var(--surface);color:var(--acc-txt);font:inherit;font-size:16px;font-weight:800;text-decoration:none;white-space:nowrap}
 
-.cad-top .cad-mode{order:-1!important;cursor:default;pointer-events:none;border-color:transparent!important;background:none!important}.cad-top .cad-mode.past{color:#e8590c}.cad-top .cad-mode.sim{color:#2f8cff}
+.cad-top .cad-mode{order:-1!important;flex:0 0 auto!important;padding:0 10px!important;cursor:pointer;border:1px solid var(--axis)!important;background:var(--surface)!important;white-space:nowrap}.cad-top .cad-mode.past{color:#e8590c}.cad-top .cad-mode.sim{color:#2f8cff}
 .cad-top .cad-subrow{order:-2}
 /*rpage 成績單頁籤（使用者 2026-12-19）：四格加「桿弟 ›」擠在 360 寬，字不換行、內距收掉；成績單那張卡片放在內容區*/
 .rseg button{padding:0 2px;white-space:nowrap;min-width:0}@media (max-width:380px){.rsegrow .rgo{padding:0 12px}}
 /*分段切換、頁籤的字全站一樣（使用者 2026-12-19：頁籤看起來比「場次｜數據｜球場」「成績單｜回顧…」小；同一種控制項每一層同一個字，層級靠位置不靠大小）：16 px，沒選 700、選到 800*/
 html body .ptabs a,html body .rsub a,html body .rseg button,html body .rsegrow .rgo{font-size:16px;font-weight:700}html body .ptabs a.on,html body .rsub a.on,html body .rseg button.on,html body .rsegrow .rgo{font-weight:800}
 .rpage .panel>.rpc{margin-top:0}
-/*桿弟「球場」面板的「補記過去的一場 ›」（使用者 2026-12-19：補記從成績搬到桿弟）*/
-.md-addp{display:flex;align-items:center;width:100%;min-height:48px;margin-top:8px;padding:0 16px;border-radius:var(--r);border:1px solid var(--axis);background:transparent;color:var(--acc-txt);font:inherit;font-size:16px;font-weight:700;text-align:left;cursor:pointer}
+/*桿弟「球場」面板的球場那一列整列是按鍵、右邊「換球場 ›」（使用者 2026-12-19：原本那三個字超級小）*/
+.cad-sheet .md-cbtn{width:100%;min-height:56px;font:inherit;color:var(--ink);background:var(--surface);cursor:pointer;text-align:left}.cad-sheet .md-cbtn .md-chg{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:var(--r);border:1px solid var(--axis);color:var(--acc-txt);font-size:16px;font-weight:700;white-space:nowrap}
+.mdbox .md-ref .rr-s{font-size:16px}.mdbox .md-pick{width:100%}.mdbox .md-post[hidden]{display:none}.cad-sheet .md-reset .rst{min-height:44px;font-size:16px}.cad-sheet .md-rdel{margin-top:var(--gap-sec);padding-top:var(--gap-sec);border-top:1px solid var(--grid)}.cad-sheet .md-rdel .rst{align-self:stretch;width:100%}.cad-sheet .mdbox>*{flex-shrink:0}.cad-sheet .md-days>.md-o{font-size:16px}
+
+.cad-top .cad-mode{white-space:nowrap;display:flex;flex-direction:row;align-items:center;justify-content:center}.cad-top .cad-mode b::after{content:"▾";font-size:12px;font-weight:400;color:var(--muted);margin-left:2px}
