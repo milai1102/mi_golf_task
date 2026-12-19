@@ -26,7 +26,7 @@ async def main():
         st = lambda: pg.evaluate(ST)
         async def reload(): await pg.reload(); await pg.wait_for_timeout(1500)
         async def pick(sh):
-            await pg.click(".cad-course"); await pg.wait_for_timeout(200); await pg.click(".cad-sheet .cname"); await pg.wait_for_timeout(200)
+            await pg.click(".cad-course"); await pg.wait_for_timeout(250); await pg.click(".cad-sheet .md-course .rr-ed"); await pg.wait_for_timeout(200); await pg.click(".cad-sheet .cname"); await pg.wait_for_timeout(200)
             await pg.locator(".cad-sheet .cr .n", has_text=sh).first.click(); await pg.wait_for_timeout(300)
         async def ok_(): await pg.click(".cad-sheet .finbar .ok"); await pg.wait_for_timeout(500)
         await pg.goto(URL); await pg.evaluate("()=>{localStorage.clear();localStorage.__cad_noask=1}"); await reload()
@@ -51,11 +51,11 @@ async def main():
             await pg.screenshot(path=O + "nine.png")
         # ② 模式、照片、球桿距離（揚昇的圖本身就是空拍，沒有照片鍵，用楊梅；球場簡圖版沒下載空拍圖就沒有照片鍵）
         await pick("楊梅"); await ok_()
-        await pg.click(".cad-mode"); await pg.wait_for_timeout(200); await pg.evaluate("()=>{const b=[...document.querySelectorAll('.md-ref .rf-seg button')];(b.find(x=>!x.classList.contains('on')&&!x.classList.contains('sel'))||b[0]).click()}"); await ok_()
+        await pg.click(".cad-course"); await pg.wait_for_timeout(200); await pg.evaluate("()=>{const b=[...document.querySelectorAll('.md-ref .rf-seg button')];(b.find(x=>!x.classList.contains('on')&&!x.classList.contains('sel'))||b[0]).click()}"); await ok_()
         ph = await pg.evaluate("()=>{const b=[...document.querySelectorAll('.cad-map button')].find(x=>/^(照片|線圖)$/.test(x.textContent));if(b)b.click();return localStorage.getItem('mi-caddie-photo')}")
         await pg.wait_for_timeout(5500); a = await st(); await reload(); await pg.wait_for_timeout(5500); r = await st()
         check("規劃、我設定的距離、底圖照片開關，重新載入都在", r['m'].startswith('規劃') and r['ref'] == 'set' and r['ph'] == a['ph'] and (ph is not None or D.get('cm')) and r['c'] == '楊梅', (a, r))
-        await pg.click(".cad-mode"); await pg.wait_for_timeout(200); await pg.locator(".cad-sheet .md-post .md-d").nth(1).click(); await ok_()
+        await pg.evaluate("()=>{const d=new Date();d.setDate(d.getDate()-1);const p=v=>String(v).padStart(2,'0');const k=d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());const sv=JSON.parse(localStorage.getItem('mi-caddie'));localStorage.setItem('mi-caddie-mode',JSON.stringify({day:new Date().toLocaleDateString('sv'),mode:'post',d:k,man:true,onc:false}));sessionStorage.setItem('mi-cad-past',k);setTimeout(()=>location.reload(),0)}"); await pg.wait_for_timeout(2500)
         a = await st(); await reload(); r = await st()
         check("補記（過去的一天），同一次開著重新載入還是那一天", r['m'][0].isdigit() and r['m'] == a['m'], (a, r))
         await pg.click(".cad-today"); await pg.wait_for_timeout(300)
@@ -88,7 +88,7 @@ async def main():
         # 測試紀錄改成記憶體＋每 10 秒寫一次（2026-12-16 卡頓）：切換球桿距離後馬上重新載入，那一筆（ref）也要在
         LAST = "()=>{const a=JSON.parse(localStorage.getItem('mi-caddie-log')||'[]');return a.slice(-12).map(x=>x.ev+'@'+x.t)}"
         n0 = await pg.evaluate(LAST)
-        await pg.click(".cad-mode"); await pg.evaluate("()=>{const b=[...document.querySelectorAll('.md-ref .rf-seg button')];(b.find(x=>!x.classList.contains('on')&&!x.classList.contains('sel'))||b[0]).click()}"); await pg.click(".cad-sheet .finbar .ok"); await pg.wait_for_timeout(300)
+        await pg.click(".cad-course"); await pg.evaluate("()=>{const b=[...document.querySelectorAll('.md-ref .rf-seg button')];(b.find(x=>!x.classList.contains('on')&&!x.classList.contains('sel'))||b[0]).click()}"); await pg.click(".cad-sheet .finbar .ok"); await pg.wait_for_timeout(300)
         n_mid = await pg.evaluate(LAST)
         await pg.reload(); await pg.wait_for_timeout(1500)
         lg = await pg.evaluate(LAST)

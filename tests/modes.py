@@ -16,6 +16,9 @@ O = f"/tmp/golf_tests/modes_{SCH}{W}_"
 ok = []
 def check(name, cond, extra=""):
     ok.append(bool(cond)); print(("OK  " if cond else "BAD ") + name, extra)
+async def to_day(pg, d, short=None):
+    """過去的日子：成績「＋ 補記一場」走 #open（tests/flow.py 驗）；這裡的測試在「看作者的資料」下跑，#open 會改用預覽，所以直接寫 reopen.js 打開補記／正式那一天會寫的模式"""
+    await pg.evaluate("(d)=>{const o=JSON.parse(localStorage.getItem('mi-caddie-days')||'{}');const t=new Date().toLocaleDateString('sv');localStorage.setItem('mi-caddie-mode',JSON.stringify({day:t,mode:o[d]&&o[d].holes&&Object.keys(o[d].holes).length?'live':'post',d:d,man:true,onc:false}));sessionStorage.setItem('mi-cad-past',d);setTimeout(()=>location.reload(),0)}", d); await pg.wait_for_timeout(2000)
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()
@@ -56,10 +59,10 @@ async def main():
         check("預覽紀錄重新整理後還在", n == 1, n)
         exp = await pg.evaluate("()=>{const c=document.querySelector('.cad-mode');return c.textContent}")
         # 模式選單
-        await pg.click(".cad-mode"); await pg.wait_for_timeout(300); await pg.screenshot(path=O + "2sheet.png")
+        await pg.click(".cad-course"); await pg.wait_for_timeout(300); await pg.screenshot(path=O + "2sheet.png")
         txt = await pg.inner_text(".cad-sheet")
-        check("選單：換球場、日期（今天＋過去的日子）、球桿距離，沒有預覽／正式／補登", all(k in txt for k in ["換球場", "日期", "今天", "球桿距離"]) and not any(k in txt for k in ["預覽", "正式", "補登"]), txt.replace("\n", " ")[:200])
-        await pg.locator(f'.cad-sheet .md-d[data-d="{y2}"]').click(); await pg.click(".cad-sheet .finbar .ok"); await pg.wait_for_timeout(500)
+        check("選單：換球場、球桿距離，沒有日期、預覽／正式／補登", all(k in txt for k in ["換球場", "球桿距離"]) and not any(k in txt for k in ["日期", "預覽", "正式", "補登"]), txt.replace("\n", " ")[:200])
+        await pg.click(".cad-sheet .finbar .cxl"); await to_day(pg, y2)
         md = await pg.inner_text(".cad-mode"); check("切到補記（兩天前）", md.replace("\n", " ")[0].isdigit() and await pg.locator(".cad-today").is_visible(), md)
         await pg.screenshot(path=O + "3post.png")
         # 補登：第一桿在發球台、第二桿沿路線估
@@ -78,7 +81,7 @@ async def main():
         s = await pg.evaluate("day=>JSON.parse(localStorage.getItem('mi-caddie-post'))[day].holes['楊梅|0|1'].s", y2)
         check("長按後加的桿放在長按位置、不估", len(s) == 3 and not s[2].get('est'), s[2] if len(s) > 2 else s)
         # 過去的正式
-        await pg.click(".cad-mode"); await pg.wait_for_timeout(300); await pg.locator(f'.cad-sheet .md-d[data-d="{y1}"]').click(); await pg.click(".cad-sheet .finbar .ok"); await pg.wait_for_timeout(500)
+        await to_day(pg, y1)
         md = await pg.inner_text(".cad-mode"); cls = await pg.get_attribute(".cad-mode", "class")
         check("過去的一天（有正式紀錄）：按鈕顯示日期、換顏色", md[0].isdigit() and "past" in cls, (md, cls))
         await pg.screenshot(path=O + "5past.png")

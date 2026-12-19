@@ -22,7 +22,7 @@ async def main():
         pg.on("pageerror", lambda e: errs.append(str(e))); pg.on("request", lambda r: reqs.append(r.url))
         await pg.goto(URL); await pg.evaluate("()=>{localStorage.clear();localStorage.__cad_noask=1;localStorage.setItem('mi-theme-cad','"+SCH+"')}"); await pg.reload(); await pg.wait_for_timeout(1500)
         async def openpick():
-            await pg.click(".cad-course"); await pg.wait_for_timeout(250); await pg.click(".cad-sheet .cname"); await pg.wait_for_timeout(700)
+            await pg.click(".cad-course"); await pg.wait_for_timeout(250); await pg.click(".cad-sheet .md-course .rr-ed"); await pg.wait_for_timeout(250); await pg.click(".cad-sheet .cname"); await pg.wait_for_timeout(700)
         await openpick()
         check("全台每一座都在名單裡", await pg.evaluate(ROWS) == len(CM), await pg.evaluate(ROWS))
         check("沒有定位：名單標題寫「全部・北到南」", "北到南" in await pg.inner_text(".cpk-list h4"))

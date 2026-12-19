@@ -87,7 +87,7 @@ async def main(base, theme):
         await pg.mouse.move(m["x"] + m["width"] * 0.42, m["y"] + m["height"] * 0.5); await pg.mouse.down(); await pg.wait_for_timeout(700); await pg.mouse.up(); await pg.wait_for_timeout(900)
         await shot(pg, "preview" + sfx + ".jpg", m["y"] + m["height"] - H)
         # 球桿距離：模式 → 改距離 ›
-        await pg.click(".cad-mode"); await pg.wait_for_timeout(300); await pg.click(".md-ref .rr-ed"); await pg.wait_for_timeout(300); await pg.evaluate("()=>{const b=document.querySelector('.rfbox .rf-seg button:nth-child(2)');if(b)b.click()}"); await pg.wait_for_timeout(400)   # 沒有紀錄的人沒有切換
+        await pg.click(".cad-course"); await pg.wait_for_timeout(300); await pg.click(".md-ref .rr-ed"); await pg.wait_for_timeout(300); await pg.evaluate("()=>{const b=document.querySelector('.rfbox .rf-seg button:nth-child(2)');if(b)b.click()}"); await pg.wait_for_timeout(400)   # 沒有紀錄的人沒有切換
         y = await pg.evaluate("()=>{const b=document.querySelector('.cad-sheet .box');return b.getBoundingClientRect().top+scrollY}")
         await shot(pg, "clubs" + sfx + ".jpg", y - 6)
         # 成績：編出來的一場
