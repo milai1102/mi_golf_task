@@ -26,7 +26,7 @@ DRAW.roundlist = (sec0, host) => {
   const FLAT = 2, FULL = sec.data.filter(full), F5 = FULL.slice(0, 5), AVG5 = F5.length ? F5.reduce((a, r) => a + r.strokes, 0) / F5.length : null;
   const blowOf = r => r.holes.filter(x => x[6] - x[1] >= 3).length, threeOf = r => r.holes.filter(x => x[4] >= 3).length;
     const cardEl = (r, back) => { const c = document.createElement("div"); c.className = "rcard"; c.tabIndex = 0;
-    const top = h("div", "rc1", c), L = h("div", "rttl", top); if (back) { const bk = h("button", "rcb", L, "‹"); bk.type = "button"; bk.setAttribute("aria-label", "回場次列表"); bk.addEventListener("click", e => { e.stopPropagation(); goBack(r); }); } h("span", "rdate", L, (r.date.slice(0, 4) !== String(new Date().getFullYear()) ? r.date.slice(2, 4) + "/" : "") + r.date.slice(5).replace("-", "/")); h("span", "rname", L, r.short);
+    const top = h("div", "rc1", c), L = h("div", "rttl", top); if (back) { const bk = h("button", "rcb", L, "‹"); bk.type = "button"; bk.setAttribute("aria-label", "回場次列表"); bk.addEventListener("click", e => { e.stopPropagation(); goBack(r); }); } h("span", "rdate", L, (r.date.slice(0, 4) !== String(new Date().getFullYear()) ? r.date.slice(2, 4) + "/" : "") + r.date.slice(5).replace("-", "/")); { const nm = h("span", "rname", L, r.short); if (r.area) h("span", "rarea", nm, " " + r.area); }
     [r.tag, r.n !== 18 ? r.n + " 洞" : ""].filter(Boolean).forEach(x => h("span", "rsub", L, x));
     const stat = (box, k, v, ok, ic) => { const d = h("div", "", box); if (ic && ic !== "dot") h("i", ic, d); h("span", ic === "dot" ? "p3" : "", d, k + " "); h("b", ok ? "ok" : "", d, v == null ? "—" : v); };
     const s2 = h("div", "rstk", top); stat(s2, "推桿", r.putts, full(r) && r.putts != null && r.putts <= T.putts);
@@ -53,7 +53,7 @@ DRAW.roundlist = (sec0, host) => {
   const closePage = () => { if (pageEl) pageEl.remove(); pageEl = null; document.body.classList.remove("rpg"); };
   /* 手機：換到這一場自己的一頁（網址 #r=日期|球場簡稱[|頁籤]，用 pushState：返回、從左邊滑回來都回到列表） */
   const goBack = r => { if (history.state && history.state.rp) history.back(); else { history.replaceState(null, "", location.pathname + location.search); closePage(); const c = cardOf(r); if (c) c.scrollIntoView({ block: "center" }); } };
-  const titleBar = r => { const top = h("div", "rpt rpt2"), ti = h("div", "rpti", top); h("span", "d", ti, r.date.slice(5).replace("-", "/")); h("span", "n", ti, r.short); return top; };
+  const titleBar = r => { const top = h("div", "rpt rpt2"), ti = h("div", "rpti", top); h("span", "d", ti, r.date.slice(5).replace("-", "/")); { const nm = h("span", "n", ti, r.short); if (r.area) h("span", "rarea", nm, " " + r.area); } return top; };
   const sheet = r => { const c = cardEl(r, true); c.classList.add("rpc"); c.removeAttribute("tabindex"); return c; };
   const showPage = (r, tab) => { closePage(); document.body.classList.add("rpg"); const pg = pageEl = h("div", "rpage", host), c = sheet(r);
     const d = detail(r, tab, t => { const stuck = d.row.getBoundingClientRect().top <= (parseFloat(getComputedStyle(document.body).getPropertyValue("--tabh")) || 0) + 1; history.replaceState(history.state, "", keyOf(r, t));

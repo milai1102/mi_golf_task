@@ -103,6 +103,7 @@ const LOCAL = (() => {
     if (!m) return 0; return d < kk * m && (room == null || d < kk * room) ? "mis" : 0; };
 
   /* ---- roundlist.section_roundlist ---- */
+  const areaOf = r => { const cs = ((CC() || {}).courses || []).find(c => c.short === r.course_short), lay = r.layouts || "", L = cs && cs.layouts.find(z => z.lname === lay); return cs && cs.layouts.length >= 2 && L && L.holes.length >= 18 && lay.indexOf(" / ") < 0 && L.pl.length === 1 ? L.pl[0] : ""; };
   const section_roundlist = (D, targets) => { const C = cfg(), tags = { short_course: "小九洞", partial: "未完成", nine: "9 洞" }, out = [], CLUBS = C.full;
     const order = byDate(D.R.filter(r => r.category !== "short_course")).map(r => r.round_id), dist = new Map();
     D.S.forEach(s => { if (s.distance_yd != null && s.shot_type !== "PUTT") { const k = s.round_id + "|" + s.club; if (!dist.has(k)) dist.set(k, []); dist.get(k).push(s.distance_yd); } });
@@ -114,7 +115,7 @@ const LOCAL = (() => {
         const shots = D.shots(r.round_id, h.seq).filter(s => s.shot_type !== "PUTT").sort((a, b) => a.shot_no - b.shot_no).map(s => [s.club, s.distance_yd, s.source, s.watch_club, s.hazard, s.to_pin_start_m]);
         return [h.hole, h.par, h.length_yd, shots.map(([c, d, sr, wc, hz], k) => [c || "?", d, sr === "site" ? sr : "", wc || "", hz || "", badShot(C, shots, k, MED, MODE)]), h.putts, h.putts_source === "estimated", h.strokes, h.penalties || 0, h.strokes_to_green, h.unrecorded || 0]; });
       const pv = holes.map(x => x[4]).filter(v => v != null), len = {}; D.H.filter(h => h.round_id === r.round_id && h.length_yd > 0).forEach(h => { len[h.seq] = pround(h.length_yd); });
-      out.push({ date: r.date, course: r.course, short: r.course_short, tag: tags[r.category] || "", cat: { full_18: "full", short_course: "short" }[r.category] || "partial", n: r.holes_played, strokes: r.strokes, over: r.over_par, hcp: r.differential,
+      out.push({ date: r.date, course: r.course, short: r.course_short, area: areaOf(r), tag: tags[r.category] || "", cat: { full_18: "full", short_course: "short" }[r.category] || "partial", n: r.holes_played, strokes: r.strokes, over: r.over_par, hcp: r.differential,
         putts: pv.length ? sum(pv) : null, est: holes.some(x => x[5]), holes, len, clubs: clubTable(r.round_id), gps: r.x.gps || null, site: !!r.x.site, parts: r.x.parts || null, combo: r.x.combo || "" }); });
     const T = targets || {}, note = "由新到舊排列，預設只列完整打完 18 洞的場次，上方按鈕可加入未打完與短球場的場次。每張卡片的柱子是每一洞超出標準桿幾桿（Par 是一小段綠色、Birdie 是往下的藍色），下面的紅點是三推以上的洞；" + (T.putts != null ? "綠色的數字代表達到目標（總桿 " + T.score + "、推桿 " + T.putts + "、三推 " + T.three + " 洞、爆桿 " + T.blow + " 洞以下）。" : "") + "點任一場看計分卡與細節。擊球欄是被手錶記錄到的擊球，依序為球桿與距離（碼）。沒有手錶紀錄的洞，推桿數由「總桿 − 記錄擊球 − 罰桿」推算。";
     return { id: "rounds", title: "場次", note, kind: "roundlist", data: out, targets: T, table: { head: [], rows: [] } }; };
