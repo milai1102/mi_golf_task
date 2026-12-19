@@ -58,4 +58,5 @@ swing/review.js
 about/about.js
 howto/howto.js
 boot.js
+prefetch.js
 page_tail.html

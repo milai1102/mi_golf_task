@@ -52,6 +52,7 @@ python3 tests/s10.py                                       # 跑單一個測試
 | 成績 → 場次明細「在桿弟看這一場」（14 天內／40 天前只在 mi-caddie-rounds／只在 mi-hist／看作者資料用預覽、從指定的洞開始／打開不改不蓋 ed／球場對不上） | `REO_URL=http://127.0.0.1:埠/reports/ reopen.py light 393`、`… dark 393`、`… light 360`、`… light 1280`（約 2 分鐘） |
 | 桿弟：訊息、上方按鈕、版面 | `msgplace.py dark 393`、`msgplace.py light 360`（訊息不擋重點、點旁小字）、`msgx.py`、`tabs.py`、`tl.py`、`cs4.py`、`pc.py`（電腦版） |
 | 桿弟：縮放、球洞圖 | `pinch.py`、`sweep2.py`（全部球洞跑一遍）、`ym.py`（楊梅 18 洞截圖） |
+| 切頁籤預先抓（閒下來才抓另外幾個頁籤的 HTML、影片頁和省流量不抓）；量切頁籤的速度 | `PF_URL=http://127.0.0.1:埠/reports/ prefetch.py`；`TS_PORT=埠 tabspeed.py cold|warm 4 4g`（環境變數見檔頭） |
 | 場次頁、回顧、開球 | `site_maps.py`、`states.py`、`roundmap.py`（開球散布圖）、`review.py`（回顧：失誤清單、多花的桿數、看作者資料用預覽打開桿弟） |
 | 測試紀錄 | `logtop.py` |
 | 整場回放（很久，先告訴使用者） | `synth.py 楊梅`（合成整場，約 5 分鐘）、`sim.py <Garmin 球場名關鍵字> <簡稱>`（用過去實際的座標回放，一場 2 到 7 分鐘） |
