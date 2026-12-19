@@ -6,7 +6,7 @@ const ROOT = path.join(__dirname, ".."), ref = JSON.parse(fs.readFileSync(proces
 const html = fs.readFileSync(path.join(ROOT, "reports/index.html"), "utf8"), REPORT = JSON.parse(/const REPORT = (\{.*?\});\n/s.exec(html)[1]);
 const mem = {}, localStorage = { getItem: k => k in mem ? mem[k] : null, setItem: (k, v) => { mem[k] = String(v); }, removeItem: k => { delete mem[k]; } };
 const ctx = { REPORT, localStorage, console }; vm.createContext(ctx);
-["myrounds.js", "local.js", "local_more.js"].forEach(n => vm.runInContext(fs.readFileSync(path.join(ROOT, "src/web", n), "utf8"), ctx, { filename: n }));
+["myrounds.js", "local.js"].forEach(n => vm.runInContext(fs.readFileSync(path.join(ROOT, "src/web", n), "utf8"), ctx, { filename: n }));
 vm.runInContext("this.MYR = MYR; this.LOCAL = LOCAL;", ctx);
 const MYR = ctx.MYR, L = ctx.LOCAL, cc = REPORT.cc, myRounds = () => { L.reset(); return L.SECTIONS.rounds.f(L.makeDb(MYR.rowsAll())).data; };
 const raws = fs.readdirSync(path.join(ROOT, "data/raw/caddie")).filter(f => f.endsWith(".json")).sort().map(f => JSON.parse(fs.readFileSync(path.join(ROOT, "data/raw/caddie", f), "utf8")));

@@ -33,19 +33,18 @@ def main():
     meta = f"v{ver}・{n} 場（{first} 至 {last}）・{shots} 桿擊球紀錄・產生時間 {datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8))):%Y-%m-%d %H:%M}"
     if LOCAL_ON: meta = f"v{ver}・產生時間 {datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8))):%Y-%m-%d %H:%M}"   # 新版：網站上沒有任何人的場次，頁尾的場數由瀏覽器補上（這台裝置的）
     T0 = SITE_TITLE
-    pages = [("index.html", T0, MAIN, None, None),
-             ("data.html", T0, DATA, ["more.html", "更多分析・另外 %d 張圖" % len(MORE)], None),
-             ("more.html", T0, MORE, ["data.html", "← 回數據"], None),
-             ("courses.html", T0, [section_collect], None, None),
-             ("plan.html", T0, [section_plan], None, None),
-             ("caddie.html", T0, [section_caddie], None, None)]
+    pages = [("index.html", T0, MAIN, None),
+             ("data.html", T0, DATA, None),
+             ("courses.html", T0, [section_collect], None),
+             ("plan.html", T0, [section_plan], None),
+             ("caddie.html", T0, [section_caddie], None)]
     tabs = [["index.html", "成績"], ["plan.html", "計劃"], ["caddie.html", "桿弟"]]   # 場次、數據、球場合成一個頁籤「成績」（使用者 2026-12-16），進去最上面一排切換
     RES = [["index.html", "場次"], ["data.html", "數據"], ["courses.html", "球場"]]
-    RES_ON = {"index.html": "index.html", "data.html": "data.html", "more.html": "data.html", "courses.html": "courses.html"}   # 更多分析算在「數據」底下
+    RES_ON = {"index.html": "index.html", "data.html": "data.html", "courses.html": "courses.html"}
     if SWING_ON:                                                     # 揮桿頁手機、電腦都有（使用者 2026-12-08：只有之後開相機即時錄影的功能才限手機）
-        pages.append(("swing.html", T0, [section_swing], None, None)); tabs.append(["swing.html", "影片"])   # 使用者 2026-12-16：裡面可以錄、選、看，叫「影片」
-    pages.append(("about.html", T0, [section_about], None, None)); tabs.append(["about.html", "關於"])   # 關於一律有：最下面是「資料與備份」（使用者 2026-12-16）；自我介紹那一塊才看 data/about.json
-    pages.append(("howto.html", T0, [section_howto], None, "about.html"))   # 「這個網站能做什麼」：從關於頁最上面進來，頁籤亮「關於」；文字在 src/report/howto.py
+        pages.append(("swing.html", T0, [section_swing], None)); tabs.append(["swing.html", "影片"])   # 使用者 2026-12-16：裡面可以錄、選、看，叫「影片」
+    pages.append(("about.html", T0, [section_about], None)); tabs.append(["about.html", "關於"])   # 關於一律有：最下面是「資料與備份」（使用者 2026-12-16）；自我介紹那一塊才看 data/about.json
+    pages.append(("howto.html", T0, [section_howto], "about.html"))   # 「這個網站能做什麼」：從關於頁最上面進來，頁籤亮「關於」；文字在 src/report/howto.py
     if not PLAN_ON:                                                  # 訓練計劃是原作者個人的內容（PLAN_* 常數）；新使用者預設不產生這一頁
         pages = [p for p in pages if p[0] != "plan.html"]; tabs = [t for t in tabs if t[0] != "plan.html"]
     os.makedirs(os.path.dirname(OUT), exist_ok=True); skipped = []
@@ -63,9 +62,9 @@ def main():
         _ds = sorted(R["r"][1] for R in json.load(open(os.path.join(os.path.dirname(OUT), "author_data.json"), encoding="utf-8"))["rounds"])
         if _ds: AVN = {"n": len(_ds), "last": _ds[-1]}
     except Exception: pass
-    for fname, title, sections, link, tab in pages:
+    for fname, title, sections, tab in pages:
         secs = []
-        LOCALP = LOCAL_ON and fname in ("index.html", "data.html", "more.html", "courses.html")   # 新版：這幾頁的圖全部在瀏覽器裡算（src/web/local_ui.js 照 REPORT.page 放進來）
+        LOCALP = LOCAL_ON and fname in ("index.html", "data.html", "courses.html")   # 新版：這幾頁的圖全部在瀏覽器裡算（src/web/local_ui.js 照 REPORT.page 放進來）
         for f in ([] if LOCALP else sections):                                       # 資料很少時（新使用者只有幾場）有些統計算不出來：略過那一張圖，不要讓整個網站產生不出來
             if f is section_caddie:
                 if CAD: secs.append(dict(CAD, data=[]) if CADDIE_SRC == "model" else CAD)   # 球場簡圖：球場由瀏覽器讀 .txt，頁面裡只放索引（REPORT.cm）
@@ -75,7 +74,7 @@ def main():
                 skipped.append(f"{fname}：{getattr(f, '__name__', '區塊')}（{type(e).__name__}: {e}）")
         if not secs and not LOCALP: secs = [{"id": "empty", "title": "資料還不夠", "note": "", "kind": "empty", "data": [], "table": {"head": [], "rows": []}}]
         for x in secs: x["short"] = NAV_SHORT.get(x["id"], x["title"])          # 導覽列只放簡稱，不放說明
-        report = {"abbr": ABBR, "clubs": {"driver": DRIVER, "fairway": FAIRWAY, "chip": CHIP_CLUB, "sand": SAND_CLUB}, "meta": meta, "ver": ver, "built": f"{datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8))):%m/%d %H:%M}", "title": title, "link": link, "success": SUCCESS, "recent_n": RECENT_N, "backup_days": int(CFG.get("backup_days", 7)), "sections": secs, "tabs": tabs, "tab": "index.html" if fname in RES_ON else tab, "sub": RES, "subon": RES_ON.get(fname), "page": fname, "geo": (GCAD if any(x["kind"] == "caddie" for x in secs) else GEO) if any(x["kind"] in ("roundlist", "caddie") for x in secs) else {}, "photos": PHOTOS if any(x["kind"] == "caddie" for x in secs) else {}}
+        report = {"abbr": ABBR, "clubs": {"driver": DRIVER, "fairway": FAIRWAY, "chip": CHIP_CLUB, "sand": SAND_CLUB}, "meta": meta, "ver": ver, "built": f"{datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8))):%m/%d %H:%M}", "title": title, "success": SUCCESS, "recent_n": RECENT_N, "backup_days": int(CFG.get("backup_days", 7)), "sections": secs, "tabs": tabs, "tab": "index.html" if fname in RES_ON else tab, "sub": RES, "subon": RES_ON.get(fname), "page": fname, "geo": (GCAD if any(x["kind"] == "caddie" for x in secs) else GEO) if any(x["kind"] in ("roundlist", "caddie") for x in secs) else {}, "photos": PHOTOS if any(x["kind"] == "caddie" for x in secs) else {}}
         if CC and any(x["kind"] in ("roundlist", "caddie") for x in secs): report["cc"] = CC
         if fname in ("caddie.html", "courses.html", "index.html"): report["tw"] = tw_basemap()           # 台灣地圖的底圖（縣市界，約 9 KB）：選球場和成績的球場頁
         if fname == "courses.html": report["cm"] = [{k: c[k] for k in ("s", "nm", "co", "tn", "z", "c")} for c in (CMI or course_index([]))]   # 球場收集：全台每一座的名稱、縣市、位置（分母）；不帶分區和洞

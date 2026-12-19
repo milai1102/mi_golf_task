@@ -101,7 +101,7 @@ const MIBK = (() => {
   const nag = () => { const d = nagDue(); if (!d) return; hideNag(); nagEl = h("div", "bk-nag", document.body); nagEl.setAttribute("role", "status"); h("div", "bk-nt", nagEl, lastT() ? "已經 " + d + " 天沒備份了" : "已經 " + d + " 天沒備份了（還沒備份過）"); const row = h("div", "bk-row", nagEl), a = h("button", "bk-b go", row, "現在備份"), b = h("button", "bk-b", row, "之後再說"); a.type = b.type = "button";
     a.addEventListener("click", () => { doExport({ reason: "nag" }).then(r => { if (!r.ok) return; hideNag(); document.querySelectorAll(".bk-last").forEach(e => { e.textContent = "上次備份：" + md(lastT()); }); }); });
     b.addEventListener("click", () => { const st = state(); st.snooze = now(); setState(st); hideNag(); }); };
-  const NAG_PAGES = ["index.html", "data.html", "more.html", "courses.html", "about.html"];
+  const NAG_PAGES = ["index.html", "data.html", "courses.html", "about.html"];
   if (typeof REPORT !== "undefined" && NAG_PAGES.includes(REPORT.page)) { const go = () => { if (document.querySelector(".upd-bg") || document.hidden) { setTimeout(go, 1000); return; } try { nag(); } catch (e) {} }; setTimeout(go, 1200); }
   return { export: doExport, card, check, apply, askOnce, mergers, nag, nagDue, SKIP, keys };
 })();

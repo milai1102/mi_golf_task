@@ -22,7 +22,7 @@
 | `data/club_roles.csv` | 每支桿的用途：`full` 全揮桿、`chip` 切球、`recovery` 救球、`practice` 練習中（決定球桿距離圖怎麼分組） |
 | `data/raw/course_names.csv` | Garmin 英文球場名 → 中文全名、簡稱 |
 | `data/layout_names.csv` | 球場分區的名稱（例如把 Garmin 的 `East` 改成「東區」） |
-| `src/report/pages.py` | **每一頁放哪些圖**（`MAIN` 場次頁、`DATA` 數據頁、`MORE` 更多分析）、導覽列的簡稱（`NAV_SHORT`） |
+| `src/report/pages.py` | **每一頁放哪些圖**（`MAIN` 場次頁、`DATA` 數據頁）、導覽列的簡稱（`NAV_SHORT`） |
 | `src/report/stats.py` | 統計圖：每個 `section_xxx(con)` 是一張圖；目標值 `TARGET_*`、「最近幾場」`RECENT_N`、打壞的門檻 `MISHIT_RATIO` |
 | `src/report/common.py` | 共用設定與工具：成功的門檻 `SUCCESS`、樣本太少不畫的門檻 `MIN_N` |
 | `src/report/plan.py` | 訓練計劃頁的文字與目標（`PLAN_*`） |
@@ -52,15 +52,15 @@
 | （打開計劃頁後 `update.py` 最後出現「⚠️ … section_plan 略過」） | 正常：`PLAN_*` 裡還是原作者的球桿名稱和目標，照上一列和使用者討論後改寫就會出現 |
 | 「不要計劃頁」 | `plan` 改成 `false` |
 | 「備份提醒的天數改一下」 | `data/config.json` 加 `"backup_days": 14`（預設 7：超過這麼多天沒備份、又有新的桿弟場次，成績和關於頁會提醒一次） |
-| 「推桿目標改成 36」「總桿目標改成 100」 | 場次卡片的綠色標記看 `src/report/plan.py` 的 `PLAN_GOAL`、`PLAN_THREE`、`PLAN_BLOW` 與 `src/report/stats.py` 的 `TARGET_ROUND_PUTTS`；推桿圖的目標線也是 `TARGET_ROUND_PUTTS` |
+| 「推桿目標改成 36」「總桿目標改成 100」 | 場次卡片的綠色標記看 `src/report/plan.py` 的 `PLAN_GOAL`、`PLAN_THREE`、`PLAN_BLOW` 與 `src/report/stats.py` 的 `TARGET_ROUND_PUTTS` |
 | 「最近 10 場改成最近 5 場」 | `src/report/stats.py` 的 `RECENT_N` |
 | 「成功的標準太嚴／太鬆」 | `src/report/common.py` 的 `SUCCESS`（目前是眾數的 90%）；同時更新 `docs/guide/requirements.md` |
-| 「某張圖不要放在數據頁」「把某張圖拿到主頁」 | `src/report/pages.py` 的 `DATA`／`MORE` 清單，把那個 `section_xxx` 移過去 |
+| 「某張圖不要放在數據頁」 | `src/report/pages.py` 的 `DATA` 清單和 `src/web/local_ui.js` 的 `PAGES`（網站的圖在瀏覽器裡算）一起拿掉；沒有別的地方用的 `section_xxx` 連程式一起刪 |
 | 「導覽列的字太長」 | `src/report/pages.py` 的 `NAV_SHORT` |
 | 「頁籤順序／名稱改一下」「拿掉球場頁」 | `src/build_report.py` 的 `pages` 和 `tabs` |
 | 「顏色改一下」 | `src/web/style.css`（深色模式的變數在 `@media (prefers-color-scheme:dark)` 和 `:root[data-theme=dark]` 兩處，要一起改） |
 | 「球場名字顯示英文」 | `data/raw/course_names.csv` 加一列：`Garmin 英文名,中文全名,簡稱` |
-| 「我想加一張新的圖」 | 在 `src/report/stats.py` 寫一個 `section_xxx(con)`，回傳 `{id, title, note, kind, data, table}`；`kind` 用現有的畫法（`trend`、`stack`、`rate`、`pair`、`heat`…，在 `src/web/charts.js` 的 `DRAW`）；加進 `src/report/pages.py` 的清單和 `NAV_SHORT`。新圖先放 `MORE`，使用者看過說重要才移到 `DATA` |
+| 「我想加一張新的圖」 | 在 `src/report/stats.py` 寫一個 `section_xxx(con)`，回傳 `{id, title, note, kind, data, table}`；`kind` 用現有的畫法（`box`、`trend`、`pair`，在 `src/web/core.js`、`src/web/charts.js` 的 `DRAW`；要新的畫法就自己加一個）；加進 `src/report/pages.py` 的 `DATA` 和 `NAV_SHORT`。網站的圖在瀏覽器裡算（`local_data: true`），所以 `src/web/local.js` 要寫一份逐行翻譯、登記在 `SECTIONS`，再加進 `src/web/local_ui.js` 的 `PAGES`，跑 `tests/local_node.js` 兩邊逐數字比 |
 | 「把錄影頁的除錯紀錄送到自己的伺服器」 | 不用改程式。伺服器準備一個上傳頁（https，例如 `https://你的網域/u?k=token`）和同一個來源的 `POST /log?k=token`（收純文字，要回 `Access-Control-Allow-Origin` 允許你的網站）；把錄影頁的網址後面加上 `#up=` ＋ 編碼過的上傳頁網址（`encodeURIComponent`）當成連結。手機的除錯模式開著時，點這個連結會先把保留的全部紀錄送到 `/log`，再跳到上傳頁；沒開就只跳過去。程式在 `src/web/swing/dbglog.js` 的 `MILOG.up`，不寫死任何網域 |
 | 「我不需要桿弟」 | `src/build_report.py` 的 `pages` 和 `tabs` 拿掉 `caddie.html` |
 
