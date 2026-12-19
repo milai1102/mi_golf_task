@@ -50,7 +50,7 @@ async def main():
         await pg.screenshot(path=O + "1ask.png")
         await pg.locator(".cad-msg .askb:not(.ok)").click(); await pg.wait_for_timeout(300)
         await pg.click(".cad-card"); await pg.wait_for_timeout(300); t = await pg.inner_text(".cad-sheet"); await pg.screenshot(path=O + "1round.png")
-        check("規劃成績表寫不算成績、有清空", "不算成績" in t and "清空全部規劃" in t, t.replace("\n", " ")[:100]); await pg.click(".cad-sheet .hd .x"); await pg.wait_for_timeout(200)
+        check("規劃成績表寫不算成績、沒有「清空全部規劃」", "不算成績" in t and "清空全部規劃" not in t, t.replace("\n", " ")[:100]); await pg.click(".cad-sheet .hd .x"); await pg.wait_for_timeout(200)
         await pg.reload(); await pg.wait_for_timeout(1500)
         n = await pg.evaluate("()=>Object.keys(JSON.parse(localStorage.getItem('mi-caddie-view')||'{}').holes||{}).length")
         check("預覽紀錄重新整理後還在", n == 1, n)

@@ -11,6 +11,7 @@ rep = open(R0 + 'reports/caddie.html', encoding='utf-8').read(); D = json.JSONDe
 D = cadlib.fill(D); D = cadlib.author_model(D)
 sec = [x for x in D['sections'] if x.get('kind') == 'caddie'][0]; CI = [i for i, c in enumerate(sec['data']) if c['short'] == '楊梅'][0]
 CJ = [i for i, c in enumerate(sec['data']) if c['short'] != '楊梅'][0]
+CN = sec['data'][CJ]['short']
 HS = sec['data'][CI]['layouts'][0]['holes']
 def ll(H, p):
     lat0, lon0, a, b, c, d, e, f = H['ll']; x, y = p; det = a * e - b * d
@@ -131,6 +132,39 @@ async def main():
         V = await view(pg); check("④ 舊預設路線搬進規劃（壞資料不搬）、舊的鍵拿掉", list(V) == ["楊梅|0|3"] and await pg.evaluate("()=>localStorage.getItem('mi-caddie-route')") is None, list(V))
         check("④ 搬過來的第 3 洞照樣畫成規劃（記錄模式才畫；這裡是規劃：看得到自己記的桿）", await pg.locator(".cad-add").count() > 0)
         check("④ 沒有 JS 錯誤", not errs, errs); await ctx.close()
+        # ---------- ⑤ 重置這座球場的規劃 ----------
+        ctx, pg, errs = await newctx(b)
+        await pg.goto(BASE + "caddie.html"); await pg.wait_for_timeout(300)
+        st = lambda hs: {"s": [{"p": [round(v) for v in hs['tee']], "c": "1W", "l": "T"}, {"p": [round(v) for v in hs['pin']], "c": "A"}], "at": "2026-12-01"}
+        yv = {CN+"|0|1": st(HS[0]), CN+"|0|2": st(HS[1]), "楊梅|0|1": st(HS[0])}
+        await pg.evaluate("([ci,o,d])=>{localStorage.clear();localStorage.__cad_noask=1;localStorage.setItem('mi-caddie',JSON.stringify([ci,0,'"+CN+"',0,d]));localStorage.setItem('mi-caddie-view',JSON.stringify({day:d,holes:o}))}", [CJ, yv, P2(TODAY)])
+        await pg.reload(); await pg.wait_for_timeout(2500)
+        lb = await label(pg); print("  ⑤ 球場", lb)
+        await pg.click(".cad-mode"); await pg.wait_for_timeout(300); t = await pg.inner_text(".cad-sheet"); await pg.screenshot(path=O + "5a_btn.png")
+        check("⑤ 面板有「重置這座球場的規劃（2 洞）」", "重置這座球場的規劃（2 洞）" in t, t[:120].replace("\n", " "))
+        await pg.locator(".cad-sheet .rst").click(); await pg.wait_for_timeout(200); t = await pg.inner_text(".cad-sheet"); await pg.screenshot(path=O + "5b_ask.png")
+        check("⑤ 先問：其他球場不受影響＋重置／取消", "2 洞的規劃都會清掉，其他球場不受影響" in t and await pg.locator(".cad-sheet .rst-yes").count() == 1, t[:160].replace("\n", " "))
+        await pg.locator(".cad-sheet .md-reset .cxl").click(); await pg.wait_for_timeout(200)
+        check("⑤ 取消：規劃不動、鍵回來", len(await view(pg)) == 3 and await pg.locator(".cad-sheet .rst").count() == 1)
+        await pg.locator(".cad-sheet .rst").click(); await pg.locator(".cad-sheet .rst-yes").click(); await pg.wait_for_timeout(500); V = await view(pg); await pg.screenshot(path=O + "5c_done.png")
+        check("⑤ 重置：CN 0 洞、楊梅還在", list(V) == ["楊梅|0|1"], list(V))
+        check("⑤ 面板關了", await pg.locator(".cad-sheet .box").count() == 0)
+        await pg.click(".cad-mode"); await pg.wait_for_timeout(300); check("⑤ 再開面板：不再有重置鍵", await pg.locator(".cad-sheet .rst").count() == 0)
+        await pg.click(".cad-sheet .finbar .cxl"); await pg.wait_for_timeout(200)
+        await pg.click(".cad-card"); await pg.wait_for_timeout(300); t = await pg.inner_text(".cad-sheet"); check("⑤ 成績明細沒有「清空全部規劃」", "清空全部規劃" not in t)
+        check("⑤ 沒有 JS 錯誤", not errs, errs); await ctx.close()
+        # 記錄模式（今天、在球場）面板沒有這顆鍵
+        t1 = ll(HS[0], HS[0]['tee'])
+        ctx, pg, errs = await newctx(b, {"latitude": t1[0], "longitude": t1[1], "accuracy": 6})
+        await pg.goto(BASE + "caddie.html"); await pg.wait_for_timeout(300)
+        await pg.evaluate("([ci,o,d])=>{localStorage.clear();localStorage.__cad_noask=1;localStorage.setItem('mi-caddie',JSON.stringify([ci,0,'楊梅',0,d]));localStorage.setItem('mi-caddie-view',JSON.stringify({day:d,holes:o}));localStorage.setItem('mi-caddie-shots',JSON.stringify({day:d,holes:{'楊梅|0|1':{s:[{p:[0,0],c:'1W',t:1,f:[25.03,121.5,5,1]}]}}}))}", [CI, {"楊梅|0|1": st(HS[0])}, P2(TODAY)])
+        await pg.reload(); await pg.wait_for_timeout(4500); lb = await label(pg)
+        for _ in range(10):
+            if lb[1] != '…': break
+            await pg.wait_for_timeout(1500); lb = await label(pg)
+        await pg.click(".cad-mode"); await pg.wait_for_timeout(300)
+        check("⑤ 記錄模式：面板沒有重置鍵", lb[1] == "今天" and await pg.locator(".cad-sheet .rst").count() == 0, lb)
+        await ctx.close()
         await b.close()
     print("全部通過" if all(ok) else f"有 {ok.count(False)} 項沒過")
 asyncio.run(main())
