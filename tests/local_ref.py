@@ -14,7 +14,7 @@ def main():
     from report import pages as P
     tmp = os.path.join(tempfile.mkdtemp(), "g.db"); shutil.copyfile(os.path.join(ROOT, "data/processed/golf.db"), tmp)
     con = sqlite3.connect(tmp); out = {}
-    fs = list(P.MAIN) + list(P.DATA) + list(P.MORE) + [P.section_courses]
+    fs = list(P.MAIN) + list(P.DATA) + list(P.MORE)
     with contextlib.redirect_stdout(io.StringIO()):
         for f in fs:
             try: sec = f(con)

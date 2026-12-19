@@ -5,6 +5,7 @@ about/about.css
 howto/howto.css
 caddie/caddie.css
 twmap/twmap.css
+collect/collect.css
 caddie/picker.css
 style_tail.css
 page_body.html
@@ -18,7 +19,7 @@ local_geo.js
 local_ui.js
 charts.js
 twmap/twmap.js
-courses.js
+collect/collect.js
 caddie.js
 caddie/coursedata.js
 caddie/picker.js

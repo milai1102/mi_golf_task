@@ -1,28 +1,15 @@
-/* 新版：「球場」頁（rounds.section_courses）和桿弟「依紀錄」的模型（caddie.caddie_model），在瀏覽器裡用這台裝置上的資料算。
+/* 新版：「球場」頁（rounds.section_collect，球場收集）和桿弟「依紀錄」的模型（caddie.caddie_model），在瀏覽器裡用這台裝置上的資料算。
    和 Python 同名函式逐行翻譯，tests/local_node.js 逐數字比。左右偏差（lat、cov）要沿著每一洞的路線量，這一版還用匯入檔裡 Python 算好的（mi-hist 的 cad）。 */
 (() => {
   const { U, reg, cfg, byDate } = LOCAL, { pround, sum } = U;
 
-  /* ---- rounds.section_courses ---- */
-  const section_courses = D => { const courses = new Map();
-    byDate(D.R).forEach(r => { const g = r.x.gps; if (!g) return;
-      const hrow = {}; D.H.filter(h => h.round_id === r.round_id).forEach(h => { hrow[h.seq] = [h.par, h.strokes, h.putts, h.length_yd]; });
-      const cl = r.x.cl || {}, per = r.x.parts || null, pins = r.x.pins || [];
-      if (!courses.has(r.course_short)) courses.set(r.course_short, { name: r.course, pins: [], short: r.course_short, layouts: new Map(), last: r.date, rounds: new Set() });
-      const c = courses.get(r.course_short); c.last = r.date; c.rounds.add(r.round_id); c.pins.push(...pins);
-      g.holes.forEach(H => { const [par, st, putts, yd] = hrow[H.n] || [H.par, null, null, null];
-        if (!c.layouts.has(H.cid)) c.layouts.set(H.cid, { cid: H.cid, label: (per && H.n <= per.length ? per[H.n - 1] : "") || cl[H.cid] || "", holes: new Map() });
-        const L = c.layouts.get(H.cid); if (!L.holes.has(H.h)) L.holes.set(H.h, { h: H.h, par, plays: [], yds: [] }); const hh = L.holes.get(H.h);
-        if (yd) hh.yds.push(yd); hh.plays.push({ date: r.date, st, putts, pin: H.pin, shots: H.shots }); }); });
-    const out = [];
-    courses.forEach(c => c.layouts.forEach(L => L.holes.forEach(hh => { const y = hh.yds.sort((a, b) => a - b); delete hh.yds; hh.yd = y.length ? pround(y[Math.floor(y.length / 2)]) : null; })));
-    [...courses.values()].sort((a, b) => a.last < b.last ? 1 : a.last > b.last ? -1 : 0).forEach(c => {
-      const lays = [...c.layouts.values()].map(L => ({ cid: L.cid, label: L.label, holes: [...L.holes.keys()].sort((a, b) => a - b).map(k => L.holes.get(k)) }));
-      const ll = c.pins.length ? [pround(sum(c.pins.map(p => p[0])) / c.pins.length, 4), pround(sum(c.pins.map(p => p[1])) / c.pins.length, 4)] : null, tw = !!ll && 21.5 < ll[0] && ll[0] < 25.6 && 119 < ll[1] && ll[1] < 122.5;
-      out.push({ short: c.short, name: c.name, n: c.rounds.size, last: c.last, layouts: lays, ll, region: ll ? (tw ? (ll[0] > 24.5 ? "北台灣" : ll[0] > 23.6 ? "中台灣" : "南台灣") : (20 < ll[0] && ll[0] < 22 && 105 < ll[1] && ll[1] < 106.6 ? "越南河內" : 8 < ll[0] && ll[0] < 23.5 && 102 < ll[1] && ll[1] < 110 ? "越南" : "國外")) : "其他" }); });
-    if (!out.length) throw new Error("no courses");
-    return { id: "courses", title: "打過的球場", note: "每一洞把歷次的擊球路線疊在同一張圖上，最近一次最清楚，越早的越淡。紅＝一號木、橘＝鐵木桿、藍＝鐵桿、細白線＝切球桿。球場輪廓是依 Garmin 地圖重新描的示意圖。", kind: "courses", data: out, table: { head: [], rows: [] } }; };
-  reg("courses", section_courses, D => D.R.some(r => r.x && r.x.gps) ? 0 : 1);
+  /* ---- rounds.section_collect：球場收集（成績→球場）：每座打過的球場打過幾場、第一次、最近一次、最好的總桿（同類場次比：18 洞 > 短球場 > 九洞） ---- */
+  const section_collect = D => { const m = new Map();
+    byDate(D.R).forEach(r => { const s = r.course_short; if (!s) return; if (!m.has(s)) m.set(s, { short: s, name: r.course, rs: [] }); m.get(s).rs.push(r); });
+    const out = [...m.values()].map(c => { const ds = c.rs.map(r => r.date).sort(), cat = ["full_18", "short_course", "nine"].find(k => c.rs.some(r => r.category === k)), ss = cat ? c.rs.filter(r => r.category === cat && r.strokes != null).map(r => r.strokes) : [];
+      return { short: c.short, name: c.name, n: c.rs.length, first: ds[0], last: ds[ds.length - 1], best: ss.length ? Math.min(...ss) : null }; });
+    return { id: "courses", title: "", note: "", kind: "courses", data: out, table: { head: [], rows: [] } }; };
+  reg("courses", section_collect, () => 0);
 
   /* ---- caddie.caddie_model：攻略引擎的「還要幾桿」表和各桿的樣本 ---- */
   const isotonic = pts => { const B = pts.map(([, y, w]) => [y, w, 1]); let i = 0;

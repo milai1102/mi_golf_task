@@ -248,6 +248,7 @@ body.rpg .rsub,body.rpg #main>section:not(#rounds),body.rpg #rounds>h2,body.rpg 
 .rpage>.panel{min-height:calc(100vh - var(--tabh,0px) - 90px)}
 .cad-sheet .md-reset{display:flex;flex-direction:column;gap:6px;margin-top:8px}.cad-sheet .md-reset .rst{align-self:flex-start;min-height:40px;padding:0 14px;border-radius:var(--r);border:1.5px solid var(--down);background:transparent;color:var(--down);font:inherit;font-size:15px;font-weight:700;cursor:pointer}.cad-sheet .md-reset b{font-size:18px}.cad-sheet .md-reset span{font-size:15px;color:var(--ink2)}.cad-sheet .md-reset .rst-bs{display:flex;gap:10px;margin-top:4px}.cad-sheet .md-reset .rst-yes{flex:1;height:52px;border-radius:var(--r);border:1.5px solid var(--down);background:var(--down);color:#fff;font:inherit;font-size:17px;font-weight:800;cursor:pointer}
 .cad-sheet .md-reset .rst-bs .cxl{flex:0 0 96px;height:52px;border-radius:var(--r);border:1px solid var(--axis);background:transparent;color:var(--ink2);font:inherit;font-size:17px;font-weight:700;cursor:pointer}
+.rfilt{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:var(--gap-top);padding:0 6px 0 14px;height:var(--seg-h);box-sizing:border-box;border:1px solid var(--border);border-radius:var(--r);background:var(--surface);font-size:16px;font-weight:800}.rfilt[hidden]{display:none}.rfilt button{font:inherit;font-size:16px;font-weight:800;width:36px;height:36px;border-radius:var(--r-in);border:1px solid var(--axis);background:var(--page);color:var(--ink);cursor:pointer;padding:0}
 #howto{background:none;border:0;padding:0;margin-top:4px;box-shadow:none}#howto>h2,#howto>details{display:none}
 .ht{--ac:#17a34a;max-width:1040px;margin:0 auto;padding-top:var(--gap-top)}
 .ht-back{flex:none;display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:var(--r);border:1px solid var(--border);background:var(--surface);color:var(--ink);text-decoration:none;font-weight:800;font-size:17px}
@@ -358,15 +359,10 @@ th{color:var(--ink2);font-weight:500}
 .dots{font-size:12px;line-height:1;height:12px;letter-spacing:1px;color:var(--ink2);margin-top:7px;white-space:nowrap}
 .dots.three{color:var(--down);font-weight:700}
 .tabs{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}.chart .legend svg{display:inline-block;width:auto;height:auto;flex:none}.panel .legend{margin-top:10px}.panel{padding:6px 0 4px}
-.maps{display:grid;gap:10px;margin-top:8px}.maps figure{margin:0;background:#0c0c0b;border-radius:var(--r-card);padding:6px 4px 4px;min-width:0}.maps figcaption{font-size:12px;color:#c3c2b7;text-align:center;padding-bottom:2px;white-space:nowrap}
-.maps svg{display:block;width:100%}.maps figure{position:relative}.maps .mtl{position:absolute;left:10px;top:8px;display:flex;flex-direction:column;color:#fff;text-shadow:0 1px 3px #000,0 0 2px #000;pointer-events:none;line-height:1.1}.maps .mtl .z{font-size:13px;color:#d9d9d9}.maps .mtl b{font-size:28px;font-weight:900}.maps .mtl span{font-size:15px;font-weight:700}.maps .mbr{position:absolute;right:8px;bottom:8px;background:rgba(0,0,0,.66);border-radius:var(--r);padding:6px 10px;color:#fff;min-width:96px}.maps .mbr .hd{display:flex;flex-direction:column;border-bottom:1px solid rgba(255,255,255,.25);padding-bottom:3px;margin-bottom:3px}.maps .mbr .hd b{font-size:18px;color:#fff}.maps .mbr .hd span{font-size:12px;color:#ddd}.maps .mbr .r{display:flex;align-items:baseline;gap:6px;font-size:17px;font-weight:800;line-height:1.35}.maps .mbr .r i{font-style:normal;font-size:14px;color:#ccc}.maps .mbr .r span{margin-left:auto}.maps .mbr .r.site i{color:#5fd07a}.maps .mbr .r em.hz{font-style:normal;font-size:12px;font-weight:800;padding:1px 5px;border-radius:5px;background:#2f7fd6;color:#fff;margin-left:4px}.maps .mbr .r em.hz.ob{background:#d64545}.maps .mbr .r.miss b{color:#bbb;font-weight:600;font-size:14px}.maps.strip{width:calc(100vw - 46px);display:flex;overflow-x:auto;-webkit-overflow-scrolling:touch;scroll-snap-type:x mandatory;gap:8px;padding-bottom:6px}.maps.strip figure{flex:0 0 calc((100% - (var(--per) - 1) * 8px) / var(--per));scroll-snap-align:start}.sub{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:12px;color:var(--ink2);margin-top:6px}.sub .fchip{font-size:12px;padding:2px 10px}
+.sub{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:12px;color:var(--ink2);margin-top:6px}.sub .fchip{font-size:12px;padding:2px 10px}
 .ptabs{display:flex;margin:16px 0 4px;border:1px solid var(--border);border-radius:var(--r);background:var(--surface);padding:4px;gap:4px}.ptabs a{flex:1;text-align:center;font-size:15px;font-weight:600;color:var(--ink2);text-decoration:none;padding:9px 6px;border-radius:var(--r-in);white-space:nowrap}.ptabs a.on{background:var(--sel-bg);color:var(--sel-ink);box-shadow:inset 0 0 0 2px var(--sel-bd);font-weight:800}
 nav{margin:10px 0 0}nav a{font-size:12px;padding:3px 10px}
 
-.maps.strip.big{width:auto}.maps.strip.big figure{padding:10px 8px 8px}.maps.strip.big figcaption{font-size:15px;font-weight:600;color:#f0efec}
-.cstat{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 14px;font-size:12px;color:#c3c2b7;padding:2px 0 6px}.cstat b{color:#f0efec;font-weight:600}
-.cplays{width:100%;margin-top:6px;font-size:12px;color:#c3c2b7}.cplays td{padding:3px 4px;text-align:center;border-bottom:1px solid #2c2c2a;white-space:nowrap}.cplays td.bad{color:#f06a6a;font-weight:600}.cplays td.good{color:#2fbf4f;font-weight:600}
-.sub.holes .fchip{min-width:34px;padding:2px 6px}
 .plan{max-width:560px;margin:0 auto}.plan .lead{color:var(--ink2);font-size:14px;margin:2px 0 14px}.plan h3{font-size:15px;margin:26px 0 10px;color:var(--ink)}
 .pgoal{border:1px solid var(--border);border-radius:var(--r-card);padding:18px 14px;text-align:center;background:var(--page)}.pgoal .big{font-size:44px;font-weight:700;line-height:1.15;margin:4px 0 6px}.plan .k{font-size:13px;color:var(--ink2)}
 .ptiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ptile{border:1px solid var(--border);border-radius:var(--r-card);padding:12px 10px;text-align:center;background:var(--page)}.ptile .v{font-size:24px;font-weight:700;margin:2px 0}
@@ -386,10 +382,8 @@ nav{margin:10px 0 0}nav a{font-size:12px;padding:3px 10px}
 .rc2{display:flex;gap:18px;margin-top:2px;font-size:13px;color:var(--muted)}.rc2 b{font-size:16px;color:var(--ink);font-variant-numeric:tabular-nums}.rcard b.ok{color:var(--up)}
 .rsum{display:flex;align-items:baseline;margin-top:6px;font-size:12px;color:var(--muted)}.rsum b{font-size:15px;color:var(--ink);font-variant-numeric:tabular-nums}.rsum .rs{flex:1;white-space:nowrap}.rsum .rs:last-child{text-align:right}.rsum .mid{display:flex;gap:14px;white-space:nowrap}.rsum .mid i{display:inline-block;margin-right:4px;background:var(--down)}.mid i.pd{width:8px;height:8px;border-radius:50%;background:var(--up)}.mid b.bd{color:#eda100}.mid i.mx{width:9px;height:9px;border-radius:3px;background:none;box-shadow:inset 0 0 0 2px #e5484d;vertical-align:0}.rsum i.dot{width:7px;height:7px;border-radius:50%}.rsum i.sq{width:7px;height:10px;border-radius:1.5px 1.5px 0 0;vertical-align:-1px}
 .rlg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--muted);margin:10px 2px 0}.rlg i.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--down);margin-right:5px}
-.maps figcaption{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
 @media (max-width:640px){body{padding-bottom:calc(64px + env(safe-area-inset-bottom))}.ptabs{position:fixed;top:auto;bottom:0;left:0;right:0;margin:0;border-radius:0;border-width:1px 0 0;padding:6px 8px calc(6px + env(safe-area-inset-bottom))}.ptabs a{font-size:15px;padding:10px 2px}.rname{font-size:20px}}
-.cmap{height:360px;margin:4px 0 12px;z-index:0}
 .hint{display:none;font-size:12px;color:var(--muted);margin:0 0 4px}
 .chart.scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}.chart.scroll svg{width:var(--w);max-width:none}
 details{overflow-x:auto}
@@ -398,8 +392,7 @@ details{overflow-x:auto}
 nav{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:4px}nav a{flex:none;white-space:nowrap}
 section{padding:14px 12px 12px;margin-top:14px;border-radius:var(--r-card)}section h2{font-size:16px}section.solo{background:none;border:0;padding:0;margin-top:6px}section.solo .rmonth{background:var(--page)}
 .hint{display:block}
-.cmap{height:300px}
-.filters,.sub.holes{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:4px}.filters .fchip,.sub.holes .fchip{flex:none}
+.filters{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:4px}.filters .fchip{flex:none}
 .rl{font-size:14px}.rl th,.rl td{padding:9px 4px;white-space:nowrap}.rl td.course{white-space:normal;line-height:1.35}.rl td.arrow,.rl>tr>th:last-child{display:none}
 .rl tr.detail>td{padding:4px 0 12px 0;white-space:normal}.m{width:23px;height:23px;font-size:14px;border-width:1.5px}.m.dbl,.m.blow,.m.eagle{outline-width:1.5px;outline-offset:1.5px}.dots{font-size:11px;letter-spacing:0}.rt{font-size:12px}.rt td,.rt th{padding:5px 3px}.rt td.shots{white-space:normal}.chip{padding:0 5px;margin:1px 3px 1px 0;font-size:11px}
 .legend{gap:6px 14px}th,td{padding:4px 8px}
@@ -424,7 +417,7 @@ section{padding:14px 12px 12px;margin-top:14px;border-radius:var(--r-card)}secti
 <pattern id="pTree" width="22" height="22" patternUnits="userSpaceOnUse"><rect width="22" height="22" fill="#14351b"/><circle cx="6" cy="6" r="5.2" fill="#1f5128"/><circle cx="4.8" cy="4.8" r="2.4" fill="#2c6a35"/><circle cx="17" cy="16" r="5.6" fill="#1b4723"/><circle cx="15.8" cy="14.8" r="2.6" fill="#2a6332"/><circle cx="17" cy="4" r="3.2" fill="#193f20"/><circle cx="5" cy="17" r="3.4" fill="#1d4a25"/></pattern>
 </defs></svg><nav id="nav"></nav><main id="main"></main><p class="morelink"><a id="link"></a></p><p class="pmeta" id="meta"></p></div>
 <script>
-const REPORT = {"abbr": {"一號木桿": "1W", "三號木杆": "3W", "鐵木桿": "H", "6鐵": "6i", "7鐵": "7i", "8鐵": "8i", "9鐵": "9i", "P杆": "P", "A杆": "A", "54度": "54°", "60度": "60°", "Putter": "PT"}, "clubs": {"driver": "一號木桿", "fairway": "鐵木桿", "chip": "A杆", "sand": "54度"}, "meta": "v403・產生時間 2026-12-19 13:58", "ver": "403", "built": "12/19 13:58", "title": "MI 高球實驗室", "link": null, "success": 0.9, "recent_n": 10, "backup_days": 7, "sections": [{"id": "howto", "title": "這個網站能做什麼", "note": "", "kind": "howto", "data": {"cover": {"title": "MI 高球實驗室", "line": "記成績、幫你選桿、錄揮桿畫軌跡。\n打開網址就能用。", "points": ["不用下載、不用註冊", "資料只在你的手機，不上傳"]}, "cards": [{"key": "swing", "tag": "影片", "img": "howto/swing.jpg", "pain": "幫球友錄一大段，回家還要自己找、自己剪，也看不出球飛去哪。", "head": "錄一整段，每一桿自動剪好", "solve": "架好手機一直錄，按停止就把每一桿切出來，放進暫存區。", "hi": "打開「軌跡」畫出球的飛行線，估飛行距離、球速、起飛角；存成帶軌跡和片尾總表的影片，直接分享。", "steps": ["「開相機錄」，按錄影鍵開始，再按一次停止", "點左下角的縮圖看每一桿，不要的刪掉", "打開「軌跡」→「存檔」→「全部 N 桿」"], "img_d": "howto/swing_d.jpg"}, {"key": "caddie", "tag": "桿弟", "img": "howto/caddie.jpg", "pain": "上場記成績很麻煩；不知道該拿哪支桿，碰到水、沙坑也不知道怎麼避。", "head": "打完按「＋」，其他都幫你選好", "solve": "位置用手機 GPS 自動記，球桿、球位都先選好，通常按「確認」就好。", "hi": "照你的球桿距離（還沒有紀錄就用一般球友的），避開這洞的水和沙坑排好路線：每桿用哪支、「建議幾 ON」，打得到就標「拼」。", "steps": ["點左上的球場名稱，選球場和前後九", "打完一桿按「＋」→「確認」", "打完一洞按「記錄成績」，點幾 ON 幾推"], "tip": "打得到果嶺時，旗桿距離旁多寫果嶺「後／前」。", "img_d": "howto/caddie_d.jpg"}, {"key": "action", "tag": "動作按鈕", "img": "howto/action.jpg", "pain": "上場時手機在口袋裡，要解鎖、找 App、點進桿弟，打完一桿都過了好一會兒。", "head": "長按一下，直接打開桿弟", "solve": "iPhone 的動作按鈕設成一個捷徑，長按就打開加到主畫面的桿弟，回到你上次看的那一頁。", "hi": "鎖著螢幕也能直接長按：打完一桿，手機不用拿出來解鎖找 App，長按、按「＋」就記好。要先把網站「加入主畫面」。", "steps": ["「捷徑」App 新增捷徑，動作選「打開 URL」，網址填 webapp:// 加桿弟的網址", "設定 →「動作按鈕」→「捷徑」，選剛做的捷徑", "上場長按動作按鈕，桿弟打開後按「＋」"], "tip": "iPhone 15 Pro 以後才有動作按鈕；沒有的話用「設定 → 輔助使用 → 觸控 → 背面輕點」設同一個捷徑。", "img_d": "howto/action_d.jpg"}, {"key": "preview", "tag": "規劃", "img": "howto/preview.jpg", "pain": "沒打過的球場，站上發球台才知道哪裡有水。", "head": "出發前，在家把整場走一遍", "solve": "不在球場時桿弟是「規劃」：長按地圖任何一點，球就移過去，馬上看從那裡怎麼打；按「＋」記下的桿，就是這一洞上場時的規劃。", "hi": "哪一洞開球不要拿一號木、哪一桿要放短，上場前就心裡有數。規劃記的桿不算成績，到球場那一洞還沒打時照它畫。", "steps": ["在家打開「桿弟」，最上面寫「規劃」", "選球場，「上一洞／下一洞」換洞", "長按地圖放球，看右下的建議"], "img_d": "howto/preview_d.jpg"}, {"key": "rounds", "tag": "成績", "img": "howto/rounds.jpg", "pain": "成績寫在計分卡、記事本，事後還要自己整理。", "head": "記完一場，自動變成成績卡", "solve": "用桿弟記完，按「儲存這一場」，「成績」就多一張你自己的成績卡。", "hi": "每洞的桿數、記號和推桿幾次，一眼看完。資料只存在你的手機，不上傳。", "steps": ["每一洞都按「記錄成績」記好", "點桿弟下方的計分卡 →「儲存這一場」", "到「成績」看你的成績卡"], "tip": "還沒有成績時，可以先按「看作者的高爾夫球資料」當範例。", "img_d": "howto/rounds_d.jpg"}, {"key": "clubs", "tag": "球桿距離", "img": "howto/clubs.jpg", "pain": "剛開始用，桿弟怎麼知道你每支桿打多遠？", "head": "沒有紀錄，也能馬上用", "solve": "內建一般球友的距離，打開就有建議；改成你自己的碼數，建議就跟著你。", "hi": "很少用的桿點一下標成「不用」，規劃就不會排它。設定記在這支手機。", "steps": ["桿弟點最上面那一行（球場和日期）", "「球桿距離」選「我設定的距離」", "「改距離 ›」調好碼數，按「確認」"], "img_d": "howto/clubs_d.jpg"}, {"key": "backup", "tag": "備份", "img": "howto/backup.jpg", "pain": "換手機、清掉瀏覽器資料，紀錄就不見了。", "head": "資料在你手上，一鍵備份", "solve": "所有紀錄只存在這支手機、不經過任何伺服器；在「關於」匯出一個備份檔。", "hi": "換手機時「匯入備份」就放回來，已經有的場次會合併、不會重複。", "steps": ["到「關於」→「資料與備份」", "按「匯出備份」，iPhone 選「儲存到檔案」", "新手機按「匯入備份」，選這個檔"], "tip": "影片不在備份檔裡，要留的請存到相簿。", "img_d": "howto/backup_d.jpg"}], "faq": [["錄到一半網頁跳掉了？", "重新打開「影片」，剛才那一段會自己放回暫存區。"], ["為什麼有一桿沒有軌跡？", "球被人擋住、太暗或飛出畫面，看不清楚就不畫，不給錯的數字。"], ["一段可以錄多久？", "最長 2 分鐘，到了自動停，可以馬上接著錄下一段。中間可以按「暫停」換下一位。"], ["上場怎麼最快打開桿弟？", "先把網站加到主畫面。iPhone 的「捷徑」App 新增一個捷徑，動作選「打開 URL」，網址填 webapp:// 加上桿弟這一頁的網址（例如 webapp://https://milai1102.github.io/mi_golf_task/reports/caddie.html）；再到設定 →「動作按鈕」選這個捷徑。之後長按動作按鈕就在桿弟上，打完按「＋」。"], ["怎麼放到手機主畫面當 App？", "iPhone：用 Safari 打開，按分享 →「加入主畫面」。Android：用 Chrome 打開，右上角選單 →「加到主畫面」。"]]}, "table": {"head": [], "rows": []}, "short": "這個網站能做什麼"}], "tabs": [["index.html", "成績"], ["caddie.html", "桿弟"], ["swing.html", "影片"], ["about.html", "關於"]], "tab": "about.html", "sub": [["index.html", "場次"], ["data.html", "數據"], ["courses.html", "球場"]], "subon": null, "page": "howto.html", "geo": {}, "photos": {}};
+const REPORT = {"abbr": {"一號木桿": "1W", "三號木杆": "3W", "鐵木桿": "H", "6鐵": "6i", "7鐵": "7i", "8鐵": "8i", "9鐵": "9i", "P杆": "P", "A杆": "A", "54度": "54°", "60度": "60°", "Putter": "PT"}, "clubs": {"driver": "一號木桿", "fairway": "鐵木桿", "chip": "A杆", "sand": "54度"}, "meta": "v404・產生時間 2026-12-19 14:31", "ver": "404", "built": "12/19 14:31", "title": "MI 高球實驗室", "link": null, "success": 0.9, "recent_n": 10, "backup_days": 7, "sections": [{"id": "howto", "title": "這個網站能做什麼", "note": "", "kind": "howto", "data": {"cover": {"title": "MI 高球實驗室", "line": "記成績、幫你選桿、錄揮桿畫軌跡。\n打開網址就能用。", "points": ["不用下載、不用註冊", "資料只在你的手機，不上傳"]}, "cards": [{"key": "swing", "tag": "影片", "img": "howto/swing.jpg", "pain": "幫球友錄一大段，回家還要自己找、自己剪，也看不出球飛去哪。", "head": "錄一整段，每一桿自動剪好", "solve": "架好手機一直錄，按停止就把每一桿切出來，放進暫存區。", "hi": "打開「軌跡」畫出球的飛行線，估飛行距離、球速、起飛角；存成帶軌跡和片尾總表的影片，直接分享。", "steps": ["「開相機錄」，按錄影鍵開始，再按一次停止", "點左下角的縮圖看每一桿，不要的刪掉", "打開「軌跡」→「存檔」→「全部 N 桿」"], "img_d": "howto/swing_d.jpg"}, {"key": "caddie", "tag": "桿弟", "img": "howto/caddie.jpg", "pain": "上場記成績很麻煩；不知道該拿哪支桿，碰到水、沙坑也不知道怎麼避。", "head": "打完按「＋」，其他都幫你選好", "solve": "位置用手機 GPS 自動記，球桿、球位都先選好，通常按「確認」就好。", "hi": "照你的球桿距離（還沒有紀錄就用一般球友的），避開這洞的水和沙坑排好路線：每桿用哪支、「建議幾 ON」，打得到就標「拼」。", "steps": ["點左上的球場名稱，選球場和前後九", "打完一桿按「＋」→「確認」", "打完一洞按「記錄成績」，點幾 ON 幾推"], "tip": "打得到果嶺時，旗桿距離旁多寫果嶺「後／前」。", "img_d": "howto/caddie_d.jpg"}, {"key": "action", "tag": "動作按鈕", "img": "howto/action.jpg", "pain": "上場時手機在口袋裡，要解鎖、找 App、點進桿弟，打完一桿都過了好一會兒。", "head": "長按一下，直接打開桿弟", "solve": "iPhone 的動作按鈕設成一個捷徑，長按就打開加到主畫面的桿弟，回到你上次看的那一頁。", "hi": "鎖著螢幕也能直接長按：打完一桿，手機不用拿出來解鎖找 App，長按、按「＋」就記好。要先把網站「加入主畫面」。", "steps": ["「捷徑」App 新增捷徑，動作選「打開 URL」，網址填 webapp:// 加桿弟的網址", "設定 →「動作按鈕」→「捷徑」，選剛做的捷徑", "上場長按動作按鈕，桿弟打開後按「＋」"], "tip": "iPhone 15 Pro 以後才有動作按鈕；沒有的話用「設定 → 輔助使用 → 觸控 → 背面輕點」設同一個捷徑。", "img_d": "howto/action_d.jpg"}, {"key": "preview", "tag": "規劃", "img": "howto/preview.jpg", "pain": "沒打過的球場，站上發球台才知道哪裡有水。", "head": "出發前，在家把整場走一遍", "solve": "不在球場時桿弟是「規劃」：長按地圖任何一點，球就移過去，馬上看從那裡怎麼打；按「＋」記下的桿，就是這一洞上場時的規劃。", "hi": "哪一洞開球不要拿一號木、哪一桿要放短，上場前就心裡有數。規劃記的桿不算成績，到球場那一洞還沒打時照它畫。", "steps": ["在家打開「桿弟」，最上面寫「規劃」", "選球場，「上一洞／下一洞」換洞", "長按地圖放球，看右下的建議"], "img_d": "howto/preview_d.jpg"}, {"key": "rounds", "tag": "成績", "img": "howto/rounds.jpg", "pain": "成績寫在計分卡、記事本，事後還要自己整理。", "head": "記完一場，自動變成成績卡", "solve": "用桿弟記完，按「儲存這一場」，「成績」就多一張你自己的成績卡。", "hi": "每洞的桿數、記號和推桿幾次，一眼看完。資料只存在你的手機，不上傳。", "steps": ["每一洞都按「記錄成績」記好", "點桿弟下方的計分卡 →「儲存這一場」", "到「成績」看你的成績卡"], "tip": "還沒有成績時，可以先按「看作者的高爾夫球資料」當範例。", "img_d": "howto/rounds_d.jpg"}, {"key": "clubs", "tag": "球桿距離", "img": "howto/clubs.jpg", "pain": "剛開始用，桿弟怎麼知道你每支桿打多遠？", "head": "沒有紀錄，也能馬上用", "solve": "內建一般球友的距離，打開就有建議；改成你自己的碼數，建議就跟著你。", "hi": "很少用的桿點一下標成「不用」，規劃就不會排它。設定記在這支手機。", "steps": ["桿弟點最上面那一行（球場和日期）", "「球桿距離」選「我設定的距離」", "「改距離 ›」調好碼數，按「確認」"], "img_d": "howto/clubs_d.jpg"}, {"key": "backup", "tag": "備份", "img": "howto/backup.jpg", "pain": "換手機、清掉瀏覽器資料，紀錄就不見了。", "head": "資料在你手上，一鍵備份", "solve": "所有紀錄只存在這支手機、不經過任何伺服器；在「關於」匯出一個備份檔。", "hi": "換手機時「匯入備份」就放回來，已經有的場次會合併、不會重複。", "steps": ["到「關於」→「資料與備份」", "按「匯出備份」，iPhone 選「儲存到檔案」", "新手機按「匯入備份」，選這個檔"], "tip": "影片不在備份檔裡，要留的請存到相簿。", "img_d": "howto/backup_d.jpg"}], "faq": [["錄到一半網頁跳掉了？", "重新打開「影片」，剛才那一段會自己放回暫存區。"], ["為什麼有一桿沒有軌跡？", "球被人擋住、太暗或飛出畫面，看不清楚就不畫，不給錯的數字。"], ["一段可以錄多久？", "最長 2 分鐘，到了自動停，可以馬上接著錄下一段。中間可以按「暫停」換下一位。"], ["上場怎麼最快打開桿弟？", "先把網站加到主畫面。iPhone 的「捷徑」App 新增一個捷徑，動作選「打開 URL」，網址填 webapp:// 加上桿弟這一頁的網址（例如 webapp://https://milai1102.github.io/mi_golf_task/reports/caddie.html）；再到設定 →「動作按鈕」選這個捷徑。之後長按動作按鈕就在桿弟上，打完按「＋」。"], ["怎麼放到手機主畫面當 App？", "iPhone：用 Safari 打開，按分享 →「加入主畫面」。Android：用 Chrome 打開，右上角選單 →「加到主畫面」。"]]}, "table": {"head": [], "rows": []}, "short": "這個網站能做什麼"}], "tabs": [["index.html", "成績"], ["caddie.html", "桿弟"], ["swing.html", "影片"], ["about.html", "關於"]], "tab": "about.html", "sub": [["index.html", "場次"], ["data.html", "數據"], ["courses.html", "球場"]], "subon": null, "page": "howto.html", "geo": {}, "photos": {}};
 const NS = "http://www.w3.org/2000/svg";
 const el = (tag, attrs, parent, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; };
 const h = (tag, cls, parent, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; };
@@ -1034,31 +1027,18 @@ if (typeof window !== "undefined") window.LOCAL = LOCAL;
   reg("putt-par", putt_par, n3); reg("putt-approach", putt_approach, n3); reg("putt-course", putt_course, n3);
   LOCAL.MORE = ["putt-holes", "club-recent", "seq-cost", "mishit-trend", "mishit-club", "seq-club", "seq-chain", "chip", "chip-once", "score-par-dist", "length-par3", "length-par4", "length-par5", "blowup", "putt-trend", "putt-share", "putt-par", "putt-approach", "putt-course"];
 })();
-/* 新版：「球場」頁（rounds.section_courses）和桿弟「依紀錄」的模型（caddie.caddie_model），在瀏覽器裡用這台裝置上的資料算。
+/* 新版：「球場」頁（rounds.section_collect，球場收集）和桿弟「依紀錄」的模型（caddie.caddie_model），在瀏覽器裡用這台裝置上的資料算。
    和 Python 同名函式逐行翻譯，tests/local_node.js 逐數字比。左右偏差（lat、cov）要沿著每一洞的路線量，這一版還用匯入檔裡 Python 算好的（mi-hist 的 cad）。 */
 (() => {
   const { U, reg, cfg, byDate } = LOCAL, { pround, sum } = U;
 
-  /* ---- rounds.section_courses ---- */
-  const section_courses = D => { const courses = new Map();
-    byDate(D.R).forEach(r => { const g = r.x.gps; if (!g) return;
-      const hrow = {}; D.H.filter(h => h.round_id === r.round_id).forEach(h => { hrow[h.seq] = [h.par, h.strokes, h.putts, h.length_yd]; });
-      const cl = r.x.cl || {}, per = r.x.parts || null, pins = r.x.pins || [];
-      if (!courses.has(r.course_short)) courses.set(r.course_short, { name: r.course, pins: [], short: r.course_short, layouts: new Map(), last: r.date, rounds: new Set() });
-      const c = courses.get(r.course_short); c.last = r.date; c.rounds.add(r.round_id); c.pins.push(...pins);
-      g.holes.forEach(H => { const [par, st, putts, yd] = hrow[H.n] || [H.par, null, null, null];
-        if (!c.layouts.has(H.cid)) c.layouts.set(H.cid, { cid: H.cid, label: (per && H.n <= per.length ? per[H.n - 1] : "") || cl[H.cid] || "", holes: new Map() });
-        const L = c.layouts.get(H.cid); if (!L.holes.has(H.h)) L.holes.set(H.h, { h: H.h, par, plays: [], yds: [] }); const hh = L.holes.get(H.h);
-        if (yd) hh.yds.push(yd); hh.plays.push({ date: r.date, st, putts, pin: H.pin, shots: H.shots }); }); });
-    const out = [];
-    courses.forEach(c => c.layouts.forEach(L => L.holes.forEach(hh => { const y = hh.yds.sort((a, b) => a - b); delete hh.yds; hh.yd = y.length ? pround(y[Math.floor(y.length / 2)]) : null; })));
-    [...courses.values()].sort((a, b) => a.last < b.last ? 1 : a.last > b.last ? -1 : 0).forEach(c => {
-      const lays = [...c.layouts.values()].map(L => ({ cid: L.cid, label: L.label, holes: [...L.holes.keys()].sort((a, b) => a - b).map(k => L.holes.get(k)) }));
-      const ll = c.pins.length ? [pround(sum(c.pins.map(p => p[0])) / c.pins.length, 4), pround(sum(c.pins.map(p => p[1])) / c.pins.length, 4)] : null, tw = !!ll && 21.5 < ll[0] && ll[0] < 25.6 && 119 < ll[1] && ll[1] < 122.5;
-      out.push({ short: c.short, name: c.name, n: c.rounds.size, last: c.last, layouts: lays, ll, region: ll ? (tw ? (ll[0] > 24.5 ? "北台灣" : ll[0] > 23.6 ? "中台灣" : "南台灣") : (20 < ll[0] && ll[0] < 22 && 105 < ll[1] && ll[1] < 106.6 ? "越南河內" : 8 < ll[0] && ll[0] < 23.5 && 102 < ll[1] && ll[1] < 110 ? "越南" : "國外")) : "其他" }); });
-    if (!out.length) throw new Error("no courses");
-    return { id: "courses", title: "打過的球場", note: "每一洞把歷次的擊球路線疊在同一張圖上，最近一次最清楚，越早的越淡。紅＝一號木、橘＝鐵木桿、藍＝鐵桿、細白線＝切球桿。球場輪廓是依 Garmin 地圖重新描的示意圖。", kind: "courses", data: out, table: { head: [], rows: [] } }; };
-  reg("courses", section_courses, D => D.R.some(r => r.x && r.x.gps) ? 0 : 1);
+  /* ---- rounds.section_collect：球場收集（成績→球場）：每座打過的球場打過幾場、第一次、最近一次、最好的總桿（同類場次比：18 洞 > 短球場 > 九洞） ---- */
+  const section_collect = D => { const m = new Map();
+    byDate(D.R).forEach(r => { const s = r.course_short; if (!s) return; if (!m.has(s)) m.set(s, { short: s, name: r.course, rs: [] }); m.get(s).rs.push(r); });
+    const out = [...m.values()].map(c => { const ds = c.rs.map(r => r.date).sort(), cat = ["full_18", "short_course", "nine"].find(k => c.rs.some(r => r.category === k)), ss = cat ? c.rs.filter(r => r.category === cat && r.strokes != null).map(r => r.strokes) : [];
+      return { short: c.short, name: c.name, n: c.rs.length, first: ds[0], last: ds[ds.length - 1], best: ss.length ? Math.min(...ss) : null }; });
+    return { id: "courses", title: "", note: "", kind: "courses", data: out, table: { head: [], rows: [] } }; };
+  reg("courses", section_collect, () => 0);
 
   /* ---- caddie.caddie_model：攻略引擎的「還要幾桿」表和各桿的樣本 ---- */
   const isotonic = pts => { const B = pts.map(([, y, w]) => [y, w, 1]); let i = 0;
@@ -1099,7 +1079,7 @@ if (typeof window !== "undefined") window.LOCAL = LOCAL;
   if (typeof REPORT === "undefined" || typeof LOCAL === "undefined") return;
   const MIN_CLUB = 10, MIN_ROUNDS = 3, MIN_E = 10;
   const PAGES = { "index.html": ["rounds"], "data.html": ["club-distance", "score-trend", "handicap", "score-par", "putt-count"], "more.html": LOCAL.MORE || [], "courses.html": ["courses"] };
-  const TITLES = { rounds: "場次", "club-distance": "各球桿擊球距離（碼）", "score-trend": "總桿的變化", handicap: "差點", "score-par": "各洞型每洞平均超出標準桿幾桿", "putt-count": "推桿：18 洞裡一推、兩推、三推各幾洞", courses: "打過的球場",
+  const TITLES = { rounds: "場次", "club-distance": "各球桿擊球距離（碼）", "score-trend": "總桿的變化", handicap: "差點", "score-par": "各洞型每洞平均超出標準桿幾桿", "putt-count": "推桿：18 洞裡一推、兩推、三推各幾洞", courses: "球場收集",
     "putt-holes": "每月的推桿：18 洞裡幾洞一推、兩推、三推", "club-recent": "各球桿：最近 10 場與過去比較（碼）", "seq-cost": "一洞裡全揮桿失敗幾次與該洞成績", "mishit-trend": "每場的打壞率", "mishit-club": "各球桿的打壞率（按季）", "seq-club": "各球桿的成功與失敗（由前後擊球判斷）",
     "seq-chain": "上一桿的結果會不會影響這一桿", chip: "切球之後還要幾桿進洞", "chip-once": "切球一次上果嶺的比例", "score-par-dist": "各洞型的成績分布", "length-par3": "三桿洞：洞長與成績", "length-par4": "四桿洞：洞長與成績", "length-par5": "五桿洞：洞長與成績",
     blowup: "爆桿的洞多打在哪裡", "putt-trend": "每場推桿數（換算 18 洞）", "putt-share": "推桿佔總桿的比例", "putt-par": "各洞型的推桿數", "putt-approach": "上果嶺那一桿的距離與推桿數", "putt-course": "各球場的推桿數" };
@@ -1124,7 +1104,7 @@ if (typeof window !== "undefined") window.LOCAL = LOCAL;
   let D; try { D = LOCAL.db(); } catch (e) { console.error("LOCAL.db", e); D = LOCAL.makeDb([]); }
   const n = D.R.length; REPORT.meta = REPORT.meta.replace(/^(v[^・]*)/, "$1・" + (av ? "作者的資料 " : "這台裝置 ") + n + " 場");
   const ids = PAGES[REPORT.page] || [], NS = REPORT.navshort || {}, out = [], X = { note: "", data: [], table: { head: [], rows: [] } };
-  if (!av && !n) out.push(Object.assign({ id: "first", title: "", short: "", kind: "lempty" }, X));
+  if (!av && !n && REPORT.page !== "courses.html") out.push(Object.assign({ id: "first", title: "", short: "", kind: "lempty" }, X));
   ids.forEach(id => { const S = LOCAL.SECTIONS[id], base = { id, title: TITLES[id] || id, short: NS[id] || TITLES[id] || id, note: "", data: [], table: { head: [], rows: [] } };
     if (id === "rounds" && !n) return;
     const need = S ? S.need(D) : 1; if (need > 0) { out.push(Object.assign(base, { kind: "need", need })); return; }
@@ -1309,52 +1289,6 @@ DRAW.putts = (sec, host) => {
   const lg = h("div", "legend", null), sw = (c, t) => `<span><svg width="14" height="14"><rect x="1" y="1" width="12" height="12" rx="3" fill="${c}"/></svg>${t}</span>`;
   lg.innerHTML = sw(col[0], "一推") + sw(col[1], "兩推") + sw(col[2], "三推以上") + "<span>柱子高度：換算成 18 洞裡有幾洞</span>";
   host.after(lg);
-};
-
-// 場次總表：一列一場，可篩選類別，點一下展開該場 18 洞明細
-// 球場紀錄：選球場 → 一洞一張大圖，左右滑動；每一洞疊上歷次的路線
-DRAW.courses = (sec, host) => {
-  const MAPC = { outline: "#2f5d2a", tree: "#1c3a1e", fairway: "#58963f", water: "#3c6edc", sand: "#e1cdaa", green: "#8ccd6e" }, SHOTC = { d: "#ff5a5a", w: "#ffa51f", i: "#5aa9ff", c: "#ffffff" };
-  let ci = 0, li = 0, region = sec.data[0].region, M = null;
-  const regions = ["北台灣", "中台灣", "南台灣", "越南河內", "越南", "國外", "其他"].filter(g => sec.data.some(c => c.region === g)), s0 = h("div", "filters", host), mapEl = h("div", "cmap", host); mapEl.style.display = "none";
-  /* 打過的球場地圖：和桿弟選球場同一張自己畫的台灣圖（src/web/twmap/twmap.js），不載入外部的程式和圖磚。台灣以外的球場不在圖上 */
-  const pinOf = (c, i) => ({ s: c.short, lab: `${c.short} ${c.n}`, ll: c.ll, p: c.ll && c.region.endsWith("台灣") ? TWM.xy(c.ll[0], c.ll[1]) : null, lv: 2, z: "", co: "", on: true, i });
-  const hasPins = () => sec.data.some(c => c.region === region && c.ll && c.region.endsWith("台灣"));
-  const fit = () => { if (!M) return; mapEl.style.display = hasPins() ? "" : "none"; if (!mapEl.style.display) M.go(M.fit(M.st.pins.filter(p => p.p && sec.data[p.i].region === region).map(p => p.p), 48, 30), 0); };
-  const paint = () => { if (!M) return; M.st.sel = sec.data[ci].short; M.draw(); };
-  const initMap = () => { M = TWM.make(mapEl, { agg: false, legend: false, counties: false, onPin: s => { const i = sec.data.findIndex(c => c.short === s); if (i < 0) return; ci = i; li = 0; region = sec.data[i].region; draw(); host.querySelector(".sub.holes").scrollIntoView({ behavior: "smooth", block: "start" }); }, onAll: () => fit() });
-    M.st.pins = sec.data.map(pinOf); fit(); paint(); let w0 = 0; if (window.ResizeObserver) new ResizeObserver(() => { const w = mapEl.clientWidth; if (w && Math.abs(w - w0) > 2) { w0 = w; fit(); paint(); } }).observe(mapEl); };
-  if (typeof TWM !== "undefined" && REPORT.tw && REPORT.tw.c.length) requestAnimationFrame(initMap);
-  const s1 = h("div", "filters", host), s2 = h("div", "sub", host), s3 = h("div", "sub holes", host), strip = h("div", "maps strip big", host), lg = h("div", "legend", host);
-  lg.innerHTML = [["d", "一號木"], ["w", "鐵木桿"], ["i", "鐵桿"]].map(([c, t]) => `<span><svg width="20" height="14"><line x1="1" y1="7" x2="13" y2="7" stroke="${SHOTC[c]}" stroke-width="2.4"/><circle cx="15" cy="7" r="3.6" fill="${SHOTC[c]}"/></svg>${t}</span>`).join("") +
-    `<span><svg width="20" height="14"><line x1="1" y1="7" x2="19" y2="7" stroke="var(--ink2)" stroke-width="1.2"/></svg>切球桿</span><span>越淡＝越早的場次</span>`;
-  const fig = (L, H) => { const f = document.createElement("figure"), geo = (REPORT.geo[L.cid] || {})[H.h] || {}, P = H.plays, sts = P.map(p => p.st).filter(v => v != null);
-    const dr = P.map(p => p.shots[0]).filter(s => s && s[1] === "d"), fw = dr.filter(s => s[7] === "Fairway").length;
-    h("figcaption", "", f, `第 ${H.h} 洞　Par ${H.par}` + (H.yd ? `　${H.yd} 碼` : ""));
-    const st = h("div", "cstat", f); st.innerHTML = `<span>打過 <b>${P.length}</b> 次</span>` + (sts.length ? `<span>平均 <b>${(sts.reduce((a, b) => a + b, 0) / sts.length).toFixed(1)}</b> 桿</span><span>最好 <b>${Math.min(...sts)}</b></span>` : "") + (dr.length ? `<span>一號木上球道 <b>${fw}/${dr.length}</b></span>` : "");
-    const pts = []; (geo.outline || []).forEach(p => pts.push(...p)); P.forEach(p => { p.shots.forEach(s => pts.push([s[2], s[3]], [s[4], s[5]])); if (p.pin) pts.push(p.pin); }); const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
-    if (pts.length) { const pad = geo.outline ? 10 : 40, x0 = Math.min(...xs) - pad, y0 = Math.min(...ys) - pad, w = Math.max(...xs) - x0 + pad, hh = Math.max(...ys) - y0 + pad, k = Math.max(w, hh) / 330;
-      const svg = el("svg", { viewBox: `${x0} ${y0} ${w} ${hh}`, style: `height:${NARROW() ? 470 : 520}px`, preserveAspectRatio: "xMidYMid meet" }, f);
-      drawCourse(svg, geo);
-      P.forEach((p, i) => { const op = P.length === 1 ? 1 : 0.3 + 0.7 * i / (P.length - 1);      // 越新的越清楚
-        p.shots.forEach(s => { const c = SHOTC[s[1]], thin = s[1] === "c";
-          el("line", { x1: s[2], y1: s[3], x2: s[4], y2: s[5], stroke: c, "stroke-width": (thin ? 1.1 : 2.2) * k, "stroke-opacity": (thin ? 0.6 : 1) * op, "stroke-linecap": "round" }, svg);
-          if (!thin) el("circle", { cx: s[4], cy: s[5], r: 3.8 * k, fill: c, "fill-opacity": op, stroke: "#111", "stroke-width": 0.8 * k, "stroke-opacity": op }, svg).appendChild(el("title", {}, null, `${p.date}　${s[0]} ${s[6]} 碼`)); }); });
-      const pin = (P[P.length - 1] || {}).pin; if (pin) { const [px, py] = pin; el("line", { x1: px, y1: py, x2: px, y2: py - 16 * k, stroke: "#fff", "stroke-width": 1.5 * k }, svg); el("polygon", { points: `${px},${py - 16 * k} ${px + 9 * k},${py - 12.5 * k} ${px},${py - 9 * k}`, fill: "#ff3b3b" }, svg); } }
-    const tb = h("table", "cplays", f); P.slice().reverse().forEach(p => { const tr = h("tr", "", tb), d0 = p.shots[0], dv = p.st == null ? null : p.st - H.par;
-      h("td", "", tr, p.date.slice(2).replace(/-/g, "/")); h("td", dv == null ? "" : dv >= 3 ? "bad" : dv <= 0 ? "good" : "", tr, p.st == null ? "" : p.st + " 桿"); h("td", p.putts >= 3 ? "bad" : "", tr, p.putts == null ? "" : p.putts + " 推");
-      h("td", "", tr, d0 ? `${d0[0].replace("桿", "").replace("杆", "")} ${d0[6]} 碼` : ""); h("td", d0 && d0[7] === "Fairway" ? "good" : "", tr, d0 ? ({ Fairway: "球道", Rough: "長草", Bunker: "沙坑", Green: "果嶺", Waste: "荒地" }[d0[7]] || "") : ""); });
-    return f; };
-  const draw = () => { s0.replaceChildren(); s1.replaceChildren(); s2.replaceChildren(); s3.replaceChildren(); strip.replaceChildren();
-    if (regions.length > 1) regions.forEach(g => { const b = h("button", "fchip" + (g === region ? " on" : ""), s0, `${g} ${sec.data.filter(c => c.region === g).length}`);
-      b.addEventListener("click", () => { region = g; if (sec.data[ci].region !== g) { ci = sec.data.findIndex(c => c.region === g); li = 0; } draw(); fit(); }); });
-    mapEl.style.display = M ? (hasPins() ? "" : "none") : "none"; paint(); const C = sec.data[ci], L = C.layouts[li] || C.layouts[0];
-    sec.data.forEach((c, i) => { if (c.region !== region) return; const b = h("button", "fchip" + (i === ci ? " on" : ""), s1, `${c.short} ${c.n}`); b.addEventListener("click", () => { ci = i; li = 0; draw(); }); });
-    if (C.layouts.length > 1) C.layouts.forEach((l, i) => { const b = h("button", "fchip" + (i === li ? " on" : ""), s2, l.label || `區 ${i + 1}`); b.addEventListener("click", () => { li = i; draw(); }); });
-    strip.style.setProperty("--per", NARROW() ? 1 : Math.min(3, L.holes.length));
-    L.holes.forEach((H, i) => { const f = fig(L, H); strip.appendChild(f); const b = h("button", "fchip", s3, H.h); b.addEventListener("click", () => strip.scrollTo({ left: f.offsetLeft - strip.offsetLeft, behavior: "smooth" })); });
-    strip.scrollLeft = 0; };
-  draw();
 };
 
 DRAW.caddie = (sec, host) => { const CL = REPORT.clubs || {}; /* 球場簡圖（src/web/caddie/coursedata.js 的 CD，2026-12-18）：球場從 data/course_model 讀；空拍圖只有下載過的球場才有 */ const CDON = typeof CD !== "undefined" && !!CD.IDX.length, aerOn = () => !CDON || CD.hasAer(sec.data[ci].short); let cdPos = null;
@@ -1986,10 +1920,13 @@ DRAW.roundlist = (sec0, host) => {
     if (two) sub(9); else h("span", "rs", ft);
     return c; };
   const WIDE = innerWidth >= 900; let sel = null, tabNow = "回顧", pageEl = null;
-  const head = h("div", "rhd", host), bar2 = h("div", "filters", host), wrap = h("div", WIDE ? "r2" : "r1", host), list = h("div", "rlist", wrap), pane = WIDE ? h("div", "rpane", wrap) : null;
+  const head = h("div", "rhd", host), bar2 = h("div", "filters", host), fbar = h("div", "rfilt", host), wrap = h("div", WIDE ? "r2" : "r1", host), list = h("div", "rlist", wrap), pane = WIDE ? h("div", "rpane", wrap) : null;
   const keyOf = (r, tab) => "#r=" + encodeURIComponent([r.date, r.short].concat(tab && tab !== "回顧" ? [tab] : []).join("|"));
   const fromHash = () => { let m = /^#r=(.+)$/.exec(location.hash); if (!m) return null; let a; try { a = decodeURIComponent(m[1]).split("|"); } catch (e) { return null; } const r = sec.data.find(x => x.date === a[0] && x.short === a[1]); return r ? { r, tab: a[2] || "回顧" } : null; };
-  const cardOf = r => [...list.querySelectorAll(".rcard")][sec.data.indexOf(r)];
+  /* 只看一座球場（成績→球場收集的「看成績 ›」帶 #c=簡稱）：列表最上面一行「只看揚昇 ✕」，點 ✕ 取消 */
+  let filt = null; { const m = /^#c=(.+)$/.exec(location.hash); if (m) { try { filt = decodeURIComponent(m[1]); } catch (e) {} } }
+  const rowsNow = () => filt ? sec.data.filter(r => r.short === filt) : sec.data;
+  const cardOf = r => [...list.querySelectorAll(".rcard")][rowsNow().indexOf(r)];
   const closePage = () => { if (pageEl) pageEl.remove(); pageEl = null; document.body.classList.remove("rpg"); };
   /* 手機：換到這一場自己的一頁（網址 #r=日期|球場簡稱[|頁籤]，用 pushState：返回、從左邊滑回來都回到列表） */
   const titleBar = (r, back) => { const top = h("div", "rpt" + (back ? "" : " rpt2")); if (back) { const bk = h("button", "rpb", top, "‹ 場次"); bk.type = "button";
@@ -2001,13 +1938,14 @@ DRAW.roundlist = (sec0, host) => {
     const d = detail(r, tab, t => { const stuck = d.row.getBoundingClientRect().top <= (parseFloat(getComputedStyle(document.body).getPropertyValue("--tabh")) || 0) + 1; history.replaceState(history.state, "", keyOf(r, t));
       if (stuck) scrollTo(0, c.getBoundingClientRect().bottom + scrollY + (parseFloat(getComputedStyle(c).marginBottom) || 0) - (parseFloat(getComputedStyle(document.body).getPropertyValue("--tabh")) || 0)); });
     pg.append(titleBar(r, true), c, d.row, d.panel); };
-  const draw = () => { list.replaceChildren(); if (pane) pane.replaceChildren();
-    const rows = sec.data; let month = "";
+  const draw = () => { list.replaceChildren(); if (pane) pane.replaceChildren(); fbar.replaceChildren(); fbar.hidden = !filt;
+    if (filt) { h("span", "", fbar, "只看 " + filt); const x = h("button", "", fbar, "✕"); x.type = "button"; x.setAttribute("aria-label", "取消只看這座球場"); x.addEventListener("click", () => { filt = null; if (/^#c=/.test(location.hash)) history.replaceState(null, "", location.pathname + location.search); draw(); }); if (!rowsNow().length) h("div", "lneed", list, "這座球場還沒有場次"); }
+    const rows = rowsNow(); let month = "";
     const pick = (r, c) => { if (WIDE) { list.querySelectorAll(".rcard.on").forEach(x => x.classList.remove("on")); c.classList.add("on"); sel = r; pane.replaceChildren(); const d = detail(r, tabNow, t => { tabNow = t; history.replaceState(null, "", keyOf(r, t)); }); pane.append(titleBar(r, false), d.row, d.panel); history.replaceState(null, "", keyOf(r, tabNow)); pane.scrollTop = 0; return; }
       history.replaceState({ y: scrollY }, "", location.pathname + location.search); history.pushState({ rp: 1 }, "", keyOf(r)); showPage(r, "回顧"); scrollTo(0, 0); };
     rows.forEach(r => { const m = r.date.slice(0, 7); if (m !== month) { month = m; h("div", "rmonth", list, m.slice(0, 4) + " 年 " + (+m.slice(5)) + " 月"); }
       const c = cardEl(r); list.appendChild(c); c.addEventListener("click", () => pick(r, c));
-      [5, 10, 20].forEach(n => { if (FULL.length >= n && r === FULL[n - 1]) { const g = FULL.slice(0, n), e5 = h("div", "r5", list), sp = h("span", "", e5); sp.append("最近 " + n + " 場　平均 "); h("b", "", sp, (g.reduce((a, x) => a + x.strokes, 0) / n).toFixed(1)); sp.append("　最好 "); h("b", "", sp, Math.min(...g.map(x => x.strokes))); } });
+      [5, 10, 20].forEach(n => { if (!filt && FULL.length >= n && r === FULL[n - 1]) { const g = FULL.slice(0, n), e5 = h("div", "r5", list), sp = h("span", "", e5); sp.append("最近 " + n + " 場　平均 "); h("b", "", sp, (g.reduce((a, x) => a + x.strokes, 0) / n).toFixed(1)); sp.append("　最好 "); h("b", "", sp, Math.min(...g.map(x => x.strokes))); } });
       c.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(r, c); } const dir = e.key === "ArrowDown" ? 1 : e.key === "ArrowUp" ? -1 : 0; if (!dir) return; e.preventDefault(); const cs = [...list.querySelectorAll(".rcard")], t2 = cs[cs.indexOf(c) + dir]; if (t2) { t2.focus(); if (WIDE) t2.click(); } }); });
     if (WIDE && rows.length) { const hs = fromHash(), cs = [...list.querySelectorAll(".rcard")], i = Math.max(0, rows.indexOf(hs ? hs.r : sel)); if (hs) tabNow = hs.tab; pick(rows[i], cs[i]); }
     else if (!WIDE) { const hs = fromHash(); if (hs) showPage(hs.r, hs.tab); else closePage(); } };

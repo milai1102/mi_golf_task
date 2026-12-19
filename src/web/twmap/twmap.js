@@ -1,6 +1,6 @@
 /* 台灣地圖（自己畫的縣市界 REPORT.tw，離線，不載入任何外部圖磚）：桿弟選球場和成績「球場」頁共用的元件，只有這兩頁載入（src/web/twmap/）。
    TWM.make(host, o)：在 host 裡畫一張可以拖、兩指縮放、滾輪縮放的地圖，球場是小點（實心＝每一洞都有位置、半實心＝部分、空心＝只記 GPS），拉遠時照縣市、四大區域合成標籤。
-   o：{ agg 拉遠時合成標籤, legend 要不要圖例, gps() 目前定位, onPin(簡稱), onAgg(kind, key), onAll() }；狀態在 m.st：{ pins:[{s, p:[x,y], lv, z 區域, co 縣市, on}], sel, focus, reg, co, cardH }。
+   o：{ agg 拉遠時合成標籤, legend 要不要圖例, gps() 目前定位, onPin(簡稱), onAgg(kind, key), onAll() }；狀態在 m.st：{ pins:[{s, p:[x,y], lv, z 區域, co 縣市, on, lab 標籤, cls 另外加的 class}], sel, focus, reg, co, cardH }。
    地圖的視窗單位是公里（x 向東、y 向南，和 src/report/twmap.py 的投影一樣）。 */
 const TWM = (() => {
   const NS = "http://www.w3.org/2000/svg", T = (typeof REPORT !== "undefined" && REPORT.tw) || { c: [], reg: {} };
@@ -42,7 +42,7 @@ const TWM = (() => {
         const boxes = [], [W] = size(), vx = V[0] * k, put = (x, y, w, h) => { if (boxes.some(b => x < b[0] + b[2] && b[0] < x + w && y < b[1] + b[3] && b[1] < y + h)) return false; boxes.push([x, y, w, h]); return true; };
         P.forEach(q => boxes.push([q.x - 7, q.y - 7, 14, 14]));
         const labs = new Map(); P.slice().reverse().forEach(q => { if (!q.on && q.c.s !== st.sel) return; const sel = q.c.s === st.sel, fs = sel ? 15 : 13, w = (q.c.lab || q.c.s).length * fs * 0.92 + 4, h = fs + 4, right = q.x + 9 + w - vx < W - 4, c1 = right ? [q.x + 9, q.y - h / 2] : [q.x - 9 - w, q.y - h / 2], c2 = right ? [q.x - 9 - w, q.y - h / 2] : [q.x + 9, q.y - h / 2], c3 = [q.x - w / 2, q.y - 9 - h], pick = [c1, c2, c3].find(c => put(c[0], c[1], w, h)); if (pick || sel) labs.set(q.c.s, pick || c1); });
-        P.forEach(q => { const c = q.c, sel = c.s === st.sel, gg = ss("g", { class: `pn l${c.lv}${sel ? " sel" : ""}${q.on ? "" : " mute"}`, transform: `translate(${c.p[0]},${c.p[1]}) scale(${1 / k})` }, gM); gg.dataset.s = c.s; ss("circle", { class: "hit", r: 16 }, gg); ss("circle", { class: "o", r: sel ? 9 : c.lv === 2 ? 6 : 5.5 }, gg); if (c.lv === 1 && !sel) ss("path", { class: "hf", d: "M0,-5.5A5.5,5.5 0 0 1 0,5.5Z" }, gg); const L = labs.get(c.s); if (L) { const t = ss("text", { x: L[0] - q.x, y: L[1] - q.y + (sel ? 15 : 13) - 1 }, gg); t.textContent = c.lab || c.s; } gg.addEventListener("click", e => { e.stopPropagation(); if (dragged) return; o.onPin && o.onPin(c.s); }); });
+        P.forEach(q => { const c = q.c, sel = c.s === st.sel, gg = ss("g", { class: `pn l${c.lv}${c.cls ? " " + c.cls : ""}${sel ? " sel" : ""}${q.on ? "" : " mute"}`, transform: `translate(${c.p[0]},${c.p[1]}) scale(${1 / k})` }, gM); gg.dataset.s = c.s; ss("circle", { class: "hit", r: 16 }, gg); ss("circle", { class: "o", r: sel ? 9 : c.lv === 2 ? 6 : 5.5 }, gg); if (c.lv === 1 && !sel) ss("path", { class: "hf", d: "M0,-5.5A5.5,5.5 0 0 1 0,5.5Z" }, gg); const L = labs.get(c.s); if (L) { const t = ss("text", { x: L[0] - q.x, y: L[1] - q.y + (sel ? 15 : 13) - 1 }, gg); t.textContent = c.lab || c.s; } gg.addEventListener("click", e => { e.stopPropagation(); if (dragged) return; o.onPin && o.onPin(c.s); }); });
       }
       if (g) { const [x, y] = xy(g.lat, g.lon), gm = ss("g", { transform: `translate(${x},${y}) scale(${1 / k})` }, gMe); ss("circle", { class: "h", r: 14 }, gm); ss("circle", { class: "c", r: 6 }, gm); }
       host.classList.toggle("tw-card", !!st.cardH); if (bMe) bMe.style.display = g ? "" : "none";
