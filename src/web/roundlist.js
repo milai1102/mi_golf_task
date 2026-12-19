@@ -27,7 +27,7 @@ DRAW.roundlist = (sec0, host) => {
   const blowOf = r => r.holes.filter(x => x[6] - x[1] >= 3).length, threeOf = r => r.holes.filter(x => x[4] >= 3).length;
     const cardEl = (r, back) => { const c = document.createElement("div"); c.className = "rcard"; c.tabIndex = 0;
     const top = h("div", "rc1", c), L = h("div", "rttl", top); if (back) { const bk = h("button", "rcb", L, "‹"); bk.type = "button"; bk.setAttribute("aria-label", "回場次列表"); bk.addEventListener("click", e => { e.stopPropagation(); goBack(r); }); } h("span", "rdate", L, (r.date.slice(0, 4) !== String(new Date().getFullYear()) ? r.date.slice(2, 4) + "/" : "") + r.date.slice(5).replace("-", "/")); { const nm = h("span", "rname", L, r.short); if (r.area) h("span", "rarea", nm, " " + r.area); }
-    [r.tag, r.n !== 18 ? r.n + " 洞" : ""].filter(Boolean).forEach(x => h("span", "rsub", L, x));
+    [r.tag, r.n !== 18 ? r.n + " 洞" : ""].filter(Boolean).forEach(x => h("span", "rtag", L, x));
     const stat = (box, k, v, ok, ic) => { const d = h("div", "", box); if (ic && ic !== "dot") h("i", ic, d); h("span", ic === "dot" ? "p3" : "", d, k + " "); h("b", ok ? "ok" : "", d, v == null ? "—" : v); };
     const s2 = h("div", "rstk", top); stat(s2, "推桿", r.putts, full(r) && r.putts != null && r.putts <= T.putts);
     const R = h("div", "rtot", top); const dir = full(r) && AVG5 != null && Math.abs(r.strokes - AVG5) > FLAT ? (r.strokes < AVG5 ? "dn" : "up") : "";
@@ -50,6 +50,7 @@ DRAW.roundlist = (sec0, host) => {
   let filt = null; { const m = /^#c=(.+)$/.exec(location.hash); if (m) { try { filt = decodeURIComponent(m[1]); } catch (e) {} } }
   const rowsNow = () => filt ? sec.data.filter(r => r.short === filt) : sec.data;
   const cardOf = r => [...list.querySelectorAll(".rcard")][rowsNow().indexOf(r)];
+  const sel0 = () => pageEl && pageEl.__r;
   const closePage = () => { if (pageEl) pageEl.remove(); pageEl = null; document.body.classList.remove("rpg"); };
   /* 手機：換到這一場自己的一頁（網址 #r=日期|球場簡稱[|頁籤]，用 pushState：返回、從左邊滑回來都回到列表） */
   const goBack = r => { if (history.state && history.state.rp) history.back(); else { history.replaceState(null, "", location.pathname + location.search); closePage(); const c = cardOf(r); if (c) c.scrollIntoView({ block: "center" }); } };
@@ -58,21 +59,25 @@ DRAW.roundlist = (sec0, host) => {
   const showPage = (r, tab) => { closePage(); document.body.classList.add("rpg"); const pg = pageEl = h("div", "rpage", host), c = sheet(r);
     const d = detail(r, tab, t => { const stuck = d.row.getBoundingClientRect().top <= (parseFloat(getComputedStyle(document.body).getPropertyValue("--tabh")) || 0) + 1; history.replaceState(history.state, "", keyOf(r, t));
       if (stuck) scrollTo(0, c.getBoundingClientRect().bottom + scrollY + (parseFloat(getComputedStyle(c).marginBottom) || 0) - (parseFloat(getComputedStyle(document.body).getPropertyValue("--tabh")) || 0)); });
-    pg.append(c, d.row, d.panel); };
+    pg.__r = r; pg.append(c, d.row, d.panel); };
   const avOnNow = () => { try { return typeof AV !== "undefined" && AV.on(); } catch (e) { return false; } };
   const draw = () => { list.replaceChildren(); if (pane) pane.replaceChildren(); fbar.replaceChildren(); fbar.hidden = !filt;
     if (filt) { h("span", "", fbar, "只看 " + filt); const x = h("button", "", fbar, "✕"); x.type = "button"; x.setAttribute("aria-label", "取消只看這座球場"); x.addEventListener("click", () => { filt = null; if (/^#c=/.test(location.hash)) history.replaceState(null, "", location.pathname + location.search); draw(); }); if (!rowsNow().length) h("div", "lneed", list, "這座球場還沒有場次"); }
     const rows = rowsNow(); let month = "";
     const pick = (r, c) => { if (WIDE) { list.querySelectorAll(".rcard.on").forEach(x => x.classList.remove("on")); c.classList.add("on"); sel = r; pane.replaceChildren(); const d = detail(r, tabNow, t => { tabNow = t; history.replaceState(null, "", keyOf(r, t)); }); pane.append(titleBar(r), d.row, d.panel); history.replaceState(null, "", keyOf(r, tabNow)); pane.scrollTop = 0; return; }
       history.replaceState({ y: scrollY }, "", location.pathname + location.search); history.pushState({ rp: 1 }, "", keyOf(r)); showPage(r, "回顧"); scrollTo(0, 0); };
-    rows.forEach(r => { const m = r.date.slice(0, 7); if (m !== month) { const first = !month; month = m; const mh = h("div", "rmonth", list, m.slice(0, 4) + " 年 " + (+m.slice(5)) + " 月"); if (first && !avOnNow() && typeof RADD !== "undefined" && RADD.ready()) { const bt = h("button", "radd", mh, "＋ 補記"); bt.type = "button"; bt.setAttribute("aria-label", "補記一場"); bt.addEventListener("click", () => RADD.open(sec.data)); } }
-      const c = cardEl(r); list.appendChild(c); c.addEventListener("click", () => pick(r, c));
+    let grp = null; const rowEl = r => { const c = document.createElement("div"); c.className = "rcard rrow"; c.tabIndex = 0; const dv = r.holes.length === 18 ? r.holes.reduce((a, x) => a + x[6] - x[1], 0) : null;
+      h("span", "rdate", c, r.date.slice(5).replace("-", "/")); const nm = h("span", "rname", c, r.short); if (r.area) h("span", "rarea", nm, " " + r.area); const sb = [r.tag, r.n !== 18 ? r.n + " 洞" : ""].filter(Boolean).join("・"); if (sb) h("span", "rtag", c, sb);
+      if (dv != null && r.cat === "full") h("span", "rdv", c, dv > 0 ? "+" + dv : dv === 0 ? "E" : String(dv)); h("b", "rtt", c, r.strokes); return c; };
+    rows.forEach((r, ri) => { const m = r.date.slice(0, 7); if (m !== month) { grp = null; const first = !month; month = m; const mh = h("div", "rmonth", list, m.slice(0, 4) + " 年 " + (+m.slice(5)) + " 月"); if (first && !avOnNow() && typeof RADD !== "undefined" && RADD.ready()) { const bt = h("button", "radd", mh, "＋ 補記"); bt.type = "button"; bt.setAttribute("aria-label", "補記一場"); bt.addEventListener("click", () => RADD.open(sec.data)); } }
+      const c = ri >= 10 ? rowEl(r) : cardEl(r); if (ri >= 10) { if (!grp) grp = h("div", "rgrp", list); grp.appendChild(c); } else list.appendChild(c); c.addEventListener("click", () => pick(r, c));
       [5, 10, 20].forEach(n => { if (!filt && FULL.length >= n && r === FULL[n - 1]) { const g = FULL.slice(0, n), e5 = h("div", "r5", list), sp = h("span", "", e5); sp.append("最近 " + n + " 場　平均 "); h("b", "", sp, (g.reduce((a, x) => a + x.strokes, 0) / n).toFixed(1)); sp.append("　最好 "); h("b", "", sp, Math.min(...g.map(x => x.strokes))); } });
       c.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(r, c); } const dir = e.key === "ArrowDown" ? 1 : e.key === "ArrowUp" ? -1 : 0; if (!dir) return; e.preventDefault(); const cs = [...list.querySelectorAll(".rcard")], t2 = cs[cs.indexOf(c) + dir]; if (t2) { t2.focus(); if (WIDE) t2.click(); } }); });
     if (WIDE && rows.length) { const hs = fromHash(), cs = [...list.querySelectorAll(".rcard")], i = Math.max(0, rows.indexOf(hs ? hs.r : sel)); if (hs) tabNow = hs.tab; pick(rows[i], cs[i]); }
     else if (!WIDE) { const hs = fromHash(); if (hs) showPage(hs.r, hs.tab); else closePage(); } };
   if (window.__rlpop) removeEventListener("popstate", window.__rlpop);
   if (!WIDE) { try { history.scrollRestoration = "manual"; } catch (e) {} window.__rlpop = () => { const hs = fromHash(); if (hs) { showPage(hs.r, hs.tab); scrollTo(0, 0); } else { closePage(); const y = (history.state && history.state.y) || 0; scrollTo(0, y); requestAnimationFrame(() => scrollTo(0, y)); } }; addEventListener("popstate", window.__rlpop); }
+  { const sw = document.querySelector(".rsub a.on"); if (sw && !WIDE) sw.addEventListener("click", e => { if (pageEl) { e.preventDefault(); goBack(sel0()); } }); }
   head.remove();
   /* 不再分「完整／小九洞／未完成」（使用者 2026-12-16：要不要再區分？那排膠囊和上面風格不一致）：全部照日期列，卡片上本來就寫「小九洞」「未完成」 */ bar2.remove();
   { const lg = h("div", "rlg", host); if (AVG5 != null) { const s3 = h("span", "", lg); h("b", "dn", s3, "▼"); s3.append(" 比最近 " + F5.length + " 場平均少　"); h("b", "up", s3, "▲"); s3.append(" 多（差 " + FLAT + " 桿以內不標）"); } }
