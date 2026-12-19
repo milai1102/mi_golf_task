@@ -80,12 +80,12 @@ const RMAP = (() => {
     if (row[9]) { const rr = h("div", "r miss", br); h("i", "", rr, "?"); h("b", "", rr, `漏記 ${row[9]} 桿`); }
     f.hpx = hpx; f.cur = cur; box.style.height = hpx + "px";
     if (f.D) { f.geo = f.D.geo; f.H = f.D.H; } else h("div", "rmnone", box, "這一洞沒有位置資料");
+    if (cur.shots.some(s => s[9])) h("div", "legend rmpen", fig).innerHTML = '<span><svg width="16" height="16"><circle cx="8" cy="8" r="6" fill="#ffd23f" stroke="#d03b3b" stroke-width="2"/></svg>罰桿</span>';
     return fig;
   };
   const mapPanel = (r, host) => {
-    const HS = r.gps.holes, narrow = NARROW(), C = courseOf(r), s2 = h("div", "sub", host), grid = h("div", "maps strip rm" + (narrow ? "" : " big"), host), lg = h("div", "legend", host), hpx = narrow ? 520 : 600;
+    const HS = r.gps.holes, narrow = NARROW(), C = courseOf(r), s2 = h("div", "sub", host), grid = h("div", "maps strip rm" + (narrow ? "" : " big"), host), hpx = narrow ? 520 : 600;
     grid.style.setProperty("--per", 1);
-    lg.innerHTML = `<span><svg width="24" height="14"><line x1="1" y1="7" x2="23" y2="7" stroke="#06210c" stroke-width="5" stroke-linecap="round" stroke-opacity=".7"/><line x1="1" y1="7" x2="23" y2="7" stroke="#fff" stroke-width="2.3" stroke-linecap="round"/></svg>打過的路線</span><span><svg width="16" height="16"><circle cx="8" cy="8" r="6.5" fill="#b6ff9c" stroke="#111"/></svg>數字＝第幾桿</span><span><svg width="16" height="16"><circle cx="8" cy="8" r="6" fill="#ffd23f" stroke="#d03b3b" stroke-width="2"/></svg>罰桿</span>`;
     const note = h("div", "rmload", grid, "讀取球場…"); let figs = [], io = null;
     const redrawVis = () => figs.forEach(f => { if (f.on && f.svg) drawOne(f); });
     const go = model => {
@@ -129,29 +129,43 @@ const RMAP = (() => {
   };
   const paintDrive = (r, host, d) => {
     if (!d.length) { h("p", "note", host, "這一場沒有一號木開球紀錄"); return; }
-    const W = Math.max(host.clientWidth, MIN_W), nar = W < 560, Hh = nar ? 400 : 460, top = 30, bot = 26, cx = W / 2, ty = Hh - bot;
+    const W = Math.max(host.clientWidth, MIN_W), nar = W < 560, Hh = nar ? 400 : 460, top = 36, bot = 26, cx = W / 2, ty = Hh - bot;
     const med = d.map(p => p.fwd).sort((x, y) => x - y)[Math.floor((d.length - 1) / 2)], maxF = Math.max(...d.map(p => p.fwd)), maxL = Math.max(20, ...d.map(p => Math.abs(p.lat)));
     const minF = Math.min(...d.map(p => p.fwd)), lo = Math.max(0, Math.floor((minF - 12) / 50) * 50), R = Math.max(lo + 100, Math.ceil((maxF + 10) / 50) * 50); let sc = (ty - top) / (R - lo); sc = Math.min(sc, (W / 2 - 18) / maxL);
-    const cyT = ty + lo * sc;
-    d.forEach(p => { p.odd = p.kind === "pen" || (d.length >= 3 && p.fwd < 0.7 * med) || Math.abs(p.lat) >= 35; p.x = cx + p.lat * sc; p.y = cyT - p.fwd * sc; });
+    const cyT = ty + lo * sc, avg = Math.round(d.reduce((a, p) => a + p.fwd, 0) / d.length);
+    d.forEach(p => { p.odd = p.kind === "pen" || (d.length >= 3 && p.fwd < 0.7 * med) || Math.abs(p.lat) >= 35; p.x = cx + p.lat * sc; p.y = cyT - p.fwd * sc;
+      p.why = !p.odd ? "" : p.kind === "pen" ? (/OB/i.test(p.hz) ? "OB" : /水|Water/i.test(p.hz) ? "下水" : "罰桿") : Math.abs(p.lat) >= 35 ? (p.lat < 0 ? "左 " : "右 ") + Math.round(Math.abs(p.lat)) : "只打 " + Math.round(p.fwd); });
     const rr = 10; for (let it = 0; it < 14; it++) for (let i = 0; i < d.length; i++) for (let j = i + 1; j < d.length; j++) { const dx = d[j].x - d[i].x, dy = d[j].y - d[i].y, L = Math.hypot(dx, dy); if (L < 2 * rr - 0.5) { const m = (2 * rr - L) / 2, ux = L ? dx / L : 1, uy = L ? dy / L : 0; d[i].x -= ux * m; d[i].y -= uy * m; d[j].x += ux * m; d[j].y += uy * m; } }
     const svg = el("svg", { viewBox: `0 0 ${W} ${Hh}`, role: "img", "aria-label": "一號木開球散布圖" }, host), cid = "rmclip" + Math.round(Math.random() * 1e6);
     el("clipPath", { id: cid }, el("defs", {}, svg)).appendChild(el("rect", { x: 0, y: top - 14, width: W, height: ty + 6 - (top - 14) }, null));
     const g0 = el("g", { "clip-path": `url(#${cid})` }, svg);
-    for (let v = Math.ceil(lo / 50) * 50; v <= R; v += 50) { const rad = v * sc, a = Math.min(Math.PI / 2.4, Math.asin(Math.min(1, (W / 2 - 6) / rad))), x1 = cx - Math.sin(a) * rad, x2 = cx + Math.sin(a) * rad, y1 = cyT - Math.cos(a) * rad;
-      el("path", { d: `M${x1},${y1} A${rad},${rad} 0 0 1 ${x2},${y1}`, fill: "none", stroke: "var(--grid)", "stroke-width": 1.5 }, g0);
-      if (v > lo) el("text", { x: cx + 4, y: cyT - rad - 3, class: "tick" }, svg, v === R ? v + " 碼" : v); }
+    const arc = (v, dash) => { const rad = v * sc, a = Math.min(Math.PI / 2.4, Math.asin(Math.min(1, (W / 2 - 6) / rad))), x1 = cx - Math.sin(a) * rad, x2 = cx + Math.sin(a) * rad, y1 = cyT - Math.cos(a) * rad;
+      el("path", Object.assign({ d: `M${x1},${y1} A${rad},${rad} 0 0 1 ${x2},${y1}`, fill: "none" }, dash ? { stroke: "var(--ink2)", "stroke-width": 1.4, "stroke-dasharray": "5 4", "stroke-opacity": 0.75 } : { stroke: "var(--grid)", "stroke-width": 1.5 }), g0); return { x1, x2, y1 }; };
+    const boxes = [];
+    for (let v = Math.ceil(lo / 50) * 50; v <= R; v += 50) { const q = arc(v, false); if (v > lo) { el("text", { x: q.x2 - 2, y: q.y1 - 4, "text-anchor": "end", class: "tick" }, svg, v + " 碼"); boxes.push([q.x2 - 44, q.y1 - 16, q.x2, q.y1 - 2]); } }
+    const qa = arc(avg, true); el("text", { x: qa.x1 + 2, y: qa.y1 - 4, "text-anchor": "start", class: "tick", "font-weight": 700, fill: "var(--ink2)", stroke: "var(--surface)", "stroke-width": 3, "paint-order": "stroke" }, svg, "平均 " + avg); boxes.push([qa.x1, qa.y1 - 16, qa.x1 + 62, qa.y1 - 2]);
     el("line", { x1: cx, x2: cx, y1: ty, y2: top - 8, stroke: "var(--ink)", "stroke-dasharray": "4 4", "stroke-opacity": 0.6 }, svg);
     el("text", { x: 8, y: ty + 19, "text-anchor": "start", class: "tick" }, svg, "← 左"); el("text", { x: W - 8, y: ty + 19, "text-anchor": "end", class: "tick" }, svg, "右 →");
-    if (lo === 0) { el("circle", { cx, cy: ty, r: 5, fill: "var(--ink)" }, svg); el("text", { x: cx, y: ty + 19, "text-anchor": "middle", class: "tick" }, svg, "發球台"); } else el("text", { x: cx, y: ty + 19, "text-anchor": "middle", class: "tick" }, svg, `↓ ${lo} 碼　發球台在更下面`);
+    if (lo === 0) { el("circle", { cx, cy: ty, r: 5, fill: "var(--ink)" }, svg); el("text", { x: cx, y: ty + 19, "text-anchor": "middle", class: "tick" }, svg, "發球台"); } else el("text", { x: cx, y: ty + 19, "text-anchor": "middle", class: "tick" }, svg, `發球台 ↓${lo} 碼`);
+    const kinds = ["fw", "L", "R", "pen"].filter(k => d.some(p => p.kind === k)), nm = { fw: "球道", L: "左", R: "右", pen: "罰桿" }; let lx = W - 8;
+    kinds.slice().reverse().forEach(k => { const w = nm[k].length * 12 + 4; el("text", { x: lx, y: 15, "text-anchor": "end", class: "tick" }, svg, nm[k]); el("circle", { cx: lx - w - 5, cy: 11, r: 4.5, fill: COL[k] }, svg); lx -= w + 22; });
+    d.forEach(p => boxes.push([p.x - rr - 6, p.y - rr - 6, p.x + rr + 6, p.y + rr + 6]));
+    const tw = s => { let w = 0; for (const c of s) w += c.charCodeAt(0) > 255 ? 12 : 6.8; return w + 2; }, hit = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
+    const lbl = []; d.filter(p => p.odd).sort((a, b) => b.fwd - a.fwd).forEach(p => { const w = tw(p.why), hh = 14; let pick = null;
+      for (const rad of [rr + 9, rr + 24, rr + 40, rr + 58]) { for (const ang of [0, 180, -90, 90, -45, 45, 225, 135, -20, 200, 20, 160]) { const a = ang * Math.PI / 180, ax = p.x + Math.cos(a) * rad, ay = p.y + Math.sin(a) * rad, bx = Math.cos(a) >= 0.3 ? [ax, ax + w] : Math.cos(a) <= -0.3 ? [ax - w, ax] : [ax - w / 2, ax + w / 2], bb = [bx[0], ay - hh / 2, bx[1], ay + hh / 2];
+          if (bb[0] < 2 || bb[2] > W - 2 || bb[1] < 18 || bb[3] > ty + 4) continue; if (boxes.some(q => hit(bb, q))) continue; pick = { bb, rad, bx, ay }; break; } if (pick) break; }
+      if (!pick) pick = { bb: [p.x + rr + 6, p.y - 7, p.x + rr + 6 + w, p.y + 7], rad: 0, bx: [p.x + rr + 6, p.x + rr + 6 + w], ay: p.y };
+      boxes.push(pick.bb); lbl.push([p, pick, w]); });
     d.slice().sort((a, b) => (a.odd ? 1 : 0) - (b.odd ? 1 : 0)).forEach(p => { const g = el("g", { "data-hole": p.n, "data-odd": p.odd ? 1 : 0, "data-kind": p.kind }, svg);
       if (p.odd) el("circle", { cx: p.x, cy: p.y, r: rr + 6, fill: "none", stroke: "var(--down)", "stroke-width": 2.2 }, g);
       el("circle", { cx: p.x, cy: p.y, r: rr, fill: COL[p.kind], stroke: "var(--surface)", "stroke-width": 2 }, g);
       el("text", { x: p.x, y: p.y + 3.6, "text-anchor": "middle", "font-size": 10.5, "font-weight": 800, fill: p.kind === "L" ? "#111" : "#fff" }, g, String(p.n)); });
-    const cnt = k => d.filter(p => p.kind === k).length, avg = Math.round(d.reduce((a, p) => a + p.fwd, 0) / d.length), dot = (c, t) => `<span><svg width="14" height="14"><circle cx="7" cy="7" r="5.5" fill="${c}"/></svg>${t}</span>`;
-    const lg = h("div", "legend", host);
-    lg.innerHTML = `<span><b>一號木桿開球</b>　${d.length} 球・平均 ${avg} 碼</span>` + dot(COL.fw, `在球道 ${cnt("fw")}`) + dot(COL.L, `偏左 ${cnt("L")}`) + dot(COL.R, `偏右 ${cnt("R")}`) + dot(COL.pen, `罰桿 ${cnt("pen")}`) +
-      `<span><svg width="20" height="20"><circle cx="10" cy="10" r="4" fill="var(--ink2)"/><circle cx="10" cy="10" r="8" fill="none" stroke="var(--down)" stroke-width="2"/></svg>外圈＝離譜：罰桿、短於中位數 70%、偏離 35 碼以上</span><span>數字＝洞號　弧線＝距離（碼）　只放 Par 4、5</span>`;
+    lbl.forEach(([p, k, w]) => { const lft = k.bx[0] < p.x - 4 && k.bx[1] <= p.x + 2, mid = k.bx[0] < p.x && k.bx[1] > p.x, tx = mid ? (k.bx[0] + k.bx[1]) / 2 : lft ? k.bx[1] : k.bx[0];
+      if (k.rad > rr + 30) { const ex = mid ? tx : lft ? k.bx[1] + 2 : k.bx[0] - 2; el("line", { x1: p.x, y1: p.y, x2: ex, y2: k.ay, stroke: "var(--down)", "stroke-width": 1, "stroke-opacity": 0.7 }, svg); }
+      el("text", { x: tx, y: k.ay + 4, "text-anchor": mid ? "middle" : lft ? "end" : "start", "font-size": 12, "font-weight": 800, fill: "var(--down)", "data-why": p.n, class: "rmwhy" }, svg, p.why); });
+    const fwn = d.filter(p => p.kind === "fw").length, odd = d.filter(p => p.odd).sort((a, b) => a.n - b.n), sm = h("div", "rmsum", host);
+    h("div", "", sm, `一號木 ${d.length} 球・平均 ${avg} 碼・上球道 ${fwn} 球`);
+    if (odd.length) h("div", "rmbad", sm, "要檢討：" + odd.map(p => `第 ${p.n} 洞（${p.why}）`).join("、"));
   };
   return { map: mapPanel, drive: drivePanel, driveData, along };
 })();
