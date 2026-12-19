@@ -2,7 +2,7 @@
 # ① 失誤清單：筆數＝場次卡片的「失誤 N」、每一行有洞號和球桿、點一行打開桿弟那一洞
 # ② 多花的桿數：四類加起來＝用到的洞的總桿 − 期望；只用 3 場（一般球友的表）時，每一類和 Python 另外算的一樣
 # ③ 各桿距離和平常比
-# ④ 看作者的高爾夫球資料時「桿弟 ›」用預覽打開，回到原來的狀態之後自己的成績場次不變
+# ④ 看作者的高爾夫球資料時「桿弟 ›」用預覽打開，回到我的資料之後自己的成績場次不變
 # 用法：RV_URL=http://127.0.0.1:埠/reports/ python3 tests/review.py [dark|light] [寬度] [輸出資料夾]
 import asyncio, json, os, re, sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + "/src")
@@ -113,9 +113,9 @@ async def main():
         check("沒有寫進自己的正式、補登、keep、成績", st["post"] == before["post"] and st["days"] == before["days"] and st["keep"] == before["keep"] and st["rounds"] == before["rounds"], (st["post"], before["post"]))
         await pg.screenshot(path=f"{OUT}/rv_{SCH}{W}_caddie_preview.png")
         await pg.goto(URL + "index.html"); await pg.wait_for_timeout(1500)
-        await pg.locator("button:has-text('回到原來的狀態')").first.click(); await pg.wait_for_timeout(1500)
+        await pg.locator("header .av-pill").click(); await pg.wait_for_timeout(300); await pg.locator(".av-sheet button:has-text('回到我的資料')").click(); await pg.wait_for_timeout(1500)
         n_cards = await pg.locator("#rounds .rcard, .rcard").count(); aft = await pg.evaluate("()=>({post:localStorage.getItem('mi-caddie-post'),rounds:localStorage.getItem('mi-caddie-rounds'),hist:localStorage.getItem('mi-hist')})")
-        check("回到原來的狀態：成績頁沒有場次（自己沒有資料）、自己的資料沒多東西", n_cards == 0 and aft["post"] == before["post"] and aft["rounds"] == before["rounds"] and aft["hist"] == before["hist"], (n_cards, aft))
+        check("回到我的資料：成績頁沒有場次（自己沒有資料）、自己的資料沒多東西", n_cards == 0 and aft["post"] == before["post"] and aft["rounds"] == before["rounds"] and aft["hist"] == before["hist"], (n_cards, aft))
         # ---- 一般球友的表：只放 3 場，每一類和 Python 另外算的一樣 ----
         keys = [f"{d}|{s}" for s, d in ROUNDS] + [next(r["key"] for r in AD["rounds"] if r["key"].startswith("2026-11"))]
         await pg.evaluate("([ad,keys])=>{const H=LOCAL.fromFile(ad);Object.keys(H.rounds).forEach(k=>{if(!keys.includes(k))delete H.rounds[k]});localStorage.setItem('mi-hist',JSON.stringify(H))}", [AD, keys]); await pg.reload(); await pg.wait_for_timeout(1500)

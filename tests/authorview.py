@@ -1,8 +1,8 @@
 # 看作者的高爾夫球資料（authorview.js，使用者 2026-12-18）：
 # ① 一場都沒有：成績四頁最上面一行說明＋「看作者的高爾夫球資料」「用桿弟記第一場」，沒有範例卡片
 # ② 按「看作者的高爾夫球資料」：成績四頁和桿弟「依紀錄」的數字和改版前的網站（REF_DIR 的 reports/*.html，預設 git origin/main 之前的一版）一樣；
-#    最上面「正在看作者的高爾夫球資料・N 場・到 M/D」＋「回到原來的狀態」；其他頁一條細的；這台裝置自己的資料（mi-* 除了 mi-av*）一個位元組都沒變
-# ③ 「回到原來的狀態」：回到空的、自己的資料一樣沒變、mi-av / mi-av-data 拿掉
+#    頁首版號鍵旁有「範例」鍵（沒有橘色框）、內容的位置和關掉前一樣、點鍵→面板→回到我的資料；這台裝置自己的資料（mi-* 除了 mi-av*）一個位元組都沒變
+# ③ 「回到我的資料」：回到空的、自己的資料一樣沒變、mi-av / mi-av-data 拿掉
 # ④ 作者把同一個檔用「匯入備份」放進來變成自己的：場次和看作者的高爾夫球資料時一樣，而且不顯示「正在看作者的高爾夫球資料」
 # 用法：AV_URL=http://127.0.0.1:埠/reports/ REF=舊網站的 reports 資料夾 python3 tests/authorview.py [dark|light] [寬度]
 import asyncio, json, os, sys
@@ -14,7 +14,7 @@ O = f"/tmp/golf_tests/authorview_{SCH}{W}_"; os.makedirs("/tmp/golf_tests", exis
 def check(n, c, x=""): ok.append(bool(c)); print(("OK  " if c else "BAD ") + n, "" if c else x)
 def rep(path):
     s = open(path, encoding="utf-8").read(); return json.JSONDecoder().raw_decode(s[s.index("const REPORT = ") + 15:])[0]
-SKIPK = ("avtop", "lmine", "lempty")
+SKIPK = ("lmine", "lempty")
 TGK = ("targets", "target", "targetLabel", "legendNote", "note")   # 個人目標（推桿 40、總桿 95…）2026-12-18 起預設不放：和改版前比的時候不比這些
 def _nt(o): return {k: _nt(v) for k, v in o.items() if k not in TGK} if isinstance(o, dict) else [_nt(v) for v in o] if isinstance(o, list) else o
 def norm(secs): return json.loads(json.dumps([_nt({k: v for k, v in x.items() if k not in ("short",)}) for x in secs if x.get("kind") not in SKIPK], ensure_ascii=False))
@@ -38,11 +38,10 @@ async def main():
         # ②
         await pg.goto(URL + "index.html"); await pg.wait_for_timeout(500)
         await pg.locator(".lfirst .lfc button.go").click(); await pg.wait_for_url("**/index.html", timeout=15000); await pg.wait_for_timeout(1500)
-        top = await pg.locator(".av-top").text_content() if await pg.locator(".av-top").count() else ""
-        print("   最上面：", top)
-        check("② 最上面：正在看作者的高爾夫球資料＋場數＋回到原來的狀態", "正在看作者的高爾夫球資料" in top and "場・到" in top and "回到原來的狀態" in top, top)
-        y = await pg.evaluate("()=>{const a=document.querySelector('.av-top').getBoundingClientRect(),r=document.querySelector('.rsub');return [a.top, r?r.getBoundingClientRect().bottom:0, document.querySelector('#main').firstElementChild.id]}")
-        check("② 那一塊是切換列下面第一個", y[2] == "av" and y[0] >= y[1] - 1, y)
+        check("② 沒有橘色框", await pg.locator(".av-top,.av-bar").count() == 0)
+        check("② 頁首有「範例」鍵、40 px 高", await pg.evaluate("()=>{const b=document.querySelector('header .av-pill');return !!b&&b.textContent==='範例'&&Math.round(b.getBoundingClientRect().height)===40}"))
+        L = "()=>({tabh:getComputedStyle(document.documentElement).getPropertyValue('--tabh'),hh:Math.round(document.querySelector('.ptabs').getBoundingClientRect().bottom),h1:Math.round(document.getElementById('h1').getBoundingClientRect().height),y:Math.round(document.querySelector('.rsub').getBoundingClientRect().bottom)})"
+        lay_on = await pg.evaluate(L)
         check("② 場次最下面「用桿弟記你的第一場」", await pg.locator("#mine a[href='caddie.html']").count() == 1)
         await pg.screenshot(path=O + "2av_index.png")
         if REF:
@@ -57,11 +56,11 @@ async def main():
             m0 = [x for x in rep(os.path.join(REF, "caddie.html"))["sections"] if x.get("kind") == "caddie"][0]["model"]
             same = {k: (m or {}).get(k) == m0.get(k) for k in ("clubs", "bag", "lat", "cov", "E")}
             check("② 桿弟「依紀錄」的球桿樣本、球袋、左右偏差和改版前一樣", all(same[k] for k in ("clubs", "bag", "lat", "cov")), same)
-            check("② 桿弟頁上面一條細的", await pg.locator(".av-bar").count() == 1)
+            check("② 桿弟頁頁首有「範例」鍵", await pg.locator("header .av-pill").count() == 1)
             await pg.screenshot(path=O + "2av_caddie.png")
         for pgname in ("swing.html", "about.html"):
             await pg.goto(URL + pgname); await pg.wait_for_timeout(800)
-            check(f"② {pgname} 上面一條細的", await pg.locator(".av-bar").count() == 1)
+            check(f"② {pgname} 頁首有「範例」鍵", await pg.locator("header .av-pill").count() == 1 and await pg.locator(".av-bar").count() == 0)
         await pg.screenshot(path=O + "2av_about.png")
         mid = await pg.evaluate(DUMP)
         VISIT = ("mi-res", "mi-persist", "mi-caddie", "mi-caddie-force", "mi-caddie-log", "mi-backup-state", "mi-last-page")   # 只是打開那一頁就會寫的狀態（選的球場、操作紀錄、提醒），和看不看作者的高爾夫球資料無關
@@ -69,11 +68,21 @@ async def main():
         check("② 自己的資料一個位元組都沒變", mine(mid) == mine(before), [k for k in set(mine(mid)) | set(mine(before)) if mid.get(k) != before.get(k)])
         # ③
         await pg.goto(URL + "data.html"); await pg.wait_for_timeout(800)
-        await pg.locator(".av-top .av-back").click(); await pg.wait_for_timeout(1500)
+        await pg.locator("header .av-pill").click(); await pg.wait_for_timeout(300)
+        sh = await pg.locator(".av-sheet").text_content()
+        check("③ 面板：真實資料、場數、自己的資料還在", "作者的真實資料" in sh and "場・到" in sh and "自己的資料都還在" in sh and "回到我的資料" in sh, sh)
+        await pg.screenshot(path=O + "3sheet.png")
+        await pg.locator(".av-sheet .av-no").click(); await pg.wait_for_timeout(200)
+        check("③ 取消：面板關掉、還在看作者的資料", await pg.locator(".av-sheet").count() == 0 and await pg.locator("header .av-pill").count() == 1)
+        await pg.locator("header .av-pill").click(); await pg.wait_for_timeout(300)
+        await pg.locator(".av-sheet button:has-text('回到我的資料')").click(); await pg.wait_for_timeout(1500)
         after = await pg.evaluate(DUMP)
-        check("③ 回到原來的狀態：mi-av、mi-av-data 拿掉", "mi-av" not in after and "mi-av-data" not in after)
+        check("③ 回到我的資料：mi-av、mi-av-data 拿掉", "mi-av" not in after and "mi-av-data" not in after)
         check("③ 自己的資料一個位元組都沒變", mine(after) == mine(before), [k for k in set(mine(after)) | set(mine(before)) if after.get(k) != before.get(k)])
-        check("③ 回到空的", await pg.locator(".lfirst p").count() == 1 and await pg.locator(".av-top").count() == 0)
+        check("③ 回到空的", await pg.locator(".lfirst p").count() == 1 and await pg.locator(".av-top,header .av-pill").count() == 0)
+        await pg.goto(URL + "index.html"); await pg.evaluate("o=>{localStorage.clear();for(const k in o)localStorage.setItem(k,o[k])}", OWN)
+        # 開關前後內容位置：自己有資料（匯入作者的檔當自己的）時和範例開著時比，頁首高度、切換列的位置要一樣
+        lay_off = None
         # ④
         fp = os.environ.get("AV_FILE", R0 + "reports/author_data.json")
         await pg.goto(URL + "about.html"); await pg.wait_for_timeout(600)
@@ -82,7 +91,9 @@ async def main():
         await pg.locator(".bk-conf .bk-b.go").click(); await pg.wait_for_timeout(1500)
         await pg.goto(URL + "index.html"); await pg.wait_for_timeout(1500)
         n_own = await pg.evaluate("()=>{const s=REPORT.sections.find(x=>x.kind==='roundlist');return s?s.data.length:0}")
-        check("④ 匯入備份變成自己的：場次出現、不是「正在看作者的高爾夫球資料」", n_own > 30 and await pg.locator(".av-top,.av-bar").count() == 0, n_own)
+        lay_off = await pg.evaluate(L)
+        check("④ 內容位置：範例開著和自己的資料一樣（--tabh、頁首、切換列）", lay_on == lay_off, (lay_on, lay_off))
+        check("④ 匯入備份變成自己的：場次出現、不是「正在看作者的高爾夫球資料」", n_own > 30 and await pg.locator(".av-top,.av-bar,header .av-pill").count() == 0, n_own)
         if REF:
             got = norm(await pg.evaluate("()=>REPORT.sections")); want = norm(rep(os.path.join(REF, "index.html"))["sections"])
             check("④ 和改版前的網站一樣", got == want)

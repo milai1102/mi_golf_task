@@ -1,7 +1,7 @@
 /* 把這台裝置上的資料（匯入的歷史＋桿弟記的場次，LOCAL.db()）算成各頁的圖，放進 REPORT.sections，boot.js 照常畫。
    - 成績的四頁（REPORT.local）：網站本身沒有任何人的成績。一場都沒有時最上面一行「還沒有成績。先看作者的高爾夫球資料當範例，或用桿弟記第一場。」＋上下兩顆大鍵（使用者 2026-12-18：不放編出來的範例卡片）；
      資料不夠的圖寫「再記 N 場就會出現」。
-   - 看作者的高爾夫球資料（authorview.js）時，讀的是作者的檔，最上面一塊「正在看作者的高爾夫球資料」＋「回到原來的狀態」，場次最下面「用桿弟記你的第一場」。
+   - 看作者的高爾夫球資料（authorview.js）時，讀的是作者的檔，頁首有「範例」小鍵，場次最下面「用桿弟記你的第一場」。
    - 桿弟頁：有自己的紀錄（或正在看作者的高爾夫球資料）就把「依紀錄」的模型換成算出來的（LOCAL.caddieModel，和 Python 的 caddie_model 同一套）；沒有的人照舊只有「我設定的距離」。 */
 (() => {
   if (typeof REPORT === "undefined" || typeof LOCAL === "undefined") return;
@@ -32,8 +32,7 @@
   let D; try { D = LOCAL.db(); } catch (e) { console.error("LOCAL.db", e); D = LOCAL.makeDb([]); }
   const n = D.R.length; REPORT.meta = REPORT.meta.replace(/^(v[^・]*)/, "$1・" + (av ? "作者的資料 " : "這台裝置 ") + n + " 場");
   const ids = PAGES[REPORT.page] || [], NS = REPORT.navshort || {}, out = [], X = { note: "", data: [], table: { head: [], rows: [] } };
-  if (av) out.push(Object.assign({ id: "av", title: "", short: "", kind: "avtop" }, X));
-  else if (!n) out.push(Object.assign({ id: "first", title: "", short: "", kind: "lempty" }, X));
+  if (!av && !n) out.push(Object.assign({ id: "first", title: "", short: "", kind: "lempty" }, X));
   ids.forEach(id => { const S = LOCAL.SECTIONS[id], base = { id, title: TITLES[id] || id, short: NS[id] || TITLES[id] || id, note: "", data: [], table: { head: [], rows: [] } };
     if (id === "rounds" && !n) return;
     const need = S ? S.need(D) : 1; if (need > 0) { out.push(Object.assign(base, { kind: "need", need })); return; }

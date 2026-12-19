@@ -73,7 +73,7 @@ const REOPEN = (() => {
     if (!E) return { ok: 0, msg: `找不到球場「${short}」\n請在「設定球場」選一座` };
     const av = avOn(); let mode = av ? null : storeOf(date, short), miss = 0;
     if (av) {
-      /* 看作者的高爾夫球資料時：用預覽打開，放進預覽的紀錄（mi-caddie-avview，另外存、不算成績），不寫進自己的正式、補登，也不記 keep；回到原來的狀態之後自己的成績不會多出作者的場次 */
+      /* 看作者的高爾夫球資料時：用預覽打開，放進預覽的紀錄（mi-caddie-avview，另外存、不算成績），不寫進自己的正式、補登，也不記 keep；回到我的資料之後自己的成績不會多出作者的場次 */
       const I = ((AV.hist() || {}).rounds || {})[date + "|" + short], conv = I ? holesFromHist(E, short, date, I) : { holes: {}, miss: 0 };
       miss = conv.miss; put(K.av, { day: date, holes: conv.holes }); mode = "view";
     } else if (!mode) {

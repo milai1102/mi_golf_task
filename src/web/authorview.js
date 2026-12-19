@@ -1,8 +1,8 @@
 /* 看作者的高爾夫球資料（使用者 2026-12-18）：作者自己真實、長期的紀錄當範例。
    - 「關於 → 關於作者」和成績頁一場都沒有時的「看作者的高爾夫球資料」：下載網站上公開的 author_data.json（scripts/export_personal.py --public 產生），存在這台裝置（mi-av-data，存不下就只放這次開著的分頁），
-     打開 mi-av 這個開關。開著的時候成績四頁、桿弟的「依紀錄」讀作者的資料；每一頁最上面寫「正在看作者的高爾夫球資料」＋「回到原來的狀態」。
+     打開 mi-av 這個開關。開著的時候成績四頁、桿弟的「依紀錄」讀作者的資料；畫面和看自己的資料完全一樣，只有頁首版號鍵旁多一顆「範例」小鍵（使用者 2026-12-19：不能插橘色框破壞介面），點了開面板、可以「回到我的資料」。
    - 只換讀的來源：這台裝置自己的資料（mi-hist、mi-caddie-*、mi-caddie-rounds…）一個字都不讀寫；桿弟記的桿照樣記在自己的紀錄裡。
-   - 「回到原來的狀態」＝關掉開關、丟掉暫存的檔，不刪任何自己的資料。
+   - 「回到我的資料」＝關掉開關、丟掉暫存的檔，不刪任何自己的資料。
    - 作者自己要把它變成自己的：「關於 → 匯入備份」選同一個檔（backup.js 認得 mi-golf-history）。 */
 const AV = (() => {
   const K = "mi-av", KD = "mi-av-data", FILE = "author_data.json", LABEL = "看作者的高爾夫球資料";   /* 使用者 2026-12-18：只寫「作者的資料」不知道是什麼資料 */
@@ -27,13 +27,12 @@ const AV = (() => {
   const stop = () => { try { localStorage.removeItem(K); localStorage.removeItem(KD); } catch (e) {} try { sessionStorage.removeItem(KD); } catch (e) {} H = null; location.reload(); };
   /* 按鍵：看作者的高爾夫球資料（已經在看就不出現） */
   const button = (host, cls, go) => { const b = h("button", cls || "av-go", host, LABEL); b.type = "button"; b.addEventListener("click", () => start(b, go)); return b; };
-  /* 成績四頁最上面（切換列正下方）：大的「回到原來的狀態」 */
-  const block = host => { const b = h("div", "av-top", host), t = h("div", "av-t", b); h("b", "", t, "正在看作者的高爾夫球資料"); const ex = extent(); if (ex) h("span", "", t, ex); const x = h("button", "av-back", b, "回到原來的狀態"); x.type = "button"; x.addEventListener("click", stop); return b; };
-  /* 其他頁：細的一條 */
-  const bar = () => { if (!on() || document.querySelector(".av-bar,.av-top")) return; const w = document.getElementById("main"); if (!w) return; const b = document.createElement("div"); b.className = "av-bar"; const t = h("span", "", b); h("b", "", t, "正在看作者的高爾夫球資料"); const ex = extent(); if (ex) h("span", "", t, "・" + ex); const x = h("button", "", b, "回到原來的狀態"); x.type = "button"; x.addEventListener("click", stop); w.before(b); };
+  /* 頁首的「範例」小鍵（版號鍵旁邊，只在開著時有，不佔版面）：點了開小面板，說明正在看作者的資料＋「回到我的資料」 */
+  const sheet = () => { if (document.querySelector(".av-sheet")) return; const bg = h("div", "av-sheet upd-bg", document.body), bx = h("div", "upd-box", bg); h("b", "", bx, "你正在看作者的真實資料"); const ex = extent(); h("p", "", bx, (ex ? ex + "\n" : "") + "你自己的資料都還在");
+    const ok = h("button", "", bx, "回到我的資料"); ok.type = "button"; ok.addEventListener("click", stop); const no = h("button", "av-no", bx, "取消"); no.type = "button"; no.addEventListener("click", () => bg.remove()); bg.addEventListener("click", e => { if (e.target === bg) bg.remove(); }); };
+  const pill = () => { if (!on()) return; const t1 = document.getElementById("h1"); if (!t1 || t1.querySelector(".av-pill")) return; const b = h("button", "av-pill", t1, "範例"); b.type = "button"; b.title = "正在看作者的高爾夫球資料"; b.addEventListener("click", sheet); };
   /* 開關開著、可是暫存的檔不見了（例如只放在分頁裡、分頁關掉了）：在背景重新下載一次再重新整理，下載不了就關掉開關 */
   const heal = () => { if (on() && !raw()) load().then(() => location.reload(), () => { try { localStorage.removeItem(K); } catch (e) {} }); };
-  return { on, hist, meta, extent, start, stop, button, block, bar, heal, K, KD, LABEL };
+  return { on, hist, meta, extent, start, stop, button, pill, heal, K, KD, LABEL };
 })();
 if (typeof window !== "undefined") window.AV = AV;
-DRAW.avtop = (sec, host) => AV.block(host);
