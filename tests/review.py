@@ -17,6 +17,9 @@ def check(n, c, x=""): ok.append(bool(c)); print(("OK  " if c else "BAD ") + n, 
 AD = json.load(open(R0 + "reports/author_data.json"))
 from report.caddie import GENERIC_E
 CAT_N = ["開球", "攻果嶺", "短切", "推桿"]; LIE = {"TeeBox": "T", "Fairway": "F", "Rough": "R", "Unknown": "R", "Bunker": "B", "Waste": "B", "Green": "G"}
+async def tab_review(pg):
+    b = pg.locator('.dtabs button:has-text("回顧")').first
+    if "on" not in (await b.get_attribute("class") or "").split(): await b.click()
 def interp(t, d):
     if d <= t[0][0]: return t[0][1]
     if d >= t[-1][0]: return t[-1][1]
@@ -57,12 +60,16 @@ async def main():
         await pg.locator(".lfirst .lfc button.go").click(); await pg.wait_for_url("**/index.html", timeout=15000); await pg.wait_for_timeout(1500)
         tabs = await pg.evaluate("()=>{const c=document.querySelector('.rcard');c.click();return [...document.querySelectorAll('.dtabs > *')].map(x=>x.textContent.trim()+'|'+x.tagName)}"); await pg.wait_for_timeout(300)
         check("四個頁籤：明細、回顧、開球、桿弟 ›（揮桿圖、距離、「在桿弟看這一場」都沒了）", tabs[:2] == ["明細|BUTTON", "回顧|BUTTON"] and tabs[-1] == "桿弟 ›|A" and not await pg.locator(".ropen").count(), tabs)
+        d = await pg.evaluate("()=>({scg:document.querySelectorAll('.scg,.sclg,.rdh').length,on:[...document.querySelectorAll('.dtabs .on')].map(x=>x.textContent.trim()),next:document.querySelector('.rcard.on')?.nextSibling?.className,rv:!!document.querySelector('.rdet .rv')})")
+        check("點開：緊接在卡片下面、沒有重複的計分卡／圖例／收合條，預設選「回顧」", d["scg"] == 0 and d["on"] == ["回顧"] and d["next"] == "rdet" and d["rv"], d)
+        await pg.locator(".rcard.on").click(); await pg.wait_for_timeout(300)
+        check("再點同一張卡片＝收起來", await pg.locator(".rdet").count() == 0 and await pg.locator(".rcard.on").count() == 0)
         await pg.goto(URL + "index.html"); await pg.wait_for_timeout(1500)
         for short, date in ROUNDS:
             key = f"{date}|{short}"; tag = f"{short}{date[5:]}"; card = await card_of(pg, short, date)
             await card.scroll_into_view_if_needed(); await card.click(); await pg.wait_for_timeout(500)
             mist = await pg.evaluate("(k)=>{const c=[...document.querySelectorAll('.rcard.on')][0];const d=[...c.querySelectorAll('.mid > div')].find(x=>x.textContent.startsWith('失誤'));return d?+d.querySelector('b').textContent:null}", key)
-            await pg.locator('.dtabs button:has-text("回顧")').first.click(); await pg.wait_for_timeout(600)
+            await tab_review(pg); await pg.wait_for_timeout(600)
             gp = await pg.evaluate("()=>[...document.querySelectorAll('.rv .rvq')].map(q=>({t:q.querySelector('.rvx2 b').textContent,open:!q.querySelector('.rvhs').hidden,n:q.querySelectorAll('.rvc').length}))")
             tot_g = sum(int(re.search(r"(\d+) 次", g["t"]).group(1)) for g in gp)
             check(f"{tag} ② 失誤分 {len(gp)} 組（最多 5 行）、次數加總 {tot_g}＝卡片的「失誤 {mist}」", mist is not None and 0 < len(gp) <= 5 and tot_g == mist, (gp, mist))
@@ -96,7 +103,7 @@ async def main():
             await pg.goto(URL + "index.html"); await pg.wait_for_timeout(1500)
         # ---- 點一行失誤 → 桿弟那一洞（看作者資料：預覽）----
         short, date = ROUNDS[1]; card = await card_of(pg, short, date); await card.scroll_into_view_if_needed(); await card.click(); await pg.wait_for_timeout(400)
-        await pg.locator('.dtabs button:has-text("回顧")').first.click(); await pg.wait_for_timeout(500)
+        await tab_review(pg); await pg.wait_for_timeout(500)
         before = await pg.evaluate("()=>({post:localStorage.getItem('mi-caddie-post'),days:localStorage.getItem('mi-caddie-days'),keep:localStorage.getItem('mi-caddie-keep'),rounds:localStorage.getItem('mi-caddie-rounds'),hist:localStorage.getItem('mi-hist')})")
         await pg.locator(".rv .rvr2").last.click(); await pg.wait_for_timeout(200); row = pg.locator(".rv .rvhs:not([hidden]) .rvc").first; txt = await row.inner_text(); hole = int(re.search(r"第 (\d+) 洞", txt).group(1)); await row.click()
         await pg.wait_for_url("**/caddie.html*", timeout=15000); await pg.wait_for_timeout(5000)
@@ -114,7 +121,7 @@ async def main():
         await pg.evaluate("([ad,keys])=>{const H=LOCAL.fromFile(ad);Object.keys(H.rounds).forEach(k=>{if(!keys.includes(k))delete H.rounds[k]});localStorage.setItem('mi-hist',JSON.stringify(H))}", [AD, keys]); await pg.reload(); await pg.wait_for_timeout(1500)
         for short, date in ROUNDS:
             tag = f"{short}{date[5:]}"; card = await card_of(pg, short, date); await card.scroll_into_view_if_needed(); await card.click(); await pg.wait_for_timeout(400)
-            await pg.locator('.dtabs button:has-text("回顧")').first.click(); await pg.wait_for_timeout(500)
+            await tab_review(pg); await pg.wait_for_timeout(500)
             got = await pg.evaluate("()=>RVW.last"); want = expect_sg(f"{date}|{short}")
             check(f"{tag} ② 一般球友的表：{want['used']} 洞用到、四類和 Python 另外算的一樣 " + "、".join(f"{c}{v:.2f}" for c, v in zip(CAT_N, want["cat"])),
                   got and got["used"] == want["used"] and not got["own"] and all(abs(a - c) < 0.01 for a, c in zip(got["cat"], want["cat"])), (got, want))
