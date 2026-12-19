@@ -27,11 +27,11 @@ PL = {s: dict(n=len(v), best=best(v), last=max(d for d, _, _ in v), first=min(d 
 K = sum(1 for c in TW if c["s"] in PL)
 COS = collections.defaultdict(list)
 for c in TW: COS[c["co"]].append(c["s"])
-FULL = sum(1 for co, ss in COS.items() if all(s in PL for s in ss))
+FULL = sum(1 for co, ss in COS.items() if any(s in PL for s in ss))
 TOP = sorted(PL.items(), key=lambda kv: (-kv[1]["n"], kv[1]["best"] if kv[1]["best"] is not None else 9e9, [-ord(x) for x in kv[1]["last"]]))[:3]
 YR = str(datetime.date.today().year); NEW = sorted((v["first"], s) for s, v in PL.items() if v["first"][:4] == YR)
 MS = [m for m in (1, 5, 10, 20, 30) if m < N] + [N]
-print(f"分母 {N}、分子 {K}、縣市 {len(COS)}、已征服 {FULL}、前三 {[(s, v['n']) for s, v in TOP]}、今年新打 {len(NEW)}")
+print(f"分母 {N}、分子 {K}、縣市 {len(COS)}、足跡 {FULL}、前三 {[(s, v['n']) for s, v in TOP]}、今年新打 {len(NEW)}")
 
 async def main():
     async with async_playwright() as p:
@@ -50,7 +50,7 @@ async def main():
         check("徽章數字和達到的", await pg.evaluate("()=>[...document.querySelectorAll('.cl-b')].map(b=>[+b.querySelector('i').textContent,b.classList.contains('on')])") == [[m, K >= m] for m in MS])
         ab = sorted(s for s in PL if s in {c["s"] for c in IDX if c["z"] == "國外"})
         check("國外一行", (await T(".cl-abroad")) == (f"國外 {len(ab)} 座：" + "、".join(c["s"] for c in IDX if c["s"] in ab)), await T(".cl-abroad"))
-        check("已征服縣市", await T(".cl-cty") == f"已征服 {FULL} / {len(COS)} 個縣市", await T(".cl-cty"))
+        check("足跡縣市", await T(".cl-cty") == f"足跡 {FULL} / {len(COS)} 個縣市", await T(".cl-cty"))
         check("沒有區域那排、沒有揮桿圖、沒有洞號", await pg.locator(".fchip,.maps,.cstat,svg.cl-hole").count() == 0)
         got = await pg.evaluate("()=>[...document.querySelectorAll('.cl-map .pn.got')].map(g=>g.dataset.s).sort()")
         check("實心點＝打過的台灣球場", got == sorted(c["s"] for c in TW if c["s"] in PL), got)
@@ -62,7 +62,7 @@ async def main():
         check("前三名", [(r[0], r[1], r[2]) for r in rows] == [(s, f"{v['n']} 場", f"最好 {v['best']}" if v["best"] is not None else "") for s, v in TOP], rows)
         import urllib.parse
         check("前三名連到場次篩選", all(r[3] == "index.html#c=" + urllib.parse.quote(r[0], safe="") for r in rows))
-        nw = await T(".cl-new"); check("今年新打", (nw == f"今年新打 {len(NEW)} 座：" + "、".join(s for _, s in NEW)) if NEW else nw is None, nw)
+        nw = await T(".cl-new"); check("今年新打", (nw == f"今年新打 {len(NEW)} 座：" + "、".join(s for _, s in NEW[:5]) + ("等" if len(NEW) > 5 else "")) if NEW else nw is None, nw)
         await pg.screenshot(path=O + "1author.png", full_page=True); await pg.wait_for_timeout(600)
         # 小卡：打過的
         s1 = TOP[0][0]; v = PL[s1]

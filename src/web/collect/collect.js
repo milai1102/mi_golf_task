@@ -7,7 +7,7 @@ DRAW.courses = (sec, host) => {
   const got = TW.filter(c => G[c.s]), K = got.length, abroad = CM.filter(c => c.z === "國外" && G[c.s]), played = sec.data.filter(c => CM.some(x => x.s === c.short)), pct = N ? Math.round(100 * K / N) : 0;
   const MS = [[1, "第一座"], [5, "五座"], [10, "十座球場"], [20, "二十座"], [30, "三十座"]].filter(m => m[0] < N).concat([[N, "全台制霸"]]), nxt = MS.find(m => m[0] > K);
   const md = d => d ? (+d.slice(5, 7)) + "/" + (+d.slice(8, 10)) : "";
-  sec.note = `全台球場＝MI 球場簡圖收錄的台灣球場 ${N} 座（九洞、十八洞都算，國外不算）。打過＝這台裝置的成績裡有那座球場的場次（同一天同一座合併成一場）。縣市顏色：打過的座數 ÷ 那個縣市的球場數，全部打過最深；已征服＝縣市裡每一座都打過。最好＝那座球場同類場次（十八洞優先）的最低總桿。`;
+  sec.note = `全台球場＝MI 球場簡圖收錄的台灣球場 ${N} 座（九洞、十八洞都算，國外不算）。打過＝這台裝置的成績裡有那座球場的場次（同一天同一座合併成一場）。縣市顏色：打過的座數 ÷ 那個縣市的球場數，全部打過最深；足跡＝打過任何一座的縣市數。最好＝那座球場同類場次（十八洞優先）的最低總桿。`;
   const box = h("div", "clx", host), hero = h("div", "cl-hero", box), mapw = h("div", "cl-mapw", box), rank = h("div", "cl-rank", box);
 
   /* 計數：進度環、解鎖提示、里程碑徽章 */
@@ -23,8 +23,8 @@ DRAW.courses = (sec, host) => {
   const mapEl = h("div", "cl-map", mapw), cty = h("div", "cl-cty", mapw), card = h("div", "cl-card", mapEl); card.hidden = true;
   const T = REPORT.tw || { c: [] }, byCo = {}; TW.forEach(c => { (byCo[c.co] = byCo[c.co] || []).push(c); });
   const cnt = co => { const a = byCo[co] || []; return [a.filter(c => G[c.s]).length, a.length]; };
-  const withC = T.c.filter(c => cnt(c.n)[1]), full = withC.filter(c => { const [a, b] = cnt(c.n); return a === b; });
-  { const p = h("div", "", cty); p.append("已征服 "); h("b", "", p, full.length); p.append(` / ${withC.length} 個縣市`); }
+  const withC = T.c.filter(c => cnt(c.n)[1]), foot = withC.filter(c => cnt(c.n)[0] > 0);
+  { const p = h("div", "", cty); p.append("足跡 "); h("b", "", p, foot.length); p.append(` / ${withC.length} 個縣市`); }
   let M = null, sel = "";
   const closeCard = () => { card.hidden = true; if (M) { M.st.cardH = 0; M.st.sel = ""; M.draw(); } };
   const tap = s => { const c = TW.find(x => x.s === s), g = G[s]; if (!c || !M) return; sel = s; M.st.sel = s; card.replaceChildren(); card.hidden = false;
@@ -49,6 +49,6 @@ DRAW.courses = (sec, host) => {
     h("h3", "", rank, "最常打的球場");
     top.forEach((c, i) => { const a = h("a", "cl-row", rank); a.href = "index.html#c=" + encodeURIComponent(c.short); h("span", "md", a, ["🥇", "🥈", "🥉"][i]); h("b", "nm", a, c.short); h("span", "n", a, c.n + " 場"); h("span", "bs", a, c.best != null ? "最好 " + c.best : ""); h("i", "", a, "›"); });
     const yr = String(new Date().getFullYear()), nw = sec.data.filter(c => (c.first || "").slice(0, 4) === yr).sort((a, b) => a.first < b.first ? -1 : 1);
-    if (nw.length) h("div", "cl-new", rank, `今年新打 ${nw.length} 座：${nw.map(c => c.short).join("、")}`);
+    if (nw.length) h("div", "cl-new", rank, `今年新打 ${nw.length} 座：${nw.slice(0, 5).map(c => c.short).join("、")}${nw.length > 5 ? "等" : ""}`);
   }
 };
