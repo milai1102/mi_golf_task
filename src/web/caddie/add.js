@@ -1,26 +1,17 @@
-/* 桿弟「球場▾」面板的「補記過去的一場 ›」（使用者 2026-12-19：原本在成績場次列表最上面；「主畫面只是讓他看，補記要切到桿弟去新增資料，不適合放在主畫面」）：
-   小面板選日期（昨天起最近 7 天的快捷鍵＋其他日期，樣式沿用桿弟原本的 md-d）和球場（沿用桿弟的選球場 CPK），確認＝到 caddie.html#open=日期|球場簡稱，
-   reopen.js 打開成補記的一場（沒有紀錄的日子是空白的一場）。只有桿弟頁帶（caddie/）。o.recent＝選球場的「最近打過」，o.cur＝預選的球場。網址最後的「|||add」＝從桿弟自己補記，不出現「‹ 成績」。 */
+/* 桿弟左上角「這一場要做什麼？」面板裡「補登一場」的日期（使用者 2026-12-19：補登一場才需要問補登哪一天；正式上場記錄就是當天的比賽）：
+   昨天起最近 7 天的快捷鍵＋其他日期，樣式沿用 md-post／md-d。球場就是現在選的那一座（換球場在「球場▾」）。
+   確認之後由 caddie.js 帶 caddie.html#open=日期|球場簡稱|||add，reopen.js 打開成補記的一場（沒有紀錄的日子是空白的一場）；「|||add」＝從桿弟自己補記，不出現「‹ 成績」。只有桿弟頁帶（caddie/）。 */
 const RADD = (() => {
   const h = (t, c, p, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; if (p) p.appendChild(e); return e; };
   const p2 = v => String(v).padStart(2, "0"), fmt = d => d.getFullYear() + "-" + p2(d.getMonth() + 1) + "-" + p2(d.getDate());
   const dAdd = n => { const x = new Date(); x.setDate(x.getDate() + n); return fmt(x); }, mdy = d => (+d.slice(5, 7)) + "/" + (+d.slice(8));
-  const ready = () => typeof CPK !== "undefined" && typeof CD !== "undefined" && CD.IDX && CD.IDX.length > 0;
-  const open = (o = {}) => {
-    const sheet = h("div", "cad-sheet", document.body), bg = h("div", "bg", sheet), box = h("div", "box mdbox", sheet), close = () => sheet.remove();
-    const recent = o.recent || [];
-    let short = o.cur || null; if (!short) try { const sv = JSON.parse(localStorage.getItem("mi-caddie") || "null"); if (Array.isArray(sv) && sv[2]) short = sv[2]; } catch (e) {}
-    if (!short && recent[0]) short = recent[0][0]; if (short && !CD.IDX.some(c => c.s === short)) short = null;
-    const yest = dAdd(-1); let sel = yest;
-    const main = () => { box.classList.remove("pk"); box.replaceChildren(); const hd = h("div", "hd", box); h("b", "", hd, "補記一場");
-      const pb = h("div", "md-post", box); h("b", "", pb, "日期"); const r = h("div", "md-days", pb), mark = () => box.querySelectorAll(".md-d").forEach(b => b.classList.toggle("on", b.dataset.d === sel));
-      for (let k = 1; k <= 7; k++) { const d = dAdd(-k), b = h("button", "md-d" + (d === sel ? " on" : ""), r, k === 1 ? "昨天" : mdy(d)); b.dataset.d = d; b.addEventListener("click", () => { sel = d; mark(); inp.value = ""; }); }
-      h("span", "md-o", r, "其他日期"); const inp = h("input", "md-in", r); inp.type = "date"; inp.max = yest; inp.title = "其他日期"; inp.addEventListener("change", () => { const v = inp.value; if (/^\d{4}-\d\d-\d\d$/.test(v) && v <= yest) { sel = v; mark(); } });
-      const cr = h("div", "md-course", box); h("b", "", cr, short || "選球場"); const cb = h("button", "rr-ed", cr, short ? "換球場 ›" : "選球場 ›"); cb.addEventListener("click", pick);
-      const fb = h("div", "finbar", box), ok = h("button", "ok go need" + (short ? "" : " wait"), fb, "確認"), cx = h("button", "cxl", fb, "取消");
-      ok.addEventListener("click", () => { if (!short) { cb.focus(); return; } location.href = "caddie.html#open=" + encodeURIComponent(sel + "|" + short + "|||add"); if (/caddie\.html$/.test(location.pathname)) location.reload(); }); cx.addEventListener("click", close); };
-    const pick = () => { box.replaceChildren(); const hd = h("div", "hd", box), bk = h("button", "bk", hd, "‹"); bk.addEventListener("click", main); h("b", "", hd, "選球場");
-      CPK.render(box, { cur: short, recent, gps: () => null, onChoose: s => { short = s; main(); } }); };
-    main(); };
-  return { open, ready };
+  const days = (par, sel0, onPick) => {
+    const yest = dAdd(-1); let sel = sel0 && sel0 <= yest ? sel0 : yest;
+    const pb = h("div", "md-post", par); h("b", "", pb, "補登哪一天"); const r = h("div", "md-days", pb), mark = () => pb.querySelectorAll(".md-d").forEach(b => b.classList.toggle("on", b.dataset.d === sel));
+    const quick = []; let inp = null; for (let k = 1; k <= 7; k++) { const d = dAdd(-k); quick.push(d); const b = h("button", "md-d", r, k === 1 ? "昨天" : mdy(d)); b.type = "button"; b.dataset.d = d; b.addEventListener("click", () => { sel = d; mark(); inp.value = ""; onPick(sel); }); }
+    h("span", "md-o", r, "其他日期"); inp = h("input", "md-in", r); inp.type = "date"; inp.max = yest; inp.title = "其他日期"; if (!quick.includes(sel)) inp.value = sel;
+    inp.addEventListener("change", () => { const v = inp.value; if (/^\d{4}-\d\d-\d\d$/.test(v) && v <= yest) { sel = v; mark(); onPick(sel); } });
+    mark(); onPick(sel); return pb; };
+  const href = (d, short) => "caddie.html#open=" + encodeURIComponent(d + "|" + short + "|||add");
+  return { days, href, mdy };
 })();
