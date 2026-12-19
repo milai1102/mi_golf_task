@@ -1,6 +1,6 @@
 # 場次明細的「揮桿圖」和「開球」（使用者 2026-12-19）：
 # ① 揮桿圖：每一洞一張，用桿弟的單洞插畫（canvas.cad-terr）畫底，沒有舊地圖的多邊形；第 1 洞有路線的白線和第幾桿的圈
-# ② 開球：只有一張圖（一個 svg），點數＝這一場 Par 4、5 一號木開球的洞數，每個點寫洞號；沒有一號木就寫一行說明
+# ② 開球：圖下最多兩行結論（第二行＝要檢討的洞）、離譜球旁邊直接寫原因；只有一張圖（一個 svg），點數＝這一場 Par 4、5 一號木開球的洞數，每個點寫洞號；沒有一號木就寫一行說明
 # 用法：RM_URL=http://127.0.0.1:埠/reports/ python3 tests/roundmap.py [dark|light] [寬度] [輸出資料夾]　約 1 分鐘
 import asyncio, json, os, sys
 from playwright.async_api import async_playwright
@@ -47,7 +47,13 @@ async def main():
             await pg.evaluate("()=>document.querySelector('.dtabs').scrollIntoView()"); await pg.wait_for_timeout(300)
             svgs = await pg.locator(".panel svg[aria-label]").count(); dots = await pg.locator(".panel svg g[data-hole]").count(); want = expect_drive(key)
             check(f"{tag} ② 開球只有一張圖、點數＝{want}", svgs == 1 and dots == want, (svgs, dots, want))
-            await pg.screenshot(path=f"{OUT}/rm_{SCH}{W}_{tag}_drive.png")
+            if want:
+                lines = await pg.locator(".rmsum > div").count(); odd = await pg.evaluate("()=>[...document.querySelectorAll('.panel svg g[data-odd=\"1\"]')].map(g=>+g.dataset.hole).sort((a,b)=>a-b)")
+                bad = await pg.evaluate("()=>{const t=document.querySelector('.rmbad');return t?[...t.textContent.matchAll(/第 (\\d+) 洞/g)].map(m=>+m[1]).sort((a,b)=>a-b):[]}")
+                check(f"{tag} ② 圖下最多兩行；第二行的洞號＝有外圈的點 {odd}", 1 <= lines <= 2 and (lines == 2) == bool(odd) and bad == odd, (lines, odd, bad))
+                whys = await pg.locator(".panel text.rmwhy").count(); check(f"{tag} ② 離譜球旁邊都有短原因", whys == len(odd), (whys, odd))
+            await pg.evaluate("()=>document.querySelectorAll('*').forEach(e=>{const p=getComputedStyle(e).position;if(p==='sticky'||p==='fixed')e.style.visibility='hidden'})")
+            await pg.locator(".panel").first.screenshot(path=f"{OUT}/rm_{SCH}{W}_{tag}_drive.png")
             await pg.goto(URL + "index.html"); await pg.wait_for_timeout(1500)
         check("沒有 JS 錯誤", not errs, errs[:3])
         await b.close()
