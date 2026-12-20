@@ -1,5 +1,5 @@
 # 空拍圖切換（2026-12-19）：沒下載沒有鍵 → 下載（攔截假圖磚）→ 有鍵、預設空拍 → 切插畫 → 重新整理照記住的 → 刪除後鍵消失
-# 用法：aerial.py [dark|light] [寬度] [短名，預設礁溪]（MI_PORT 網頁伺服器埠，MI_OUT 截圖資料夾；MI_SHOTS=1 才存圖）
+# 用法：aerial.py [dark|light] [寬度] [短名，預設礁溪；沒有任何洞位置的球場（例如中興新村）測「用不到」]（MI_PORT 網頁伺服器埠，MI_OUT 截圖資料夾；MI_SHOTS=1 才存圖）
 import asyncio, json, sys, os, base64, zlib, struct
 from playwright.async_api import async_playwright
 R0 = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + '/'; PORT = os.environ.get('MI_PORT', '8765')
@@ -30,14 +30,14 @@ async def main():
         s = await pg.evaluate(ST); check("沒下載：沒有切換鍵", not s['btn'], s)
         if os.environ.get('MI_SHOTS'): await pg.screenshot(path=OUT + f"aer_{SH}_{SCH}{W}_ins.png")
         await pg.click(".cad-course"); await pg.wait_for_timeout(500)
-        if SH == '礁溪':
+        if SH == '中興新村':
             t = await pg.evaluate("()=>document.querySelector('.cd-aer').textContent"); check("沒有每洞位置的球場：不給下載、寫原因", '用不到' in t and not await pg.locator('.cd-aer-go').count(), t)
             await pg.evaluate("()=>document.querySelector('.cad-sheet .finbar .ok')?.click()"); await pg.wait_for_timeout(300)
-            r = await pg.evaluate("()=>CD.aerGet('礁溪').then(x=>({n:x.n,has:CD.hasAer('礁溪')}))"); check("舊版本下載過的（模擬）", r['has'], r)
+            r = await pg.evaluate(f"()=>CD.aerGet('{SH}').then(x=>({{n:x.n,has:CD.hasAer('{SH}')}}))"); check("舊版本下載過的（模擬）", r['has'], r)
             await pg.reload(); await pg.wait_for_timeout(3500); await pg.click(".cad-course"); await pg.wait_for_timeout(500)
             t = await pg.evaluate("()=>document.querySelector('.cd-aer').textContent"); check("下載過也不寫已下載、不給接著下載，只給刪除", '用不到' in t and '已下載・' not in t and not await pg.locator('.cd-aer-go').count() and await pg.locator('.cd-aer .cd-aer-del').count() == 1, t)
             await pg.click(".cd-aer .cd-aer-del"); await pg.click(".cd-aer .cd-aer-del"); await pg.wait_for_timeout(800)
-            check("刪除後空拍紀錄清掉", not await pg.evaluate("()=>CD.hasAer('礁溪')"))
+            check("刪除後空拍紀錄清掉", not await pg.evaluate(f"()=>CD.hasAer('{SH}')"))
             check("沒有頁面錯誤", not errs, errs[:2]); await b.close(); return
         await pg.click(".cd-aer .cd-aer-go"); await pg.wait_for_function("()=>/已下載/.test(document.querySelector('.cd-aer')?.textContent||'')", timeout=120000)
         check("下載完寫已下載", True); await pg.wait_for_timeout(300)
