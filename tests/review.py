@@ -1,5 +1,5 @@
 # 場次的「回顧」（使用者 2026-12-19：這一場打壞了幾個、平常幾個）：
-# ① 一排四格＝打壞、切不上、三推、罰桿的次數，加起來＝場次卡片的「失誤 N」；「平常」＝用 Python 從資料庫另外算的以前同類型場次平均；結論句寫多最多的那一類
+# ① 一排四格＝打壞、切不上、三推、罰桿的次數，加起來＝場次卡片的「失誤 N」；「平常」＝用 Python 從資料庫另外算的以前同類型場次平均
 # ② 失誤分組、點一組才出現洞號（只寫數字）、點洞號到桿弟那一洞
 # ③ 手機：點卡片，卡片不動、正下面插入「回顧｜明細｜開球」（預設回顧）；再點收起、點另一張換過去；網址 #r=日期|球場[|頁籤]（replaceState）；直接開網址、重整都展開在同一場
 # ④ 看作者的高爾夫球資料時「桿弟 ›」用預覽打開，回到我的資料之後自己的成績場次不變
@@ -89,7 +89,7 @@ async def main():
             tot_g = sum(int(re.search(r"(\d+) 次", g["t"]).group(1)) for g in gp)
             check(f"{tag} ② 失誤分 {len(gp)} 組（最多 5 行）、次數加總 {tot_g}＝卡片的「失誤 {mist}」", mist is not None and 0 < len(gp) <= 5 and tot_g == mist, (gp, mist))
             check(f"{tag} ② 預設全部收起、每組有洞號方塊", all(not g["open"] and g["n"] > 0 for g in gp), gp)
-            sm = await pg.locator(".rv .rvsum").inner_text(); print("   結論：", sm)
+            check(f"{tag} ② 沒有結論句", await pg.locator(".rv .rvsum").count() == 0)
             lastv = await pg.evaluate("()=>RVW.last"); cn, us = expected(date, short)
             cells = await pg.evaluate("()=>[...document.querySelectorAll('.rv .rvg')].map(g=>({k:g.querySelector('.rvl').textContent,n:+g.querySelector('b').textContent,u:g.querySelector('small').textContent.trim(),cls:g.querySelector('b').className}))")
             check(f"{tag} ② 一排四格：打壞｜切不上｜三推｜罰桿，次數和 Python 另外算的一樣 {cn}", [c["k"] for c in cells] == ["打壞", "切不上", "三推", "罰桿"] and [c["n"] for c in cells] == cn, cells)
@@ -98,13 +98,7 @@ async def main():
                 fu = lambda v: str(round(v, 1)) if v < 1 else str(int(v + 0.5))
                 check(f"{tag} ② 平常＝以前同類型場次的平均 {[round(v, 2) for v in us]}", [c["u"] for c in cells] == ["平常 " + fu(v) for v in us], (cells, us))
                 check(f"{tag} ② 比平常多 1 以上紅、少 1 以上綠、其他一般", all(c["cls"] == ("ls" if n - u >= 1 else "sv" if n - u <= -1 else "") for c, n, u in zip(cells, cn, us)), cells)
-                tot, ut = sum(cn), sum(us); d_ = tot - ut; ex = [a - b for a, b in zip(cn, us)]; k = max(range(4), key=lambda k: ex[k]); N = ['打壞', '切不上', '三推', '罰桿']
-                if d_ >= 1: want = f"失誤 {tot} 次，比平常多 {int(d_ + 0.5)} 次，主要多在{N[k]}（{cn[k]} 次，平常 {fu(us[k])} 次）。"
-                else:
-                    want = f"失誤 {tot} 次，和平常差不多" if abs(d_) < 1 else f"失誤 {tot} 次，比平常少 {int(-d_ + 0.5)} 次"
-                    want += (f"，但{N[k]}多了{'一倍' if us[k] > 0 and abs(cn[k] / us[k] - 2) < 0.1 else ' %d 次' % int(cn[k] - (us[k] if us[k] < 1 else int(us[k] + 0.5)) + 0.5)}（{cn[k]} 次，平常 {fu(us[k])} 次）。" if ex[k] >= 2 else "。")
-                check(f"{tag} ② 結論句：{want}", sm == want, sm)
-            check(f"{tag} ② 「多花的桿數」拿掉了", "桿）" not in sm and await pg.locator(".rv .rvg small:has-text('球')").count() == 0)
+            check(f"{tag} ② 「多花的桿數」拿掉了", await pg.locator(".rv .rvg small:has-text('球')").count() == 0)
             await pg.locator(".rv .rvr2").nth(0).click(); await pg.wait_for_timeout(200)
             check(f"{tag} ③ 點開一組才出現洞號方塊", await pg.locator(".rv .rvq.on .rvc:visible").count() > 0 and await pg.locator(".rv .rvhs:not([hidden])").count() == 1)
             bx = await pg.evaluate("()=>[...document.querySelectorAll('.rv .rvhs:not([hidden]) .rvc')].map(a=>[a.textContent,Math.round(a.getBoundingClientRect().width),Math.round(a.getBoundingClientRect().height),a.getAttribute('href')])")
