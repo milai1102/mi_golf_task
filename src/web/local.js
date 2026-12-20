@@ -102,6 +102,11 @@ const LOCAL = (() => {
     const room = pin ? pin * YD : null; let m, kk; if (c === C.DRIVER) { m = med[c]; kk = C.MIS; } else { m = (mode || {})[c] || med[c]; kk = C.SUC; }
     if (!m) return 0; return d < kk * m && (room == null || d < kk * room) ? "mis" : 0; };
 
+  /* ---- 各桿中位數、眾數（bad_shot 用；成績頁和桿弟共用） ---- */
+  const medMode = D => { if (D.__mm) return D.__mm; const dd = new Map(); D.S.forEach(s => { const r = D.rid(s.round_id); if (r.category !== "short_course" && s.distance_yd > 0 && s.shot_type !== "PUTT") { if (!dd.has(s.club)) dd.set(s.club, []); dd.get(s.club).push(s.distance_yd); } });
+    const MED = {}, MODE = {}; dd.forEach((v, c) => { if (v.length >= 15) { MED[c] = v.slice().sort((a, b) => a - b)[Math.floor(v.length / 2)]; MODE[c] = kdeMode(v); } }); return (D.__mm = { MED, MODE }); };
+  const badCaddie = list => { const C = cfg(), { MED, MODE } = medMode(db()); const shots = list.map(z => [z.c, z.d, "", "", z.hz ? "W" : "", z.pin]); return shots.map((_, k) => badShot(C, shots, k, MED, MODE)); };
+
   /* ---- roundlist.section_roundlist ---- */
   const areaOf = r => { const cs = ((CC() || {}).courses || []).find(c => c.short === r.course_short), lay = r.layouts || "", L = cs && cs.layouts.find(z => z.lname === lay); return cs && cs.layouts.length >= 2 && L && L.holes.length >= 18 && lay.indexOf(" / ") < 0 && L.pl.length === 1 ? L.pl[0] : ""; };
   const section_roundlist = (D, targets) => { const C = cfg(), tags = { short_course: "小九洞", partial: "未完成", nine: "9 洞" }, out = [], CLUBS = C.full;
@@ -109,8 +114,7 @@ const LOCAL = (() => {
     D.S.forEach(s => { if (s.distance_yd != null && s.shot_type !== "PUTT") { const k = s.round_id + "|" + s.club; if (!dist.has(k)) dist.set(k, []); dist.get(k).push(s.distance_yd); } });
     const med = (rids, club) => { const d = [].concat(...rids.map(r => dist.get(r + "|" + club) || [])).sort((a, b) => a - b); return d.length ? [pround(d[Math.floor((d.length - 1) / 2)]), d.length] : null; };
     const clubTable = rid => { const i = order.indexOf(rid), prev = i >= 0 ? order.slice(0, i) : order; return CLUBS.filter(c => med([rid], c)).map(c => [c, med([rid], c), med(prev.slice(-C.RECENT), c), med(prev, c)]); };
-    const dd = new Map(); D.S.forEach(s => { const r = D.rid(s.round_id); if (r.category !== "short_course" && s.distance_yd > 0 && s.shot_type !== "PUTT") { if (!dd.has(s.club)) dd.set(s.club, []); dd.get(s.club).push(s.distance_yd); } });
-    const MED = {}, MODE = {}; dd.forEach((v, c) => { if (v.length >= 15) { MED[c] = v.slice().sort((a, b) => a - b)[Math.floor(v.length / 2)]; MODE[c] = kdeMode(v); } });
+    const { MED, MODE } = medMode(D);
     byDate(D.R, true).forEach(r => { const holes = D.H.filter(h => h.round_id === r.round_id).sort((a, b) => a.seq - b.seq).map(h => {
         const shots = D.shots(r.round_id, h.seq).filter(s => s.shot_type !== "PUTT").sort((a, b) => a.shot_no - b.shot_no).map(s => [s.club, s.distance_yd, s.source, s.watch_club, s.hazard, s.to_pin_start_m]);
         return [h.hole, h.par, h.length_yd, shots.map(([c, d, sr, wc, hz], k) => [c || "?", d, sr === "site" ? sr : "", wc || "", hz || "", badShot(C, shots, k, MED, MODE)]), h.putts, h.putts_source === "estimated", h.strokes, h.penalties || 0, h.strokes_to_green, h.unrecorded || 0]; });
@@ -187,7 +191,7 @@ const LOCAL = (() => {
     "score-trend": { f: section_score_trend, need: D => Math.max(0, 3 - nRounds(D, r => r.category === "full_18")) },
     "score-par": { f: section_score_pair, need: D => Math.max(0, (cfg().RECENT + 1) - nRounds(D)) } };
   const reg = (id, f, need) => { SECTIONS[id] = { f, need }; };
-  return { db, reset, makeDb, hist, histOwn, avOn, fromFile, mergeHist, allRounds, areaOf, COLS, HK, SECTIONS, reg, cfg, byDate, nRounds, badShot,
+  return { db, reset, makeDb, hist, histOwn, avOn, fromFile, mergeHist, allRounds, areaOf, COLS, HK, SECTIONS, reg, cfg, byDate, nRounds, badShot, badCaddie,
     U: { pround, sum } };
 })();
 if (typeof window !== "undefined") window.LOCAL = LOCAL;

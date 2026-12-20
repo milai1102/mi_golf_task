@@ -47,8 +47,8 @@ const REOPEN = (() => {
       const [seq, h, lname, , strokes, , putts, , , pen, , , , , stg, steps] = row; if (strokes == null) return;
       let j = -1; const Lc = C && C.layouts.find(L => L.lname === lname || (L.pl || []).includes(lname)); if (Lc) j = layoutOf(E, Lc.cid);
       if (j < 0 && E.layouts.length === 1) j = 0; if (j < 0) { miss++; return; }
-      const G = gps.find(g => g.n === seq), ll = G && ccHole(G.cid, G.h, 1), s = [];
-      if (G && ll) G.shots.forEach((x, i) => { const [club, , sx, sy, , , , , , haz] = x; if (sx == null) return; const q = pxToLl(ll, sx, sy), o = { c: club || null, t: base + (seq * 12 + i) * 60000, p: [0, 0], f: [r6(q[0]), r6(q[1]), 5, 1] }; if (HZ[haz]) { o.hz = HZ[haz]; o.pen = HZP[o.hz]; } s.push(o); });
+      const G = gps.find(g => g.n === seq), ll = G && ccHole(G.cid, G.h, 1), s = [], rw = (R.s || []).filter(z => z[0] === seq && z[3] !== "PUTT").sort((a, b) => a[1] - b[1]);
+      if (G && ll) G.shots.forEach((x, i) => { const [club, , sx, sy, , , , , , haz] = x; if (sx == null) return; const q = pxToLl(ll, sx, sy), o = { c: club || null, t: base + (seq * 12 + i) * 60000, p: [0, 0], f: [r6(q[0]), r6(q[1]), 5, 1] }; if (rw.length === G.shots.length && rw[i][7] != null) { o.dy = rw[i][7]; o.tp = rw[i][8]; } if (HZ[haz]) { o.hz = HZ[haz]; o.pen = HZP[o.hz]; } s.push(o); });
       out[`${short}|${j}|${h}`] = { s, pen: 0, putts, on: stg != null ? stg : strokes - (putts || 0), steps: steps != null ? steps : null }; });
     return { holes: out, miss }; };
 
