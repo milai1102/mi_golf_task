@@ -81,7 +81,16 @@ async def main():
             r = await pg.evaluate(INFO); dp = toPin(H, along(H, f))
             vals = [int(x['t'].split()[-1]) for x in r['labs']]
             check(f"GPS 揚昇 {name} 離旗桿約 {dp:.0f}：弧線 {r['arcs']}，標籤 {vals} 不超過旗桿", len(set(vals)) <= 3 and all(v <= dp - 10 + 1 for v in vals) and (r['arcs'] >= 1 if dp > 120 else True), r)
-            await pg.screenshot(path=f"{O}gps_{name}.png"); await ctx.close()
+            await pg.screenshot(path=f"{O}gps_{name}.png")
+            if name == 'mid':
+                PAN = """()=>{const s=document.querySelector('.cad-map > svg');const a=[...document.querySelectorAll('.cad-tag.ar')].filter(e=>e.style.visibility!=='hidden'&&e.offsetWidth);if(!a.length)return null;const e=a[0],b=e.getBoundingClientRect(),q=s.createSVGPoint();q.x=(b.left+b.right)/2;q.y=(b.top+b.bottom)/2;const u=q.matrixTransform(s.getScreenCTM().inverse());return {e:[(b.left+b.right)/2,(b.top+b.bottom)/2],u:[u.x,u.y]}}"""
+                MV = """(u)=>{const s=document.querySelector('.cad-map > svg');const e=[...document.querySelectorAll('.cad-tag.ar')].filter(e=>e.style.visibility!=='hidden'&&e.offsetWidth)[0];const b=e.getBoundingClientRect(),q=s.createSVGPoint();q.x=u[0];q.y=u[1];const m=q.matrixTransform(s.getScreenCTM());return [m.x-(b.left+b.right)/2,m.y-(b.top+b.bottom)/2]}"""
+                p0 = await pg.evaluate(PAN); mb = await pg.evaluate("()=>{const b=document.querySelector('.cad-map').getBoundingClientRect();return [b.left+b.width*0.35,b.top+b.height*0.7]}")
+                await pg.mouse.move(*mb); await pg.mouse.down(); await pg.mouse.move(mb[0] + 20, mb[1] - 30, steps=4); await pg.mouse.move(mb[0] + 40, mb[1] - 60, steps=4); await pg.wait_for_timeout(100)
+                d = await pg.evaluate(MV, p0['u']) if p0 else None
+                await pg.screenshot(path=f"{O}gps_pan.png"); await pg.mouse.up()
+                check(f"拖地圖時弧線的數字跟著地圖走（差 {d}）", d is not None and abs(d[0]) < 2 and abs(d[1]) < 2, d)
+            await ctx.close()
         # (c) 關掉
         ctx, pg = await newctx(); await start(pg, ci, '揚昇', hi, 'view', off=True)
         r = await pg.evaluate(INFO); check("(c) __cad_arcs=0：沒有弧線", r['arcs'] == 0 and not r['labs'], r); await ctx.close()
