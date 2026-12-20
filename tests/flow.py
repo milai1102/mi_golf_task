@@ -110,10 +110,10 @@ async def main():
             await pg.goto(BASE + "index.html"); await pg.evaluate("([d,days])=>{localStorage.clear();localStorage.setItem('mi-caddie-days',JSON.stringify({[d]:days}));localStorage.setItem('mi-caddie-saved',JSON.stringify({[d+'|楊梅']:'x'}))}", [d5, to_phone(r)]); await pg.reload()
             await pg.wait_for_selector('#rounds .rlist .rcard'); await pg.wait_for_timeout(300)
             if w < 900: await pg.click('#rounds .rlist .rcard'); await pg.wait_for_timeout(400)
-            a = await pg.evaluate("()=>{const q=s=>{const e=document.querySelector(s);return e&&e.getBoundingClientRect()};const g=q('.rgo'),sg=q('.rseg');const t=document.querySelector('.rpt');return {cb:document.querySelectorAll('.rcb').length,on:document.querySelector('.rseg .on')?.textContent,first:document.querySelector('.rseg button')?.textContent,prev:document.querySelector('.rpage')&&document.querySelector('.rpage').firstElementChild.className,go:g&&[g.left,g.right,g.top,g.height],seg:sg&&[sg.left,sg.right,sg.top,sg.height],vw:innerWidth,title:t?t.textContent.replace(/\\s+/g,''):null,old:!!document.querySelector('.rpt a')}}")
+            a = await pg.evaluate("()=>{const q=s=>{const e=document.querySelector(s);return e&&e.getBoundingClientRect()};const g=q('.rgo'),sg=q('.rseg');const t=document.querySelector('.rpt');return {cb:document.querySelectorAll('.rcb').length,on:document.querySelector('.rseg .on')?.textContent,first:document.querySelector('.rseg button')?.textContent,prev:document.querySelector('.rcard.on+.rinl')&&document.querySelector('.rinl').firstElementChild.className,go:g&&[g.left,g.right,g.top,g.height],seg:sg&&[sg.left,sg.right,sg.top,sg.height],vw:innerWidth,title:t?t.textContent.replace(/\\s+/g,''):null,old:!!document.querySelector('.rpt a')}}")
             ok1 = a["go"] and a["seg"] and a["seg"][1] <= a["go"][0] and abs(a["go"][2] - a["seg"][2]) < 1 and abs(a["go"][3] - a["seg"][3]) < 1 and a["go"][1] <= a["vw"] + 0.5
             check(f"(a) {w}：「桿弟 ›」在分段切換同一排最右邊、同高", ok1, a)
-            if w < 900: check(f"(a) {w}：沒有標題列、沒有「‹」；切換列直接在「場次｜統計｜球場」下面，第一個「成績單」、預設選它", a["title"] is None and a["cb"] == 0 and a["first"] == "成績單" and a["on"] == "成績單" and a["prev"] == "rsegrow", a)
+            if w < 900: check(f"(a) {w}：沒有標題列、沒有「‹」；切換列緊接在卡片下面，第一個「回顧」、預設選它", a["title"] is None and a["cb"] == 0 and a["first"] == "回顧" and a["on"] == "回顧" and a["prev"] == "rsegrow", a)
             else: check(f"(a) {w}：右欄保留日期球場標題", a["title"] and "楊梅" in a["title"], a)
             await pg.screenshot(path=O + f"round_{w}.png")
             href = await pg.get_attribute(".rgo", "href"); check(f"(a) {w}：桿弟鍵連到 #open", "caddie.html#open=" in href, href)
@@ -134,11 +134,10 @@ async def main():
         ys = await pg.evaluate("()=>{const a=document.querySelector('.rsub').getBoundingClientRect();return [a.top,a.height]}")
         if W < 900:
             await pg.locator("#rounds .rrow").first.scroll_into_view_if_needed(); await pg.screenshot(path=O + "d_list.png")
-            await pg.locator("#rounds .rrow").first.click(); await pg.wait_for_selector(".rpage"); await pg.wait_for_timeout(300)
-            ys2 = await pg.evaluate("()=>{const a=document.querySelector('.rsub');if(!a)return null;const r=a.getBoundingClientRect();return [r.top+scrollY,r.height,getComputedStyle(a).display]}")
-            check("(d) 場次頁有「場次｜統計｜球場」、同一個 y", ys2 and ys2[2] != "none" and abs(ys2[0] - (ys[0] + 0)) < 60 and abs(ys2[1] - ys[1]) < 1, (ys, ys2))
-            await pg.screenshot(path=O + "d_page.png"); await pg.evaluate("()=>scrollTo(0,0)")
-            await pg.click(".rsub a.on"); await pg.wait_for_timeout(300); check("(d) 點「場次」回列表", await pg.locator(".rpage").count() == 0 and await pg.locator("#rounds .rlist .rcard").count() == nrow)
+            await pg.locator("#rounds .rrow").first.click(); await pg.wait_for_selector(".rinl"); await pg.wait_for_timeout(300)
+            check("(d) 點一行：緊接在那一行後面展開、列表還在、「場次｜統計｜球場」沒動", await pg.evaluate("()=>{const r=document.querySelector('#rounds .rrow.on');return !!r&&r.nextElementSibling===document.querySelector('.rinl')}") and await pg.locator("#rounds .rlist .rcard").count() == nrow and abs((await pg.evaluate("()=>document.querySelector('.rsub').getBoundingClientRect().height")) - ys[1]) < 1)
+            await pg.screenshot(path=O + "d_page.png")
+            await pg.locator("#rounds .rrow").first.click(); await pg.wait_for_timeout(300); check("(d) 再點一次收起來", await pg.locator(".rinl").count() == 0)
         else:
             await pg.locator("#rounds .rrow").first.click(); await pg.wait_for_timeout(300); check("(d) 電腦點一行右欄換那一場、選到的一行有 on", await pg.locator("#rounds .rrow.on").count() == 1)
             await pg.screenshot(path=O + "d_wide.png")
