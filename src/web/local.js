@@ -91,7 +91,7 @@ const LOCAL = (() => {
   let DB0 = null; const db = () => DB0 || (DB0 = makeDb(allRounds())), reset = () => { DB0 = null; };
   const byDate = (R, desc) => R.slice().sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : a.round_id - b.round_id) * (desc ? -1 : 1));
   const recentIds = (D, n) => new Set(byDate(D.R, true).slice(0, n).map(r => r.round_id));
-  const cfg = () => { const c = CC() || {}; return { roles: c.roles || {}, DRIVER: c.driver || "", SAND: c.sand || "", FAIRWAY: c.fairway || "", full: c.full || [], RECENT: c.recent || 10, MIS: c.mishit || 0.7, SUC: c.success || 0.9, woods: c.woods || [] }; };
+  const cfg = () => { const c = CC() || {}; return { roles: typeof MYBAG !== "undefined" ? MYBAG.roles(c.roles) : c.roles || {}, DRIVER: c.driver || "", SAND: c.sand || "", FAIRWAY: c.fairway || "", full: c.full || [], RECENT: c.recent || 10, MIS: c.mishit || 0.7, SUC: c.success || 0.9, woods: c.woods || [] }; };
   const nonShort = (D, r) => r.category !== "short_course";
   const lastNo = (D, s) => { const a = D.shots(s.round_id, s.seq).filter(x => x.shot_type !== "PUTT"); return a.length ? Math.max(...a.map(x => x.shot_no)) : null; };
 

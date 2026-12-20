@@ -5,7 +5,7 @@
    - 「回到我的資料」＝關掉開關、丟掉暫存的檔，不刪任何自己的資料。
    - 作者自己要把它變成自己的：「關於 → 匯入備份」選同一個檔（backup.js 認得 mi-golf-history）。 */
 const AV = (() => {
-  const K = "mi-av", KD = "mi-av-data", FILE = "author_data.json", LABEL = "看作者的高爾夫球資料";   /* 使用者 2026-12-18：只寫「作者的資料」不知道是什麼資料 */
+  const K = "mi-av", KD = "mi-av-data", FILE = "author_data.json", LABEL = "用作者的資料當範例", LABEL_ABOUT = "換成作者的資料（範例）";   /* 使用者 2026-12-20：「看」不對，會讓人誤會這個功能要幹什麼；成績空白頁寫「用作者的資料當範例」，關於頁的資料列寫「換成作者的資料（範例）」 */
   const J = s => { try { return JSON.parse(s); } catch (e) { return null; } };
   const flag = () => { try { return J(localStorage.getItem(K)); } catch (e) { return null; } };
   const raw = () => { let t = null; try { t = localStorage.getItem(KD); } catch (e) {} if (!t) try { t = sessionStorage.getItem(KD); } catch (e) {} return t; };
@@ -25,14 +25,14 @@ const AV = (() => {
   const start = async (btn, go) => { const lab = btn && (btn.querySelector("b") || btn), was = lab && lab.textContent; if (btn) { btn.disabled = true; lab.textContent = "下載中…"; }
     try { await load(); location.href = go || "index.html"; } catch (e) { if (btn) { btn.disabled = false; lab.textContent = was; } alert("作者的資料下載不了（" + e.message + "），請確認有網路再試一次"); } };
   const stop = () => { try { localStorage.removeItem(K); localStorage.removeItem(KD); } catch (e) {} try { sessionStorage.removeItem(KD); } catch (e) {} H = null; location.reload(); };
-  /* 按鍵：看作者的高爾夫球資料（已經在看就不出現） */
-  const button = (host, cls, go) => { const b = h("button", cls || "av-go", host, LABEL); b.type = "button"; b.addEventListener("click", () => start(b, go)); return b; };
+  /* 按鍵：用作者的資料當範例（成績空白頁、關於頁「資料與備份」裡各一個） */
+  const button = (host, cls, go, label) => { const b = h("button", cls || "av-go", host, label || LABEL); b.type = "button"; b.addEventListener("click", () => start(b, go)); return b; };
   /* 頁首的「範例」小鍵（版號鍵旁邊，只在開著時有，不佔版面）：點了開小面板，說明正在看作者的資料＋「回到我的資料」 */
   const sheet = () => { if (document.querySelector(".av-sheet")) return; const bg = h("div", "av-sheet upd-bg", document.body), bx = h("div", "upd-box", bg); h("b", "", bx, "你正在看作者的真實資料"); const ex = extent(); h("p", "", bx, (ex ? ex + "\n" : "") + "你自己的資料都還在");
     const ok = h("button", "", bx, "回到我的資料"); ok.type = "button"; ok.addEventListener("click", stop); const no = h("button", "av-no", bx, "取消"); no.type = "button"; no.addEventListener("click", () => bg.remove()); bg.addEventListener("click", e => { if (e.target === bg) bg.remove(); }); };
-  const pill = () => { if (!on()) return; const t1 = document.getElementById("h1"); if (!t1 || t1.querySelector(".av-pill")) return; const b = h("button", "av-pill", t1, "範例"); b.type = "button"; b.title = "正在看作者的高爾夫球資料"; b.addEventListener("click", sheet); };
+  const pill = () => { if (!on()) return; const t1 = document.getElementById("h1"); if (!t1 || t1.querySelector(".av-pill")) return; const b = h("button", "av-pill", t1, "範例"); b.type = "button"; b.title = "正在用作者的資料當範例"; b.addEventListener("click", sheet); };
   /* 開關開著、可是暫存的檔不見了（例如只放在分頁裡、分頁關掉了）：在背景重新下載一次再重新整理，下載不了就關掉開關 */
   const heal = () => { if (on() && !raw()) load().then(() => location.reload(), () => { try { localStorage.removeItem(K); } catch (e) {} }); };
-  return { on, hist, meta, extent, start, stop, button, pill, heal, K, KD, LABEL };
+  return { on, hist, meta, extent, start, stop, button, pill, heal, K, KD, LABEL, LABEL_ABOUT };
 })();
 if (typeof window !== "undefined") window.AV = AV;

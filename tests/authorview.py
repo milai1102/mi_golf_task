@@ -27,7 +27,7 @@ async def main():
         await pg.goto(URL + "index.html"); await pg.evaluate("o=>{localStorage.clear();for(const k in o)localStorage.setItem(k,o[k])}", OWN); await pg.reload(); await pg.wait_for_timeout(800)
         # ①
         txt = await pg.locator(".lfirst p").first.text_content() if await pg.locator(".lfirst p").count() else ""
-        check("① 空的：一行說明", txt == "還沒有成績。先看作者的高爾夫球資料當範例，或用桿弟記第一場。", txt)
+        check("① 空的：一行說明", txt == "還沒有成績。先用作者的資料當範例，或用桿弟記第一場。", txt)
         check("① 兩顆鍵", await pg.locator(".lfirst .lfc button.go").count() == 1 and await pg.locator(".lfirst .lfc a[href='caddie.html']").count() == 1)
         check("① 沒有範例卡片", await pg.locator(".rcard,.lsmp").count() == 0 and await pg.evaluate("()=>!REPORT.sections.some(s=>s.sample)"))
         await pg.screenshot(path=O + "1empty.png", full_page=False)

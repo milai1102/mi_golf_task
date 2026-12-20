@@ -51,7 +51,8 @@ async def main():
             await pg.screenshot(path=O + "nine.png")
         # ② 模式、照片、球桿距離（揚昇的圖本身就是空拍，沒有照片鍵，用楊梅；球場簡圖版沒下載空拍圖就沒有照片鍵）
         await pick("楊梅"); await ok_()
-        await pg.click(".cad-course"); await pg.wait_for_timeout(200); await pg.evaluate("()=>{const b=[...document.querySelectorAll('.md-ref .rf-seg button')];(b.find(x=>!x.classList.contains('on')&&!x.classList.contains('sel'))||b[0]).click()}"); await ok_()
+        await pg.evaluate("()=>localStorage.setItem('mi-caddie-ref',JSON.stringify({use:'set',ed:1,c:{}}))")   # 在「我的球袋」設的（tests/mybag.py）；桿弟只讀
+        await pg.reload(); await pg.wait_for_timeout(1500)
         ph = await pg.evaluate("()=>{const b=[...document.querySelectorAll('.cad-map button')].find(x=>/^(照片|線圖)$/.test(x.textContent));if(b)b.click();return localStorage.getItem('mi-caddie-photo')}")
         await pg.wait_for_timeout(5500); a = await st(); await reload(); await pg.wait_for_timeout(5500); r = await st()
         check("規劃、我設定的距離、底圖照片開關，重新載入都在", r['m'].startswith('上場前規劃') and r['ref'] == 'set' and r['ph'] == a['ph'] and (ph is not None or D.get('cm')) and r['c'] == '楊梅', (a, r))
@@ -88,11 +89,11 @@ async def main():
         # 測試紀錄改成記憶體＋每 10 秒寫一次（2026-12-16 卡頓）：切換球桿距離後馬上重新載入，那一筆（ref）也要在
         LAST = "()=>{const a=JSON.parse(localStorage.getItem('mi-caddie-log')||'[]');return a.slice(-12).map(x=>x.ev+'@'+x.t)}"
         n0 = await pg.evaluate(LAST)
-        await pg.click(".cad-course"); await pg.evaluate("()=>{const b=[...document.querySelectorAll('.md-ref .rf-seg button')];(b.find(x=>!x.classList.contains('on')&&!x.classList.contains('sel'))||b[0]).click()}"); await pg.click(".cad-sheet .finbar .ok"); await pg.wait_for_timeout(300)
+        await pg.evaluate("()=>localStorage.setItem('mi-caddie-ref',JSON.stringify({use:'set',ed:1,c:{'8鐵':[125,0,1]}}))"); await pg.reload(); await pg.wait_for_timeout(1000)
         n_mid = await pg.evaluate(LAST)
         await pg.reload(); await pg.wait_for_timeout(1500)
         lg = await pg.evaluate(LAST)
-        check("測試紀錄不是每一筆都寫（切換後還沒寫），重新載入前一定寫進去（有 ref）", n_mid == n0 and any(x.startswith('ref@') for x in lg) and lg != n0, (n0, n_mid, lg))
+        check("測試紀錄在重新載入前一定寫進去（有 ref）", any(x.startswith('ref@') for x in lg) and lg != n0, (n0, n_mid, lg))
         await pg.screenshot(path=O + "end.png")
         print("errs:", errs); check("沒有 JS 錯誤", not errs, errs)
         await b.close()
