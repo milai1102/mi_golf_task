@@ -103,7 +103,12 @@ def one(L, day, post_keys=()):
             shots.append({k: val for k, val in {"club": s.get("c"), "t": s.get("t") or None, "lat": round(fx[0], 6) if fx else None, "lon": round(fx[1], 6) if fx else None,
                           "acc": fx[2] if fx else None, "pos": src if fx else None, "lie": s.get("l"), "pen": s.get("pen") or None,
                           "drag": drag, "ins": 1 if s.get("ins") else None, "auto": 1 if s.get("auto") else None, "est": 1 if s.get("est") else None}.items() if val is not None})
-        out[ck] = {k: val for k, val in {"on": v.get("on"), "putts": v.get("putts"), "steps": v.get("steps"), "st": v.get("st"), "post": 1 if key in post_keys else None, "ed": v.get("ed"), "shots": shots}.items() if val is not None}
+        pp = None                                                      # 開始推桿的點（不是一桿；上果嶺那一桿的落點）
+        if isinstance(v.get("pp"), dict) and v["pp"].get("p"):
+            q = v["pp"]; fx = best_fix(q); src = "gps"
+            if not fx and Hx and Hx.get("ll"): la, lo = px_to_ll(Hx["ll"], *q["p"]); fx = (la, lo, None); src = "map"
+            if fx: pp = {k: val for k, val in {"lat": round(fx[0], 6), "lon": round(fx[1], 6), "pos": src, "t": q.get("t") or None, "est": 1 if q.get("est") else None}.items() if val is not None}
+        out[ck] = {k: val for k, val in {"on": v.get("on"), "putts": v.get("putts"), "steps": v.get("steps"), "st": v.get("st"), "post": 1 if key in post_keys else None, "ed": v.get("ed"), "pp": pp, "shots": shots}.items() if val is not None}
     short = next(iter(holes)).split("|")[0]
     dst = os.path.join(os.environ.get("MI_CADDIE_OUT") or os.path.join(ROOT, "data/raw/caddie"), f"{date}_{short}.json")   # 測試把 MI_CADDIE_OUT 設成暫存資料夾，絕不碰真的 data/raw/caddie（2026-12-18）
     os.makedirs(os.path.dirname(dst), exist_ok=True)

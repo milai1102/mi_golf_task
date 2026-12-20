@@ -36,7 +36,7 @@ const REOPEN = (() => {
         if (x.lie) o.l = x.lie; if (x.pen) o.pen = x.pen; if (x.ins) o.ins = 1; if (x.auto) o.auto = 1; if (x.est) o.est = 1;
         return o; });
       s.forEach((o, i) => { const n = s[i + 1]; if (n && HZP[n.l]) { o.hz = n.l; o.pen = n.pen || HZP[n.l]; delete n.l; delete n.pen; } });
-      const hv = { s, pen: 0, putts: v.putts != null ? v.putts : null, on: v.on != null ? v.on : null, steps: v.steps != null ? v.steps : null }; if (v.st) hv.st = v.st; if (v.ed) hv.ed = v.ed;
+      const hv = { s, pen: 0, putts: v.putts != null ? v.putts : null, on: v.on != null ? v.on : null, steps: v.steps != null ? v.steps : null }; if (v.st) hv.st = v.st; if (v.ed) hv.ed = v.ed; if (v.pp && v.pp.lat != null && ll) { hv.pp = { p: llToPx(ll, v.pp.lat, v.pp.lon), f: [v.pp.lat, v.pp.lon, 5, 1], t: v.pp.t || 0 }; hv.pp.fr = frSig(ll); if (v.pp.est) hv.pp.est = 1; }
       out[`${short}|${j}|${h}`] = hv; });
     return { holes: out, miss }; };
 

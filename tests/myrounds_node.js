@@ -10,6 +10,8 @@ const ctx = { REPORT, localStorage, console }; vm.createContext(ctx);
 vm.runInContext("this.MYR = MYR; this.LOCAL = LOCAL;", ctx);
 const MYR = ctx.MYR, L = ctx.LOCAL, cc = REPORT.cc, myRounds = () => { L.reset(); return L.SECTIONS.rounds.f(L.makeDb(MYR.rowsAll())).data; };
 const raws = fs.readdirSync(path.join(ROOT, "data/raw/caddie")).filter(f => f.endsWith(".json")).sort().map(f => JSON.parse(fs.readFileSync(path.join(ROOT, "data/raw/caddie", f), "utf8")));
+if (process.env.MYR_EXTRA) fs.readdirSync(process.env.MYR_EXTRA).filter(f => f.endsWith(".json")).sort().forEach(f => raws.push(JSON.parse(fs.readFileSync(path.join(process.env.MYR_EXTRA, f), "utf8"))));
+raws.sort((x, y) => (x.date + x.course_short) < (y.date + y.course_short) ? -1 : 1);
 let bad = 0;
 const cmp = (tag, got) => {
   if (got.length !== ref.length) { console.log(tag, "場數不同", got.length, ref.length); bad++; return; }
@@ -26,7 +28,7 @@ const toPhone = r => { const holes = {}, C = cc.courses.find(c => c.short === r.
   Object.entries(r.holes).forEach(([ck, v]) => { const [cid, h] = ck.split("_"), li = C.layouts.findIndex(L => L.cid === cid);
     const s = v.shots.map(x => { const o = { c: x.club, t: x.t, p: [0, 0] }; if (x.drag) o.f = [x.drag[0], x.drag[1], 5, 1]; else if (x.lat != null) o.f = [x.lat, x.lon, x.acc == null ? 5 : x.acc, 1];   /* 圖上拖過的位置：手機上是圖上的點＋圖框，這裡直接當成那一點的 GPS */ if (x.lie) o.l = x.lie; if (x.pen) o.pen = x.pen; if (x.est) o.est = 1; if (x.ins) o.ins = 1; if (x.auto) o.auto = 1; return o; });
     s.forEach((o, i) => { const nx = s[i + 1]; if (nx && ["W", "O1", "O2"].includes(nx.l)) { o.hz = nx.l; o.pen = nx.pen || 1; delete nx.l; delete nx.pen; } });
-    holes[`${r.course_short}|${li}|${h}`] = Object.assign({ on: v.on, putts: v.putts, s }, v.steps != null ? { steps: v.steps } : {}, v.st ? { st: v.st } : {}); });
+    holes[`${r.course_short}|${li}|${h}`] = Object.assign({ on: v.on, putts: v.putts, s }, v.steps != null ? { steps: v.steps } : {}, v.st ? { st: v.st } : {}, v.pp ? { pp: { p: [0, 0], f: [v.pp.lat, v.pp.lon, 5, 1], t: v.pp.t } } : {}); });
   return { day: r.date, holes }; };
 const ph = raws.map(toPhone), last = ph[ph.length - 1], days = {}, post = {};
 ph.slice(0, -1).forEach(d => { days[d.day] = d; });

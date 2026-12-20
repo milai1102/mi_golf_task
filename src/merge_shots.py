@@ -116,10 +116,12 @@ def merge_round(fname, rows=None):
             else:                                            # 剩下的網站擊球
                 b = S[j]; merged.append({"club": b["club"], "src": "site", "conflict": None, "row": None, "s": b.get("drag") or b["s"], "e": None, "lie": b["lie"], "pen": b["pen"], "t": b["t"], "sp": None, "ep": None, "elie": None, "est": b.get("est")}); j += 1
         pin = g["pin"]
+        ppd = ch.get("pp"); ppt = (ppd["lat"], ppd["lon"]) if ppd and ppd.get("lat") is not None else None      # 開始推桿的點：切上果嶺那一桿的落點用實際位置，不再當成旗桿
         for k, m in enumerate(merged):
             nxt = merged[k + 1]["s"] if k + 1 < len(merged) else None
-            m["end_is_pin"] = nxt is None
+            m["end_is_pin"] = nxt is None and not ppt
             if nxt: m["e"] = nxt
+            elif ppt: m["e"] = ppt
             else: m["e"] = pin or m["e"]
             m["dist_m"] = round(dist_m(m["s"], m["e"])) if m["s"] and m["e"] else (int(float(m["row"]["distance_m"])) if m["row"] and m["row"]["distance_m"] else None)
             m["pin_s"] = round(dist_m(m["s"], pin)) if m["s"] and pin else None
@@ -138,7 +140,7 @@ def merge_round(fname, rows=None):
             if m.get("est") and m["src"] == "site":
                 m["dist_m"] = None
                 if k: merged[k - 1]["dist_m"] = None
-        hole = {"on": ch.get("on"), "putts": ch.get("putts"), "steps": ch.get("steps"), "cid": cid, "h": h, "pin": pin, "pin_px": g.get("pin_px")}
+        hole = {"on": ch.get("on"), "putts": ch.get("putts"), "steps": ch.get("steps"), "cid": cid, "h": h, "pin": pin, "pin_px": g.get("pin_px"), "pp": ppt}
         out[seq] = {"shots": merged, "hole": hole}
     return out
 
