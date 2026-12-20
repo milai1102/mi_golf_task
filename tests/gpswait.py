@@ -121,7 +121,7 @@ async def main():
         await p2.goto(BASE + "about.html"); await p2.wait_for_timeout(300); await p2.evaluate("()=>{localStorage.clear()}")
         await visit("data.html", fresh=False)
         u = await visit("index.html")
-        check("E. 上次在成績的「數據」、重開在起始頁 → 回到數據", u == "data.html", u)
+        check("E. 上次在成績的「統計」、重開在起始頁 → 回到統計", u == "data.html", u)
         await visit("caddie.html", fresh=False); u = await visit("index.html")
         check("E. 上次在桿弟 → 回到桿弟", u == "caddie.html", u)
         jl = await logs(p2, "relaunch")

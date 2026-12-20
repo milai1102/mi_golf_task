@@ -125,7 +125,7 @@ async def main():
         await pg.click(".cad-sheet .finbar .cxl"); await pg.click(".cad-mode"); await pg.wait_for_selector(".cad-sheet .md-pick")
         check("(b) 看作者資料（範例）時沒有「補登一場」", await pg.locator(".cad-sheet .md-pick[data-k=add]").count() == 0); await pg.click(".cad-sheet .finbar .cxl")
         await pg.goto(BASE + "index.html"); await pg.wait_for_selector('#rounds .rlist .rcard', timeout=20000); await pg.wait_for_timeout(500)
-        # (d) 第 11 場起縮成一行；場次頁保留「場次｜數據｜球場」，位置和列表一樣，點「場次」回列表
+        # (d) 第 11 場起縮成一行；場次頁保留「場次｜統計｜球場」，位置和列表一樣，點「場次」回列表
         nrow = await pg.locator("#rounds .rlist .rcard").count(); nfull = await pg.locator("#rounds .rlist .rcard:not(.rrow)").count(); rows = await pg.locator("#rounds .rlist .rrow").count()
         check("(d) 完整卡片 10 張、其餘一行", nfull == 10 and rows == nrow - 10 and rows > 0, (nrow, nfull, rows))
         hh = await pg.evaluate("()=>[...document.querySelectorAll('#rounds .rrow')].every(x=>x.getBoundingClientRect().height>=44)"); check("(d) 一行至少 44 px 高", hh)
@@ -134,7 +134,7 @@ async def main():
         if W < 900:
             await pg.locator("#rounds .rrow").first.scroll_into_view_if_needed(); await pg.screenshot(path=O + "d_list.png")
             await pg.locator("#rounds .rrow").first.click(); await pg.wait_for_selector(".rinl"); await pg.wait_for_timeout(300)
-            check("(d) 點一行：緊接在那一行後面展開、列表還在、「場次｜數據｜球場」沒動", await pg.evaluate("()=>{const r=document.querySelector('#rounds .rrow.on');return !!r&&r.nextElementSibling===document.querySelector('.rinl')}") and await pg.locator("#rounds .rlist .rcard").count() == nrow and abs((await pg.evaluate("()=>document.querySelector('.rsub').getBoundingClientRect().height")) - ys[1]) < 1)
+            check("(d) 點一行：緊接在那一行後面展開、列表還在、「場次｜統計｜球場」沒動", await pg.evaluate("()=>{const r=document.querySelector('#rounds .rrow.on');return !!r&&r.nextElementSibling===document.querySelector('.rinl')}") and await pg.locator("#rounds .rlist .rcard").count() == nrow and abs((await pg.evaluate("()=>document.querySelector('.rsub').getBoundingClientRect().height")) - ys[1]) < 1)
             await pg.screenshot(path=O + "d_page.png")
             await pg.locator("#rounds .rrow").first.click(); await pg.wait_for_timeout(300); check("(d) 再點一次收起來", await pg.locator(".rinl").count() == 0)
         else:

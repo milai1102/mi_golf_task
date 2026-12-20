@@ -50,7 +50,7 @@ async def main():
             for pgname in ("index.html", "data.html"):
                 await pg.goto(URL + pgname); await pg.wait_for_timeout(1200)
                 got = norm(await pg.evaluate("()=>REPORT.sections")); want = norm(rep(os.path.join(REF, pgname))["sections"])
-                if pgname == "data.html":   # 數據頁減法（使用者 2026-12-19）：只留三張，舊網站多的差點、推桿不比
+                if pgname == "data.html":   # 統計頁減法（使用者 2026-12-19）：只留三張，舊網站多的差點、推桿不比
                     check("② data.html 只有球桿距離、總桿、洞型三張", [g.get("id") for g in got] == ["club-distance", "score-trend", "score-par"], [g.get("id") for g in got])
                     want = [w for w in want if w.get("id") in ("club-distance", "score-trend", "score-par")]
                 diff = [w.get("id") for g, w in zip(got, want) if g != w]

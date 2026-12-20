@@ -22,7 +22,7 @@
 | `data/club_roles.csv` | 每支桿的用途：`full` 全揮桿、`chip` 切球、`recovery` 救球、`practice` 練習中（決定球桿距離圖怎麼分組） |
 | `data/raw/course_names.csv` | Garmin 英文球場名 → 中文全名、簡稱 |
 | `data/layout_names.csv` | 球場分區的名稱（例如把 Garmin 的 `East` 改成「東區」） |
-| `src/report/pages.py` | **每一頁放哪些圖**（`MAIN` 場次頁、`DATA` 數據頁）、導覽列的簡稱（`NAV_SHORT`） |
+| `src/report/pages.py` | **每一頁放哪些圖**（`MAIN` 場次頁、`DATA` 統計頁）、導覽列的簡稱（`NAV_SHORT`） |
 | `src/report/stats.py` | 統計圖：每個 `section_xxx(con)` 是一張圖；目標值 `TARGET_*`、「最近幾場」`RECENT_N`、打壞的門檻 `MISHIT_RATIO` |
 | `src/report/common.py` | 共用設定與工具：成功的門檻 `SUCCESS`、樣本太少不畫的門檻 `MIN_N` |
 | `src/report/plan.py` | 訓練計劃頁的文字與目標（`PLAN_*`） |
@@ -55,7 +55,7 @@
 | 「推桿目標改成 36」「總桿目標改成 100」 | 場次卡片的綠色標記看 `src/report/plan.py` 的 `PLAN_GOAL`、`PLAN_THREE`、`PLAN_BLOW` 與 `src/report/stats.py` 的 `TARGET_ROUND_PUTTS` |
 | 「最近 10 場改成最近 5 場」 | `src/report/stats.py` 的 `RECENT_N` |
 | 「成功的標準太嚴／太鬆」 | `src/report/common.py` 的 `SUCCESS`（目前是眾數的 90%）；同時更新 `docs/guide/requirements.md` |
-| 「某張圖不要放在數據頁」 | `src/report/pages.py` 的 `DATA` 清單和 `src/web/local_ui.js` 的 `PAGES`（網站的圖在瀏覽器裡算）一起拿掉；沒有別的地方用的 `section_xxx` 連程式一起刪 |
+| 「某張圖不要放在統計頁」 | `src/report/pages.py` 的 `DATA` 清單和 `src/web/local_ui.js` 的 `PAGES`（網站的圖在瀏覽器裡算）一起拿掉；沒有別的地方用的 `section_xxx` 連程式一起刪 |
 | 「導覽列的字太長」 | `src/report/pages.py` 的 `NAV_SHORT` |
 | 「頁籤順序／名稱改一下」「拿掉球場頁」 | `src/build_report.py` 的 `pages` 和 `tabs` |
 | 「顏色改一下」 | `src/web/style.css`（深色模式的變數在 `@media (prefers-color-scheme:dark)` 和 `:root[data-theme=dark]` 兩處，要一起改） |
