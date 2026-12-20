@@ -12,3 +12,7 @@ def section_about(con):
     m = d.pop("email", "")
     if m: d["m"] = base64.b64encode(m[::-1].encode("utf-8")).decode("ascii")
     return {"id": "about", "title": "關於", "note": "", "kind": "about", "data": d, "table": {"head": [], "rows": []}}
+
+def section_bag(con):
+    """「我的球袋」（bag.html）：每支桿在不在袋子裡、分類、平常距離、範圍。內容全在瀏覽器裡畫（src/web/bag/bag.js），資料存在這台裝置的 mi-caddie-ref；預設值在 REPORT.bag。"""
+    return {"id": "bag", "title": "我的球袋", "note": "", "kind": "bag", "data": {}, "table": {"head": [], "rows": []}}

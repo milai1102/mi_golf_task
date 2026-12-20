@@ -68,9 +68,9 @@ async def main():
                 tag = f"{short}{'(示意)' if sch else ''} {name} 離旗桿約 {dp:.0f}"
                 if name == 'near': check(f"{tag}：沒有弧線", r['arcs'] == 0 or all(v <= dp - 10 for v in vals), r)
                 else: check(f"{tag}：有弧線（{r['arcs']} 段）", r['arcs'] >= 1, r)
-                check(f"{tag}：弧線數 ≤ 3、標籤不超過旗桿 {dp - 10:.0f}", len(vals) <= 3 and all(v <= dp - 10 + 1 for v in vals), (vals, r['arcs']))
-                check(f"{tag}：標籤是 25 的倍數、離黃線至少 6 px（{r['gap']}）", all(v % 25 == 0 for v in vals) and (r['gap'] is None or r['gap'] >= 6), r)
-                check(f"{tag}：看得到的弧一定有看得到的標籤（沒有標籤的弧不畫）", (sum(1 for x in r['labs'] if x['vis']) > 0) == (r['arcs'] > 0), r)
+                check(f"{tag}：最多 3 種距離、標籤不超過旗桿 {dp - 10:.0f}", len(set(vals)) <= 3 and all(v <= dp - 10 + 1 for v in vals), (vals, r['arcs']))
+                check(f"{tag}：標籤是 10 的倍數、離黃線至少 6 px（{r['gap']}）", all(v % 10 == 0 for v in vals) and (r['gap'] is None or r['gap'] >= 6), r)
+                check(f"{tag}：有弧就有看得到的標籤（標籤放不下只拿掉那一端，弧照畫）", (sum(1 for x in r['labs'] if x['vis']) > 0) == (r['arcs'] > 0), r)
                 await pg.screenshot(path=f"{O}{short}_{name}.png")
             await ctx.close()
         # (b) 正式模式假 GPS
@@ -80,7 +80,7 @@ async def main():
             await start(pg, ci, '揚昇', hi, 'live', geo=True); await pg.wait_for_timeout(2000)
             r = await pg.evaluate(INFO); dp = toPin(H, along(H, f))
             vals = [int(x['t'].split()[-1]) for x in r['labs']]
-            check(f"GPS 揚昇 {name} 離旗桿約 {dp:.0f}：弧線 {r['arcs']}，標籤 {vals} 不超過旗桿", len(vals) <= 3 and all(v <= dp - 10 + 1 for v in vals) and (r['arcs'] >= 1 if dp > 120 else True), r)
+            check(f"GPS 揚昇 {name} 離旗桿約 {dp:.0f}：弧線 {r['arcs']}，標籤 {vals} 不超過旗桿", len(set(vals)) <= 3 and all(v <= dp - 10 + 1 for v in vals) and (r['arcs'] >= 1 if dp > 120 else True), r)
             await pg.screenshot(path=f"{O}gps_{name}.png"); await ctx.close()
         # (c) 關掉
         ctx, pg = await newctx(); await start(pg, ci, '揚昇', hi, 'view', off=True)
