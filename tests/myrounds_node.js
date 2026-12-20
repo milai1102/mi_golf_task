@@ -34,8 +34,8 @@ const ks = Object.keys(last.holes), back = ks.slice(9), front = {}, pb = {}; ks.
 mem["mi-caddie-shots"] = JSON.stringify({ day: last.day, holes: front }); mem["mi-caddie-post"] = JSON.stringify({ [last.day]: { day: last.day, holes: pb } }); mem["mi-caddie-days"] = JSON.stringify(days);
 mem["mi-caddie-view"] = JSON.stringify({ day: "2026-12-14", holes: { "南寶|0|1": { on: 2, putts: 2, s: [] } } });
 MYR.sync(); const A = JSON.parse(mem[MYR.AK]); console.log("存檔", Object.keys(A).join(" "));
-if (myRounds().length) { console.log("還沒按「儲存這一場」就列出來了"); bad++; }
-Object.keys(A).forEach(k => { const [d, sh] = k.split("|"); if (!MYR.ready(d, sh) || !MYR.save(d, sh)) { console.log("每一洞都記了卻不能存", k); bad++; } });
+if (!myRounds().length) { console.log("每洞都記完卻沒有自動列出來"); bad++; }
+Object.keys(A).forEach(k => { const [d, sh] = k.split("|"); if (!MYR.ready(d, sh)) { console.log("每一洞都記了卻不算完成", k); bad++; } });
 cmp("phone", myRounds());
 /* 同一場匯入的歷史（mi-hist）和桿弟兩邊都有：用新的那一份（使用者 2026-12-18）。匯入的看檔案匯出的時間，桿弟的看最後一次改的時間（每一洞的 ed） */
 { const iso = ms => new Date(ms).toISOString(), D0 = Object.keys(days)[0], cad = MYR.rowsAll().find(R => R.key.startsWith(D0 + "|")), e0 = MYR.edOf(JSON.parse(mem[MYR.AK])[cad.key]);

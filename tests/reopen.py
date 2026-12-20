@@ -169,20 +169,14 @@ async def main():
         q = await pg.evaluate("()=>[document.querySelector('.cad-msg')&&document.querySelector('.cad-msg').textContent,!!document.querySelector('.cad-sheet .box')]")
         check("(f) 球場對不上：寫一句訊息、打開選球場", q[0] and "找不到球場" in q[0] and q[1], q)
         check("(f) 沒有 JS 錯誤", not errs, errs); await ctx.close()
-        # ---------- (f) 桿弟最上面的「‹ 成績」：回到 index.html#r=日期|球場|回顧 ----------
+        # ---------- (f) 桿弟最上面的從成績進桿弟：沒有「‹ 成績」 ----------
         d6 = ago(6); ctx, pg, errs = await new_ctx(b)
         await setup(pg, "([d,days,sv])=>{localStorage.setItem('mi-caddie-days',JSON.stringify({[d]:days}));localStorage.setItem('mi-caddie-saved',JSON.stringify({[d+'|楊梅']:'x'}))}", [d6, to_phone(raw_on(d6)), 0])
         await card_open(pg); await pg.locator(".rseg button:has-text('明細')").first.click(); await pg.wait_for_timeout(200)
         await pg.evaluate("()=>scrollBy(0,40)"); await pg.click('.rsegrow a.rgo:has-text("桿弟")'); await pg.wait_for_timeout(4500)
-        vis = await pg.evaluate("()=>{const b=document.querySelector('.cad-back');return !!b&&!b.hidden}")
-        check("(f) 從成績進桿弟：最上面有「‹ 成績」", vis)
+        vis = await pg.evaluate("()=>!document.querySelector('.cad-back, .cad-subrow')")
+        check("(f) 從成績進桿弟：沒有「‹ 成績」", vis)
         await pg.screenshot(path=O + "back_top.png"); shots.append("back_top")
-        import urllib.parse
-        await pg.click('.cad-back'); await pg.wait_for_timeout(800)
-        u = await pg.evaluate("()=>location.pathname.split('/').pop()+location.hash")
-        check("(f) 「‹ 成績」回到 index.html#r=日期|球場|回顧（場次列表裡那一場展開）", u.startswith("index.html#r=") and urllib.parse.unquote(u) in ("index.html#r=%s|楊梅|回顧" % d6, "index.html#r=%s|楊梅" % d6) and "%7C" in u, u)
-        await pg.wait_for_timeout(1200); lp = await pg.evaluate("()=>[!!document.querySelector('.rcard.on+.rinl'),document.querySelector('.rseg .on')&&document.querySelector('.rseg .on').textContent,decodeURIComponent(location.hash)]")
-        check("(f) 落在場次列表、那一場展開、頁籤是「回顧」、是這一場", lp[0] and lp[1] == "回顧" and "楊梅" in lp[2], lp)
         check("(f) 沒有 JS 錯誤", not errs, errs); await ctx.close()
         await b.close()
     print("全部通過" if all(ok) else f"有 {ok.count(False)} 項沒過")

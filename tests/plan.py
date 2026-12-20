@@ -116,7 +116,7 @@ async def main():
         await pg.goto(BASE + "caddie.html"); await pg.wait_for_timeout(300)
         await pg.evaluate("([d,days])=>{localStorage.clear();localStorage.__cad_noask=1;localStorage.setItem('mi-caddie-days',JSON.stringify(days))}", [d5, days])
         await pg.goto(BASE + "index.html"); await pg.goto(BASE + "caddie.html#open=" + d5 + "|楊梅"); await pg.wait_for_timeout(3500)
-        lb = await label(pg); md = (TODAY - datetime.timedelta(days=5)); check("③ 從成績打開 12/18 這類過去的一場：最上面寫「過去 M/D」＋「‹ 成績」", lb[2] and lb[1] == f"過去{md.month}/{md.day}" and await pg.locator(".cad-back:visible").count() == 1 and await pg.locator(".cad-today").count() == 0, lb)
+        lb = await label(pg); md = (TODAY - datetime.timedelta(days=5)); check("③ 從成績打開 12/18 這類過去的一場：最上面寫「M/D」、沒有「‹ 成績」", lb[2] and lb[1] == f"{md.month}/{md.day}" and await pg.locator(".cad-back").count() == 0 and await pg.locator(".cad-today").count() == 0, lb)
         await pg.screenshot(path=O + "3a_past.png")
         await pg.evaluate("(j)=>{const s=document.querySelector('.cad-top select');s.value=j;s.dispatchEvent(new Event('change'))}", CJ); await pg.wait_for_timeout(800)
         lb = await label(pg); check("③ 換球場＝回到今天（不再寫過去的日期）", not lb[2] and lb[1] in ("上場記錄", "上場前規劃"), lb)
