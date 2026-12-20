@@ -10,7 +10,7 @@ DRAW.bag = (sec, host) => {
   const save = () => { dr.ed = 1; return MYBAG.save({ c: dr.c, ed: 1 }); };
   const head = h("div", "mb-head", wrap); h("h2", "mb-ttl", head, "我的球袋");
   const list = h("div", "mb-list", wrap);
-  const bar = h("div", "bksq-pad", wrap), bk = h("a", "bksq", wrap); h("b", "", bk, "‹"); h("span", "", bk, from ? "回桿弟" : "返回"); bk.href = back; bk.setAttribute("aria-label", from ? "回桿弟" : "返回");
+  const bar = h("div", "bksq-pad", wrap), bk = h("a", "bksq", wrap); h("b", "", bk, "‹"); h("span", "", bk, "返回"); bk.href = back; bk.setAttribute("aria-label", from ? "回桿弟" : "返回");
   bk.addEventListener("click", () => { if (!dr.ed) save(); });
   const nIn = () => MYBAG.cat().filter(z => dr.c[z[0]][2]).length;
   const nm = n => ABR[n] || (MYBAG.cat().find(z => z[0] === n) || [])[1] || n;

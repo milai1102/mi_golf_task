@@ -681,7 +681,6 @@ html body .ptabs a,html body .rsub a{font-size:16px;font-weight:700}html body .p
 .sw-lib{grid-column:1/3;width:100%;max-width:760px;margin:0 auto;box-sizing:border-box;padding:10px 12px 110px;position:relative}
 .sw-lhd{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;margin-bottom:6px}
 .sw-lhd>b{font-size:18px;font-weight:800;color:var(--ink)}
-.sw-lback{white-space:nowrap;justify-self:start;display:inline-flex;align-items:center;gap:4px;height:42px;padding:0 14px 0 8px;border-radius:var(--r);border:1.5px solid var(--border);background:var(--surface);color:var(--ink);font:inherit;font-size:15px;font-weight:700;cursor:pointer}
 .sw-lsel{justify-self:end;height:42px;padding:0 16px;border-radius:var(--r);border:1.5px solid var(--border);background:var(--surface);color:var(--ink);font:inherit;font-size:15px;font-weight:700;cursor:pointer}
 .sw-linfo{margin:0 2px 8px;font-size:13px;line-height:1.5;color:var(--ink2)}
 .sw-linfo.warn{color:#dc2626;font-weight:700}
@@ -730,8 +729,6 @@ html body .ptabs a,html body .rsub a{font-size:16px;font-weight:700}html body .p
 .sw-nav{display:flex;align-items:center;gap:8px;min-height:40px}
 .sw-nav .sw-nsp{flex:1}
 .sw-nav button{font:inherit;display:inline-flex;align-items:center;justify-content:center;gap:4px;height:40px;border-radius:var(--r);border:1px solid var(--border);background:var(--surface);color:var(--ink);cursor:pointer;touch-action:manipulation}
-.sw-nav .sw-nback{padding:0 14px 0 8px;font-size:15px;font-weight:700}
-.sw-nav .sw-nback svg{width:20px;height:20px}
 .sw-nav .sw-nall{padding:0 14px;font-size:15px;font-weight:700}
 .sw-panel .sw-nav{margin-bottom:10px}
 .sw-del1{color:#fff;background:rgba(185,28,28,.72);border-color:rgba(255,255,255,.55)}
@@ -761,15 +758,11 @@ html body .ptabs a,html body .rsub a{font-size:16px;font-weight:700}html body .p
 .sw-row .sw-list{min-width:0}
 .sw-rnav{flex:0 0 auto;display:flex;align-items:center;gap:6px}
 .sw-rnav button{font:inherit;display:inline-flex;align-items:center;justify-content:center;gap:2px;height:46px;border-radius:var(--r);border:1.5px solid var(--border);background:var(--surface);color:var(--ink);cursor:pointer;touch-action:manipulation;white-space:nowrap;font-size:15px;font-weight:700}
-.sw-rnav .sw-nback{padding:0 14px 0 6px}
-.sw-rnav .sw-nback svg{width:20px;height:20px;flex:none}
 .sw-rnav .sw-nall{padding:0 12px}
-@media (max-width:380px){.sw-rnav .sw-nback{padding:0 10px 0 4px}.sw-rnav .sw-nall{padding:0 9px}}
+@media (max-width:380px){.sw-rnav .sw-nall{padding:0 9px}}
 @media (hover:hover) and (pointer:fine) and (min-width:641px){.sw-row{align-items:flex-start}}
 .sw-lhd{display:block;text-align:center}
 .sw-lbar{justify-content:center;padding-left:max(14px,calc((100% - 736px) / 2));padding-right:max(14px,calc((100% - 736px) / 2))}
-.sw-lbar .sw-lback{flex:0 0 auto;justify-self:auto;height:50px;border-radius:var(--r);padding:0 16px 0 8px;border:1.5px solid var(--border)}
-.sw-lbar .sw-lback svg{width:20px;height:20px}
 .sw-lbar .sw-lsel{flex:1;height:50px;border-radius:var(--r);border:1.5px solid var(--border);background:var(--surface);color:var(--ink)}
 .sw-lib.sel .sw-lbar .sw-lsel{flex:0 0 auto;padding:0 12px}
 .sw-lbar .sw-ldl{padding:0 6px;white-space:nowrap}
@@ -784,6 +777,14 @@ html body .ptabs a,html body .rsub a{font-size:16px;font-weight:700}html body .p
 @media(max-width:640px){.sw-wrap .sw-stage{height:max(200px,min(177.8vw,calc(var(--swvh,100dvh) - var(--tabh,52px) - 140px)))}}
 .sw-menu.sw-modal .sw-mdelseg{width:100%;max-width:340px;height:48px;margin-top:14px;display:inline-flex;align-items:center;justify-content:center;gap:6px;background:transparent;border:1.5px solid rgba(248,113,113,.75);color:#fca5a5;font-size:16px;font-weight:700}
 .sw-menu.sw-modal .sw-mdelseg svg{position:static;inset:auto;width:17px;height:17px;flex:none;display:block;margin:0}
+/* 返回＝全站共用的右下角方鍵 .bksq（使用者 2026-12-20）：浮在回看、暫存區上面；下面的列在右邊讓出位置，不蓋到存檔、選取、刪除 */
+.sw-rnav button.bksq,.sw-lbar button.bksq{width:88px;height:88px;flex:none;padding:0;gap:2px;border:2px solid var(--axis);border-radius:var(--r);background:var(--surface);color:var(--ink);font:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;white-space:nowrap}
+.bksq[hidden]{display:none}
+.sw-row{padding-right:calc(100px + env(safe-area-inset-right))}
+.sw-lbar{padding-right:calc(112px + env(safe-area-inset-right))}
+.sw-lib.sel .sw-lbar{padding-right:max(14px,calc((100% - 736px) / 2))}
+.sw-lib{padding-bottom:130px}
+.sw-lbar button.bksq[hidden],.sw-rnav button.bksq[hidden]{display:none}
 /*r4end*/
 nav{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 8px}
 nav a{font-size:13px;color:var(--ink2);text-decoration:none;border:1px solid var(--border);border-radius:var(--r);padding:4px 12px;background:var(--surface)}
@@ -885,7 +886,7 @@ section{padding:14px 12px 12px;margin-top:14px;border-radius:var(--r-card)}secti
 <pattern id="pTree" width="22" height="22" patternUnits="userSpaceOnUse"><rect width="22" height="22" fill="#14351b"/><circle cx="6" cy="6" r="5.2" fill="#1f5128"/><circle cx="4.8" cy="4.8" r="2.4" fill="#2c6a35"/><circle cx="17" cy="16" r="5.6" fill="#1b4723"/><circle cx="15.8" cy="14.8" r="2.6" fill="#2a6332"/><circle cx="17" cy="4" r="3.2" fill="#193f20"/><circle cx="5" cy="17" r="3.4" fill="#1d4a25"/></pattern>
 </defs></svg><nav id="nav"></nav><main id="main"></main><p class="pmeta" id="meta"></p></div>
 <script>
-const REPORT = {"abbr": {"一號木桿": "1W", "三號木杆": "3W", "鐵木桿": "H", "6鐵": "6i", "7鐵": "7i", "8鐵": "8i", "9鐵": "9i", "P杆": "P", "A杆": "A", "54度": "54°", "60度": "60°", "Putter": "PT"}, "clubs": {"driver": "一號木桿", "fairway": "鐵木桿", "chip": "A杆", "sand": "54度"}, "meta": "v453・產生時間 2026-12-20 20:49", "ver": "453", "built": "12/20 20:49", "title": "MI 高球實驗室", "success": 0.9, "recent_n": 10, "backup_days": 7, "sections": [{"id": "swing", "title": "揮桿", "note": "", "kind": "swing", "data": {"model": "pose_landmarker_lite.task", "cfg": {}}, "table": {"head": [], "rows": []}, "short": "揮桿"}], "tabs": [["index.html", "成績"], ["caddie.html", "桿弟"], ["swing.html", "影片"], ["about.html", "關於"]], "tab": null, "sub": [["index.html", "場次"], ["data.html", "統計"], ["courses.html", "球場"]], "subon": null, "page": "swing.html", "geo": {}, "photos": {}, "bag": {"cat": [["一號木桿", "1W", 200, 1, "full"], ["三號木杆", "3W", 180, 0, "full"], ["五號木桿", "5W", 170, 0, "full"], ["鐵木桿", "H", 160, 1, "full"], ["5鐵", "5i", 150, 0, "full"], ["6鐵", "6i", 140, 1, "full"], ["7鐵", "7i", 130, 1, "full"], ["8鐵", "8i", 120, 1, "full"], ["9鐵", "9i", 110, 1, "full"], ["P杆", "P", 100, 1, "full"], ["A杆", "A", 85, 1, "chip"], ["54度", "54°", 70, 1, "chip"], ["60度", "60°", 55, 0, "chip"]], "big": 1.8, "reach": 0.1}};
+const REPORT = {"abbr": {"一號木桿": "1W", "三號木杆": "3W", "鐵木桿": "H", "6鐵": "6i", "7鐵": "7i", "8鐵": "8i", "9鐵": "9i", "P杆": "P", "A杆": "A", "54度": "54°", "60度": "60°", "Putter": "PT"}, "clubs": {"driver": "一號木桿", "fairway": "鐵木桿", "chip": "A杆", "sand": "54度"}, "meta": "v454・產生時間 2026-12-20 21:03", "ver": "454", "built": "12/20 21:03", "title": "MI 高球實驗室", "success": 0.9, "recent_n": 10, "backup_days": 7, "sections": [{"id": "swing", "title": "揮桿", "note": "", "kind": "swing", "data": {"model": "pose_landmarker_lite.task", "cfg": {}}, "table": {"head": [], "rows": []}, "short": "揮桿"}], "tabs": [["index.html", "成績"], ["caddie.html", "桿弟"], ["swing.html", "影片"], ["about.html", "關於"]], "tab": null, "sub": [["index.html", "場次"], ["data.html", "統計"], ["courses.html", "球場"]], "subon": null, "page": "swing.html", "geo": {}, "photos": {}, "bag": {"cat": [["一號木桿", "1W", 200, 1, "full"], ["三號木杆", "3W", 180, 0, "full"], ["五號木桿", "5W", 170, 0, "full"], ["鐵木桿", "H", 160, 1, "full"], ["5鐵", "5i", 150, 0, "full"], ["6鐵", "6i", 140, 1, "full"], ["7鐵", "7i", 130, 1, "full"], ["8鐵", "8i", 120, 1, "full"], ["9鐵", "9i", 110, 1, "full"], ["P杆", "P", 100, 1, "full"], ["A杆", "A", 85, 1, "chip"], ["54度", "54°", 70, 1, "chip"], ["60度", "60°", 55, 0, "chip"]], "big": 1.8, "reach": 0.1}};
 const NS = "http://www.w3.org/2000/svg";
 const el = (tag, attrs, parent, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; };
 const h = (tag, cls, parent, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; };
@@ -5260,7 +5261,7 @@ const open = async (file, direct) => { if (!ST.libOpening) ST.libCur = null; if 
     const camOn = libCamOn;
     /* 上面只留標題和那一行容量，返回、選取放最下面一條（使用者 2026-12-17：上面的按鍵都是很高層次的，下面是細節，包含回上頁；拇指在下面）。平常「‹ 主畫面／相機」＋「選取」，選取時「取消選取」＋「刪除（N）」（「存到相簿（N）」2026-12-18 拿掉：一批要按一次，存很多段沒有用；存到相簿在回看的「存檔」→「原始影片」） */
     const box = h("div", "sw-lib", root), ltop = h("div", "sw-ltop", box), hd = h("div", "sw-lhd", ltop); h("b", "", hd, "暫存區");
-    const info = h("p", "sw-linfo", ltop, "讀取中…"), grid = h("div", "sw-lgrid", box), bar = h("div", "sw-lbar", box), bk = h("button", "sw-lback", bar); bk.innerHTML = ICO.back; h("span", "", bk, ST.libFrom === "cam" && camOn() ? "回相機" : "回主畫面"); const bSel = h("button", "sw-lsel", bar, "選取"), bDl = h("button", "sw-ldl", bar, "刪除"); bk.type = bSel.type = bDl.type = "button"; bDl.hidden = true;
+    const info = h("p", "sw-linfo", ltop, "讀取中…"), grid = h("div", "sw-lgrid", box), bar = h("div", "sw-lbar", box), bk = h("button", "bksq sw-lback", bar); h("b", "", bk, "‹"); h("span", "", bk, "返回"); bk.setAttribute("aria-label", ST.libFrom === "cam" && camOn() ? "回相機" : "回主畫面"); const bSel = h("button", "sw-lsel", bar, "選取"), bDl = h("button", "sw-ldl", bar, "刪除"); bk.type = bSel.type = bDl.type = "button"; bDl.hidden = true;
     bk.addEventListener("click", () => { box.remove(); libOrigin(); });
     let all = [], sel = null, sure = 0; const pick = new Set();
     const toast = t => { root.querySelectorAll(".sw-ltoast").forEach(e => e.remove()); if (!t) return; const e = h("div", "sw-ltoast", box, t); setTimeout(() => e.remove(), 3500); };
@@ -5374,7 +5375,7 @@ const open = async (file, direct) => { if (!ST.libOpening) ST.libCur = null; if 
     root.querySelectorAll(".sw-nav").forEach(e => e.remove()); const nav = h("div", "sw-rnav", row);
     const fromLib = ST.libCur != null, backTo = "回" + (!fromLib ? "主畫面" : ST.libVia === "list" ? "暫存區" : ST.libFrom === "cam" ? "相機" : "主畫面");
     const bSave = h("button", "sw-rsave", nav, "存檔"), bAll = fromLib && ST.libVia !== "list" ? h("button", "sw-nall", nav, "暫存區") : null; if (bAll) bAll.addEventListener("click", () => { ST.vids.forEach(v => { if (v.bg) v.bg.x = true; }); pause(); ST.replaceAll = true; root.classList.remove("an"); libShow(); });
-    const bAdd = h("button", "sw-nback", nav); bAdd.innerHTML = ICO.back; h("span", "", bAdd, backTo);
+    const bAdd = h("button", "bksq sw-nback", nav); h("b", "", bAdd, "‹"); h("span", "", bAdd, "返回"); bAdd.setAttribute("aria-label", backTo); bAdd.type = "button";
 /* 從瀏覽頁面點進來的：這顆是「返回」，退回瀏覽（一層一層退，使用者 2026-12-15） */ /* 比較先暫停（使用者 2026-12-13 22:08）；第一階段只看切揮桿，資訊列（球的數字）也收起來 */ bCmp.style.display = "none"; root.classList.toggle("sw-s1", !SWING.CFG.stage2);
     /* 刪掉不要的一桿（打壞的、認錯的）：按兩下才刪，刪了可以復原；剩下的才算平均、才會存進「全部合成」 */
     ST.trash = (ST.trash || []).filter(x => ST.vids.indexOf(x.v) >= 0); const nKeep = ST.items.filter(x => !x.whole && x.v === A().v).length, nGone = ST.trash.filter(x => x.v === A().v).length;
