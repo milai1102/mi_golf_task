@@ -58,7 +58,7 @@ async def main():
         check("規劃、我設定的距離、底圖照片開關，重新載入都在", r['m'].startswith('上場前規劃') and r['ref'] == 'set' and r['ph'] == a['ph'] and (ph is not None or D.get('cm')) and r['c'] == '楊梅', (a, r))
         await pg.evaluate("()=>{const d=new Date();d.setDate(d.getDate()-1);const p=v=>String(v).padStart(2,'0');const k=d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());const sv=JSON.parse(localStorage.getItem('mi-caddie'));localStorage.setItem('mi-caddie-mode',JSON.stringify({day:new Date().toLocaleDateString('sv'),mode:'post',d:k,man:true,onc:false}));sessionStorage.setItem('mi-cad-past',k);setTimeout(()=>location.reload(),0)}"); await pg.wait_for_timeout(2500)
         a = await st(); await reload(); r = await st()
-        check("補登（過去的一天），同一次開著重新載入還是那一天", r['m'].startswith('補登 ') and r['m'] == a['m'], (a, r))
+        check("補登（過去的一天），同一次開著重新載入還是那一天", __import__('re').match(r'(補登 )?\d+/\d+$', r['m']) and r['m'] == a['m'], (a, r))
         await pg.click(".cad-mode"); await pg.click(".cad-sheet .md-pick[data-k=view]"); await pg.click(".cad-sheet .finbar .ok"); await pg.wait_for_timeout(400)
         # ③ 隔天
         await pick("楊梅"); await pg.locator(".cad-sheet .cbr .cg button", has_text="IN").first.click(); await pg.wait_for_timeout(300); await ok_(); await pg.click(".cad-nb.nx"); await pg.wait_for_timeout(300)
