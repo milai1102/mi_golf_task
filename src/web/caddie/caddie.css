@@ -33,3 +33,4 @@
 .cad-card.fin{min-height:0}
 .csc2 .nm9{writing-mode:vertical-rl;display:block;align-self:center;font-size:14px;font-weight:800;letter-spacing:1px;margin:0 3px 0 0;line-height:1;color:var(--ink)}
 .csc2 .nm9.rng{writing-mode:horizontal-tb;display:flex;font-size:11px;letter-spacing:0}
+.cad-tag.ar{background:rgba(0,0,0,.42);color:#fff;border:0;font-size:11px;font-weight:700;padding:1px 6px;border-radius:6px;pointer-events:none;opacity:.9}

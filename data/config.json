@@ -9,5 +9,6 @@
   "short_courses": ["台灣中油高爾夫球場"],
   "plan": false,
   "local_data": true,
+  "caddie_arcs": true,
   "caddie_ref": {"reach": 0.10}
 }
