@@ -2,11 +2,11 @@ COURSE 觀音山高爾夫俱樂部
 URL http://www.golf.tw/course/10?componentId=22, https://www.golfpass.com/courses/37812-guanyin-mountain-golf-course/scorecard-and-layout
 SOURCE_KIND html（第三方）
 TEES 藍
-HOLE - 1 par=5 藍=520 hcp=9
-HOLE - 2 par=4 藍=440 hcp=1
-HOLE - 3 par=4 藍=410 hcp=15
-HOLE - 4 par=4 藍=340 hcp=17
-HOLE - 5 par=5 藍=610 hcp=3
+HOLE - 1 par=5 藍=610 hcp=3
+HOLE - 2 par=4 藍=410 hcp=15
+HOLE - 3 par=4 藍=340 hcp=17
+HOLE - 4 par=5 藍=520 hcp=9
+HOLE - 5 par=4 藍=440 hcp=1
 HOLE - 6 par=4 藍=460 hcp=7
 HOLE - 7 par=4 藍=400 hcp=5
 HOLE - 8 par=3 藍=180 hcp=11
@@ -22,3 +22,4 @@ HOLE - 17 par=5 藍=600 hcp=10
 HOLE - 18 par=4 藍=340 hcp=18
 NOTE 前九用 golf.tw 的洞序（空拍看：第 5 洞從會館到西南角是長的五桿洞、第 9 洞約 158 碼，GolfPass 的洞序放不進去，2026-12-17）；後九兩邊一致、hcp 只留後九（GolfPass）
 NOTE 前九 hcp（2026-12-19 補）：GolfPass 前九的洞序和 golf.tw 不同，但每一洞的碼數一對一對得上（GolfPass 1–5 洞 610／410／340／520／440＝golf.tw 的 5／3／4／1／2 洞，6–8 洞相同，第 9 洞 178 對 150），所以照碼數把 GolfPass 的讓桿搬到 golf.tw 的洞號；推論，不是直接抄的
+NOTE 2026-12-20 第 1–5 洞洞序改用球友地圖的洞線（碼數 610、410、340、520、440 和洞線長逐洞對得上；原本 520、440、410、340、610 的順序對不上空拍），讓桿跟著各洞碼數換位置

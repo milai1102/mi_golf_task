@@ -12,7 +12,7 @@ def check(name, cond, extra=""):
 rep = open(R0 + 'reports/caddie.html', encoding='utf-8').read(); D = json.JSONDecoder().raw_decode(rep[rep.index('const REPORT = ') + 15:])[0]
 CM = D["cm"]; N = {z: sum(1 for c in CM if c["z"] == z) for z in ["北部", "中部", "南部", "東部", "國外"]}
 TY = [c for c in CM if c["co"] == "桃園市"]; LV = lambda c: sum(1 for L in c["L"] for h in L["h"] if h[3] == 2) / sum(len(L["h"]) for L in c["L"])
-TY2 = next(c for c in TY if LV(c) == 1); GPSONLY = next(c for c in CM if c["z"] != "國外" and LV(c) == 0)
+TY2 = next((c for c in TY if LV(c) == 1), TY[0]); NOPOS = [c for c in CM if c["z"] != "國外" and LV(c) == 0]; GPSONLY = NOPOS[0] if NOPOS else next(c for c in CM if c["z"] != "國外" and c is not TY2)   # 2026-12-20 起全台每座都有位置，沒有「只記 GPS」的球場時，空心點那幾項跳過
 ROWS = "()=>document.querySelectorAll('.cpk-list .cpk-row').length"
 async def main():
     async with async_playwright() as p:
@@ -62,8 +62,8 @@ async def main():
         # 只記 GPS 的球場
         await pg.fill(".cpk-q", GPSONLY["s"]); await pg.wait_for_timeout(500)
         await pg.evaluate("s=>document.querySelector(`.tw-map .pn[data-s=\"${s}\"]`).dispatchEvent(new MouseEvent('click',{bubbles:true}))", GPSONLY["s"]); await pg.wait_for_timeout(500)
-        check("只記 GPS 的球場：小卡和名單那一列都寫「還沒有圖資」", "還沒有圖資" in await pg.inner_text(".cpk-card") and "還沒有圖資" in await pg.inner_text(".cpk-row.hl"), await pg.inner_text(".cpk-card"))
-        check("只記 GPS 的球場：地圖上是空心點", await pg.locator(".tw-map .pn.l0").count() >= 1)
+        if NOPOS: check("只記 GPS 的球場：小卡和名單那一列都寫「還沒有圖資」", "還沒有圖資" in await pg.inner_text(".cpk-card") and "還沒有圖資" in await pg.inner_text(".cpk-row.hl"), await pg.inner_text(".cpk-card"))
+        if NOPOS: check("只記 GPS 的球場：地圖上是空心點", await pg.locator(".tw-map .pn.l0").count() >= 1)
         await pg.screenshot(path=O + "gpsonly.png")
         # 選這座
         await pg.fill(".cpk-q", TY2["s"]); await pg.wait_for_timeout(400)

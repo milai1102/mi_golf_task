@@ -133,7 +133,7 @@ def draft(cid, short, only=None):
     title, G, _ = load(cid)
     lines = ["# %s：golfersplaza 洞線（%s）取出的發球台、轉折點、旗桿；還沒疊空拍確認" % (short, title)]
     for nine, h in holes(G):
-        no = h["key"]
+        no = keymap(short, h["key"])
         if only and str(no) not in only:
             continue
         geo = h.get("geo") or {}
@@ -266,6 +266,12 @@ def keymap(short, key):
         m = re.match(r"(阿諾|帕瑪)(前|後)(\d+)$", key)
         if m:
             return ("Arnold" if m[1] == "阿諾" else "Palmer") + str(int(m[3]) + (9 if m[2] == "後" else 0))
+    pre = {"濱海": "右", "南一": "右", "大衛營": "右", "海軍": "X", "大崗山": "Hole_19"}
+    if short in pre:
+        return pre[short] + key
+    if short == "彰化":
+        m = re.match(r"([AB])(\d+)$", key)
+        return str(int(m[2]) + (9 if m[1] == "B" else 0))
     return key
 
 
@@ -300,7 +306,7 @@ def merge(cid, short, replace=None):
     """只補我們缺位置的洞：把草稿的行接在 _place/<簡稱>.txt 後面。replace＝要用站上的洞線取代的洞（逗號分隔，或 all）。"""
     title, G, _ = load(cid)
     have = have_pos(short)
-    allk = [h["key"] for _, h in holes(G)]
+    allk = [keymap(short, h["key"]) for _, h in holes(G)]
     rep = allk if replace == "all" else (replace.split(",") if replace else [])
     fp0 = os.path.join(OUT, short + ".txt")
     if rep and os.path.exists(fp0):                 # 要取代的洞：從 _place 拿掉舊的行，改用站上的
