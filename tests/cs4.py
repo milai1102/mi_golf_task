@@ -7,7 +7,7 @@ async def main():
         await pg.goto("http://localhost:8765/reports/caddie.html"); await pg.wait_for_timeout(1200)
         await pg.evaluate("()=>{localStorage.clear();localStorage.__cad_noask=1}"); await pg.reload(); await pg.wait_for_timeout(1200)
         shots=[]
-        await pg.click(".cad-course"); await pg.wait_for_timeout(250); await pg.click(".cad-sheet .md-cbtn"); await pg.wait_for_timeout(300); await pg.screenshot(path="/tmp/golf_tests/cs_main.png")
+        await pg.click(".cad-course"); await pg.wait_for_timeout(300); await pg.screenshot(path="/tmp/golf_tests/cs_main.png")
         for nm in ["南一","大衛營","第一"]:
             await pg.click(".combo .cname"); await pg.wait_for_timeout(200)
             if nm=="南一": await pg.screenshot(path="/tmp/golf_tests/cs_list.png")
