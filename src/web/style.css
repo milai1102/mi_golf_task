@@ -213,3 +213,4 @@ html body .ptabs a,html body .rsub a{font-size:16px;font-weight:700}html body .p
 @media (max-width:380px){.rseg button,.rsegrow .rgo{padding:0 12px}.rseg,.rsegrow{gap:6px}}
 .rpane .rsegrow{margin-top:var(--gap-row)}
 @media(max-width:640px){.cad-map>.cad-finb{position:absolute;right:8px;bottom:8px;z-index:4;flex:none;width:86px;height:86px;min-height:0;padding:4px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:16px;font-weight:800;line-height:1.1;background:var(--surface);color:var(--ink);border:2px solid var(--axis);box-shadow:0 2px 8px rgba(0,0,0,.35)}.cad-map>.cad-finb .ic{font-size:22px}.cad-map.hasfin .hud.br{bottom:102px;max-height:calc(100% - 170px)}}
+.cad-map .hud.br .hd.on1 b,.cad-plan .hud.br .hd.on1 b{font-size:17px!important;font-weight:800}.cad-wrap>.cad-side>.cad-plan .hud.br .hd.on1 b{font-size:22px!important}
