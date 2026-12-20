@@ -119,7 +119,7 @@ async def main():
         ctx, pg, errs = await ctx_pg(b)
         await pg.goto(BASE + "index.html"); await pg.evaluate("()=>localStorage.clear()"); await pg.reload(); await pg.wait_for_selector(".lfirst button.go"); await pg.click(".lfirst button.go"); await pg.wait_for_selector('#rounds .rlist .rcard', timeout=20000); await pg.wait_for_timeout(500)
         await pg.goto(BASE + "caddie.html"); await pg.wait_for_selector(".cad-course"); await pg.wait_for_timeout(2500); await pg.click(".cad-course"); await pg.wait_for_timeout(300)
-        check("(b) 看作者資料（範例）時球場面板沒有補記", await pg.locator(".md-addp").count() == 0 and await pg.locator(".md-course").count() == 1)
+        check("(b) 看作者資料（範例）時球場面板沒有補記", await pg.locator(".md-addp").count() == 0 and await pg.locator(".combo").count() == 1)
         await pg.click(".cad-sheet .finbar .cxl"); await pg.click(".cad-mode"); await pg.wait_for_selector(".cad-sheet .md-pick")
         check("(b) 看作者資料（範例）時沒有「補登一場」", await pg.locator(".cad-sheet .md-pick[data-k=add]").count() == 0); await pg.click(".cad-sheet .finbar .cxl")
         await pg.goto(BASE + "index.html"); await pg.wait_for_selector('#rounds .rlist .rcard', timeout=20000); await pg.wait_for_timeout(500)
