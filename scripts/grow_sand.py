@@ -3,6 +3,7 @@
   像沙的像素（V>140、低飽和、不是草的色相）連成一塊 → 中心在這一洞 outline 裡、四周是草、附近沒有屋頂色、不是細長（車道）→
   有原本的沙坑多邊形的，換成這一塊（只准長在原本往外 10 碼內、不超過 6 倍面積，碎片併成一塊）；沒有的、而且 ≥ 48 平方碼（約 40 平方公尺），新增。
 原本沒碰到任何一塊的沙坑照舊留著。只改 data/course_model/<簡稱>.txt 的 sand 行，重跑要先 git checkout 那個檔（不是冪等的）。
+最後再整塊往外加 MARGIN 碼（量到的是沙色的核心，唇和草邊不能打、看起來也算沙坑），而且不蓋到果嶺。
 用法：python3 scripts/grow_sand.py 揚昇 032556 [--dry]
 """
 import json, math, os, re, sys
@@ -10,6 +11,7 @@ import numpy as np, cv2
 from PIL import Image
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); GROW, MAXX, MINNEW = 10.0, 6.0, 48.0
+MARGIN = 1.2   # 沙坑看到的邊緣（唇、草邊）不能打：量到的沙色區塊再往外加這麼多碼（2026-12-20 使用者：描外側、再多一些）
 
 
 def main():
@@ -20,8 +22,8 @@ def main():
     for i, l in enumerate(lines):
         m = re.match(r"hole (\d+)", l)
         if m: cur = int(m.group(1))
-        b = blocks.setdefault(cur, {"sand": [], "outline": []})
-        for key in ("sand", "outline"):
+        b = blocks.setdefault(cur, {"sand": [], "outline": [], "green": []})
+        for key in ("sand", "outline", "green"):
             if l.startswith(key + " |"): b[key].append(i)
     new_lines = {}; stats = [0, 0, 0]
     for hn, b in blocks.items():
@@ -45,6 +47,10 @@ def main():
         old = []
         for i in b["sand"]:
             pts = [tuple(map(float, p.split(","))) for p in lines[i].split("|")[1].split()]; old.append((i, np.array([px(*p) for p in pts], np.float32)))
+        gmask = np.zeros(mk.shape, np.uint8)
+        for i in b["green"]:
+            pts = [tuple(map(float, p.split(","))) for p in lines[i].split("|")[1].split()]; cv2.fillPoly(gmask, [np.round(np.array([px(*p) for p in pts], np.float32)).astype(np.int32)], 1)
+        mr = max(1, int(round(MARGIN / ypp))); mker = cv2.getStructuringElement(cv2.MORPH_ELLIPSE, (2 * mr + 1, 2 * mr + 1))
         omask = [np.zeros(mk.shape, np.uint8) for _ in old]
         for (i, pp), m in zip(old, omask): cv2.fillPoly(m, [np.round(pp).astype(np.int32)], 1)
         nl, lab = cv2.connectedComponents(mk); used = set(); add = []
@@ -69,7 +75,10 @@ def main():
             else:
                 if ar < MINNEW: continue
                 g = comp; stats[1] += 1
-            cs, _ = cv2.findContours(g, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE); ct = max(cs, key=cv2.contourArea); ct = cv2.approxPolyDP(ct, 1.0, True)
+            g = cv2.dilate(g, mker) & (1 - gmask)
+            cs, _ = cv2.findContours(g, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+            if not cs: continue
+            ct = max(cs, key=cv2.contourArea); ct = cv2.approxPolyDP(ct, 1.0, True)
             if len(ct) < 3: continue
             add.append(" ".join("%.6f,%.6f" % ll(float(q[0][0]), float(q[0][1])) for q in ct))
         keep = [lines[i] for j, (i, _) in enumerate(old) if j not in used]; stats[2] += len(keep)
