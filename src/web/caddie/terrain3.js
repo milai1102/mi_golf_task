@@ -226,7 +226,7 @@ const TERR3 = (() => {
     /* 果嶺：比球道深一點、細橫紋、柔邊 */
     if (S.green.length) { const pa = P2(S.green); x.fillStyle = C.gr; x.fill(pa); stripes(pa, ang + Math.PI / 2, Math.max(1.6 * css, yp(1.7)), "rgba(255,255,235,.13)"); softEdge(pa, C.grEdge, 1.4 * css); }
     /* 沙坑：淡米色、左上內側有影子（凹下去） */
-    S.sand.forEach(pl => { const pa = P2([pl]); x.fillStyle = pal.sand; x.fill(pa); x.save(); x.clip(pa); x.shadowColor = "rgba(120,96,56,.22)"; x.shadowBlur = 2 * css; x.shadowOffsetX = 0.8 * css; x.shadowOffsetY = 1.1 * css; x.lineWidth = 2 * css; x.strokeStyle = pal.sand; x.stroke(pa); x.restore(); x.lineWidth = 1 * css; x.strokeStyle = pal.sandRim; x.stroke(pa); });
+    S.sand.forEach(pl => { const pa = P2([pl]); x.fillStyle = pal.sand; x.fill(pa); x.save(); x.clip(pa); x.shadowColor = "rgba(120,96,56,.22)"; x.shadowBlur = 2 * css; x.shadowOffsetX = 0.8 * css; x.shadowOffsetY = 1.1 * css; x.lineWidth = 2 * css; x.strokeStyle = pal.sand; x.stroke(pa); x.restore(); x.save(); x.clip(pa); x.lineWidth = 2 * css; x.strokeStyle = pal.sandRim; x.stroke(pa); x.restore(); });
     mark('sand');
     /* 樹：整層影子（同一層，重疊不會越疊越黑）→ 樹冠從上往下 */
     if (window.__terrFlush) x.getImageData(0, 0, 1, 1); TM.ground = Math.round(performance.now() - t0); const T = plant(H, geo, isl, key); TM.plant = Math.round(performance.now() - t0); const vis = T.filter(([ux, uy, r]) => ux + 2 * r > R[0] && ux - 2 * r < R[2] && uy + 2 * r > R[1] && uy - 2 * r < R[3]);
