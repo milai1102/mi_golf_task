@@ -16,6 +16,10 @@ def main():
     os.makedirs(os.path.join(T, "data/rounds")); os.makedirs(os.path.join(T, "reports"))
     shutil.copytree(os.path.join(ROOT, "scripts/course_model"), os.path.join(T, "scripts/course_model"), ignore=shutil.ignore_patterns("__pycache__"))   # 球場簡圖：ingest_caddie 用 caddie_dump.js 轉球場
     if os.path.exists(os.path.join(T, "data/shot_fixes.csv")): os.remove(os.path.join(T, "data/shot_fixes.csv"))   # 作者事後確認的球桿、下水（照場次檔名對）手機上沒有
+    ex = os.environ.get("MYR_EXTRA")                       # 測試用：另外加進來的桿弟紀錄（例如有「開始推桿」的點）
+    if ex:
+        for f in os.listdir(ex):
+            if f.endswith(".json"): shutil.copy(os.path.join(ex, f), os.path.join(T, "data/raw/caddie", f))
     shutil.copy(os.path.join(ROOT, "reports/caddie.html"), os.path.join(T, "reports/caddie.html"))
     q = dict(stdout=subprocess.DEVNULL, check=True)
     subprocess.run([sys.executable, "src/site_round.py"], cwd=T, **q)

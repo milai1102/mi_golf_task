@@ -2,7 +2,7 @@
 # 1. 修改面板開著時 GPS 一直進來（坐車、走路），點球桿要改得成功（原本每筆 GPS 重讀擊球，面板改到舊的那一份）
 # 2. 開球的發球台離圖上的超過 40 碼：還沒記任何一桿、離旗桿超過全長 75% 就當發球台，建議一號木
 # 3. 不建議用長桿打小半桿（離旗桿不到那支桿常態距離的 85%）
-# 4. 在果嶺上按「＋」預選切桿，不是一號木
+# 4. 在果嶺上按「＋」預選「開始推桿」（2026-12-20；點掉它之後的球桿預設是切桿，不是一號木）
 # 5. 成績面板和背景分得開、✕ 有底（截圖）
 # 用法：editgps.py [dark|light] [寬度]　截圖在 /tmp/golf_tests/editgps_*
 import asyncio, json, sys, os, math, socket
@@ -24,6 +24,7 @@ os.makedirs("/tmp/golf_tests", exist_ok=True); O = f"/tmp/golf_tests/editgps_{SC
 def check(name, cond, extra=""):
     ok.append(bool(cond)); print(("OK  " if cond else "BAD ") + name, "" if cond else extra)
 def base():
+    if os.environ.get("MI_PORT"): return f"http://localhost:{os.environ['MI_PORT']}/reports/caddie.html"
     s = socket.socket()
     try: s.settimeout(0.3); s.connect(("127.0.0.1", 8765)); return "http://localhost:8765/reports/caddie.html"
     except Exception: return "file://" + R0 + "reports/caddie.html"
@@ -64,7 +65,7 @@ async def main():
         # 果嶺上按＋：預選切桿
         await at(H['pin']); await pg.click(".cad-add"); await pg.wait_for_timeout(500)
         on = await pg.evaluate("()=>{const b=document.querySelector('.cad-sheet .clubs3 button.on');return b?b.dataset.c:null}")
-        s4 = await store(); check("果嶺上按＋：預選切桿", len(s4) == 3 and s4[2][0] == CL.get('chip'), (s4, on))
+        s4 = await store(); check("果嶺上按＋：預選開始推桿（切桿是點掉它之後的預設）", len(s4) == 3 and s4[2][0] == CL.get('chip') and await pg.locator(".cad-sheet .ppbtn.on").count() == 1, (s4, on))
         await pg.locator(".cad-sheet .finbar .cxl").click(); await pg.wait_for_timeout(300)
         # 不建議用長桿打小半桿
         bad = []
