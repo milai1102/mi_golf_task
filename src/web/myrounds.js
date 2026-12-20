@@ -108,9 +108,8 @@ const MYR = (() => {
   };
   /* 這一場最後一次改的時間（毫秒）：每一洞的 ed（caddie.js 改了才蓋）、記成績的 st、每一桿按下去的 t 取最晚的；舊紀錄沒有 ed 就是記錄的時間 */
   const edOf = R => { let m = 0; Object.values((R && R.holes) || {}).forEach(v => { if (!v) return; m = Math.max(m, +v.ed || 0, +v.st || 0); (v.shots || []).forEach(z => { m = Math.max(m, z && +z.t || 0); }); }); return m; };
-  /* 「成績」用的場次：按過「儲存這一場」、每一洞都記好的（存檔裡沒按過的也留著，不會因為桿弟只留 14 天就不見） */
-  /* all：沒按過儲存的也給（標 saved: false）：匯入的歷史裡已經有同一場、之後在桿弟改過，就用改過的（local.js allRounds） */
-  const rowsAll = all => { const cc = CC(); if (!cc) return []; sync(); const A = J(AK, {}) || {}, S = savedAll(), HI = holeIdx(cc); return Object.keys(A).filter(k => (all || S[k]) && complete(cc, HI, A[k])).map(k => { const R = rowsOf(cc, A[k]); if (R) R.saved = !!S[k]; return R; }).filter(Boolean); };
+  /* 「成績」用的場次：每一洞都記好的一律自動列進來、之後改了也自動更新（使用者 2026-12-20：不要「儲存這一場」鍵；存檔裡的留著，不會因為桿弟只留 14 天就不見）。all 參數不再有用，留著不影響呼叫 */
+  const rowsAll = all => { const cc = CC(); if (!cc) return []; sync(); const A = J(AK, {}) || {}, HI = holeIdx(cc); return Object.keys(A).filter(k => complete(cc, HI, A[k])).map(k => { const R = rowsOf(cc, A[k]); if (R) R.saved = true; return R; }).filter(Boolean); };
   /* 測試用：桿弟的原始紀錄 → 場次卡片（和 Python 的 section_roundlist 比） */
   const build = (cc, raws) => typeof LOCAL === "undefined" ? [] : LOCAL.SECTIONS.rounds.f(LOCAL.makeDb(raws.map(r => rowsOf(cc, r)).filter(Boolean))).data;
   const has = () => rowsAll().length > 0;

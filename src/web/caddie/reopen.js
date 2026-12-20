@@ -112,7 +112,7 @@ const REOPEN = (() => {
     try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
     let v; try { v = decodeURIComponent(m[1]); } catch (e) { return null; }
     const [date, short, lname, hole, via] = v.split("|"); if (!/^\d{4}-\d\d-\d\d$/.test(date || "") || !short) return null;
-    try { const r = open(courses(sec), date, short, lname, hole, via === "add" ? "add" : "past"); r.date = date; r.short = short; r.add = via === "add"; return r; } catch (e) { return { ok: 0, msg: "打不開這一場", err: String(e).slice(0, 120) }; } };
+    try { const r = open(courses(sec), date, short, lname, hole, via === "add" ? "add" : "past"); r.date = date; r.short = short; r.add = via === "add" || via === "past"; return r; } catch (e) { return { ok: 0, msg: "打不開這一場", err: String(e).slice(0, 120) }; } };
   /* 刪除這一場（使用者 2026-12-19，桿弟左上角「這一場要做什麼？」選「過去的比賽」才有，past.js）：那一天、那座球場在這台手機上的每一份都拿掉——
      桿弟的正式（今天 mi-caddie-shots、之前的天 mi-caddie-days）、補登（mi-caddie-post）裡這座球場的洞，成績頁的那一場（mi-caddie-rounds、匯入的 mi-hist、儲存的記號 mi-caddie-saved），
      那一天已經沒有任何洞時也拿掉 mi-caddie-keep 的日期。不留刪除記號：之後匯入舊的備份會把它帶回來（使用者：匯入就是覆蓋，這是預期的）。規劃（mi-caddie-view）不碰。回傳拿掉了幾樣 */

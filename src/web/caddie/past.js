@@ -1,6 +1,6 @@
 /* 桿弟左上角「這一場要做什麼？」面板的第四個選項「過去的比賽」（使用者 2026-12-19：「選擇過去的任何一場比賽，而且只有在他選擇的時候才可以刪除這場比賽」）：
    打過的場次清單，新的在上面；一列＝日期、球場簡稱（有分區名就加）、總桿，和成績場次列表第 11 場起的一行同一種。資料和成績頁同一份（LOCAL.allRounds：匯入的歷史＋桿弟存過的；看作者的資料時就是作者的），今天的那一場不列（屬於「上場記錄」）。
-   點一列＝選它；按「確認」由 caddie.js 帶 caddie.html#open=日期|簡稱，和從成績打開同一條路（reopen.js）。只有桿弟頁帶（caddie/）。 */
+   點一列＝選它；按「確認」由 caddie.js 帶 caddie.html#open=日期|簡稱|||past，和從成績打開同一條路（reopen.js），「|||past」＝從桿弟自己選，不出現「‹ 成績」。只有桿弟頁帶（caddie/）。 */
 const RPAST = (() => {
   const h = (t, c, p, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; if (p) p.appendChild(e); return e; };
   const rows = today => { if (typeof LOCAL === "undefined") return []; let all = []; try { all = LOCAL.allRounds(); } catch (e) { return []; } const C = LOCAL.COLS.r, ix = k => C.indexOf(k);
@@ -16,6 +16,6 @@ const RPAST = (() => {
       b.addEventListener("click", () => { ls.querySelectorAll(".md-prow.on").forEach(x => x.classList.remove("on")); b.classList.add("on"); onPick({ date: o.date, short: o.short }); }); });
     if (on) { on.classList.add("on"); pb.__on = on; }
     return pb; };
-  const href = (d, short) => "caddie.html#open=" + encodeURIComponent(d + "|" + short);
+  const href = (d, short) => "caddie.html#open=" + encodeURIComponent(d + "|" + short + "|||past");
   return { rows, list, href };
 })();
