@@ -97,8 +97,10 @@ const REOPEN = (() => {
     Object.entries(S.holes).forEach(([k, v]) => { const [sh, j, h] = k.split("|"); if (sh !== short || !v) return; const t = tOf(v); if (!first[j] || t < first[j].t) first[j] = { t, h }; });
     const js = Object.keys(first).map(Number).sort((a, b) => first[a].t - first[b].t); let li = js.length ? js[0] : 0, hi = 0;
     /* 從指定的洞開始（成績的「回顧」點一筆失誤）：分區用名字找、洞用洞號找，找不到就從第 1 洞 */
-    if (lname && hole != null) { const cc = CC(), C = cc && cc.courses.find(c => c.short === short), Lc = C && areaLayout(C, lname, 1, null), j = Lc ? layoutOf(E, Lc.cid) : -1;
-      if (j >= 0) { const k = E.layouts[j].holes.findIndex(x => String(x.h) === String(hole)); if (k >= 0) { li = j; hi = k; } } }
+    if (lname && hole != null) { const cc = CC(), C = cc && cc.courses.find(c => c.short === short), exact = C && C.layouts.find(z => z.lname === lname || (z.pl || []).includes(lname)); let hn = hole, Lc = C && areaLayout(C, lname, 1, null);
+      if (C && !exact && labelsOf(lname).length === 2 && +hole > 9) { Lc = areaLayout(C, lname, 10, null) || Lc; hn = +hole - 9; }
+      const j = Lc ? layoutOf(E, Lc.cid) : (E.layouts.length === 1 ? 0 : -1);
+      if (j >= 0) { const k = E.layouts[j].holes.findIndex(x => String(x.h) === String(hn)); if (k >= 0) { li = j; hi = k; } } }
     const L = E.layouts[li] || E.layouts[0];
     const tod = todayStr(), s10 = 1;
     put(K.sel, [ci, li, short, hi, tod, L.cid, L.holes[hi] ? L.holes[hi].h : null]);
