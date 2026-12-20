@@ -49,15 +49,21 @@ const TWM = (() => {
     };
     bMe = hh("button", "", tl, "◎ 我附近"); bMe.type = "button"; bMe.addEventListener("click", () => m.near());
     bAll.addEventListener("click", () => { if (o.onAll) o.onAll(); else m.all(); });
-    /* 拖、兩指縮放、滾輪 */
+    /* 拖、兩指縮放（以兩指中點為中心，同時可平移）、滾輪、雙擊：每個 pointermove 都更新，畫面用 rAF 合併；縮放範圍 6 公里寬到全台整張 */
+    const maxW = () => Math.max(400, m.fit([[26, 10], [312, 392]], 4)[2]), clampW = w => Math.min(maxW(), Math.max(6, w));
+    const zoomAt = (px, py, nw) => { const r = host.getBoundingClientRect(), k = kpx(), wx = V[0] + (px - r.left) / k, wy = V[1] + (py - r.top) / k; nw = clampW(nw); const nh = V[3] * nw / V[2]; setV([wx - (px - r.left) * nw / r.width, wy - (py - r.top) * nh / r.height, nw, nh]); };
+    let raf = 0; const redraw = () => { if (raf) return; raf = requestAnimationFrame(() => { raf = 0; m.draw(); }); };
     const pts = new Map(); let p0 = null;
-    host.addEventListener("pointerdown", e => { if (e.target.closest(".cpk-card,.tw-tl")) return; pts.set(e.pointerId, [e.clientX, e.clientY]); dragged = false; p0 = { V: V.slice(), pts: new Map(pts) }; });
-    host.addEventListener("pointermove", e => { if (!pts.has(e.pointerId)) return; pts.set(e.pointerId, [e.clientX, e.clientY]); const k = kpx(), A = [...p0.pts.values()], B = [...pts.values()]; if (A.length !== B.length) { p0 = { V: V.slice(), pts: new Map(pts) }; return; }
-      if (B.length === 1) { const dx = B[0][0] - A[0][0], dy = B[0][1] - A[0][1]; if (!dragged && Math.hypot(dx, dy) < 6) return; dragged = true; try { host.setPointerCapture(e.pointerId); } catch (er) {} setV([p0.V[0] - dx / k, p0.V[1] - dy / k, p0.V[2], p0.V[3]]); m.draw(); }
-      else if (B.length === 2) { dragged = true; const da = Math.hypot(A[0][0] - A[1][0], A[0][1] - A[1][1]), db = Math.hypot(B[0][0] - B[1][0], B[0][1] - B[1][1]), f = da / Math.max(db, 1), r = host.getBoundingClientRect(), mx = (A[0][0] + A[1][0]) / 2 - r.left, my = (A[0][1] + A[1][1]) / 2 - r.top, k0 = Math.min(r.width / p0.V[2], r.height / p0.V[3]), wx = p0.V[0] + mx / k0, wy = p0.V[1] + my / k0, nw = Math.min(400, Math.max(6, p0.V[2] * f)), nh = p0.V[3] * nw / p0.V[2], nx = (B[0][0] + B[1][0]) / 2 - r.left, ny = (B[0][1] + B[1][1]) / 2 - r.top; setV([wx - nx * nw / r.width, wy - ny * nh / r.height, nw, nh]); m.draw(); } });
-    const up = e => { pts.delete(e.pointerId); p0 = { V: V.slice(), pts: new Map(pts) }; setTimeout(() => { if (!pts.size) dragged = false; }, 0); };
+    const cap = id => { try { host.setPointerCapture(id); } catch (er) {} };
+    host.addEventListener("pointerdown", e => { if (e.target.closest(".cpk-card,.tw-tl")) return; cancelAnimationFrame(anim); pts.set(e.pointerId, [e.clientX, e.clientY]); if (pts.size > 1) { dragged = true; pts.forEach((v, id) => cap(id)); } else dragged = false; p0 = { V: V.slice(), pts: new Map(pts) }; });
+    host.addEventListener("pointermove", e => { if (!pts.has(e.pointerId)) return; pts.set(e.pointerId, [e.clientX, e.clientY]); const k = p0.V && Math.min(host.getBoundingClientRect().width / p0.V[2], host.getBoundingClientRect().height / p0.V[3]), A = [...p0.pts.values()], B = [...pts.values()]; if (A.length !== B.length) { p0 = { V: V.slice(), pts: new Map(pts) }; return; }
+      if (B.length === 1) { const dx = B[0][0] - A[0][0], dy = B[0][1] - A[0][1]; if (!dragged && Math.hypot(dx, dy) < 6) return; if (!dragged) cap(e.pointerId); dragged = true; setV([p0.V[0] - dx / k, p0.V[1] - dy / k, p0.V[2], p0.V[3]]); redraw(); }
+      else if (B.length === 2) { dragged = true; const da = Math.hypot(A[0][0] - A[1][0], A[0][1] - A[1][1]), db = Math.hypot(B[0][0] - B[1][0], B[0][1] - B[1][1]), f = da / Math.max(db, 1), r = host.getBoundingClientRect(), mx = (A[0][0] + A[1][0]) / 2 - r.left, my = (A[0][1] + A[1][1]) / 2 - r.top, wx = p0.V[0] + mx / k, wy = p0.V[1] + my / k, nw = clampW(p0.V[2] * f), nh = p0.V[3] * nw / p0.V[2], nx = (B[0][0] + B[1][0]) / 2 - r.left, ny = (B[0][1] + B[1][1]) / 2 - r.top; setV([wx - nx * nw / r.width, wy - ny * nh / r.height, nw, nh]); redraw(); } });
+    const up = e => { pts.delete(e.pointerId); p0 = { V: V.slice(), pts: new Map(pts) }; m.draw(); setTimeout(() => { if (!pts.size) dragged = false; }, 0); };
     host.addEventListener("pointerup", up); host.addEventListener("pointercancel", up);
-    host.addEventListener("wheel", e => { e.preventDefault(); const r = host.getBoundingClientRect(), k = kpx(), wx = V[0] + (e.clientX - r.left) / k, wy = V[1] + (e.clientY - r.top) / k, f = Math.exp(e.deltaY * 0.0015), nw = Math.min(400, Math.max(6, V[2] * f)), nh = V[3] * nw / V[2]; setV([wx - (e.clientX - r.left) * nw / r.width, wy - (e.clientY - r.top) * nh / r.height, nw, nh]); m.draw(); }, { passive: false });
+    ["gesturestart", "gesturechange", "gestureend"].forEach(t => host.addEventListener(t, e => e.preventDefault()));
+    host.addEventListener("wheel", e => { e.preventDefault(); zoomAt(e.clientX, e.clientY, V[2] * Math.exp(e.deltaY * 0.0015)); redraw(); }, { passive: false });
+    host.addEventListener("dblclick", e => { if (e.target.closest(".cpk-card,.tw-tl,.pn,.ag")) return; e.preventDefault(); const to = V.slice(), r = host.getBoundingClientRect(), k = kpx(), nw = clampW(V[2] / 2), nh = V[3] * nw / V[2], wx = V[0] + (e.clientX - r.left) / k, wy = V[1] + (e.clientY - r.top) / k; m.go([wx - (e.clientX - r.left) * nw / r.width, wy - (e.clientY - r.top) * nh / r.height, nw, nh], 220); });
     svg.addEventListener("click", () => { if (!dragged && o.onBlank) o.onBlank(); });
     m.isDragged = () => dragged; m.o = o; setV(TWV);
     return m;

@@ -1,7 +1,7 @@
 :root{--mp-sea:#e4ecef;--mp-land:#fbfaf6;--mp-land2:#f0eee6;--mp-bd:#c7c5ba;--mp-pin:#2b2b29;--mp-me:#2a78d6}
 :root[data-theme=dark]{--mp-sea:#0e1820;--mp-land:#262622;--mp-land2:#1e1e1b;--mp-bd:#4a4943;--mp-pin:#e8e7e2;--mp-me:#5aa2f0}
 @media (prefers-color-scheme:dark){:root:not([data-theme]){--mp-sea:#0e1820;--mp-land:#262622;--mp-land2:#1e1e1b;--mp-bd:#4a4943;--mp-pin:#e8e7e2;--mp-me:#5aa2f0}}
-.tw-map{position:relative;border-radius:var(--r-card);overflow:hidden;border:1px solid var(--border);background:var(--mp-sea);touch-action:none;user-select:none;-webkit-user-select:none}
+.tw-map{position:relative;border-radius:var(--r-card);overflow:hidden;border:1px solid var(--border);background:var(--mp-sea);touch-action:none;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
 .tw-map>svg{position:absolute;left:0;top:0;display:block;width:100%!important;height:100%!important}
 .tw-map .ld path{fill:var(--mp-land);stroke:var(--mp-bd);stroke-width:1;vector-effect:non-scaling-stroke;stroke-linejoin:round;transition:fill .2s,opacity .2s}
 .tw-map .ld path.dim{fill:var(--mp-land2);opacity:.55}
