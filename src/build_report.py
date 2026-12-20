@@ -11,13 +11,15 @@ from report.swing import section_swing, SWING_ON
 from report.twmap import basemap as tw_basemap
 from report.about import section_about, ABOUT_ON
 from report.howto import section_howto
+from report.about import section_bag
+from report.caddie import bag_report
 from report.coursedata import course_index, model_cad, mig_anchors, CADDIE_SRC   # 桿弟的球場改用球場簡圖（data/course_model/），caddie_src: "old" 照舊
 
 # 頁面樣板：src/web/ 底下的片段照 ORDER 的順序接起來（HTML、CSS、各個繪圖程式）
 WEB = os.path.join(os.path.dirname(os.path.abspath(__file__)), "web")
 _ORDER = open(os.path.join(WEB, "ORDER"), encoding="utf-8").read().split()
 _read = lambda n: open(os.path.join(WEB, n), encoding="utf-8", newline="").read()
-_OWN = {"swing.html": "swing/", "about.html": "about/", "howto.html": "howto/", "caddie.html": "caddie/", "courses.html": "collect/"}                           # 只有那一頁用的片段放在自己的資料夾，其他頁不帶（issue #147：原本每一頁都多載入錄影頁的 24 萬字）
+_OWN = {"swing.html": "swing/", "about.html": "about/", "howto.html": "howto/", "bag.html": "bag/", "caddie.html": "caddie/", "courses.html": "collect/"}                           # 只有那一頁用的片段放在自己的資料夾，其他頁不帶（issue #147：原本每一頁都多載入錄影頁的 24 萬字）
 _SHARE = {"twmap/": {"caddie.html", "courses.html"}, "roundmap/": {"index.html"}}                              # 台灣地圖元件（選球場、成績的球場頁共用）：只有這兩頁帶
 _ALSO = {"about.html": {"swing/dbglog.js"}, "index.html": {"caddie/coursedata.js"}}                                       # 關於頁的除錯模式卡片要讀錄影頁的除錯紀錄（使用者 2026-12-16）
 _page = lambda fname: "".join(_read(n) for n in _ORDER if n in _ALSO.get(fname, ()) or (not any(n.startswith(d) for f, d in _OWN.items() if f != fname) and all(fname in v for d, v in _SHARE.items() if n.startswith(d))))
@@ -45,6 +47,7 @@ def main():
         pages.append(("swing.html", T0, [section_swing], None)); tabs.append(["swing.html", "影片"])   # 使用者 2026-12-16：裡面可以錄、選、看，叫「影片」
     pages.append(("about.html", T0, [section_about], None)); tabs.append(["about.html", "關於"])   # 關於一律有：最下面是「資料與備份」（使用者 2026-12-16）；自我介紹那一塊才看 data/about.json
     pages.append(("howto.html", T0, [section_howto], "about.html"))   # 「這個網站能做什麼」：從關於頁最上面進來，頁籤亮「關於」；文字在 src/report/howto.py
+    pages.append(("bag.html", T0, [section_bag], "about.html"))   # 「我的球袋」（使用者 2026-12-20）：從關於頁進來，頁籤亮「關於」；桿弟、統計頁分組讀它設的距離和分類
     if not PLAN_ON:                                                  # 訓練計劃是原作者個人的內容（PLAN_* 常數）；新使用者預設不產生這一頁
         pages = [p for p in pages if p[0] != "plan.html"]; tabs = [t for t in tabs if t[0] != "plan.html"]
     os.makedirs(os.path.dirname(OUT), exist_ok=True); skipped = []
@@ -75,7 +78,8 @@ def main():
         if not secs and not LOCALP: secs = [{"id": "empty", "title": "資料還不夠", "note": "", "kind": "empty", "data": [], "table": {"head": [], "rows": []}}]
         for x in secs: x["short"] = NAV_SHORT.get(x["id"], x["title"])          # 導覽列只放簡稱，不放說明
         report = {"abbr": ABBR, "clubs": {"driver": DRIVER, "fairway": FAIRWAY, "chip": CHIP_CLUB, "sand": SAND_CLUB}, "meta": meta, "ver": ver, "built": f"{datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8))):%m/%d %H:%M}", "title": title, "success": SUCCESS, "recent_n": RECENT_N, "backup_days": int(CFG.get("backup_days", 7)), "sections": secs, "tabs": tabs, "tab": "index.html" if fname in RES_ON else tab, "sub": RES, "subon": RES_ON.get(fname), "page": fname, "geo": (GCAD if any(x["kind"] == "caddie" for x in secs) else GEO) if any(x["kind"] in ("roundlist", "caddie") for x in secs) else {}, "photos": PHOTOS if any(x["kind"] == "caddie" for x in secs) else {}}
-        if CC and any(x["kind"] in ("roundlist", "caddie") for x in secs): report["cc"] = CC
+        if CC and any(x["kind"] in ("roundlist", "caddie", "bag") for x in secs): report["cc"] = CC   # 「我的球袋」頁要用自己的紀錄算每支桿的平常距離，所以也帶
+        report["bag"] = bag_report()                          # 預設球袋：每一頁都帶（統計頁的分組、桿弟、「我的球袋」都讀它）
         if fname in ("caddie.html", "courses.html"): report["tw"] = tw_basemap()           # 台灣地圖的底圖（縣市界，約 9 KB）：選球場和成績的球場頁
         if fname == "courses.html": report["cm"] = [{k: c[k] for k in ("s", "nm", "co", "tn", "z", "c")} for c in (CMI or course_index([]))]   # 球場收集：全台每一座的名稱、縣市、位置（分母）；不帶分區和洞
         if fname == "index.html" and CADDIE_SRC == "model" and CMI: report["cm"] = CMI   # 場次頁「開球」的球洞圖（RMAP 用 CD.toCaddie，照索引補這座球場的資料）

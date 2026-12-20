@@ -2,6 +2,7 @@ page_head.html
 style.css
 swing/swing.css
 about/about.css
+bag/bag.css
 howto/howto.css
 caddie/caddie.css
 twmap/twmap.css
@@ -10,6 +11,7 @@ caddie/picker.css
 style_tail.css
 page_body.html
 core.js
+bagcore.js
 boxh.js
 scorecard.js
 myrounds.js
@@ -31,6 +33,7 @@ roundlist.js
 roundmap/roundmap.js roundmap/review.js
 plan.js
 backup.js
+bag/bag.js
 swing/core.js
 swing/ball.js
 swing/ball_late.js
