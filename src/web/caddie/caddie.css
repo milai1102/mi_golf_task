@@ -15,3 +15,21 @@
 .cad-sheet .md-prow{display:flex;align-items:center;gap:8px;width:100%;min-height:45px;padding:0 14px;margin:0;border:0;border-bottom:1px solid var(--border);border-radius:0;background:transparent;color:var(--ink);font:inherit;font-size:16px;text-align:left;cursor:pointer;box-sizing:border-box}.cad-sheet .md-prow:last-child{border-bottom:0}
 .cad-sheet .md-prow .pd{font-size:16px;color:var(--muted);font-variant-numeric:tabular-nums;min-width:48px}.cad-sheet .md-prow .pn{flex:1;min-width:0;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.cad-sheet .md-prow .pa{font-size:16px;font-weight:400}.cad-sheet .md-prow .pt{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums;min-width:36px;text-align:right}
 .cad-sheet .md-prow.on{background:var(--sel-bg);color:var(--sel-ink);font-weight:800}.cad-sheet .md-prow.on .pd,.cad-sheet .md-prow.on .pa{color:var(--sel-ink)}
+/* 桿弟的計分卡條（2026-12-20）：記錄、規劃＝這九洞兩列大數字（上：每洞桿數；下：累計對標準桿），合計在最右；打完的一場＝前九、後九、共 三個大數字 */
+.csc2{flex:1;min-width:0;display:flex;align-items:stretch;gap:2px;margin:0}
+.csc2 .c{flex:1 1 0;min-width:0;text-align:center;display:flex;flex-direction:column;justify-content:center;padding:3px 0;border-radius:var(--r-in)}
+.csc2 .c .m{display:flex;box-sizing:border-box;width:100%;max-width:26px;height:auto;aspect-ratio:1;margin:2px auto 3px;font-size:17px;font-weight:800;line-height:1;border-width:1.5px;color:var(--ink)}.csc2 .c .m.blow{color:#fff}.csc2 .c .m.dbl,.csc2 .c .m.blow,.csc2 .c .m.eagle{outline-width:1.5px;outline-offset:1px}.csc2 .c .m.e{border:1px dashed var(--grid);font-weight:400}.csc2 .c .m.e.o{color:var(--muted);font-size:12px}
+.csc2 .c i,.csc2 .tt i{display:block;font-style:normal;font-size:14px;line-height:20px;font-weight:700;color:var(--ink);font-variant-numeric:tabular-nums;letter-spacing:-.5px}
+.csc2 .c i.u,.csc2 .fg i.u{color:var(--acc-txt)}
+.csc2 .c.cur{outline:2px solid #e8b400;outline-offset:0}
+.csc2 .tt{flex:0 0 46px;text-align:right;display:flex;flex-direction:column;justify-content:center;padding:3px 0 3px 4px;border-left:1px solid var(--border)}
+.csc2 .tt b{display:block;font-size:22px;line-height:24px;font-weight:900;color:var(--ink);font-variant-numeric:tabular-nums}
+.csc2.fin{justify-content:space-around;gap:8px;text-align:center}
+.csc2 .fg{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.csc2 .fg .nm{font-size:16px;line-height:20px;font-weight:700;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.csc2 .fg b{font-size:34px;line-height:38px;font-weight:900;color:var(--ink);font-variant-numeric:tabular-nums}
+.csc2 .fg i{font-style:normal;font-size:18px;line-height:22px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums}
+.csc2 .fg.all{border-left:1px solid var(--border)}
+.cad-card.fin{min-height:0}
+.csc2 .nm9{writing-mode:vertical-rl;display:block;align-self:center;font-size:14px;font-weight:800;letter-spacing:1px;margin:0 3px 0 0;line-height:1;color:var(--ink)}
+.csc2 .nm9.rng{writing-mode:horizontal-tb;display:flex;font-size:11px;letter-spacing:0}
