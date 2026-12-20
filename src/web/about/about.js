@@ -1,4 +1,4 @@
-/* 「關於」頁的順序（使用者 2026-12-20）：這個網站能做什麼 › → 我的球袋 › → 資料與備份（最下面一列「換成作者的資料（範例）」）→ 關於作者（只有自我介紹）→ 除錯模式（預設開）。一整疊同一種卡片，間距 --gap-sec */
+/* 「關於」頁的順序（使用者 2026-12-20）：使用說明 › → 我的球袋 › → 資料與備份（最下面一列「換成作者的資料（範例）」）→ 關於作者（只有自我介紹）→ 除錯模式（預設開）。一整疊同一種卡片，間距 --gap-sec */
 DRAW.about = (sec, host) => {
   const d = sec.data || {}, st = h("div", "ab-stack", host); howCard(st); bagCard(st); MIBK.card(st); avRow(st.lastElementChild); if (d.name || d.intro) authorCard(st, d); dbgCard(st); };
 function authorCard(host, d) { const box = h("div", "ab-box", host); h("h3", "bk-h ab-who", box, "關於作者");
@@ -16,8 +16,8 @@ function authorCard(host, d) { const box = h("div", "ab-box", host); h("h3", "bk
   const mail = d.m ? unmail(d.m) : "";
   if (mail) row("✉", "Email", mail, "mailto:" + mail);
   if (d.url) row("🔗", "個人網站", d.url.replace(/^https?:\/\//, "").replace(/\/$/, ""), d.url);
+  if (d.source) row("💻", "原始碼（GitHub）", d.source.replace(/^https?:\/\/(www\.)?github\.com\//, "").replace(/\/$/, ""), d.source);
   if (d.site_why) { h("h3", "ab-h", box, "這個網站"); h("p", "ab-why", box, d.site_why); }
-  if (d.source) { const p = h("p", "ab-src", box), a = h("a", "", p, "原始碼（GitHub）›"); a.href = d.source; a.target = "_blank"; a.rel = "noopener"; }
 }
 /* 資料與備份最下面一列：用作者真實、長期的紀錄當範例（只換讀的來源，自己的資料不動）；已經在用時變成「回到我的資料」。成績一場都沒有的空白頁是主要入口，這裡是之後還想看的人用的 */
 function avRow(box) { if (!box || typeof AV === "undefined") return; const r = h("div", "ab-av", box);
@@ -34,5 +34,5 @@ function dbgCard(host) { const on = () => { try { return localStorage.getItem("m
   sw.addEventListener("click", () => { try { if (on()) localStorage.setItem("mi-swing-debug", "0"); else localStorage.removeItem("mi-swing-debug"); } catch (e) {} MILOG.on(on()); if (on()) MILOG.add("==== 除錯模式打開（關於頁） v" + REPORT.ver + " " + navigator.userAgent); paint(); });
   cp.addEventListener("click", async () => { const txt = ["mi_golf 除錯紀錄", new Date().toISOString(), "v" + REPORT.ver, navigator.userAgent, "", MILOG.text()].join("\n"); let ok = false; try { await navigator.clipboard.writeText(txt); ok = true; } catch (e) { try { const ta = document.createElement("textarea"); ta.value = txt; ta.style.cssText = "position:fixed;left:0;top:0;opacity:0"; document.body.appendChild(ta); ta.select(); ok = document.execCommand("copy"); ta.remove(); } catch (e2) {} } cp.textContent = ok ? "已複製 " + MILOG.count() + " 行" : "複製失敗"; setTimeout(cnt, 2500); });
   paint(); MILOG.ready().then(() => { if (on()) cnt(); }); }
-/* 最上面一張「這個網站能做什麼 ›」（使用者 2026-12-16）：給一般球友的使用說明，進 howto.html；沒有 data/about.json 也一樣有 */
-function howCard(host) { const a = h("a", "ab-how", host); a.href = "howto.html"; h("img", "ab-hic", a).src = "app/icon-192.png"; const t = h("span", "ab-ht", a); h("b", "", t, "這個網站能做什麼"); h("span", "", t, "錄揮桿、桿弟、成績，一張一張看"); h("span", "ab-go", a, "›"); }
+/* 最上面一張「使用說明 ›」（使用者 2026-12-16）：給一般球友的使用說明，進 howto.html；沒有 data/about.json 也一樣有 */
+function howCard(host) { const a = h("a", "ab-how", host); a.href = "howto.html"; h("img", "ab-hic", a).src = "app/icon-192.png"; const t = h("span", "ab-ht", a); h("b", "", t, "使用說明"); h("span", "", t, "錄揮桿、桿弟、成績，一張一張看"); h("span", "ab-go", a, "›"); }
