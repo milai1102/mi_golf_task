@@ -1,7 +1,7 @@
 DRAW.roundlist = (sec0, host) => {
   const sec = sec0;
   const WIDE = innerWidth >= 900, nineLab = (a, b) => a === 1 && b === 9 ? "OUT" : a === 10 && b === 18 ? "IN" : `${a}–${b}`;
-  /* 一場的內容：分段切換「成績單｜回顧｜明細｜開球」＋內容。手機是這一場自己的一頁（「場次｜數據｜球場」下面直接是切換列，sticky；第一個頁籤「成績單」＝和列表同一張計分卡，預設），「桿弟 ›」在切換列最右邊（獨立一顆鍵：去另一頁，不是切換內容）；電腦是右欄，右欄最上面另外寫日期和球場、沒有「成績單」（左邊列表就是）；兩邊同一個函式（使用者 2026-12-19：點下去之後直接接那幾顆按鍵，一致性比較高） */
+  /* 一場的內容：分段切換「成績單｜回顧｜明細｜開球」＋內容。手機是這一場自己的一頁（「場次｜統計｜球場」下面直接是切換列，sticky；第一個頁籤「成績單」＝和列表同一張計分卡，預設），「桿弟 ›」在切換列最右邊（獨立一顆鍵：去另一頁，不是切換內容）；電腦是右欄，右欄最上面另外寫日期和球場、沒有「成績單」（左邊列表就是）；兩邊同一個函式（使用者 2026-12-19：點下去之後直接接那幾顆按鍵，一致性比較高） */
   const SHEET = "成績單", TABS = [SHEET, "回顧", "明細", "開球"], LAB = { 成績單: "成績單" }, DEF = () => WIDE ? "回顧" : SHEET;
   const detail = (r, tab0, onTab) => { const row = h("div", "rsegrow"), seg = h("div", "rseg", row), go = h("a", "rgo", row, "桿弟 ›"), panel = h("div", "panel"), bs = {}; let cur = null;
     const items = {}; if (!WIDE) items[SHEET] = p => p.appendChild(sheet(r)); items["回顧"] = p => RVW.draw(r, p, sec.data); items["明細"] = p => p.appendChild(shotsTable(r)); if (r.gps) items["開球"] = p => RMAP.drive(r, p);
