@@ -1,5 +1,5 @@
 # 空拍圖切換（2026-12-19）：沒下載沒有鍵 → 下載（攔截假圖磚）→ 有鍵、預設空拍 → 切插畫 → 重新整理照記住的 → 刪除後鍵消失
-# 用法：aerial.py [dark|light] [寬度] [短名，預設礁溪；沒有任何洞位置的球場（例如中興新村）測「用不到」]（MI_PORT 網頁伺服器埠，MI_OUT 截圖資料夾；MI_SHOTS=1 才存圖）
+# 用法：aerial.py [dark|light] [寬度] [短名，預設礁溪；沒有任何洞位置的球場（例如台豐）測「用不到」]（MI_PORT 網頁伺服器埠，MI_OUT 截圖資料夾；MI_SHOTS=1 才存圖）
 import asyncio, json, sys, os, base64, zlib, struct
 from playwright.async_api import async_playwright
 R0 = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + '/'; PORT = os.environ.get('MI_PORT', '8765')
@@ -30,7 +30,7 @@ async def main():
         s = await pg.evaluate(ST); check("沒下載：沒有切換鍵", not s['btn'], s)
         if os.environ.get('MI_SHOTS'): await pg.screenshot(path=OUT + f"aer_{SH}_{SCH}{W}_ins.png")
         await pg.click(".cad-course"); await pg.wait_for_timeout(500)
-        if SH == '中興新村':
+        if SH == '台豐':
             t = await pg.evaluate("()=>document.querySelector('.cd-aer').textContent"); check("沒有每洞位置的球場：不給下載、寫原因", '用不到' in t and not await pg.locator('.cd-aer-go').count(), t)
             await pg.evaluate("()=>document.querySelector('.cad-sheet .finbar .ok')?.click()"); await pg.wait_for_timeout(300)
             r = await pg.evaluate(f"()=>CD.aerGet('{SH}').then(x=>({{n:x.n,has:CD.hasAer('{SH}')}}))"); check("舊版本下載過的（模擬）", r['has'], r)
