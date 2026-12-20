@@ -1,4 +1,4 @@
-"""重拍「這個網站能做什麼」（reports/howto.html）的截圖：reports/howto/*.jpg。
+"""重拍「使用說明」（reports/howto.html）的截圖：reports/howto/*.jpg。
 畫面改了之後：python3 src/build_report.py → python3 scripts/howto_shots.py → 重建一次網站，打開 howto.html 看過。
 自己在專案根目錄開一個本機網頁伺服器（隨機埠，結束時照 PID 關掉），無頭 Chromium、手機 390 寬、淺色和深色各一套（深色檔名加 _d），
 每張截一個 4:3 的區域（390×292），存成 780×585 的 JPEG（每張 < 150 KB）。

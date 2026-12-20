@@ -1,4 +1,4 @@
-/* 「這個網站能做什麼」：一張卡片一個功能，左右滑（使用者 2026-12-16）。文字在 src/report/howto.py，截圖 scripts/howto_shots.py */
+/* 「使用說明」：一張卡片一個功能，左右滑（使用者 2026-12-16）。文字在 src/report/howto.py，截圖 scripts/howto_shots.py */
 DRAW.howto = (sec, host) => {
   const d = sec.data || {}, cards = d.cards || [], N = cards.length + 2;
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -32,7 +32,7 @@ DRAW.howto = (sec, host) => {
   });
   const cf = slide("ht-faq"); h("h3", "ht-head", cf, "常見問題");
   const dl = h("dl", "ht-qa", cf); (d.faq || []).forEach(([q, a]) => { h("dt", "", dl, q); h("dd", "", dl, a); });
-  const nav = h("div", "ht-nav", box), dots = h("div", "ht-dots", nav), nb = h("a", "ht-back", nav, "‹ 返回"); nb.href = "about.html";
+  const nav = h("div", "ht-nav", box), dots = h("div", "ht-dots", nav), nb = h("a", "bksq", nav); h("b", "", nb, "‹"); h("span", "", nb, "返回"); nb.href = "about.html"; nb.setAttribute("aria-label", "返回");
   const dl2 = slides.map((s, i) => { const b = h("button", "", dots); b.type = "button"; b.setAttribute("aria-label", "第 " + (i + 1) + " 張"); b.addEventListener("click", () => go(i)); return b; });
   let cur = -1;
   const at = () => { const x = track.scrollLeft; let k = 0, bd = 1e9; slides.forEach((s, i) => { const v = Math.abs(s.offsetLeft - track.offsetLeft - x); if (v < bd) { bd = v; k = i; } }); return k; };

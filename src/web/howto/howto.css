@@ -1,6 +1,5 @@
 #howto{background:none;border:0;padding:0;margin-top:4px;box-shadow:none}#howto>h2,#howto>details{display:none}
 .ht{--ac:#17a34a;max-width:1040px;margin:0 auto;padding-top:var(--gap-top)}
-.ht-back{flex:none;display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:0 22px;border-radius:var(--r);border:1px solid var(--border);background:var(--surface);color:var(--ink);text-decoration:none;font-weight:800;font-size:17px}
 .ht-stage{position:relative}
 .ht-track{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;scrollbar-width:none;align-items:stretch;outline:none;-webkit-overflow-scrolling:touch}
 .ht-track::-webkit-scrollbar{display:none}
@@ -39,7 +38,7 @@
 .ht-qa{margin:0}
 .ht-qa dt{margin-top:14px;font-size:16px;font-weight:800;color:var(--ink)}
 .ht-qa dd{overflow-wrap:anywhere;margin:4px 0 0;font-size:15px;line-height:1.6;color:var(--ink2)}
-.ht-nav{position:sticky;bottom:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:4px;padding:8px 2px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(to bottom,transparent,var(--page) 28%)}
+.ht-nav{position:sticky;bottom:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:4px;min-height:96px;padding:8px 100px calc(10px + env(safe-area-inset-bottom)) 2px;background:linear-gradient(to bottom,transparent,var(--page) 28%)}
 .ht-dots{display:flex;gap:2px;flex-wrap:wrap}
 .ht-dots button{width:22px;height:30px;padding:0;border:0;background:none;cursor:pointer;display:flex;align-items:center;justify-content:center}
 .ht-dots button::after{content:"";width:8px;height:8px;border-radius:999px;background:var(--axis);transition:width .2s,background .2s}
@@ -62,5 +61,5 @@
 .ht-head{font-size:28px}.ht-pain{font-size:15px}.ht-solve{font-size:17px}.ht-hi{font-size:16px}.ht-steps li{font-size:16px;padding-left:34px}.ht-steps li::before{width:24px;height:24px;font-size:13px}.ht-tip{font-size:14px}.ht-ont{left:8px;top:8px}
 .ht-icon{width:84px;height:84px;border-radius:20px}.ht-ttl{font-size:32px}.ht-line{font-size:18px}.ht-menu{display:grid;grid-template-columns:1fr 1fr;max-width:760px;gap:10px}.ht-mi{min-height:56px}
 .ht-qa{columns:2;column-gap:40px}.ht-qa dt{break-after:avoid}.ht-qa dd{break-inside:avoid;margin-bottom:6px}
-.ht-nav{position:static;background:none;padding:14px 58px 0;justify-content:center;gap:28px}
+.ht-nav{position:static;background:none;padding:14px 100px 0 58px;min-height:96px;justify-content:center;gap:28px}
 }
