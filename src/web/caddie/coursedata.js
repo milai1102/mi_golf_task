@@ -6,7 +6,7 @@
    ② 有發球台和旗桿、沒有 frame（OSM、看空拍點的）：自己擺一個圖框（旗桿在上、發球台在下）；沒有球洞範圍、球道就照格式的預設推（沿路線的帶子）。
    ③ 沒有位置（或標了「圖未確認」）：退化成示意洞（schHole，標 sch）：發球台在下、旗桿在上一直線，長度＝計分卡碼數，兩側樹林，照樣給建議、能記桿；上場有 GPS 才錨定到真的位置（caddie.js 的 schSync）。
       還沒讀到檔的球場（holder）暫時是整座球場範圍的樣子（unk＋nopos，只記 GPS），讀到之後換成真的。
-   空拍圖不隨網站附帶：「球場▾」面板裡「下載空拍圖」把國土測繪中心的圖磚存在手機，之後這座球場才有照片底圖。 */
+   空拍圖不隨網站附帶：地圖左下角的「空拍」鍵按了還沒下載就當場把國土測繪中心的圖磚存在手機，之後這座球場才有照片底圖。 */
 const CD = (() => {
   const MLAT = 110540, YD = 0.9144, mlon = lat => 111320 * Math.cos(lat * Math.PI / 180), SIZE = 730;
   const IDX = (typeof REPORT !== "undefined" && REPORT.cm) || [], BY = {}; IDX.forEach(x => { BY[x.s] = x; });
@@ -208,7 +208,7 @@ const CD = (() => {
   };
   const aerOK = short => { const x = BY[short]; return !!(x && x.c && TWN(x.c[0], x.c[1])); };
   const aerInfo = short => { const r = AER[short]; return r ? { done: r.n >= r.want, n: r.n, want: r.want, mb: r.bytes / 1048576, t: r.t } : null; };
-  let stop = null; const RUN = { s: null, msg: "" };
+  let stop = null; const RUN = { s: null, pct: 0 };
   /* 下載：一次最多 4 張，只抓還沒有的；斷了可以接著抓（已經存的不重抓） */
   const aerGet = async (short, prog) => {
     await aerInit(); await load(short); const keys = tilesOf(short); if (!keys.length) throw new Error("沒有範圍");
@@ -229,20 +229,9 @@ const CD = (() => {
   const hasAer = short => !!(AER[short] && AER[short].n);
   const zoomOf = z => Math.max(ZS[0], Math.min(ZS[ZS.length - 1], z));
 
-  /* 「球場▾」面板的一列「空拍圖」：下載（約幾 MB）→ 進度、停止 → 已下載・幾 MB・刪除（按兩下） */
-  const aerRow = (pn, C, redraw) => {
-    if (!C) return; const r = h("div", "cbr cd-aer", pn); h("span", "cl", r, "空拍圖"); const g = h("span", "cg", r);
-    if (!aerOK(C.short)) { h("span", "cd-aer-t", g, "臺灣以外的球場沒有"); return; } if (level(C.short) === 0) { h("span", "cd-aer-t", g, "還沒有每一洞的位置，暫時用不到"); if (hasAer(C.short)) { const b = h("button", "cd-aer-del", g, "刪除已下載的"); let arm = 0; b.addEventListener("click", async () => { if (!arm) { arm = 1; b.textContent = "再按一次刪除"; b.classList.add("arm"); setTimeout(() => { arm = 0; b.textContent = "刪除已下載的"; b.classList.remove("arm"); }, 3000); return; } await aerDel(C.short); b.remove(); redraw && redraw(); }); } return; }
-    const paint = () => {
-      g.replaceChildren(); const inf = aerInfo(C.short);
-      if (RUN.s === C.short) { const t = h("span", "cd-aer-t", g, RUN.msg || "下載中…"), b = h("button", "", g, "停止"); b.addEventListener("click", () => { if (stop) stop(); b.disabled = true; }); return t; }
-      if (inf && inf.done) { h("span", "cd-aer-t", g, `已下載・${inf.mb.toFixed(1)} MB`); const b = h("button", "cd-aer-del", g, "刪除"); let arm = 0; b.addEventListener("click", async () => { if (!arm) { arm = 1; b.textContent = "再按一次刪除"; b.classList.add("arm"); setTimeout(() => { arm = 0; b.textContent = "刪除"; b.classList.remove("arm"); }, 3000); return; } await aerDel(C.short); paint(); redraw && redraw(); }); return; }
-      const go = h("button", "cd-aer-go", g, inf ? `接著下載（${inf.n}/${inf.want}）` : "下載空拍圖"), est = h("span", "cd-aer-t", g, "");
-      load(C.short).then(() => { const n = tilesOf(C.short).length; est.textContent = n ? `約 ${Math.max(1, Math.round(n * KB / 1024))} MB・${n} 張` : ""; });
-      go.addEventListener("click", () => { RUN.s = C.short; RUN.msg = "準備中…"; aerGet(C.short, (n, w, b) => { RUN.msg = `下載中 ${n}/${w}・${(b / 1048576).toFixed(1)} MB`; const t = document.querySelector(".cd-aer .cd-aer-t"); if (t && RUN.s === C.short) t.textContent = RUN.msg; }).then(res => { RUN.s = null; paint(); if (res && res.fail && !res.cancel) { const t = g.querySelector(".cd-aer-t"); if (t) t.textContent += `・${res.fail} 張沒抓到，可以再按一次`; } redraw && redraw(); }).catch(e => { RUN.s = null; stop = null; paint(); const t = g.querySelector(".cd-aer-t"); if (t) t.textContent = "下載失敗：" + (e && e.message || "網路"); }); paint(); });
-    };
-    paint();
-  };
+  /* 地圖左下角「空拍」鍵按了還沒下載：當場下載這座球場（prog 回報 0–1、done 回報結果）；再按一次由 aerStop 取消 */
+  const aerStart = (short, prog, done) => { RUN.s = short; RUN.pct = 0; aerGet(short, (n, w) => { RUN.pct = w ? n / w : 0; prog && prog(RUN.pct); }).then(res => { RUN.s = null; done(res); }).catch(e => { RUN.s = null; stop = null; done(null, e); }); };
+  const aerStop = () => { if (stop) stop(); };
 
   /* 啟動：先把全台的球場排好（還沒讀的先放索引），讀上次選的那一座再畫 */
   /* 先同步排好（還沒讀的球場畫「讀取球場…」），讀到之後發 cd-loaded，桿弟重畫那一洞：畫面不等讀檔，localStorage 的選擇也不會被晚到的畫面蓋掉 */
@@ -255,7 +244,7 @@ const CD = (() => {
   };
   /* 沒有位置的洞：右下角畫一條直的示意球道（發球台 → 旗桿，碼數照計分卡），不是真的方向 */
   const schem = H => { const d = h("div", "cd-schem"), sv = el("svg", { viewBox: "0 0 150 30", width: 150, height: 30 }, d); el("line", { x1: 12, y1: 15, x2: 132, y2: 15, stroke: "currentColor", "stroke-width": 6, "stroke-opacity": 0.25, "stroke-linecap": "round" }, sv); el("line", { x1: 12, y1: 15, x2: 132, y2: 15, stroke: "currentColor", "stroke-width": 1.4, "stroke-dasharray": "4 4" }, sv); el("circle", { cx: 12, cy: 15, r: 4, fill: "#fff", stroke: "#111", "stroke-width": 1.2 }, sv); el("line", { x1: 134, y1: 22, x2: 134, y2: 4, stroke: "currentColor", "stroke-width": 1.6 }, sv); el("polygon", { points: "134,4 146,8 134,12", fill: "#ff2d2d" }, sv); h("div", "cd-schem-t", d, `示意・Par ${H.par}${H.yd ? "・" + H.yd + " 碼" : ""}`); return d; };
-  return { schem, parse, toCaddie, holder, px, frameLL, aimLL, schLL, IDX, BY, load, near, pending, inCourse, match, level, boot, aerRow, aerOK, aerInfo, aerGet, aerDel, hasAer, tileHref, zoomOf, tilesOf, loaded: s => !!done[s] };
+  return { schem, parse, toCaddie, holder, px, frameLL, aimLL, schLL, IDX, BY, load, near, pending, inCourse, match, level, boot, aerStart, aerStop, aerRun: RUN, aerOK, aerInfo, aerGet, aerDel, hasAer, tileHref, zoomOf, tilesOf, loaded: s => !!done[s] };
 })();
 if (typeof DRAW !== "undefined" && DRAW.caddie && CD.IDX.length) { const _cad = DRAW.caddie; DRAW.caddie = (sec, host) => { CD.boot(sec); _cad(sec, host); }; }
 if (typeof module !== "undefined") module.exports = CD;

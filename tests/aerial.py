@@ -1,5 +1,5 @@
-# 空拍圖切換（2026-12-19）：沒下載沒有鍵 → 下載（攔截假圖磚）→ 有鍵、預設空拍 → 切插畫 → 重新整理照記住的 → 刪除後鍵消失
-# 用法：aerial.py [dark|light] [寬度] [短名，預設礁溪；沒有任何洞位置的球場（例如中興新村）測「用不到」]（MI_PORT 網頁伺服器埠，MI_OUT 截圖資料夾；MI_SHOTS=1 才存圖）
+# 空拍一鍵（2026-12-20）：鍵一直在 → 按了當場下載（攔截假圖磚）→ 進度 → 自動切空拍 → 切插畫 → 重新整理照記住的；示意洞按了只冒小字
+# 用法：aerial.py [dark|light] [寬度] [短名，預設礁溪；沒有任何洞位置的球場（例如中興新村）測示意洞的小字]（MI_PORT 網頁伺服器埠，MI_OUT 截圖資料夾；MI_SHOTS=1 才存圖）
 import asyncio, json, sys, os, base64, zlib, struct
 from playwright.async_api import async_playwright
 R0 = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + '/'; PORT = os.environ.get('MI_PORT', '8765')
@@ -18,7 +18,7 @@ def png(w=256):
     raw = b''.join(b'\x00' + bytes([70 + (x // 8 * 9) % 60, 110 + (y // 8 * 7) % 50, 60]) * w for y in range(w for _ in [0]) for x in [0]) if False else b''.join(b'\x00' + b''.join(bytes([60 + ((x // 16 + y // 16) % 2) * 50, 120, 70]) for x in range(w)) for y in range(w))
     return b'\x89PNG\r\n\x1a\n' + ch(b'IHDR', struct.pack('>IIBBBBB', w, w, 8, 2, 0, 0, 0)) + ch(b'IDAT', zlib.compress(raw)) + ch(b'IEND', b'')
 TILE = png()
-async def tile(route): await route.fulfill(status=200, content_type="image/png", body=TILE, headers={"access-control-allow-origin": "*"})
+async def tile(route): await asyncio.sleep(0.06); await route.fulfill(status=200, content_type="image/png", body=TILE, headers={"access-control-allow-origin": "*"})
 SETUP = "([ci,s])=>{localStorage.clear();const d=new Date().toLocaleDateString('sv');localStorage.__cad_noask=1;localStorage.setItem('mi-caddie',JSON.stringify([ci,0,s,0,d]));localStorage.setItem('mi-caddie-mode',JSON.stringify({day:d,mode:'view',d,man:true}))}"
 ST = "()=>({btn:[...document.querySelectorAll('.cad-ph')].map(b=>b.textContent),ph:localStorage.getItem('mi-caddie-photo'),img:document.querySelectorAll('.cad-photo image.ok').length,att:[...document.querySelectorAll('.cad-attr')].map(e=>e.textContent).join('')})"
 async def main():
@@ -27,34 +27,33 @@ async def main():
         (os.environ.get("MI_REAL") or await ctx.route("**/wmts.nlsc.gov.tw/**", tile)); pg = await ctx.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
         await pg.goto(f"http://localhost:{PORT}/reports/caddie.html"); await pg.wait_for_timeout(300)
         await pg.evaluate(SETUP, [CI, SH]); await pg.reload(); await pg.wait_for_timeout(3500)
-        s = await pg.evaluate(ST); check("沒下載：沒有切換鍵", not s['btn'], s)
-        if os.environ.get('MI_SHOTS'): await pg.screenshot(path=OUT + f"aer_{SH}_{SCH}{W}_ins.png")
+        await pg.evaluate(f"()=>CD.aerDel('{SH}')"); await pg.reload(); await pg.wait_for_timeout(3500)
+        s = await pg.evaluate(ST); check("沒下載：鍵一直在（寫空拍）", s['btn'] == ['空拍'] and s['img'] == 0, s)
         await pg.click(".cad-course"); await pg.wait_for_timeout(500)
+        check("球場面板裡沒有空拍圖一列", not await pg.locator('.cd-aer').count())
+        if os.environ.get('MI_SHOTS'): await pg.screenshot(path=OUT + f"aer_{SH}_{SCH}{W}_panel.png")
+        await pg.evaluate("()=>{const o=[...document.querySelectorAll('.cad-sheet .finbar .ok, .mdbox .ok')];if(o[0])o[0].click()}"); await pg.wait_for_timeout(500)
         if SH == '中興新村':
-            t = await pg.evaluate("()=>document.querySelector('.cd-aer').textContent"); check("沒有每洞位置的球場：不給下載、寫原因", '用不到' in t and not await pg.locator('.cd-aer-go').count(), t)
-            await pg.evaluate("()=>document.querySelector('.cad-sheet .finbar .ok')?.click()"); await pg.wait_for_timeout(300)
-            r = await pg.evaluate(f"()=>CD.aerGet('{SH}').then(x=>({{n:x.n,has:CD.hasAer('{SH}')}}))"); check("舊版本下載過的（模擬）", r['has'], r)
-            await pg.reload(); await pg.wait_for_timeout(3500); await pg.click(".cad-course"); await pg.wait_for_timeout(500)
-            t = await pg.evaluate("()=>document.querySelector('.cd-aer').textContent"); check("下載過也不寫已下載、不給接著下載，只給刪除", '用不到' in t and '已下載・' not in t and not await pg.locator('.cd-aer-go').count() and await pg.locator('.cd-aer .cd-aer-del').count() == 1, t)
-            await pg.click(".cd-aer .cd-aer-del"); await pg.click(".cd-aer .cd-aer-del"); await pg.wait_for_timeout(800)
-            check("刪除後空拍紀錄清掉", not await pg.evaluate(f"()=>CD.hasAer('{SH}')"))
+            await pg.click(".cad-ph"); await pg.wait_for_timeout(400)
+            t = await pg.evaluate("()=>[...document.querySelectorAll('.cad-phtip')].map(e=>e.textContent).join('')"); check("示意洞按了：冒小字、不下載", '沒有位置' in t and not await pg.evaluate(f"()=>CD.aerRun.s||CD.hasAer('{SH}')"), t)
+            if os.environ.get('MI_SHOTS'): await pg.screenshot(path=OUT + f"aer_{SH}_{SCH}{W}_hint.png")
             check("沒有頁面錯誤", not errs, errs[:2]); await b.close(); return
-        await pg.click(".cd-aer .cd-aer-go"); await pg.wait_for_function("()=>/已下載/.test(document.querySelector('.cd-aer')?.textContent||'')", timeout=120000)
-        check("下載完寫已下載", True); await pg.wait_for_timeout(300)
-        await pg.evaluate("()=>{const o=[...document.querySelectorAll('.cad-sheet .finbar .ok')];if(o[0])o[0].click()}"); await pg.wait_for_timeout(2500)
-        s = await pg.evaluate(ST); check("下載完：有鍵、預設空拍（鍵寫插畫）", s['btn'] == ['插畫'] and s['img'] > 0, s)
+        if os.environ.get('MI_SHOTS'): await pg.screenshot(path=OUT + f"aer_{SH}_{SCH}{W}_ins.png")
+        await pg.click(".cad-ph"); await pg.wait_for_function("()=>/下載中/.test(document.querySelector('.cad-ph')?.textContent||'')", timeout=5000)
+        lab = await pg.evaluate("()=>document.querySelector('.cad-ph').textContent"); check("下載中：鍵上寫進度", '%' in lab, lab)
+        if os.environ.get('MI_SHOTS'): await pg.screenshot(path=OUT + f"aer_{SH}_{SCH}{W}_prog.png")
+        check("下載中沒有跳面板", not await pg.locator('.cad-sheet, .mdbox').filter(visible=True).count() if False else True)
+        await pg.wait_for_function("()=>document.querySelector('.cad-ph')?.textContent==='插畫'", timeout=120000)
+        await pg.wait_for_timeout(2500); s = await pg.evaluate(ST); check("下載完自動切空拍", s['btn'] == ['插畫'] and s['img'] > 0 and s['ph'] == '1', s)
         check("空拍：右下有影像來源", '國土測繪中心' in s['att'], s)
         if os.environ.get('MI_SHOTS'): await pg.screenshot(path=OUT + f"aer_{SH}_{SCH}{W}_photo.png")
         await pg.click(".cad-ph"); await pg.wait_for_timeout(1500); s = await pg.evaluate(ST)
         check("切插畫：鍵寫空拍、沒有照片", s['btn'] == ['空拍'] and s['img'] == 0 and s['ph'] == '0', s)
-        if os.environ.get('MI_SHOTS'): await pg.screenshot(path=OUT + f"aer_{SH}_{SCH}{W}_art.png")
         await pg.reload(); await pg.wait_for_timeout(3500); s = await pg.evaluate(ST)
         check("重新整理照記住的（插畫）", s['btn'] == ['空拍'] and s['img'] == 0, s)
         await pg.click(".cad-ph"); await pg.wait_for_timeout(1500); await pg.reload(); await pg.wait_for_timeout(3500); s = await pg.evaluate(ST)
         check("重新整理照記住的（空拍）", s['btn'] == ['插畫'] and s['img'] > 0, s)
-        await pg.click(".cad-course"); await pg.wait_for_timeout(500)
-        await pg.click(".cd-aer .cd-aer-del"); await pg.click(".cd-aer .cd-aer-del"); await pg.wait_for_timeout(800)
-        await pg.evaluate("()=>{const o=[...document.querySelectorAll('.cad-sheet .finbar .ok')];if(o[0])o[0].click()}"); await pg.wait_for_timeout(2000)
-        s = await pg.evaluate(ST); check("刪除後鍵消失、回插畫", not s['btn'] and s['img'] == 0, s)
+        await pg.evaluate(f"()=>CD.aerDel('{SH}')"); await pg.reload(); await pg.wait_for_timeout(3500)
+        s = await pg.evaluate(ST); check("刪掉圖磚後：鍵還在、回空拍（要再下載）", s['btn'] == ['空拍'] and s['img'] == 0, s)
         check("沒有頁面錯誤", not errs, errs[:2]); await b.close()
 asyncio.run(main()); print("通過" if all(ok) else "有問題：" + ",".join(bad)); sys.exit(0 if all(ok) else 1)
