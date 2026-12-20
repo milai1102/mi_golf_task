@@ -1,4 +1,4 @@
-# 開始推桿（使用者 2026-12-20）：果嶺上按＋預選「開始推桿」，確認後記下推桿的起點（不是一桿）、圖上有記號和碼數、記成績面板寫第一推幾碼、點記號可移除
+# 開始推桿（使用者 2026-12-20）：按＋點「果嶺」（不自動預選），確認後記下推桿的起點（不是一桿）、圖上有記號和碼數、記成績面板寫第一推幾碼、點記號可移除
 # 用法：puttpt.py [dark|light] [寬度]　環境變數 MI_PORT（預設 8904）。截圖在 /tmp/golf_tests/puttpt_*
 import asyncio, json, sys, os, math, socket
 from playwright.async_api import async_playwright
@@ -37,12 +37,15 @@ async def main():
         h0 = await hole(); check("記了兩桿、還沒有開始推桿", len(h0['s']) == 2 and not h0.get('pp'), h0)
         # 球道上按＋：不預選開始推桿，但有這顆鍵
         await at(pt(H, 0.8)); await pg.click(".cad-add"); await pg.wait_for_timeout(500)
-        check("球道上：有「開始推桿」鍵、沒有預選", await pg.locator(".cad-sheet .ppbtn").count() == 1 and await pg.locator(".cad-sheet .ppbtn.on").count() == 0)
+        check("球道上：球位有「果嶺」格、沒有預選", await pg.locator(".cad-sheet .lies:not(.p2) button[data-l=G]").count() == 1 and await pg.locator(".cad-sheet .lies:not(.p2) button[data-l=G].on").count() == 0)
+        await pg.screenshot(path=O + "panel2.png")
         await pg.locator(".cad-sheet .finbar .cxl").click(); await pg.wait_for_timeout(300)
-        # 果嶺上按＋：預選開始推桿
+        # 果嶺上按＋：不自動選果嶺（果嶺邊可能還是切；使用者 2026-12-20），自己點果嶺
         await at(H['pin']); await pg.click(".cad-add"); await pg.wait_for_timeout(500)
-        check("果嶺上：預選開始推桿", await pg.locator(".cad-sheet .ppbtn.on").count() == 1 and await pg.locator(".cad-sheet .box.pp").count() == 1)
-        check("開始推桿時沒有球桿格", not await pg.locator(".cad-sheet .clubs3").first.is_visible())
+        check("果嶺上：不預選果嶺、確認鍵寫「確認」", await pg.locator(".cad-sheet .lies:not(.p2) button[data-l=G].on").count() == 0 and (await pg.locator(".cad-sheet .finbar .ok").text_content()).strip() == "確認")
+        await pg.locator(".cad-sheet .lies:not(.p2) button[data-l=G]").click(); await pg.wait_for_timeout(300)
+        check("點果嶺：確認鍵變「開始推桿」", await pg.locator(".cad-sheet .box.pp").count() == 1 and (await pg.locator(".cad-sheet .finbar .ok").text_content()).strip() == "開始推桿")
+        check("開始推桿時結果、球桿列收起來", not await pg.locator(".cad-sheet .lies.p2").is_visible() and not await pg.locator(".cad-sheet .clubs3").is_visible())
         await pg.screenshot(path=O + "panel.png")
         await pg.locator(".cad-sheet .finbar .ok").click(); await pg.wait_for_timeout(600)
         h1 = await hole(); pp = h1.get('pp')
@@ -52,7 +55,7 @@ async def main():
         await at(pt(H, 0.9, 12)); await pg.wait_for_timeout(1500); await pg.screenshot(path=O + "map.png")
         # 再按＋：預選回到切桿，鍵上寫「改成這個位置」
         await pg.click(".cad-add"); await pg.wait_for_timeout(500)
-        check("已經有推桿起點：不預選、鍵上寫改成這個位置", await pg.locator(".cad-sheet .ppbtn.on").count() == 0 and "改成這個位置" in await pg.locator(".cad-sheet .ppbtn").inner_text())
+        check("已經有推桿起點：不預選", await pg.locator(".cad-sheet .lies:not(.p2) button[data-l=G].on").count() == 0)
         await pg.locator(".cad-sheet .finbar .cxl").click(); await pg.wait_for_timeout(300)
         h2 = await hole(); check("取消：桿數不變、推桿起點還在", len(h2['s']) == 2 and h2.get('pp'), h2)
         # 記成績面板
@@ -75,10 +78,12 @@ async def main():
             h3 = await hole(); check("移除後沒有推桿起點、桿數不變", not h3.get('pp') and len(h3['s']) == 2, h3)
         # 記好成績之後（✎ 改成績）也能補推桿起點：人離旗桿有真的距離
         await at(pt(H, 0.5)); await pg.click(".cad-add"); await pg.wait_for_timeout(400)
-        pre = await pg.locator(".cad-sheet .hd b").first.inner_text(); await pg.locator(".cad-sheet .ppbtn").click(); await pg.wait_for_timeout(200)
-        sel = await pg.locator(".cad-sheet .hd b").first.inner_text(); await pg.locator(".cad-sheet .ppbtn").click(); await pg.wait_for_timeout(200)
+        pre = await pg.locator(".cad-sheet .hd b").first.inner_text(); await pg.locator(".cad-sheet .lies:not(.p2) button[data-l=G]").click(); await pg.wait_for_timeout(200)
+        chk1 = not await pg.locator(".cad-sheet .lies.p2").is_visible()
+        sel = await pg.locator(".cad-sheet .hd b").first.inner_text(); await pg.locator(".cad-sheet .lies:not(.p2) button[data-l=G]").click(); await pg.wait_for_timeout(200)
+        chk2 = await pg.locator(".cad-sheet .lies:not(.p2) button[data-l=G].on").count() == 0 and await pg.locator(".cad-sheet .lies.p2").is_visible() and await pg.locator(".cad-sheet .clubs3").is_visible()
         back = await pg.locator(".cad-sheet .hd b").first.inner_text()
-        check("面板標題：選到開始推桿寫「開始推桿」，取消選取變回第 N 桿", sel == "開始推桿" and back == pre and pre.startswith("第"), (pre, sel, back))
+        check("面板標題：選到開始推桿寫「開始推桿」，取消選取變回第 N 桿", chk1 and chk2 and sel == "開始推桿" and back == pre and pre.startswith("第"), (pre, sel, back))
         await pg.locator(".cad-sheet .finbar .cxl").click(); await pg.wait_for_timeout(300)
         await at(pt(H, 0.93, 6)); await pg.click(".cad-finb"); await pg.wait_for_timeout(400)
         await pg.locator('.cad-sheet .nums').nth(0).locator('button', has_text="2").first.click(); await pg.wait_for_timeout(200)

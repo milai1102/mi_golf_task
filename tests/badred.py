@@ -45,7 +45,7 @@ async def main():
         if HOLE == 3:
             check("第 2 桿打壞、第 3、4 桿切不上：圈是紅的", [c[1] for c in circ if c[0] in (2, 3, 4)] == ["#e5252a"] * 3 and [c[2] for c in circ if c[0] in (2, 3, 4)] == ["mis", "chip", "chip"], circ)
             check("第 1、5 桿正常、白圈", [c[1] for c in circ if c[0] in (1, 5)] == ["#fff"] * 2, circ)
-            check("右下第 2、3、4 行紅字、其他不是", [r[0] for r in rows] == [False, True, True, True, False], rows)
+            check("右下第 2、3、4 行紅字、其他不是", [r[0] for r in rows if "果嶺" not in r[1]] == [False, True, True, True, False], rows)
         if HOLE == 10:
             nz = await pg.evaluate("()=>[...document.querySelectorAll('.cad-map svg text.cad-hzt')].map(t=>t.textContent)")
             check("第 10 洞第 2 桿下水：紅圈、圖上紅字「下水」", [c[2] for c in circ if c[0] == 2] == ["pen"] and nz == ["下水"], (circ, nz))
