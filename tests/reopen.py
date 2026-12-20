@@ -180,9 +180,9 @@ async def main():
         import urllib.parse
         await pg.click('.cad-back'); await pg.wait_for_timeout(800)
         u = await pg.evaluate("()=>location.pathname.split('/').pop()+location.hash")
-        check("(f) 「‹ 成績」回到 index.html#r=日期|球場|回顧（場次明細自己的一頁）", u.startswith("index.html#r=") and urllib.parse.unquote(u) == "index.html#r=%s|楊梅|回顧" % d6 and "%7C" in u, u)
-        await pg.wait_for_timeout(1200); lp = await pg.evaluate("()=>[!!document.querySelector('.rpage'),document.querySelector('.rseg .on')&&document.querySelector('.rseg .on').textContent,decodeURIComponent(location.hash)]")
-        check("(f) 落在場次自己的一頁、頁籤是「回顧」、是這一場", lp[0] and lp[1] == "回顧" and "楊梅" in lp[2], lp)
+        check("(f) 「‹ 成績」回到 index.html#r=日期|球場|回顧（場次列表裡那一場展開）", u.startswith("index.html#r=") and urllib.parse.unquote(u) in ("index.html#r=%s|楊梅|回顧" % d6, "index.html#r=%s|楊梅" % d6) and "%7C" in u, u)
+        await pg.wait_for_timeout(1200); lp = await pg.evaluate("()=>[!!document.querySelector('.rcard.on+.rinl'),document.querySelector('.rseg .on')&&document.querySelector('.rseg .on').textContent,decodeURIComponent(location.hash)]")
+        check("(f) 落在場次列表、那一場展開、頁籤是「回顧」、是這一場", lp[0] and lp[1] == "回顧" and "楊梅" in lp[2], lp)
         check("(f) 沒有 JS 錯誤", not errs, errs); await ctx.close()
         await b.close()
     print("全部通過" if all(ok) else f"有 {ok.count(False)} 項沒過")
