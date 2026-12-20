@@ -199,7 +199,7 @@ html body .ptabs a,html body .rsub a{font-size:16px;font-weight:700}html body .p
 .bksq b{font-size:36px;font-weight:700;line-height:.9}.bksq span{font-size:18px;font-weight:800;line-height:1.1}
 .bksq-pad{height:calc(104px + env(safe-area-inset-bottom))}
 .bksq.bksq-in{position:absolute;right:8px;bottom:8px;z-index:6;box-shadow:0 2px 8px rgba(0,0,0,.35)}
-@media(max-width:640px){html.has-back .cad-map>.cad-finb{bottom:108px}html.has-back .cad-map.hasfin .hud.br{bottom:204px;max-height:calc(100% - 272px)}html.has-back .cad-map:not(.hasfin) .hud.br{bottom:108px}}
+.hud.br .r.fput{border-top:1px solid rgba(255,255,255,.3);cursor:default}
 
 .cad-top .cad-course.lock{opacity:.6;cursor:default}
 .cad-ctip{position:fixed;z-index:40;max-width:250px;background:rgba(20,40,16,.94);color:#fff;font-size:14px;font-weight:700;line-height:1.35;padding:7px 10px;border-radius:var(--r);box-shadow:0 2px 8px rgba(0,0,0,.35);pointer-events:none;transition:opacity .4s}.cad-ctip.out{opacity:0}

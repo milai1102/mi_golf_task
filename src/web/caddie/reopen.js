@@ -144,8 +144,8 @@ const REOPEN = (() => {
       if (has) { keep = pend; sessionStorage.removeItem("mi-back-from"); } else if (nav === "reload" || nav === "back_forward") keep = sessionStorage.getItem("mi-cad-back"); else sessionStorage.removeItem("mi-back-from");
       if (keep && /^[\w.-]+\.html#r=/.test(keep)) sessionStorage.setItem("mi-cad-back", keep); else { keep = null; sessionStorage.removeItem("mi-cad-back"); } } catch (e) { keep = null; }
     return keep; };
-  const backBtn = url => { if (!url) return; const a = document.createElement("a"); a.className = "bksq bksq-in"; a.href = url; a.setAttribute("aria-label", "返回成績"); const i = document.createElement("b"); i.textContent = "‹"; const t = document.createElement("span"); t.textContent = "返回"; a.append(i, t);
-    document.documentElement.classList.add("has-back"); const put = () => { const mb = document.querySelector(".cad-map"); if (mb && a.parentNode !== mb) mb.appendChild(a); }; put(); setInterval(put, 400); };
-  if (typeof DRAW !== "undefined" && DRAW.caddie) { const _prev = DRAW.caddie; DRAW.caddie = (sec, host) => { const bu = backInit(); try { api.last = run(sec); } catch (e) { api.last = null; } _prev(sec, host); backBtn(bu); }; }
+  const backBtn = url => { if (!url) return; const a = document.createElement("a"); a.className = "bksq"; a.href = url; a.setAttribute("aria-label", "返回成績"); const i = document.createElement("b"); i.textContent = "‹"; const t = document.createElement("span"); t.textContent = "返回"; a.append(i, t);
+    document.documentElement.classList.add("has-back"); if (!a.parentNode) { document.body.appendChild(a); const pd = document.createElement("div"); pd.className = "bksq-pad"; document.body.appendChild(pd); dispatchEvent(new Event("resize")); } };
+  if (typeof DRAW !== "undefined" && DRAW.caddie) { const _prev = DRAW.caddie; DRAW.caddie = (sec, host) => { const bu = backInit(); if (bu) document.documentElement.classList.add("has-back"); try { api.last = run(sec); } catch (e) { api.last = null; } _prev(sec, host); backBtn(bu); }; }
   return api;
 })();
