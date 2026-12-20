@@ -102,7 +102,7 @@ const REOPEN = (() => {
     const L = E.layouts[li] || E.layouts[0];
     const tod = todayStr(), s10 = 1;
     put(K.sel, [ci, li, short, hi, tod, L.cid, L.holes[hi] ? L.holes[hi].h : null]);
-    put(K.start, { day: tod, sh: short, j: li, s: s10 }); put(K.combo, { day: tod, sh: short, f: li, b: js.length > 1 ? js[1] : null });
+    put(K.start, { day: tod, sh: short, j: js.length ? js[0] : li, s: s10 }); put(K.combo, { day: tod, sh: short, f: js.length ? js[0] : li, b: js.length > 1 ? js[1] : null });
     put(K.mode, { day: tod, mode, d: date, man: true, onc: false, k: kind === "add" ? "add" : "past" });
     return { ok: 1, msg: miss ? `有 ${miss} 洞對不上這座球場的分區，沒有放進來` : "" }; };
 

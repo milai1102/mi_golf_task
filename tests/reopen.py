@@ -191,6 +191,9 @@ async def main():
         await pg.locator(".mdbox button.ok, .mdbox .ok").first.click(); await pg.wait_for_timeout(5000)
         st = await pg.evaluate("()=>({last:REOPEN.last,mode:document.querySelector('.cad-mode').textContent,hole:document.querySelector('.cad-hole').textContent.replace(/\\s+/g,''),n:Object.keys((JSON.parse(localStorage.getItem('mi-caddie-avview')||'{}').holes)||{}).length})")
         check("(h) 過去的比賽選 11/20 斑芝花：18 洞、第 1 洞、左上角寫 11/20", st["n"] == 18 and st["hole"].startswith("第1洞") and "11/20" in st["mode"].replace(" ", ""), st)
+        q = await pg.evaluate("()=>({ps:new Set(JSON.parse(localStorage.getItem('mi-caddie-avview')).holes['斑芝花|0|1'].s.map(z=>z.p.join())).size,add:document.querySelector('.cad-add').textContent.replace(/\\s+/g,''),full:document.querySelectorAll('.rsc9').length,combo:[...document.querySelectorAll('.cad-seg button')].map(x=>x.textContent)})")
+        check("(h) 沒有位置的桿照 GPS 放到圖上（不是都在原地）", q["ps"] >= 3, q)
+        check("(h) 過去的比賽：不寫「重新規劃」、是完整計分卡（兩個九洞）、青山｜綠水兩個鍵", "重新規劃" not in q["add"] and q["full"] == 2 and q["combo"] == ["青山", "綠水"], q)
         await pg.screenshot(path=O + "h_past_open.png"); shots.append("h_past_open")
         # (h4) 全部有 ~ 的場次（所有多分區球場）：打開都沒有「對不上」、每洞都放進來
         bad = []
