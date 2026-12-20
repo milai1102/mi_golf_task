@@ -28,7 +28,7 @@ async def main():
         snap = lambda: pg.evaluate("()=>{const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);o[k]=localStorage.getItem(k)}return o}")
         await pg.goto(BASE + "caddie.html#open=" + d5 + "|楊梅"); await pg.wait_for_selector(".cad-course"); await pg.wait_for_timeout(2500)
         before = await snap()
-        check("從成績打開：有「‹ 成績」", await pg.evaluate("()=>{const b=document.querySelector('.cad-back');return !!b&&!b.hidden&&b.offsetParent!==null}"))
+        check("從成績打開：沒有「‹ 成績」", await pg.evaluate("()=>!document.querySelector('.cad-back, .cad-subrow')"))
         md = f"{int(d5[5:7])}/{int(d5[8:])}"
         check("從成績打開＝過去的比賽：左上角「M/D」", (await pg.inner_text(".cad-mode")).strip() == f"{md}", await pg.inner_text(".cad-mode"))
         await pg.click(".cad-mode"); await pg.wait_for_selector(".cad-sheet .md-pick"); await pg.wait_for_timeout(300); await pg.screenshot(path=O + "panel.png")
