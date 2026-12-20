@@ -582,3 +582,39 @@
 .sw-lbar button.sw-ldl:disabled{opacity:1;color:var(--muted)}
 .sw-lbar button.sw-ldl.sure{background:#dc2626;color:#fff;border-color:#dc2626!important}
 .sw-lib{padding-bottom:120px}
+/* 「選取」在最上面標題那一列的右邊，小的外框鍵（使用者 2026-12-20：左下、右下各一顆看起來很奇怪，暫存區那一排一直都在）；選取時變「取消」，右下角的返回換成「刪除（N）」，畫面底下永遠只有一顆浮動鍵 */
+.sw-lhd{display:grid;grid-template-columns:1fr auto 1fr;align-items:center}
+.sw-lhd>b{grid-column:2}
+.sw-lhd .sw-lsel{grid-column:3;justify-self:end;height:36px;padding:0 14px;border-radius:var(--r);border:1.5px solid var(--border);background:var(--surface);color:var(--ink);font:inherit;font-size:15px;font-weight:700;cursor:pointer;touch-action:manipulation}
+.sw-lhd .sw-lsel:disabled{opacity:.4}
+.sw-lib.sel .sw-lhd .sw-lsel{border-color:var(--acc);color:var(--acc-txt)}
+.sw-lbar button.sw-ldl{margin-left:auto}
+.sw-lbar button.bksq{margin-left:auto}
+/* 選取時「刪除（N）」也在標題那一列（左邊），返回一律留在右下角（使用者 2026-12-20：返回一定都在右下角） */
+.sw-lhd .sw-ldl{grid-column:1;grid-row:1;justify-self:start;height:36px;padding:0 12px;margin:0;border-radius:var(--r);border:1.5px solid #dc2626!important;background:transparent;color:#dc2626;font:inherit;font-size:15px;font-weight:700;white-space:nowrap;cursor:pointer;box-shadow:none}
+.sw-lhd .sw-ldl:disabled{opacity:.4}
+.sw-lhd .sw-ldl.sure{background:#dc2626;color:#fff}
+.sw-lhd .sw-ldl[hidden]{display:none}
+.sw-lhd>b{grid-row:1}.sw-lhd .sw-lsel{grid-row:1}
+/* 選取時「刪除（N）」浮在下方正中間（使用者 2026-12-20：要刪除就浮動在下方），返回照舊在右下角 */
+.sw-lbar button.sw-ldl{position:absolute;left:50%;bottom:calc(12px + env(safe-area-inset-bottom,0px) + 16px);transform:translateX(-50%);margin:0;flex-direction:row;gap:6px;width:auto;min-width:0;height:56px;padding:0 20px;border-radius:var(--r);border:1.5px solid #dc2626!important;background:var(--surface);color:#dc2626;font-size:16px;font-weight:800;box-shadow:0 2px 10px rgba(0,0,0,.22)}
+.sw-lbar button.sw-ldl span{font-size:16px;font-weight:800}
+.sw-lbar button.sw-ldl svg{width:22px;height:22px}
+.sw-lbar button.sw-ldl:disabled{opacity:1;color:var(--muted);border-color:var(--border)!important}
+.sw-lbar button.sw-ldl.sure{background:#dc2626;color:#fff}
+@media (max-width:380px){.sw-lbar button.sw-ldl{left:calc(50% - 30px);padding:0 14px}}
+/* 刪除改成實心紅底白字，和返回同高、底對齊，撐滿返回左邊（使用者 2026-12-20：大小很奇怪，刪除要用醒目的紅色） */
+.sw-lbar button.sw-ldl{left:max(12px,env(safe-area-inset-left));right:calc(max(12px,env(safe-area-inset-right)) + 98px);bottom:calc(12px + env(safe-area-inset-bottom,0px));transform:none;height:88px;padding:0 12px;gap:8px;border:0!important;background:#dc2626;color:#fff;font-size:18px;box-shadow:0 2px 10px rgba(0,0,0,.25)}
+.sw-lbar button.sw-ldl span{font-size:18px;font-weight:800}
+.sw-lbar button.sw-ldl svg{width:26px;height:26px}
+.sw-lbar button.sw-ldl:disabled{opacity:.45;color:#fff;background:#dc2626}
+.sw-lbar button.sw-ldl.sure{background:#991b1b;color:#fff}
+@media (max-width:380px){.sw-lbar button.sw-ldl{left:max(12px,env(safe-area-inset-left));padding:0 10px}}
+@media (min-width:760px){.sw-lbar button.sw-ldl{left:50%;right:auto;transform:translateX(-50%);width:320px}}
+/* 刪除＝和返回一模一樣大小的方鍵、紅底白字，緊貼在返回左邊（使用者 2026-12-20：整條紅色太顯眼） */
+
+.sw-lbar button.sw-ldl{left:auto;right:calc(max(12px,env(safe-area-inset-right)) + 98px);width:88px;height:88px;padding:0;flex-direction:column;gap:4px;border-radius:var(--r);font-size:15px;transform:none}
+.sw-lbar button.sw-ldl span{font-size:15px;font-weight:800}
+.sw-lbar button.sw-ldl svg{width:26px;height:26px}
+.sw-lbar button.sw-ldl.sure span{font-size:13px;white-space:normal;text-align:center;line-height:1.15}
+@media (min-width:760px){.sw-lbar button.sw-ldl{left:auto;width:88px;transform:none}}
