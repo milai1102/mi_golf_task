@@ -162,6 +162,45 @@ async def main():
         st = await pg.evaluate("()=>({sel:JSON.parse(localStorage.getItem('mi-caddie')),hole:document.querySelector('.cad-hole').textContent.replace(/\\s+/g,'')})")
         check("(g) 帶分區名和洞號：停在第 7 洞", st["sel"][6] == 7 and st["sel"][3] == 6 and st["hole"].startswith("第7洞"), st)
         check("(g) 沒有 JS 錯誤", not errs, errs); await ctx.close()
+        # ---------- (h) 用作者的資料當範例：三個九洞的球場（斑芝花 11/20、Mountain＋Lake）每一條路都打得開（使用者 2026-12-20：點進去看不到內容）----------
+        # 原因：場次檔的分區名是 Garmin 的英文（Bombax … ~ Mountain），球場資料裡是中文（青山），對不上就「18 洞對不上」、一洞都沒放進來
+        ctx, pg, errs = await new_ctx(b)
+        await pg.goto(BASE + "index.html"); await pg.evaluate("()=>{localStorage.clear();localStorage.__cad_noask=1}"); await pg.reload(); await pg.wait_for_timeout(500)
+        await pg.locator(".lfirst .lfc button.go").click(); await pg.wait_for_url("**/index.html", timeout=15000); await pg.wait_for_timeout(1500)
+        AVJ = json.load(open(R0 + 'reports/author_data.json', encoding='utf-8'))
+        multi = [x for x in AVJ['rounds'] if len({h[2] for h in x['h']}) >= 2 or '~' in (x['h'][0][2] if x['h'] else '')]
+        # (h1) 路 (a)：成績的回顧點一洞（帶英文分區名和洞號）、「桿弟 ›」；斑芝花 Lake 第 3 洞
+        await pg.goto("about:blank"); await pg.goto(BASE + "caddie.html#open=" + __import__('urllib.parse').parse.quote("2026-11-20|斑芝花|Bombax Golf Country Club ~ Lake|3", safe="")); await pg.wait_for_timeout(4500)
+        st = await pg.evaluate("()=>({sel:JSON.parse(localStorage.getItem('mi-caddie')),av:JSON.parse(localStorage.getItem('mi-caddie-avview')||'{}'),last:REOPEN.last,hole:document.querySelector('.cad-hole').textContent.replace(/\\s+/g,''),area:document.querySelector('.cad-course').textContent})")
+        ks = sorted((st["av"].get("holes") or {}).keys())
+        check("(h) 斑芝花 Lake 第 3 洞：沒有「對不上」、18 洞都放進來", st["last"]["ok"] and not st["last"]["msg"] and len(ks) == 18, (st["last"], len(ks)))
+        check("(h) 斑芝花：Mountain＝分區 0、Lake＝分區 1，各 9 洞", sum(k.startswith("斑芝花|0|") for k in ks) == 9 and sum(k.startswith("斑芝花|1|") for k in ks) == 9, ks)
+        check("(h) 停在綠水（分區 1）第 3 洞", st["sel"][1] == 1 and st["sel"][3] == 2 and st["hole"].startswith("第3洞"), st)
+        await pg.screenshot(path=O + "h_lake3.png"); shots.append("h_lake3")
+        # (h2) 路 (a) 預設：只帶日期和球場，從第一個打的分區（青山）第 1 洞
+        await pg.goto("about:blank"); await pg.goto(BASE + "caddie.html#open=2026-11-20%7C%E6%96%91%E8%8A%9D%E8%8A%B1"); await pg.wait_for_timeout(4500)
+        st = await pg.evaluate("()=>({sel:JSON.parse(localStorage.getItem('mi-caddie')),hole:document.querySelector('.cad-hole').textContent.replace(/\\s+/g,''),n:document.querySelectorAll('.cad-shot,.cad-pin').length})")
+        check("(h) 斑芝花 11/20：第 1 洞、青山", st["sel"][1] == 0 and st["sel"][3] == 0 and st["hole"].startswith("第1洞"), st)
+        await pg.screenshot(path=O + "h_first.png"); shots.append("h_first")
+        # (h3) 路 (b)：桿弟左上角 → 過去的比賽 → 11/20 斑芝花 → 確認
+        await pg.goto(BASE + "caddie.html"); await pg.wait_for_timeout(3500)
+        await pg.click(".cad-mode"); await pg.wait_for_timeout(300)
+        await pg.locator(".mdbox button:has-text('過去的比賽')").first.click(); await pg.wait_for_timeout(300)
+        await pg.locator(".md-prow:has-text('斑芝花')").filter(has_text="11/20").first.click(); await pg.wait_for_timeout(200)
+        await pg.screenshot(path=O + "h_past.png"); shots.append("h_past")
+        await pg.locator(".mdbox button.ok, .mdbox .ok").first.click(); await pg.wait_for_timeout(5000)
+        st = await pg.evaluate("()=>({last:REOPEN.last,mode:document.querySelector('.cad-mode').textContent,hole:document.querySelector('.cad-hole').textContent.replace(/\\s+/g,''),n:Object.keys((JSON.parse(localStorage.getItem('mi-caddie-avview')||'{}').holes)||{}).length})")
+        check("(h) 過去的比賽選 11/20 斑芝花：18 洞、第 1 洞、左上角寫 11/20", st["n"] == 18 and st["hole"].startswith("第1洞") and "11/20" in st["mode"].replace(" ", ""), st)
+        await pg.screenshot(path=O + "h_past_open.png"); shots.append("h_past_open")
+        # (h4) 全部有 ~ 的場次（所有多分區球場）：打開都沒有「對不上」、每洞都放進來
+        bad = []
+        for x in multi:
+            d_, sh_ = x['key'].split('|'); n_ = len({(h[2], h[1]) for h in x['h']})   # 同一個九洞連打兩圈（大衛營 Left）桿弟一個洞只存一份
+            await pg.goto("about:blank"); await pg.goto(BASE + "caddie.html#open=" + __import__('urllib.parse').parse.quote(f"{d_}|{sh_}", safe="")); await pg.wait_for_timeout(1800)
+            q = await pg.evaluate("()=>[REOPEN.last&&REOPEN.last.msg,Object.keys((JSON.parse(localStorage.getItem('mi-caddie-avview')||'{}').holes)||{}).length]")
+            if q[0] or q[1] != n_: bad.append((x['key'], q, n_))
+        check(f"(h) 全部 {len(multi)} 場多分區的場次都打得開、每洞都放進來", not bad, bad[:6])
+        check("(h) 沒有 JS 錯誤", not errs, errs); await ctx.close()
         # ---------- (f) 球場對不上 ----------
         ctx, pg, errs = await new_ctx(b, True); d3 = ago(3)
         await setup(pg, "([d,r])=>{r.course_short='不存在球場';localStorage.setItem('mi-caddie-rounds',JSON.stringify({[d+'|不存在球場']:r}));localStorage.setItem('mi-caddie-saved',JSON.stringify({[d+'|不存在球場']:'x'}))}", [d3, raw_on(d3)])
