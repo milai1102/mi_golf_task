@@ -1,5 +1,5 @@
 # 空拍一鍵（2026-12-20）：鍵一直在 → 按了當場下載（攔截假圖磚）→ 進度 → 自動切空拍 → 切插畫 → 重新整理照記住的；示意洞按了只冒小字
-# 用法：aerial.py [dark|light] [寬度] [短名，預設礁溪；沒有任何洞位置的球場（例如中興新村）測示意洞的小字]（MI_PORT 網頁伺服器埠，MI_OUT 截圖資料夾；MI_SHOTS=1 才存圖）
+# 用法：aerial.py [dark|light] [寬度] [短名，預設礁溪；沒有任何洞位置的球場用環境變數 MI_NOPOS=簡稱 指定（2026-12-20 起全台每座都有位置）測示意洞的小字]（MI_PORT 網頁伺服器埠，MI_OUT 截圖資料夾；MI_SHOTS=1 才存圖）
 import asyncio, json, sys, os, base64, zlib, struct
 from playwright.async_api import async_playwright
 R0 = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + '/'; PORT = os.environ.get('MI_PORT', '8765')
@@ -33,7 +33,7 @@ async def main():
         check("球場面板裡沒有空拍圖一列", not await pg.locator('.cd-aer').count())
         if os.environ.get('MI_SHOTS'): await pg.screenshot(path=OUT + f"aer_{SH}_{SCH}{W}_panel.png")
         await pg.evaluate("()=>{const o=[...document.querySelectorAll('.cad-sheet .finbar .ok, .mdbox .ok')];if(o[0])o[0].click()}"); await pg.wait_for_timeout(500)
-        if SH == '中興新村':
+        if SH == os.environ.get('MI_NOPOS', '-'):
             await pg.click(".cad-ph"); await pg.wait_for_timeout(400)
             t = await pg.evaluate("()=>[...document.querySelectorAll('.cad-phtip')].map(e=>e.textContent).join('')"); check("示意洞按了：冒小字、不下載", '沒有位置' in t and not await pg.evaluate(f"()=>CD.aerRun.s||CD.hasAer('{SH}')"), t)
             if os.environ.get('MI_SHOTS'): await pg.screenshot(path=OUT + f"aer_{SH}_{SCH}{W}_hint.png")

@@ -7,7 +7,7 @@ HOLE - 2 par=5 白=554 紅=522
 HOLE - 3 par=4 白=416 紅=376
 HOLE - 4 par=3 白=123 紅=123
 HOLE - 5 par=4 白=420 紅=408
-HOLE - 6 par=3 白=246 紅=239
+HOLE - 6 par=4 白=246 紅=239
 HOLE - 7 par=4 白=400 紅=356
 HOLE - 8 par=5 白=515 紅=445
 HOLE - 9 par=3 白=179 紅=179
