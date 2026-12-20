@@ -1,5 +1,5 @@
 # 成績頁只看這台裝置上的資料（2026-12-18 上線；原本 2026-12-16 的「我的｜範例」拿掉了）：
-# ① 沒有任何紀錄：場次最上面一行「還沒有成績…」＋「看作者的高爾夫球資料」「用桿弟記第一場」、沒有卡片；數據頁每張都是「再記 N 場就會出現」；沒有「我的｜範例」。
+# ① 沒有任何紀錄：場次最上面一行「還沒有成績…」＋「看作者的高爾夫球資料」「用桿弟記第一場」、沒有卡片；統計頁每張都是「再記 N 場就會出現」；沒有「我的｜範例」。
 # ② 塞入桿弟的紀錄（從 data/raw/caddie/ 轉回手機上的格式，只在測試裡產生）：沒按「儲存這一場」不列（還是範例）；按過的只列這兩場、範例完全不見，
 #    卡片的總桿、推桿、每洞桿數和 Python 算的同一場一樣（tests/local_ref.py）；存了一份到 mi-caddie-rounds。
 # ③ 桿弟頁打開也會存一份，桿弟自己的紀錄不動、沒有 JS 錯誤。
@@ -50,13 +50,13 @@ async def main():
         await pg.screenshot(path=O + "1empty.png")
         await pg.goto(BASE + "data.html"); await pg.wait_for_timeout(400)
         t = await pg.evaluate("()=>[...document.querySelectorAll('.lneed b')].map(b=>b.textContent)")
-        check("數據頁：每張都是「再記 N 場就會出現」", len(t) == 3 and all("再記" in x for x in t), t)
+        check("統計頁：每張都是「再記 N 場就會出現」", len(t) == 3 and all("再記" in x for x in t), t)
         # ② 有桿弟紀錄
         await pg.goto(BASE + "index.html"); await pg.evaluate("(d)=>{localStorage.clear();localStorage.setItem('mi-caddie-days',JSON.stringify(d));}", DAYS); await pg.reload(); await pg.wait_for_timeout(500)
-        check("沒按「儲存這一場」的不列（還是空的）", await pg.evaluate("()=>!!document.querySelector('.lfirst')") and await pg.evaluate(cards) == 0)
-        await pg.evaluate("()=>{localStorage.setItem('mi-caddie-saved',JSON.stringify({'2026-12-01|楊梅':'x','2026-12-15|第一':'x'}));}"); await pg.reload(); await pg.wait_for_timeout(500)
+        check("DAYS 每洞都記完：不用按任何鍵就自動列進來", not await pg.evaluate("()=>!!document.querySelector('.lfirst')") and await pg.evaluate(cards) == 2)
+        await pg.reload(); await pg.wait_for_timeout(500)
         q = await pg.evaluate("()=>[!!document.querySelector('.lfirst,.lsmp'), document.body.innerText.includes('範例')]"); check("有紀錄：那一行不見", q == [False, False], q)
-        got = await pg.evaluate("()=>[...document.querySelectorAll('#rounds .rlist .rcard')].map(c=>[c.querySelector('.rdate').textContent,c.querySelector('.rname').textContent,+c.querySelector('.rtot b').textContent,c.querySelector('.rstk b').textContent,[...c.querySelectorAll('.rsc .c .m')].map(x=>x.textContent).join(',')])")
+        got = await pg.evaluate("()=>[...document.querySelectorAll('#rounds .rlist .rcard')].map(c=>[c.querySelector('.rdate').textContent,c.querySelector('.rname').textContent,+c.querySelector('.rtot b').textContent,((c.querySelector('.rstk b')||{}).textContent||''),[...c.querySelectorAll('.rsc .c .m')].map(x=>x.textContent).join(',')])")
         check("2 場、最新在上", len(got) == 2 and got[0][0] == "12/15", got)
         for g, r in zip(got, sorted(PICK, key=lambda r: r["date"], reverse=True)):
             s = next(x for x in SITE if x["date"] == r["date"] and x["short"] == r["course_short"])
@@ -73,7 +73,7 @@ async def main():
         await pg.screenshot(path=O + "4detail.png", full_page=W < 900)
         await pg.goto(BASE + "data.html"); await pg.wait_for_timeout(400)
         t = await pg.evaluate("()=>[...document.querySelectorAll('.lneed b')].map(b=>b.textContent)")
-        check("數據頁：兩場還不夠，寫「再記 N 場」、沒有「用桿弟記一場」", len(t) == 3 and not await pg.evaluate("()=>!!document.querySelector('.lneed a')"), t); await pg.screenshot(path=O + "5data.png")
+        check("統計頁：兩場還不夠，寫「再記 N 場」、沒有「用桿弟記一場」", len(t) == 3 and not await pg.evaluate("()=>!!document.querySelector('.lneed a')"), t); await pg.screenshot(path=O + "5data.png")
         # ③ 桿弟頁：打開也存一份；桿弟自己的紀錄不動
         await pg.goto(BASE + "caddie.html"); await pg.evaluate("(d)=>{localStorage.clear();localStorage.__cad_noask=1;localStorage.setItem('mi-caddie-days',JSON.stringify(d));}", DAYS); await pg.reload(); await pg.wait_for_timeout(1500)
         A = await pg.evaluate("()=>Object.keys(JSON.parse(localStorage.getItem('mi-caddie-rounds')||'{}')).sort()")
@@ -85,18 +85,19 @@ async def main():
         SETDAY = "([m,nl])=>{const day=new Date().toLocaleDateString('sv');localStorage.clear();localStorage.__cad_noask=1;const h={};for(let j=0;j<nl;j++)for(let i=1;i<=9;i++)h['南寶|'+j+'|'+i]={s:[],on:3,putts:2,steps:3,st:Date.now()+j*100+i};localStorage.setItem(m==='view'?'mi-caddie-view':'mi-caddie-shots',JSON.stringify({day,holes:h}));localStorage.setItem('mi-caddie-mode',JSON.stringify({day,mode:m,d:day,man:true}));localStorage.setItem('mi-caddie',JSON.stringify([CI,0,'南寶',0,day]));}".replace("CI", str(CI))
         await pg.evaluate(SETDAY, ["live", 1]); await pg.reload(); await pg.wait_for_timeout(1500)
         await pg.click(".cad-card"); await pg.wait_for_timeout(400)
-        check("只記了 9 洞（南寶要 18 洞）：沒有「儲存這一場」", await pg.evaluate("()=>!!document.querySelector('.cad-sheet .cad-log') && !document.querySelector('.cad-sheet .mysave')"))
+        check("成績明細沒有「儲存這一場」鍵", await pg.evaluate("()=>!!document.querySelector('.cad-sheet .cad-log') && !document.querySelector('.cad-sheet .mysave')"))
+        await pg.goto(BASE + "index.html"); await pg.wait_for_timeout(500)
+        check("只記了 9 洞（南寶要 18 洞）：成績沒有這一場", await pg.evaluate(cards) == 0)
+        await pg.goto(BASE + "caddie.html"); await pg.wait_for_timeout(500)
         await pg.evaluate(SETDAY, ["live", 2]); await pg.reload(); await pg.wait_for_timeout(1500)
         await pg.click(".cad-card"); await pg.wait_for_timeout(400)
-        t0 = await pg.evaluate("()=>(document.querySelector('.cad-sheet .mysave')||{}).textContent||''")
+        t0 = await pg.evaluate("()=>!document.querySelector('.cad-sheet .mysave')")
         await pg.screenshot(path=O + "6save.png")
-        await pg.click(".cad-sheet .mysave"); await pg.wait_for_timeout(200)
-        t1 = await pg.evaluate("()=>[document.querySelector('.cad-sheet .mysave').textContent, document.querySelector('.cad-sheet .cad-log .lm').textContent, Object.keys(JSON.parse(localStorage.getItem('mi-caddie-saved')||'{}'))]")
-        check("正式：「儲存這一場」→ 已存、變成「更新這一場」", t0 == "儲存這一場" and t1[0] == "更新這一場" and "已存到" in t1[1] and len(t1[2]) == 1, (t0, t1))
+        check("18 洞都記好：沒有儲存鍵、也不需要按", t0 is True)
         await pg.screenshot(path=O + "7saved.png")
         await pg.goto(BASE + "index.html"); await pg.wait_for_selector("#rounds .rlist .rcard"); await pg.wait_for_timeout(300)
         g = await pg.evaluate("()=>[...document.querySelectorAll('#rounds .rlist .rcard')].map(c=>[c.querySelector('.rname').textContent,+c.querySelector('.rtot b').textContent])")
-        check("存了的那一場在成績的場次", g == [["南寶", 90]], g)
+        check("每洞記完的那一場自動在成績的場次", g == [["南寶", 90]], g)
         # ⑤ 同一場匯入的歷史（mi-hist）和桿弟都有：用新的那一份（使用者 2026-12-18）。匯入的那一份總桿改成 999 來分辨
         IMP = "(dt)=>{const R=JSON.parse(JSON.stringify(MYR.rowsAll()[0]));R.r[6]=999;R.t=new Date(Date.now()+dt).toISOString();delete R.ed;localStorage.setItem('mi-hist',JSON.stringify({v:1,at:R.t,rounds:{[R.key]:R},cad:null}));}"
         tot = lambda: pg.evaluate("()=>[...document.querySelectorAll('#rounds .rlist .rcard')].map(c=>+c.querySelector('.rtot b').textContent)")

@@ -39,7 +39,7 @@ def main():
              ("plan.html", T0, [section_plan], None),
              ("caddie.html", T0, [section_caddie], None)]
     tabs = [["index.html", "成績"], ["plan.html", "計劃"], ["caddie.html", "桿弟"]]   # 場次、數據、球場合成一個頁籤「成績」（使用者 2026-12-16），進去最上面一排切換
-    RES = [["index.html", "場次"], ["data.html", "數據"], ["courses.html", "球場"]]
+    RES = [["index.html", "場次"], ["data.html", "統計"], ["courses.html", "球場"]]
     RES_ON = {"index.html": "index.html", "data.html": "data.html", "courses.html": "courses.html"}
     if SWING_ON:                                                     # 揮桿頁手機、電腦都有（使用者 2026-12-08：只有之後開相機即時錄影的功能才限手機）
         pages.append(("swing.html", T0, [section_swing], None)); tabs.append(["swing.html", "影片"])   # 使用者 2026-12-16：裡面可以錄、選、看，叫「影片」

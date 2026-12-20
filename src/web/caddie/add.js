@@ -1,6 +1,6 @@
 /* 桿弟左上角「這一場要做什麼？」面板裡「補登一場」的日期（使用者 2026-12-19：補登一場才需要問補登哪一天；正式上場記錄就是當天的比賽）：
    昨天起最近 7 天的快捷鍵＋其他日期，樣式沿用 md-post／md-d。球場就是現在選的那一座（換球場在「球場▾」）。
-   確認之後由 caddie.js 帶 caddie.html#open=日期|球場簡稱|||add，reopen.js 打開成補記的一場（沒有紀錄的日子是空白的一場）；「|||add」＝從桿弟自己補記，不出現「‹ 成績」。只有桿弟頁帶（caddie/）。 */
+   確認之後由 caddie.js 帶 caddie.html#open=日期|球場簡稱|||add，reopen.js 打開成補記的一場（沒有紀錄的日子是空白的一場）；「|||add」＝從桿弟自己補記（桿弟上沒有「‹ 成績」，從哪裡來畫面都一樣）。只有桿弟頁帶（caddie/）。 */
 const RADD = (() => {
   const h = (t, c, p, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; if (p) p.appendChild(e); return e; };
   const p2 = v => String(v).padStart(2, "0"), fmt = d => d.getFullYear() + "-" + p2(d.getMonth() + 1) + "-" + p2(d.getDate());
