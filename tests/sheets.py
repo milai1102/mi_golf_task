@@ -32,7 +32,7 @@ async def main():
         check("模式：取消＝不變", ('上場前規劃' in (await top())[1] or '上場記錄' in (await top())[1]) and await pg.locator(".cad-sheet .finbar").count() == 0, await top())
         await pg.click(".cad-course"); await pg.wait_for_timeout(400); await pg.locator(".cad-sheet .finbar .ok").click(); await pg.wait_for_timeout(600)
         # 設定球場
-        await pg.click(".cad-course"); await pg.wait_for_timeout(250); await pg.click(".cad-sheet .md-cbtn"); await pg.wait_for_timeout(400)
+        await pg.click(".cad-course"); await pg.wait_for_timeout(400)
         check("設定球場：沒有 ✕", await pg.locator(".cad-sheet .hd .x").count() == 0)
         await pg.screenshot(path=O + "course.png")
         await pg.locator(".cad-sheet .cbr button:has-text('帕瑪')").click(); await pg.wait_for_timeout(500)
@@ -44,7 +44,7 @@ async def main():
         check("設定球場：取消＝回到阿諾", '阿諾' in (await top())[0], await top())
         await pg.reload(); await pg.wait_for_timeout(2500)
         check("設定球場：取消後重新整理還是阿諾", '阿諾' in (await top())[0], await top())
-        await pg.click(".cad-course"); await pg.wait_for_timeout(250); await pg.click(".cad-sheet .md-cbtn"); await pg.wait_for_timeout(400); await pg.locator(".cad-sheet .cbr button:has-text('帕瑪')").click(); await pg.wait_for_timeout(400); await pg.locator(".cad-sheet .finbar .ok").click(); await pg.wait_for_timeout(500)
+        await pg.click(".cad-course"); await pg.wait_for_timeout(400); await pg.locator(".cad-sheet .cbr button:has-text('帕瑪')").click(); await pg.wait_for_timeout(400); await pg.locator(".cad-sheet .finbar .ok").click(); await pg.wait_for_timeout(500)
         check("設定球場：確認＝帕瑪", '帕瑪' in (await top())[0] and await pg.locator(".cad-sheet .finbar").count() == 0, await top())
         print("errs:", errs); check("沒有 JS 錯誤", not errs)
         await b.close()
