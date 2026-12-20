@@ -31,6 +31,15 @@ def course_ids():
     return sorted(set(int(x) for x in re.findall(r'href="/course/(\d+)"', h)))
 
 
+# 站上球場編號 → 我們的簡稱（站上有、我們沒有的：30 東方之星）
+SHORT = {1: "臺灣", 2: "揮皇", 3: "大屯", 4: "北投國華", 5: "八里", 6: "美麗華", 7: "林口", 8: "幸福", 9: "東華", 10: "黃金海岸",
+         11: "濱海", 12: "翡翠", 13: "台北", 14: "統帥", 15: "第一", 16: "永漢", 17: "長庚", 18: "東方", 19: "楊梅", 20: "揚昇",
+         21: "桃園", 22: "龍潭", 23: "大溪", 24: "新竹", 25: "再興", 26: "山溪地", 27: "立益", 28: "老爺關西", 29: "旭陽",
+         31: "寶山", 32: "皇家", 33: "全國", 34: "台中國際", 35: "鴻禧太平", 36: "霧峰", 37: "豐原", 38: "清泉崗", 39: "彰化",
+         40: "台豐", 41: "南峰", 42: "中興新村", 43: "松柏嶺", 44: "棕梠湖", 45: "嘉光", 46: "斑芝花", 47: "嘉南", 48: "台南",
+         49: "南寶", 50: "南一", 51: "觀音山", 52: "信誼", 53: "大崗山", 54: "海軍", 55: "大衛營", 56: "山湖觀", 57: "礁溪", 58: "花蓮"}
+
+
 def folder(cid):
     d = os.path.join(REF, str(cid))
     for alt in (d,):
@@ -249,6 +258,42 @@ def cmp(cid, short, quiet=False):
         for r in rows:
             print(" ", r["key"], {x: (round(v) if isinstance(v, float) else v) for x, v in r.items() if x not in ("key", "o")})
     return rows
+
+
+def keymap(short, key):
+    """站上洞標籤 → 我們的洞標籤（第一：阿諾前 n → Arnold n、阿諾後 n → Arnold 9+n、帕瑪同理）。"""
+    if short == "第一":
+        m = re.match(r"(阿諾|帕瑪)(前|後)(\d+)$", key)
+        if m:
+            return ("Arnold" if m[1] == "阿諾" else "Palmer") + str(int(m[3]) + (9 if m[2] == "後" else 0))
+    return key
+
+
+def cmpall(out=None):
+    """全台比對：每座一段，par／碼數／位置有出入的洞列出來（給人和 PR 看）。回傳 {簡稱: rows}。"""
+    res = {}
+    for cid in sorted(SHORT):
+        short = SHORT[cid]
+        try:
+            title, G, _ = load(cid)
+        except Exception:
+            continue
+        O = ours(short)
+        rows = []
+        for nine, h in holes(G):
+            k = keymap(short, h["key"]); o = O.get(k); l = (h.get("geo") or {}).get("l") or []
+            r = {"key": k, "sk": h["key"], "par": h["par"], "yd": h["yards"], "sitelen": plen(l) * YD if len(l) > 1 else None}
+            if o is None:
+                r["miss"] = True
+            else:
+                r["opar"] = o["par"]; r["oyd"] = o["yd"]; r["opin"] = o.get("psrc", ""); r["otee"] = o.get("tsrc", "")
+                if o.get("pin") and len(l) > 1:
+                    r["dpin"] = hm(o["pin"], l[-1]); r["dtee"] = hm(o["tee"], l[0]) if o.get("tee") else None
+                else:
+                    r["nopos"] = True
+            rows.append(r)
+        res[short] = rows
+    return res
 
 
 def merge(cid, short, replace=None):
