@@ -128,6 +128,14 @@ const REOPEN = (() => {
     return n; };
   const api = { last: null, run, open, planCourse, kept, holesFromRounds, holesFromHist, pickSource, has, drop };
   /* 包在 coursedata.js 的 boot 外面：先處理 #open，再讓 boot 讀上次選的球場 */
-  if (typeof DRAW !== "undefined" && DRAW.caddie) { const _prev = DRAW.caddie; DRAW.caddie = (sec, host) => { try { api.last = run(sec); } catch (e) { api.last = null; } _prev(sec, host); }; }
+  /* 從成績來的「返回」（使用者 2026-12-20）：成績點「桿弟 ›」或回顧點一桿時，roundlist.js 把成績頁的網址（index.html#r=…）記在 sessionStorage mi-back-from；桿弟一打開帶 #open= 就把它領走、改記 mi-cad-back，右下角出現「返回」（全站共用的 .bksq），按了回成績那一場；
+     重新整理、上一頁回來照舊留著，從頁籤進來、重開 App、選過去的比賽／補登（#open= 沒有 mi-back-from）都清掉，沒有返回鍵 */
+  const backInit = () => { let keep = null; try { const pend = sessionStorage.getItem("mi-back-from"), has = /^#open=/.test(location.hash || ""), nav = (performance.getEntriesByType("navigation")[0] || {}).type || "";
+      if (has) { keep = pend; sessionStorage.removeItem("mi-back-from"); } else if (nav === "reload" || nav === "back_forward") keep = sessionStorage.getItem("mi-cad-back"); else sessionStorage.removeItem("mi-back-from");
+      if (keep && /^[\w.-]+\.html#r=/.test(keep)) sessionStorage.setItem("mi-cad-back", keep); else { keep = null; sessionStorage.removeItem("mi-cad-back"); } } catch (e) { keep = null; }
+    return keep; };
+  const backBtn = url => { if (!url) return; const a = document.createElement("a"); a.className = "bksq bksq-in"; a.href = url; a.setAttribute("aria-label", "返回成績"); const i = document.createElement("b"); i.textContent = "‹"; const t = document.createElement("span"); t.textContent = "返回"; a.append(i, t);
+    document.documentElement.classList.add("has-back"); const put = () => { const mb = document.querySelector(".cad-map"); if (mb && a.parentNode !== mb) mb.appendChild(a); }; put(); setInterval(put, 400); };
+  if (typeof DRAW !== "undefined" && DRAW.caddie) { const _prev = DRAW.caddie; DRAW.caddie = (sec, host) => { const bu = backInit(); try { api.last = run(sec); } catch (e) { api.last = null; } _prev(sec, host); backBtn(bu); }; }
   return api;
 })();

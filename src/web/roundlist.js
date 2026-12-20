@@ -43,6 +43,7 @@ DRAW.roundlist = (sec0, host) => {
     return c; };
   let sel = null, tabNow = "回顧", xEl = null, xR = null;
   const head = h("div", "rhd", host), bar2 = h("div", "filters", host), fbar = h("div", "rfilt", host), wrap = h("div", WIDE ? "r2" : "r1", host), list = h("div", "rlist", wrap), pane = WIDE ? h("div", "rpane", wrap) : null;
+  if (!window.__backHook) { window.__backHook = 1; document.addEventListener("click", e => { const a = e.target.closest && e.target.closest('a[href^="caddie.html#open="]'); if (a) { try { sessionStorage.setItem("mi-back-from", location.pathname.split("/").pop() + location.hash); } catch (x) {} } }, true); }
   const keyOf = (r, tab) => "#r=" + encodeURIComponent([r.date, r.short].concat(tab && tab !== DEF() ? [tab] : []).join("|"));
   const fromHash = () => { let m = /^#r=(.+)$/.exec(location.hash); if (!m) return null; let a; try { a = decodeURIComponent(m[1]).split("|"); } catch (e) { return null; } const r = sec.data.find(x => x.date === a[0] && x.short === a[1]); return r ? { r, tab: a[2] || DEF() } : null; };
   /* 只看一座球場（成績→球場收集的「看成績 ›」帶 #c=簡稱）：列表最上面一行「只看揚昇 ✕」，點 ✕ 取消 */
