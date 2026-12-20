@@ -1,4 +1,4 @@
-# 開始推桿（使用者 2026-12-20）：果嶺上按＋預選「開始推桿」，確認後記下推桿的起點（不是一桿）、圖上有記號和碼數、記成績面板寫第一推幾碼、點記號可移除
+# 開始推桿（使用者 2026-12-20）：按＋點「果嶺」（不自動預選），確認後記下推桿的起點（不是一桿）、圖上有記號和碼數、記成績面板寫第一推幾碼、點記號可移除
 # 用法：puttpt.py [dark|light] [寬度]　環境變數 MI_PORT（預設 8904）。截圖在 /tmp/golf_tests/puttpt_*
 import asyncio, json, sys, os, math, socket
 from playwright.async_api import async_playwright
@@ -40,9 +40,11 @@ async def main():
         check("球道上：球位有「果嶺」格、沒有預選", await pg.locator(".cad-sheet .lies:not(.p2) button[data-l=G]").count() == 1 and await pg.locator(".cad-sheet .lies:not(.p2) button[data-l=G].on").count() == 0)
         await pg.screenshot(path=O + "panel2.png")
         await pg.locator(".cad-sheet .finbar .cxl").click(); await pg.wait_for_timeout(300)
-        # 果嶺上按＋：預選開始推桿
+        # 果嶺上按＋：不自動選果嶺（果嶺邊可能還是切；使用者 2026-12-20），自己點果嶺
         await at(H['pin']); await pg.click(".cad-add"); await pg.wait_for_timeout(500)
-        check("果嶺上：預選果嶺", await pg.locator(".cad-sheet .lies:not(.p2) button[data-l=G].on").count() == 1 and await pg.locator(".cad-sheet .box.pp").count() == 1)
+        check("果嶺上：不預選果嶺、確認鍵寫「確認」", await pg.locator(".cad-sheet .lies:not(.p2) button[data-l=G].on").count() == 0 and (await pg.locator(".cad-sheet .finbar .ok").text_content()).strip() == "確認")
+        await pg.locator(".cad-sheet .lies:not(.p2) button[data-l=G]").click(); await pg.wait_for_timeout(300)
+        check("點果嶺：確認鍵變「開始推桿」", await pg.locator(".cad-sheet .box.pp").count() == 1 and (await pg.locator(".cad-sheet .finbar .ok").text_content()).strip() == "開始推桿")
         check("開始推桿時結果、球桿列收起來", not await pg.locator(".cad-sheet .lies.p2").is_visible() and not await pg.locator(".cad-sheet .clubs3").is_visible())
         await pg.screenshot(path=O + "panel.png")
         await pg.locator(".cad-sheet .finbar .ok").click(); await pg.wait_for_timeout(600)
