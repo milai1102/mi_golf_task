@@ -13,8 +13,8 @@ const TERR3 = (() => {
   const isDark = () => { const t = document.documentElement.dataset.theme; return t ? t === "dark" : !!(window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches); };
   /* 顏色：島的顏色兩種模式一樣（深色時整座島壓暗一點），只換島外的底色 */
   const PAL = {
-    light: { bg: "#dde5d5", bg0: "#e7ede1", shade: "rgba(52,74,40,.30)", dim: 0 },
-    dark: { bg: "#1b241f", bg0: "#222d27", shade: "rgba(0,0,0,.55)", dim: 0.16 } };
+    light: { bg: "#dde5d5", bg0: "#e7ede1", shade: "rgba(52,74,40,.30)", dim: 0, sand: "#f4ecd2", sandRim: "#cbb98f" },
+    dark: { bg: "#1b241f", bg0: "#222d27", shade: "rgba(0,0,0,.55)", dim: 0.16, sand: "#e4dabc", sandRim: "#b3a37c" } };
   const C = { ground: "#abd966", fw: "#b5e070", fwEdge: "rgba(62,104,30,.30)", gr: "#93d05c", grEdge: "rgba(48,96,30,.42)", tee: "#b9e276",
     sand: "#efdcc6", sand2: "#dcc3a6", sandEdge: "rgba(150,112,74,.55)", water: "#4b88e6", water2: "#3a72d4", waterEdge: "#9cc3f6",
     trees: ["#436f31", "#578936", "#70a33c", "#b6c440", "#dccf48"], shadowInk: "#1c3210" };
@@ -226,7 +226,7 @@ const TERR3 = (() => {
     /* 果嶺：比球道深一點、細橫紋、柔邊 */
     if (S.green.length) { const pa = P2(S.green); x.fillStyle = C.gr; x.fill(pa); stripes(pa, ang + Math.PI / 2, Math.max(1.6 * css, yp(1.7)), "rgba(255,255,235,.13)"); softEdge(pa, C.grEdge, 1.4 * css); }
     /* 沙坑：淡米色、左上內側有影子（凹下去） */
-    S.sand.forEach(pl => { const pa = P2([pl]); x.fillStyle = C.sand; x.fill(pa); x.save(); x.clip(pa); x.shadowColor = "rgba(120,80,40,.55)"; x.shadowBlur = 3.5 * css; x.shadowOffsetX = 1.6 * css; x.shadowOffsetY = 2.2 * css; x.lineWidth = 3 * css; x.strokeStyle = C.sand2; x.stroke(pa); x.restore(); x.lineWidth = 0.9 * css; x.strokeStyle = C.sandEdge; x.stroke(pa); });
+    S.sand.forEach(pl => { const pa = P2([pl]); x.fillStyle = pal.sand; x.fill(pa); x.save(); x.clip(pa); x.shadowColor = "rgba(120,96,56,.22)"; x.shadowBlur = 2 * css; x.shadowOffsetX = 0.8 * css; x.shadowOffsetY = 1.1 * css; x.lineWidth = 2 * css; x.strokeStyle = pal.sand; x.stroke(pa); x.restore(); x.lineWidth = 1 * css; x.strokeStyle = pal.sandRim; x.stroke(pa); });
     mark('sand');
     /* 樹：整層影子（同一層，重疊不會越疊越黑）→ 樹冠從上往下 */
     if (window.__terrFlush) x.getImageData(0, 0, 1, 1); TM.ground = Math.round(performance.now() - t0); const T = plant(H, geo, isl, key); TM.plant = Math.round(performance.now() - t0); const vis = T.filter(([ux, uy, r]) => ux + 2 * r > R[0] && ux - 2 * r < R[2] && uy + 2 * r > R[1] && uy - 2 * r < R[3]);
