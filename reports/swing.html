@@ -803,6 +803,45 @@ html body .ptabs a,html body .rsub a{font-size:16px;font-weight:700}html body .p
 .sw-rnav.sw-dock button.sw-dsq,.sw-lbar button.sw-lsel,.sw-lbar button.sw-ldl{box-shadow:0 1px 4px rgba(0,0,0,.14)}
 .sw-lbar button.sw-lsel[hidden],.sw-lbar button.sw-ldl[hidden]{display:none}
 @media(max-width:640px){.sw-wrap .sw-stage{height:max(200px,min(177.8vw,calc(var(--swvh,100dvh) - var(--tabh,52px) - 200px)))}}
+/* 最下面一條工具列（使用者 2026-12-20，照 iPhone 相簿：「你這個就比較有水準了」）：存檔、暫存區、正中間綠色圓的播放、速度、返回，五格平分；除了播放都不加框，只有圖示＋一行小字。手機固定在畫面最下面，電腦在右欄清單下面。暫存區最下面一條同一種樣子 */
+.sw-ctl .sw-jog{grid-column:1/-1}
+.sw-stage .sw-ctl{grid-template-columns:1fr;padding:18px 12px 8px}
+.sw-tbar{display:grid;grid-template-columns:1fr 1fr 84px 1fr 1fr;align-items:center;gap:0;margin-top:var(--gap-row,8px);padding:8px 4px calc(10px + env(safe-area-inset-bottom,0px));background:var(--surface);border-top:1px solid var(--border)}
+.sw-rnav.sw-tbar button.sw-dsq,.sw-rnav.sw-tbar button.bksq,.sw-tbar .sw-trt button.sw-rt,.sw-lbar button.bksq,.sw-lbar button.sw-lsel,.sw-lbar button.sw-ldl{position:static;flex:none;width:auto;min-width:0;height:64px;padding:0 4px;margin:0;border:0;border-radius:var(--r);background:transparent;box-shadow:none;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font:inherit;font-size:13px;font-weight:700;line-height:1.1;white-space:nowrap;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.sw-rnav.sw-tbar button.sw-dsq span,.sw-rnav.sw-tbar button.bksq span,.sw-tbar .sw-rt span,.sw-lbar button span{font-size:13px;font-weight:700;line-height:1.1}
+.sw-rnav.sw-tbar button svg,.sw-lbar button svg{position:static;inset:auto;width:26px;height:26px;margin:0;flex:none;display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sw-rnav.sw-tbar button.bksq b,.sw-lbar button.bksq b{font-size:34px;font-weight:400;height:26px;line-height:24px}
+.sw-tbar .sw-rt b{font-size:20px;font-weight:800;height:26px;line-height:26px}
+.sw-tbar .sw-rt.on{background:transparent;color:var(--acc-txt)}
+.sw-rnav.sw-tbar button:active,.sw-lbar button:active{background:var(--border)}
+.sw-tbar .sw-trt{position:relative;display:grid}
+.sw-tbar .sw-tsp{display:block}
+.sw-rnav.sw-tbar button.sw-play{justify-self:center;width:68px;height:68px;padding:0;border:0;border-radius:50%;background:var(--acc);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,.3);cursor:pointer;touch-action:manipulation}
+.sw-tbar .sw-play i{display:block;width:0;height:0;border-left:22px solid #fff;border-top:14px solid transparent;border-bottom:14px solid transparent;margin-left:6px}
+.sw-tbar .sw-play.on i{width:20px;height:24px;border:0;margin:0;border-left:6px solid #fff;border-right:6px solid #fff;box-sizing:border-box}
+.sw-tbar .sw-rtm{position:absolute;left:50%;bottom:calc(100% + 8px);transform:translateX(-50%);z-index:5;display:flex;flex-direction:column;gap:4px;padding:6px;border-radius:var(--r-card);background:var(--surface);border:1px solid var(--border);box-shadow:0 4px 16px rgba(0,0,0,.3)}
+.sw-tbar .sw-rtm button{height:44px;min-width:72px;padding:0 12px;border-radius:var(--r-in);border:0;background:transparent;color:var(--ink);font:inherit;font-weight:800;font-size:16px;cursor:pointer}
+.sw-tbar .sw-rtm button.on{background:var(--sel-bg);color:var(--sel-ink)}
+@media(max-width:640px){.sw-tbar{position:fixed;left:0;right:0;bottom:0;z-index:55;margin:0;padding-left:max(4px,env(safe-area-inset-left));padding-right:max(4px,env(safe-area-inset-right))}.sw-wrap .sw-stage{height:max(200px,min(177.8vw,calc(var(--swvh,100dvh) - var(--tabh,52px) - 166px - env(safe-area-inset-bottom,0px))))}.sw-wrap.sw-hasfoot .sw-stage{height:max(200px,min(177.8vw,calc(var(--swvh,100dvh) - var(--tabh,52px) - 194px - env(safe-area-inset-bottom,0px))))}}
+@media(min-width:641px){.sw-tbar{max-width:460px;border:1px solid var(--border);border-radius:var(--r-card);padding:8px 4px}}
+.sw-lbar{display:flex;justify-content:space-between;align-items:center;gap:0;padding:6px max(10px,calc((100% - 736px) / 2)) calc(10px + env(safe-area-inset-bottom,0px));background:var(--surface);border-top:1px solid var(--border)}
+.sw-lbar button.bksq,.sw-lbar button.sw-lsel{width:96px}
+.sw-lbar button.bksq{order:9}
+.sw-lib.sel .sw-lbar button.sw-lsel,.sw-lbar button.sw-ldl{flex:1;width:auto}
+.sw-lbar button.sw-ldl{color:#dc2626;border:0!important}
+.sw-lbar button.sw-ldl:disabled{opacity:.4}
+.sw-lbar button.sw-ldl.sure{background:#dc2626;color:#fff}
+.sw-lbar button[hidden]{display:none!important}
+.sw-lib{padding-bottom:100px}
+/* 暫存區：卡片會捲，「選取」「返回」浮在卡片上面、不佔一整條（使用者 2026-12-20）：和全站浮動的返回同一種 88 px 方鍵，左下「選取」、右下返回；選取時左下「取消選取」、右下「刪除（N）」 */
+.sw-lbar{background:transparent;border-top:0;pointer-events:none;padding:0 max(12px,env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left))}
+.sw-lbar button.bksq,.sw-lbar button.sw-lsel,.sw-lbar button.sw-ldl{pointer-events:auto;width:88px;height:88px;flex:none;gap:4px;background:var(--surface);border:1.5px solid var(--border)!important;box-shadow:0 2px 10px rgba(0,0,0,.22);font-size:15px}
+.sw-lbar button span{font-size:15px}
+.sw-lib.sel .sw-lbar button.sw-lsel{flex:none;width:88px}
+.sw-lbar button.sw-ldl{width:auto;min-width:88px;padding:0 14px}
+.sw-lbar button.sw-ldl:disabled{opacity:1;color:var(--muted)}
+.sw-lbar button.sw-ldl.sure{background:#dc2626;color:#fff;border-color:#dc2626!important}
+.sw-lib{padding-bottom:120px}
 /*r4end*/
 nav{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 8px}
 nav a{font-size:13px;color:var(--ink2);text-decoration:none;border:1px solid var(--border);border-radius:var(--r);padding:4px 12px;background:var(--surface)}
@@ -904,7 +943,7 @@ section{padding:14px 12px 12px;margin-top:14px;border-radius:var(--r-card)}secti
 <pattern id="pTree" width="22" height="22" patternUnits="userSpaceOnUse"><rect width="22" height="22" fill="#14351b"/><circle cx="6" cy="6" r="5.2" fill="#1f5128"/><circle cx="4.8" cy="4.8" r="2.4" fill="#2c6a35"/><circle cx="17" cy="16" r="5.6" fill="#1b4723"/><circle cx="15.8" cy="14.8" r="2.6" fill="#2a6332"/><circle cx="17" cy="4" r="3.2" fill="#193f20"/><circle cx="5" cy="17" r="3.4" fill="#1d4a25"/></pattern>
 </defs></svg><nav id="nav"></nav><main id="main"></main><p class="pmeta" id="meta"></p></div>
 <script>
-const REPORT = {"abbr": {"一號木桿": "1W", "三號木杆": "3W", "鐵木桿": "H", "6鐵": "6i", "7鐵": "7i", "8鐵": "8i", "9鐵": "9i", "P杆": "P", "A杆": "A", "54度": "54°", "60度": "60°", "Putter": "PT"}, "clubs": {"driver": "一號木桿", "fairway": "鐵木桿", "chip": "A杆", "sand": "54度"}, "meta": "v455・產生時間 2026-12-20 22:25", "ver": "455", "built": "12/20 22:25", "title": "MI 高球實驗室", "success": 0.9, "recent_n": 10, "backup_days": 7, "sections": [{"id": "swing", "title": "揮桿", "note": "", "kind": "swing", "data": {"model": "pose_landmarker_lite.task", "cfg": {}}, "table": {"head": [], "rows": []}, "short": "揮桿"}], "tabs": [["index.html", "成績"], ["caddie.html", "桿弟"], ["swing.html", "影片"], ["about.html", "關於"]], "tab": null, "sub": [["index.html", "場次"], ["data.html", "統計"], ["courses.html", "球場"]], "subon": null, "page": "swing.html", "geo": {}, "photos": {}, "bag": {"cat": [["一號木桿", "1W", 200, 1, "full"], ["三號木杆", "3W", 180, 0, "full"], ["五號木桿", "5W", 170, 0, "full"], ["鐵木桿", "H", 160, 1, "full"], ["5鐵", "5i", 150, 0, "full"], ["6鐵", "6i", 140, 1, "full"], ["7鐵", "7i", 130, 1, "full"], ["8鐵", "8i", 120, 1, "full"], ["9鐵", "9i", 110, 1, "full"], ["P杆", "P", 100, 1, "full"], ["A杆", "A", 85, 1, "chip"], ["54度", "54°", 70, 1, "chip"], ["60度", "60°", 55, 0, "chip"]], "big": 1.8, "reach": 0.1}};
+const REPORT = {"abbr": {"一號木桿": "1W", "三號木杆": "3W", "鐵木桿": "H", "6鐵": "6i", "7鐵": "7i", "8鐵": "8i", "9鐵": "9i", "P杆": "P", "A杆": "A", "54度": "54°", "60度": "60°", "Putter": "PT"}, "clubs": {"driver": "一號木桿", "fairway": "鐵木桿", "chip": "A杆", "sand": "54度"}, "meta": "v456・產生時間 2026-12-20 22:43", "ver": "456", "built": "12/20 22:43", "title": "MI 高球實驗室", "success": 0.9, "recent_n": 10, "backup_days": 7, "sections": [{"id": "swing", "title": "揮桿", "note": "", "kind": "swing", "data": {"model": "pose_landmarker_lite.task", "cfg": {}}, "table": {"head": [], "rows": []}, "short": "揮桿"}], "tabs": [["index.html", "成績"], ["caddie.html", "桿弟"], ["swing.html", "影片"], ["about.html", "關於"]], "tab": null, "sub": [["index.html", "場次"], ["data.html", "統計"], ["courses.html", "球場"]], "subon": null, "page": "swing.html", "geo": {}, "photos": {}, "bag": {"cat": [["一號木桿", "1W", 200, 1, "full"], ["三號木杆", "3W", 180, 0, "full"], ["五號木桿", "5W", 170, 0, "full"], ["鐵木桿", "H", 160, 1, "full"], ["5鐵", "5i", 150, 0, "full"], ["6鐵", "6i", 140, 1, "full"], ["7鐵", "7i", 130, 1, "full"], ["8鐵", "8i", 120, 1, "full"], ["9鐵", "9i", 110, 1, "full"], ["P杆", "P", 100, 1, "full"], ["A杆", "A", 85, 1, "chip"], ["54度", "54°", 70, 1, "chip"], ["60度", "60°", 55, 0, "chip"]], "big": 1.8, "reach": 0.1}};
 const NS = "http://www.w3.org/2000/svg";
 const el = (tag, attrs, parent, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; };
 const h = (tag, cls, parent, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; };
@@ -5372,7 +5411,7 @@ const open = async (file, direct) => { if (!ST.libOpening) ST.libCur = null; if 
     /* 按鈕寫「按了會變成什麼」，前面加圖示（使用者 2026-12-10 12:27：「原始畫面」看不懂）：放大時寫「看全景」（往外擴的箭頭），全景時寫「放大到人」（往內縮的箭頭） */
     /* 「看全景／放大到人」拿掉（使用者 2026-12-16：已經沒有必要）：一律放大到人 */ ST.zoom = true;
 
-    /* 整段（找不到揮桿）的說明疊在影片上面，不佔下面的位置（使用者 2026-12-14 01:46：說明卡把「存檔」「主畫面」擠到畫面外，離不開也存不了） */ if (ST.note) h("p", "sw-err sw-onv", stage, ST.note);
+    /* 整段（找不到揮桿）不在影片上疊說明（使用者 2026-12-20：蓋在那裡很難看；影片上緣已經寫「整段影片」，ST.note 只留給除錯紀錄和測試） */
     const msg = h("p", "sw-msg", panel); msg.style.display = "none"; let msgT = 0; flash = (t, ms) => { msg.textContent = t; msg.style.display = t ? "" : "none"; clearTimeout(msgT); if (t && !ST.picking) msgT = setTimeout(() => (msg.style.display = "none"), ms || 3500); };
     const keys = h("div", "sw-keys", stage), kb = {};
     KEYS.forEach(([k, name]) => { const b = h("button", "", keys, name); b.type = "button"; kb[k] = b; b.addEventListener("click", () => { const K = cur().keys; if (!K) return; pause(); ST.tipK = k; go(K[k]); }); });
@@ -5384,16 +5423,16 @@ const open = async (file, direct) => { if (!ST.libOpening) ST.libCur = null; if 
        放大到人的時候，人的範圍排在這一列上面，腳和球不會被蓋住；播放鍵不放在影片中間（停下來看關鍵畫面時會蓋住人和畫的線）；點影片照舊是播放／暫停 */
     const ctl = h("div", "sw-ctl", stage), bPlay = h("button", "sw-play", ctl); h("i", "", bPlay); bPlay.setAttribute("aria-label", "播放");
     const jog = h("div", "sw-jog", ctl), tape = h("div", "sw-tape", jog), needle = h("i", "sw-needle", jog); jog.setAttribute("aria-label", "拖曳細調時間"); let marks = [];
-    const bRate = h("button", "sw-rt", ctl, ST.rate + "×"); bRate.setAttribute("aria-label", "播放速度");
+    const bRate = h("button", "sw-rt", ctl); h("b", "", bRate, ST.rate + "×"); h("span", "", bRate, "速度"); bRate.setAttribute("aria-label", "播放速度");
     const tapIc = h("div", "sw-tapic", stage); h("i", "", tapIc);
     const row = h("div", "sw-row", panel), list = h("div", "sw-list", row);
     /* 開關（軌跡、骨架、分析、頻閃）疊在影片右下角、播放列上面一排直的膠囊（使用者 2026-12-17 21:10：下面那一排的骨架、軌跡這類勾選的東西移到圖上面去，讓下面的功能列再簡單一點；放右上角又犯了操作區域有些在上面有些在下面的問題，選項放在下面比較好）；開＝綠底白字。下面只留清單、存檔、返回。自己吃掉 pointerdown，不會被當成點影片或拖 */
     const acts = h("div", "sw-acts sw-tgl", stage), bCmp = h("button", "", acts, "比較"), bTj = h("button", "", acts, "軌跡"), bSk = h("button", "", acts, "骨架"), bAn = h("button", "", acts, "分析"), bStb = h("button", "", acts, "頻閃"); acts.addEventListener("pointerdown", e => e.stopPropagation()); acts.addEventListener("click", e => e.stopPropagation()); stage.classList.add("tgl"); /* 影片矮的時候膠囊縮小，還是放不下就把 ‹ › 往上挪，兩邊不能疊在一起 */ function tglFit() { if (dead || !acts.isConnected) return; const sr = stage.getBoundingClientRect(), H = sr.height, pb = stage.querySelector(".sw-ctl .sw-play"); if (!H) return; const base = pb && pb.offsetParent ? Math.round(sr.bottom - pb.getBoundingClientRect().top + 8) : 62, st = [...stage.querySelectorAll(".sw-step")], stOn = st.some(b => !b.hidden), lim = stOn ? H / 2 - 30 - 8 : H - 56, av = lim - base; let g = 6, hh = (av - 3 * g) / 4; if (hh < 30) { g = 4; hh = (av - 3 * g) / 4; } hh = Math.max(26, Math.min(36, Math.floor(hh))); const tot = hh * 4 + g * 3; acts.style.bottom = base + "px"; acts.style.setProperty("--tgh", hh + "px"); acts.style.setProperty("--tgg", g + "px"); st.forEach(b => { b.style.top = stOn && tot > av ? Math.max(70, H - base - tot - 8 - 30) + "px" : ""; }); }
     /* 返回放在揮桿清單那一排的最右邊（使用者 2026-12-17：上面的按鍵都是很高層次的，下面就是影片的細節，包含回上頁；拇指在下面）：清單在左邊左右滑，「‹ 回到哪裡」固定在右邊不會被滑走；從相機縮圖直接打開時旁邊多一顆「暫存區」（把回看換成清單）。電腦兩欄時一樣在右欄清單那一排。整段影片的刪除在「存檔」選單最下面（2026-12-18） */
-    root.querySelectorAll(".sw-nav").forEach(e => e.remove()); const nav = h("div", "sw-rnav sw-dock", panel);
+    root.querySelectorAll(".sw-nav").forEach(e => e.remove()); const nav = h("div", "sw-rnav sw-tbar", panel);
     const fromLib = ST.libCur != null, backTo = "回" + (!fromLib ? "主畫面" : ST.libVia === "list" ? "暫存區" : ST.libFrom === "cam" ? "相機" : "主畫面");
     const dsq = (c, ic, t) => { const b = h("button", "sw-dsq " + c, nav); b.type = "button"; b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg>`; h("span", "", b, t); return b; }; const bSave = dsq("sw-rsave", '<path d="M12 4v11M7 10l5 5 5-5M5 19h14"/>', "存檔"), bAll = fromLib && ST.libVia !== "list" ? dsq("sw-nall", '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>', "暫存區") : null; if (bAll) bAll.addEventListener("click", () => { ST.vids.forEach(v => { if (v.bg) v.bg.x = true; }); pause(); ST.replaceAll = true; root.classList.remove("an"); libShow(); });
-    const bAdd = h("button", "bksq sw-nback", nav); h("b", "", bAdd, "‹"); h("span", "", bAdd, "返回"); bAdd.setAttribute("aria-label", backTo); bAdd.type = "button";
+    const bAdd = h("button", "bksq sw-nback", nav); h("b", "", bAdd, "‹"); h("span", "", bAdd, "返回"); bAdd.setAttribute("aria-label", backTo); bAdd.type = "button"; /* 最下面一條工具列（使用者 2026-12-20，照 iPhone 相簿：存檔、暫存區、正中間綠色的播放、速度、返回）：播放和速度從影片上搬下來，影片底下只剩滾輪 */ const rtw = h("div", "sw-trt"); if (!bAll) nav.insertBefore(h("i", "sw-tsp"), bAdd); nav.insertBefore(bPlay, bAdd); nav.insertBefore(rtw, bAdd); rtw.appendChild(bRate);
 /* 從瀏覽頁面點進來的：這顆是「返回」，退回瀏覽（一層一層退，使用者 2026-12-15） */ /* 比較先暫停（使用者 2026-12-13 22:08）；第一階段只看切揮桿，資訊列（球的數字）也收起來 */ bCmp.style.display = "none"; root.classList.toggle("sw-s1", !SWING.CFG.stage2);
     /* 刪掉不要的一桿（打壞的、認錯的）：按兩下才刪，刪了可以復原；剩下的才算平均、才會存進「全部合成」 */
     ST.trash = (ST.trash || []).filter(x => ST.vids.indexOf(x.v) >= 0); const nKeep = ST.items.filter(x => !x.whole && x.v === A().v).length, nGone = ST.trash.filter(x => x.v === A().v).length;
@@ -5411,7 +5450,7 @@ const open = async (file, direct) => { if (!ST.libOpening) ST.libCur = null; if 
       if (ST.libNbr) ST.libNbr(cid).then(nb => { if (!dead && ST.libCur === cid) vis(nb); }).catch(() => {});
       const stepGo = async d => { if (dead || ST.libStepping) return; const nb = await ST.libNbr(cid), m = nb && (d > 0 ? nb.next : nb.prev); if (!m || dead || ST.libCur !== cid) return;
         ST.vids.forEach(v => { if (v.bg) v.bg.x = true; }); pause(); ST.cmpWith = null; ST.cmp = -1; ST.picking = false; root.classList.remove("an"); ST.libStep(m, d); }; }
-    const foot = h("div", "sw-foot", panel), fc = h("span", "", foot, ST.whole ? "" : nGone ? `共 ${nKeep} 桿・刪了 ${nGone} 桿` : "");
+    const foot = h("div", "sw-foot", panel), fc = h("span", "", foot, ST.whole ? "" : nGone ? `共 ${nKeep} 桿・刪了 ${nGone} 桿` : ""); root.classList.toggle("sw-hasfoot", !!fc.textContent);
     if (nGone && !ST.whole) { const ub = h("button", "sw-undo", fc, "復原"); ub.type = "button"; ub.addEventListener("click", () => { const i = ST.trash.map(x => x.v === A().v).lastIndexOf(true); if (i < 0) return; const it = ST.trash.splice(i, 1)[0], curIt = A(); let at = ST.items.findIndex(x => x.v === it.v && !x.whole && x.n > it.n); if (at < 0) { at = ST.items.map(x => x.v === it.v).lastIndexOf(true) + 1; } ST.items.splice(at, 0, it); ST.k = ST.items.indexOf(it); ST.cmp = -1; ST.picking = false; build(); }); } if (!foot.textContent) foot.style.display = "none";
     root.querySelectorAll("button").forEach(b => (b.type = "button")); bRate.classList.toggle("on", ST.rate !== 1); bSk.classList.toggle("on", ST.skel); bCmp.classList.toggle("on", ST.cmp >= 0 || ST.picking); if (ST.cmp >= 0 || ST.picking) bCmp.textContent = "結束比較"; bCmp.classList.add("sm");
     if (ST.whole) { bAn.disabled = true; bCmp.disabled = true; } /* 畫面裡找不到人：骨架也灰掉（使用者 2026-12-14 01:58：沒有人就不用讓人去按） */ { const sm = A().v.samples || [], got = sm.filter(Boolean).length; if (got < 5 || got < sm.length * 0.1) { bSk.disabled = true; bSk.classList.remove("on"); } }
@@ -5477,9 +5516,9 @@ const open = async (file, direct) => { if (!ST.libOpening) ST.libCur = null; if 
     bPlay.addEventListener("click", toggle);
     const onKey = e => { if (root.classList.contains("sw-busy")) return; if (e.target && /INPUT|TEXTAREA|SELECT/.test(e.target.tagName)) return; if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); pause(); const tk = clamp(tNow() + (e.key === "ArrowLeft" ? -1 : 1) * fdA() * (e.shiftKey ? 5 : 1)); go(tk); showT(tk); } else if (e.key === " ") { e.preventDefault(); toggle(); } else if ((e.key === "ArrowUp" || e.key === "ArrowDown" || e.key === "PageUp" || e.key === "PageDown") && !ST.picking) { e.preventDefault(); pause(); step(e.key === "ArrowUp" || e.key === "PageUp" ? -1 : 1); } }; document.addEventListener("keydown", onKey); const h0 = halt; halt = () => { h0(); document.removeEventListener("keydown", onKey); };
     /* 倍率：點了在原地往上展開三個選項，選一個就收起（使用者 2026-12-10 12:19：一個一個輪看不到有哪些、要按好幾下）。點別的地方也收起 */
-    const setRate = r => { ST.rate = r; bRate.textContent = r + "×"; bRate.classList.toggle("on", r !== 1); vidA().playbackRate = r; if (!vidA().paused) vidA().muted = r !== 1; };
-    const rtClose = () => { ctl.querySelectorAll(".sw-rtm").forEach(x => x.remove()); bRate.setAttribute("aria-expanded", "false"); document.removeEventListener("pointerdown", rtOut, true); }, rtOut = e => { if (!e.target.closest || !e.target.closest(".sw-rtm,.sw-rt")) rtClose(); };
-    bRate.setAttribute("aria-haspopup", "true"); bRate.addEventListener("click", e => { e.stopPropagation(); if (ctl.querySelector(".sw-rtm")) return rtClose(); const m = h("div", "sw-rtm", ctl); RATES.forEach(r => { const b = h("button", r === ST.rate ? "on" : "", m, r + "×"); b.type = "button"; b.addEventListener("click", ev => { ev.stopPropagation(); setRate(r); rtClose(); }); }); bRate.setAttribute("aria-expanded", "true"); document.addEventListener("pointerdown", rtOut, true); });
+    const setRate = r => { ST.rate = r; bRate.firstChild.textContent = r + "×"; bRate.classList.toggle("on", r !== 1); vidA().playbackRate = r; if (!vidA().paused) vidA().muted = r !== 1; };
+    const rtClose = () => { rtw.querySelectorAll(".sw-rtm").forEach(x => x.remove()); bRate.setAttribute("aria-expanded", "false"); document.removeEventListener("pointerdown", rtOut, true); }, rtOut = e => { if (!e.target.closest || !e.target.closest(".sw-rtm,.sw-rt")) rtClose(); };
+    bRate.setAttribute("aria-haspopup", "true"); bRate.addEventListener("click", e => { e.stopPropagation(); if (rtw.querySelector(".sw-rtm")) return rtClose(); const m = h("div", "sw-rtm", rtw); RATES.forEach(r => { const b = h("button", r === ST.rate ? "on" : "", m, r + "×"); b.type = "button"; b.addEventListener("click", ev => { ev.stopPropagation(); setRate(r); rtClose(); }); }); bRate.setAttribute("aria-expanded", "true"); document.addEventListener("pointerdown", rtOut, true); });
     { const h1 = halt; halt = () => { h1(); document.removeEventListener("pointerdown", rtOut, true); }; }
     bCmp.addEventListener("click", () => { if (ST.cmp >= 0 || ST.picking) { ST.cmp = -1; ST.picking = false; ST.pickV = null; return build(); } if (bCmp.classList.contains("wait")) return flash("全部分析完才能比較"); pause(); if (stage.querySelector(".sw-menu.cmpm")) return stage.querySelectorAll(".sw-menu").forEach(m => m.remove());
       const menu = menuAt("rowm cmpm"); h("b", "", menu, "和哪一段影片比？"); const row = h("div", "sw-mrow", menu);
