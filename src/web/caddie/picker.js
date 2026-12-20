@@ -12,21 +12,21 @@ const CPK = (() => {
 
   const render = (box, o) => {
     box.classList.add("pk"); const IDX = (typeof CD !== "undefined" && CD.IDX) || [], BY = Object.fromEntries(IDX.map(c => [c.s, c]));
-    const st = { reg: "", co: "", q: "", sel: "" }, root = h("div", "cpk", box), top = h("div", "cpk-top", root), q = h("input", "cd-q cpk-q", top);
+    const st = { reg: "", co: "", q: "", sel: "", rng: false }, root = h("div", "cpk", box), top = h("div", "cpk-top", root), q = h("input", "cd-q cpk-q", top);
     q.type = "search"; q.placeholder = "搜尋：球場名稱、縣市、鄉鎮"; q.setAttribute("aria-label", "搜尋球場");
     const seg = h("div", "cpk-seg", top), cos = h("div", "cpk-cos", top), body = h("div", "cpk-body", root), mp = h("div", "cpk-map", body), list = h("div", "cpk-list", body);
     const hint = h("div", "cpk-hint", mp), card = h("div", "cpk-card", mp); card.hidden = true;
     const gps = () => (o.gps && o.gps()) || null, km = c => { const g = gps(); return g && c.c ? TWM.kmBetween(g, c.c) : null; };
     const pins = IDX.map(c => ({ s: c.s, ll: c.c, p: c.c && c.z !== "國外" ? TWM.xy(c.c[0], c.c[1]) : null, lv: lvOf(c), z: c.z, co: c.co, on: true }));
     const PB = Object.fromEntries(pins.map(p => [p.s, p]));
-    const M = TWM.make(mp, { agg: true, legend: true, gps, onPin: s => pinTap(s), onAgg: (kind, key) => kind === "z" ? setReg(key) : setCo(key), onAll: () => setReg(""), onBlank: () => { if (!card.hidden) closeCard(); } });
+    const M = TWM.make(mp, { agg: true, legend: true, gps, onPin: s => pinTap(s), onAgg: (kind, key) => kind === "z" ? setReg(key) : setCo(key), onAll: () => setReg(""), onView: u => { if (!u) return; st.rng = true; fillList(); list.scrollTop = 0; }, onBlank: () => { if (!card.hidden) closeCard(); } });
     M.st.pins = pins;
 
     /* 篩選 */
     const matchQ = c => !st.q || CD.match(c.s, st.q) || norm(c.co).includes(norm(st.q)) || norm(c.tn).includes(norm(st.q));
     const inF = c => st.q ? matchQ(c) : st.co ? c.co === st.co : st.reg ? c.z === st.reg : true;
     const shown = () => IDX.filter(inF);
-    const order = arr => arr.slice().sort((a, b) => { const ka = km(a), kb = km(b); if (ka != null && kb != null) return ka - kb; return (RANK[a.co] ?? 99) - (RANK[b.co] ?? 99) || (a.c && b.c ? b.c[0] - a.c[0] : 0); });
+    const order = arr => arr.slice().sort((a, b) => { const ka = km(a), kb = km(b); if (ka != null && kb != null) return ka - kb; if (gps() && (ka != null || kb != null)) return ka != null ? -1 : 1; return (RANK[a.co] ?? 99) - (RANK[b.co] ?? 99) || (a.c && b.c ? b.c[0] - a.c[0] : 0); });
     const qCounty = () => { const t = norm(st.q); if (t.length < 2) return null; return T.c.find(c => norm(c.n).startsWith(t) || norm(TWM.short(c.n)) === t) || null; };
     const sync = () => { const on = new Set(shown().map(c => c.s)); pins.forEach(p => { p.on = on.has(p.s); }); Object.assign(M.st, { sel: st.sel, focus: !!(st.q || st.co), reg: st.reg, co: st.co }); };
 
@@ -39,7 +39,13 @@ const CPK = (() => {
       r.addEventListener("click", () => o.onChoose(c.s)); return r;
     };
     const fillList = () => {
-      list.replaceChildren(); const on = order(shown());
+      list.replaceChildren(); let on = order(shown());
+      if (st.rng && M.zoomed()) {
+        const V = M.V(), inV = c => { const p = PB[c.s].p; return p && p[0] >= V[0] && p[0] <= V[0] + V[2] && p[1] >= V[1] && p[1] <= V[1] + V[3]; };
+        on = on.filter(inV); h("h4", "", list, `地圖範圍內・${on.length} 座`);
+        if (!on.length) { h("div", "note", list, "這個範圍沒有球場"); const b = h("button", "cpk-all", list, "看全台"); b.type = "button"; b.addEventListener("click", () => setReg("")); return; }
+        on.forEach(c => row(c)); return;
+      }
       if (st.q) {
         const cty = qCounty();
         if (!on.length && cty) { const [cx, cy] = cty.c, d = c => Math.hypot(PB[c.s].p[0] - cx, PB[c.s].p[1] - cy); h("h4", "", list, `${cty.n}沒有球場・離它最近的`); IDX.filter(c => PB[c.s].p).sort((a, b) => d(a) - d(b)).slice(0, 8).forEach(c => row(c)); return; }
@@ -68,9 +74,9 @@ const CPK = (() => {
     };
     const TWM_ALL = () => M.fit([[26, 10], [312, 392]], 4);
     const refresh = ms => { sync(); fillSeg(); fillList(); hint.textContent = st.reg === "國外" && !st.q ? "國外的球場不在地圖上，請從下面選" : ""; view(ms); };
-    const setReg = r => { st.reg = r; st.co = ""; st.q = ""; q.value = ""; st.sel = ""; closeCard(true); refresh(); };
-    const setCo = co => { st.co = co; if (co) st.reg = RG.find(r => REG[r].includes(co)) || st.reg; st.sel = ""; closeCard(true); refresh(); };
-    q.addEventListener("input", () => { st.q = q.value.trim(); st.sel = ""; closeCard(true); refresh(250); });
+    const setReg = r => { st.rng = false; st.reg = r; st.co = ""; st.q = ""; q.value = ""; st.sel = ""; closeCard(true); refresh(); };
+    const setCo = co => { st.rng = false; st.co = co; if (co) st.reg = RG.find(r => REG[r].includes(co)) || st.reg; st.sel = ""; closeCard(true); refresh(); };
+    q.addEventListener("input", () => { st.rng = false; st.q = q.value.trim(); st.sel = ""; closeCard(true); refresh(250); });
 
     /* 地圖上的球場：小卡 */
     function closeCard(quiet) { card.hidden = true; M.st.cardH = 0; if (quiet) return; st.sel = ""; sync(); fillList(); M.draw(); }
