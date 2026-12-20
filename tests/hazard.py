@@ -29,7 +29,7 @@ async def main():
             for li, L in enumerate(C['layouts']):
                 for hi, H in enumerate(L['holes']):
                     if H.get('unk'): continue
-                    await pg.evaluate("([ci,li,s,hi,rc])=>{localStorage.clear();const d=new Date().toLocaleDateString('sv');localStorage.__cad_noask=1;localStorage.setItem('mi-caddie',JSON.stringify([ci,li,s,hi,d]));localStorage.setItem('mi-caddie-mode',JSON.stringify({day:d,mode:'view',d,man:true}));if(rc)localStorage.setItem('mi-caddie-ref',JSON.stringify({use:'set',c:rc}))}", [ci, li, C['short'], hi, REFC if SETM else None])
+                    await pg.evaluate("([ci,li,s,hi,rc])=>{localStorage.clear();const d=new Date().toLocaleDateString('sv');localStorage.__cad_noask=1;localStorage.setItem('mi-caddie',JSON.stringify([ci,li,s,hi,d]));localStorage.setItem('mi-caddie-mode',JSON.stringify({day:d,mode:'view',d,man:true}));if(rc)localStorage.setItem('mi-caddie-ref',JSON.stringify({use:'set',ed:1,c:rc}))}", [ci, li, C['short'], hi, REFC if SETM else None])
                     await pg.reload(); await pg.wait_for_function("()=>window.__cadDec && window.__cadE", timeout=8000)
                     dec = await pg.evaluate("()=>window.__cadDec"); E = await pg.evaluate("()=>window.__cadE"); g = GEO.get(L['cid'], {}).get(str(H['h']), {}); n += 1
                     for x, y, club, ch in E:
