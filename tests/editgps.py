@@ -65,7 +65,7 @@ async def main():
         # 果嶺上按＋：預選切桿
         await at(H['pin']); await pg.click(".cad-add"); await pg.wait_for_timeout(500)
         on = await pg.evaluate("()=>{const b=document.querySelector('.cad-sheet .clubs3 button.on');return b?b.dataset.c:null}")
-        s4 = await store(); check("果嶺上按＋：預選開始推桿（切桿是點掉它之後的預設）", len(s4) == 3 and s4[2][0] == CL.get('chip') and await pg.locator(".cad-sheet .ppbtn.on").count() == 1, (s4, on))
+        s4 = await store(); check("果嶺上按＋：預選開始推桿（切桿是點掉它之後的預設）", len(s4) == 3 and s4[2][0] == CL.get('chip') and await pg.locator(".cad-sheet .lies button[data-l=G].on").count() == 1, (s4, on))
         await pg.locator(".cad-sheet .finbar .cxl").click(); await pg.wait_for_timeout(300)
         # 不建議用長桿打小半桿
         bad = []
