@@ -232,7 +232,7 @@ const CD = (() => {
   /* 「球場▾」面板的一列「空拍圖」：下載（約幾 MB）→ 進度、停止 → 已下載・幾 MB・刪除（按兩下） */
   const aerRow = (pn, C, redraw) => {
     if (!C) return; const r = h("div", "cbr cd-aer", pn); h("span", "cl", r, "空拍圖"); const g = h("span", "cg", r);
-    if (!aerOK(C.short)) { h("span", "cd-aer-t", g, "臺灣以外的球場沒有"); return; } if (level(C.short) === 0 && !hasAer(C.short)) { h("span", "cd-aer-t", g, "還沒有每一洞的位置，暫時用不到"); return; }
+    if (!aerOK(C.short)) { h("span", "cd-aer-t", g, "臺灣以外的球場沒有"); return; } if (level(C.short) === 0) { h("span", "cd-aer-t", g, "還沒有每一洞的位置，暫時用不到"); if (hasAer(C.short)) { const b = h("button", "cd-aer-del", g, "刪除已下載的"); let arm = 0; b.addEventListener("click", async () => { if (!arm) { arm = 1; b.textContent = "再按一次刪除"; b.classList.add("arm"); setTimeout(() => { arm = 0; b.textContent = "刪除已下載的"; b.classList.remove("arm"); }, 3000); return; } await aerDel(C.short); b.remove(); redraw && redraw(); }); } return; }
     const paint = () => {
       g.replaceChildren(); const inf = aerInfo(C.short);
       if (RUN.s === C.short) { const t = h("span", "cd-aer-t", g, RUN.msg || "下載中…"), b = h("button", "", g, "停止"); b.addEventListener("click", () => { if (stop) stop(); b.disabled = true; }); return t; }
