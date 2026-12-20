@@ -1,7 +1,7 @@
 # 場次的「回顧」（使用者 2026-12-19：這一場打壞了幾個、平常幾個）：
 # ① 一排四格＝打壞、切不上、三推、罰桿的次數，加起來＝場次卡片的「失誤 N」；「平常」＝用 Python 從資料庫另外算的以前同類型場次平均；結論句寫多最多的那一類
 # ② 失誤分組、點一組才出現洞號（只寫數字）、點洞號到桿弟那一洞
-# ③ 手機：點卡片換到這一場自己的一頁（#r=日期|球場），「成績單｜回顧｜明細｜開球」預設成績單（＝列表那張計分卡），返回回到列表同一個捲動位置；直接開網址、重整都停在同一場同一個頁籤；舊的 |回顧 連結照樣能開；電腦：右欄，沒有成績單、預設回顧
+# ③ 手機：點卡片，卡片不動、正下面插入「回顧｜明細｜開球」（預設回顧）；再點收起、點另一張換過去；網址 #r=日期|球場[|頁籤]（replaceState）；直接開網址、重整都展開在同一場
 # ④ 看作者的高爾夫球資料時「桿弟 ›」用預覽打開，回到我的資料之後自己的成績場次不變
 # 用法：RV_URL=http://127.0.0.1:埠/reports/ python3 tests/review.py [dark|light] [寬度] [輸出資料夾]
 import asyncio, json, os, re, sys
@@ -49,43 +49,41 @@ async def main():
         await pg.evaluate("()=>{scrollTo(0,300)}"); y0 = await pg.evaluate("scrollY")
         await pg.evaluate("()=>{const c=[...document.querySelectorAll('.rcard')].find(c=>c.getBoundingClientRect().top>150)||document.querySelector('.rcard');c.click()}"); await pg.wait_for_timeout(500)
         tabs = await pg.evaluate("()=>[...document.querySelectorAll('.rseg button')].map(x=>x.textContent.trim())")
-        want = ["成績單", "回顧", "明細"] if W < 900 else ["回顧", "明細"]
+        want = ["回顧", "明細"]
         check("頁籤：" + "、".join(want) + "、開球（桿弟 › 在同一排最右邊、不在頁籤裡）", tabs[:len(want)] == want and "桿弟" not in "".join(tabs) and await pg.locator(".rsegrow a.rgo").count() == 1 and await pg.locator(".rseg a").count() == 0, tabs)
         d = await pg.evaluate("()=>({scg:document.querySelectorAll('.scg,.sclg,.rdh,.rdet,.dtabs').length,on:[...document.querySelectorAll('.rseg .on')].map(x=>x.textContent.trim()),rv:!!document.querySelector('.rv'),card:!!document.querySelector('.rpc .rsc9')})")
-        if W < 900: check("手機點開：切換列、預設「成績單」＝計分卡；卡片沒有「‹」、沒有推桿在標題", d["scg"] == 0 and d["on"] == ["成績單"] and d["card"] and await pg.locator(".rcb, .rstk").count() == 0, d)
-        else: check("電腦點開：標題列、切換列、內容；預設選「回顧」", d["scg"] == 0 and d["on"] == ["回顧"] and d["rv"], d)
-        pt = await pg.evaluate("()=>{const c=document.querySelector('.rpc, .rcard.on');const ds=[...c.querySelectorAll('.rsum .mid > div')].map(x=>x.textContent.trim());return ds}")
+        check("點開：切換列、內容；預設選「回顧」", d["scg"] == 0 and d["on"] == ["回顧"] and d["rv"], d)
+        pt = await pg.evaluate("()=>{const c=document.querySelector('.rcard.on');const ds=[...c.querySelectorAll('.rsum .mid > div')].map(x=>x.textContent.trim());return ds}")
         check("推桿寫在卡片最下面那一行的最後（失誤後面）", pt and pt[-1].startswith("推桿") and not any(x.startswith("推桿") for x in pt[:-1]), pt)
         if W < 900:
-            check("手機：網址 #r=日期|球場、列表和別的區塊收起來", "#r=" in pg.url and await pg.evaluate("()=>document.body.classList.contains('rpg')") and not await pg.locator(".r1").is_visible())
+            ex = await pg.evaluate("()=>{const c=document.querySelector('.rcard.on'),x=document.querySelector('.rinl');return !!x&&c.nextElementSibling===x&&!!x.querySelector('.rsegrow')&&x.querySelectorAll('.rcard').length===0}")
+            check("手機：卡片不動，展開的那一排緊接在卡片後面、裡面沒有第二張計分卡；網址 #r=；列表還在", ex and "#r=" in pg.url and await pg.locator(".r1").is_visible() and await pg.locator(".rcard").count() > 3)
+            rd = await pg.evaluate("()=>[...document.querySelectorAll('.rseg button,.rgo')].map(b=>{const q=b.getBoundingClientRect();return [Math.round(q.height),parseFloat(getComputedStyle(b).borderRadius),Math.round(q.right)]})")
+            check("膠囊鍵：高 44、全圓角、都在畫面內（不截斷）", all(h == 44 and rr >= 20 and rg <= W for h, rr, rg in rd), rd)
             await pg.locator(".rseg button:has-text('明細')").click(); await pg.wait_for_timeout(300)
             check("切到明細：網址帶頁籤、重新整理還在", "%7C%E6%98%8E%E7%B4%B0" in pg.url); await pg.reload(); await pg.wait_for_timeout(1500)
-            check("重新整理停在這一場的明細", await pg.evaluate("()=>document.querySelector('.rseg .on')?.textContent") == "明細" and await pg.locator(".rpage").count() == 1)
-            await pg.evaluate("()=>scrollTo(0,99999)"); await pg.wait_for_timeout(300)
-            stuck = await pg.evaluate("()=>[document.querySelector('.rsegrow').getBoundingClientRect().top,document.getElementById('ptabs').getBoundingClientRect().bottom]")
-            check("往下捲到底：切換列黏在頁首下面", abs(stuck[0] - stuck[1]) < 2, stuck)
-            await pg.locator(".rseg button:has-text('回顧')").click(); await pg.wait_for_timeout(400)
-            st2 = await pg.evaluate("()=>[document.querySelector('.rsegrow').getBoundingClientRect().top,document.getElementById('ptabs').getBoundingClientRect().bottom]")
-            check("深處切頁籤：切換列停在剛好黏住的地方（沒跳回最上面）", abs(st2[0] - st2[1]) < 2 and await pg.evaluate("scrollY") > 40, st2)
-            await pg.go_back(); await pg.wait_for_timeout(500)
-            ysb = await pg.evaluate("scrollY"); check("瀏覽器返回：回到列表、捲動位置一樣", "#r=" not in pg.url and abs(ysb - y0) < 60 and await pg.locator(".rpage").count() == 0, (ysb, y0, pg.url))
+            check("重新整理停在這一場的明細", await pg.evaluate("()=>document.querySelector('.rseg .on')?.textContent") == "明細" and await pg.locator(".rinl").count() == 1)
+            await pg.locator(".rcard.on").click(); await pg.wait_for_timeout(300)
+            check("再點同一張卡片：收起來、網址沒有 #r=", await pg.locator(".rinl").count() == 0 and "#r=" not in pg.url)
+            await pg.locator(".rcard").nth(2).click(); await pg.wait_for_timeout(200); await pg.locator(".rcard").nth(4).click(); await pg.wait_for_timeout(300)
+            check("點另一張：前一張收起、一次只開一張", await pg.locator(".rinl").count() == 1 and await pg.locator(".rcard.on").count() == 1)
             await pg.goto(URL + "index.html#r=2026-12-15%7C%E7%AC%AC%E4%B8%80%7C%E6%98%8E%E7%B4%B0"); await pg.wait_for_timeout(1500)
-            check("直接開網址：停在明細", await pg.evaluate("()=>document.querySelector('.rseg .on')?.textContent") == "明細")
-            await pg.evaluate("()=>scrollTo(0,0)"); await pg.locator(".rsub a.on").click(); await pg.wait_for_timeout(400)
-            check("沒有上一頁時點「場次」＝回列表", await pg.locator(".rpage").count() == 0 and await pg.locator(".rcard").first.is_visible())
-            await pg.goto(URL + "index.html#r=2026-12-15%7C%E7%AC%AC%E4%B8%80"); await pg.wait_for_timeout(1500)
-            check("網址沒有頁籤＝成績單", await pg.evaluate("()=>document.querySelector('.rseg .on')?.textContent") == "成績單" and await pg.locator(".rpage .rpc .rsc9").count() > 0)
-            await pg.goto(URL + "index.html#r=2026-12-15%7C%E7%AC%AC%E4%B8%80%7C%E5%9B%9E%E9%A1%A7"); await pg.wait_for_timeout(1500)
-            check("舊的 |回顧 連結：停在回顧", await pg.evaluate("()=>document.querySelector('.rseg .on')?.textContent") == "回顧" and await pg.locator(".rv").count() == 1)
+            check("直接開網址：展開在那一場、停在明細、卡片在畫面內", await pg.evaluate("()=>document.querySelector('.rseg .on')?.textContent") == "明細" and await pg.evaluate("()=>{const t=document.querySelector('.rcard.on').getBoundingClientRect().top;return t>=0&&t<innerHeight}"))
+            for old in ("", "%7C%E6%88%90%E7%B8%BE%E5%96%AE"):
+                await pg.goto(URL + "index.html#r=2026-12-15%7C%E7%AC%AC%E4%B8%80" + old); await pg.wait_for_timeout(1500)
+                check("網址沒有頁籤或舊的 |成績單：展開回顧", await pg.evaluate("()=>document.querySelector('.rseg .on')?.textContent") == "回顧" and await pg.locator(".rv").count() == 1)
+            if await pg.locator(".rrow").count():
+                await pg.locator(".rrow").first.click(); await pg.wait_for_timeout(400)
+                check("第 11 場起的一行也能展開（緊接在那一行後面）", await pg.evaluate("()=>{const r=document.querySelector('.rrow.on');return !!r&&r.nextElementSibling===document.querySelector('.rinl')}"))
         else:
-            check("電腦：右欄有標題、切換列（桿弟 › 在同一排）、沒有計分卡；網址 #r=", await pg.locator(".rpane .rpt2 .rpti").count() == 1 and await pg.locator(".rpane .rsegrow a.rgo").count() == 1 and await pg.locator(".rpane .rpc, .rpane .rsc9").count() == 0 and await pg.locator(".rpane .rseg").count() == 1 and "#r=" in pg.url)
+            check("電腦：右欄有標題、切換列（桿弟 › 在同一排）、沒有計分卡；網址 #r=", await pg.locator(".rpane .rpt2 .rpti").count() == 1 and await pg.locator(".rpane .rsegrow a.rgo").count() == 1 and await pg.locator(".rpane .rsc9").count() == 0 and await pg.locator(".rpane .rseg").count() == 1 and "#r=" in pg.url)
         await pg.goto(URL + "index.html"); await pg.wait_for_timeout(1500)
         d_ = await pg.evaluate("()=>{const c=document.querySelector('.rcard');c.click();return 1}"); await pg.wait_for_timeout(300)
         await pg.goto(URL + "index.html"); await pg.wait_for_timeout(1500)
         for short, date in ROUNDS:
             key = f"{date}|{short}"; tag = f"{short}{date[5:]}"; card = await card_of(pg, short, date)
             await card.scroll_into_view_if_needed(); await card.click(); await pg.wait_for_timeout(500)
-            mist = await pg.evaluate("(k)=>{const c=document.querySelector('.rpc, .rcard.on');const d=[...c.querySelectorAll('.mid > div')].find(x=>x.textContent.startsWith('失誤'));return d?+d.querySelector('b').textContent:null}", key)
+            mist = await pg.evaluate("(k)=>{const c=document.querySelector('.rcard.on');const d=[...c.querySelectorAll('.mid > div')].find(x=>x.textContent.startsWith('失誤'));return d?+d.querySelector('b').textContent:null}", key)
             await tab_review(pg); await pg.wait_for_timeout(600)
             gp = await pg.evaluate("()=>[...document.querySelectorAll('.rv .rvq')].map(q=>({t:q.querySelector('.rvx2 b').textContent,open:!q.querySelector('.rvhs').hidden,n:q.querySelectorAll('.rvc').length}))")
             tot_g = sum(int(re.search(r"(\d+) 次", g["t"]).group(1)) for g in gp)
@@ -114,7 +112,7 @@ async def main():
             await pg.locator(".rv .rvr2").nth(0).click(); await pg.wait_for_timeout(100)
             await pg.evaluate("()=>document.querySelector('.rseg').scrollIntoView()"); await pg.wait_for_timeout(300)
             await pg.evaluate("()=>document.querySelectorAll('*').forEach(e=>{const p=getComputedStyle(e).position;if(p==='sticky'||p==='fixed')e.style.visibility='hidden'})")
-            await pg.locator(".rpage, .rpane").first.screenshot(path=f"{OUT}/rv_{SCH}{W}_{tag}_review.png")
+            await pg.locator(".rinl, .rpane").first.screenshot(path=f"{OUT}/rv_{SCH}{W}_{tag}_review.png")
             await pg.evaluate("()=>document.querySelectorAll('*').forEach(e=>{if(e.style.visibility==='hidden')e.style.visibility=''})")
             await pg.wait_for_timeout(1200)
             if not await pg.locator(".rseg").count(): card = await card_of(pg, short, date); await card.scroll_into_view_if_needed(); await card.click(); await pg.wait_for_timeout(500)   # 整塊截圖時視窗暫時變大，場次清單會重畫、收起來

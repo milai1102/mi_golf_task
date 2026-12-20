@@ -238,26 +238,16 @@ html body .rfbox .rf-seg button,html body .mdbox .md-ref .rf-seg button{border-r
 .cad-top .cad-subrow .cad-today{margin-left:auto}
 .cad-tag.pl{background:#ffe24a;color:#142810;border:1.5px solid #142810;font-weight:800;pointer-events:none;padding:2px 7px;border-radius:6px}
 header h1 .av-pill{font:inherit;flex:none;height:40px;padding:0 12px;margin-left:8px;border-radius:var(--r);border:2px solid #f59e0b;background:rgba(245,158,11,.14);color:var(--ink);font-size:14px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center}.av-sheet .upd-box .av-no{margin-top:8px;background:none;color:var(--ink2);border:1px solid var(--axis);font-size:16px;font-weight:700}@media(max-width:380px){header h1 .av-pill{padding:0 8px;margin-left:5px}}
-/*rpage：場次明細。手機是這一場自己的一頁（標題列、計分卡、黏在頁首的「回顧｜明細｜開球」、內容）；電腦是右欄（使用者 2026-12-19）*/
-body.rpg #main>section:not(#rounds),body.rpg #rounds>h2,body.rpg .r1,body.rpg .rlg{display:none}
 .rpt{display:flex;align-items:center;gap:8px;margin-bottom:var(--gap-sec)}.rpt .rpb{flex:none;display:inline-flex;align-items:center;justify-content:center;height:var(--seg-h);padding:0 14px;border:1px solid var(--axis);border-radius:var(--r);background:var(--surface);color:var(--ink);font:inherit;font-size:16px;font-weight:700;text-decoration:none;white-space:nowrap;cursor:pointer}.rpti{flex:1;min-width:0;display:flex;align-items:baseline;justify-content:center;gap:8px;white-space:nowrap}.rpti .d{font-size:14px;color:var(--muted);font-variant-numeric:tabular-nums}.rpti .n{font-size:19px;font-weight:800;overflow:hidden;text-overflow:ellipsis;min-width:0}.rpt2 .rpti{justify-content:flex-start}
-.rpc{cursor:default}.rpc:hover{border-color:var(--border)}
-.rsegrow{position:sticky;top:var(--tabh,0px);z-index:5;background:var(--page);padding:8px 0;margin-bottom:4px}.rpane .rsegrow{background:var(--surface);top:0}
-.rseg{display:flex;gap:4px;padding:4px;border:1px solid var(--border);border-radius:var(--r);background:var(--surface)}.rseg button{flex:1;height:var(--seg-h);border:0;border-radius:var(--r-in);background:none;font:inherit;font-size:16px;font-weight:700;color:var(--ink2);cursor:pointer}.rseg button.on{background:var(--sel-bg);color:var(--sel-ink);font-weight:800}.rpane .rseg{max-width:440px;background:var(--page)}
-.rpage>.panel{min-height:calc(100vh - var(--tabh,0px) - 90px)}
 .cad-sheet .md-reset{display:flex;flex-direction:column;gap:6px;margin-top:8px}.cad-sheet .md-reset .rst{align-self:flex-start;min-height:40px;padding:0 14px;border-radius:var(--r);border:1.5px solid var(--down);background:transparent;color:var(--down);font:inherit;font-size:15px;font-weight:700;cursor:pointer}.cad-sheet .md-reset b{font-size:18px}.cad-sheet .md-reset span{font-size:15px;color:var(--ink2)}.cad-sheet .md-reset .rst-bs{display:flex;gap:10px;margin-top:4px}.cad-sheet .md-reset .rst-yes{flex:1;height:52px;border-radius:var(--r);border:1.5px solid var(--down);background:var(--down);color:#fff;font:inherit;font-size:17px;font-weight:800;cursor:pointer}
 .cad-sheet .md-reset .rst-bs .cxl{flex:0 0 96px;height:52px;border-radius:var(--r);border:1px solid var(--axis);background:transparent;color:var(--ink2);font:inherit;font-size:17px;font-weight:700;cursor:pointer}
 .rfilt{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:var(--gap-top);padding:0 6px 0 14px;height:var(--seg-h);box-sizing:border-box;border:1px solid var(--border);border-radius:var(--r);background:var(--surface);font-size:16px;font-weight:800}.rfilt[hidden]{display:none}.rfilt button{font:inherit;font-size:16px;font-weight:800;width:36px;height:36px;border-radius:var(--r-in);border:1px solid var(--axis);background:var(--page);color:var(--ink);cursor:pointer;padding:0}
 /*場次頁：「桿弟 ›」在「回顧｜明細｜開球」那排最右邊（獨立一顆，去另一頁）；列表最上面「＋ 補記一場」；桿弟最上面的日期只顯示狀態（使用者 2026-12-19）*/
-.rsegrow{display:flex;gap:var(--gap-row)}.rsegrow .rseg{flex:1;min-width:0}.rsegrow .rgo{flex:none;align-self:stretch;display:inline-flex;align-items:center;justify-content:center;padding:0 16px;border:1px solid var(--axis);border-radius:var(--r);background:var(--surface);color:var(--acc-txt);font:inherit;font-size:16px;font-weight:800;text-decoration:none;white-space:nowrap}
 
 .cad-top .cad-mode{order:-1!important;flex:0 0 auto!important;padding:0 10px!important;cursor:pointer;border:1px solid var(--axis)!important;background:var(--surface)!important;white-space:nowrap}.cad-top .cad-mode.past{color:#e8590c}.cad-top .cad-mode.sim{color:#2f8cff}
 .cad-top .cad-subrow{order:-2}
-/*rpage 成績單頁籤（使用者 2026-12-19）：四格加「桿弟 ›」擠在 360 寬，字不換行、內距收掉；成績單那張卡片放在內容區*/
-.rseg button{padding:0 2px;white-space:nowrap;min-width:0}@media (max-width:380px){.rsegrow .rgo{padding:0 12px}}
 /*分段切換、頁籤的字全站一樣（使用者 2026-12-19：頁籤看起來比「場次｜統計｜球場」「成績單｜回顧…」小；同一種控制項每一層同一個字，層級靠位置不靠大小）：16 px，沒選 700、選到 800*/
-html body .ptabs a,html body .rsub a,html body .rseg button,html body .rsegrow .rgo{font-size:16px;font-weight:700}html body .ptabs a.on,html body .rsub a.on,html body .rseg button.on,html body .rsegrow .rgo{font-weight:800}
-.rpage .panel>.rpc{margin-top:0}
+html body .ptabs a,html body .rsub a{font-size:16px;font-weight:700}html body .ptabs a.on,html body .rsub a.on{font-weight:800}
 /*桿弟「球場」面板的球場那一列整列是按鍵、右邊「換球場 ›」（使用者 2026-12-19：原本那三個字超級小）*/
 .cad-sheet .md-cbtn{width:100%;min-height:56px;font:inherit;color:var(--ink);background:var(--surface);cursor:pointer;text-align:left}.cad-sheet .md-cbtn .md-chg{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:var(--r);border:1px solid var(--axis);color:var(--acc-txt);font-size:16px;font-weight:700;white-space:nowrap}
 .mdbox .md-ref .rr-s{font-size:16px}.mdbox .md-pick{width:100%}.mdbox .md-post[hidden]{display:none}.cad-sheet .md-reset .rst{min-height:44px;font-size:16px}.cad-sheet .md-rdel{margin-top:var(--gap-sec);padding-top:var(--gap-sec);border-top:1px solid var(--grid)}.cad-sheet .md-rdel .rst{align-self:stretch;width:100%}.cad-sheet .mdbox>*{flex-shrink:0}.cad-sheet .md-days>.md-o{font-size:16px}
@@ -269,6 +259,15 @@ html body .ptabs a,html body .rsub a,html body .rseg button,html body .rsegrow .
 .mdbox .cd-aer .cg{display:flex;align-items:center;flex-wrap:wrap;gap:8px;justify-content:flex-end}
 .mdbox .cd-aer button{min-height:44px;padding:0 14px;font:inherit;font-size:16px;font-weight:700;border-radius:var(--r);border:1px solid var(--axis);background:var(--surface);color:var(--acc-txt);cursor:pointer}
 .mdbox .cd-aer .cd-aer-t{font-size:15px;color:var(--ink2)}
+
+/*場次：點卡片，卡片不動，正下面插入一排膠囊鍵「回顧｜明細｜開球」＋「桿弟 ›」和內容（使用者 2026-12-20：翻場次時前後連得起來）。膠囊＝卡片裡的子畫面，和上面綠色的分段切換（頁籤、場次｜數據｜球場）分得開；選到的還是全站同一種綠*/
+.rcard.on:not(.rrow){margin-bottom:var(--gap-row)}.rinl{margin:0 0 var(--gap-sec)}.rgrp .rinl{padding:var(--gap-row) 10px var(--gap-sec);border-bottom:1px solid var(--border);background:var(--page)}.rgrp .rinl:last-child{border-bottom:0}
+.rsegrow{display:flex;align-items:center;gap:var(--gap-row);margin-bottom:var(--gap-row)}.rseg{display:flex;gap:var(--gap-row);flex:1;min-width:0}
+.rseg button,.rsegrow .rgo{box-sizing:border-box;height:var(--seg-h);padding:0 16px;border-radius:999px;border:1px solid var(--axis);background:var(--surface);color:var(--ink2);font:inherit;font-size:16px;font-weight:700;white-space:nowrap;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.rseg button.on{background:var(--sel-bg);border-color:var(--sel-bd);color:var(--sel-ink);font-weight:800}
+.rsegrow .rgo{margin-left:auto;color:var(--acc-txt);font-weight:800;text-decoration:none}
+@media (max-width:380px){.rseg button,.rsegrow .rgo{padding:0 12px}.rseg,.rsegrow{gap:6px}}
+.rpane .rsegrow{margin-top:var(--gap-row)}
 .sw-wrap{display:flex;flex-direction:column;gap:10px}
 .sw-empty{display:flex;flex-direction:column;align-items:center;padding:56px 16px 40px;text-align:center}
 .sw-pick{font:inherit;font-size:21px;font-weight:800;height:62px;padding:0 36px;border-radius:var(--r);border:0;background:var(--acc);color:#fff;cursor:pointer}
@@ -899,7 +898,7 @@ section{padding:14px 12px 12px;margin-top:14px;border-radius:var(--r-card)}secti
 <pattern id="pTree" width="22" height="22" patternUnits="userSpaceOnUse"><rect width="22" height="22" fill="#14351b"/><circle cx="6" cy="6" r="5.2" fill="#1f5128"/><circle cx="4.8" cy="4.8" r="2.4" fill="#2c6a35"/><circle cx="17" cy="16" r="5.6" fill="#1b4723"/><circle cx="15.8" cy="14.8" r="2.6" fill="#2a6332"/><circle cx="17" cy="4" r="3.2" fill="#193f20"/><circle cx="5" cy="17" r="3.4" fill="#1d4a25"/></pattern>
 </defs></svg><nav id="nav"></nav><main id="main"></main><p class="pmeta" id="meta"></p></div>
 <script>
-const REPORT = {"abbr": {"一號木桿": "1W", "三號木杆": "3W", "鐵木桿": "H", "6鐵": "6i", "7鐵": "7i", "8鐵": "8i", "9鐵": "9i", "P杆": "P", "A杆": "A", "54度": "54°", "60度": "60°", "Putter": "PT"}, "clubs": {"driver": "一號木桿", "fairway": "鐵木桿", "chip": "A杆", "sand": "54度"}, "meta": "v415・產生時間 2026-12-20 10:17", "ver": "415", "built": "12/20 10:17", "title": "MI 高球實驗室", "success": 0.9, "recent_n": 10, "backup_days": 7, "sections": [{"id": "swing", "title": "揮桿", "note": "", "kind": "swing", "data": {"model": "pose_landmarker_lite.task", "cfg": {}}, "table": {"head": [], "rows": []}, "short": "揮桿"}], "tabs": [["index.html", "成績"], ["caddie.html", "桿弟"], ["swing.html", "影片"], ["about.html", "關於"]], "tab": null, "sub": [["index.html", "場次"], ["data.html", "統計"], ["courses.html", "球場"]], "subon": null, "page": "swing.html", "geo": {}, "photos": {}};
+const REPORT = {"abbr": {"一號木桿": "1W", "三號木杆": "3W", "鐵木桿": "H", "6鐵": "6i", "7鐵": "7i", "8鐵": "8i", "9鐵": "9i", "P杆": "P", "A杆": "A", "54度": "54°", "60度": "60°", "Putter": "PT"}, "clubs": {"driver": "一號木桿", "fairway": "鐵木桿", "chip": "A杆", "sand": "54度"}, "meta": "v417・產生時間 2026-12-20 10:24", "ver": "417", "built": "12/20 10:24", "title": "MI 高球實驗室", "success": 0.9, "recent_n": 10, "backup_days": 7, "sections": [{"id": "swing", "title": "揮桿", "note": "", "kind": "swing", "data": {"model": "pose_landmarker_lite.task", "cfg": {}}, "table": {"head": [], "rows": []}, "short": "揮桿"}], "tabs": [["index.html", "成績"], ["caddie.html", "桿弟"], ["swing.html", "影片"], ["about.html", "關於"]], "tab": null, "sub": [["index.html", "場次"], ["data.html", "統計"], ["courses.html", "球場"]], "subon": null, "page": "swing.html", "geo": {}, "photos": {}};
 const NS = "http://www.w3.org/2000/svg";
 const el = (tag, attrs, parent, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; };
 const h = (tag, cls, parent, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; };
@@ -2147,12 +2146,12 @@ let holeBtn = null, prevB = null, nextB = null; const top = h("div", "cad-top"),
 DRAW.roundlist = (sec0, host) => {
   const sec = sec0;
   const WIDE = innerWidth >= 900, nineLab = (a, b) => a === 1 && b === 9 ? "OUT" : a === 10 && b === 18 ? "IN" : `${a}–${b}`;
-  /* 一場的內容：分段切換「成績單｜回顧｜明細｜開球」＋內容。手機是這一場自己的一頁（「場次｜統計｜球場」下面直接是切換列，sticky；第一個頁籤「成績單」＝和列表同一張計分卡，預設），「桿弟 ›」在切換列最右邊（獨立一顆鍵：去另一頁，不是切換內容）；電腦是右欄，右欄最上面另外寫日期和球場、沒有「成績單」（左邊列表就是）；兩邊同一個函式（使用者 2026-12-19：點下去之後直接接那幾顆按鍵，一致性比較高） */
-  const SHEET = "成績單", TABS = [SHEET, "回顧", "明細", "開球"], LAB = { 成績單: "成績單" }, DEF = () => WIDE ? "回顧" : SHEET;
+  /* 一場的內容：一排膠囊鍵「回顧｜明細｜開球」＋內容，「桿弟 ›」在最右邊（獨立一顆：去另一頁，不是切換內容）。手機是插在被點的卡片正下面（卡片不動，使用者 2026-12-20：翻場次時前後連得起來），電腦是右欄；兩邊同一個函式 */
+  const TABS = ["回顧", "明細", "開球"], DEF = () => "回顧";
   const detail = (r, tab0, onTab) => { const row = h("div", "rsegrow"), seg = h("div", "rseg", row), go = h("a", "rgo", row, "桿弟 ›"), panel = h("div", "panel"), bs = {}; let cur = null;
-    const items = {}; if (!WIDE) items[SHEET] = p => p.appendChild(sheet(r)); items["回顧"] = p => RVW.draw(r, p, sec.data); items["明細"] = p => p.appendChild(shotsTable(r)); if (r.gps) items["開球"] = p => RMAP.drive(r, p);
+    const items = {}; items["回顧"] = p => RVW.draw(r, p, sec.data); items["明細"] = p => p.appendChild(shotsTable(r)); if (r.gps) items["開球"] = p => RMAP.drive(r, p);
     const show = (label, user) => { cur = label; panel.replaceChildren(); Object.keys(bs).forEach(k => { bs[k].classList.toggle("on", k === label); bs[k].setAttribute("aria-selected", String(k === label)); }); items[label](panel); if (user && onTab) onTab(label); };
-    TABS.filter(k => items[k]).forEach(k => { const b = h("button", k === SHEET ? "rsheet" : "", seg, LAB[k] || k); b.type = "button"; b.setAttribute("role", "tab"); bs[k] = b; b.addEventListener("click", () => { if (cur !== k) show(k, true); }); });
+    TABS.filter(k => items[k]).forEach(k => { const b = h("button", "", seg, k); b.type = "button"; b.setAttribute("role", "tab"); bs[k] = b; b.addEventListener("click", () => { if (cur !== k) show(k, true); }); });
     go.href = RVW.hrefOf(r, null, null); show(items[tab0] ? tab0 : DEF(), false); return { row, panel, tab: () => cur }; };
   const mistOf = hs => { const c = { pen: 0, mis: 0, chip: 0 }; hs.forEach(x => x[3].forEach(y => { if (y[5]) c[y[5]] = (c[y[5]] || 0) + 1; })); const p3 = hs.filter(x => x[4] != null && x[4] >= 3).length, ps = [["罰桿", c.pen], ["打壞", c.mis], ["切不上", c.chip], ["三推", p3]].filter(q => q[1]); return { n: c.pen + c.mis + c.chip + p3, txt: ps.map(q => q[0] + " " + q[1]).join("・") }; };
   const shotsTable = r => { const box = document.createElement("div"), tb = h("table", "rt", box), hh = h("tr", "", tb);
@@ -2187,7 +2186,7 @@ DRAW.roundlist = (sec0, host) => {
     const mid = h("span", "mid", ft); { const nb = r.holes.filter(x => x[6] < x[1]).length; if (nb) { const d = h("div", "", mid); h("b", "bd", d, "★"); h("b", "", d, " " + nb); } } stat(mid, "Par", r.holes.filter(x => x[6] === x[1]).length, false, "pd"); stat(mid, "爆桿", blowOf(r), full(r) && blowOf(r) <= T.blow, "sq"); if (r.site) stat(mid, "失誤", mistOf(r.holes).n, false, "mx"); if (r.putts != null) stat(mid, "推桿", r.putts, full(r) && r.putts <= T.putts);
     if (two) sub(9); else h("span", "rs", ft);
     return c; };
-  let sel = null, tabNow = "回顧", pageEl = null;
+  let sel = null, tabNow = "回顧", xEl = null, xR = null;
   const head = h("div", "rhd", host), bar2 = h("div", "filters", host), fbar = h("div", "rfilt", host), wrap = h("div", WIDE ? "r2" : "r1", host), list = h("div", "rlist", wrap), pane = WIDE ? h("div", "rpane", wrap) : null;
   const keyOf = (r, tab) => "#r=" + encodeURIComponent([r.date, r.short].concat(tab && tab !== DEF() ? [tab] : []).join("|"));
   const fromHash = () => { let m = /^#r=(.+)$/.exec(location.hash); if (!m) return null; let a; try { a = decodeURIComponent(m[1]).split("|"); } catch (e) { return null; } const r = sec.data.find(x => x.date === a[0] && x.short === a[1]); return r ? { r, tab: a[2] || DEF() } : null; };
@@ -2195,21 +2194,14 @@ DRAW.roundlist = (sec0, host) => {
   let filt = null; { const m = /^#c=(.+)$/.exec(location.hash); if (m) { try { filt = decodeURIComponent(m[1]); } catch (e) {} } }
   const rowsNow = () => filt ? sec.data.filter(r => r.short === filt) : sec.data;
   const cardOf = r => [...list.querySelectorAll(".rcard")][rowsNow().indexOf(r)];
-  const sel0 = () => pageEl && pageEl.__r;
-  const closePage = () => { if (pageEl) pageEl.remove(); pageEl = null; document.body.classList.remove("rpg"); };
-  /* 手機：換到這一場自己的一頁（網址 #r=日期|球場簡稱[|頁籤]，用 pushState：返回、從左邊滑回來都回到列表） */
-  const goBack = r => { if (history.state && history.state.rp) history.back(); else { history.replaceState(null, "", location.pathname + location.search); closePage(); const c = cardOf(r); if (c) c.scrollIntoView({ block: "center" }); } };
+  const closeX = () => { if (xEl) { xEl.__c.classList.remove("on"); xEl.remove(); } xEl = null; xR = null; };
+  const openX = (r, c, tab) => { closeX(); xR = r; c.classList.add("on"); const x = xEl = h("div", "rinl"); x.__c = c; const d = detail(r, tab, t => { history.replaceState(null, "", keyOf(r, t)); }); x.__d = d; x.append(d.row, d.panel); c.after(x); history.replaceState(null, "", keyOf(r, tab)); };
   const titleBar = r => { const top = h("div", "rpt rpt2"), ti = h("div", "rpti", top); h("span", "d", ti, r.date.slice(5).replace("-", "/")); { const nm = h("span", "n", ti, r.short); if (r.area) h("span", "rarea", nm, " " + r.area); } return top; };
-  const sheet = r => { const c = cardEl(r); c.classList.add("rpc"); c.removeAttribute("tabindex"); return c; };
-  const showPage = (r, tab) => { closePage(); document.body.classList.add("rpg"); const pg = pageEl = h("div", "rpage", host), th = () => parseFloat(getComputedStyle(document.body).getPropertyValue("--tabh")) || 0;
-    const d = detail(r, tab, t => { const stuck = d.row.getBoundingClientRect().top <= th() + 1 && pg.getBoundingClientRect().top < th(); history.replaceState(history.state, "", keyOf(r, t));
-      if (stuck) scrollTo(0, pg.getBoundingClientRect().top + scrollY - th()); });
-    pg.__r = r; pg.append(d.row, d.panel); };
   const draw = () => { list.replaceChildren(); if (pane) pane.replaceChildren(); fbar.replaceChildren(); fbar.hidden = !filt;
     if (filt) { h("span", "", fbar, "只看 " + filt); const x = h("button", "", fbar, "✕"); x.type = "button"; x.setAttribute("aria-label", "取消只看這座球場"); x.addEventListener("click", () => { filt = null; if (/^#c=/.test(location.hash)) history.replaceState(null, "", location.pathname + location.search); draw(); }); if (!rowsNow().length) h("div", "lneed", list, "這座球場還沒有場次"); }
     const rows = rowsNow(); let month = "";
     const pick = (r, c) => { if (WIDE) { list.querySelectorAll(".rcard.on").forEach(x => x.classList.remove("on")); c.classList.add("on"); sel = r; pane.replaceChildren(); const d = detail(r, tabNow, t => { tabNow = t; history.replaceState(null, "", keyOf(r, t)); }); pane.append(titleBar(r), d.row, d.panel); history.replaceState(null, "", keyOf(r, tabNow)); pane.scrollTop = 0; return; }
-      history.replaceState({ y: scrollY }, "", location.pathname + location.search); history.pushState({ rp: 1 }, "", keyOf(r)); showPage(r, SHEET); scrollTo(0, 0); };
+      if (xR === r) { closeX(); history.replaceState(null, "", location.pathname + location.search); return; } openX(r, c, DEF()); };
     let grp = null; const rowEl = r => { const c = document.createElement("div"); c.className = "rcard rrow"; c.tabIndex = 0; const dv = r.holes.length === 18 ? r.holes.reduce((a, x) => a + x[6] - x[1], 0) : null;
       h("span", "rdate", c, r.date.slice(5).replace("-", "/")); const nm = h("span", "rname", c, r.short); if (r.area) h("span", "rarea", nm, " " + r.area); const sb = [r.tag, r.n !== 18 ? r.n + " 洞" : ""].filter(Boolean).join("・"); if (sb) h("span", "rtag", c, sb);
       if (dv != null && r.cat === "full") h("span", "rdv", c, dv > 0 ? "+" + dv : dv === 0 ? "E" : String(dv)); h("b", "rtt", c, r.strokes); return c; };
@@ -2218,10 +2210,9 @@ DRAW.roundlist = (sec0, host) => {
       [5, 10, 20].forEach(n => { if (!filt && FULL.length >= n && r === FULL[n - 1]) { const g = FULL.slice(0, n), e5 = h("div", "r5", list), sp = h("span", "", e5); sp.append("最近 " + n + " 場　平均 "); h("b", "", sp, (g.reduce((a, x) => a + x.strokes, 0) / n).toFixed(1)); sp.append("　最好 "); h("b", "", sp, Math.min(...g.map(x => x.strokes))); } });
       c.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(r, c); } const dir = e.key === "ArrowDown" ? 1 : e.key === "ArrowUp" ? -1 : 0; if (!dir) return; e.preventDefault(); const cs = [...list.querySelectorAll(".rcard")], t2 = cs[cs.indexOf(c) + dir]; if (t2) { t2.focus(); if (WIDE) t2.click(); } }); });
     if (WIDE && rows.length) { const hs = fromHash(), cs = [...list.querySelectorAll(".rcard")], i = Math.max(0, rows.indexOf(hs ? hs.r : sel)); if (hs) tabNow = hs.tab; pick(rows[i], cs[i]); }
-    else if (!WIDE) { const hs = fromHash(); if (hs) showPage(hs.r, hs.tab); else closePage(); } };
-  if (window.__rlpop) removeEventListener("popstate", window.__rlpop);
-  if (!WIDE) { try { history.scrollRestoration = "manual"; } catch (e) {} window.__rlpop = () => { const hs = fromHash(); if (hs) { showPage(hs.r, hs.tab); scrollTo(0, 0); } else { closePage(); const y = (history.state && history.state.y) || 0; scrollTo(0, y); requestAnimationFrame(() => scrollTo(0, y)); } }; addEventListener("popstate", window.__rlpop); }
-  { const sw = document.querySelector(".rsub a.on"); if (sw && !WIDE) sw.addEventListener("click", e => { if (pageEl) { e.preventDefault(); goBack(sel0()); } }); }
+    else if (!WIDE) { const hs = fromHash(); if (hs) { const c = cardOf(hs.r); if (c) { openX(hs.r, c, hs.tab); requestAnimationFrame(() => c.scrollIntoView({ block: "start" })); } } } };
+  if (window.__rlhc) removeEventListener("hashchange", window.__rlhc);
+  if (!WIDE) { window.__rlhc = () => { const hs = fromHash(); if (hs && !(hs.r === xR && xEl.__d.tab() === hs.tab)) { const c = cardOf(hs.r); if (c) { openX(hs.r, c, hs.tab); requestAnimationFrame(() => c.scrollIntoView({ block: "start" })); } } }; addEventListener("hashchange", window.__rlhc); }
   head.remove();
   /* 不再分「完整／小九洞／未完成」（使用者 2026-12-16：要不要再區分？那排膠囊和上面風格不一致）：全部照日期列，卡片上本來就寫「小九洞」「未完成」 */ bar2.remove();
   { const lg = h("div", "rlg", host); if (AVG5 != null) { const s3 = h("span", "", lg); h("b", "dn", s3, "▼"); s3.append(" 比最近 " + F5.length + " 場平均少　"); h("b", "up", s3, "▲"); s3.append(" 多（差 " + FLAT + " 桿以內不標）"); } }
