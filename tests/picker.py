@@ -83,7 +83,7 @@ async def main():
         # 定位：離你最近、你在這裡
         c0 = TY2; lat, lon = c0["c"]
         await pg.evaluate("([la,lo])=>localStorage.setItem('mi-gps-last',JSON.stringify({lat:la,lon:lo,t:Date.now(),acc:10}))", [lat, lon])
-        await pg.click(".cad-sheet .bk"); await pg.wait_for_timeout(200); await pg.click(".cad-sheet .cname"); await pg.wait_for_timeout(500)
+        await pg.click(".cad-sheet .bksq"); await pg.wait_for_timeout(200); await pg.click(".cad-sheet .cname"); await pg.wait_for_timeout(500)
         t = await pg.inner_text(".cpk-list"); check("有定位：標題「離你最近」、第一座是人在的那一座、寫「你在這裡」", "離你最近" in t and await pg.locator(".cpk-row .here").count() >= 1, t[:80])
         first = await pg.evaluate("()=>[...document.querySelectorAll('.cpk-list .cpk-row')].filter(r=>!r.closest('h4'))[1].dataset.s") if False else None
         check("有定位：地圖上畫出藍點、名單右邊寫公里", await pg.locator(".tw-map .me .c").count() == 1 and "公里" in t)
