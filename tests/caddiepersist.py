@@ -26,7 +26,7 @@ async def main():
         st = lambda: pg.evaluate(ST)
         async def reload(): await pg.reload(); await pg.wait_for_timeout(1500)
         async def pick(sh):
-            await pg.click(".cad-course"); await pg.wait_for_timeout(250); await pg.click(".cad-sheet .md-cbtn"); await pg.wait_for_timeout(200); await pg.click(".cad-sheet .cname"); await pg.wait_for_timeout(200)
+            await pg.click(".cad-course"); await pg.wait_for_timeout(200); await pg.click(".cad-sheet .cname"); await pg.wait_for_timeout(200)
             await pg.locator(".cad-sheet .cr .n", has_text=sh).first.click(); await pg.wait_for_timeout(300)
         async def ok_(): await pg.click(".cad-sheet .finbar .ok"); await pg.wait_for_timeout(500)
         await pg.goto(URL); await pg.evaluate("()=>{localStorage.clear();localStorage.__cad_noask=1}"); await reload()
