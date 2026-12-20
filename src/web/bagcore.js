@@ -1,0 +1,21 @@
+/* 我的球袋的資料（使用者 2026-12-20）：每支桿在不在袋子裡、分類（全揮桿／切球桿／救球桿／練習中）、平常距離、範圍。
+   存在這台裝置的 mi-caddie-ref（桿弟原本的鍵，舊資料不用搬）：{ c: { 桿名: [碼, 範圍大 0/1, 在袋子裡 0/1, 分類] }, ed: 1 }，第四格沒有就用預設分類。
+   預設值在 REPORT.bag.cat（src/report/caddie.py 的 bag_report）：[桿名, 簡稱, 預設碼數, 預設在不在袋子, 預設分類]。
+   桿弟（距離、切球桿、救球桿）、成績的統計頁（分組）、「我的球袋」頁都讀這一份。 */
+const MYBAG = (() => {
+  const K = "mi-caddie-ref", ROLES = [["full", "全揮桿"], ["chip", "切球桿"], ["recovery", "救球桿"], ["practice", "練習中"]], RK = ROLES.map(r => r[0]);
+  const B = () => (typeof REPORT !== "undefined" && REPORT.bag) || { cat: [], big: 1.8, reach: 0.1 }, cat = () => B().cat || [];
+  const defRole = (n, z) => z && RK.includes(z[4]) ? z[4] : n === "A杆" || /度$/.test(n) ? "chip" : "full";
+  const r5 = v => Math.max(5, Math.min(400, Math.round(v / 5) * 5));
+  const raw = () => { let o = null; try { o = JSON.parse(localStorage.getItem(K) || "null"); } catch (e) {} return o && typeof o === "object" ? o : {}; };
+  /* 讀：ctx.med＝{桿名: 自己紀錄的平常距離}、ctx.bag＝紀錄裡常用的桿名、ctx.hasRec＝有沒有足夠的紀錄。沒有紀錄的人一律「依設定」；有紀錄的人在「我的球袋」改過任何東西（ed）就依設定，沒改過依紀錄（使用者 2026-12-20：球袋頁不用切換「我的紀錄｜我設定的距離」，每支桿的距離下面已經寫了紀錄） */
+  const read = ctx => { ctx = ctx || {}; const o = raw(), c = {}, med = ctx.med || {}, rb = ctx.bag || [];
+    cat().forEach(z => { const n = z[0], d0 = z[2], on0 = z[3], v = o.c && Array.isArray(o.c[n]) ? o.c[n] : null, role = v && RK.includes(v[3]) ? v[3] : defRole(n, z);
+      c[n] = v ? [r5(+v[0] || d0), v[1] ? 1 : 0, v[2] ? 1 : 0, role] : [med[n] ? r5(med[n]) : d0, role === "recovery" ? 1 : 0, (rb.length ? rb.includes(n) : on0) ? 1 : 0, role]; });
+    return { use: !ctx.hasRec || o.ed ? "set" : "rec", c, ed: o.ed ? 1 : 0 }; };
+  const save = o => { try { localStorage.setItem(K, JSON.stringify(o)); return true; } catch (e) { return false; } };
+  /* 統計頁、場次的分組用：桿名 → 分類。看作者的高爾夫球資料時，資料是作者的，分類也用作者的（authorRoles）；自己的資料用自己在「我的球袋」設的 */
+  const roles = authorRoles => { if (typeof AV !== "undefined" && AV.on() && authorRoles) return authorRoles; const m = {}, c = read({}).c; Object.keys(c).forEach(n => { m[n] = c[n][3]; }); return m; };
+  return { K, ROLES, cat, defRole, read, save, roles, r5, big: () => B().big || 1.8, reach: () => B().reach == null ? 0.1 : B().reach };
+})();
+if (typeof window !== "undefined") window.MYBAG = MYBAG;
