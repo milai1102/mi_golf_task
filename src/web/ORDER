@@ -10,6 +10,7 @@ caddie/picker.css
 style_tail.css
 page_body.html
 core.js
+boxh.js
 scorecard.js
 myrounds.js
 authorview.js

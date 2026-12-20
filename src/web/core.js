@@ -25,8 +25,15 @@ const CADDIE_STYLE = { outline: { fill: "#2f5f28" }, tree: Object.assign({ fill:
 const CADDIE_STYLE2 = { outline: { fill: "#2c5a27" }, tree: Object.assign({ fill: "url(#pTree3)", stroke: "#0b2010", "stroke-width": 1 }, NS2), water: Object.assign({ fill: "url(#gWater)", stroke: "#bfe2ff", "stroke-width": 2 }, NS2), fairway: Object.assign({ fill: "url(#pFw3)", stroke: "#d9f7b6", "stroke-width": 1.4 }, NS2), sand: Object.assign({ fill: "url(#gSand)", stroke: "#b48c45", "stroke-width": 1.6 }, NS2), green: Object.assign({ fill: "url(#gGreen)", stroke: "#ffffff", "stroke-width": 1.8 }, NS2) };
 const drawCourse2 = (svg, geo) => ["outline", "tree", "fairway", "water", "sand", "green"].forEach(key => { const g = el("g", key === "tree" ? { filter: "url(#fTree)" } : key === "fairway" || key === "green" ? { filter: "url(#fLift)" } : key === "water" || key === "sand" ? { filter: "url(#fSink)" } : {}, svg); (geo[key] || []).forEach(p => el("polygon", Object.assign({ points: p.map(q => q.join(",")).join(" ") }, CADDIE_STYLE2[key]), g)); });
 const drawCourse = (svg, geo, style) => ["outline", "tree", "fairway", "water", "sand", "green"].forEach(key => (geo[key] || []).forEach(p => el("polygon", Object.assign({ points: p.map(q => q.join(",")).join(" ") }, (style || COURSE_STYLE)[key]), svg)));
+const boxLegend = host => {
+    const lg = h("div", "legend", host.parentNode);
+    const sw = [0.1, 0.3, 0.5, 0.75, 1].map(t => `<rect x="${(t === 1 ? 4 : [0.1, 0.3, 0.5, 0.75].indexOf(t)) * 15}" y="1" width="14" height="12" rx="2" fill="${prob(t)}"/>`).join("");
+    lg.innerHTML = `<span><svg width="12" height="14"><path d="M1,7 l9,-5 v10 z" fill="var(--ink)"/></svg>眾數：最常打出的距離（粗體）</span><span>機率　低<svg width="75" height="14">${sw}</svg>高</span><span><svg width="16" height="14"><line x1="1" y1="7" x2="15" y2="7" stroke="var(--ink)" stroke-width="3"/></svg>中位數（小字）</span><span>色條與彩色的點：成功的範圍</span><span><svg width="14" height="14"><circle cx="7" cy="7" r="2.5" fill="var(--ink2)" fill-opacity=".4"/></svg>沒成功的球</span><span>成功：打到眾數的 90% 以上；切球桿的成功是切一次就上果嶺</span>`;
+    host.after(lg);
+};
 const DRAW = {
   box(sec, host) {
+    if (host.clientWidth < 700 && DRAW.boxH) return DRAW.boxH(sec, host);
     const d = sec.data, W = wide(host, 560, 1000), H = 600, m = { l: 104, r: 34, t: 12, b: 136 };
     const all = d.flatMap(x => x.pts).sort((p, q) => p - q);
     const top = Math.ceil(all[Math.floor(all.length * 0.997)] * 1.02 / 50) * 50;   // 極端離群值不拉長座標軸（滑鼠提示仍顯示最遠值）
@@ -93,10 +100,7 @@ const DRAW = {
       });
       hit.addEventListener("mouseleave", () => (tip.style.display = "none"));
     });
-    const lg = h("div", "legend", host.parentNode);
-    const sw = [0.1, 0.3, 0.5, 0.75, 1].map(t => `<rect x="${(t === 1 ? 4 : [0.1, 0.3, 0.5, 0.75].indexOf(t)) * 15}" y="1" width="14" height="12" rx="2" fill="${prob(t)}"/>`).join("");
-    lg.innerHTML = `<span><svg width="12" height="14"><path d="M1,7 l9,-5 v10 z" fill="var(--ink)"/></svg>眾數：最常打出的距離（粗體）</span><span>機率　低<svg width="75" height="14">${sw}</svg>高</span><span><svg width="16" height="14"><line x1="1" y1="7" x2="15" y2="7" stroke="var(--ink)" stroke-width="3"/></svg>中位數（小字）</span><span>色條與彩色的點：成功的範圍</span><span><svg width="14" height="14"><circle cx="7" cy="7" r="2.5" fill="var(--ink2)" fill-opacity=".4"/></svg>沒成功的球</span><span>成功：打到眾數的 90% 以上；切球桿的成功是切一次就上果嶺</span>`;
-    host.after(lg);
+    boxLegend(host);
   },
 };
 

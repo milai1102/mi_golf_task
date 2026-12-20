@@ -204,7 +204,7 @@ body.rpg #main>section:not(#rounds),body.rpg #rounds>h2,body.rpg .r1,body.rpg .r
 .cad-top .cad-subrow{order:-2}
 /*rpage 成績單頁籤（使用者 2026-12-19）：四格加「桿弟 ›」擠在 360 寬，字不換行、內距收掉；成績單那張卡片放在內容區*/
 .rseg button{padding:0 2px;white-space:nowrap;min-width:0}@media (max-width:380px){.rsegrow .rgo{padding:0 12px}}
-/*分段切換、頁籤的字全站一樣（使用者 2026-12-19：頁籤看起來比「場次｜數據｜球場」「成績單｜回顧…」小；同一種控制項每一層同一個字，層級靠位置不靠大小）：16 px，沒選 700、選到 800*/
+/*分段切換、頁籤的字全站一樣（使用者 2026-12-19：頁籤看起來比「場次｜統計｜球場」「成績單｜回顧…」小；同一種控制項每一層同一個字，層級靠位置不靠大小）：16 px，沒選 700、選到 800*/
 html body .ptabs a,html body .rsub a,html body .rseg button,html body .rsegrow .rgo{font-size:16px;font-weight:700}html body .ptabs a.on,html body .rsub a.on,html body .rseg button.on,html body .rsegrow .rgo{font-weight:800}
 .rpage .panel>.rpc{margin-top:0}
 /*桿弟「球場」面板的球場那一列整列是按鍵、右邊「換球場 ›」（使用者 2026-12-19：原本那三個字超級小）*/
