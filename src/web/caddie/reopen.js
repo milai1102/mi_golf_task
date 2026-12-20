@@ -40,12 +40,22 @@ const REOPEN = (() => {
       out[`${short}|${j}|${h}`] = hv; });
     return { holes: out, miss }; };
 
+  /* 場次檔的分區名是 Garmin 的英文（「Bombax Golf Country Club ~ Mountain」），球場資料裡的分區名是中文（青山）；對不上就整場打不開（斑芝花，使用者 2026-12-20）。
+     這裡照 rounds.py layout_labels 的規則（~ 後面、+ 前面、/ 分前後九、尾巴的 Left／Right 不算）把英文換成區名，再用區名找分區；整場有每洞的區名（x.parts）就優先用它 */
+  const ZH = { East: "東", West: "西", South: "南", North: "北", Center: "中", Mountain: "青山", Lake: "綠水", Left: "左", Right: "右", Arnold: "阿諾", Palmer: "帕瑪" };
+  const labelsOf = ln => { if (String(ln).indexOf("~") < 0) return []; const suf = String(ln).split("~")[1].split("+")[0].trim();
+    return suf.split("/").map(part => { let w = part.trim().split(/\s+/).filter(Boolean); if (w.length > 1 && (w[w.length - 1] === "Left" || w[w.length - 1] === "Right")) w = w.slice(0, -1); return w.every(x => ZH[x]) ? w.map(x => ZH[x]).join("") : w.join(" "); }); };
+  const areaLayout = (C, lname, seq, parts) => {
+    let L = C.layouts.find(z => z.lname === lname || (z.pl || []).includes(lname)); if (L) return L;
+    const labs = labelsOf(lname), want = (parts && parts[seq - 1]) || (labs.length === 2 && seq > 9 ? labs[1] : labs[0]);
+    return want ? C.layouts.find(z => z.label === want || (z.pl || []).includes(want)) || null : null; };
+
   /* 匯入的歷史（mi-hist 的一場：{r, h, s, x}，欄位照 local.js COLS）→ 桿弟存的洞。有位置的桿來自 x.gps（球洞圖上的像素），沒有就只放每洞的成績 */
   const holesFromHist = (E, short, date, R) => {
-    const out = {}; let miss = 0; const cc = CC(), C = cc && cc.courses.find(c => c.short === short), gps = ((R.x || {}).gps || {}).holes || [], base = Date.parse(date + "T08:00:00+08:00") || 0;
+    const out = {}; let miss = 0; const cc = CC(), C = cc && cc.courses.find(c => c.short === short), parts = (R.x || {}).parts, gps = ((R.x || {}).gps || {}).holes || [], base = Date.parse(date + "T08:00:00+08:00") || 0;
     (R.h || []).forEach(row => {
       const [seq, h, lname, , strokes, , putts, , , pen, , , , , stg, steps] = row; if (strokes == null) return;
-      let j = -1; const Lc = C && C.layouts.find(L => L.lname === lname || (L.pl || []).includes(lname)); if (Lc) j = layoutOf(E, Lc.cid);
+      let j = -1; const Lc = C && areaLayout(C, lname, seq, parts); if (Lc) j = layoutOf(E, Lc.cid);
       if (j < 0 && E.layouts.length === 1) j = 0; if (j < 0) { miss++; return; }
       const G = gps.find(g => g.n === seq), ll = G && ccHole(G.cid, G.h, 1), s = [], rw = (R.s || []).filter(z => z[0] === seq && z[3] !== "PUTT").sort((a, b) => a[1] - b[1]);
       if (G && ll) G.shots.forEach((x, i) => { const [club, , sx, sy, , , , , , haz] = x; if (sx == null) return; const q = pxToLl(ll, sx, sy), o = { c: club || null, t: base + (seq * 12 + i) * 60000, p: [0, 0], f: [r6(q[0]), r6(q[1]), 5, 1] }; if (rw.length === G.shots.length && rw[i][7] != null) { o.dy = rw[i][7]; o.tp = rw[i][8]; } if (HZ[haz]) { o.hz = HZ[haz]; o.pen = HZP[o.hz]; } s.push(o); });
@@ -87,12 +97,12 @@ const REOPEN = (() => {
     Object.entries(S.holes).forEach(([k, v]) => { const [sh, j, h] = k.split("|"); if (sh !== short || !v) return; const t = tOf(v); if (!first[j] || t < first[j].t) first[j] = { t, h }; });
     const js = Object.keys(first).map(Number).sort((a, b) => first[a].t - first[b].t); let li = js.length ? js[0] : 0, hi = 0;
     /* 從指定的洞開始（成績的「回顧」點一筆失誤）：分區用名字找、洞用洞號找，找不到就從第 1 洞 */
-    if (lname && hole != null) { const cc = CC(), C = cc && cc.courses.find(c => c.short === short), Lc = C && C.layouts.find(q => q.lname === lname || (q.pl || []).includes(lname)), j = Lc ? layoutOf(E, Lc.cid) : -1;
+    if (lname && hole != null) { const cc = CC(), C = cc && cc.courses.find(c => c.short === short), Lc = C && areaLayout(C, lname, 1, null), j = Lc ? layoutOf(E, Lc.cid) : -1;
       if (j >= 0) { const k = E.layouts[j].holes.findIndex(x => String(x.h) === String(hole)); if (k >= 0) { li = j; hi = k; } } }
     const L = E.layouts[li] || E.layouts[0];
     const tod = todayStr(), s10 = 1;
     put(K.sel, [ci, li, short, hi, tod, L.cid, L.holes[hi] ? L.holes[hi].h : null]);
-    put(K.start, { day: tod, sh: short, j: li, s: s10 }); put(K.combo, { day: tod, sh: short, f: li, b: js.length > 1 ? js[1] : null });
+    put(K.start, { day: tod, sh: short, j: js.length ? js[0] : li, s: s10 }); put(K.combo, { day: tod, sh: short, f: js.length ? js[0] : li, b: js.length > 1 ? js[1] : null });
     put(K.mode, { day: tod, mode, d: date, man: true, onc: false, k: kind === "add" ? "add" : "past" });
     return { ok: 1, msg: miss ? `有 ${miss} 洞對不上這座球場的分區，沒有放進來` : "" }; };
 
