@@ -50,7 +50,7 @@
     root.querySelectorAll(".sw-nav").forEach(e => e.remove()); const nav = h("div", "sw-rnav", row);
     const fromLib = ST.libCur != null, backTo = "回" + (!fromLib ? "主畫面" : ST.libVia === "list" ? "暫存區" : ST.libFrom === "cam" ? "相機" : "主畫面");
     const bSave = h("button", "sw-rsave", nav, "存檔"), bAll = fromLib && ST.libVia !== "list" ? h("button", "sw-nall", nav, "暫存區") : null; if (bAll) bAll.addEventListener("click", () => { ST.vids.forEach(v => { if (v.bg) v.bg.x = true; }); pause(); ST.replaceAll = true; root.classList.remove("an"); libShow(); });
-    const bAdd = h("button", "sw-nback", nav); bAdd.innerHTML = ICO.back; h("span", "", bAdd, backTo);
+    const bAdd = h("button", "bksq sw-nback", nav); h("b", "", bAdd, "‹"); h("span", "", bAdd, "返回"); bAdd.setAttribute("aria-label", backTo); bAdd.type = "button";
 /* 從瀏覽頁面點進來的：這顆是「返回」，退回瀏覽（一層一層退，使用者 2026-12-15） */ /* 比較先暫停（使用者 2026-12-13 22:08）；第一階段只看切揮桿，資訊列（球的數字）也收起來 */ bCmp.style.display = "none"; root.classList.toggle("sw-s1", !SWING.CFG.stage2);
     /* 刪掉不要的一桿（打壞的、認錯的）：按兩下才刪，刪了可以復原；剩下的才算平均、才會存進「全部合成」 */
     ST.trash = (ST.trash || []).filter(x => ST.vids.indexOf(x.v) >= 0); const nKeep = ST.items.filter(x => !x.whole && x.v === A().v).length, nGone = ST.trash.filter(x => x.v === A().v).length;

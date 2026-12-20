@@ -66,7 +66,7 @@ async def main():
             await pg.wait_for_timeout(300)
             if await pg.evaluate("id=>window.__swing.libCur===id&&!!document.querySelector('.sw-acts')", ids[0]): break
         await pg.wait_for_timeout(300); t = await pg.locator(".sw-ltoast").text_content() if await pg.locator(".sw-ltoast").count() else ""
-        st = await pg.evaluate("()=>({cur:window.__swing.libCur,back:(document.querySelector('.sw-nback')||{}).textContent,nx:!!document.querySelector('.sw-step.next:not([hidden])'),pv:!!document.querySelector('.sw-step.prev:not([hidden])')})")
+        st = await pg.evaluate("()=>({cur:window.__swing.libCur,back:(document.querySelector('.sw-nback')||{}).ariaLabel,nx:!!document.querySelector('.sw-step.next:not([hidden])'),pv:!!document.querySelector('.sw-step.prev:not([hidden])')})")
         check("刪了 → 換到下一段（比較晚的那一段），寫「刪了 1 段」，返回照舊回暫存區", await nlib() == 1 and st["cur"] == ids[0] and "刪了 1 段" in t and st["back"] == "回暫存區" and not st["nx"] and not st["pv"], (st, t)); await pg.screenshot(path=O + "review_next.png")
         await pg.locator(".sw-rsave").click(); await pg.wait_for_timeout(300); tx2 = await pg.locator(".sw-menu .sw-mdelseg").text_content(); await pg.locator(".sw-menu .sw-mdelseg").click(); await pg.wait_for_timeout(300)
         nosv = "刪了就沒有了" not in await pg.locator(".sw-lmodal").inner_text(); await pg.locator(".sw-lmodal .sw-lok").click(); await pg.locator(".sw-lib").wait_for(timeout=8000); await pg.wait_for_timeout(400)

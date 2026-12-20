@@ -272,7 +272,7 @@ async def main():
                 bk2 = await pg.evaluate("()=>{const S=window.__swing,b=S.items.filter(x=>x.v.tag==='B');return {n:b.length,k:b[0]&&b[0].s.keys}}"); check("開著骨架存出去的檔選進來也找得到那一桿", bk2["n"] == 1, bk2); print("　　骨架檔的擊球時間（應該 2.5）：", bk2["k"] and bk2["k"]["hit"], "← 畫了骨架的檔時間點會偏，已知限制（issue #93）")
                 check("比較時再選一段影片：取代原來那一段比較用的影片，不會越加越多", await pg.evaluate("()=>window.__swing.vids.length") == 2, await pg.evaluate("()=>window.__swing.vids.map(v=>v.tag)"))
                 await pg.locator(".sw-acts button").nth(0).click(); await pg.wait_for_timeout(600)
-                check("清單那一排右邊是「‹ 主畫面」", await pg.locator(".sw-nback").text_content() == "回主畫面"); await pg.locator(".sw-nback").click(); await pg.wait_for_timeout(400)
+                check("清單那一排右邊是「‹ 主畫面」", await pg.locator(".sw-nback").get_attribute("aria-label") == "回主畫面"); await pg.locator(".sw-nback").click(); await pg.wait_for_timeout(400)
                 hm = await pg.evaluate("()=>({back:!!document.querySelector('.sw-hback'),pick:!!document.querySelector('.sw-pick.need'),cam:!!document.querySelector('.sw-pcam'),stage:getComputedStyle(document.querySelector('.sw-stage')).display})"); check("「主畫面」：回到選影片／開相機錄，沒有「回到剛才的影片」（2026-12-16 拿掉）", hm == {"back": False, "pick": True, "cam": True, "stage": "none"}, hm); await pg.screenshot(path=O + "home.png")
                 await pg.set_input_files(".sw-wrap input[type=file]", VID2); await pg.wait_for_timeout(1200); old0 = await pg.evaluate("()=>({v:window.__swing.vids.length,i:window.__swing.items.length})"); check("從主畫面選了新的影片：還沒分析完，舊影片就已經整個放掉了", old0 == {"v": 0, "i": 0}, old0); await pg.locator(".sw-cf .sw-save").click()
                 for i in range(300):
