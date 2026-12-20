@@ -37,7 +37,7 @@ async def main():
         await pg.wait_for_timeout(1200); rg = await pg.evaluate("()=>[document.querySelectorAll('.cad-map .hud.br .refb').length,document.body.innerText.includes('先用預設值')]")
         check("右下建議框沒有「依設定／依紀錄／預設距離」的標籤、不跳訊息框（使用者 2026-12-20：都畫在圖上了）", rg[0] == 0 and not rg[1], rg)
         await pg.screenshot(path=O + "nodata_label.png")
-        seg = await pg.evaluate("()=>{document.querySelector('.cad-course').click();return [document.querySelectorAll('.md-ref').length,document.querySelectorAll('.rfbox').length,!!document.querySelector('.cad-sheet .md-cbtn')]}")
+        seg = await pg.evaluate("()=>{document.querySelector('.cad-course').click();return [document.querySelectorAll('.md-ref').length,document.querySelectorAll('.rfbox').length,!!document.querySelector('.cad-sheet .combo .cname')]}")
         check("桿弟的「球場」面板沒有球桿距離（搬到關於 → 我的球袋）", seg[0] == 0 and seg[1] == 0 and seg[2], seg)
         await pg.wait_for_timeout(300); await pg.screenshot(path=O + "nodata_panel.png")
         await pg.click(".cad-sheet .bg", position={"x": 20, "y": 20}); check("點外面不關", await pg.evaluate("()=>!document.querySelector('.cad-sheet').hidden"))

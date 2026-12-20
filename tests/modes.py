@@ -61,7 +61,7 @@ async def main():
         # 模式選單
         await pg.click(".cad-course"); await pg.wait_for_timeout(300); await pg.screenshot(path=O + "2sheet.png")
         txt = await pg.inner_text(".cad-sheet")
-        check("選單：換球場、球桿距離，沒有日期、預覽／正式／補登", all(k in txt for k in ["換球場", "球桿距離"]) and not any(k in txt for k in ["日期", "預覽", "正式", "補登"]), txt.replace("\n", " ")[:200])
+        check("選單：換球場、球桿距離，沒有日期、預覽／正式／補登", "設定球場" in txt and "球桿距離" not in txt and not any(k in txt for k in ["日期", "預覽", "正式", "補登"]), txt.replace("\n", " ")[:200])
         await pg.click(".cad-sheet .finbar .cxl"); await to_day(pg, y2)
         md = await pg.inner_text(".cad-mode"); check("切到補登（兩天前）：左上角「補登 M/D」", md.startswith("補登 ") and md[3].isdigit(), md)
         await pg.screenshot(path=O + "3post.png")
