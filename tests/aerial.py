@@ -32,6 +32,12 @@ async def main():
         await pg.click(".cad-course"); await pg.wait_for_timeout(500)
         if SH == '礁溪':
             t = await pg.evaluate("()=>document.querySelector('.cd-aer').textContent"); check("沒有每洞位置的球場：不給下載、寫原因", '用不到' in t and not await pg.locator('.cd-aer-go').count(), t)
+            await pg.evaluate("()=>document.querySelector('.cad-sheet .finbar .ok')?.click()"); await pg.wait_for_timeout(300)
+            r = await pg.evaluate("()=>CD.aerGet('礁溪').then(x=>({n:x.n,has:CD.hasAer('礁溪')}))"); check("舊版本下載過的（模擬）", r['has'], r)
+            await pg.reload(); await pg.wait_for_timeout(3500); await pg.click(".cad-course"); await pg.wait_for_timeout(500)
+            t = await pg.evaluate("()=>document.querySelector('.cd-aer').textContent"); check("下載過也不寫已下載、不給接著下載，只給刪除", '用不到' in t and '已下載・' not in t and not await pg.locator('.cd-aer-go').count() and await pg.locator('.cd-aer .cd-aer-del').count() == 1, t)
+            await pg.click(".cd-aer .cd-aer-del"); await pg.click(".cd-aer .cd-aer-del"); await pg.wait_for_timeout(800)
+            check("刪除後空拍紀錄清掉", not await pg.evaluate("()=>CD.hasAer('礁溪')"))
             check("沒有頁面錯誤", not errs, errs[:2]); await b.close(); return
         await pg.click(".cd-aer .cd-aer-go"); await pg.wait_for_function("()=>/已下載/.test(document.querySelector('.cd-aer')?.textContent||'')", timeout=120000)
         check("下載完寫已下載", True); await pg.wait_for_timeout(300)
