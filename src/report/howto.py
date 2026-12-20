@@ -1,4 +1,4 @@
-"""「這個網站能做什麼」（reports/howto.html）：給一般球友的使用說明，一張卡片一個功能，左右滑。
+"""「使用說明」（reports/howto.html）：給一般球友的使用說明，一張卡片一個功能，左右滑。
 文字只在這個檔改（使用者 2026-12-16）：每張卡片＝痛點 → 我們怎麼解 → 亮點 → 三個步驟＋一張手機截圖。
 截圖在 reports/howto/（淺色 *.jpg、深色 *_d.jpg），畫面改了就跑 python3 scripts/howto_shots.py 重拍（檔名對得上 img）。
 寫的每一句都要是現在的程式做得到的；關掉的功能（目標距離、1×／0.7× 切換）不寫。"""
@@ -86,5 +86,5 @@ def section_howto(con):
     for c in CARDS:                                 # 深色模式用深色的截圖（howto_shots.py 另外拍 *_d.jpg；沒有就用淺色的）
         d = c["img"].replace(".jpg", "_d.jpg")
         if os.path.exists(os.path.join(ROOT, "reports", d)): c["img_d"] = d
-    return {"id": "howto", "title": "這個網站能做什麼", "note": "", "kind": "howto",
+    return {"id": "howto", "title": "使用說明", "note": "", "kind": "howto",
             "data": {"cover": COVER, "cards": CARDS, "faq": FAQ}, "table": {"head": [], "rows": []}}

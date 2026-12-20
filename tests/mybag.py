@@ -15,7 +15,7 @@ async def main():
         pg = await ctx.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
         await pg.goto(URL + "about.html"); await pg.evaluate("()=>localStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(600)
         order = await pg.evaluate("()=>[...document.querySelectorAll('.ab-stack>*')].map(e=>e.className.split(' ')[0]+':'+(e.querySelector('b,h3')||{}).textContent)")
-        check("關於的順序：能做什麼 → 我的球袋 → 資料與備份 → 關於作者 → 除錯模式", [o.split(':')[1] for o in order] == ['這個網站能做什麼', '我的球袋', '資料與備份', '關於作者', '除錯模式'], order)
+        check("關於的順序：能做什麼 → 我的球袋 → 資料與備份 → 關於作者 → 除錯模式", [o.split(':')[1] for o in order] == ['使用說明', '我的球袋', '資料與備份', '關於作者', '除錯模式'], order)
         check("關於作者裡沒有「看作者的高爾夫球資料」", '看作者的高爾夫球資料' not in await pg.inner_text("body"))
         check("資料與備份有「換成作者的資料（範例）」", await pg.locator(".bk-box .ab-av .ab-avb:has-text('換成作者的資料（範例）')").count() == 1)
         await pg.screenshot(path=O + "about.png", full_page=True)
@@ -56,7 +56,7 @@ async def main():
         await pg.reload(); await pg.wait_for_timeout(600)
         await open_("8i")
         check("重新載入還在：沒有 H、8 鐵 130 碼、切球桿", await pg.locator(".mb-lt b:text-is('H')").count() == 0 and await item("8i").locator(".mb-v").text_content() == "130 碼" and await item("8i").locator(".mb-sg:not(.two) button.on").text_content() == "切球桿")
-        await pg.click(".mb-back"); await pg.wait_for_url("**/about.html", timeout=8000)
+        await pg.click(".bksq"); await pg.wait_for_url("**/about.html", timeout=8000)
         # 桿弟
         await pg.goto(URL + "caddie.html"); await pg.wait_for_timeout(2000)
         R = await pg.evaluate("()=>window.__cadRef()")
