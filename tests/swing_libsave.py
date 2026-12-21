@@ -119,7 +119,8 @@ async def main():
         check("「要存哪一種？」：全部桿（剪好的）、原始影片、取消", "要存哪一種" in q and "原始影片" in q and "取消" in q and ("全部" in q) == any(m["n"] for m in L), q)
         await pg.locator(".sw-lsvq .sw-lno").click(); await pg.wait_for_timeout(200); check("取消：沒有存", len(dls) == nd1 and not await pg.locator(".sw-lmodal").count())
         async def batch(kind):
-            n0 = len(dls); t0 = asyncio.get_event_loop().time(); await pg.locator(".sw-lsv").click(); await pg.wait_for_timeout(300); await pg.locator(".sw-lsvq button", has_text=kind).click()
+            n0 = len(dls); t0 = asyncio.get_event_loop().time(); await pg.locator(".sw-lsv").click(); await pg.wait_for_timeout(300); await pg.locator(".sw-lsvq button", has_text=kind).click(); await pg.wait_for_timeout(300)
+            if await pg.locator(".sw-lsvh").count(): await pg.locator(".sw-lsvh button", has_text="每段各一個檔").click()
             for i in range(100):
                 await pg.wait_for_timeout(300)
                 if await pg.locator(".sw-lsvp b", has_text="存好了").count(): break
@@ -141,6 +142,34 @@ async def main():
             exp = sorted(len([1]) * (m["n"] or 0) for m in L)
             got = sorted(len(i.get("shots") or []) for i in infos); raws = [bool(i.get("raw")) for i in infos]
             check("暫存區 → 存檔 → 全部桿：兩段各一個剪好的檔（%.1f 秒），桿數和影片庫一樣，沒有揮桿的改存原始影片" % dt, len(new) == 2 and got == exp and all(r == (m["n"] == 0) for r, m in zip(raws, sorted(L, key=lambda m: m["t"]))) and await pg.locator(".sw-lcard em").all_inner_texts() == ["已存", "已存"], ([d.suggested_filename for d in new], got, exp, raws))
+        # 兩段都有揮桿：選兩段 → 存檔 → 全部 → 「怎麼存？」合成一個檔／每段各一個檔（2 個）（使用者 2026-12-21）。沒有揮桿的那一段在影片庫記成和另一段同樣的一桿
+        mg = await pg.evaluate("async()=>{const L=window.__swing.lib,a=await L.list(),A=await L.meta(a.find(m=>m.n>0).id);if(!A.sw||!A.sw.length)return false;for(const m of a){await L.patch(m.id,{saved:0});if(!(m.n>0))await L.patch(m.id,{n:1,sw:[A.sw[0]]})}return true}")
+        if mg:
+            await pg.locator(".sw-lback").click(); await pg.wait_for_timeout(600); await pg.locator(".sw-lthumb").click(); await pg.locator(".sw-acts").wait_for(timeout=120000); await pg.wait_for_timeout(600); await pg.locator(".sw-nall").click(); await pg.locator(".sw-lcard").first.wait_for(timeout=8000); await pg.wait_for_timeout(400)
+            async def merged(pick):
+                n0 = len(dls); await pg.locator(".sw-lsel").click(); await pg.wait_for_timeout(200)
+                for c in await pg.locator(".sw-lcard").all(): await c.click(); await pg.wait_for_timeout(100)
+                await pg.locator(".sw-lsv").click(); await pg.wait_for_timeout(300); await pg.locator(".sw-lsvq button", has_text="全部").click(); await pg.wait_for_timeout(300)
+                q = await pg.locator(".sw-lsvh").inner_text() if await pg.locator(".sw-lsvh").count() else ""; await pg.screenshot(path=O + "how.png"); await pg.locator(".sw-lsvh button", has_text=pick).click()
+                for i in range(100):
+                    await pg.wait_for_timeout(300)
+                    if await pg.locator(".sw-lsvp b", has_text="存好了").count(): break
+                pv = await pg.locator(".sw-lsvp").inner_text() if await pg.locator(".sw-lsvp").count() else ""
+                if await pg.locator(".sw-lsvp button", has_text="關閉").count(): await pg.locator(".sw-lsvp button", has_text="關閉").click()
+                await pg.wait_for_timeout(800); nw = dls[n0:]; return q, pv, nw, [json.loads(find(await d.path()).get("MIsw", "{}")) for d in nw]
+            q, pv, nw, I = await merged("合成一個檔")
+            cl = I[0].get("clips") if I else None; sh = I[0].get("shots") if I else None
+            import subprocess
+            if nw:
+                pth = await nw[0].path(); dec = subprocess.run(["ffmpeg", "-v", "error", "-i", str(pth), "-f", "null", "-"], capture_output=True, text=True)
+                pr = subprocess.run(["ffprobe", "-v", "error", "-show_entries", "stream=codec_type,duration", "-of", "csv=p=0", str(pth)], capture_output=True, text=True).stdout.split()
+                err = [l for l in dec.stderr.splitlines() if l.strip() and "non monotonically increasing dts" not in l]  # Chromium 假相機錄的檔有重複的 dts，單獨一段剪出來（mp4Cut）就有，不是合成造成的
+                check("合成的檔：ffmpeg 整個解得開（%s）" % " ".join(pr), dec.returncode == 0 and not err, err[:3])
+            check("選兩段 → 全部 →「怎麼存？」合成一個檔／每段各一個檔（2 個）；合成：一個檔、MIsw 有兩段（各自的錄影時間）、2 桿照先後、第二桿的時間在第二段之後、兩段都變已存", "怎麼存" in q and "合成一個檔" in q and "每段各一個檔（2 個）" in q and len(nw) == 1 and I[0].get("joined") == 2 and cl and len(cl) == 2 and cl[0]["srcWhen"] < cl[1]["srcWhen"] and sh and [x["n"] for x in sh] == [1, 2] and sh[1]["hit"] > cl[1]["at"] and "_2桿" in nw[0].suggested_filename and await pg.locator(".sw-lcard em").all_inner_texts() == ["已存", "已存"], (q, pv, [d.suggested_filename for d in nw], cl, sh))
+            await pg.evaluate("async()=>{const L=window.__swing.lib;for(const m of await L.list())await L.patch(m.id,{saved:0})}"); await pg.locator(".sw-lback").click(); await pg.wait_for_timeout(600); await pg.locator(".sw-lthumb").click(); await pg.locator(".sw-acts").wait_for(timeout=120000); await pg.wait_for_timeout(600); await pg.locator(".sw-nall").click(); await pg.locator(".sw-lcard").first.wait_for(timeout=8000); await pg.wait_for_timeout(400)
+            q, pv, nw, I = await merged("每段各一個檔")
+            check("每段各一個檔：兩個檔、各 1 桿", len(nw) == 2 and all(len(i.get("shots") or []) == 1 for i in I), ([d.suggested_filename for d in nw], pv))
+        else: check("影片庫有一段有 sw，可以做合成的測試", False)
         # 手機的分享選單（模擬）：第一段直接交被拒絕（不是跟在點按後面）→ 出現「存第 1 段」；存好 → 「已存 1／2」「存下一段（2／2）」；第二段取消分享 → 沒存
         await pg.evaluate("""async()=>{const L=window.__swing.lib;for(const m of await L.list())await L.patch(m.id,{saved:0});const mm=window.matchMedia.bind(window);window.matchMedia=q=>/hover/.test(q)?{matches:false}:mm(q);window.__sh=[];navigator.canShare=()=>true;navigator.share=async o=>{const n=window.__sh.length;window.__sh.push(o.files[0].name+':'+o.files[0].size);if(n===0){const e=new Error('x');e.name='NotAllowedError';throw e}if(n===2){const e=new Error('x');e.name='AbortError';throw e}}}""")
         await pg.locator(".sw-lback").click(); await pg.wait_for_timeout(600); await pg.locator(".sw-lthumb").click(); await pg.locator(".sw-acts").wait_for(timeout=120000); await pg.wait_for_timeout(600); await pg.locator(".sw-nall").click(); await pg.locator(".sw-lcard").first.wait_for(timeout=8000); await pg.wait_for_timeout(400)

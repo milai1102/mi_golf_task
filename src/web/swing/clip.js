@@ -5,7 +5,7 @@
      SWING.mp4Cut(head, segs, meta, log) 是純計算（log＝要寫進 moov/udta/MIlg 的除錯紀錄文字，可以不給）：head＝檔案開頭到 moov 結束之前用得到的盒子（ftyp、moov 的位元組），segs＝[{t0,t1}]（原檔的秒），
      回傳 { head: Uint8Array（新檔的 ftyp+moov+mdat 頭）, ranges: [[原檔位移, 長度]…]（照順序接在 head 後面）, segs: [{s0, s1, at, d}] } ----
      node 測試：node tests/clip_cut.js 原檔 輸出 t0-t1,t0-t1 */
-  let track = null;
+  let track = null, join = null;
   const mp4Cut = (() => {
     const CONT = { moov: 1, trak: 1, mdia: 1, minf: 1, stbl: 1, edts: 1, udta: 1, dinf: 1 };
     const tree = (b, a, z) => { const o = []; let p = a; const u32 = q => ((b[q] << 24) | (b[q + 1] << 16) | (b[q + 2] << 8) | b[q + 3]) >>> 0;
@@ -37,6 +37,46 @@
       for (const t of moov.kids.filter(k => k.t === "trak")) { const S = samples(t); if (!S || S.type !== "vide" || !S.N) continue; const stsd = kid(kid(kid(kid(t, "mdia"), "minf"), "stbl"), "stsd").raw, tk = kid(t, "tkhd").raw, TK = R(tk), m0 = tk[0] === 1 ? 52 : 40, a = TK.i32(m0) / 65536, b = TK.i32(m0 + 4) / 65536;
         const fmt = String.fromCharCode(stsd[12], stsd[13], stsd[14], stsd[15]); let cfg = null; for (let p = 16; p + 8 < stsd.length; p++) { const ty = String.fromCharCode(stsd[p + 4], stsd[p + 5], stsd[p + 6], stsd[p + 7]); if (ty === "avcC" || ty === "hvcC" || ty === "vpcC") { const sz = R(stsd).u32(p); cfg = { type: ty, raw: stsd.slice(p + 8, p + sz) }; break; } }
         const pres = i => (S.dts[i] + S.cto[i] - S.mt) / S.ts + (S.emptyMv || 0) / mts; return { S, fmt, cfg, rot: Math.round(Math.atan2(b, a) * 180 / Math.PI / 90) * 90 % 360, pres }; } return null; };
+    /* ---- 接起好幾段剪好的檔（使用者 2026-12-21：暫存區選了好幾段，存剪好的揮桿時可以合成一個檔）：SWING.mp4Join(heads, meta, log)
+       heads＝每一段 mp4Cut 出來的 head（ftyp＋moov＋mdat 頭，照先後）；每一條軌的編碼設定（stsd）、時間單位都要一樣，不一樣就 { err: "格式不同" }，呼叫的一邊退回一段一個檔。
+       不重新壓縮：照順序把每一段的樣本接起來，聲音每一段跟著那一段的影像長度（不會越接越差）。回傳 { head, ranges: [[第幾段, 那一段剪好的檔裡的位移, 長度]…], info, len, at: [每一段在新檔的開始秒] }；
+       meta(at) 回傳要寫進 MIsw 的物件 ---- */
+    join = (heads, meta, log, logMax) => {
+      const P = heads.map(h => { const top = tree(h, 0, h.length), moov = top.find(n => n.t === "moov"); if (!moov) return null; return { top, moov, traks: moov.kids.filter(k => k.t === "trak").map(t => ({ t, S: samples(t) })).filter(x => x.S && (x.S.type === "vide" || x.S.type === "soun")) }; });
+      if (!P.length || P.some(p => !p)) return { err: "找不到 moov" };
+      const stsdOf = x => kid(kid(kid(kid(x.t, "mdia"), "minf"), "stbl"), "stsd"), sig = p => p.traks.map(x => x.S.type + ":" + x.S.ts + ":" + Array.from(stsdOf(x).raw).join(",")).join("|"), s0 = sig(P[0]);
+      for (const p of P) if (sig(p) !== s0) return { err: "格式不同" };
+      const A = P[0], Vk = A.traks.findIndex(x => x.S.type === "vide"); if (Vk < 0) return { err: "找不到影像軌" }; if (P.some(p => p.traks.some(x => !x.S.N))) return { err: "空的軌" };
+      const mvhd = kid(A.moov, "mvhd"), MV = R(mvhd.raw), mts = mvhd.raw[0] === 1 ? MV.u32(20) : MV.u32(12);
+      const L = A.traks.map(() => []), acc = A.traks.map(() => 0), at = []; let vAcc = 0;
+      P.forEach((p, pi) => { const Sv = p.traks[Vk].S; at.push(vAcc); vAcc += Sv.end / Sv.ts; const last = pi === P.length - 1;
+        p.traks.forEach((x, k) => { const S = x.S; for (let i = 0; i < S.N; i++) { if (k !== Vk && acc[k] >= vAcc - (last ? 1e-6 : 0.5 * S.dur[i] / S.ts)) break; L[k].push([pi, i]); acc[k] += S.dur[i] / S.ts; } }); });
+      const ranges = []; let mdatLen = 0; const offs = A.traks.map(() => []);
+      P.forEach((p, pi) => p.traks.forEach((x, k) => { for (const [q, i] of L[k]) { if (q !== pi) continue; offs[k].push(mdatLen); const l = ranges[ranges.length - 1]; if (l && l[0] === pi && l[1] + l[2] === x.S.off[i]) l[2] += x.S.size[i]; else ranges.push([pi, x.S.off[i], x.S.size[i]]); mdatLen += x.S.size[i]; } }));
+      const full = (t, w) => ({ t, raw: w.done() }); let maxMv = 0;
+      A.traks.forEach((x, k) => { const Sx = (q, i) => P[q].traks[k].S, list = L[k], n = list.length, stbl = kid(kid(kid(x.t, "mdia"), "minf"), "stbl"), S0 = x.S;
+        const stts = W().u32(0), runs = []; for (const [q, i] of list) { const d = Sx(q).dur[i], l = runs[runs.length - 1]; if (l && l[1] === d) l[0]++; else runs.push([1, d]); } stts.u32(runs.length); runs.forEach(r => stts.u32(r[0]).u32(r[1]));
+        const kids = [stsdOf(x), full("stts", stts)], cv = Math.max(...P.map(p => p.traks[k].S.cttsV));
+        if (cv >= 0) { const w = W().u8(cv).u8(0).u16(0), cr = []; for (const [q, i] of list) { const c = Sx(q).cto[i], l = cr[cr.length - 1]; if (l && l[1] === c) l[0]++; else cr.push([1, c]); } w.u32(cr.length); cr.forEach(r => w.u32(r[0]).i32(r[1])); kids.push(full("ctts", w)); }
+        if (P.some(p => p.traks[k].S.sync)) { const ks = []; list.forEach(([q, i], j) => { const y = Sx(q).sync; if (!y || y[i]) ks.push(j + 1); }); const w = W().u32(0).u32(ks.length); ks.forEach(v => w.u32(v)); kids.push(full("stss", w)); }
+        { const w = W().u32(0).u32(0).u32(n); list.forEach(([q, i]) => w.u32(Sx(q).size[i])); kids.push(full("stsz", w)); }
+        { const w = W().u32(0), e = []; list.forEach(([q, i], j) => { const d = Sx(q).sdi[i], l = e[e.length - 1]; if (!l || l[2] !== d) e.push([j + 1, 1, d]); }); w.u32(e.length); e.forEach(r => w.u32(r[0]).u32(r[1]).u32(r[2])); kids.push(full("stsc", w)); }
+        { const w = W().u32(0).u32(n); offs[k].forEach(o => w.u32(o)); x.stco = full("stco", w); kids.push(x.stco); }
+        stbl.kids = kids;
+        const dur = list.reduce((a, [q, i]) => a + Sx(q).dur[i], 0), mdhd = kid(kid(x.t, "mdia"), "mdhd"), r = mdhd.raw.slice(); if (r[0] === 1) r.set(W().u64(dur).done(), 24); else r.set(W().u32(dur).done(), 16); mdhd.raw = r;
+        const mv = Math.round(dur / S0.ts * mts); maxMv = Math.max(maxMv, mv); const tkhd = kid(x.t, "tkhd"), tr = tkhd.raw.slice(); if (tr[0] === 1) tr.set(W().u64(mv).done(), 28); else tr.set(W().u32(mv).done(), 20); tkhd.raw = tr;
+        const mt = k === Vk ? Math.max(0, Sx(list[0][0]).cto[list[0][1]] || 0) : 0; x.t.kids = x.t.kids.filter(c => c.t !== "edts" && c.t !== "tref");
+        x.t.kids.splice(1, 0, { t: "edts", kids: [full("elst", W().u32(0).u32(1).u32(mv).u32(mt).u16(1).u16(0))] }); });
+      { const r = mvhd.raw.slice(); if (r[0] === 1) r.set(W().u64(maxMv).done(), 24); else r.set(W().u32(maxMv).done(), 16); mvhd.raw = r; }
+      const info = Object.assign({ v: 1, joined: heads.length }, meta && meta(at.map(v => +v.toFixed(3))) || {}), moov = A.moov;
+      let ud = kid(moov, "udta"); if (!ud) { ud = { t: "udta", kids: [] }; moov.kids.push(ud); } ud.kids = ud.kids.filter(c => c.t !== "MIsw" && c.t !== "MIlg"); ud.kids.push({ t: "MIsw", raw: new TextEncoder().encode(JSON.stringify(info)) });
+      if (log) { let b = new TextEncoder().encode(String(log)); const lim = logMax || 200000; if (b.length > lim) { let c = b.length - lim; while (c < b.length && b[c] !== 10) c++; b = b.subarray(Math.min(c + 1, b.length)); } if (b.length) ud.kids.push({ t: "MIlg", raw: b }); }
+      moov.kids = moov.kids.filter(c => c.t !== "trak" || A.traks.some(x => x.t === c)).filter(c => c.t !== "mvex");
+      const parts = [A.top.find(n => n.t === "ftyp"), moov].filter(Boolean), hl = parts.reduce((a, n) => a + size(n), 0) + 8;
+      A.traks.forEach(x => { const r = x.stco.raw, w = R(r), n = w.u32(4); for (let j = 0; j < n; j++) { const v = w.u32(8 + 4 * j) + hl, q = 8 + 4 * j; r[q] = v >>> 24; r[q + 1] = (v >>> 16) & 255; r[q + 2] = (v >>> 8) & 255; r[q + 3] = v & 255; } });
+      if (hl + mdatLen > 4294967295) return { err: "太大" };
+      const out = new Uint8Array(hl); let p = 0; for (const n of parts) p = put(n, out, p); const sz = 8 + mdatLen; out.set([sz >>> 24, (sz >>> 16) & 255, (sz >>> 8) & 255, sz & 255, 109, 100, 97, 116], p);
+      return { head: out, ranges, info, len: hl + mdatLen, at }; };
     return (head, segs, meta, log, logMax) => {
       const top = tree(head, 0, head.length), ftyp = top.find(n => n.t === "ftyp"), moov = top.find(n => n.t === "moov"); if (!moov) return { err: "找不到 moov" };
       const mvhd = kid(moov, "mvhd"), MV = R(mvhd.raw), mts = mvhd.raw[0] === 1 ? MV.u32(20) : MV.u32(12);
@@ -96,4 +136,4 @@
       for (const k of [...new Set([0, S.N >> 1, S.N - 1])]) { const o = S.off[k], z = S.size[k]; if (!(z > nl) || !(o >= 0) || (size && o + z > size)) return { ok: false, k, why: "超出檔案" }; const b = await read(o, Math.min(z, 262144)); let p = 0, n = 0;
         while (p + nl <= b.length) { let L = 0; for (let i = 0; i < nl; i++) L = L * 256 + b[p + i]; if (L < 1 || p + nl + L > z || (p + nl < b.length && (b[p + nl] & 0x80))) return { ok: false, k, why: "NAL 接不起來" }; p += nl + L; n++; } if (!n) return { ok: false, k, why: "空的" }; }
       return { ok: true, n: S.N }; } catch (e) { return { ok: null, why: String(e && e.message || e).slice(0, 60) }; } };
-  Object.assign(SWING, { mp4Log, mp4Cut, mp4Info, mp4Sane, mp4Track: h => track(h) });
+  Object.assign(SWING, { mp4Log, mp4Cut, mp4Info, mp4Sane, mp4Track: h => track(h), mp4Join: (h, m, l, x) => join(h, m, l, x) });
