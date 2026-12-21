@@ -150,7 +150,21 @@ async def main():
                 n0 = len(dls); await pg.locator(".sw-lsel").click(); await pg.wait_for_timeout(200)
                 for c in await pg.locator(".sw-lcard").all(): await c.click(); await pg.wait_for_timeout(100)
                 await pg.locator(".sw-lsv").click(); await pg.wait_for_timeout(300); await pg.locator(".sw-lsvq button", has_text="全部").click(); await pg.wait_for_timeout(300)
-                q = await pg.locator(".sw-lsvh").inner_text() if await pg.locator(".sw-lsvh").count() else ""; await pg.screenshot(path=O + "how.png"); await pg.locator(".sw-lsvh button", has_text=pick).click()
+                q = await pg.locator(".sw-lsvh").inner_text() if await pg.locator(".sw-lsvh").count() else ""; await pg.screenshot(path=O + "how.png")
+                # 進度：畫面一有變化就記（MutationObserver，另外每 80 ms 也記）百分比、正在做的那一段、哪一步；CPU 放慢 8 倍才看得到中間
+                await pg.evaluate("()=>{window.__pg=[];clearInterval(window.__pgT);const rec=()=>{const p=document.querySelector('.sw-lsvp .sw-lpct');if(!p)return;const c=document.querySelector('.sw-lsvp .sw-lclip'),m=document.querySelector('.sw-lsvp small'),f=document.querySelector('.sw-lsvp .sw-lpbar i'),r=[parseInt(p.textContent),c?c.textContent:'',m?m.textContent:'',f?parseFloat(f.style.width)||0:0],l=window.__pg[window.__pg.length-1];if(!l||l.join()!==r.join())window.__pg.push(r)};if(window.__pgO)window.__pgO.disconnect();window.__pgO=new MutationObserver(rec);window.__pgO.observe(document.body,{subtree:true,childList:true,characterData:true});window.__pgT=setInterval(rec,80)}")
+                cdp = await ctx.new_cdp_session(pg); await cdp.send("Emulation.setCPUThrottlingRate", {"rate": 8}); shot = False
+                await pg.locator(".sw-lsvh button", has_text=pick).click()
+                for i in range(150):
+                    await pg.wait_for_timeout(100)
+                    v = await pg.evaluate("()=>{const p=document.querySelector('.sw-lsvp .sw-lpct');return p?parseInt(p.textContent):-1}")
+                    if not shot and 5 <= v <= 90:
+                        await pg.screenshot(path=O + "progress_%s.png" % ("merge" if pick.startswith("合成") else "each")); shot = True
+                    if v >= 100 or await pg.locator(".sw-lsvp b", has_text="存好了").count(): break
+                await cdp.send("Emulation.setCPUThrottlingRate", {"rate": 1})
+                PG = await pg.evaluate("()=>{clearInterval(window.__pgT);window.__pgO&&window.__pgO.disconnect();return window.__pg}")
+                ps = [x[0] for x in PG]; labs = set(x[1] for x in PG); steps = set(x[2].split(" ")[0] for x in PG if x[2])
+                check("%s：進度一直往上（%d 次取樣、%d 種百分比、%s）、寫第 1／2、第 2／2 段、步驟（%s）、有中間的截圖" % (pick, len(ps), len(set(ps)), "→".join(str(v) for v in sorted(set(ps))[:12]), "、".join(sorted(steps))), len(ps) >= 3 and all(b >= a for a, b in zip(ps, ps[1:])) and len(set(ps)) >= 4 and any("第 1／2 段" in l for l in labs) and any("第 2／2 段" in l for l in labs) and any("讀進記憶體" in t for t in steps) and (("合成" in steps) if pick.startswith("合成") else True) and shot, (PG[:5], PG[-5:], labs, steps))
                 for i in range(100):
                     await pg.wait_for_timeout(300)
                     if await pg.locator(".sw-lsvp b", has_text="存好了").count(): break
