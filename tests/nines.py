@@ -72,7 +72,7 @@ async def newctx(b, g):
     await pg.goto(BASE + "caddie.html"); await pg.evaluate("()=>{localStorage.clear();localStorage.__cad_noask=1}")
     await pg.reload(); await pg.wait_for_selector(".cad-course"); await wait(pg, 3500)
     if g and g[0] != 25.03:   # 在球場：等定位＋球場資料讀到、自動切成上場記錄（機器忙的時候會超過 3.5 秒）
-        try: await pg.wait_for_function("()=>document.querySelector('.cad-mode').textContent.startsWith('上場記錄')&&document.querySelectorAll('.cad-seg button').length===2", timeout=15000); await wait(pg, 800)
+        try: await pg.wait_for_function("()=>document.querySelector('.cad-mode').textContent.startsWith('上場記錄')&&document.querySelectorAll('.cad-seg button').length===2", timeout=30000); await wait(pg, 800)
         except Exception: pass
     return ctx, pg, errs
 async def panel(pg, k=None):
@@ -163,7 +163,7 @@ async def run_A(b):
     await shot_html(pg, "turn_sheet")
     await pg.click(".cad-sheet .finbar .cxl"); await wait(pg, 400)
     check("A 轉場取消：留在第 9 洞、「後九？▾」", await pg.evaluate(HN) == "9" and await pg.evaluate(SEG) == [f"*{A2}▾", "後九？▾"] and await pg.evaluate(SH) is None, await pg.evaluate(SEG))
-    await pg.click(".cad-finb, .cad-add"); await wait(pg, 400); okc = await pg.locator(".cad-sheet:not([hidden]) .finbar .ok").count(); await pg.click(".cad-sheet .finbar .cxl"); await wait(pg, 300)
+    await pg.locator(".cad-add:visible").first.click(); await wait(pg, 400); okc = await pg.locator(".cad-sheet:not([hidden]) .finbar .ok").count(); await pg.click(".cad-sheet .finbar .cxl"); await wait(pg, 300)
     check("A 取消後照樣能記（改成績的面板打得開）", okc == 1)
     await nxt(pg); check("A 再按下一洞：再問一次", await pg.evaluate(SH) == "後九打哪一區？")
     await pg.click(".cad-sheet .finbar .ok"); await wait(pg, 700)
@@ -321,6 +321,10 @@ async def run_P(b):
     check("P 沒有 JS 錯誤", not errs, errs)
     await ctx.close(); print(f"  (P) {time.time() - t0:.0f} 秒")
 
+async def to_h1(pg):   # 停車場的定位可能把人帶到前九的別洞：往回走到第 1 洞
+    for _ in range(18):
+        if await pg.evaluate(HN) == "1": return
+        await pg.locator(".cad-nb.pv").first.click(); await wait(pg, 250)
 GS = "k=>{const r=(JSON.parse(localStorage.getItem('mi-caddie-shots')||'{}').holes||{})[k];return r&&r.s?r.s.map(z=>z.g||z.f||null):null}"
 def near(a, b, tol=2e-5): return a and b and abs(a[0] - b[0]) < tol and abs(a[1] - b[1]) < tol
 
@@ -328,7 +332,7 @@ async def run_H(b):
     t0 = time.time(); S = '礁溪'
     ctx, pg, errs = await newctx(b, parking(S))
     check("H 礁溪停車場：「OUT▾｜IN▾」", [x.lstrip('*') for x in await pg.evaluate(SEG)] == ["OUT▾", "IN▾"], await pg.evaluate(SEG))
-    if await pg.evaluate(HN) != "1": await pg.locator(".cad-seg button").nth(0).click(); await wait(pg, 500)
+    await to_h1(pg)
     want = {}; okp = True
     for n in range(18):
         real = (n + 9) % 18; g = tee(S, 0, real)
@@ -360,7 +364,7 @@ async def run_I(b):
     ctx, pg, errs = await newctx(b, parking(S))
     far = tee(S, 0, 0); far = (far[0] + 0.0036, far[1] + 0.0036)
     check("I 這個點離第 1 洞發球台 400 碼以上", yd(far, tee(S, 0, 0)) > 400, yd(far, tee(S, 0, 0)))
-    if await pg.evaluate(HN) != "1": await pg.locator(".cad-seg button").nth(0).click(); await wait(pg, 500)
+    await to_h1(pg)
     await ctx.set_geolocation({"latitude": far[0], "longitude": far[1], "accuracy": 6}); await wait(pg, 2500)
     m = (await pg.inner_text(".cad-mode")).strip()
     await cadlib.club(pg); await wait(pg, 600); await score(pg, 3, 2, 3)
