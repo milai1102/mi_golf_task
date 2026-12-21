@@ -61,8 +61,8 @@ async def main():
         # 模式選單
         await __import__("cadlib").open_course(pg); await pg.screenshot(path=O + "2sheet.png")   # 2026-12-21 起球場在「這一場要做什麼？」的「換球場 ›」
         txt = await pg.inner_text(".cad-sheet")
-        check("選單：換球場、球桿距離，沒有日期、預覽／正式／補登", "設定球場" in txt and "球桿距離" not in txt and not any(k in txt for k in ["日期", "預覽", "正式", "補登"]), txt.replace("\n", " ")[:200])
-        await pg.click(".cad-sheet .finbar .cxl"); await pg.wait_for_timeout(200); await pg.click(".cad-sheet .mdbox .finbar .cxl"); await to_day(pg, y2)
+        check("換球場：直接開選球場，沒有球桿距離、日期、預覽／正式／補登", "選球場" in txt and "球桿距離" not in txt and not any(k in txt for k in ["日期", "預覽", "正式", "補登"]), txt.replace("\n", " ")[:200])
+        await pg.click(".cad-sheet .bksq"); await pg.wait_for_timeout(200); await pg.click(".cad-sheet .mdbox .finbar .cxl"); await to_day(pg, y2)
         md = await pg.inner_text(".cad-mode"); check("切到補登（兩天前）：左上角「補登 M/D」", md.startswith("補登 ") and md[3].isdigit(), md)
         await pg.screenshot(path=O + "3post.png")
         # 補登：第一桿在發球台、第二桿沿路線估

@@ -65,14 +65,15 @@ async def author(ctx):
     await ctx.add_init_script("(()=>{try{localStorage.setItem('mi-av',%s);localStorage.setItem('mi-av-data',%s)}catch(e){}})()" % (json.dumps(flag), json.dumps(txt)))
 
 async def open_course(pg):
-    """設定球場（2026-12-21 起只從「這一場要做什麼？」的「換球場 ›」打開，外面的球場只是顯示）：開模式面板 → 選到的那一項的「換球場 ›」（過去的比賽沒有，先換到上場記錄）"""
+    """選球場（2026-12-21 起只從「這一場要做什麼？」的「換球場 ›」打開，外面的球場只是顯示；同一天晚上起「換球場 ›」直接開選球場的名單，點一座就回到面板，前九後九在面板裡或上面那一排）：
+    開模式面板 → 選到的那一項的「換球場 ›」（過去的比賽沒有，先換到上場記錄）"""
     await pg.click(".cad-mode"); await pg.wait_for_timeout(250)
     if await pg.locator(".cad-sheet .md-sub:not([hidden]) .md-crow").count() == 0:
         await pg.click(".cad-sheet .md-pick[data-k=live]"); await pg.wait_for_timeout(250)
     await pg.click(".cad-sheet .md-sub:not([hidden]) .md-crow"); await pg.wait_for_timeout(300)
 
 async def sheet_ok(pg, sel=".cad-sheet .finbar .ok"):
-    """按面板的確認；設定球場確認後回到「這一場要做什麼？」，再確認一次（2026-12-21）"""
+    """按面板的確認；回到「這一場要做什麼？」的話再確認一次（2026-12-21）"""
     await pg.click(sel); await pg.wait_for_timeout(250)
     if await pg.locator(".cad-sheet .mdbox .finbar .ok").count(): await pg.click(".cad-sheet .mdbox .finbar .ok"); await pg.wait_for_timeout(250)
 

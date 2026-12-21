@@ -13,7 +13,7 @@ async def main():
         ctx = await b.new_context(viewport={"width": W, "height": 760}, has_touch=True, is_mobile=True, device_scale_factor=2)
         pg = await ctx.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
         await pg.goto(URL); await pg.evaluate("()=>{localStorage.clear();localStorage.__cad_noask=1}"); await pg.reload(); await pg.wait_for_timeout(1500)
-        await __import__("cadlib").open_course(pg); await pg.wait_for_timeout(250); await pg.click(".cad-sheet .cname"); await pg.wait_for_timeout(700)
+        await __import__("cadlib").open_course(pg); await pg.wait_for_timeout(250); await pg.wait_for_timeout(700)
         cdp = await ctx.new_cdp_session(pg)
         box = await pg.locator(".tw-map").bounding_box()
         view = lambda: pg.evaluate("()=>{const s=document.querySelector('.tw-map svg'),v=s.getAttribute('viewBox').split(' ').map(Number),r=s.getBoundingClientRect();return {v,r:[r.left,r.top,r.width,r.height]}}")

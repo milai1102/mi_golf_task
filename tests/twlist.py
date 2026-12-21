@@ -10,7 +10,7 @@ async def main():
         ctx = await b.new_context(viewport={"width": W, "height": 800 if W > 900 else 760}, color_scheme=SCH, timezone_id="Asia/Taipei")
         pg = await ctx.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
         await pg.goto(URL); await pg.evaluate("()=>{localStorage.clear();localStorage.__cad_noask=1;localStorage.setItem('mi-theme-cad','" + SCH + "')}"); await pg.reload(); await pg.wait_for_timeout(1500)
-        await __import__("cadlib").open_course(pg); await pg.wait_for_timeout(250); await pg.click(".cad-sheet .cname"); await pg.wait_for_timeout(700)
+        await __import__("cadlib").open_course(pg); await pg.wait_for_timeout(250); await pg.wait_for_timeout(700)
         names = "()=>[...document.querySelectorAll('.cpk-row .n')].map(n=>n.firstChild.textContent)"
         h4 = "()=>[...document.querySelectorAll('.cpk-list h4')].map(h=>h.textContent)"
         all0 = await pg.evaluate(names); check("全台名單很多", len(all0) > 40, len(all0))
