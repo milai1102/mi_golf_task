@@ -29,7 +29,7 @@ async def main():
         await pg.evaluate(SETUP, [CI, SH]); await pg.reload(); await pg.wait_for_timeout(3500)
         await pg.evaluate(f"()=>CD.aerDel('{SH}')"); await pg.reload(); await pg.wait_for_timeout(3500)
         s = await pg.evaluate(ST); check("沒下載：鍵一直在（寫空拍）", s['btn'] == ['空拍'] and s['img'] == 0, s)
-        await pg.click(".cad-course"); await pg.wait_for_timeout(500)
+        await __import__("cadlib").open_course(pg); await pg.wait_for_timeout(500)
         check("球場面板裡沒有空拍圖一列", not await pg.locator('.cd-aer').count())
         if os.environ.get('MI_SHOTS'): await pg.screenshot(path=OUT + f"aer_{SH}_{SCH}{W}_panel.png")
         await pg.evaluate("()=>{const o=[...document.querySelectorAll('.cad-sheet .finbar .ok, .mdbox .ok')];if(o[0])o[0].click()}"); await pg.wait_for_timeout(500)

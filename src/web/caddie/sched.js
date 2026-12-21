@@ -1,6 +1,6 @@
 /* 打球行事曆（使用者 2026-12-21，docs/2026-12/2026-12-21_打球行事曆.md）：要去打的球場排一張名單 mi-caddie-sched＝[{c: 球場簡稱, d: "YYYY-MM-DD" 或 null（想去打、還沒排日期）, t: 寫入時間}]，一座球場一天一筆。
    規劃的內容照舊一座球場一份（mi-caddie-view），同一座球場排兩天打開的是同一份規劃。
-   ① 桿弟左上角「這一場要做什麼？」選「上場前規劃」時，下面「哪一天去打？」：不排日期、最近的週末兩天、其他日期…；確認＝加進名單（或改那一筆的日期）；已經在名單裡的才有一行淡淡的「從行事曆拿掉」（拿掉不刪規劃）。
+   ① 桿弟左上角「這一場要做什麼？」選「上場前規劃」時，下面「① 去哪一座？」「② 哪一天？」：月曆（cal.js，今天以後）＋「不排日期」；確認＝加進名單（或改那一筆的日期）；已經在名單裡的才有一行淡淡的「從行事曆拿掉」（拿掉不刪規劃）。
    ② 成績 → 場次最上面「即將上場・N」：一筆一張卡片，點了開桿弟（#plan=日期|簡稱 規劃；那一天當天 #live=簡稱 上場記錄）。成績頁只看、不刪。看作者的資料時不出現。
    ③ 讀的時候整理：日期過了、那一天那座球場打過（這台裝置有紀錄）就拿掉，沒打就改成不排日期（使用者：不要刪）。
    成績頁也帶這個檔（build_report.py 的 _ALSO）。 */
@@ -27,19 +27,17 @@ const RSCHED = (() => {
   const drop = (c, d) => { save(list().filter(e => !(e.c === c && e.d === d))); };
   const label = c => { const e = entryOf(c); return e && e.d ? md(e.d) : null; };
   const weekend = () => { const out = []; for (let k = 1; out.length < 2 && k < 10; k++) { const x = new Date(); x.setDate(x.getDate() + k); if (x.getDay() === 6 || x.getDay() === 0) out.push(fmt(x)); } return out; };
-  /* ① 桿弟「這一場要做什麼？」裡「上場前規劃」下面那一塊。回傳 { el, commit }：commit() 在按「確認」時呼叫，沒選任何一格就什麼都不做 */
-  const chips = (par, c, onChange) => { const el = h("div", "rs-pick", par); let e0 = entryOf(c), sel = e0 ? (e0.d || "none") : undefined;
-    const draw = () => { el.replaceChildren(); h("b", "", el, "哪一天去打？"); const r = h("div", "md-days", el), quick = weekend(), btn = (txt, v) => { const b = h("button", "md-d" + (sel === v ? " on" : ""), r, txt); b.type = "button"; b.addEventListener("click", () => { sel = v; draw(); }); return b; };
-      btn("不排日期", "none"); quick.forEach(d => btn(mdw(d), d)); const other = isDay(sel) && !quick.includes(sel), ob = h("button", "md-d" + (other ? " on" : ""), r, other ? mdw(sel) : "其他日期…"); ob.type = "button";
-      const inp = h("input", "md-in rs-din", r); inp.type = "date"; inp.min = todayS(); inp.hidden = true; inp.setAttribute("aria-label", "其他日期"); if (other) inp.value = sel;
-      ob.addEventListener("click", () => { inp.hidden = false; try { if (inp.showPicker) inp.showPicker(); else inp.focus(); } catch (x) { inp.focus(); } });
-      inp.addEventListener("change", () => { const v = inp.value; if (isDay(v) && v >= todayS()) { sel = v; draw(); } });
+  /* ① 桿弟「這一場要做什麼？」裡「上場前規劃」下面的「② 哪一天？」：月曆（cal.js，今天以後；有排球場的那一天下面一個藍點）＋「不排日期」。回傳 { el, commit, st }：commit() 在按「確認」時呼叫，沒選任何一天就什麼都不做；st()＝現在選的（換球場回來時照舊，undefined＝沒動過） */
+  const chips = (par, c, onChange, keep) => { const el = h("div", "rs-pick", par); let e0 = entryOf(c), sel = keep !== undefined ? keep : e0 ? (e0.d || "none") : undefined, tch = keep !== undefined;
+    const draw = () => { el.replaceChildren(); h("b", "md-st", el, "② 哪一天？"); const days = new Set(list().filter(e => e.d).map(e => e.d));
+      RCAL.make(el, { min: todayS(), sel: isDay(sel) ? sel : null, dot: d => days.has(d), onPick: d => { sel = d; tch = true; draw(); } });
+      const r = h("div", "md-days", el), nb = h("button", "md-d" + (sel === "none" ? " on" : ""), r, "不排日期"); nb.type = "button"; nb.addEventListener("click", () => { sel = "none"; tch = true; draw(); });
       if (!e0) return; const rm = h("div", "rs-rm", el), nm = c + (e0.d ? " " + md(e0.d) : ""), link = h("button", "rs-rml", rm, "從行事曆拿掉"); link.type = "button";
       link.addEventListener("click", () => { rm.replaceChildren(); h("span", "", rm, `拿掉 ${nm}？`); const y = h("button", "rs-rmy", rm, "拿掉"), n = h("button", "rs-rmn", rm, "取消"); y.type = n.type = "button"; n.addEventListener("click", draw);
-        y.addEventListener("click", () => { drop(c, e0.d); e0 = null; sel = undefined; draw(); if (onChange) onChange(`已從行事曆拿掉 ${nm}`); }); }); };
+        y.addEventListener("click", () => { drop(c, e0.d); e0 = null; sel = undefined; tch = false; draw(); if (onChange) onChange(`已從行事曆拿掉 ${nm}`); }); }); };
     draw();
     const commit = () => { if (sel === undefined) return false; const d = sel === "none" ? null : sel; if (e0 && e0.d === d) { setPref(c, d); return false; } put(c, d, e0 ? e0.d : undefined); e0 = entryOf(c); return true; };
-    return { el, commit }; };
+    return { el, commit, st: () => tch ? sel : undefined }; };
   /* ② 成績 → 場次最上面的「即將上場」 */
   const holesOf = c => { let n = 18; try { const z = (REPORT.cm || []).find(x => x.s === c); if (z) n = Math.min(18, (z.L || []).reduce((a, L) => a + ((L.h || []).length), 0)) || 18; } catch (e) {} return n; };
   const planned = c => { const o = J("mi-caddie-view", {}) || {}, H = o.holes || {}; return Object.keys(H).filter(k => k.split("|")[0] === c && H[k] && Array.isArray(H[k].s) && H[k].s.length).length; };

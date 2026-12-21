@@ -4,7 +4,7 @@
 # (c) 只在 mi-hist 的一場：沒有位置（只有每洞成績）、有位置（x.gps）兩種都能打開、補一桿。
 # (d) 「看作者的高爾夫球資料」（mi-av）開著不出現按鍵。
 # (e) 打開但不改：每一洞 ed 都沒有、成績頁的總桿不變。
-# (f) 球場對不上：照樣出現按鍵，桿弟寫一句訊息、停在選球場。
+# (f) 球場對不上：照樣出現按鍵，桿弟寫一句訊息、打開「這一場要做什麼？」（2026-12-21 起球場在裡面選）。
 # 用法：REO_URL=http://127.0.0.1:埠/reports/ python3 tests/reopen.py [dark|light] [寬度]　截圖在 /tmp/golf_tests/reo_*
 import asyncio, datetime, json, os, sys
 from playwright.async_api import async_playwright
@@ -209,7 +209,7 @@ async def main():
         await setup(pg, "([d,r])=>{r.course_short='不存在球場';localStorage.setItem('mi-caddie-rounds',JSON.stringify({[d+'|不存在球場']:r}));localStorage.setItem('mi-caddie-saved',JSON.stringify({[d+'|不存在球場']:'x'}))}", [d3, raw_on(d3)])
         await pg.goto(BASE + "caddie.html#open=" + d3 + "%7C%E4%B8%8D%E5%AD%98%E5%9C%A8%E7%90%83%E5%A0%B4"); await pg.wait_for_timeout(900)
         q = await pg.evaluate("()=>[document.querySelector('.cad-msg')&&document.querySelector('.cad-msg').textContent,!!document.querySelector('.cad-sheet .box')]")
-        check("(f) 球場對不上：寫一句訊息、打開選球場", q[0] and "找不到球場" in q[0] and q[1], q)
+        check("(f) 球場對不上：寫一句訊息、打開「這一場要做什麼？」（球場在裡面選）", q[0] and "找不到球場" in q[0] and q[1], q)
         check("(f) 沒有 JS 錯誤", not errs, errs); await ctx.close()
         # ---------- (f) 桿弟最上面的從成績進桿弟：沒有「‹ 成績」 ----------
         d6 = ago(6); ctx, pg, errs = await new_ctx(b)

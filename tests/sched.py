@@ -1,7 +1,7 @@
 # 打球行事曆（使用者 2026-12-21，src/web/caddie/sched.js）：
 # 成績 → 場次最上面「即將上場・N」（有日期的照日期、不排日期的排後面；今天那一筆綠框「上場 ›」）、「打過的・M」；
 # 日期過了：那天那座球場打過 → 拿掉，沒打 → 改成不排日期；點卡片 → 桿弟那座球場（規劃：左上角「規劃／M/D」；今天：上場記錄），右下角有返回；
-# 桿弟「這一場要做什麼？」選上場前規劃 →「哪一天去打？」加進名單（不排日期／週末／其他日期）、「從行事曆拿掉」（先問）。
+# 桿弟「這一場要做什麼？」選上場前規劃 →「① 去哪一座？」「② 哪一天？」月曆＋不排日期，加進名單、「從行事曆拿掉」（先問）。
 # 用法：SCHED_URL=http://127.0.0.1:埠/reports/ python3 tests/sched.py [dark|light] [寬度]　截圖在 /tmp/golf_tests/sched_*
 import asyncio, datetime, json, os, sys
 from playwright.async_api import async_playwright
@@ -16,6 +16,12 @@ def check(name, cond, extra=""):
     ok.append(bool(cond)); print(("OK  " if cond else "BAD ") + name, "" if cond else extra)
 fut = lambda n: (datetime.date.today() + datetime.timedelta(days=n)).isoformat()
 md = lambda d: f"{int(d[5:7])}/{int(d[8:])}"
+async def calpick(pg, d):
+    """月曆（cal.js）：翻到那個月、點那一天"""
+    for _ in range(14):
+        if await pg.locator(f'.cad-sheet .md-sub:not([hidden]) .rc-d[data-d="{d}"]').count(): break
+        await pg.click(".cad-sheet .md-sub:not([hidden]) .rc-nv >> nth=1"); await pg.wait_for_timeout(60)
+    await pg.click(f'.cad-sheet .md-sub:not([hidden]) .rc-d[data-d="{d}"]'); await pg.wait_for_timeout(100)
 SNAP = "()=>JSON.parse(localStorage.getItem('mi-caddie-sched')||'[]').map(e=>[e.c,e.d]).sort((a,b)=>(a[0]+(a[1]||'')).localeCompare(b[0]+(b[1]||'')))"
 async def main():
     async with async_playwright() as p:
@@ -50,18 +56,18 @@ async def main():
         # 點有日期的那一張 → 桿弟：揚昇、規劃 M/D、右下角返回
         await pg.click("#rounds .rs-card >> nth=1"); await pg.wait_for_selector(".cad-course"); await pg.wait_for_timeout(2500)
         m = (await pg.inner_text(".cad-mode")).split(); crs = (await pg.inner_text(".cad-course")).strip()
-        check("點卡片 → 桿弟揚昇、左上角「規劃」over「M/D」", m == ["規劃", md(d9)] and "揚昇" in crs, (m, crs))
+        check("點卡片 → 桿弟揚昇、左上角「上場前規劃」over「M/D」", m == ["上場前規劃", md(d9)] and "揚昇" in crs, (m, crs))
         bk = await pg.evaluate("()=>{const a=document.querySelector('body>.bksq');return a&&a.getAttribute('href')}")
         check("右下角返回 → 成績", bool(bk) and bk.split("#")[0] == "index.html", bk)
         await pg.screenshot(path=O + "cad.png")
         # 面板：上場前規劃選到、「哪一天去打？」預選這一天、「從行事曆拿掉」
         await pg.click(".cad-mode"); await pg.wait_for_selector(".cad-sheet .rs-pick"); await pg.wait_for_timeout(300)
-        g = await pg.evaluate("()=>{const p=document.querySelector('.cad-sheet .rs-pick'),v=document.querySelector('.cad-sheet .md-pick[data-k=view]');return [document.querySelector('.cad-sheet .md-pick.on').dataset.k,!p.hidden,v.nextElementSibling===p,[...p.querySelectorAll('.md-d')].map(e=>e.textContent),(p.querySelector('.md-d.on')||{}).textContent,!!p.querySelector('.rs-rml')]}")
+        g = await pg.evaluate("()=>{const p=document.querySelector('.cad-sheet .rs-pick'),v=document.querySelector('.cad-sheet .md-pick[data-k=view]');const w=v.nextElementSibling;return [document.querySelector('.cad-sheet .md-pick.on').dataset.k,!p.hidden,w&&w.classList.contains('md-sub')&&w.contains(p)&&!w.hidden,[...p.querySelectorAll('.md-d')].map(e=>e.textContent),(p.querySelector('.rc-d.on')||{dataset:{}}).dataset.d,!!p.querySelector('.rs-rml'),[...w.querySelectorAll('.md-st')].map(e=>e.textContent),[...p.querySelectorAll('.rc-d')].filter(b=>!b.disabled).every(b=>b.dataset.d>=new Date().toLocaleDateString('sv'))]}")
         wk = await pg.evaluate("()=>RSCHED.weekend()")
         mdw = lambda d: md(d) + " " + "日一二三四五六"[(datetime.date.fromisoformat(d).weekday() + 1) % 7]
         exp9 = mdw(d9)
-        check("面板：預選上場前規劃、下面緊接「哪一天去打？」", g[0] == "view" and g[1] and g[2], g)
-        check("日期：不排日期、週末兩天、其他日期（選到的那天顯示在那一格）", g[3][0] == "不排日期" and g[3][1:3] == [mdw(x) for x in wk] and (g[4] == exp9) and g[5], g)
+        check("面板：預選上場前規劃、下面緊接「① 去哪一座？」「② 哪一天？」", g[0] == "view" and g[1] and g[2] and g[6] == ["① 去哪一座？", "② 哪一天？"], g)
+        check("日期：月曆（今天以前不能選）＋「不排日期」，預選那一天", g[3] == ["不排日期"] and g[4] == d9 and g[5] and g[7], g)
         await pg.screenshot(path=O + "panel.png")
         await pg.click(".cad-sheet .md-pick[data-k=live]"); await pg.wait_for_timeout(150)
         check("選上場記錄：日期收起來", await pg.evaluate("()=>document.querySelector('.cad-sheet .rs-pick').hidden"))
@@ -73,7 +79,7 @@ async def main():
         check("取消：什麼都沒拿掉", ["揚昇", d9] in await pg.evaluate(SNAP))
         await pg.click(".cad-sheet .rs-rml"); await pg.click(".cad-sheet .rs-rmy"); await pg.wait_for_timeout(300)
         s = await pg.evaluate(SNAP); pv = await pg.evaluate("()=>Object.keys(JSON.parse(localStorage.getItem('mi-caddie-view')).holes).filter(k=>k.startsWith('揚昇|')).length")
-        check("拿掉：名單沒有揚昇、規劃還在、沒有選任何一格、沒有拿掉的連結", all(e[0] != "揚昇" for e in s) and pv == 2 and await pg.locator(".cad-sheet .rs-pick .md-d.on").count() == 0 and await pg.locator(".cad-sheet .rs-rml").count() == 0, (s, pv))
+        check("拿掉：名單沒有揚昇、規劃還在、沒有選任何一格、沒有拿掉的連結", all(e[0] != "揚昇" for e in s) and pv == 2 and await pg.locator(".cad-sheet .rs-pick .md-d.on, .cad-sheet .rs-pick .rc-d.on").count() == 0 and await pg.locator(".cad-sheet .rs-rml").count() == 0, (s, pv))
         # 不排日期 → 確認＝加一筆不排日期的
         await pg.click(".cad-sheet .rs-pick .md-d >> nth=0"); await pg.click(".cad-sheet .finbar .ok"); await pg.wait_for_timeout(500)
         s = await pg.evaluate(SNAP); m = (await pg.inner_text(".cad-mode")).strip()
@@ -81,20 +87,19 @@ async def main():
         # 再開：預選不排日期；改成週末第一天 → 那一筆改日期（還是一筆）
         await pg.click(".cad-mode"); await pg.wait_for_selector(".cad-sheet .rs-pick"); await pg.wait_for_timeout(200)
         check("再開：預選「不排日期」", (await pg.inner_text(".cad-sheet .rs-pick .md-d.on")).strip() == "不排日期")
-        await pg.click(".cad-sheet .rs-pick .md-d >> nth=1"); await pg.click(".cad-sheet .finbar .ok"); await pg.wait_for_timeout(500)
+        await calpick(pg, wk[0]); await pg.click(".cad-sheet .finbar .ok"); await pg.wait_for_timeout(500)
         s = await pg.evaluate(SNAP); m = (await pg.inner_text(".cad-mode")).split()
-        check("改成週末：同一筆改日期、左上角「規劃 M/D」", [e for e in s if e[0] == "揚昇"] == [["揚昇", wk[0]]] and m == ["規劃", md(wk[0])], (s, m))
-        # 其他日期：直接填日期輸入
+        check("改成週末：同一筆改日期、左上角「上場前規劃 M/D」", [e for e in s if e[0] == "揚昇"] == [["揚昇", wk[0]]] and m == ["上場前規劃", md(wk[0])], (s, m))
+        # 月曆換到下個月選一天
         await pg.click(".cad-mode"); await pg.wait_for_selector(".cad-sheet .rs-pick"); await pg.wait_for_timeout(200)
-        await pg.click(".cad-sheet .rs-pick .md-d >> nth=3"); await pg.wait_for_timeout(100)
-        d20 = fut(20); await pg.fill(".cad-sheet .rs-din", d20); await pg.wait_for_timeout(150)
-        check("其他日期：那一格寫選到的日期", (await pg.inner_text(".cad-sheet .rs-pick .md-d.on")).strip() == mdw(d20))
+        d20 = fut(40); await calpick(pg, d20)
+        check("月曆往後翻：選到的那一天綠底、標題是那個月", (await pg.evaluate("()=>{const b=document.querySelector('.cad-sheet .rs-pick .rc-d.on');return b&&b.dataset.d}")) == d20 and f"{int(d20[5:7])} 月" in await pg.inner_text(".cad-sheet .rs-pick .rc-tl"))
         await pg.click(".cad-sheet .finbar .ok"); await pg.wait_for_timeout(400)
-        s = await pg.evaluate(SNAP); check("其他日期確認：改成那一天", [e for e in s if e[0] == "揚昇"] == [["揚昇", d20]], s)
+        s = await pg.evaluate(SNAP); check("確認：改成那一天", [e for e in s if e[0] == "揚昇"] == [["揚昇", d20]], s)
         # 沒在名單裡的球場：沒選任何一格就確認＝什麼都不加
         await pg.goto(BASE + "caddie.html#course=" + "八里"); await pg.reload(); await pg.wait_for_selector(".cad-course"); await pg.wait_for_timeout(2000)
         await pg.click(".cad-mode"); await pg.wait_for_selector(".cad-sheet .rs-pick"); await pg.wait_for_timeout(200)
-        s0 = await pg.evaluate(SNAP); n_on = await pg.locator(".cad-sheet .rs-pick .md-d.on").count()
+        s0 = await pg.evaluate(SNAP); n_on = await pg.locator(".cad-sheet .rs-pick .md-d.on, .cad-sheet .rs-pick .rc-d.on").count()
         await pg.click(".cad-sheet .finbar .ok"); await pg.wait_for_timeout(300)
         check("不在名單的球場：沒有預選、確認不加", n_on == 0 and await pg.evaluate(SNAP) == s0 and await pg.locator(".cad-sheet .rs-rml").count() == 0, (n_on, s0))
         # 今天那一張 → 上場記錄、礁溪

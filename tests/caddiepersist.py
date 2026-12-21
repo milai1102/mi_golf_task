@@ -26,9 +26,12 @@ async def main():
         st = lambda: pg.evaluate(ST)
         async def reload(): await pg.reload(); await pg.wait_for_timeout(1500)
         async def pick(sh):
-            await pg.click(".cad-course"); await pg.wait_for_timeout(200); await pg.click(".cad-sheet .cname"); await pg.wait_for_timeout(200)
+            await __import__("cadlib").open_course(pg); await pg.click(".cad-sheet .cname"); await pg.wait_for_timeout(200)   # 2026-12-21 起球場在「這一場要做什麼？」的「換球場 ›」
             await pg.locator(".cad-sheet .cr .n", has_text=sh).first.click(); await pg.wait_for_timeout(300)
-        async def ok_(): await pg.click(".cad-sheet .finbar .ok"); await pg.wait_for_timeout(500)
+        async def ok_():   # 設定球場確認 → 回到「這一場要做什麼？」→ 再確認
+            await pg.click(".cad-sheet .finbar .ok"); await pg.wait_for_timeout(300)
+            if await pg.locator(".cad-sheet .mdbox").count(): await pg.click(".cad-sheet .mdbox .finbar .ok")
+            await pg.wait_for_timeout(500)
         await pg.goto(URL); await pg.evaluate("()=>{localStorage.clear();localStorage.__cad_noask=1}"); await reload()
         # ① 18 洞球場
         await pick("揚昇"); await ok_(); await pg.click(".cad-nb.nx"); await pg.wait_for_timeout(300); await pg.click(".cad-nb.nx"); await pg.wait_for_timeout(300)

@@ -63,3 +63,20 @@ async def author(ctx):
     txt = open(os.path.join(R, "reports/author_data.json"), encoding="utf-8").read(); o = json.loads(txt); ds = sorted(r["r"][1] for r in o["rounds"])
     flag = json.dumps({"on": 1, "n": len(ds), "first": ds[0], "last": ds[-1], "at": o.get("exported", "")})
     await ctx.add_init_script("(()=>{try{localStorage.setItem('mi-av',%s);localStorage.setItem('mi-av-data',%s)}catch(e){}})()" % (json.dumps(flag), json.dumps(txt)))
+
+async def open_course(pg):
+    """設定球場（2026-12-21 起只從「這一場要做什麼？」的「換球場 ›」打開，外面的球場只是顯示）：開模式面板 → 選到的那一項的「換球場 ›」（過去的比賽沒有，先換到上場記錄）"""
+    await pg.click(".cad-mode"); await pg.wait_for_timeout(250)
+    if await pg.locator(".cad-sheet .md-sub:not([hidden]) .md-crow").count() == 0:
+        await pg.click(".cad-sheet .md-pick[data-k=live]"); await pg.wait_for_timeout(250)
+    await pg.click(".cad-sheet .md-sub:not([hidden]) .md-crow"); await pg.wait_for_timeout(300)
+
+async def sheet_ok(pg, sel=".cad-sheet .finbar .ok"):
+    """按面板的確認；設定球場確認後回到「這一場要做什麼？」，再確認一次（2026-12-21）"""
+    await pg.click(sel); await pg.wait_for_timeout(250)
+    if await pg.locator(".cad-sheet .mdbox .finbar .ok").count(): await pg.click(".cad-sheet .mdbox .finbar .ok"); await pg.wait_for_timeout(250)
+
+async def sheet_cxl(pg, sel=".cad-sheet .finbar .cxl"):
+    """按面板的取消；設定球場取消後回到「這一場要做什麼？」，再取消一次（2026-12-21）"""
+    await pg.click(sel); await pg.wait_for_timeout(250)
+    if await pg.locator(".cad-sheet .mdbox .finbar .cxl").count(): await pg.click(".cad-sheet .mdbox .finbar .cxl"); await pg.wait_for_timeout(250)
