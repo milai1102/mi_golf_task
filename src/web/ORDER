@@ -59,7 +59,7 @@ swing/tilt.js
 swing/recstore.js swing/camera.js
 swing/open.js
 swing/strobe.js
-swing/save.js swing/lib.js
+swing/save.js swing/export.js swing/lib.js
 swing/traj_rec.js
 swing/review.js
 about/about.js
