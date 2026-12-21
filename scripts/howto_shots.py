@@ -4,7 +4,7 @@
 每張截一個 4:3 的區域（390×292），存成 780×585 的 JPEG（每張 < 150 KB）。
 成績、行事曆、球場制霸用編出來的三場（fake_round：揚昇、礁溪、台北各 18 洞，每洞的桿數照固定的樣子排，不是任何人的紀錄、沒有 GPS）和兩筆行事曆放進這個瀏覽器，才看得到成績卡。
 桿弟「上場記錄」那兩張用假定位站在揚昇第 1 洞發球台；「上場前規劃」「補登」用台北市區的假定位（不在球場）。
-用法：python3 scripts/howto_shots.py [輸出資料夾，預設 reports/howto]"""
+用法：[MI_PORT=埠] python3 scripts/howto_shots.py [輸出資料夾，預設 reports/howto]"""
 import asyncio, glob, io, json, os, re, socket, subprocess, sys, time
 from playwright.async_api import async_playwright
 from PIL import Image
@@ -127,7 +127,7 @@ async def main(base, theme):
         if errs: print("網頁錯誤：", errs[:5])
 
 if __name__ == "__main__":
-    port = free_port()
+    port = int(os.environ.get("MI_PORT") or 0) or free_port()          # MI_PORT＝指定埠（同一台機器有別人在跑時）
     srv = subprocess.Popen([sys.executable, "-m", "http.server", str(port), "--bind", "127.0.0.1"], cwd=R0, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     try:
         for _ in range(50):

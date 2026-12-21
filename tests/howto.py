@@ -1,9 +1,9 @@
 """使用說明（howto.html）：沒有頂端一排、右下「‹ 返回」回關於、小圓點跳卡、「動作按鈕」卡；2026-12-21 起封面＋10 張＋常見問題＝12 張，每張的截圖都載得到、深色有自己的一套。
-用法：python3 tests/howto.py   （自己開本機伺服器，隨機埠）；MI_SHEET=資料夾 會順便截圖"""
+用法：[MI_PORT=埠] python3 tests/howto.py   （自己開本機伺服器，沒給埠就隨機）；MI_SHEET=資料夾 會順便截圖"""
 import os, socket, subprocess, sys, time
 from playwright.sync_api import sync_playwright
 R0 = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-s = socket.socket(); s.bind(("127.0.0.1", 0)); port = s.getsockname()[1]; s.close()
+s = socket.socket(); s.bind(("127.0.0.1", int(os.environ.get("MI_PORT") or 0))); port = s.getsockname()[1]; s.close()
 srv = subprocess.Popen([sys.executable, "-m", "http.server", str(port), "--bind", "127.0.0.1"], cwd=R0, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
 time.sleep(1); base = f"http://127.0.0.1:{port}/reports/"; out = os.environ.get("MI_SHEET")
 def ok(c, m):
