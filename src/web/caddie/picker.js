@@ -1,6 +1,7 @@
 /* 選球場：搜尋＋四大區域／縣市＋台灣地圖＋名單，同一個畫面互相連動（使用者 2026-12-19，docs/2026-12/2026-12-19_選球場地圖.md）。
    只有桿弟頁載入。地圖是共用元件（src/web/twmap/twmap.js 的 TWM）；球場資料是索引 REPORT.cm（CD.IDX：簡稱 s、全名 nm、別名 al、縣市 co、鄉鎮 tn、四大區域 z、中心 c、分區 L）。
-   CPK.render(box, { cur 使用中的簡稱, recent [[簡稱, 日期]], gps() 目前定位, onChoose(簡稱) })：點名單的一列直接選；點地圖上的球場先出小卡，按「選這座」才選。 */
+   CPK.render(box, { cur 使用中的簡稱, curG 使用中的那一組, groups(簡稱) → [[組, 名字]]（一個地方好幾組 18 洞，例如第一＝阿諾、帕瑪）或 null, recent [[簡稱, 日期]], gps() 目前定位, onChoose(簡稱, 組) })：點名單的一列直接選；點地圖上的球場先出小卡，按「選這座」才選。
+   好幾組 18 洞的地方（使用者 2026-12-21：選 18 洞的球場是選球場的一部分）：名單裡每一組一列「第一 阿諾」「第一 帕瑪」，地圖上還是一個點，小卡每一組一顆「選阿諾」「選帕瑪」。 */
 const CPK = (() => {
   const h = (t, c, p, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; if (p) p.appendChild(e); return e; };
   const T = (typeof REPORT !== "undefined" && REPORT.tw) || { c: [], reg: {} }, REG = T.reg, RG = Object.keys(REG), RANK = {}; RG.forEach(r => REG[r].forEach((c, i) => { RANK[c] = RG.indexOf(r) * 10 + i; }));
@@ -31,12 +32,14 @@ const CPK = (() => {
     const sync = () => { const on = new Set(shown().map(c => c.s)); pins.forEach(p => { p.on = on.has(p.s); }); Object.assign(M.st, { sel: st.sel, focus: !!(st.q || st.co), reg: st.reg, co: st.co }); };
 
     /* 名單 */
-    const row = (c, extra) => {
-      const r = h("div", "cr tap cpk-row" + (c.s === o.cur ? " cur" : "") + (c.s === st.sel ? " hl" : ""), list); r.dataset.s = c.s; const n = h("span", "n", r, c.s), k = km(c), g = gps();
+    const grpsOf = c => (o.groups && o.groups(c.s)) || null;
+    const row = (c, extra) => { const gs = grpsOf(c); if (gs) { let r0 = null; gs.forEach(([j, nm]) => { const r = row1(c, extra, j, nm); r0 = r0 || r; }); return r0; } return row1(c, extra); };
+    const row1 = (c, extra, gj, gnm) => {
+      const r = h("div", "cr tap cpk-row" + (c.s === o.cur && (gj == null || o.curG == null || gj === o.curG) ? " cur" : "") + (c.s === st.sel ? " hl" : ""), list); r.dataset.s = c.s; if (gj != null) r.dataset.g = gj; const n = h("span", "n", r, gnm ? `${c.s} ${gnm}` : c.s), k = km(c), g = gps();
       if (g && CD.inCourse(c.s, g.lat, g.lon)) h("span", "here", n, "你在這裡"); h("small", "", n, c.nm);
-      const sx = h("div", "s", r); sx.append((c.co ? c.co + (c.tn || "") : "國外") + "・" + holesTxt(c)); const lv = lvOf(c); if (lv < 2) h("span", "cpk-tag", sx, LV[lv]); if (extra) h("i", "", sx, "・" + extra);
+      const sx = h("div", "s", r); sx.append((c.co ? c.co + (c.tn || "") : "國外") + "・" + (gj != null ? `${(c.L[gj] || c.L[0]).h.length} 洞` : holesTxt(c))); const lv = lvOf(c); if (lv < 2) h("span", "cpk-tag", sx, LV[lv]); if (extra) h("i", "", sx, "・" + extra);
       const d = h("div", "d", r); if (k != null) { d.append(kmTxt(k)); h("small", "", d, "公里"); }
-      r.addEventListener("click", () => o.onChoose(c.s)); return r;
+      r.addEventListener("click", () => o.onChoose(c.s, gj)); return r;
     };
     const fillList = () => {
       list.replaceChildren(); let on = order(shown());
@@ -85,7 +88,8 @@ const CPK = (() => {
       const t = h("div", "cc-t", card, c.s); h("small", "", t, c.nm);
       h("div", "cc-m", card, `${c.co ? c.co + (c.tn || "") : "國外"}・${holesTxt(c)}${k != null ? `・離你 ${kmTxt(k)} 公里` : ""}`);
       h("div", "cc-lv", card, LVL[lv]);
-      const b = h("button", "cc-go", card, "選這座"); b.type = "button"; b.addEventListener("click", () => o.onChoose(s));
+      const gs = grpsOf(c); if (gs) { const bw = h("div", "cc-gs", card); gs.forEach(([j, nm]) => { const b = h("button", "cc-go", bw, `選${nm}`); b.type = "button"; b.dataset.g = j; b.addEventListener("click", () => o.onChoose(s, j)); }); }
+      else { const b = h("button", "cc-go", card, "選這座"); b.type = "button"; b.addEventListener("click", () => o.onChoose(s)); }
       const x = h("button", "cc-x", card, "✕"); x.type = "button"; x.setAttribute("aria-label", "關閉"); x.addEventListener("click", e => { e.stopPropagation(); closeCard(); });
       sync(); fillList(); const r = list.querySelector(`.cpk-row[data-s="${CSS.escape(s)}"]`); if (r) r.scrollIntoView({ block: "nearest" });
       M.st.cardH = card.getBoundingClientRect().height + 16; const p = PB[s].p; if (!p) { M.draw(); return; }

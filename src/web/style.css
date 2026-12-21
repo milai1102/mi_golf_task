@@ -326,3 +326,10 @@ html body .cad-top .cad-course,html body .cad-top .cad-course.lock{flex:1 1 0!im
 html body .cad-top .cad-course b{font-size:20px;font-weight:800;line-height:1.15}
 html body .cad-top .cad-seg.one{min-width:0}
 @media(max-width:380px){html body .cad-top .cad-mode{padding:0 8px!important}html body .cad-top .cad-course,html body .cad-top .cad-course.lock{padding:0 2px!important}html body .cad-top .cad-course b{font-size:18px}}
+html body .cad-top .cad-seg:not(.one):not([hidden]){display:grid;grid-template-columns:1fr 1fr;flex:0 0 auto!important;width:150px;min-width:0}
+html body .cad-top .cad-seg:not(.one) button{min-width:0;width:100%;padding:0 4px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+html body .cad-top .cad-seg button .nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html body .cad-top .cad-seg button.q .nm{font-size:18px;font-weight:800}
+html body .cad-top .cad-seg button.two .nm{display:flex;flex-direction:column;align-items:center;line-height:1.05;font-size:13px}
+html body .cad-top .cad-seg button.two .nm span{overflow:hidden;text-overflow:ellipsis;max-width:100%}
+@media(max-width:380px){html body .cad-top .cad-seg:not(.one):not([hidden]){width:128px}html body .cad-top .cad-seg:not(.one) button{padding:0 2px}}
