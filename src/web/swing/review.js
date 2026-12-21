@@ -30,7 +30,7 @@
     /* 「看全景／放大到人」拿掉（使用者 2026-12-16：已經沒有必要）：一律放大到人 */ ST.zoom = true;
 
     /* 整段（找不到揮桿）不在影片上疊說明（使用者 2026-12-20：蓋在那裡很難看；影片上緣已經寫「整段影片」，ST.note 只留給除錯紀錄和測試） */
-    const msg = h("p", "sw-msg", panel); msg.style.display = "none"; let msgT = 0; flash = (t, ms) => { msg.textContent = t; msg.style.display = t ? "" : "none"; clearTimeout(msgT); if (t && !ST.picking) msgT = setTimeout(() => (msg.style.display = "none"), ms || 3500); };
+    const msg = h("p", "sw-msg", stage); msg.style.display = "none"; let msgT = 0; flash = (t, ms) => { msg.textContent = t; msg.style.display = t ? "" : "none"; clearTimeout(msgT); if (t && !ST.picking) msgT = setTimeout(() => (msg.style.display = "none"), ms || 3500); };
     const keys = h("div", "sw-keys", stage), kb = {};
     KEYS.forEach(([k, name]) => { const b = h("button", "", keys, name); b.type = "button"; kb[k] = b; b.addEventListener("click", () => { const K = cur().keys; if (!K) return; pause(); ST.tipK = k; go(K[k]); }); });
     /* 「詳細」打開後原地變成「收起」，「唸出來」就在它正下方：用哪一隻手打開，就用同一隻手收起（使用者 2026-12-10 09:36、11:01） */

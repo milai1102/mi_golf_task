@@ -31,6 +31,13 @@ async def main():
         L = await pg.evaluate("async()=>(await window.__swing.lib.list()).map(m=>({id:m.id,n:m.n,secs:m.secs,t:m.t}))"); nsw = L[0]["n"] or 0; print("  回看之後：", L)
         check("回看上緣：錄影的「月/日 時:分」＋第 N 桿（或整段影片）＋「備註」，不重疊、不出界", bool(top) and re.search(r"\d{1,2}/\d{1,2} \d\d:\d\d", top["t"]) and ("第 1 桿" in top["t"] if nsw else "整段影片" in top["t"]) and top["nt"] and not top["ov"] and top["in"], top)
         await pg.screenshot(path=O + "strip.png")
+        FIT = "()=>{const r=e=>e&&e.getBoundingClientRect(),tb=r(document.querySelector('.sw-tbar')),m=document.querySelector('.sw-stage>.sw-msg'),mv=m&&getComputedStyle(m).display!=='none'&&m.textContent,ac=r(document.querySelector('.sw-acts')),mr=mv?r(m):null,row=[...document.querySelectorAll('.sw-lwhole,.sw-list button')].map(r);const wide=innerWidth>900;return {msg:mv||'',scroll:document.scrollingElement.scrollHeight-innerHeight,rowOk:row.every(b=>b.bottom<=(wide?innerHeight:tb.top)+0.5&&b.top>=0),msgAct:!(mr&&ac&&getComputedStyle(document.querySelector('.sw-acts')).display!=='none'&&mr.right>ac.left&&mr.bottom>ac.top&&mr.top<ac.bottom)}}"
+        for k in range(2):
+            f = await pg.evaluate(FIT); check("回看%s：「全段／1」整排在工具列上面、頁面不能捲、狀態字不蓋開關" % ("（算軌跡中…）" if f["msg"] else ""), f["rowOk"] and f["scroll"] <= 1 and f["msgAct"], f)
+            if k == 0:
+                for i in range(60):
+                    if not (await pg.evaluate(FIT))["msg"]: break
+                    await pg.wait_for_timeout(500)
         await pg.locator(".sw-snote").click(); await pg.locator(".sw-lnote input").wait_for(timeout=3000); ph = await pg.locator(".sw-lnote input").get_attribute("placeholder"); await pg.screenshot(path=O + "note_ask.png")
         await pg.locator(".sw-lnote input").fill("木桿兩次"); await pg.locator(".sw-lnote .sw-lok").click(); await pg.wait_for_timeout(500)
         nm = await pg.evaluate("async id=>(await window.__swing.lib.meta(id)).note", L[0]["id"]); nt = await pg.locator(".sw-snote").text_content()
