@@ -59,7 +59,7 @@ python3 scripts/ball_model/acc_score.py data/swing/eval/v<版號> [data/swing/ev
 
 PR 前整組跑一次，和上一次的結果比，報告照球桿寫找到率、切對率、哪幾段變好變壞。只影響某一類的先用 `--dirs` 跑那一類；只是對已經切好的結果多加一道判斷的，直接拿上一次的 json 離線重跑：`node scripts/ball_model/redetect.js data/swing/eval/<次> [門檻JSON] [-v]`（幾秒鐘；那一次要用 `--samples` 跑才有姿勢樣本）。
 
-改了切球、空揮「有沒有打到球」（`hitchk.js` 的 `SWING.hitJudge`、`SWING.hitPost`）或切球的門檻時，用 `scripts/ball_model/rehit.js` 離線重跑「找揮桿 → 有沒有打到球」：姿勢樣本用上一次 `--samples` 的結果、畫格用 ffmpeg 解（和瀏覽器取到的格一樣），整組 12 個平行約 1 分鐘；`--out` 寫成 eval 同格式，直接給 `acc_score.py`。站姿那一格有沒有人（單張模式）不做，所以 165458、171156 這種沒人的假揮桿會多一桿。方向對了再用瀏覽器整組跑驗收。
+改了切球、空揮「有沒有打到球」（`hitchk.js` 的 `SWING.hitJudge`、`SWING.hitPost`）或切球的門檻時，用 `scripts/ball_model/rehit.js` 離線重跑「找揮桿 → 有沒有打到球」：姿勢樣本用上一次 `--samples` 的結果、畫格用 ffmpeg 解（和瀏覽器取到的格一樣），整組 12 個平行約 1 分鐘；`--out` 寫成 eval 同格式，直接給 `acc_score.py`。站姿那一格有沒有人（單張模式）不做，所以 165458、171156 這種沒人的假揮桿會多一桿。方向對了再用瀏覽器整組跑驗收。改空揮「確定沒打到」的門檻（`emptyCfg.cSure`）時，先把它降到 30 離線跑一次，列出每一桿 sure 的亮度：真的打到的那幾桿最亮的有多亮、空揮最暗的有多暗，門檻要放在兩者中間（2026-12-21：56 和 69，用 62）。
 
 ## 錄影前找人、圈球（stand.js）
 
