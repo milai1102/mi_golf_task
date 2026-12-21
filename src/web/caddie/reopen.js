@@ -112,12 +112,16 @@ const REOPEN = (() => {
   /* 球場清單和桿弟的 sec.data 同一份順序（coursedata.js boot：索引每一座、有分區的）；要在 CD.boot 之前跑，boot 才會讀到這裡選好的球場 */
   const courses = sec => typeof CD !== "undefined" && CD.IDX && CD.IDX.length ? CD.IDX.map(CD.holder).filter(c => c.layouts.length) : (sec && sec.data) || [];
   /* 成績 → 球場收集的小卡「在桿弟規劃 ›」帶 #course=簡稱：選好那座球場（第一個分區、第 1 洞），模式切到預覽（規劃）。不碰任何紀錄 */
-  const planCourse = (sec, short) => { const list = courses(sec), E = list.find(c => c.short === short), ci = list.indexOf(E);
+  const planCourse = (sec, short, md) => { const list = courses(sec), E = list.find(c => c.short === short), ci = list.indexOf(E);
     if (!E) return { ok: 0, msg: `找不到球場「${short}」\n請在「設定球場」選一座` };
     const L = E.layouts[0], tod = todayStr();
-    put(K.sel, [ci, 0, short, 0, tod, L.cid, L.holes[0] ? L.holes[0].h : null]); put(K.start, { day: tod, sh: short, j: 0, s: 1 }); put(K.combo, { day: tod, sh: short, f: 0, b: null }); put(K.mode, { day: tod, mode: "view", man: true, onc: false });
+    put(K.sel, [ci, 0, short, 0, tod, L.cid, L.holes[0] ? L.holes[0].h : null]); put(K.start, { day: tod, sh: short, j: 0, s: 1 }); put(K.combo, { day: tod, sh: short, f: 0, b: null }); put(K.mode, { day: tod, mode: md === "live" ? "live" : "view", man: true, onc: false });
     return { ok: 0, msg: "", plan: short }; };
   const run = sec => {
+    /* 打球行事曆（成績 → 場次「即將上場」的卡片，sched.js）：#plan=日期|簡稱（日期可以空）＝那座球場的規劃；#live=簡稱＝那一天當天，上場記錄 */
+    const sp = /^#(plan|live)=(.*)$/.exec(location.hash || "");
+    if (sp) { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {} let v; try { v = decodeURIComponent(sp[2]); } catch (e) { return null; } const a = v.split("|"), short = sp[1] === "live" ? a[0] : a[1], d = sp[1] === "plan" && /^\d{4}-\d\d-\d\d$/.test(a[0] || "") ? a[0] : null; if (!short) return null;
+      if (sp[1] === "plan" && typeof RSCHED !== "undefined") RSCHED.setPref(short, d); try { return planCourse(sec, short, sp[1]); } catch (e) { return { ok: 0, msg: "打不開這座球場", err: String(e).slice(0, 120) }; } }
     const pc = /^#course=(.+)$/.exec(location.hash || "");
     if (pc) { try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {} let v; try { v = decodeURIComponent(pc[1]); } catch (e) { return null; } try { return planCourse(sec, v); } catch (e) { return { ok: 0, msg: "打不開這座球場", err: String(e).slice(0, 120) }; } }
     let m = /^#open=(.+)$/.exec(location.hash || ""); if (!m) return null;
@@ -142,9 +146,9 @@ const REOPEN = (() => {
   /* 包在 coursedata.js 的 boot 外面：先處理 #open，再讓 boot 讀上次選的球場 */
   /* 從成績來的「返回」（使用者 2026-12-20）：成績點「桿弟 ›」或回顧點一桿時，roundlist.js 把成績頁的網址（index.html#r=…）記在 sessionStorage mi-back-from；桿弟一打開帶 #open= 就把它領走、改記 mi-cad-back，右下角出現「返回」（全站共用的 .bksq），按了回成績那一場；
      重新整理、上一頁回來照舊留著，從頁籤進來、重開 App、選過去的比賽／補登（#open= 沒有 mi-back-from）都清掉，沒有返回鍵 */
-  const backInit = () => { let keep = null; try { const pend = sessionStorage.getItem("mi-back-from"), has = /^#open=/.test(location.hash || ""), nav = (performance.getEntriesByType("navigation")[0] || {}).type || "";
+  const backInit = () => { let keep = null; try { const pend = sessionStorage.getItem("mi-back-from"), has = /^#(open|plan|live)=/.test(location.hash || ""), nav = (performance.getEntriesByType("navigation")[0] || {}).type || "";
       if (has) { keep = pend; sessionStorage.removeItem("mi-back-from"); } else if (nav === "reload" || nav === "back_forward") keep = sessionStorage.getItem("mi-cad-back"); else sessionStorage.removeItem("mi-back-from");
-      if (keep && /^[\w.-]+\.html#r=/.test(keep)) sessionStorage.setItem("mi-cad-back", keep); else { keep = null; sessionStorage.removeItem("mi-cad-back"); } } catch (e) { keep = null; }
+      if (keep && /^[\w.-]+\.html(#r=.*)?$/.test(keep)) sessionStorage.setItem("mi-cad-back", keep); else { keep = null; sessionStorage.removeItem("mi-cad-back"); } } catch (e) { keep = null; }
     return keep; };
   const backBtn = url => { if (!url) return; const a = document.createElement("a"); a.className = "bksq"; a.href = url; a.setAttribute("aria-label", "返回成績"); const i = document.createElement("b"); i.textContent = "‹"; const t = document.createElement("span"); t.textContent = "返回"; a.append(i, t);
     document.documentElement.classList.add("has-back"); if (!a.parentNode) { document.body.appendChild(a); const pd = document.createElement("div"); pd.className = "bksq-pad"; document.body.appendChild(pd); dispatchEvent(new Event("resize")); } };

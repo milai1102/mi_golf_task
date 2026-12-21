@@ -207,3 +207,38 @@ html body .ptabs a,html body .rsub a{font-size:16px;font-weight:700}html body .p
 .hud.br .r.fsum span{font-size:21px}
 .cad-sheet .ppbtn{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:2px 12px;width:100%;min-height:60px;margin:2px 0 12px;padding:6px 10px;font:inherit;border-radius:var(--r);border:1.5px solid var(--acc);background:var(--page);color:var(--acc-txt);cursor:pointer}.cad-sheet .ppbtn b{font-size:21px;font-weight:800}.cad-sheet .ppbtn span{font-size:14px;font-weight:700;color:var(--muted)}.cad-sheet .ppbtn.on{background:var(--sel-bg);color:var(--sel-ink);border-color:var(--sel-bd);font-weight:800}.cad-sheet .ppbtn.on span{color:#fff}.cad-sheet .box.pp .lies.p2,.cad-sheet .box.pp .clubs3,.cad-sheet .box.pp .lab.rl{display:none}
 .cad-sheet .ppsr{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:10px 0 2px}.cad-sheet .ppsr span{font-size:15px;font-weight:800;flex:1 1 100%}.cad-sheet .ppbtn.sm{width:auto;flex:1 1 auto;min-height:44px;margin:0;font-size:16px;font-weight:800}
+/* 打球行事曆（caddie/sched.js）：成績 → 場次最上面「即將上場」的卡片、桿弟「上場前規劃」的「哪一天去打？」 */
+:root{--rs-blue:#2f6fdb;--rs-red:#c92a2a}
+@media (prefers-color-scheme:dark){:root:not([data-theme]){--rs-blue:#6b9bf0;--rs-red:#ff8787}}
+:root[data-theme=dark]{--rs-blue:#6b9bf0;--rs-red:#ff8787}
+.rs-hd{font-size:15px;font-weight:800;color:var(--ink2);padding:2px 4px 8px}
+.rs-hd2{margin-top:6px;padding-top:12px;border-top:1px solid var(--border)}
+.rs-card{display:flex;align-items:center;gap:12px;border:1px solid var(--border);border-radius:var(--r-card);padding:10px 12px;margin-bottom:10px;background:var(--page);cursor:pointer;outline:none;min-height:86px}
+.rs-card:focus-visible{border-color:var(--acc)}
+.rs-card.now{border:2px solid var(--acc);padding:9px 11px}
+.rs-tile{flex:0 0 62px;height:66px;box-sizing:border-box;border:1.5px solid var(--rs-blue);border-radius:var(--r-in);overflow:hidden;display:flex;flex-direction:column;align-items:center;color:var(--rs-blue);background:var(--surface)}
+.rs-band{align-self:stretch;flex:0 0 18px;background:var(--rs-blue);color:#fff;font-size:12px;font-weight:800;line-height:18px;text-align:center}
+.rs-day{font-size:26px;font-weight:800;line-height:1;margin-top:3px}
+.rs-wd{font-size:12px;font-weight:700;line-height:1.2;margin-top:1px}
+.rs-und{font-size:18px;font-weight:800;margin:auto 0}
+.rs-card.now .rs-tile{border-color:var(--acc);color:var(--acc-txt)}
+.rs-card.now .rs-band{background:var(--acc)}
+.rs-mid{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:4px}
+.rs-nm{font-size:19px;font-weight:800;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rs-sub{font-size:14px;color:var(--ink2)}
+.rs-go{flex:0 0 auto;font-size:16px;font-weight:800;color:var(--rs-blue);border:1.5px solid var(--rs-blue);border-radius:999px;padding:0 14px;min-height:40px;display:flex;align-items:center;white-space:nowrap}
+.rs-card.now .rs-go{background:var(--acc);border-color:var(--acc);color:#fff}
+.cad-mode.rs-two{flex-direction:column!important;gap:0;line-height:1.1}
+.cad-mode.rs-two b::after{content:none}
+.cad-mode.rs-two i{font-size:14px;font-weight:800;opacity:1}
+.cad-sheet .rs-pick{display:flex;flex-direction:column;gap:3px;padding:12px 16px;border-radius:var(--r);border:1.5px solid var(--axis)}
+.cad-sheet .rs-pick[hidden]{display:none}
+.cad-sheet .rs-pick>b{font-size:17px;font-weight:800}
+.cad-sheet .rs-pick .md-d{min-width:0}
+.cad-sheet .rs-din[hidden]{display:none}
+.rs-rm{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:10px;font-size:14px;color:var(--ink2)}
+.rs-rm>span{flex:1 1 auto}
+.rs-rml{font:inherit;font-size:14px;color:var(--muted);background:none;border:0;padding:6px 0;min-height:32px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.rs-rmy,.rs-rmn{font:inherit;font-size:14px;font-weight:700;min-height:36px;padding:0 14px;border-radius:var(--r);cursor:pointer;background:transparent}
+.rs-rmy{color:var(--rs-red);border:1.5px solid var(--rs-red)}
+.rs-rmn{color:var(--ink2);border:1px solid var(--axis)}

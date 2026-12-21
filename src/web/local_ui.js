@@ -47,7 +47,7 @@ DRAW.need = (sec, host) => { const b = h("div", "lneed", host); h("b", "", b, se
 /* 一場都沒有（也沒在看作者的高爾夫球資料）：一行說明＋上下兩顆大鍵，和影片頁入口的「開相機錄／選影片」同一種（圖示＋標題＋一行小字；使用者 2026-12-18：「看作者的高爾夫球資料」就是範例，第一次來的人要一眼看懂） */
 const LICO = { av: '<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>', cad: '<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 21V3l11 4.5L6 12"/><path d="M3 21h8"/></svg>' };
 const lbig = (el, ico, title, sub) => { el.classList.add("lbig"); el.textContent = ""; const i = h("span", "lbico", el); i.innerHTML = ico; const t = h("span", "lbtx", el); h("b", "", t, title); if (sub) h("small", "", t, sub); return el; };
-DRAW.lempty = (sec, host) => { const b = h("div", "lfirst l0", host); h("p", "", b, "還沒有成績。先用作者的資料當範例，或用桿弟記第一場。"); const col = h("div", "lfc", b);
+DRAW.lempty = (sec, host) => { if (REPORT.page === "index.html" && typeof RSCHED !== "undefined") RSCHED.section(host, null); const b = h("div", "lfirst l0", host); h("p", "", b, "還沒有成績。先用作者的資料當範例，或用桿弟記第一場。"); const col = h("div", "lfc", b);
   if (typeof AV !== "undefined") { const n = REPORT.avn && REPORT.avn.n; lbig(AV.button(col, "go", REPORT.page), LICO.av, AV.LABEL, n ? n + " 場真實紀錄・記一陣子之後會長這樣" : "真實紀錄・記一陣子之後會長這樣"); }
   const a = lbig(h("a", "go2", col), LICO.cad, "用桿弟記第一場", "上場時用桿弟記，成績會出現在這裡"); a.href = "caddie.html"; };
 DRAW.lmine = (sec, host) => { const b = h("div", "lfirst lmine", host), row = h("div", "lfr", b), a = h("a", "go", row, "用桿弟記你的第一場 ›"); a.href = "caddie.html"; };
