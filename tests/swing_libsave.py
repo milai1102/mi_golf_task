@@ -2,12 +2,16 @@
     python3 tests/swing_libsave.py 影片.y4m [dark|light] [寬度]     # y4m 同 swing_flow.py；先在專案根目錄開 python3 -m http.server 8765（或設 SWING_PORT）。約 2 分鐘，截圖在 /tmp/swing_libsave_*.png
 檢查：回看上緣寫「12/21 15:32・1:05 第 1 桿」、「全段」從 0 秒播到結尾（不放大、沒有開關、沒有刪除），點 1 回到那一桿；
 全段時刻度上寫時間、影片最下緣一條進度條；存大檔（saveBigMB 設極小）先騰記憶體、存完放回去、手機上按「存到手機」才交；
-備註寫進影片庫、卡片看得到、存出去的 MIsw.note 有；除錯紀錄只有字數；暫存區選兩段 → 存檔 → 原始影片／全部 N 桿：電腦一段一段下載、MIsw 對、卡片變「已存」；沒選就按寫「先點選要存的影片」。"""
+備註寫進影片庫、卡片看得到、存出去的 MIsw.note 有；除錯紀錄只有字數；暫存區選兩段 → 存檔 → 原始影片／全部 N 桿：電腦一段一段下載、MIsw 對、卡片變「已存」；沒選就按寫「先點選要存的影片」。
+另一種：真的 iPhone 錄的長影片（2026-12-21 iPhone v482：好幾段合成「全部桿＋軌跡」，第二段起畫面停住、資訊列一直是第 1 桿）
+    python3 tests/swing_libsave.py --real tests/fixtures/libtj_1221.json [--sim decslow|nodec,elstall|nodec,playrej|nodec,eldead] [--cpu 4] [--tjcache 檔] [--out 資料夾]
+    影片從 fixture 的 dir（或環境變數 SWING_INBOX，要在專案根目錄底下，http 伺服器讀得到；可以用符號連結）讀，放進影片庫、配上 fixture 的揮桿時間，選全部 → 存檔 →「全部桿＋軌跡」；--cpu 只在錄製時放慢；--tjcache 存／讀算好的軌跡（第二次起不用重算）。
+    iPhone 錄的 H.264 要 Chrome 才解得開（channel="chrome"）。檢查：每一桿都做完（除錯紀錄「錄製每一桿」沒有失敗、播到結尾）、存出來的影片沒有停住超過 1.2 秒的畫面（ffmpeg freezedetect，片尾總表除外）、長度≈每一桿＋片尾總表、每 0.5 秒一格的總覽圖在 --out。"""
 import asyncio, sys, os, re, json
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "scripts"))
 from swing_meta import find
 from playwright.async_api import async_playwright
-Y4M = sys.argv[1]; TH = sys.argv[2] if len(sys.argv) > 2 else "dark"; W = int(sys.argv[3]) if len(sys.argv) > 3 else 393; O = f"/tmp/swing_libsave_{TH}{W}_"; fails = []
+Y4M = sys.argv[1]; TH = sys.argv[2] if len(sys.argv) > 2 else "dark"; W = int(sys.argv[3]) if len(sys.argv) > 3 and sys.argv[3].isdigit() else 393; O = f"/tmp/swing_libsave_{TH}{W}_"; fails = []
 URL = "http://localhost:%s/reports/swing.html" % os.environ.get("SWING_PORT", "8765")
 def check(name, cond, extra=""):
     print(("  OK  " if cond else "  XX  ") + name + ("" if cond else f"  → {extra}"))
@@ -183,6 +187,7 @@ async def main():
                 err = [l for l in dec.stderr.splitlines() if l.strip() and "non monotonically increasing dts" not in l]  # Chromium 假相機錄的檔有重複的 dts，單獨一段剪出來（mp4Cut）就有，不是合成造成的
                 check("合成的檔：ffmpeg 整個解得開", dec.returncode == 0 and not err, err[:3])
             check("合成：一個檔、MIsw 有兩段（各自的錄影時間）、2 桿照先後、第二桿的時間在第二段之後、兩段都變已存", len(nw) == 1 and I[0].get("joined") == 2 and cl and len(cl) == 2 and cl[0]["srcWhen"] < cl[1]["srcWhen"] and sh and [x["n"] for x in sh] == [1, 2] and sh[1]["hit"] > cl[1]["at"] and "_2桿" in nw[0].suggested_filename and await pg.locator(".sw-lcard em").all_inner_texts() == ["已存", "已存"], ([d.suggested_filename for d in nw], cl, sh))
+            await pg.evaluate("async()=>{const L=window.__swing.lib;for(const m of await L.list()){const M=await L.meta(m.id);if(M.sw)continue;const f=await L.file(m.id),I=SWING.mp4Info(new Uint8Array(await f.slice(0,4<<20).arrayBuffer()));if(I&&I.shots)await L.patch(m.id,{sw:I.shots})}}")   # 沒在回看打開過的那一段沒有 meta.sw：照檔案裡的 MIsw 補（存檔本來也是這樣讀）
             # 全部 N 桿＋軌跡（使用者 2026-12-21）：第一段那一桿配上先算好的軌跡（假的、有數字，影片庫的 meta.tj），第二段沒有、要現算（同一個 TRAJ）。
             # 選兩段＝一次錄影、一個重新壓縮的檔：有聲音、長度＝每一桿的片段加起來＋片尾總表。中途按「停止」要收乾淨
             await pg.evaluate("""async()=>{const L=window.__swing.lib,a=(await L.list()).sort((x,y)=>x.t-y.t),A=await L.meta(a[0].id),s=A.sw[0],hit=s.hit,ad=s.addr!=null&&s.addr<hit-0.2?s.addr:null,pts=[];for(let i=0;i<=20;i++){const f=i/20;pts.push({t:hit+0.05+f*2.5,x:0.55+0.12*f,y:0.8-0.45*Math.sin(f*Math.PI),e:f>0.3?1:0,d:150*f})}
@@ -257,4 +262,56 @@ async def main():
         check("手機存大檔（回看）：磁碟上的檔、不自動交、按「存到手機」交一個檔（沒有讀進記憶體）、存完關掉、軌跡恢復（%s）" % " | ".join(sh1["lg"]), sh0 == 0 and len(sh1["sh"]) == 1 and "_原始" in sh1["sh"][0] and not sh1["hold"] and not sh1["ov"] and any('"how":"disk"' in l for l in sh1["lg"]) and not any('"how":"mem"' in l for l in sh1["lg"]), (sh0, sh1))
         await pg.evaluate("()=>{delete SWING.CFG.saveBigMB}")
         await pg.wait_for_timeout(800); check("沒有程式錯誤", not errs, errs); print("全部通過" if not fails else f"失敗 {len(fails)} 項：{fails}"); await b.close()
-asyncio.run(main())
+async def real():
+    import subprocess
+    a = sys.argv; spec = json.load(open(a[a.index("--real") + 1])); arg = lambda k, d=None: a[a.index(k) + 1] if k in a else d
+    sim = arg("--sim", ""); cpu = float(arg("--cpu", "1")); cache = arg("--tjcache"); out = arg("--out", "/tmp/swing_libtj"); os.makedirs(out, exist_ok=True)
+    tag = (sim or "plain").replace(",", "+") + ("_cpu%g" % cpu if cpu > 1 else ""); inbox = os.environ.get("SWING_INBOX", spec["dir"])
+    clips = spec["clips"]; [c.update(url=os.path.relpath(os.path.join(inbox, c["file"]))) for c in clips]; tjc = json.load(open(cache)) if cache and os.path.exists(cache) else {}
+    shots = [[{"n": i + 1, "t0": round(x["hit"] - 1.8, 3), "t1": round(min(c["dur"] - 0.05, x["hit"] + 5), 3), "addr": round(x["hit"] - 1.3, 3), "top": round(x["hit"] - 0.35, 3), "hit": x["hit"], "fin": round(x["hit"] + 1.2, 3), "chip": False, "box": x["box"]} for i, x in enumerate(c["shots"])] for c in clips]
+    SEG = sum(x["t1"] - x["t0"] for L in shots for x in L)
+    async with async_playwright() as p:
+        b = await p.chromium.launch(channel="chrome", args=["--autoplay-policy=no-user-gesture-required"]); ctx = await b.new_context(viewport={"width": 393, "height": 800}, color_scheme="dark", accept_downloads=True)
+        pg = await ctx.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)[:300])); dls = []; pg.on("download", lambda d: dls.append(d))
+        await pg.goto(URL); await pg.evaluate("s=>{localStorage.setItem('__swing_delegate','CPU');localStorage.setItem('mi-swing-debug','1');localStorage.setItem('__tj_sim',s);return new Promise(r=>{const q=indexedDB.deleteDatabase('mi-swing-lib');q.onsuccess=q.onerror=q.onblocked=()=>r()})}", sim); await pg.reload(); await pg.wait_for_timeout(800)
+        for k, c in enumerate(clips):
+            r = await pg.evaluate("""async([k,c,sw,tj])=>{const ST=window.__swing,bl=await (await fetch('/'+c.url)).blob(),f=new File([bl],c.file,{type:'video/mp4'});const m=await ST.lib.add({file:f,when:c.when,secs:c.dur,zoom:c.zoom,tilt:c.tilt,cuts:[],live:null,fps:30,pf:null});await ST.lib.patch(m.id,{sw,n:sw.length,tj:tj||[]});return {id:m.id,size:m.size}}""", [k, c, shots[k], tjc.get(c["file"])])
+            print("  放進影片庫：", c["file"], r, "先算好的軌跡 %d 桿" % len(tjc.get(c["file"]) or []))
+        await pg.locator(".sw-plib").click(); await pg.locator(".sw-lcard").first.wait_for(timeout=15000); await pg.wait_for_timeout(500)
+        await pg.locator(".sw-lsel").click(); await pg.wait_for_timeout(200)
+        for c in await pg.locator(".sw-lcard").all(): await c.click(); await pg.wait_for_timeout(100)
+        await pg.locator(".sw-lsv").click(); await pg.wait_for_timeout(300); await pg.locator(".sw-lsvq button", has_text="軌跡").click(); t0 = asyncio.get_event_loop().time(); thr = False; cdp = await ctx.new_cdp_session(pg); last = ""
+        for i in range(6000):
+            await pg.wait_for_timeout(200)
+            r = await pg.evaluate("()=>{const p=document.querySelector('.sw-lsvp');if(!p)return null;const m=p.querySelector('small');return [m?m.textContent:'',p.textContent]}")
+            if r is None or "存好了" in r[1] or "已下載" in r[1] or dls: print("    結束：", r and r[1][:80], len(dls)); break
+            if r[0] != last and i % 10 == 0: print("   ", r[0]); last = r[0]
+            if cpu > 1 and not thr and "錄製" in r[0]: await cdp.send("Emulation.setCPUThrottlingRate", {"rate": cpu}); thr = True; print("    CPU 放慢 %g 倍（錄製開始）" % cpu)
+        if thr: await cdp.send("Emulation.setCPUThrottlingRate", {"rate": 1})
+        await pg.wait_for_timeout(1500); dt = asyncio.get_event_loop().time() - t0
+        lt = await pg.evaluate("()=>window.__swing.lastLibTj") or {}; lg = await pg.evaluate("()=>(window.__swing.dbg||[]).filter(l=>/錄製每一桿|錄製換影片元件|暫存區＋軌跡|存檔停止錄影|錄影沒有資料|存檔完成|存檔輸出|存檔直接交檔/.test(l)).map(l=>l.slice(0,900))")
+        print("  用了 %.0f 秒" % dt); [print("   ", l) for l in lg]
+        if cache and not tjc and sum(len(v) for v in (await pg.evaluate("async()=>{const L=window.__swing.lib,o={};for(const m of await L.list()){const M=await L.meta(m.id);o[M.name]=M.tj||[]}return o}")).values()):
+            T = await pg.evaluate("async()=>{const L=window.__swing.lib,o={};for(const m of await L.list()){const M=await L.meta(m.id);o[M.name]=M.tj||[]}return o}"); src = {}
+            for c in clips:
+                for nm, v in T.items():
+                    if c["file"][:22] in nm or str(c["when"]) in nm: src[c["file"]] = v
+            if len(src) < len(clips): src = {c["file"]: v for c, v in zip(sorted(clips, key=lambda c: c["when"]), [T[k] for k in sorted(T)])}
+            json.dump(src, open(cache, "w")); print("  軌跡存到", cache)
+        check("有下載一個檔", len(dls) == 1, [d.suggested_filename for d in dls])
+        if dls:
+            f = os.path.join(out, "out_%s.mp4" % tag); await dls[0].save_as(f)
+            pr = json.loads(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "stream=codec_type:format=duration", "-of", "json", f], capture_output=True, text=True).stdout or "{}"); dur = float(pr.get("format", {}).get("duration") or 0)
+            fz = subprocess.run(["ffmpeg", "-v", "info", "-i", f, "-map", "0:v", "-vf", "freezedetect=n=-60dB:d=1.2", "-f", "null", "-"], capture_output=True, text=True).stderr
+            st = [float(x) for x in re.findall(r"freeze_start: ([\d.]+)", fz)]; en = [float(x) for x in re.findall(r"freeze_end: ([\d.]+)", fz)] + [dur] * 9; tb = lt.get("tbl") or 0
+            frz = [(round(s0, 2), round(e0 - s0, 2)) for s0, e0 in zip(st, en) if s0 < dur - tb - 0.5]
+            subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", f, "-vf", "fps=2,scale=144:-2,tile=12x%d" % (int(dur * 2) // 12 + 1), "-frames:v", "1", os.path.join(out, "sheet_%s.jpg" % tag)])
+            segs = lt.get("segs") or []; bad = [L for L in segs if L.get("why")]; short = [L for L in segs if (L.get("end") or 0) < 6.4]
+            print("  輸出 %s：%.1f 秒（揮桿 %.1f＋總表 %.1f），停住的畫面 %s，總覽圖 %s" % (f, dur, SEG, tb, frz, os.path.join(out, "sheet_%s.jpg" % tag)))
+            check("[%s] 每一桿都做完（%d 桿，失敗 %d、沒播到結尾 %d）" % (tag, len(segs), len(bad), len(short)), len(segs) == len(shots[0]) * 0 + sum(map(len, shots)) and not bad and not short and not lt.get("fails"), segs)
+            check("[%s] 沒有停住超過 1.2 秒的畫面（片尾總表除外）" % tag, not frz, frz)
+            check("[%s] 長度 %.1f ≈ 揮桿 %.1f＋總表 %.1f、有影像和聲音、畫了軌跡和資訊列" % (tag, dur, SEG, tb), -0.5 < dur - SEG - tb < 1.0 + (0.8 if cpu > 1 else 0.25) * len(segs) + 0.2 * sum(L.get("stall") or 0 for L in segs) and {"video", "audio"} <= {s["codec_type"] for s in pr.get("streams", [])} and lt.get("ball", 0) > 0 and lt.get("num", 0) > 0, (dur, lt))
+            if "eldead" in sim: check("[%s] 影片元件換過一支新的（錄製換影片元件）" % tag, any("錄製換影片元件" in l for l in lg) and any("rebuilt" in str(L) for L in segs), lg)
+            if "decslow" in sim: check("[%s] 解碼跟不上時錄影先暫停（stall＞0）" % tag, any((L.get("stall") or 0) > 0 for L in segs), segs)
+        check("沒有程式錯誤", not errs, errs); print("全部通過" if not fails else f"失敗 {len(fails)} 項：{fails}"); await b.close()
+asyncio.run(real() if "--real" in sys.argv else main())
