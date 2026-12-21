@@ -1,4 +1,4 @@
-"""使用說明（howto.html）：沒有頂端一排、右下「‹ 返回」回關於、小圓點跳卡、新增「動作按鈕」卡。
+"""使用說明（howto.html）：沒有頂端一排、右下「‹ 返回」回關於、小圓點跳卡、「動作按鈕」卡；2026-12-21 起封面＋10 張＋常見問題＝12 張，每張的截圖都載得到、深色有自己的一套。
 用法：python3 tests/howto.py   （自己開本機伺服器，隨機埠）；MI_SHEET=資料夾 會順便截圖"""
 import os, socket, subprocess, sys, time
 from playwright.sync_api import sync_playwright
@@ -13,12 +13,18 @@ ok.bad = 0
 try:
     with sync_playwright() as p:
         b = p.chromium.launch()
-        for name, w, h, th in (("393l", 393, 852, "light"), ("393d", 393, 852, "dark"), ("360l", 360, 740, "light"), ("1280l", 1280, 800, "light")):
+        for name, w, h, th in (("393l", 393, 852, "light"), ("393d", 393, 852, "dark"), ("360l", 360, 740, "light"), ("360d", 360, 740, "dark"), ("1280l", 1280, 800, "light"), ("1280d", 1280, 800, "dark")):
             ctx = b.new_context(viewport={"width": w, "height": h}, color_scheme=th, device_scale_factor=1, has_touch=w < 500)
             pg = ctx.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
             pg.goto(base + "howto.html"); pg.wait_for_timeout(800)
             ok(pg.locator(".ht-top,.ht-cnt,.ht-next").count() == 0, name + " 沒有頂端一排和下一張鍵")
-            n = pg.locator(".ht-dots button").count(); ok(n == 9, name + f" 9 張（{n}）")
+            n = pg.locator(".ht-dots button").count(); ok(n == 12, name + f" 12 張（{n}）")
+            keys = pg.evaluate("()=>[...document.querySelectorAll('.ht-card')].map(c=>[...c.classList].find(k=>k.startsWith('k-'))).filter(Boolean)")
+            ok(keys == ["k-swing", "k-caddie", "k-action", "k-preview", "k-sched", "k-fix", "k-rounds", "k-stats", "k-clubs", "k-backup"], name + " 卡片順序 " + str(keys))
+            bad = pg.evaluate("async()=>{const r=[];for(const im of document.querySelectorAll('.ht-phone img')){im.loading='eager';try{await im.decode()}catch(e){r.push(im.src)}if(!im.naturalWidth)r.push(im.src)}return r}")
+            ok(not bad, name + " 截圖都載得到 " + str(bad[:2]))
+            ok(th == "light" or pg.evaluate("()=>[...document.querySelectorAll('.ht-phone img')].every(i=>i.src.endsWith('_d.jpg'))"), name + " 深色用 *_d.jpg")
+            nd = pg.locator(".ht-dots").bounding_box(); ok(nd["height"] <= 34, name + " 小圓點一排 %s" % nd["height"])
             bb = pg.locator(".bksq").bounding_box(); ok(bb and bb["height"] >= 80, name + " 返回鍵高度 %s" % (bb and bb["height"]))
             ok(w > 500 or bb["y"] + bb["height"] <= h, name + " 返回鍵在畫面內")
             dots = pg.locator(".ht-dots").bounding_box(); ok(True, name + " 圓點")
@@ -26,9 +32,9 @@ try:
             pg.locator(".ht-dots button").nth(3).click(); pg.wait_for_timeout(900)
             ok("k-action" in pg.locator(".ht-card[aria-hidden=false]").get_attribute("class"), name + " 圓點跳到動作按鈕卡")
             if out: pg.screenshot(path=f"{out}/{name}_3.png")
-            pg.locator(".ht-dots button").nth(8).click(); pg.wait_for_timeout(900)
+            pg.locator(".ht-dots button").nth(11).click(); pg.wait_for_timeout(900)
             ok("ht-faq" in pg.locator(".ht-card[aria-hidden=false]").get_attribute("class"), name + " 跳到最後一張")
-            if out: pg.screenshot(path=f"{out}/{name}_8.png")
+            if out: pg.screenshot(path=f"{out}/{name}_11.png")
             if w < 500:
                 pg.locator(".ht-dots button").nth(0).click(); pg.wait_for_timeout(500)
                 pg.evaluate("()=>{const t=document.querySelector('.ht-track');t.scrollTo({left:t.clientWidth+14})}"); pg.wait_for_timeout(700)
