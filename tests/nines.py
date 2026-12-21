@@ -1,5 +1,5 @@
 # 前九、後九打哪一區（使用者 2026-12-21，docs/2026-12/2026-12-21_前九後九.md）：照真的一場走一遍（假定位）。
-# 右上角：上場記錄、補登、過去＝永遠兩格［前九▾］［後九▾］（後九沒選＝「後九？▾」）；上場前規劃＝一格「看的那一區▾」。
+# 右上角：上場記錄、補登、過去＝永遠兩格［前九▾］［後九▾］（後九沒選＝「後九？▾」）；上場前規劃＝一格「看的那一區▾」（一組 18 洞的球場沒有這一格）。
 # 到場的前九（使用者 2026-12-21：停車場的定位不準）：只有站在某一區第一洞的發球台 40 碼內才用那一區，否則第一區（OUT／第一個九洞），不用「上次」。
 # (J) 礁溪（一組 18 洞，12/31 真的要去打）：停車場打開 → 上場記錄「OUT▾｜IN▾」→ 球車上才知道從 10 開始：前九改 IN →「IN▾｜OUT▾」（後九自己跟著、不問）→
 #     記 10–18、第 18 洞下一洞到第 1 洞（不問）、記 1–9 → 成績 72、順序從 IN 開始；另外站在第 10 洞發球台打開＝自動 IN。
@@ -12,7 +12,7 @@
 # (E) 過去的比賽打開 (D) 那一場：右上角正好那兩格；改前九＝同一個面板＋搬過去。
 # (F) 第一（阿諾、帕瑪兩組 18 洞）：站在帕瑪第 1 洞發球台＝帕瑪 OUT，第 9 洞不跳面板、點「後九？」預選帕瑪 IN、改阿諾 IN；360 寬「帕瑪 OUT▾｜阿諾 IN▾」不截斷。
 # (G) 沒有定位權限：一樣能開始上場記錄，前九＝第一區，可以改，記得到。
-# (P) 上場前規劃：右上角一格「X▾」，點了「看哪一區？」列全部的區；「重置這座球場的規劃」在面板裡。
+# (P) 上場前規劃：分區的球場右上角一格「X▾」，點了「看哪一區？」列全部的區；一組 18 洞（礁溪、揚昇）沒有那一格，1→18 一路下一洞（第 10 洞的 key 照舊）；「重置這座球場的規劃」在面板裡。
 # (H) 一直沒改對（礁溪實際打 IN、右上角一直是 OUT）：每一下＋都記下當下的 GPS、每洞記成績、下一洞都不卡 → 成績照樣有這一場、總桿對；
 #     事後點 OUT▾ 改 IN →「已經記的 18 洞也跟著對調嗎？」對調 → 每一洞的紀錄換到真的那一洞、GPS 原值不動。
 # (I) 定位離這一洞 400 碼（圖錯了、人不在圖上）：＋照記、GPS 原值不動、記成績、下一洞照常。另外跑 tests/wrongmap.py。
@@ -305,17 +305,41 @@ async def run_G(b):
 async def run_P(b):
     t0 = time.time()
     ctx, pg, errs = await newctx(b, (25.03, 121.56))
-    for S, n, pick in (('林口', 3, '南'), ('第一', 4, '帕瑪 IN'), ('揚昇', 2, 'IN')):
+    for S, n, pick in (('林口', 3, '南'), ('第一', 2, '帕瑪')):   # 第一的阿諾、帕瑪是兩座 18 洞：規劃選的是哪一座（使用者 2026-12-21）
         await panel(pg, "view"); await pick_course(pg, S); await pg.click(".cad-sheet .mdbox .finbar .ok"); await wait(pg, 900)
         sg = await pg.evaluate(SEG); m = await pg.evaluate("()=>document.querySelector('.cad-mode').textContent"); L = await top_fit(pg)
         check(f"P {S} 規劃：右上角一格「X▾」、一排放得下", m.startswith("上場前規劃") and len(sg) == 1 and sg[0].endswith("▾") and fit_ok(L), (m, sg, L))
-        if S != '揚昇': await shot_html(pg, f"plan_top_{S}", {"x": 0, "y": 0, "width": W, "height": 330})
+        await shot_html(pg, f"plan_top_{S}", {"x": 0, "y": 0, "width": W, "height": 330})
         await pg.locator(".cad-seg button").first.click(); await wait(pg, 400); t = await pg.evaluate(SH); ch = await pg.evaluate(CHIPS)
         check(f"P {S} 點了：「看哪一區？」列全部 {n} 區", t == "看哪一區？" and len(ch) == n, (t, ch))
         if S == '第一': await shot_html(pg, "plan_pick")
         await choose(pg, pick); hn = await pg.evaluate(HN)
         check(f"P {S} 選{pick}：看那一區第一洞", await pg.evaluate(SEG) == [f"*{pick}▾"] and hn in ("1", "10"), (await pg.evaluate(SEG), hn))
+    for i in range(9): await nxt(pg)
+    hn = await pg.evaluate(HN); sg = await pg.evaluate(SEG)
+    check("P 第一 帕瑪規劃：第 9 洞下一洞＝第 10 洞，右上角還是「帕瑪▾」", hn == "10" and sg == ["*帕瑪▾"], (hn, sg))
+    for i in range(8): await nxt(pg)
+    nd = await pg.evaluate("()=>document.querySelector('.cad-nb.nx').disabled")
+    check("P 第一 帕瑪規劃：第 18 洞下一洞按不下去（不跳到阿諾）", await pg.evaluate(HN) == "18" and nd and await pg.evaluate(SEG) == ["*帕瑪▾"], (await pg.evaluate(HN), nd, await pg.evaluate(SEG)))
+    # 一組 18 洞（揚昇、礁溪）的規劃不分 OUT／IN（使用者 2026-12-21）：右上角沒有那一格、球場名拿到寬度，1→18 一路下一洞
+    for S in ('礁溪', '揚昇'):
+        await panel(pg, "view"); await pick_course(pg, S); await pg.click(".cad-sheet .mdbox .finbar .ok"); await wait(pg, 900)
+        sg = await pg.evaluate(SEG); hid = await pg.evaluate("()=>document.querySelector('.cad-seg').hidden"); L = await top_fit(pg)
+        cw = await pg.evaluate("()=>{const t=document.querySelector('.cad-top').getBoundingClientRect(),c=document.querySelector('.cad-course').getBoundingClientRect();return Math.round(t.right-c.right)}")
+        check(f"P {S} 規劃（一組 18 洞）：右上角沒有 OUT／IN、球場名拿到寬度", sg == [] and hid and fit_ok(L) and cw <= 2, (sg, hid, L, cw))
+        await shot_html(pg, f"plan_top_{S}", {"x": 0, "y": 0, "width": W, "height": 330})
+    while await pg.evaluate(HN) != "1": await pg.locator(".cad-nb.pv").first.click(); await wait(pg, 300)
+    for i in range(9): await nxt(pg)
+    hn = await pg.evaluate(HN)
+    check("P 揚昇規劃：第 9 洞下一洞＝第 10 洞（不問、不跳面板）", hn == "10" and await pg.evaluate(SH) is None, (hn, await pg.evaluate(SH)))
     await pg.click(".cad-add"); await wait(pg, 400); await pg.locator(".cad-sheet .finbar .ok").click(); await wait(pg, 500)
+    v = await pg.evaluate("()=>Object.keys((JSON.parse(localStorage.getItem('mi-caddie-view')||'{}').holes)||{}).filter(k=>k.startsWith('揚昇|'))")
+    check("P 揚昇規劃第 10 洞：key 照舊「揚昇|0|10」", v == ["揚昇|0|10"], v)
+    for i in range(8):
+        await nxt(pg)
+        if i == 0 and await pg.locator(".cad-undo.askb", has_text="先跳過").count(): await pg.locator(".cad-undo.askb", has_text="先跳過").click(); await wait(pg, 400)   # 第 10 洞規劃了一桿、沒記成績：先問一次
+    hn = await pg.evaluate(HN); nd = await pg.evaluate("()=>document.querySelector('.cad-nb.nx').disabled")
+    check("P 揚昇規劃：第 18 洞下一洞按不下去", hn == "18" and nd and await pg.evaluate(SEG) == [], (hn, nd))
     await panel(pg)
     rl = await pg.evaluate("()=>{const b=document.querySelector('.cad-sheet .md-sub:not([hidden]) .md-rst .rs-rml');return b?b.textContent:null}")
     check("P 有規劃：上場前規劃下面「重置這座球場的規劃（1 洞）」", rl == "重置這座球場的規劃（1 洞）", rl)
