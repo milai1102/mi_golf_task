@@ -622,3 +622,30 @@
 .sw-lbar button.bksq{background:var(--bk-bg);color:var(--bk-ink);border:0!important;border-radius:22px;box-shadow:var(--bk-sh)}
 .sw-lbar button.sw-ldl,.sw-lbar button.sw-ldl:disabled,.sw-lbar button.sw-ldl.none{opacity:1;background:#dc2626;color:#fff;border-radius:22px;box-shadow:var(--bk-sh)}
 .sw-lbar button.sw-ldl.sure{background:#991b1b}
+/* 暫存區的存檔（2026-12-21）：選取時刪除左邊一顆一樣大的綠底「存檔 N」；「要存哪一種？」、一段一段存的進度框 */
+.sw-lbar button.sw-lsv{position:absolute;left:auto;right:calc(max(12px,env(safe-area-inset-right)) + 196px);bottom:calc(12px + env(safe-area-inset-bottom,0px));transform:none;pointer-events:auto;width:88px;height:88px;padding:0;margin:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:0!important;border-radius:22px;background:var(--acc);color:#fff;box-shadow:var(--bk-sh);font:inherit;font-size:15px;font-weight:800;cursor:pointer}
+.sw-lbar button.sw-lsv span{font-size:15px;font-weight:800}
+.sw-lbar button.sw-lsv svg{width:26px;height:26px}
+.sw-lmodal .sw-lopt{border:1.5px solid var(--acc);background:var(--surface);color:var(--acc-txt)}
+.sw-lmodal button[hidden]{display:none}
+.sw-lmodal .sw-lok:disabled{opacity:.5}
+.sw-lsvp small{font-variant-numeric:tabular-nums}
+.sw-lnote .sw-lnin{height:50px;padding:0 12px;border-radius:var(--r);border:1.5px solid var(--border);background:var(--bg,var(--surface));color:var(--ink);font:inherit;font-size:17px;box-sizing:border-box;width:100%}
+.sw-lnote .sw-lnin:focus{outline:2px solid var(--acc);outline-offset:0;border-color:var(--acc)}
+.sw-lcard .sw-ltx .sw-lnt{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-style:normal;font-size:12.5px;font-weight:700;color:#fde68a}
+/* 回看：影片上緣那一條寫錄影的時間・長度、「✎ 備註」；揮桿清單最前面一顆「全段」 */
+.sw-shotbar .sw-swhen{color:#fff;font-size:13px;font-weight:700;white-space:nowrap;text-shadow:0 1px 2px rgba(0,0,0,.6);font-variant-numeric:tabular-nums}
+.sw-shotbar b{white-space:nowrap}
+.sw-snote{pointer-events:auto;margin-left:auto;min-width:0;flex:0 1 auto;font:inherit;font-size:13px;font-weight:700;height:30px;padding:0 10px 0 8px;display:inline-flex;align-items:center;gap:4px;border-radius:var(--r);border:1px solid rgba(255,255,255,.6);background:rgba(0,0,0,.18);color:#fff;cursor:pointer}
+.sw-stage .sw-shotbar .sw-snote svg{position:static;width:15px;height:15px;max-width:15px;flex:none;display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
+.sw-snote span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.sw-snote.has{background:rgba(0,0,0,.42);border-color:#fde68a;color:#fde68a}
+.sw-shotbar .sw-sdel{flex:none}
+@media (max-width:400px){.sw-shotbar .sw-slen{display:none}}
+.sw-row .sw-lwhole{flex:0 0 58px;height:46px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:0}
+.sw-row .sw-lwhole b{font-size:16px;line-height:1}
+.sw-row .sw-lwhole small{font-size:11px;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}
+.sw-row .sw-lwhole.on{background:var(--sel-bg);color:var(--sel-ink);border-color:var(--sel-bd);font-weight:800}
+.sw-row .sw-lwhole.on small{color:var(--sel-ink);opacity:.75}
+.sw-stage.allseg .sw-acts,.sw-stage.allseg .sw-keys,.sw-stage.allseg .sw-tjno{display:none}
+@media (min-width:760px){.sw-lbar button.sw-ldl{right:calc(max(12px,(100% - 736px) / 2) + 98px)}.sw-lbar button.sw-lsv{right:calc(max(12px,(100% - 736px) / 2) + 196px)}}
