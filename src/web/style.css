@@ -207,3 +207,22 @@ html body .ptabs a,html body .rsub a{font-size:16px;font-weight:700}html body .p
 .hud.br .r.fsum span{font-size:21px}
 .cad-sheet .ppbtn{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:2px 12px;width:100%;min-height:60px;margin:2px 0 12px;padding:6px 10px;font:inherit;border-radius:var(--r);border:1.5px solid var(--acc);background:var(--page);color:var(--acc-txt);cursor:pointer}.cad-sheet .ppbtn b{font-size:21px;font-weight:800}.cad-sheet .ppbtn span{font-size:14px;font-weight:700;color:var(--muted)}.cad-sheet .ppbtn.on{background:var(--sel-bg);color:var(--sel-ink);border-color:var(--sel-bd);font-weight:800}.cad-sheet .ppbtn.on span{color:#fff}.cad-sheet .box.pp .lies.p2,.cad-sheet .box.pp .clubs3,.cad-sheet .box.pp .lab.rl{display:none}
 .cad-sheet .ppsr{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:10px 0 2px}.cad-sheet .ppsr span{font-size:15px;font-weight:800;flex:1 1 100%}.cad-sheet .ppbtn.sm{width:auto;flex:1 1 auto;min-height:44px;margin:0;font-size:16px;font-weight:800}
+/* 返回鍵反色實心（使用者 2026-12-21，方案 B：白底白框和底色混在一起）：淺色頁深墨綠、深色頁淺色，圓角 22、陰影加深；不用綠色（綠＝確認、選到） */
+:root{--bk-bg:#26302a;--bk-ink:#fff;--bk-sh:0 4px 14px rgba(0,0,0,.35)}
+@media (prefers-color-scheme:dark){:root:not([data-theme]){--bk-bg:#eef2ee;--bk-ink:#111;--bk-sh:0 4px 16px rgba(0,0,0,.6)}}
+:root[data-theme=dark]{--bk-bg:#eef2ee;--bk-ink:#111;--bk-sh:0 4px 16px rgba(0,0,0,.6)}
+.bksq,.bksq.bksq-in{background:var(--bk-bg);color:var(--bk-ink);border:0;border-radius:22px;box-shadow:var(--bk-sh)}
+/* 桿弟「這一場要做什麼？」改成單選清單（使用者 2026-12-21：選項看起來像按鍵，和下面的確認分不出來）：一張卡片四列、左邊圓圈；選到＝圓圈綠、字綠、底極淡綠，只有「確認」是實心鍵 */
+.mdbox .md-list{border:1px solid var(--axis);border-radius:var(--r-card);overflow:hidden;background:var(--surface)}
+.mdbox .md-list>*{margin:0!important}
+.mdbox .md-list .md-opt,.mdbox .md-list .md-opt.on,.mdbox .md-list .md-opt.md-view.on{display:grid;grid-template-columns:24px 1fr;column-gap:14px;row-gap:2px;align-items:center;width:100%;min-height:64px;padding:10px 14px;border:0;border-top:1px solid var(--grid);border-radius:0;background:transparent;color:var(--ink);box-shadow:none;text-align:left}
+.mdbox .md-list .md-opt:first-child{border-top:0}
+.mdbox .md-list .md-opt::before{content:"";grid-row:1/3;width:24px;height:24px;box-sizing:border-box;border-radius:50%;border:2px solid var(--muted)}
+.mdbox .md-list .md-opt b{grid-column:2;font-size:18px;font-weight:700}
+.mdbox .md-list .md-opt span{grid-column:2;font-size:14px;color:var(--ink2);opacity:1}
+.mdbox .md-list .md-opt.on{background:rgba(21,128,61,.09)}
+.mdbox .md-list .md-opt.on::before{border:7px solid var(--acc)}
+.mdbox .md-list .md-opt.on b{color:var(--acc-txt);font-weight:800}
+.mdbox .md-list .md-opt.on span{color:var(--ink2)}
+.mdbox .md-list>:not(.md-opt){border-top:1px dashed var(--grid);padding:10px 14px 12px 52px!important;background:rgba(21,128,61,.09)}
+.mdbox .md-list>[hidden]{display:none!important}
