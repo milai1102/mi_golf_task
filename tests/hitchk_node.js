@@ -15,11 +15,20 @@ ok("撥到旁邊", run(t => (t < 10.6 ? [[105, 112]] : [[135, 112]])).ok, false)
 ok("被擋一下又出現", run(t => (t > 10.6 && t < 10.9 ? [] : [[105, 112]])).ok, false);
 ok("沒有球", run(() => []).ok, false);
 ok("站姿一開始就不見（站姿 0.03 秒）", run(t => (t < 10.03 ? [[105, 112]] : [])).ok, false);
+{ const F = [], ts = []; for (let t = 9.9; t <= 11.9; t += 1 / 15) { const g = frame([[105, 112], [150, 112]]); if (t < 10.6) for (let y = 128; y <= 132; y++) for (let x = 118; x <= 122; x++) g[y * W + x] = 140; F.push(g); ts.push(t); }
+  ok("切球：暗的小點不見、亮的球都在 → 不算", SWING.hitJudge(F, ts, W, H, gx, gy, hb, { addr: 10, feet: [30, 170], last: true }).ok, false); }
+{ const F = [], ts = []; for (let t = 9.9; t <= 11.9; t += 1 / 15) { F.push(frame(t < 10.6 ? [[105, 112], [150, 120]] : [[150, 120]])); ts.push(t); }
+  const rF = SWING.hitJudge(F, ts, W, H, gx, gy, hb, { addr: 10, feet: [30, 900], last: true, full: true, hit: 10.6 }); ok("全揮桿：球堆最亮的一直在，但腳前的球在擊球時不見 → 打到", rF.ok, true); }
+ok("切球：擊球 1 秒以後才不見（撥球）", SWING.hitJudge(...(() => { const F = [], ts = []; for (let t = 9.9; t <= 12.5; t += 1 / 15) { F.push(frame(t < 11.4 ? [[105, 112]] : [])); ts.push(t); } return [F, ts]; })(), W, H, gx, gy, hb, { addr: 10, feet: [30, 170], last: true, hit: 10.2 }).ok, false);
+/* 先空揮再打：兩桿切球（空揮 10.0、真的 10.6），兩桿看到的都是 10.6 球不見 → 只留一桿、擊球在 10.6 */
+(async () => { const mk = (hit, top) => ({ chip: true, t0: hit - 1.8, t1: hit + 1.8, keys: { addr: hit - 0.7, take: hit - 0.5, top, hit, fin: hit + 0.4 } }), A = mk(10.0, 9.8), B = mk(10.62, 10.4), D = { swings: [A, B], rejected: [] };
+  const P = await SWING.hitPost(D, S => ({ ok: true, td: 10.6 }), { dur: 30 });
+  ok("先空揮再打：只留一桿", D.swings.length, 1); ok("先空揮再打：留下擊球最接近球不見的那一桿", Math.abs(D.swings[0].keys.hit - 10.6) < 0.05, true); ok("先空揮再打：寫進 rejected", /同一桿/.test(D.rejected[0] && D.rejected[0].why), true);
+  const C = mk(20.0, 19.8), D2 = { swings: [C], rejected: [] }; await SWING.hitPost(D2, S => ({ ok: true, td: 20.65 }), { dur: 30 }); ok("空揮那一下抓到的一桿移到真的擊球", D2.swings[0].keys.hit, 20.65);
+  console.log(bad ? `${bad} 項不對` : "全部對"); process.exit(bad ? 1 : 0); })();
 const q = (v, yd, d) => ({ speed: v, carry_yd: yd, pts: [[0.05, 100 + d * 500, 100]], inl: [1] });
 ok("軌跡：正常的切球", SWING.tjOdd(q(15, 25, 0.1), [100, 100], 500), null);
 ok("軌跡：球速 68 m/s", !!SWING.tjOdd(q(68, 239, 0.1), [100, 100], 500), true);
 ok("軌跡：90 碼", !!SWING.tjOdd(q(28, 90, 0.1), [100, 100], 500), true);
 ok("軌跡：第一個點離球 0.8 個站姿高度（預設不用）", SWING.tjOdd(q(15, 25, 0.8), [100, 100], 500), null);
 SWING.CFG.hitCfg = { chipD: 0.6 }; ok("軌跡：chipD 0.6 時第一個點離球 0.8", !!SWING.tjOdd(q(15, 25, 0.8), [100, 100], 500), true); SWING.CFG.hitCfg = null;
-console.log(bad ? `${bad} 項不對` : "全部對");
-process.exit(bad ? 1 : 0);
