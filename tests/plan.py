@@ -45,10 +45,10 @@ async def main():
         await pg.reload(); await pg.wait_for_timeout(2500)
         lb = await label(pg); check("① 不在球場：最上面寫「上場前規劃」", lb[1] == "上場前規劃" and lb[0].startswith("楊梅") and not lb[2], lb)
         await pg.screenshot(path=O + "1a_plan_empty.png")
-        await pg.click(".cad-course"); await pg.wait_for_timeout(300); t = await pg.inner_text(".cad-sheet"); await pg.screenshot(path=O + "1b_panel.png")
+        await __import__("cadlib").open_course(pg); await pg.wait_for_timeout(300); t = await pg.inner_text(".cad-sheet"); await pg.screenshot(path=O + "1b_panel.png")
         check("① 小面板：球場、沒有球桿距離（搬到我的球袋）、沒有日期和「預覽／正式／補登」可選", "設定球場" in t and "球桿距離" not in t and "日期" not in t and "預覽" not in t and "正式" not in t and "補登" not in t, t[:90].replace("\n", " "))
         check("① 小面板：球桿距離不在這裡", "球桿距離" not in t)
-        await pg.click(".cad-sheet .finbar .cxl"); await pg.wait_for_timeout(200)
+        await __import__("cadlib").sheet_cxl(pg); await pg.wait_for_timeout(200)
         await cadlib.club(pg, "1W"); await cadlib.club(pg, "H"); await cadlib.club(pg, "A"); await pg.wait_for_timeout(300)
         await pg.screenshot(path=O + "1c_plan_h1.png")
         V = await view(pg); k1 = "楊梅|0|1"
@@ -82,7 +82,7 @@ async def main():
         await pg.screenshot(path=O + "1e_post.png")
         await pg.reload(); await pg.wait_for_timeout(2500); lb = await label(pg)
         check("① 補記的日子重新載入還在（同一次開著網站）", lb[2], lb)
-        await pg.click(".cad-mode"); await pg.click(".cad-sheet .md-pick[data-k=view]"); await pg.click(".cad-sheet .finbar .ok"); await pg.wait_for_timeout(500); lb = await label(pg); check("① 左上角選「上場前規劃」", lb[1] == "上場前規劃" and not lb[2], lb)
+        await pg.click(".cad-mode"); await pg.click(".cad-sheet .md-pick[data-k=view]"); await __import__("cadlib").sheet_ok(pg); await pg.wait_for_timeout(500); lb = await label(pg); check("① 左上角選「上場前規劃」", lb[1] == "上場前規劃" and not lb[2], lb)
         state = await ctx.storage_state(); check("① 沒有 JS 錯誤", not errs, errs); await ctx.close()
         # ---------- ② 隔天到球場：記錄模式照規劃畫 ----------
         tm = datetime.datetime.combine(TODAY + datetime.timedelta(days=1), datetime.time(9, 0)); t1 = ll(HS[0], HS[0]['tee'])
@@ -143,7 +143,7 @@ async def main():
         await pg.evaluate("([ci,o,d])=>{localStorage.clear();localStorage.__cad_noask=1;localStorage.setItem('mi-caddie',JSON.stringify([ci,0,'"+CN+"',0,d]));localStorage.setItem('mi-caddie-view',JSON.stringify({day:d,holes:o}))}", [CJ, yv, P2(TODAY)])
         await pg.reload(); await pg.wait_for_timeout(2500)
         lb = await label(pg); print("  ⑤ 球場", lb)
-        await pg.click(".cad-course"); await pg.wait_for_timeout(300); t = await pg.inner_text(".cad-sheet"); await pg.screenshot(path=O + "5a_btn.png")
+        await __import__("cadlib").open_course(pg); await pg.wait_for_timeout(300); t = await pg.inner_text(".cad-sheet"); await pg.screenshot(path=O + "5a_btn.png")
         check("⑤ 面板有「重置這座球場的規劃（2 洞）」", "重置這座球場的規劃（2 洞）" in t, t[:120].replace("\n", " "))
         await pg.locator(".cad-sheet .rst").click(); await pg.wait_for_timeout(200); t = await pg.inner_text(".cad-sheet"); await pg.screenshot(path=O + "5b_ask.png")
         check("⑤ 先問：其他球場不受影響＋重置／取消", "2 洞的規劃都會清掉，其他球場不受影響" in t and await pg.locator(".cad-sheet .rst-yes").count() == 1, t[:160].replace("\n", " "))
@@ -151,9 +151,10 @@ async def main():
         check("⑤ 取消：規劃不動、鍵回來", len(await view(pg)) == 3 and await pg.locator(".cad-sheet .rst").count() == 1)
         await pg.locator(".cad-sheet .rst").click(); await pg.locator(".cad-sheet .rst-yes").click(); await pg.wait_for_timeout(500); V = await view(pg); await pg.screenshot(path=O + "5c_done.png")
         check("⑤ 重置：CN 0 洞、楊梅還在", list(V) == ["楊梅|0|1"], list(V))
-        check("⑤ 面板關了", await pg.locator(".cad-sheet .box").count() == 0)
-        await pg.click(".cad-course"); await pg.wait_for_timeout(300); check("⑤ 再開面板：不再有重置鍵", await pg.locator(".cad-sheet .rst").count() == 0)
-        await pg.click(".cad-sheet .finbar .cxl"); await pg.wait_for_timeout(200)
+        check("⑤ 重置後回到「這一場要做什麼？」（2026-12-21：設定球場從那裡打開）", await pg.locator(".cad-sheet .mdbox").count() == 1)
+        await pg.click(".cad-sheet .mdbox .finbar .cxl"); await pg.wait_for_timeout(300)
+        await __import__("cadlib").open_course(pg); await pg.wait_for_timeout(300); check("⑤ 再開面板：不再有重置鍵", await pg.locator(".cad-sheet .rst").count() == 0)
+        await __import__("cadlib").sheet_cxl(pg); await pg.wait_for_timeout(200)
         await pg.click(".cad-card"); await pg.wait_for_timeout(300); t = await pg.inner_text(".cad-sheet"); check("⑤ 成績明細沒有「清空全部規劃」", "清空全部規劃" not in t)
         check("⑤ 沒有 JS 錯誤", not errs, errs); await ctx.close()
         # 記錄模式（今天、在球場）面板沒有這顆鍵
@@ -165,7 +166,7 @@ async def main():
         for _ in range(10):
             if lb[1] == '上場記錄': break
             await pg.wait_for_timeout(1500); lb = await label(pg)
-        await pg.click(".cad-course"); await pg.wait_for_timeout(300)
+        await __import__("cadlib").open_course(pg); await pg.wait_for_timeout(300)
         check("⑤ 記錄模式：面板沒有重置鍵", lb[1] == "上場記錄" and await pg.locator(".cad-sheet .rst").count() == 0, lb)
         await ctx.close()
         await b.close()

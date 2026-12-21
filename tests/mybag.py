@@ -61,7 +61,7 @@ async def main():
         await pg.goto(URL + "caddie.html"); await pg.wait_for_timeout(2000)
         R = await pg.evaluate("()=>window.__cadRef()")
         check("桿弟：球袋沒有鐵木桿、8 鐵約 130 碼、依設定", R['use'] == 'set' and '鐵木桿' not in R['bag'] and abs(R['med']['8鐵'] - 130) <= 8, R)
-        await pg.click(".cad-course"); await pg.wait_for_timeout(300)
+        await __import__("cadlib").open_course(pg); await pg.wait_for_timeout(300)
         check("桿弟的球場面板沒有球桿距離", await pg.locator(".md-ref,.rr-ed").count() == 0)
         # 備份
         await pg.goto(URL + "about.html"); await pg.wait_for_timeout(500)

@@ -26,6 +26,7 @@ caddie.js
 caddie/coursedata.js
 caddie/picker.js
 caddie/reopen.js
+caddie/cal.js
 caddie/add.js
 caddie/past.js
 caddie/sched.js

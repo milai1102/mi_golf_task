@@ -262,3 +262,43 @@ html body .ptabs a,html body .rsub a{font-size:16px;font-weight:700}html body .p
 .rs-rmy,.rs-rmn{font:inherit;font-size:14px;font-weight:700;min-height:36px;padding:0 14px;border-radius:var(--r);cursor:pointer;background:transparent}
 .rs-rmy{color:var(--rs-red);border:1.5px solid var(--rs-red)}
 .rs-rmn{color:var(--ink2);border:1px solid var(--axis)}
+/* 2026-12-21 球場在「這一場要做什麼？」裡選：外面的球場只是顯示（安靜的字），左上角的模式鍵是大的主控制 */
+.cad-top .cad-mode{flex:1 1 auto!important;min-width:0;border:1.5px solid var(--axis)!important;border-radius:var(--r)!important;padding:0 10px!important;gap:4px}
+.cad-top .cad-mode b{font-size:18px;font-weight:800}
+.cad-top .cad-mode b::after{content:"▾";font-size:14px;font-weight:700;color:var(--muted);margin-left:4px}
+.cad-mode.rs-two{display:grid!important;grid-template-columns:auto auto;grid-template-rows:auto auto;align-content:center;justify-content:center;column-gap:4px;row-gap:0}
+.cad-mode.rs-two b{grid-column:1;grid-row:1;font-size:17px}
+.cad-mode.rs-two i{grid-column:1;grid-row:2;font-size:14px;text-align:center}
+.cad-mode.rs-two::after{content:"▾";grid-column:2;grid-row:1/3;align-self:center;font-size:14px;font-weight:700;color:var(--muted)}
+.cad-top .cad-course,.cad-top .cad-course.lock{flex:0 1 auto!important;min-width:0;max-width:38%;border:0!important;background:transparent!important;box-shadow:none!important;padding:0 2px!important;cursor:default;opacity:1;justify-content:center;color:var(--ink2)}
+.cad-top .cad-course b{font-size:15px;font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.mdbox .md-list>.md-sub{display:flex;flex-direction:column;gap:12px}
+.mdbox .md-sub>*{background:none!important;border:0!important;padding:0!important}
+.mdbox .md-sub[hidden]{display:none!important}
+.mdbox .md-st{font-size:16px;font-weight:800;display:block;margin-bottom:6px}
+.mdbox .md-crow{display:flex;align-items:center;gap:8px;width:100%;min-height:48px;padding:6px 12px;font:inherit;text-align:left;border:1px solid var(--axis);border-radius:var(--r);background:var(--surface);color:var(--ink);cursor:pointer}
+.mdbox .md-cn{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mdbox .md-cn b{font-size:18px;font-weight:800}
+.mdbox .md-ca{font-size:15px;font-weight:700;color:var(--ink2);margin-left:6px}
+.mdbox .md-cgo{flex:0 0 auto;font-size:15px;font-weight:700;color:var(--acc-txt)}
+.mdbox .md-sub .rs-pick,.mdbox .md-sub .md-post{display:flex;flex-direction:column;gap:0}
+.rc{background:var(--surface);border:1px solid var(--axis);border-radius:var(--r);padding:6px 6px 8px}
+.rc-hd{display:flex;align-items:center;justify-content:space-between;gap:4px}
+.rc-tl{font-size:16px;font-weight:800}
+.rc-nv{font:inherit;font-size:24px;font-weight:700;width:44px;height:40px;border:0;background:none;color:var(--ink);cursor:pointer;border-radius:var(--r-in)}
+.rc-nv:disabled{opacity:.25;cursor:default}
+.rc-g{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-top:2px}
+.rc-w{text-align:center;font-size:12px;color:var(--muted);padding:2px 0}
+.rc-d{position:relative;font:inherit;height:40px;min-width:0;padding:0;border:1.5px solid transparent;border-radius:var(--r-in);background:none;color:var(--ink);cursor:pointer;display:flex;align-items:center;justify-content:center}
+.rc-d b{font-size:16px;font-weight:700}
+.rc-d.td{border-color:var(--acc-txt)}
+.rc-d.on{background:var(--sel-bg);border-color:var(--sel-bd);color:var(--sel-ink)}
+.rc-d.on b{font-weight:800}
+.rc-d:disabled{color:var(--muted);opacity:.45;cursor:default}
+.rc-dot{position:absolute;left:50%;bottom:3px;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:#2f6fdb}
+.rc-d.on .rc-dot{background:#fff}
+.mdbox .md-sub .md-days{margin-top:8px}
+.cad-sheet .mdbox .md-st,.cad-sheet .mdbox .md-post>b.md-st{font-size:16px;font-weight:800}
+.cad-top .cad-mode.rs-two b::after{content:none}
+/* 上場前規劃「② 哪一天？」：「不指定日期」放在月曆上面（使用者 2026-12-21：放在月曆下面要捲才看得到） */
+.cad-sheet .rs-pick .rs-nd{margin:6px 0 8px}
