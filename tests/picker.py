@@ -13,7 +13,7 @@ rep = open(R0 + 'reports/caddie.html', encoding='utf-8').read(); D = json.JSONDe
 CM = D["cm"]; N = {z: sum(1 for c in CM if c["z"] == z) for z in ["北部", "中部", "南部", "東部", "國外"]}
 TY = [c for c in CM if c["co"] == "桃園市"]; LV = lambda c: sum(1 for L in c["L"] for h in L["h"] if h[3] == 2) / sum(len(L["h"]) for L in c["L"])
 TY2 = next((c for c in TY if LV(c) == 1), TY[0]); NOPOS = [c for c in CM if c["z"] != "國外" and LV(c) == 0]; GPSONLY = NOPOS[0] if NOPOS else next(c for c in CM if c["z"] != "國外" and c is not TY2)   # 2026-12-20 起全台每座都有位置，沒有「只記 GPS」的球場時，空心點那幾項跳過
-ROWS = "()=>new Set([...document.querySelectorAll('.cpk-list .cpk-row')].map(r=>r.dataset.s)).size"   # 好幾組 18 洞的地方（第一、南一）每一組一列，照球場數（2026-12-21）
+ROWS = "()=>document.querySelectorAll('.cpk-list .cpk-row').length"
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()

@@ -89,7 +89,7 @@ async def main():
         await pg.click(".cad-mode"); await pg.wait_for_timeout(300); await pg.click(".cad-sheet .md-pick[data-k=add]"); await pg.wait_for_timeout(200)
         y1 = (datetime.date.today() - datetime.timedelta(days=1)).isoformat()
         st = await pg.evaluate("t=>{const s=document.querySelector('.cad-sheet .md-sub:not([hidden])');return [[...s.querySelectorAll('.md-st')].map(e=>e.textContent),s.querySelector('.rc-d.on')&&s.querySelector('.rc-d.on').dataset.d,[...s.querySelectorAll('.rc-d')].filter(b=>!b.disabled).every(b=>b.dataset.d<t)]}", today)
-        check("補登：① 球場 ② 哪一天？ ③ 打哪兩區？（2026-12-21 晚上）預選昨天、今天以後不能選", st[0] == ["① 球場", "② 哪一天？", "③ 打哪兩區？"] and st[1] == y1 and st[2], st)
+        check("補登（第一，好幾組 18 洞）：① 球場 ② 哪一座 18 洞？ ③ 哪一天？ ④ 打哪兩區？預選昨天、今天以後不能選", st[0] == ["① 球場", "② 哪一座 18 洞？", "③ 哪一天？", "④ 打哪兩區？"] and st[1] == y1 and st[2], st)
         await pg.screenshot(path=O + "add.png")
         await pg.click(".cad-sheet .md-sub:not([hidden]) .md-crow"); await pg.wait_for_timeout(600)
         await pg.fill(".cpk-q", "揚昇"); await pg.wait_for_timeout(400); await pg.locator(".cpk-list .cpk-row", has_text="揚昇").first.click(); await pg.wait_for_timeout(600)
