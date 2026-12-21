@@ -4,13 +4,13 @@
 # (J) 礁溪（一組 18 洞，12/31 真的要去打）：停車場打開 → 上場記錄「OUT▾｜IN▾」→ 球車上才知道從 10 開始：前九改 IN →「IN▾｜OUT▾」（後九自己跟著、不問）→
 #     記 10–18、第 18 洞下一洞到第 1 洞（不問）、記 1–9 → 成績 72、順序從 IN 開始；另外站在第 10 洞發球台打開＝自動 IN。
 # (A) 新手機在長庚（三個九洞）停車場打開：自動上場記錄、前九＝第一個九洞、後九「後九？▾」→ 前九改第二個 → 記前九（第 5 洞重新整理）→
-#     第 9 洞按下一洞跳「後九打哪一區？」（取消照樣能記、再按一次）→ 定位在第三個的發球台預選它 → 後九（轉場後重新整理）→ 最後一洞下一洞不能按 →
+#     第 9 洞按下一洞不跳面板、只在「後九？」下面冒小字（照樣能記、重新整理也不問）→ 自己點「後九？」→ 定位在第三個的發球台預選它（取消、再點） → 後九（轉場後重新整理）→ 最後一洞下一洞不能按 →
 #     成績頁兩區、總桿 72 → 匯出備份裡有這一場。
 # (C) 前九選錯：林口站在東的發球台、記了 3 洞 → 點東▾ 改西 →「已經記的 3 洞也搬到 西 嗎？」搬過去 → 紀錄、成績頁都是西；
 #     再改南選「不用」→ 西的 3 洞還在；南記 1 洞後改回西＋搬過去 → 第 1 洞兩邊都有、不動。
 # (D) 補登一場：① 球場 ② 哪一天 ③ 打哪兩區 → 右上角正好兩格 → 18 洞成績 → 成績頁。
 # (E) 過去的比賽打開 (D) 那一場：右上角正好那兩格；改前九＝同一個面板＋搬過去。
-# (F) 第一（阿諾、帕瑪兩組 18 洞）：站在帕瑪第 1 洞發球台＝帕瑪 OUT，轉場預選帕瑪 IN、改阿諾 IN；360 寬「帕瑪 OUT▾｜阿諾 IN▾」不截斷。
+# (F) 第一（阿諾、帕瑪兩組 18 洞）：站在帕瑪第 1 洞發球台＝帕瑪 OUT，第 9 洞不跳面板、點「後九？」預選帕瑪 IN、改阿諾 IN；360 寬「帕瑪 OUT▾｜阿諾 IN▾」不截斷。
 # (G) 沒有定位權限：一樣能開始上場記錄，前九＝第一區，可以改，記得到。
 # (P) 上場前規劃：右上角一格「X▾」，點了「看哪一區？」列全部的區；「重置這座球場的規劃」在面板裡。
 # (H) 一直沒改對（礁溪實際打 IN、右上角一直是 OUT）：每一下＋都記下當下的 GPS、每洞記成績、下一洞都不卡 → 成績照樣有這一場、總桿對；
@@ -158,16 +158,22 @@ async def run_A(b):
     check("A 第 5 洞重新整理：同一座、同兩格、第 5 洞", (await pg.inner_text(".cad-course")).strip().startswith(S) and await pg.evaluate(SEG) == [f"*{A2}▾", "後九？▾"] and await pg.evaluate(HN) == "5", (await pg.evaluate(SEG), await pg.evaluate(HN)))
     for n in range(6, 10): await nxt(pg); await score(pg, 2, 2, 3)
     await ctx.set_geolocation({"latitude": tee(S, jA3, 0)[0], "longitude": tee(S, jA3, 0)[1], "accuracy": 6}); await wait(pg, 1500)
-    await nxt(pg); t = await pg.evaluate(SH); ch = await pg.evaluate(CHIPS)
-    check(f"A 第 9 洞按下一洞：「後九打哪一區？」只有 {A1}、{A3}，預選定位所在的 {A3}", t == "後九打哪一區？" and sorted(x.lstrip('*') for x in ch) == sorted([A1, A3]) and f'*{A3}' in ch, (t, ch))
+    await nxt(pg); await wait(pg, 200); tp = await pg.evaluate(TIP)
+    check("A 第 9 洞按下一洞：不跳面板、留在第 9 洞、「後九？」下面冒一行小字", await pg.evaluate(SH) is None and await pg.evaluate(HN) == "9" and tp and "後九" in tp, (await pg.evaluate(SH), tp))
+    await shot_html(pg, "hole9_tip")
+    await pg.locator(".cad-add:visible").first.click(); await wait(pg, 400); okc = await pg.locator(".cad-sheet:not([hidden]) .finbar .ok").count(); await pg.click(".cad-sheet .finbar .cxl"); await wait(pg, 300)
+    check("A 後九還沒選：第 9 洞照樣能記（改成績的面板打得開）", okc == 1)
+    await pg.reload(); await pg.wait_for_selector(".cad-course"); await wait(pg, 3000)
+    check("A 第 9 洞重新整理：不跳面板、還是「後九？▾」", await pg.evaluate(SH) is None and await pg.evaluate(SEG) == [f"*{A2}▾", "後九？▾"] and await pg.evaluate(HN) == "9", await pg.evaluate(SEG))
+    await pg.locator(".cad-seg button").nth(1).click(); await wait(pg, 500); t = await pg.evaluate(SH); ch = await pg.evaluate(CHIPS)
+    check(f"A 自己點「後九？」：「後九打哪一區？」只有 {A1}、{A3}，預選定位所在的 {A3}", t == "後九打哪一區？" and sorted(x.lstrip('*') for x in ch) == sorted([A1, A3]) and f'*{A3}' in ch, (t, ch))
     await shot_html(pg, "turn_sheet")
     await pg.click(".cad-sheet .finbar .cxl"); await wait(pg, 400)
-    check("A 轉場取消：留在第 9 洞、「後九？▾」", await pg.evaluate(HN) == "9" and await pg.evaluate(SEG) == [f"*{A2}▾", "後九？▾"] and await pg.evaluate(SH) is None, await pg.evaluate(SEG))
-    await pg.locator(".cad-add:visible").first.click(); await wait(pg, 400); okc = await pg.locator(".cad-sheet:not([hidden]) .finbar .ok").count(); await pg.click(".cad-sheet .finbar .cxl"); await wait(pg, 300)
-    check("A 取消後照樣能記（改成績的面板打得開）", okc == 1)
-    await nxt(pg); check("A 再按下一洞：再問一次", await pg.evaluate(SH) == "後九打哪一區？")
-    await pg.click(".cad-sheet .finbar .ok"); await wait(pg, 700)
-    check(f"A 確認：{A3} 第 1 洞、「{A2}▾｜{A3}▾」", await pg.evaluate(HN) == "1" and await pg.evaluate(SEG) == [f"{A2}▾", f"*{A3}▾"], [await pg.evaluate(HN), await pg.evaluate(SEG)])
+    check("A 取消：留在第 9 洞、「後九？▾」", await pg.evaluate(HN) == "9" and await pg.evaluate(SEG) == [f"*{A2}▾", "後九？▾"] and await pg.evaluate(SH) is None, await pg.evaluate(SEG))
+    await nxt(pg); check("A 取消後再按下一洞：還是只冒小字、不跳面板", await pg.evaluate(SH) is None and await pg.evaluate(HN) == "9")
+    await pg.locator(".cad-seg button").nth(1).click(); await wait(pg, 500)
+    await pg.click(".cad-sheet .finbar .ok"); await wait(pg, 700); h9 = await pg.evaluate(HN); await nxt(pg)
+    check(f"A 確認（還在第 {h9} 洞）→ 下一洞：{A3} 第 1 洞、「{A2}▾｜{A3}▾」", await pg.evaluate(HN) == "1" and await pg.evaluate(SEG) == [f"{A2}▾", f"*{A3}▾"], [await pg.evaluate(HN), await pg.evaluate(SEG)])
     await pg.reload(); await pg.wait_for_selector(".cad-course"); await wait(pg, 3000)
     check("A 轉場後重新整理：同兩格、後九第 1 洞", await pg.evaluate(SEG) == [f"{A2}▾", f"*{A3}▾"] and await pg.evaluate(HN) == "1", await pg.evaluate(SEG))
     await pg.locator(".cad-seg button").nth(0).click(); await wait(pg, 500)
@@ -267,10 +273,11 @@ async def run_F(b):
     L = await top_fit(pg); check("F 一排放得下", fit_ok(L), L)
     await cadlib.club(pg); await wait(pg, 300); await score(pg, 2, 2, 3)
     for n in range(8): await nxt(pg)
-    await nxt(pg); t = await pg.evaluate(SH); ch = await pg.evaluate(CHIPS)
-    check("F 第 9 洞按下一洞：「後九打哪一區？」三區、預選帕瑪 IN", t == "後九打哪一區？" and len(ch) == 3 and "*帕瑪 IN" in ch, (t, ch))
+    await nxt(pg); check("F 第 9 洞按下一洞：不跳面板、留在第 9 洞", await pg.evaluate(SH) is None and await pg.evaluate(HN) == "9", await pg.evaluate(SH))
+    await pg.locator(".cad-seg button").nth(1).click(); await wait(pg, 500); t = await pg.evaluate(SH); ch = await pg.evaluate(CHIPS)
+    check("F 點「後九？」：「後九打哪一區？」三區、預選帕瑪 IN", t == "後九打哪一區？" and len(ch) == 3 and "*帕瑪 IN" in ch, (t, ch))
     await shot_html(pg, "first_turn")
-    await choose(pg, "阿諾 IN")
+    await choose(pg, "阿諾 IN"); await nxt(pg)
     check("F 改選阿諾 IN：第 10 洞、「帕瑪 OUT▾｜阿諾 IN▾」", await pg.evaluate(HN) == "10" and await pg.evaluate(SEG) == ["帕瑪 OUT▾", "*阿諾 IN▾"], [await pg.evaluate(HN), await pg.evaluate(SEG)])
     L = await top_fit(pg); check("F 「帕瑪 OUT▾｜阿諾 IN▾」一排不截斷", fit_ok(L), L)
     await score(pg, 2, 2, 3); await shot_html(pg, "first_top", {"x": 0, "y": 0, "width": W, "height": 330})
@@ -325,6 +332,7 @@ async def to_h1(pg):   # 停車場的定位可能把人帶到前九的別洞：�
     for _ in range(18):
         if await pg.evaluate(HN) == "1": return
         await pg.locator(".cad-nb.pv").first.click(); await wait(pg, 250)
+TIP = "()=>{const e=document.querySelector('.cad-ctip');return e?e.textContent:null}"
 GS = "k=>{const r=(JSON.parse(localStorage.getItem('mi-caddie-shots')||'{}').holes||{})[k];return r&&r.s?r.s.map(z=>z.g||z.f||null):null}"
 def near(a, b, tol=2e-5): return a and b and abs(a[0] - b[0]) < tol and abs(a[1] - b[1]) < tol
 
