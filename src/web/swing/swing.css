@@ -659,3 +659,30 @@
 .sw-stage .sw-abar{position:absolute;left:0;right:0;bottom:0;z-index:3;height:4px;background:rgba(255,255,255,.28);pointer-events:none;overflow:hidden}
 .sw-stage .sw-abar i{display:block;height:100%;width:0;background:var(--acc)}
 .sw-stage.x-full .sw-abar,.sw-stage.x-menu .sw-abar,.sw-stage.x-ov .sw-abar{display:none!important}
+/* 範例影片（2026-12-21）：主畫面一行小連結＋播放頁 */
+.sw-empty .sw-demo-a{display:flex;align-items:center;justify-content:center;gap:8px;margin:10px auto 0;min-height:44px;padding:0 16px;border:0;background:none;color:var(--acc-txt);font:inherit;font-size:16px;font-weight:700;cursor:pointer;border-radius:var(--r);-webkit-tap-highlight-color:transparent}
+.sw-demo-a span{font-size:13px}
+.sw-demo{grid-column:1/3;width:100%;max-width:520px;margin:0 auto;box-sizing:border-box;padding:var(--gap-top,12px) 12px calc(110px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center}
+.sw-demo .sw-dhd{align-self:stretch;font-size:20px;font-weight:800}
+.sw-demo .sw-dsub{align-self:stretch;margin:2px 0 var(--gap-sec,12px);color:var(--muted);font-size:14px}
+.sw-demo .sw-dvid{display:block;aspect-ratio:9/16;height:calc(var(--swvh,100dvh) - var(--tabh,52px) - 215px);max-height:860px;min-height:320px;max-width:100%;background:#000;border-radius:var(--r-card);object-fit:contain}
+/* 暫存區標題正下面的 3 天規則（使用者 2026-12-21）：紅字，--down 淺色 #d03b3b、深色 #f06a6a，對比都在 4.5 以上 */
+.sw-lhd .sw-lrule{grid-column:1/-1;grid-row:2;margin:2px 0 0;text-align:center;font-size:14px;font-weight:700;line-height:1.4;color:var(--down);white-space:nowrap}
+.sw-linfo{text-align:center}
+.sw-linfo:empty{display:none}
+.sw-linfo.warn{color:var(--down)}
+/* 長按一段的選單：綠＝存、紅框＝刪、外框＝取消 */
+.sw-lmodal .sw-lred{border:1.5px solid var(--down);background:transparent;color:var(--down)}
+.sw-lmodal.sw-lpress b{margin-bottom:0}
+/* 暫存區存檔的進度（使用者 2026-12-21）：和回看存檔同一條綠色進度條（.sw-bar），放在面板裡；大的百分比、正在做的那一段、哪一步 */
+.sw-lmodal .sw-lpct{font-size:40px;font-weight:800;line-height:1.1;color:var(--acc-txt);font-variant-numeric:tabular-nums}
+.sw-lmodal .sw-lpbar{height:8px;border-radius:4px;background:var(--grid);margin:-2px 0 2px}
+.sw-lmodal .sw-lpbar i{background:var(--acc);transition:width .2s linear}
+.sw-lmodal .sw-lclip{font-size:15px;font-weight:700;line-height:1.4;color:var(--ink);overflow-wrap:anywhere}
+.sw-lmodal .sw-lclip:empty{display:none}
+.sw-lmodal.sw-lsvp small:empty{display:none}
+/* 標題裡的段數、大小（使用者 2026-12-21：「暫存區（2 段・48 MB）」，比「暫存區」小、淡，標題還是先被讀到） */
+.sw-lhd>b{white-space:nowrap}
+.sw-lhd .sw-lcnt{font-size:14px;font-weight:600;color:var(--ink2);margin-left:2px}
+.sw-lhd .sw-lrule.warn{font-weight:800}
+.sw-lib .sw-lfoot{margin:16px 0 0;text-align:center;font-size:14px;font-weight:700;line-height:1.4;color:var(--down)}

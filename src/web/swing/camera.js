@@ -15,13 +15,17 @@
   ST.camRelease = camRelease; window.addEventListener("pagehide", () => camRelease("離開網頁"));
   /* 被拒絕時才出現一行怎麼打開（使用者 2026-12-18） */
   const DENY = "沒有權限：設定 → App → Safari → 網站設定 → 相機／麥克風 → 允許";
-  const empty = msg => { /* 主畫面：相機那一條也留著（使用者 2026-12-18：iPhone 的 Chrome 每要一次相機就跳一次權限；一頁只要一次，離開網頁或 10 分鐘沒用才關，見 camPark） */ stage.style.display = panel.style.display = sheet.style.display = "none"; root.querySelectorAll(".sw-nav").forEach(e => e.remove()); root.querySelectorAll(".sw-empty,.sw-lib").forEach(e => e.remove());
+  /* 範例影片（使用者 2026-12-21：很多 App 都有，讓人先看到錄完、開著「軌跡」存出來是什麼樣子）：reports/demo/swing_demo.mp4，點了才下載（preload none）；返回＝回主畫面 */
+  const demoShow = () => { root.querySelectorAll(".sw-empty,.sw-lib,.sw-demo").forEach(e => e.remove()); stage.style.display = panel.style.display = sheet.style.display = "none"; const box = h("div", "sw-demo", root); h("b", "sw-dhd", box, "範例影片"); h("p", "sw-dsub", box, "開著「軌跡」存出來的 5 桿・由近到遠");
+    const v = h("video", "sw-dvid", box); v.controls = true; v.playsInline = true; v.setAttribute("playsinline", ""); v.preload = "none"; v.poster = "demo/swing_demo.jpg"; v.src = "demo/swing_demo.mp4";
+    const bk = h("button", "bksq", box); bk.type = "button"; h("b", "", bk, "‹"); h("span", "", bk, "返回"); bk.setAttribute("aria-label", "回主畫面"); bk.addEventListener("click", () => { try { v.pause(); v.removeAttribute("src"); v.load(); } catch (e) {} box.remove(); empty(); }); dlog("範例影片", { open: 1 }); };
+  const empty = msg => { /* 主畫面：相機那一條也留著（使用者 2026-12-18：iPhone 的 Chrome 每要一次相機就跳一次權限；一頁只要一次，離開網頁或 10 分鐘沒用才關，見 camPark） */ stage.style.display = panel.style.display = sheet.style.display = "none"; root.querySelectorAll(".sw-nav").forEach(e => e.remove()); root.querySelectorAll(".sw-empty,.sw-lib,.sw-demo").forEach(e => e.remove());
     const box = h("div", "sw-empty", root);
     const go = h("div", "sw-start", box);
     bigBtn(go, "sw-pick sw-pcam", ICO.cam, "開相機錄", "架好手機，錄完自動找出每一桿").addEventListener("click", () => { TILT.ask(); camera(); });
     bigBtn(go, "sw-pick need", ICO.pick, "選影片", "從相簿選錄好的揮桿影片").addEventListener("click", () => pick());
     /* 第三顆：瀏覽影片（使用者 2026-12-15：隔天打開也要看得到昨天錄的）＝相機左下角進去的同一頁 */ { const b = bigBtn(go, "sw-pick need sw-plib", ICO.lib, "暫存區", "錄好的影片先放這裡，點開再存到相簿"); b.addEventListener("click", () => libShow("home")); LIB.list().then(a => { const sm = b.querySelector("small"); if (sm && a.length) sm.textContent = `${a.length} 段` + (a.some(x => !x.saved) ? `・${a.filter(x => !x.saved).length} 段還沒存到相簿` : ""); }).catch(() => {}); }
-    /* 不上傳的說明緊接在兩顆大按鍵下面，一進來就看得到（使用者 2026-12-11 22:27） */ h("p", "sw-note", go, "影片只在這台裝置上分析，不會上傳");
+    /* 不上傳的說明緊接在兩顆大按鍵下面，一進來就看得到（使用者 2026-12-11 22:27） */ h("p", "sw-note", go, "影片只在這台裝置上分析，不會上傳"); { const d = h("button", "sw-demo-a", go); d.type = "button"; h("span", "", d, "▶"); d.appendChild(document.createTextNode("看範例影片")); d.addEventListener("click", demoShow); }
     const aux = h("div", "sw-aux", box);
     /* 從回看按「主畫面」回來：剛才那一段還在，可以直接回去；選了新的影片或錄了新的才換掉 */
     /* 「回到剛才的影片」拿掉（使用者 2026-12-16：有影片庫和瀏覽影片之後用不到）；選了新的影片或錄了新的就整個換掉 */
