@@ -28,16 +28,19 @@ async def main():
         async def pick(sh, nine=None):
             await __import__("cadlib").open_course(pg); await pg.wait_for_timeout(200)   # 2026-12-21 起球場在「這一場要做什麼？」的「換球場 ›」
             await pg.locator(".cad-sheet .cr .n", has_text=sh).first.click(); await pg.wait_for_timeout(300)
-            if nine is not None:   # 前九在「上場記錄」的「② 先打哪一區？」選（2026-12-21 晚上）
-                await pg.click(".cad-sheet .md-pick[data-k=live]"); await pg.wait_for_timeout(300)
-                bs = pg.locator(".cad-sheet .md-sub:not([hidden]) .nine-g button")
-                if isinstance(nine, int): await bs.nth(nine if nine >= 0 else await bs.count() + nine).click()
-                else: await bs.filter(has_text=nine).first.click()
-                await pg.wait_for_timeout(200)
-        async def ok_():   # 設定球場確認 → 回到「這一場要做什麼？」→ 再確認
+            if nine is not None: await pg.click(".cad-sheet .md-pick[data-k=live]"); await pg.wait_for_timeout(300)
+            NINE[0] = nine
+        NINE = [None]
+        async def ok_():   # 確認 → 前九在右上角第一格的 ▾ 選（2026-12-21 晚上起面板不問）
             await pg.click(".cad-sheet .finbar .ok"); await pg.wait_for_timeout(300)
             if await pg.locator(".cad-sheet .mdbox").count(): await pg.click(".cad-sheet .mdbox .finbar .ok")
             await pg.wait_for_timeout(500)
+            if NINE[0] is not None:
+                await pg.locator(".cad-seg button").nth(0).locator(".dd").click(); await pg.wait_for_timeout(300)
+                bs = pg.locator(".cad-sheet .nine-g button"); nine = NINE[0]
+                if isinstance(nine, int): await bs.nth(nine if nine >= 0 else await bs.count() + nine).click()
+                else: await bs.filter(has_text=nine).first.click()
+                await pg.click(".cad-sheet .finbar .ok"); await pg.wait_for_timeout(500); NINE[0] = None
         await pg.goto(URL); await pg.evaluate("()=>{localStorage.clear();localStorage.__cad_noask=1}"); await reload()
         # ① 18 洞球場
         await pick("揚昇"); await ok_(); await pg.click(".cad-nb.nx"); await pg.wait_for_timeout(300); await pg.click(".cad-nb.nx"); await pg.wait_for_timeout(300)

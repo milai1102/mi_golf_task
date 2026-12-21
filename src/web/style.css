@@ -312,14 +312,11 @@ html body .ptabs a,html body .rsub a{font-size:16px;font-weight:700}html body .p
 .nine-row .nine-g{flex:1 1 auto}
 .cad-sheet .nine-box .nine-g{margin:4px 0 14px}
 .cad-sheet .mdbox .md-rst{margin-top:0}
-html body .cad-top .cad-seg{min-width:0;overflow-x:auto;scrollbar-width:none;flex-shrink:1}
-html body .cad-top .cad-seg::-webkit-scrollbar{display:none}
+html body .cad-top .cad-seg{min-width:0;flex-shrink:1}
 html body .cad-top .cad-seg button{flex:0 0 auto;white-space:nowrap}
-html body .cad-top .cad-seg button .dd{font-style:normal;font-size:12px;margin-left:3px;opacity:.85}
+html body .cad-top .cad-seg button .dd{font-style:normal;font-size:12px;margin-left:2px;padding:6px 0 6px 2px;opacity:.85}
 html body .cad-top .cad-seg button.q{font-weight:700;color:var(--acc-txt)}
 html body .cad-top .cad-mode{min-width:max-content}
 html body .cad-top .cad-course{flex-shrink:0!important}
 html body .cad-top .cad-seg{flex:0 1 auto;min-width:96px}
-html body .cad-top .cad-seg.fr{-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 36px),transparent)}
-html body .cad-top .cad-seg.fl{-webkit-mask-image:linear-gradient(to left,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(to left,#000 calc(100% - 36px),transparent)}
-html body .cad-top .cad-seg.fl.fr{-webkit-mask-image:linear-gradient(to right,transparent,#000 36px,#000 calc(100% - 36px),transparent);mask-image:linear-gradient(to right,transparent,#000 36px,#000 calc(100% - 36px),transparent)}
+.nine-box .nine-mvsub{font-size:14px;color:var(--muted);margin:0 0 10px;line-height:1.5}
