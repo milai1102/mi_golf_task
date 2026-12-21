@@ -15,7 +15,7 @@ async def main():
         for i in range(1200):
             await pg.wait_for_timeout(1000)
             if await pg.evaluate("()=>window.__swing.items.filter(x=>!x.whole).every(x=>x.s.tj)"): break
-        info = await pg.evaluate("()=>window.__swing.items.filter(x=>!x.whole).map(x=>({hit:+x.s.keys.hit.toFixed(2),t0:+x.s.t0.toFixed(2),t1:+x.s.t1.toFixed(2),tj:x.s.tj&&{trust:x.s.tj.trust,method:x.s.tj.method,yd:x.s.tj.yd,v:x.s.tj.v,th:x.s.tj.th,az:x.s.tj.az,why:x.s.tj.why,tilt:x.s.tilt}}))")
+        info = await pg.evaluate("()=>window.__swing.items.filter(x=>!x.whole).map(x=>({hit:+x.s.keys.hit.toFixed(2),t0:+x.s.t0.toFixed(2),t1:+x.s.t1.toFixed(2),tj:x.s.tj&&{trust:x.s.tj.trust,method:x.s.tj.method,yd:x.s.tj.yd,v:x.s.tj.v,th:x.s.tj.th,az:x.s.tj.az,why:x.s.tj.why,chip:x.s.tj.chip,sib:x.s.tj.sib||null,tilt:x.s.tilt}}))")
         print("桿數", len(info), "軌跡算完 %.0f 秒" % (time.time() - t0)); [print(json.dumps(x, ensure_ascii=False)) for x in info]
         print("tjOn", await pg.evaluate("()=>window.__swing.tjOn"))
         if "--noexp" in sys.argv or not info:
