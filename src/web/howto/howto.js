@@ -23,10 +23,10 @@ DRAW.howto = (sec, host) => {
     ph.addEventListener("click", () => zoom(src));
     h("span", "ht-tag ht-ont", hero, c.tag);
     const b = h("div", "ht-body", s);
-    h("p", "ht-pain", b, "「" + c.pain + "」");
+    if (c.pain) h("p", "ht-pain", b, "「" + c.pain + "」");
     h("h3", "ht-head", b, c.head);
-    h("p", "ht-solve", b, c.solve);
-    const hi = h("div", "ht-hi", b); h("b", "", hi, "亮點"); h("span", "", hi, c.hi);
+    if (c.solve) h("p", "ht-solve", b, c.solve);
+    if (c.hi) { const hi = h("div", "ht-hi", b); h("b", "", hi, "亮點"); h("span", "", hi, c.hi); }
     const ol = h("ol", "ht-steps", b); (c.steps || []).forEach(t => h("li", "", ol, t));
     if (c.tip) h("p", "ht-tip", b, c.tip);
   });
