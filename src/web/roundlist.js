@@ -55,7 +55,7 @@ DRAW.roundlist = (sec0, host) => {
   const titleBar = r => { const top = h("div", "rpt rpt2"), ti = h("div", "rpti", top); h("span", "d", ti, r.date.slice(5).replace("-", "/")); { const nm = h("span", "n", ti, r.short); if (r.area) h("span", "rarea", nm, " " + r.area); } return top; };
   const draw = () => { list.replaceChildren(); if (pane) pane.replaceChildren(); fbar.replaceChildren(); fbar.hidden = !filt;
     if (filt) { h("span", "", fbar, "只看 " + filt); const x = h("button", "", fbar, "✕"); x.type = "button"; x.setAttribute("aria-label", "取消只看這座球場"); x.addEventListener("click", () => { filt = null; if (/^#c=/.test(location.hash)) history.replaceState(null, "", location.pathname + location.search); draw(); }); if (!rowsNow().length) h("div", "lneed", list, "這座球場還沒有場次"); }
-    const rows = rowsNow(); let month = "";
+    const rows = rowsNow(); let month = ""; if (!filt && typeof RSCHED !== "undefined") RSCHED.section(list, rows.length);
     const pick = (r, c) => { if (WIDE) { list.querySelectorAll(".rcard.on").forEach(x => x.classList.remove("on")); c.classList.add("on"); sel = r; pane.replaceChildren(); const d = detail(r, tabNow, t => { tabNow = t; history.replaceState(null, "", keyOf(r, t)); }); pane.append(titleBar(r), d.row, d.panel); history.replaceState(null, "", keyOf(r, tabNow)); pane.scrollTop = 0; return; }
       if (xR === r) { closeX(); history.replaceState(null, "", location.pathname + location.search); return; } openX(r, c, DEF()); };
     let grp = null; const rowEl = r => { const c = document.createElement("div"); c.className = "rcard rrow"; c.tabIndex = 0; const dv = r.holes.length === 18 ? r.holes.reduce((a, x) => a + x[6] - x[1], 0) : null;
