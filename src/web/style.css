@@ -320,3 +320,9 @@ html body .cad-top .cad-mode{min-width:max-content}
 html body .cad-top .cad-course{flex-shrink:0!important}
 html body .cad-top .cad-seg{flex:0 1 auto;min-width:96px}
 .nine-box .nine-mvsub{font-size:14px;color:var(--muted);margin:0 0 10px;line-height:1.5}
+/* 2026-12-21 第一列重新配重（使用者：礁溪太小、模式鍵太寬，球場才是重點）：模式鍵只佔自己需要的寬度，球場名大字粗體墨色、拿走剩下的寬度（還是只是顯示、沒有框，太長就「…」） */
+html body .cad-top .cad-mode{flex:0 0 auto!important;padding:0 10px!important}
+html body .cad-top .cad-course,html body .cad-top .cad-course.lock{flex:1 1 0!important;min-width:0;max-width:none;justify-content:flex-start;padding:0 4px!important;color:var(--ink)}
+html body .cad-top .cad-course b{font-size:20px;font-weight:800;line-height:1.15}
+html body .cad-top .cad-seg.one{min-width:0}
+@media(max-width:380px){html body .cad-top .cad-mode{padding:0 8px!important}html body .cad-top .cad-course,html body .cad-top .cad-course.lock{padding:0 2px!important}html body .cad-top .cad-course b{font-size:18px}}
