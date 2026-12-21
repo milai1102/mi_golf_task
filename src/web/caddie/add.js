@@ -5,8 +5,8 @@ const RADD = (() => {
   const h = (t, c, p, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; if (p) p.appendChild(e); return e; };
   const p2 = v => String(v).padStart(2, "0"), fmt = d => d.getFullYear() + "-" + p2(d.getMonth() + 1) + "-" + p2(d.getDate());
   const dAdd = n => { const x = new Date(); x.setDate(x.getDate() + n); return fmt(x); }, mdy = d => (+d.slice(5, 7)) + "/" + (+d.slice(8));
-  const days = (par, sel0, onPick) => {
-    const yest = dAdd(-1), sel = sel0 && sel0 <= yest ? sel0 : yest, pb = h("div", "md-post", par); h("b", "md-st", pb, "② 哪一天？");
+  const days = (par, sel0, onPick, no) => {
+    const yest = dAdd(-1), sel = sel0 && sel0 <= yest ? sel0 : yest, pb = h("div", "md-post", par); h("b", "md-st", pb, `${no || "②"} 哪一天？`);
     RCAL.make(pb, { min: sel < dAdd(-365) ? sel : dAdd(-365), max: yest, sel, onPick }); onPick(sel); return pb; };
   /* nn＝「③ 打哪兩區？」選的兩區（"組:第一洞,組:第一洞"，nines.js），reopen.js 用它決定從哪一區開始、寫進 mi-caddie-nine */
   const href = (d, short, nn) => "caddie.html#open=" + encodeURIComponent(d + "|" + short + "|||add" + (nn ? "|" + nn : ""));

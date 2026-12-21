@@ -8,6 +8,7 @@
 import csv, hashlib, math, os
 from .common import ROOT, CFG
 from . import twmap
+_ZH = {"Arnold": "阿諾", "Palmer": "帕瑪", "Mountain": "青山", "Lake": "綠水"}   # 和 caddie.js 的 AREA_ZH 一樣（一個字的東西南北中左右不放，搜尋會撈到一堆）
 
 MODEL_DIR = os.path.join(ROOT, "data/course_model")
 TW_CSV = os.path.join(ROOT, "scripts/course_model/tw_courses.csv")
@@ -89,7 +90,8 @@ def course_index(cad_courses):
         co, tn = (al.get(s, []) + ["", ""])[:2]
         if co and co not in twmap.ZH.values(): co, tn = "", co                       # 第一格不是縣市（缺縣市的列）：當成鄉鎮
         if not co and c and 21.5 < c[0] < 26.5 and 118 < c[1] < 122.5: co = twmap.county_of(c[0], c[1])    # 沒寫縣市就用縣市界判斷
-        out.append({"s": s, "nm": M["name"], "rg": M["region"], "al": al.get(s, []), "co": co, "tn": tn, "z": twmap.zone_of(co) or "國外", "c": [round(c[0], 5), round(c[1], 5)] if c else None, "bb": bb,
+        zl = [_ZH[x["lb"]] for x in L if len(L) > 1 and x["lb"] in _ZH]           # 分區的中文名也搜得到（使用者 2026-12-21：搜「帕瑪」要找到第一）
+        out.append({"s": s, "nm": M["name"], "rg": M["region"], "al": al.get(s, []) + [z for z in zl if z not in al.get(s, [])], "co": co, "tn": tn, "z": twmap.zone_of(co) or "國外", "c": [round(c[0], 5), round(c[1], 5)] if c else None, "bb": bb,
                     "g": M["garmin"], "n": pl[1] if pl else 0, "last": pl[2] if pl else "", "hs": hashlib.sha1(raw).hexdigest()[:10], "sz": len(raw), "L": L, "_o": pl[0] if pl else 999})
     out.sort(key=lambda x: (x["_o"], x["rg"], x["s"]))
     for x in out: x.pop("_o")
