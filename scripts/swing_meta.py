@@ -1,4 +1,4 @@
-"""把錄影頁存出來的影片檔裡寫的資料倒出來：MIsw（每一桿的時間、目標、鏡頭，JSON）和 MIlg（存檔當下的除錯紀錄，文字）。
+"""把錄影頁存出來的影片檔裡寫的資料倒出來：MIsw（每一桿的時間、目標、鏡頭、備註 note，JSON）和 MIlg（存檔當下的除錯紀錄，文字）。
 用法：python3 scripts/swing_meta.py 影片.mp4 [更多影片…] [--log 只印紀錄] [--json 只印 MIsw]
 兩個都寫在 moov/udta 裡（src/web/swing/clip.js 的 mp4Cut）。沒有就寫「沒有」——從 iPhone 相簿再匯出的檔案有沒有留著 udta 還沒有實機確認。"""
 import sys, struct, json
@@ -32,6 +32,8 @@ if __name__ == "__main__":
     for path in a:
         r = find(path); print("==", path)
         if only != "log":
-            print("MIsw:", json.dumps(json.loads(r["MIsw"]), ensure_ascii=False, indent=1) if "MIsw" in r else "沒有")
+            mi = json.loads(r["MIsw"]) if "MIsw" in r else None
+            if mi and mi.get("note"): print("備註：", mi["note"])   # 使用者在回看寫的（2026-12-21）
+            print("MIsw:", json.dumps(mi, ensure_ascii=False, indent=1) if mi is not None else "沒有")
         if only != "json":
             print("MIlg（%d 行）:" % (r["MIlg"].count("\n") + 1) if "MIlg" in r else "MIlg: 沒有"); print(r.get("MIlg", ""))
