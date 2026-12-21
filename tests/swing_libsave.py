@@ -1,7 +1,7 @@
 """暫存區存檔、回看的錄影時間、全段、備註（使用者 2026-12-21）。
     python3 tests/swing_libsave.py 影片.y4m [dark|light] [寬度]     # y4m 同 swing_flow.py；先在專案根目錄開 python3 -m http.server 8765（或設 SWING_PORT）。約 2 分鐘，截圖在 /tmp/swing_libsave_*.png
 檢查：回看上緣寫「12/21 15:32・1:05 第 1 桿」、「全段」從 0 秒播到結尾（不放大、沒有開關、沒有刪除），點 1 回到那一桿；
-全段時滾輪上一直寫「播到哪裡 / 全長」、拖的時候跟著變；存大檔（saveBigMB 設極小）先騰記憶體、存完放回去、手機上按「存到手機」才交；
+全段時刻度上寫時間、影片最下緣一條進度條；存大檔（saveBigMB 設極小）先騰記憶體、存完放回去、手機上按「存到手機」才交；
 備註寫進影片庫、卡片看得到、存出去的 MIsw.note 有；除錯紀錄只有字數；暫存區選兩段 → 存檔 → 原始影片／全部 N 桿：電腦一段一段下載、MIsw 對、卡片變「已存」；沒選就按寫「先點選要存的影片」。"""
 import asyncio, sys, os, re, json
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "scripts"))
@@ -12,7 +12,7 @@ URL = "http://localhost:%s/reports/swing.html" % os.environ.get("SWING_PORT", "8
 def check(name, cond, extra=""):
     print(("  OK  " if cond else "  XX  ") + name + ("" if cond else f"  → {extra}"))
     if not cond: fails.append(name)
-TL = "()=>{const e=document.querySelector('.sw-atime'),s=document.querySelector('.sw-stage');if(!e)return {vis:false};const r=e.getBoundingClientRect(),R=s.getBoundingClientRect(),j=s.querySelector('.sw-jog').getBoundingClientRect(),vis=getComputedStyle(e).display!=='none',ov=[...s.querySelectorAll('.sw-step,.sw-acts button,.sw-keys button,.sw-msg')].filter(x=>getComputedStyle(x).display!=='none'&&!x.hidden).map(x=>x.getBoundingClientRect()).filter(b=>b.width>0&&!(b.right<=r.left||b.left>=r.right||b.bottom<=r.top||b.top>=r.bottom)).length,c=getComputedStyle(e);return {t:e.textContent,vis,in:r.left>=R.left-0.5&&r.right<=R.right+0.5,above:r.bottom<=j.top+2&&r.bottom>=j.top-24,ov,tlab:!!s.querySelector('.sw-tlab.on'),chip:(document.querySelector('.sw-lwhole small')||{}).textContent,cx:Math.round((r.left+r.right)/2-(j.left+j.right)/2),fs:c.fontSize,col:c.color,bg:c.backgroundColor}}"
+TL = "()=>{const s=document.querySelector('.sw-stage'),v=s.querySelector('video'),j=s.querySelector('.sw-jog').getBoundingClientRect(),R=s.getBoundingClientRect(),vis=e=>e&&getComputedStyle(e).display!=='none',lab=[...s.querySelectorAll('.sw-tmk')].map(e=>({t:e.textContent,r:e.getBoundingClientRect()})).filter(o=>o.r.right>j.left&&o.r.left<j.right),bar=s.querySelector('.sw-abar'),br=bar&&bar.getBoundingClientRect(),fill=bar&&bar.firstChild.getBoundingClientRect(),others=[...s.querySelectorAll('.sw-step,.sw-acts button,.sw-keys button,.sw-msg')].filter(x=>getComputedStyle(x).display!=='none'&&!x.hidden).map(x=>x.getBoundingClientRect()).filter(b=>b.width>0),hit=a=>others.filter(b=>!(b.right<=a.left||b.left>=a.right||b.bottom<=a.top||b.top>=a.bottom)).length,xs=lab.map(o=>(o.r.left+o.r.right)/2);let gap=1e9;for(let i=1;i<xs.length;i++)gap=Math.min(gap,xs[i]-xs[i-1]);return {labs:lab.map(o=>o.t),x0:xs.length?Math.round(xs[0]):null,gap:Math.round(gap),inJog:lab.every(o=>o.r.top>=j.top-0.5&&o.r.bottom<=j.bottom+0.5),labHit:lab.reduce((n,o)=>n+hit(o.r),0),bar:vis(bar),barBottom:br?Math.round(R.bottom-br.bottom):null,barW:br?Math.round(br.width-R.width):null,barHit:br&&vis(bar)?hit(br):0,frac:br&&vis(bar)&&br.width?+(fill.width/br.width).toFixed(3):null,pos:+(v.currentTime/v.duration).toFixed(3),pill:!!s.querySelector('.sw-atime'),tlab:!!s.querySelector('.sw-tlab.on'),fs:lab.length?getComputedStyle(s.querySelector('.sw-tmk')).fontSize:null}}"
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(args=["--autoplay-policy=no-user-gesture-required", "--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream", "--use-file-for-fake-video-capture=" + Y4M])
@@ -54,17 +54,19 @@ async def main():
             await pg.screenshot(path=O + "whole.png")
             tape = await pg.evaluate("()=>{const v=document.querySelector('.sw-stage video');v.pause();v.currentTime=v.duration-0.3;return new Promise(r=>setTimeout(()=>r({ct:v.currentTime,dur:v.duration}),700))}")
             check("全段：可以停在影片最後（整段都在範圍裡）", tape["ct"] > tape["dur"] - 1, tape)
-            # 全段的時間「0:11 / 0:12」：滾輪正上方、對著指針、拖的時候跟著變（2026-12-21）
+            # 全段：刻度上寫時間、影片最下緣一條細的進度條（2026-12-21 使用者：浮在上面跳動的「0:10 / 0:12」不是主流的做法）
+            await pg.evaluate("()=>{const v=document.querySelector('.sw-stage video');v.pause();v.currentTime=v.duration*0.55;return new Promise(r=>setTimeout(r,700))}")
             jb = await pg.locator(".sw-stage .sw-jog").bounding_box(); y = jb["y"] + jb["height"] / 2; x0 = jb["x"] + jb["width"] / 2
-            await pg.mouse.move(x0, y); await pg.mouse.down(); await pg.mouse.move(x0 + 30, y, steps=3); await pg.mouse.move(x0 + 150, y, steps=8); await pg.wait_for_timeout(250)
-            d1 = await pg.evaluate(TL); await pg.mouse.up(); await pg.wait_for_timeout(900); d2 = await pg.evaluate(TL)
-            fm = lambda t: "%d:%02d" % (int(t) // 60, int(t) % 60); rx = r"^\d+:\d\d / \d+:\d\d$"
-            check("全段：滾輪上面寫「播到哪裡 / 全長」、拖的時候跟著變（%s → %s）、在影片裡、對著指針、不蓋 ‹ › 和其他鍵、不另外跳中間的秒數" % (d1.get("t"), d2.get("t")), d1["vis"] and d2["vis"] and re.match(rx, d1["t"] or "") and d1["t"].endswith(" / " + d1["chip"]) and d1["t"].split(" / ")[0] < d1["chip"] and d1["in"] and d1["above"] and abs(d1["cx"]) <= 2 and d1["ov"] == 0 and not d1["tlab"] and d2["t"] == d1["t"], (d1, d2))
+            await pg.mouse.move(x0, y); await pg.mouse.down(); await pg.mouse.move(x0 + 20, y, steps=2); await pg.wait_for_timeout(150); d0 = await pg.evaluate(TL)
+            await pg.mouse.move(x0 + 140, y, steps=8); await pg.wait_for_timeout(250); d1 = await pg.evaluate(TL); await pg.screenshot(path=O + "whole_drag.png")
+            await pg.mouse.up(); await pg.wait_for_timeout(900); d2 = await pg.evaluate(TL)
+            rx = r"^\d+:\d\d$"; okd = lambda d, z=True: len(d["labs"]) >= 2 and all(re.match(rx, t) for t in d["labs"]) and d["labs"] == sorted(d["labs"]) and d["gap"] >= 80 and d["inJog"] and d["labHit"] == 0 and d["bar"] and d["barBottom"] == 0 and abs(d["barW"]) <= 1 and d["barHit"] == 0 and d["frac"] is not None and (abs(d["frac"] - d["pos"]) < 0.03 or not z) and not d["pill"] and not d["tlab"]
+            check("全段：刻度上寫時間（%s，間隔 %s px、%s）、跟著滾輪走、最下緣進度條＝整段播到哪裡（%.0f%%）、沒有浮動的時間、不蓋 ‹ › 和其他鍵" % ("、".join(d1["labs"]), d1["gap"], d1["fs"], (d1["frac"] or 0) * 100), okd(d1, False) and d1["frac"] < d0["frac"] and okd(d2) and d1["x0"] != d0["x0"] and 0.3 < d2["pos"] < 0.7, (d0, d1, d2))
             await pg.screenshot(path=O + "whole_time.png")
             await pg.locator(".sw-list button").first.click(); await pg.wait_for_timeout(1200)
             st2 = await pg.evaluate("()=>({all:!!window.__swing.allSeg,on:document.querySelector('.sw-list button').classList.contains('on'),w:document.querySelector('.sw-lwhole').classList.contains('on'),t:document.querySelector('.sw-shotbar').textContent})")
             check("再點 1：回到第 1 桿", not st2["all"] and st2["on"] and not st2["w"] and "第 1 桿" in st2["t"], st2)
-            d3 = await pg.evaluate(TL); check("一般的一桿不寫時間", not d3["vis"], d3)
+            d3 = await pg.evaluate(TL); check("一般的一桿：刻度不寫時間、沒有進度條", not d3["labs"] and not d3["bar"], d3)
         else: print("  （第一段沒有揮桿，「全段」不出現）"); check("沒有揮桿的那一段沒有「全段」", await pg.locator(".sw-lwhole").count() == 0)
         # 回看 → 存檔 → 原始影片：MIsw 有 note；門檻設成極小＝當成大檔，先騰記憶體（停背景軌跡、放掉影片的解碼），存完放回去（2026-12-21）
         await pg.evaluate("()=>{SWING.CFG.saveBigMB=0.0001;window.__lg0=(window.__swing.dbg||[]).length}")

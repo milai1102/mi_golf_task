@@ -652,7 +652,10 @@
 /* 回看的狀態訊息（算軌跡中…、載入骨架…）疊在影片左下、滾輪上面，不佔下面的版面（2026-12-21：原本在清單上面，把「全段／1」推到工具列底下） */
 .sw-stage>.sw-msg{position:absolute;left:8px;bottom:56px;z-index:4;max-width:calc(100% - 100px);padding:6px 10px;border-radius:var(--r);background:rgba(21,128,61,.92);color:#fff;font-size:13px;font-weight:700;line-height:1.35;pointer-events:none;box-shadow:0 1px 4px rgba(0,0,0,.3)}
 .sw-stage.x-menu>.sw-msg,.sw-stage.x-full>.sw-msg{display:none!important}
-/* 「全段」播到哪裡「0:42 / 1:58」：滾輪正上方、對著指針（2026-12-21）；影片上一律深底白字，淺色、深色模式都一樣看得清楚 */
-.sw-stage .sw-atime{position:absolute;left:50%;bottom:52px;z-index:3;transform:translateX(-50%);padding:4px 12px;border-radius:var(--r);background:rgba(0,0,0,.6);color:#fff;font-size:16px;font-weight:800;line-height:1.25;font-variant-numeric:tabular-nums;white-space:nowrap;pointer-events:none;box-shadow:0 1px 3px rgba(0,0,0,.3)}
-.sw-stage.sw-drag .sw-atime{background:rgba(0,0,0,.78)}
-.sw-stage.x-full .sw-atime,.sw-stage.x-menu .sw-atime,.sw-stage.x-ov .sw-atime{display:none!important}
+/* 「全段」：刻度上寫時間、影片最下緣一條細的進度條（2026-12-21）。字和條都疊在影片上，淺色、深色模式一樣（白字＋深色陰影）；不吃點按，滾輪照樣拖 */
+.sw-tmk{position:absolute;top:3px;transform:translateX(-50%);color:#fff;font-size:12.5px;font-weight:700;line-height:1;font-style:normal;font-variant-numeric:tabular-nums;white-space:nowrap;text-shadow:0 1px 2px rgba(0,0,0,.85),0 0 3px rgba(0,0,0,.6);pointer-events:none}
+.sw-tmk::after{content:"";position:absolute;left:50%;top:16px;width:2px;height:23px;margin-left:-1px;background:#fff}
+.sw-stage.allseg .sw-tape{background-image:linear-gradient(90deg,var(--muted) 0 1px,transparent 1px);background-size:6px 12px;background-position:0 calc(100% - 4px)}
+.sw-stage .sw-abar{position:absolute;left:0;right:0;bottom:0;z-index:3;height:4px;background:rgba(255,255,255,.28);pointer-events:none;overflow:hidden}
+.sw-stage .sw-abar i{display:block;height:100%;width:0;background:var(--acc)}
+.sw-stage.x-full .sw-abar,.sw-stage.x-menu .sw-abar,.sw-stage.x-ov .sw-abar{display:none!important}
