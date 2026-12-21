@@ -30,6 +30,7 @@ const SWING = (() => {
     endPose: { drop: 0.6, walk: 0.35, flip: 0.15, pad: 0.3, min: 2.5 },   /* 全揮桿的片段結尾跟著姿勢（使用者 2026-12-17，#344：人都轉過來了片段還沒結束）：收桿之後雙手放到肩膀下 drop 個軀幹長、兩腳左右移 walk 個軀幹長（走開）、兩肩左右換邊 flip 以上（轉身），最早的那一個再留 pad 秒，至少到擊球後 min 秒、最多 postHit；軌跡算出來之後再延到落地（traj_ui.js）。false＝照舊固定 postHit */
     tjPri: { rho: [0.37, 0.42, 0.49, 0.61, 0.70], v: [38, 44, 47, 55, 60], th: [26, 21, 17, 13, 12], sv: 6, sth: 4.5, detMin: 0.3, vMax: 1.2 },   /* 軌跡的球桿常態（2026-12-17，docs/2026-12/2026-12-17_地平線與球速.md）：球離兩腳中間多遠÷站姿高度（rho，切球近、一號木遠）→ 一般球友這種球桿的初速 v（m/s）、起飛角 th（度）。只看到出手一秒的球，快又低、慢又高一樣配得上：把初速改 0.75、1.3 倍重配誤差幾乎不變（det < detMin），或量到的比常態快 vMax 倍以上（一號木常態 55–60 m/s，量到 70 以上多半是快又低的錯解），初速就固定在這裡、只配起飛角和方向，標「線索少」。不是哪一個人的數字 */
     postChip: 1.8,   /* 切球的片段擊球後幾秒結束（2026-12-13 使用者 17:14：切球很快落地，留短一點） */
+    postChipMax: 4.0,   /* 切球算出軌跡、有落地時，片段最多延到擊球後幾秒（使用者 2026-12-21：30 碼的切球球還在空中片段就停了）：延到落地後 0.3 秒（traj_ui.js 的 SWING.tjEnd），不超過下一桿的開頭和影片結尾；沒有軌跡（室內、沒有球）照舊 postChip */
     pre: 0.5,        /* 上桿特別慢時，至少留起桿前幾秒 */
     preMax: 2,       /* 站姿最多往前留幾秒 */
     post: 0.5,       /* 收桿特別晚時，至少留收桿後幾秒 */
@@ -201,6 +202,7 @@ const SWING = (() => {
       if (ev == null) return; const t1 = Math.min(o.t1, Math.max(ev + EP.pad, hit + EP.min)); if (t1 < o.t1 - 0.01) { o.t1End = o.t1; o.t1 = t1; o.endBy = by; } });
     out.sort((p, q) => p.t0 - q.t0);
     for (let i = 0; i + 1 < out.length; i++) if (out[i].t1 > out[i + 1].t0) out[i].t1 = Math.max(out[i].keys.fin + 0.2, out[i + 1].t0);
+    /* 切球也一樣：最多延到擊球後 postChipMax 秒（2026-12-21） */ if (C.postChipMax) out.forEach(o => { if (!o.chip || !o.keys || o.t1End) return; const e = dur ? Math.min(dur, o.keys.hit + C.postChipMax) : o.keys.hit + C.postChipMax; if (e > o.t1 + 0.01) o.t1End = e; });
     /* 軌跡算出來之後最多延到哪裡（原本固定的結尾，不超過下一桿的開頭） */ out.forEach((o, i) => { if (o.t1End) o.t1Max = Math.max(o.t1, Math.min(o.t1End, out[i + 1] ? out[i + 1].t0 : 1e9)); });
     return { swings: out, rejected, grid: G };
   };
