@@ -67,7 +67,7 @@ async def main():
         mdw = lambda d: md(d) + " " + "日一二三四五六"[(datetime.date.fromisoformat(d).weekday() + 1) % 7]
         exp9 = mdw(d9)
         check("面板：預選上場前規劃、下面緊接「① 去哪一座？」「② 哪一天？」", g[0] == "view" and g[1] and g[2] and g[6] == ["① 去哪一座？", "② 哪一天？"], g)
-        check("日期：月曆（今天以前不能選）＋「不排日期」，預選那一天", g[3] == ["不排日期"] and g[4] == d9 and g[5] and g[7], g)
+        check("日期：月曆（今天以前不能選）＋「不排日期」，預選那一天", g[3] == ["不指定日期"] and g[4] == d9 and g[5] and g[7], g)
         await pg.screenshot(path=O + "panel.png")
         await pg.click(".cad-sheet .md-pick[data-k=live]"); await pg.wait_for_timeout(150)
         check("選上場記錄：日期收起來", await pg.evaluate("()=>document.querySelector('.cad-sheet .rs-pick').hidden"))
@@ -86,7 +86,7 @@ async def main():
         check("選「不排日期」確認：加進名單（不排日期），左上角「上場前規劃」", ["揚昇", None] in s and m == "上場前規劃", (s, m))
         # 再開：預選不排日期；改成週末第一天 → 那一筆改日期（還是一筆）
         await pg.click(".cad-mode"); await pg.wait_for_selector(".cad-sheet .rs-pick"); await pg.wait_for_timeout(200)
-        check("再開：預選「不排日期」", (await pg.inner_text(".cad-sheet .rs-pick .md-d.on")).strip() == "不排日期")
+        check("再開：預選「不排日期」", (await pg.inner_text(".cad-sheet .rs-pick .md-d.on")).strip() == "不指定日期")
         await calpick(pg, wk[0]); await pg.click(".cad-sheet .finbar .ok"); await pg.wait_for_timeout(500)
         s = await pg.evaluate(SNAP); m = (await pg.inner_text(".cad-mode")).split()
         check("改成週末：同一筆改日期、左上角「上場前規劃 M/D」", [e for e in s if e[0] == "揚昇"] == [["揚昇", wk[0]]] and m == ["上場前規劃", md(wk[0])], (s, m))

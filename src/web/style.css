@@ -300,3 +300,5 @@ html body .ptabs a,html body .rsub a{font-size:16px;font-weight:700}html body .p
 .mdbox .md-sub .md-days{margin-top:8px}
 .cad-sheet .mdbox .md-st,.cad-sheet .mdbox .md-post>b.md-st{font-size:16px;font-weight:800}
 .cad-top .cad-mode.rs-two b::after{content:none}
+/* 上場前規劃「② 哪一天？」：「不指定日期」放在月曆上面（使用者 2026-12-21：放在月曆下面要捲才看得到） */
+.cad-sheet .rs-pick .rs-nd{margin:6px 0 8px}

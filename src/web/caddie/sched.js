@@ -27,11 +27,11 @@ const RSCHED = (() => {
   const drop = (c, d) => { save(list().filter(e => !(e.c === c && e.d === d))); };
   const label = c => { const e = entryOf(c); return e && e.d ? md(e.d) : null; };
   const weekend = () => { const out = []; for (let k = 1; out.length < 2 && k < 10; k++) { const x = new Date(); x.setDate(x.getDate() + k); if (x.getDay() === 6 || x.getDay() === 0) out.push(fmt(x)); } return out; };
-  /* ① 桿弟「這一場要做什麼？」裡「上場前規劃」下面的「② 哪一天？」：月曆（cal.js，今天以後；有排球場的那一天下面一個藍點）＋「不排日期」。回傳 { el, commit, st }：commit() 在按「確認」時呼叫，沒選任何一天就什麼都不做；st()＝現在選的（換球場回來時照舊，undefined＝沒動過） */
+  /* ① 桿弟「這一場要做什麼？」裡「上場前規劃」下面的「② 哪一天？」：「不指定日期」（在月曆上面）＋月曆（cal.js，今天以後；有排球場的那一天下面一個藍點）。回傳 { el, commit, st }：commit() 在按「確認」時呼叫，沒選任何一天就什麼都不做；st()＝現在選的（換球場回來時照舊，undefined＝沒動過） */
   const chips = (par, c, onChange, keep) => { const el = h("div", "rs-pick", par); let e0 = entryOf(c), sel = keep !== undefined ? keep : e0 ? (e0.d || "none") : undefined, tch = keep !== undefined;
     const draw = () => { el.replaceChildren(); h("b", "md-st", el, "② 哪一天？"); const days = new Set(list().filter(e => e.d).map(e => e.d));
+      const r = h("div", "md-days rs-nd", el), nb = h("button", "md-d" + (sel === "none" ? " on" : ""), r, "不指定日期"); nb.type = "button"; nb.addEventListener("click", () => { sel = "none"; tch = true; draw(); });
       RCAL.make(el, { min: todayS(), sel: isDay(sel) ? sel : null, dot: d => days.has(d), onPick: d => { sel = d; tch = true; draw(); } });
-      const r = h("div", "md-days", el), nb = h("button", "md-d" + (sel === "none" ? " on" : ""), r, "不排日期"); nb.type = "button"; nb.addEventListener("click", () => { sel = "none"; tch = true; draw(); });
       if (!e0) return; const rm = h("div", "rs-rm", el), nm = c + (e0.d ? " " + md(e0.d) : ""), link = h("button", "rs-rml", rm, "從行事曆拿掉"); link.type = "button";
       link.addEventListener("click", () => { rm.replaceChildren(); h("span", "", rm, `拿掉 ${nm}？`); const y = h("button", "rs-rmy", rm, "拿掉"), n = h("button", "rs-rmn", rm, "取消"); y.type = n.type = "button"; n.addEventListener("click", draw);
         y.addEventListener("click", () => { drop(c, e0.d); e0 = null; sel = undefined; tch = false; draw(); if (onChange) onChange(`已從行事曆拿掉 ${nm}`); }); }); };
