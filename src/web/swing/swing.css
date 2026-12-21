@@ -618,3 +618,7 @@
 .sw-lbar button.sw-ldl svg{width:26px;height:26px}
 .sw-lbar button.sw-ldl.sure span{font-size:13px;white-space:normal;text-align:center;line-height:1.15}
 @media (min-width:760px){.sw-lbar button.sw-ldl{left:auto;width:88px;transform:none}}
+/* 暫存區的返回、刪除（使用者 2026-12-21）：返回反色實心（同 style.css .bksq）；刪除一律實心紅、不變淡，沒選就按冒一行「先點選要刪的影片」 */
+.sw-lbar button.bksq{background:var(--bk-bg);color:var(--bk-ink);border:0!important;border-radius:22px;box-shadow:var(--bk-sh)}
+.sw-lbar button.sw-ldl,.sw-lbar button.sw-ldl:disabled,.sw-lbar button.sw-ldl.none{opacity:1;background:#dc2626;color:#fff;border-radius:22px;box-shadow:var(--bk-sh)}
+.sw-lbar button.sw-ldl.sure{background:#991b1b}
