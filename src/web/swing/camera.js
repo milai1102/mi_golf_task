@@ -25,7 +25,7 @@
     bigBtn(go, "sw-pick sw-pcam", ICO.cam, "開相機錄", "架好手機，錄完自動找出每一桿").addEventListener("click", () => { TILT.ask(); camera(); });
     bigBtn(go, "sw-pick need", ICO.pick, "選影片", "從相簿選錄好的揮桿影片").addEventListener("click", () => pick());
     /* 第三顆：瀏覽影片（使用者 2026-12-15：隔天打開也要看得到昨天錄的）＝相機左下角進去的同一頁 */ { const b = bigBtn(go, "sw-pick need sw-plib", ICO.lib, "暫存區", "錄好的影片先放這裡，點開再存到相簿"); b.addEventListener("click", () => libShow("home")); LIB.list().then(a => { const sm = b.querySelector("small"); if (sm && a.length) sm.textContent = `${a.length} 段` + (a.some(x => !x.saved) ? `・${a.filter(x => !x.saved).length} 段還沒存到相簿` : ""); }).catch(() => {}); }
-    /* 不上傳的說明緊接在兩顆大按鍵下面，一進來就看得到（使用者 2026-12-11 22:27） */ h("p", "sw-note", go, "影片只在這台裝置上分析，不會上傳"); { const d = h("button", "sw-demo-a", go); d.type = "button"; h("span", "", d, "▶"); d.appendChild(document.createTextNode("看範例影片")); d.addEventListener("click", demoShow); }
+    /* 不上傳的說明緊接在兩顆大按鍵下面，一進來就看得到（使用者 2026-12-11 22:27） */ /* 第四顆：範例影片（使用者 2026-12-21：做成和上面一樣的大鍵，當第四個功能） */ { const d = bigBtn(go, "sw-pick need sw-pdemo", '<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M10 8.5l5.5 3.5-5.5 3.5z"/></svg>', "範例影片", "看錄完能剪出什麼：5 桿、軌跡、距離"); d.addEventListener("click", demoShow); } h("p", "sw-note", go, "影片只在這台裝置上分析，不會上傳");
     const aux = h("div", "sw-aux", box);
     /* 從回看按「主畫面」回來：剛才那一段還在，可以直接回去；選了新的影片或錄了新的才換掉 */
     /* 「回到剛才的影片」拿掉（使用者 2026-12-16：有影片庫和瀏覽影片之後用不到）；選了新的影片或錄了新的就整個換掉 */
