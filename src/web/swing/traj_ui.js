@@ -80,7 +80,7 @@
     /* 一次只算一桿，排隊。偷時間（使用者 2026-12-15：按下去才開始算怎麼加速都很喘）：進回看之後就在背景一桿一桿先算好（正在看的那一桿先），
        按「軌跡」時算好的直接出來，還沒算到的才等。alive() 回傳 false（離開回看）就停 */
     let chain = Promise.resolve(); const ensure = (V, S, say) => { if (S.tj) return Promise.resolve(S.tjMsg || ""); if (!S.tjP) S.tjP = chain = chain.then(() => S.tj ? S.tjMsg || "" : run(V, S, say || (() => {}))).then(m => { S.tjP = null; S.tjMsg = m; return m; }, e => { S.tjP = null; S.tj = S.tj || { why: "計算出錯" }; dlog("軌跡出錯", String(e && (e.stack || e.message) || e).slice(0, 300)); return S.tjMsg = "軌跡出錯"; }); return S.tjP; };
-    const auto = async (V, list, alive, onOne) => { const t0 = performance.now(); let n = 0; for (const S of list) { if (!alive() || document.hidden) break; if (S.tj || !S.keys) continue; await ensure(V, S); n++; sib(list); if (alive() && onOne) onOne(S); await sleep(150); } if (n) dlog("軌跡先算好", { n, ms: Math.round(performance.now() - t0) }); };
+    const auto = async (V, list, alive, onOne) => { const t0 = performance.now(); let n = 0; for (const S of list) { if (!alive() || document.hidden || ST.tjHold) break; if (S.tj || !S.keys) continue; await ensure(V, S); n++; sib(list); if (alive() && onOne) onOne(S); await sleep(150); } if (n) dlog("軌跡先算好", { n, ms: Math.round(performance.now() - t0) }); };
     /* 備用算法（使用者 2026-12-15：知道不合理就換一個算法，讓它只是誤差大、不是離譜）：線索少（prior）的那一桿，球速和同一段影片裡「量到的」幾桿差四成以上，
        就不信站姿推的常態，改用那幾桿的中位數（同一段影片多半是同一支桿）；線只畫量到的那一段 */
     const med = L => { const v = L.slice().sort((x, y) => x - y); return v.length % 2 ? v[v.length >> 1] : (v[v.length / 2 - 1] + v[v.length / 2]) / 2; };
