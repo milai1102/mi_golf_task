@@ -19,12 +19,19 @@ ok("站姿一開始就不見（站姿 0.03 秒）", run(t => (t < 10.03 ? [[105,
   ok("切球：暗的小點不見、亮的球都在 → 不算", SWING.hitJudge(F, ts, W, H, gx, gy, hb, { addr: 10, feet: [30, 170], last: true }).ok, false); }
 { const F = [], ts = []; for (let t = 9.9; t <= 11.9; t += 1 / 15) { F.push(frame(t < 10.6 ? [[105, 112], [150, 120]] : [[150, 120]])); ts.push(t); }
   const rF = SWING.hitJudge(F, ts, W, H, gx, gy, hb, { addr: 10, feet: [30, 900], last: true, full: true, hit: 10.6 }); ok("全揮桿：球堆最亮的一直在，但腳前的球在擊球時不見 → 打到", rF.ok, true); }
+{ const F = [], ts = []; for (let t = 9.9; t <= 11.9; t += 1 / 15) { F.push(frame([[105, 112]])); ts.push(t); } const r = SWING.hitJudge(F, ts, W, H, gx, gy, hb, { addr: 10, feet: [30, 900], last: true, full: true, hit: 10.6 }); ok("全揮桿：腳前很亮的球一直在 → 確定空揮（sure）", r.sure, 1); }
+{ const F = [], ts = []; for (let t = 9.9; t <= 11.9; t += 1 / 15) { const g = frame([[105, 112]]); if (t < 10.6) for (let y = 126; y <= 134; y++) for (let x = 116; x <= 124; x++) g[y * W + x] = 140; F.push(g); ts.push(t); } const r = SWING.hitJudge(F, ts, W, H, gx, gy, hb, { addr: 10, feet: [30, 900], last: true, full: true, hit: 10.6 }); ok("全揮桿：亮的一直在、暗的在擊球時不見 → 不確定", !!r.sure, false); }
+{ const F = [], ts = []; for (let t = 9.9; t <= 12.5; t += 1 / 15) { F.push(frame(t < 11.5 ? [[105, 112]] : [])); ts.push(t); } const r = SWING.hitJudge(F, ts, W, H, gx, gy, hb, { addr: 10, feet: [30, 900], last: true, full: true, hit: 10.6 }); ok("全揮桿：擊球 0.9 秒後才不見（走過去擋住）→ 確定空揮", r.sure, 1); }
 ok("切球：擊球 1 秒以後才不見（撥球）", SWING.hitJudge(...(() => { const F = [], ts = []; for (let t = 9.9; t <= 12.5; t += 1 / 15) { F.push(frame(t < 11.4 ? [[105, 112]] : [])); ts.push(t); } return [F, ts]; })(), W, H, gx, gy, hb, { addr: 10, feet: [30, 170], last: true, hit: 10.2 }).ok, false);
 /* 先空揮再打：兩桿切球（空揮 10.0、真的 10.6），兩桿看到的都是 10.6 球不見 → 只留一桿、擊球在 10.6 */
 (async () => { const mk = (hit, top) => ({ chip: true, t0: hit - 1.8, t1: hit + 1.8, keys: { addr: hit - 0.7, take: hit - 0.5, top, hit, fin: hit + 0.4 } }), A = mk(10.0, 9.8), B = mk(10.62, 10.4), D = { swings: [A, B], rejected: [] };
   const P = await SWING.hitPost(D, S => ({ ok: true, td: 10.6 }), { dur: 30 });
   ok("先空揮再打：只留一桿", D.swings.length, 1); ok("先空揮再打：留下擊球最接近球不見的那一桿", Math.abs(D.swings[0].keys.hit - 10.6) < 0.05, true); ok("先空揮再打：寫進 rejected", /同一桿/.test(D.rejected[0] && D.rejected[0].why), true);
   const C = mk(20.0, 19.8), D2 = { swings: [C], rejected: [] }; await SWING.hitPost(D2, S => ({ ok: true, td: 20.65 }), { dur: 30 }); ok("空揮那一下抓到的一桿移到真的擊球", D2.swings[0].keys.hit, 20.65);
+  const mf = hit => ({ t0: hit - 1.8, t1: hit + 3, keys: { addr: hit - 1, take: hit - 0.8, top: hit - 0.3, hit, fin: hit + 0.8 } }), at = [0.5, 0.8, 0.3];
+  const D3 = { swings: [mf(7), mf(14), mf(21)], rejected: [] }; await SWING.hitPost(D3, S => ({ ok: false, why: "一直在", stay: 1, sure: 1, c: 72, at }), { dur: 25 }); ok("只有空揮的影片（三桿都確定空揮）→ 0 桿", D3.swings.length, 0);
+  const D4 = { swings: [mf(7), mf(14), mf(21)], rejected: [] }; await SWING.hitPost(D4, S => S.keys.hit === 14 ? { ok: true, td: 14, at } : { ok: false, why: "一直在", stay: 1, sure: S.keys.hit === 7 ? 1 : 0, c: S.keys.hit === 7 ? 72 : 45, at }, { dur: 25 }); ok("確定空揮拿掉、打到的留著、後面沒有確認的不確定那一桿留著", D4.swings.map(S => S.keys.hit).join(","), "14,21");
+  const D5 = { swings: [mf(7), mf(50)], rejected: [] }; await SWING.hitPost(D5, S => ({ ok: false, why: "一直在", stay: 1, sure: 0, c: 50, at }), { dur: 60 }); ok("不確定的空揮、後面沒有打到的 → 都留著", D5.swings.length, 2);
   console.log(bad ? `${bad} 項不對` : "全部對"); process.exit(bad ? 1 : 0); })();
 const q = (v, yd, d) => ({ speed: v, carry_yd: yd, pts: [[0.05, 100 + d * 500, 100]], inl: [1] });
 ok("軌跡：正常的切球", SWING.tjOdd(q(15, 25, 0.1), [100, 100], 500), null);
