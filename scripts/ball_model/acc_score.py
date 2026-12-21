@@ -5,11 +5,13 @@
 找到率＝Σmin(切到, 答案)/Σ答案（漏切，比較嚴重），切對率＝Σmin(切到, 答案)/Σ切到（假切，使用者可以刪）。
 給兩次以上的結果時，多一欄「每次一樣」：每一段各次的桿數一樣、擊球時間差都在 0.1 秒內。
 **空揮不算一桿**（使用者 2026-12-18：空揮不切才算對）：counts.json 的 n 只算打到球的；data/swing/truth/swings.json 記了空揮時間（practice）的影片，
-切到的擊球時間離空揮 1 秒內的那一桿算假切（不拿來抵答案），所以「切了空揮、漏了真的那一桿」不會被當成對。"""
+切到的擊球時間離空揮 1 秒內（而且比離 hits 裡真的擊球還近）的那一桿算假切（不拿來抵答案），所以「切了空揮、漏了真的那一桿」不會被當成對。"""
 import collections, json, os, sys
 
 T = json.load(open("data/swing/truth/counts.json"))
-PR = {k: v.get("practice") or [] for k, v in json.load(open("data/swing/truth/swings.json")).items()}
+SW = json.load(open("data/swing/truth/swings.json"))
+PR = {k: v.get("practice") or [] for k, v in SW.items()}
+HT = {k: v.get("hits") or [] for k, v in SW.items()}
 runs = sys.argv[1:]
 R = []
 for d in runs:
@@ -36,7 +38,9 @@ for k, v in T.items():
         row += f"{c:>5}{(j or {}).get('sec', 0):>5}"
     j0 = R[0].get(k)
     c0 = len(j0["swings"]) if j0 else 0
-    pz = sum(1 for s in (j0 or {}).get("swings", []) if any(abs(s["hit"] - p) <= 1.0 for p in PR.get(k, [])))  # 切到空揮
+    # 切到空揮：離空揮 1 秒內、而且比離任何一個真的擊球還近（2026-12-21：切球先空揮 0.5 秒再打，切到真的那一下不能算成空揮）
+    near = lambda t, L: min((abs(t - p) for p in L), default=9)
+    pz = sum(1 for s in (j0 or {}).get("swings", []) if near(s["hit"], PR.get(k, [])) <= 1.0 and near(s["hit"], PR.get(k, [])) < near(s["hit"], HT.get(k, [])))
     ok0 = min(c0 - pz, n)
     if pz: row += f"  （切到空揮 {pz}）"
     tot += n; hit += ok0; over += c0 - ok0
