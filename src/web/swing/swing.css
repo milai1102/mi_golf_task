@@ -678,3 +678,4 @@
 .sw-lhd>b{white-space:nowrap}
 .sw-lhd .sw-lcnt{font-size:14px;font-weight:600;color:var(--ink2);margin-left:2px}
 .sw-lhd .sw-lrule.warn{font-weight:800}
+.sw-lib .sw-lfoot{margin:16px 0 0;text-align:center;font-size:14px;font-weight:700;line-height:1.4;color:var(--down)}
