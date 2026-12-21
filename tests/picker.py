@@ -22,7 +22,7 @@ async def main():
         pg.on("pageerror", lambda e: errs.append(str(e))); pg.on("request", lambda r: reqs.append(r.url))
         await pg.goto(URL); await pg.evaluate("()=>{localStorage.clear();localStorage.__cad_noask=1;localStorage.setItem('mi-theme-cad','"+SCH+"')}"); await pg.reload(); await pg.wait_for_timeout(1500)
         async def openpick():
-            await __import__("cadlib").open_course(pg); await pg.click(".cad-sheet .cname"); await pg.wait_for_timeout(700)   # 2026-12-21 起球場在「這一場要做什麼？」的「換球場 ›」
+            await __import__("cadlib").open_course(pg); await pg.wait_for_timeout(700)   # 2026-12-21 起球場在「這一場要做什麼？」的「換球場 ›」
         await openpick()
         check("全台每一座都在名單裡", await pg.evaluate(ROWS) == len(CM), await pg.evaluate(ROWS))
         check("沒有定位：名單標題寫「全部・北到南」", "北到南" in await pg.inner_text(".cpk-list h4"))
@@ -69,10 +69,8 @@ async def main():
         await pg.fill(".cpk-q", TY2["s"]); await pg.wait_for_timeout(400)
         await pg.evaluate("s=>document.querySelector(`.tw-map .pn[data-s=\"${s}\"]`).dispatchEvent(new MouseEvent('click',{bubbles:true}))", TY2["s"]); await pg.wait_for_timeout(400)
         await pg.click(".cpk-card .cc-go"); await pg.wait_for_timeout(700)
-        check("選這座：回到設定球場面板、球場換成那一座", (await pg.inner_text(".cad-sheet .cname b")) == TY2["s"] and await pg.locator(".cad-sheet .finbar .ok").count() == 1, await pg.inner_text(".cad-sheet .box")[:0] if False else "")
         await pg.screenshot(path=O + "panel.png")
-        await pg.click(".cad-sheet .finbar .ok"); await pg.wait_for_timeout(400)
-        check("設定球場確認：回到「這一場要做什麼？」、列上寫那一座", TY2["s"] in (await pg.inner_text(".cad-sheet .md-sub:not([hidden]) .md-crow")))
+        check("選這座：直接回到「這一場要做什麼？」、列上寫那一座（2026-12-21 晚上：換球場只選球場）", TY2["s"] in (await pg.inner_text(".cad-sheet .md-sub:not([hidden]) .md-crow")))
         await pg.click(".cad-sheet .mdbox .finbar .ok"); await pg.wait_for_timeout(1200)
         check("確認後桿弟真的換到那座", TY2["s"] in await pg.inner_text(".cad-course"), await pg.inner_text(".cad-course"))
         sv = await pg.evaluate("()=>JSON.parse(localStorage.getItem('mi-caddie')||'null')"); check("選擇存在手機", sv and sv[2] == TY2["s"], sv)
@@ -85,7 +83,7 @@ async def main():
         # 定位：離你最近、你在這裡
         c0 = TY2; lat, lon = c0["c"]
         await pg.evaluate("([la,lo])=>localStorage.setItem('mi-gps-last',JSON.stringify({lat:la,lon:lo,t:Date.now(),acc:10}))", [lat, lon])
-        await pg.click(".cad-sheet .bksq"); await pg.wait_for_timeout(200); await pg.click(".cad-sheet .cname"); await pg.wait_for_timeout(500)
+        await pg.click(".cad-sheet .bksq"); await pg.wait_for_timeout(200); await pg.click(".cad-sheet .md-sub:not([hidden]) .md-crow"); await pg.wait_for_timeout(500)
         t = await pg.inner_text(".cpk-list"); check("有定位：標題「離你最近」、第一座是人在的那一座、寫「你在這裡」", "離你最近" in t and await pg.locator(".cpk-row .here").count() >= 1, t[:80])
         first = await pg.evaluate("()=>[...document.querySelectorAll('.cpk-list .cpk-row')].filter(r=>!r.closest('h4'))[1].dataset.s") if False else None
         check("有定位：地圖上畫出藍點、名單右邊寫公里", await pg.locator(".tw-map .me .c").count() == 1 and "公里" in t)

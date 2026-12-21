@@ -25,7 +25,7 @@ async def main():
             s = await pg.evaluate(VW); x, y = await pg.evaluate(f"()=>TWM.xy({lat},{lon})"); k = min(s["r"][2] / s["v"][2], s["r"][3] / s["v"][3])
             return s["r"][0] + (x - s["v"][0]) * k, s["r"][1] + (y - s["v"][1]) * k, s
         async def openpick():
-            await __import__("cadlib").open_course(pg); await pg.wait_for_timeout(250); await pg.click(".cad-sheet .cname"); await pg.wait_for_timeout(700)
+            await __import__("cadlib").open_course(pg); await pg.wait_for_timeout(250); await pg.wait_for_timeout(700)
         async def zoomto(lat, lon, w=45):
             for _ in range(80):
                 x, y, s = await scr(lat, lon)
@@ -48,7 +48,7 @@ async def main():
         box = await pg.locator(".tw-map").bounding_box(); await tap(box["x"] + 10, box["y"] + 40); check("點空白關小卡", await pg.evaluate("()=>document.querySelector('.cpk-card').hidden"))
         await pg.wait_for_timeout(500); x, y, s = await scr(*tb); await tap(x, y)
         await pg.screenshot(path=O + "pre_go.png");         ct = await pg.evaluate("()=>document.querySelector('.cpk-card').textContent"); check("小卡是台北", "台北" in ct, ct)
-        await pg.click(".cc-go"); await pg.wait_for_timeout(500); print("panel", await pg.inner_text(".cad-sheet .cname")); await __import__("cadlib").sheet_ok(pg); await pg.wait_for_timeout(3500)
+        await pg.click(".cc-go"); await pg.wait_for_timeout(500); print("panel", await pg.inner_text(".cad-sheet .md-sub:not([hidden]) .md-crow")); await __import__("cadlib").sheet_ok(pg); await pg.wait_for_timeout(3500)
         await pg.screenshot(path=O + "after_ok.png"); t = await pg.inner_text(".cad-course"); check("按「選這座」→ 桿弟換到台北", "台北" in t, t)
         await openpick(); await zoomto(*tb)
         lb = await pg.evaluate("()=>{const g=[...document.querySelectorAll('.tw-map .pn')].find(g=>g.querySelector('text')&&g.dataset.s!=='台北');if(!g)return null;const r=g.querySelector('text').getBoundingClientRect();return [g.dataset.s,r.left+r.width/2,r.top+r.height/2]}")
@@ -56,7 +56,7 @@ async def main():
         if lb:
             await tap(lb[1], lb[2]); nm = await pg.evaluate("()=>{const c=document.querySelector('.cpk-card');return c&&!c.hidden?c.textContent:''}")
             check("點名字 → 出那一座的小卡", lb[0] in nm, (lb, nm[:40]))
-            await pg.click(".cc-go"); await pg.wait_for_timeout(500); print("panel", await pg.inner_text(".cad-sheet .cname")); await __import__("cadlib").sheet_ok(pg); await pg.wait_for_timeout(1000); t = await pg.inner_text(".cad-course"); check("選這座 → 換成" + lb[0], lb[0] in t, t)
+            await pg.click(".cc-go"); await pg.wait_for_timeout(500); print("panel", await pg.inner_text(".cad-sheet .md-sub:not([hidden]) .md-crow")); await __import__("cadlib").sheet_ok(pg); await pg.wait_for_timeout(1000); t = await pg.inner_text(".cad-course"); check("選這座 → 換成" + lb[0], lb[0] in t, t)
         # 成績「球場」頁
         await pg.goto(CURL); await pg.wait_for_timeout(1500)
         if await pg.locator(".tw-map").count():

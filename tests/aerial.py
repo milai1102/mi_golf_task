@@ -32,7 +32,7 @@ async def main():
         await __import__("cadlib").open_course(pg); await pg.wait_for_timeout(500)
         check("球場面板裡沒有空拍圖一列", not await pg.locator('.cd-aer').count())
         if os.environ.get('MI_SHOTS'): await pg.screenshot(path=OUT + f"aer_{SH}_{SCH}{W}_panel.png")
-        await pg.evaluate("()=>{const o=[...document.querySelectorAll('.cad-sheet .finbar .ok, .mdbox .ok')];if(o[0])o[0].click()}"); await pg.wait_for_timeout(500)
+        await pg.evaluate("()=>{const k=document.querySelector('.cad-sheet .bksq');if(k)k.click();const o=document.querySelector('.cad-sheet .mdbox .finbar .ok');if(o)o.click()}"); await pg.wait_for_timeout(500)
         if SH == os.environ.get('MI_NOPOS', '-'):
             await pg.click(".cad-ph"); await pg.wait_for_timeout(400)
             t = await pg.evaluate("()=>[...document.querySelectorAll('.cad-phtip')].map(e=>e.textContent).join('')"); check("示意洞按了：冒小字、不下載", '沒有位置' in t and not await pg.evaluate(f"()=>CD.aerRun.s||CD.hasAer('{SH}')"), t)

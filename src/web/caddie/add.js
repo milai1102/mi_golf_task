@@ -8,6 +8,7 @@ const RADD = (() => {
   const days = (par, sel0, onPick) => {
     const yest = dAdd(-1), sel = sel0 && sel0 <= yest ? sel0 : yest, pb = h("div", "md-post", par); h("b", "md-st", pb, "② 哪一天？");
     RCAL.make(pb, { min: sel < dAdd(-365) ? sel : dAdd(-365), max: yest, sel, onPick }); onPick(sel); return pb; };
-  const href = (d, short) => "caddie.html#open=" + encodeURIComponent(d + "|" + short + "|||add");
+  /* nn＝「③ 打哪兩區？」選的兩區（"組:第一洞,組:第一洞"，nines.js），reopen.js 用它決定從哪一區開始、寫進 mi-caddie-nine */
+  const href = (d, short, nn) => "caddie.html#open=" + encodeURIComponent(d + "|" + short + "|||add" + (nn ? "|" + nn : ""));
   return { days, href, mdy };
 })();

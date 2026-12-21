@@ -1,4 +1,5 @@
-import asyncio, datetime
+import asyncio, datetime, os
+URL = os.environ.get("CAD_URL", "http://localhost:8765/reports/caddie.html")
 from playwright.async_api import async_playwright
 day=datetime.date.today().isoformat()
 async def main():
@@ -7,7 +8,7 @@ async def main():
         for sch,W in [("dark",393),("light",360)]:
             ctx=await b.new_context(viewport={"width":W,"height":760},device_scale_factor=2,color_scheme=sch)
             pg=await ctx.new_page(); errs=[]; pg.on("pageerror",lambda e:errs.append(str(e)))
-            await pg.goto("http://localhost:8765/reports/caddie.html"); await pg.wait_for_timeout(1500)
+            await pg.goto(URL); await pg.wait_for_timeout(1500)
             ci=await pg.evaluate("""()=>{const d=REPORT.sections.find(s=>s.kind==='caddie').data;return d.findIndex(c=>c.short==='南寶')}""")
             await pg.evaluate("""([day,ci])=>{localStorage.clear();localStorage.setItem('mi-caddie-mode',JSON.stringify({day,sim:false,man:true}));localStorage.setItem('mi-caddie',JSON.stringify([ci,0,'南寶',0,day]));localStorage.__cad_noask=1}""",[day,ci])
             await pg.reload(); await pg.wait_for_timeout(1800)

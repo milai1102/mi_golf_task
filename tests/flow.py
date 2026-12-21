@@ -41,11 +41,9 @@ async def main():
         await pg.screenshot(path=O + "list.png")
         await pg.goto(BASE + "caddie.html"); await pg.wait_for_selector(".cad-course"); await pg.wait_for_timeout(2500)
         m0 = (await pg.inner_text(".cad-mode")).strip(); check("(c) 左上角寫模式（上場記錄／上場前規劃），不寫今天、…", m0 in ("上場記錄", "上場前規劃"), m0)
-        # 球場只是顯示（2026-12-21）：在「這一場要做什麼？」的「換球場 ›」開設定球場，只有選球場，沒有補記、沒有日期
-        await __import__("cadlib").open_course(pg); await pg.screenshot(path=O + "cad_panel.png")
-        t = await pg.inner_text(".cad-sheet"); check("(c) 換球場 › 開設定球場；沒有球桿距離（搬到我的球袋）、日期、補記", "球場" in t and "球桿距離" not in t and "日期" not in t and "補記" not in t and "補登" not in t and await pg.locator(".cad-sheet .md-d").count() == 0, t)
-        check("(c) 球場那一列開設定球場（選球場在裡面）", await pg.locator(".cad-sheet .combo .cname").count() == 1)
-        await pg.click(".cad-sheet .combo .cname"); await pg.wait_for_selector(".cad-sheet .cpk"); await pg.wait_for_timeout(500); await pg.screenshot(path=O + "pick.png")
+        # 球場只是顯示（2026-12-21）：在「這一場要做什麼？」的「換球場 ›」直接開選球場（同一天晚上：換球場只選球場，前九後九在面板裡）
+        await __import__("cadlib").open_course(pg); await pg.wait_for_selector(".cad-sheet .cpk"); await pg.wait_for_timeout(500); await pg.screenshot(path=O + "pick.png")
+        t = await pg.inner_text(".cad-sheet"); check("(c) 換球場 › 直接開選球場；沒有球桿距離（搬到我的球袋）、日期、補記", "選球場" in t and "球桿距離" not in t and "補記" not in t and "補登" not in t and await pg.locator(".cad-sheet .md-d").count() == 0, t[:80])
         await pg.fill(".cad-sheet .cpk-q", "楊梅"); await pg.wait_for_timeout(300)
         await pg.evaluate("()=>{const r=[...document.querySelectorAll('.cad-sheet .cpk-list .cpk-row')].find(x=>x.textContent.includes('楊梅'));r.click()}"); await pg.wait_for_timeout(600)
         if await pg.locator(".cad-sheet .finbar .ok").count(): await pg.click(".cad-sheet .finbar .ok"); await pg.wait_for_timeout(400)
@@ -124,8 +122,8 @@ async def main():
         ctx, pg, errs = await ctx_pg(b)
         await pg.goto(BASE + "index.html"); await pg.evaluate("()=>localStorage.clear()"); await pg.reload(); await pg.wait_for_selector(".lfirst button.go"); await pg.click(".lfirst button.go"); await pg.wait_for_selector('#rounds .rlist .rcard', timeout=20000); await pg.wait_for_timeout(500)
         await pg.goto(BASE + "caddie.html"); await pg.wait_for_selector(".cad-course"); await pg.wait_for_timeout(2500); await __import__("cadlib").open_course(pg)
-        check("(b) 看作者資料（範例）時球場面板沒有補記", await pg.locator(".md-addp").count() == 0 and await pg.locator(".combo").count() == 1)
-        await pg.click(".cad-sheet .finbar .cxl"); await pg.wait_for_timeout(200); await pg.click(".cad-sheet .mdbox .finbar .cxl"); await pg.click(".cad-mode"); await pg.wait_for_selector(".cad-sheet .md-pick")
+        check("(b) 看作者資料（範例）時選球場沒有補記", await pg.locator(".md-addp").count() == 0 and await pg.locator(".cad-sheet .cpk").count() == 1)
+        await pg.click(".cad-sheet .bksq"); await pg.wait_for_timeout(300); await pg.click(".cad-sheet .mdbox .finbar .cxl"); await pg.click(".cad-mode"); await pg.wait_for_selector(".cad-sheet .md-pick")
         check("(b) 看作者資料（範例）時沒有「補登一場」", await pg.locator(".cad-sheet .md-pick[data-k=add]").count() == 0); await pg.click(".cad-sheet .finbar .cxl")
         await pg.goto(BASE + "index.html"); await pg.wait_for_selector('#rounds .rlist .rcard', timeout=20000); await pg.wait_for_timeout(500)
         # (d) 第 11 場起縮成一行；場次頁保留「場次｜統計｜球場」，位置和列表一樣，點「場次」回列表
