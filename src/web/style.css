@@ -244,7 +244,8 @@ html body .ptabs a,html body .rsub a{font-size:16px;font-weight:700}html body .p
 .rs-card.now .rs-band{background:var(--acc)}
 .rs-mid{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:4px}
 .rs-nm{font-size:19px;font-weight:800;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.rs-sub{font-size:14px;color:var(--ink2)}
+.rs-sub{font-size:14px;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:380px){.rs-card{gap:10px;padding:10px}.rs-card.now{padding:9px}.rs-go{padding:0 11px;font-size:15px}.rs-sub{font-size:13px}}
 .rs-go{flex:0 0 auto;font-size:16px;font-weight:800;color:var(--rs-blue);border:1.5px solid var(--rs-blue);border-radius:999px;padding:0 14px;min-height:40px;display:flex;align-items:center;white-space:nowrap}
 .rs-card.now .rs-go{background:var(--acc);border-color:var(--acc);color:#fff}
 .cad-mode.rs-two{flex-direction:column!important;gap:0;line-height:1.1}
