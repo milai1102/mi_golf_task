@@ -23,10 +23,10 @@ DRAW.howto = (sec, host) => {
     ph.addEventListener("click", () => zoom(src));
     h("span", "ht-tag ht-ont", hero, c.tag);
     const b = h("div", "ht-body", s);
-    h("p", "ht-pain", b, "「" + c.pain + "」");
+    if (c.pain) h("p", "ht-pain", b, "「" + c.pain + "」");
     h("h3", "ht-head", b, c.head);
-    h("p", "ht-solve", b, c.solve);
-    const hi = h("div", "ht-hi", b); h("b", "", hi, "亮點"); h("span", "", hi, c.hi);
+    if (c.solve) h("p", "ht-solve", b, c.solve);
+    if (c.hi) { const hi = h("div", "ht-hi", b); h("b", "", hi, "亮點"); h("span", "", hi, c.hi); }
     const ol = h("ol", "ht-steps", b); (c.steps || []).forEach(t => h("li", "", ol, t));
     if (c.tip) h("p", "ht-tip", b, c.tip);
   });
@@ -36,7 +36,8 @@ DRAW.howto = (sec, host) => {
   const dl2 = slides.map((s, i) => { const b = h("button", "", dots); b.type = "button"; b.setAttribute("aria-label", "第 " + (i + 1) + " 張"); b.addEventListener("click", () => go(i)); return b; });
   let cur = -1;
   const at = () => { const x = track.scrollLeft; let k = 0, bd = 1e9; slides.forEach((s, i) => { const v = Math.abs(s.offsetLeft - track.offsetLeft - x); if (v < bd) { bd = v; k = i; } }); return k; };
-  const paint = k => { if (k === cur) return; cur = k; dl2.forEach((b, i) => { b.classList.toggle("on", i === k); b.setAttribute("aria-current", i === k ? "true" : "false"); }); prev.disabled = k === 0; next.disabled = k === N - 1; slides.forEach((s, i) => s.setAttribute("aria-hidden", i === k ? "false" : "true")); };
+  const mob = matchMedia("(max-width: 899px)"); const fit = () => { track.style.height = mob.matches && cur >= 0 ? slides[cur].offsetHeight + "px" : ""; }; mob.addEventListener("change", fit); addEventListener("resize", fit);
+  const paint = k => { if (k === cur) return; cur = k; fit(); dl2.forEach((b, i) => { b.classList.toggle("on", i === k); b.setAttribute("aria-current", i === k ? "true" : "false"); }); prev.disabled = k === 0; next.disabled = k === N - 1; slides.forEach((s, i) => s.setAttribute("aria-hidden", i === k ? "false" : "true")); };
   const go = k => { k = Math.max(0, Math.min(N - 1, k)); track.scrollTo({ left: slides[k].offsetLeft - track.offsetLeft, behavior: calm ? "auto" : "smooth" }); paint(k); };
   let tm = 0; track.addEventListener("scroll", () => { clearTimeout(tm); tm = setTimeout(() => paint(at()), 60); }, { passive: true });
   prev.addEventListener("click", () => go(cur - 1)); next.addEventListener("click", () => go(cur + 1));
