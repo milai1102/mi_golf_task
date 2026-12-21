@@ -1032,6 +1032,14 @@ html body .cad-top .cad-seg{flex:0 1 auto;min-width:96px}
 .sw-stage .sw-abar{position:absolute;left:0;right:0;bottom:0;z-index:3;height:4px;background:rgba(255,255,255,.28);pointer-events:none;overflow:hidden}
 .sw-stage .sw-abar i{display:block;height:100%;width:0;background:var(--acc)}
 .sw-stage.x-full .sw-abar,.sw-stage.x-menu .sw-abar,.sw-stage.x-ov .sw-abar{display:none!important}
+/* 暫存區標題正下面的 3 天規則（使用者 2026-12-21）：紅字，--down 淺色 #d03b3b、深色 #f06a6a，對比都在 4.5 以上 */
+.sw-lhd .sw-lrule{grid-column:1/-1;grid-row:2;margin:2px 0 0;text-align:center;font-size:14px;font-weight:700;line-height:1.4;color:var(--down);white-space:nowrap}
+.sw-linfo{text-align:center}
+.sw-linfo:empty{display:none}
+.sw-linfo.warn{color:var(--down)}
+/* 長按一段的選單：綠＝存、紅框＝刪、外框＝取消 */
+.sw-lmodal .sw-lred{border:1.5px solid var(--down);background:transparent;color:var(--down)}
+.sw-lmodal.sw-lpress b{margin-bottom:0}
 /*r4end*/
 nav{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 8px}
 nav a{font-size:13px;color:var(--ink2);text-decoration:none;border:1px solid var(--border);border-radius:var(--r);padding:4px 12px;background:var(--surface)}
@@ -1133,7 +1141,7 @@ section{padding:14px 12px 12px;margin-top:14px;border-radius:var(--r-card)}secti
 <pattern id="pTree" width="22" height="22" patternUnits="userSpaceOnUse"><rect width="22" height="22" fill="#14351b"/><circle cx="6" cy="6" r="5.2" fill="#1f5128"/><circle cx="4.8" cy="4.8" r="2.4" fill="#2c6a35"/><circle cx="17" cy="16" r="5.6" fill="#1b4723"/><circle cx="15.8" cy="14.8" r="2.6" fill="#2a6332"/><circle cx="17" cy="4" r="3.2" fill="#193f20"/><circle cx="5" cy="17" r="3.4" fill="#1d4a25"/></pattern>
 </defs></svg><nav id="nav"></nav><main id="main"></main><p class="pmeta" id="meta"></p></div>
 <script>
-const REPORT = {"abbr": {"一號木桿": "1W", "三號木杆": "3W", "鐵木桿": "H", "6鐵": "6i", "7鐵": "7i", "8鐵": "8i", "9鐵": "9i", "P杆": "P", "A杆": "A", "54度": "54°", "60度": "60°", "Putter": "PT"}, "clubs": {"driver": "一號木桿", "fairway": "鐵木桿", "chip": "A杆", "sand": "54度"}, "meta": "v470・產生時間 2026-12-21 19:50", "ver": "470", "built": "12/21 19:50", "title": "MI 高球實驗室", "success": 0.9, "recent_n": 10, "backup_days": 7, "sections": [{"id": "swing", "title": "揮桿", "note": "", "kind": "swing", "data": {"model": "pose_landmarker_lite.task", "cfg": {}}, "table": {"head": [], "rows": []}, "short": "揮桿"}], "tabs": [["index.html", "成績"], ["caddie.html", "桿弟"], ["swing.html", "影片"], ["about.html", "關於"]], "tab": null, "sub": [["index.html", "場次"], ["data.html", "統計"], ["courses.html", "球場"]], "subon": null, "page": "swing.html", "geo": {}, "photos": {}, "bag": {"cat": [["一號木桿", "1W", 200, 1, "full"], ["三號木杆", "3W", 180, 0, "full"], ["五號木桿", "5W", 170, 0, "full"], ["鐵木桿", "H", 160, 1, "full"], ["5鐵", "5i", 150, 0, "full"], ["6鐵", "6i", 140, 1, "full"], ["7鐵", "7i", 130, 1, "full"], ["8鐵", "8i", 120, 1, "full"], ["9鐵", "9i", 110, 1, "full"], ["P杆", "P", 100, 1, "full"], ["A杆", "A", 85, 1, "chip"], ["54度", "54°", 70, 1, "chip"], ["60度", "60°", 55, 0, "chip"]], "big": 1.8, "reach": 0.1}};
+const REPORT = {"abbr": {"一號木桿": "1W", "三號木杆": "3W", "鐵木桿": "H", "6鐵": "6i", "7鐵": "7i", "8鐵": "8i", "9鐵": "9i", "P杆": "P", "A杆": "A", "54度": "54°", "60度": "60°", "Putter": "PT"}, "clubs": {"driver": "一號木桿", "fairway": "鐵木桿", "chip": "A杆", "sand": "54度"}, "meta": "v471・產生時間 2026-12-21 19:58", "ver": "471", "built": "12/21 19:58", "title": "MI 高球實驗室", "success": 0.9, "recent_n": 10, "backup_days": 7, "sections": [{"id": "swing", "title": "揮桿", "note": "", "kind": "swing", "data": {"model": "pose_landmarker_lite.task", "cfg": {}}, "table": {"head": [], "rows": []}, "short": "揮桿"}], "tabs": [["index.html", "成績"], ["caddie.html", "桿弟"], ["swing.html", "影片"], ["about.html", "關於"]], "tab": null, "sub": [["index.html", "場次"], ["data.html", "統計"], ["courses.html", "球場"]], "subon": null, "page": "swing.html", "geo": {}, "photos": {}, "bag": {"cat": [["一號木桿", "1W", 200, 1, "full"], ["三號木杆", "3W", 180, 0, "full"], ["五號木桿", "5W", 170, 0, "full"], ["鐵木桿", "H", 160, 1, "full"], ["5鐵", "5i", 150, 0, "full"], ["6鐵", "6i", 140, 1, "full"], ["7鐵", "7i", 130, 1, "full"], ["8鐵", "8i", 120, 1, "full"], ["9鐵", "9i", 110, 1, "full"], ["P杆", "P", 100, 1, "full"], ["A杆", "A", 85, 1, "chip"], ["54度", "54°", 70, 1, "chip"], ["60度", "60°", 55, 0, "chip"]], "big": 1.8, "reach": 0.1}};
 const NS = "http://www.w3.org/2000/svg";
 const el = (tag, attrs, parent, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; };
 const h = (tag, cls, parent, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; };
@@ -5616,6 +5624,7 @@ const open = async (file, direct) => { if (!ST.libOpening) ST.libCur = null; if 
     const camOn = libCamOn;
     /* 上面只留標題和那一行容量，返回、選取放最下面一條（使用者 2026-12-17：上面的按鍵都是很高層次的，下面是細節，包含回上頁；拇指在下面）。平常「‹ 主畫面／相機」＋「選取」，選取時「取消選取」＋「刪除（N）」（「存到相簿（N）」2026-12-18 拿掉：一批要按一次，存很多段沒有用；存到相簿在回看的「存檔」→「原始影片」） */
     const box = h("div", "sw-lib", root), ltop = h("div", "sw-ltop", box), hd = h("div", "sw-lhd", ltop); h("b", "", hd, "暫存區");
+    /* 標題正下面紅字寫 3 天的規則（使用者 2026-12-21：「還可錄約 N 小時」不重要，3 天會自動刪才要講清楚）。照 LIB.list 實際做的：存到相簿的（saved）過 libDays 天刪，還沒存的不自動刪 */ h("p", "sw-lrule", hd, `存到相簿的影片 ${LIB.days()} 天後自動刪除`);
     const info = h("p", "sw-linfo", ltop, "讀取中…"), grid = h("div", "sw-lgrid", box), bar = h("div", "sw-lbar", box), bk = h("button", "bksq sw-lback", bar); h("b", "", bk, "‹"); h("span", "", bk, "返回"); bk.setAttribute("aria-label", ST.libFrom === "cam" && camOn() ? "回相機" : "回主畫面"); const bSel = h("button", "sw-lsel", hd, "選取"), bDl = h("button", "sw-ldl", bar, "刪除"), bSv = h("button", "sw-lsv", bar, "存檔"); bk.type = bSel.type = bDl.type = bSv.type = "button"; bDl.hidden = bSv.hidden = true;
     bk.addEventListener("click", () => { box.remove(); libOrigin(); });
     let all = [], sel = null, sure = 0; const pick = new Set();
@@ -5627,14 +5636,14 @@ const open = async (file, direct) => { if (!ST.libOpening) ST.libCur = null; if 
         const c = h("button", "sw-lcard" + (m.saved ? " saved" : ""), grid); c.type = "button"; c.dataset.id = m.id; if (m.thumb) { const im = h("img", "", c); im.src = m.thumb; im.alt = ""; } else h("i", "sw-lph", c);
         { const put = th => { if (!c.isConnected) return; const o = c.querySelector("img,.sw-lph"); const im = document.createElement("img"); im.src = th; im.alt = ""; o ? o.replaceWith(im) : c.prepend(im); }; if (!m.mem) (m.thumb ? LIB.isDark(m.thumb) : Promise.resolve(true)).then(bad => { if (bad && c.isConnected) LIB.rethumb(m, put); }); }
         h("span", "sw-lck", c); h("em", m.saved ? "ok" : "", c, m.mem ? "只在記憶體" : m.saved ? "已存" : "未存"); const t = h("span", "sw-ltx", c); if (m.note) h("i", "sw-lnt", t, m.note); h("b", "", t, `${z(d.getHours())}:${z(d.getMinutes())}`); h("small", "", t, (m.n == null ? "" : m.n + " 桿・") + fmt(Math.round(m.secs || 0)));
-        /* 長按（0.5 秒；電腦按右鍵）＝刪這一段：手指移開 10 像素（捲動）、放開就不算；長按之後那一下點按不算點開 */
-        let lpT = 0, lpXY = null, lpHit = 0; const lpOff = () => { clearTimeout(lpT); lpT = 0; }, lpGo = () => { lpOff(); if (sel || !box.isConnected || box.querySelector(".sw-lmodal")) return; lpHit = Date.now(); libDelAsk(box, m, () => { toast("刪了 1 段"); load(); }); };
+        /* 長按（0.5 秒；電腦按右鍵）＝這一段的選單：「存檔」（綠，再選全部 N 桿／原始影片）／「刪除這段影片」（紅框，照舊再問一次）／取消（使用者 2026-12-21）。手指移開 10 像素（捲動）、放開就不算；長按之後那一下點按不算點開 */
+        let lpT = 0, lpXY = null, lpHit = 0; const lpOff = () => { clearTimeout(lpT); lpT = 0; }, lpGo = () => { lpOff(); if (sel || !box.isConnected || box.querySelector(".sw-lmodal")) return; lpHit = Date.now(); pressMenu(m); };
         c.addEventListener("pointerdown", e => { lpOff(); if (sel || (e.pointerType === "mouse" && e.button !== 0)) return; lpXY = [e.clientX, e.clientY]; lpT = setTimeout(lpGo, 500); }); c.addEventListener("pointermove", e => { if (lpT && lpXY && Math.hypot(e.clientX - lpXY[0], e.clientY - lpXY[1]) > 10) lpOff(); }); ["pointerup", "pointercancel", "pointerleave"].forEach(k => c.addEventListener(k, lpOff));
         c.addEventListener("contextmenu", e => { e.preventDefault(); lpGo(); });
         c.addEventListener("click", async () => { if (Date.now() - lpHit < 1200 || box.querySelector(".sw-lmodal")) return; if (sel) { pick.has(m.id) ? pick.delete(m.id) : pick.add(m.id); sure = 0; paintBar(); return; } c.classList.add("busy"); ST.libVia = "list"; const ok = await libOpen(m.id); if (!ok && box.isConnected) { c.classList.remove("busy"); toast("這段影片讀不到"); } }); });
       paintBar(); };
     const load = async () => { all = await LIB.list(); if (!box.isConnected) return;  const u = await LIB.usage(), sz = all.reduce((a, m) => a + (m.size || 0), 0), gb = b => (b >= 1073741824 ? (b / 1073741824).toFixed(1) + " GB" : Math.round(b / 1048576) + " MB"), left = u && u.quota ? Math.max(0, u.quota - u.used) : 0, mins = left ? Math.floor(left / (((SWING.CFG && SWING.CFG.camMbps) || 30) * 1e6 / 8 * 60)) : 0;
-      info.textContent = all.length ? `${all.length} 段・${gb(sz)}` + (left ? `・還可錄約 ${mins >= 600 ? "10 小時以上" : mins >= 60 ? Math.floor(mins / 60) + " 小時" : mins + " 分鐘"}` : "") + `・存到相簿的 ${LIB.days()} 天後自動清掉` : ""; info.classList.toggle("warn", !!left && mins < 5); paint(); return all; };
+      /* 剩下的空間只在真的不夠（不到 10 分鐘）時才寫，平常不寫（使用者 2026-12-21：不重要） */ const low = !!left && mins < 10; info.textContent = (all.length ? `${all.length} 段・${gb(sz)}` : "") + (low ? `${all.length ? "・" : ""}空間只夠再錄約 ${mins} 分鐘` : ""); info.classList.toggle("warn", low); paint(); return all; };
     bSel.addEventListener("click", () => { sel = sel ? null : true; pick.clear(); sure = 0; paintBar(); });
     bDl.addEventListener("click", async () => { if (!pick.size) { toast("先點選要刪的影片"); return; } if (!sure) { sure = 1; paintBar(); setTimeout(() => { if (sure) { sure = 0; paintBar(); } }, 3500); return; } sure = 0; const n = pick.size; for (const id of pick) await LIB.del(id); pick.clear(); sel = null; toast(`刪了 ${n} 段`); load(); });
     /* 存檔（使用者 2026-12-21：暫存區要能存；一次存很多段不穩，一段一個檔、一段一段存，每一段跳一次分享選單可以接受）：先問「要存哪一種？」全部 N 桿（剪好的）／原始影片。
@@ -5660,10 +5669,17 @@ const open = async (file, direct) => { if (!ST.libOpening) ST.libCur = null; if 
         if (desk) { dl(P.file); mark(m); cur = null; i++; tt.textContent = `已存 ${okN}／${N}`; await sleep(500); return next(); }
         if (i === 0 && !P.big) { const r = await share(P.file); return after(r, m); } ask(m); };
       next(); };
-    bSv.addEventListener("click", () => { if (!pick.size) { toast("先點選要存的影片"); return; } sure = 0; paintBar(); const L = all.filter(m => pick.has(m.id)).sort((a, b) => a.t - b.t); root.querySelectorAll(".sw-lmodal").forEach(e => e.remove());
+    /* 長按一段的選單：「存檔」先問同一個「要存哪一種？」（askKind），再走同一個 saveRun，大檔騰記憶體、手機上「存到手機」那一下都一樣；刪除走同一個 libDelAsk */
+    const pressMenu = m => { root.querySelectorAll(".sw-lmodal").forEach(e => e.remove()); const d = new Date(m.t), z = x => String(x).padStart(2, "0"), mo = h("div", "sw-lmodal sw-lpress", box), c = h("div", "", mo);
+      h("b", "", c, `${d.getMonth() + 1}/${d.getDate()} ${z(d.getHours())}:${z(d.getMinutes())}・${fmt(Math.round(m.secs || 0))}`); h("small", "", c, (m.n == null ? "" : m.n + " 桿・") + (m.mem ? "只在記憶體" : m.saved ? "已存到相簿" : "還沒存到相簿"));
+      const sv = h("button", "sw-lok", c, "存檔"), dl = h("button", "sw-lred", c, "刪除這段影片"), no = h("button", "sw-lno", c, "取消"); sv.type = dl.type = no.type = "button"; dlog("暫存區長按", { saved: !!m.saved });
+      sv.addEventListener("click", () => askKind([m])); dl.addEventListener("click", () => libDelAsk(box, m, () => { toast("刪了 1 段"); load(); })); no.addEventListener("click", () => mo.remove()); };
+    /* 「要存哪一種？」全部 N 桿（剪好的）／原始影片／取消：選取→「存檔 N」和長按→「存檔」共用（使用者 2026-12-21：兩條路都要能選） */
+    const askKind = L => { root.querySelectorAll(".sw-lmodal").forEach(e => e.remove()); dlog("暫存區要存哪一種", { n: L.length, sw: L.map(m => m.n == null ? -1 : m.n) });
       const mo = h("div", "sw-lmodal sw-lsvq", box), c = h("div", "", mo); h("b", "", c, "要存哪一種？"); if (L.length > 1) h("small", "", c, `${L.length} 段，一段一個檔，一段一段存`);
       const nOne = L.length === 1 ? L[0].n : null, hasSw = L.some(m => m.n !== 0), bA = hasSw ? h("button", "sw-lopt", c, nOne ? `全部 ${nOne} 桿（剪好的）` : "全部桿（剪好的）") : null, bR = h("button", "sw-lopt", c, "原始影片"), no = h("button", "sw-lno", c, "取消");
-      [bA, bR, no].forEach(b => b && (b.type = "button")); if (bA) bA.addEventListener("click", () => saveRun(L, false)); bR.addEventListener("click", () => saveRun(L, true)); no.addEventListener("click", () => mo.remove()); });
+      [bA, bR, no].forEach(b => b && (b.type = "button")); if (bA) bA.addEventListener("click", () => saveRun(L, false)); bR.addEventListener("click", () => saveRun(L, true)); no.addEventListener("click", () => mo.remove()); };
+    bSv.addEventListener("click", () => { if (!pick.size) { toast("先點選要存的影片"); return; } sure = 0; paintBar(); askKind(all.filter(m => pick.has(m.id)).sort((a, b) => a.t - b.t)); });
     await load(); if (!box.isConnected) return; LIB.persist(); if (note) toast(note); };
   ST.libShow = libShow;
   /* ---- 錄影中先算軌跡（使用者 2026-12-15 深夜：「錄了 15 秒就有 15 秒的運算時間，不拿來算就是浪費」「步驟要一直往前移，算出來先存起來」）----
@@ -5961,7 +5977,7 @@ const open = async (file, direct) => { if (!ST.libOpening) ST.libCur = null; if 
       if (stop.x) return close(); if (!chunks.length || chunks.reduce((a, c) => a + c.size, 0) < 20000) { close(); return flash("影片做不出來（錄影沒有正常結束）。再按一次「存檔」試試，還是不行請貼「複製除錯紀錄」", 8000); }
       const ext = mimeR.indexOf("mp4") >= 0 ? "mp4" : "webm", d = new Date(), name = `swing_${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}_${two ? "compare" : idx.length > 1 ? "all" + idx.length : label(its[0])}.${ext}`, file = new File(chunks, name, { type: mimeR.split(";")[0] });
       dlog("存檔完成", { mime: mimeR, recMime: rec.mimeType, tracksV: stream.getVideoTracks().length, tracksA: stream.getAudioTracks().length, ctx: ac && ac.state, rate: ac && ac.sampleRate, auN, auWhy, aFix, chunks: chunks.length, size: file.size }); ST.lastExport = { name, size: file.size, type: file.type, segs: idx.length, two: !!two, w: cv.width, h: cv.height, skel: skN, ball: blN, num: nmN, audio: auN, audioWhy: auWhy, audioFix: aFix, t0: its[0].s.t0, crop: !!crop, when: numPaint.ts || 0, whenAt: shotAt(its[0]) }; ST.lastFile = file;
-      O.bar.remove(); O.cx.remove(); O.txt.textContent = `做好了（${(file.size / 1048576).toFixed(1)} MB・${auN ? "有聲音" : "沒有聲音：" + auWhy}）`; O.ov.classList.add("done");
+      O.bar.remove(); O.cx.remove(); /* 有聲音是正常的不寫，只有沒有聲音才寫原因（使用者 2026-12-21：「做好了（51.2 MB）」就好） */ O.txt.textContent = `做好了（${(file.size / 1048576).toFixed(1)} MB${auN ? "" : "・沒有聲音：" + auWhy}）`; O.ov.classList.add("done");
       /* 做好就直接叫出手機的儲存／分享選單，不再多按一次「儲存」（使用者 2026-12-08 23:35：按了存檔就應該直接存）。
          瀏覽器規定分享一定要緊接在使用者按下去之後；影片要做好幾秒，有時瀏覽器會拒絕（NotAllowedError），那時才留下「儲存」讓使用者按 */
       /* 電腦（滑鼠）直接下載到「下載」資料夾（使用者 2026-12-11 15:46：網頁上存不了檔）：電腦的分享選單沒有「存檔」這一項（Mac 只有 AirDrop、郵件…），所以不叫分享；留一顆「再下載一次」 */

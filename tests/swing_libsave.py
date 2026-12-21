@@ -84,6 +84,28 @@ async def main():
         await pg.locator(".sw-nall").click(); await pg.locator(".sw-lcard").first.wait_for(timeout=8000); await pg.wait_for_timeout(400)
         cn = await pg.evaluate("()=>[...document.querySelectorAll('.sw-lcard')].map(c=>{const n=c.querySelector('.sw-lnt');return n?{t:n.textContent,fit:n.getBoundingClientRect().right<=c.getBoundingClientRect().right+0.5}:null})")
         check("暫存區卡片：有備註的那一張寫備註（一行、不出界）", cn[0] and cn[0]["t"] == "木桿兩次" and cn[0]["fit"] and cn[1] is None, cn)
+        # 長按（電腦右鍵）一段 →「存檔」→「原始影片」（使用者 2026-12-21）：走同一個 saveRun，下載一個 _原始 檔、卡片變「已存」
+        await pg.evaluate("async()=>{const L=window.__swing.lib;for(const m of await L.list())await L.patch(m.id,{saved:0})}"); nd0 = len(dls)
+        await pg.locator(".sw-lcard").first.click(button="right"); await pg.wait_for_timeout(300); await pg.screenshot(path=O + "press.png"); await pg.locator(".sw-lpress .sw-lok").click(); await pg.wait_for_timeout(300)
+        q = await pg.locator(".sw-lsvq").inner_text() if await pg.locator(".sw-lsvq").count() else ""; n0c = (await pg.evaluate("async()=>(await window.__swing.lib.list())[0].n"))
+        check("長按 →「存檔」：問「要存哪一種？」（全部 N 桿（剪好的）／原始影片／取消，和選取的存檔同一個）", "要存哪一種" in q and "原始影片" in q and "取消" in q and (("全部 %d 桿" % n0c) in q if n0c else True), (q, n0c)); await pg.screenshot(path=O + "press_kind.png")
+        t0 = asyncio.get_event_loop().time(); await pg.locator(".sw-lsvq button", has_text="原始影片").click()
+        for i in range(100):
+            await pg.wait_for_timeout(300)
+            if await pg.locator(".sw-lsvp b", has_text="存好了").count(): break
+        dtp = asyncio.get_event_loop().time() - t0; pv = await pg.locator(".sw-lsvp").inner_text() if await pg.locator(".sw-lsvp").count() else ""
+        if await pg.locator(".sw-lsvp button", has_text="關閉").count(): await pg.locator(".sw-lsvp button", has_text="關閉").click()
+        await pg.wait_for_timeout(800); newp = dls[nd0:]; mi = json.loads(find(await newp[0].path()).get("MIsw", "{}")) if newp else {}; tg = await pg.locator(".sw-lcard em").all_inner_texts()
+        check("長按 →「存檔」→「原始影片」：一個 _原始 檔（%.1f 秒）、MIsw raw、那一張變「已存」、存好了 1／1 段" % dtp, len(newp) == 1 and "_原始" in newp[0].suggested_filename and mi.get("raw") is True and tg[0] == "已存" and "存好了 1／1 段" in pv, ([d.suggested_filename for d in newp], tg, pv))
+        if n0c:
+            nd2 = len(dls); await pg.locator(".sw-lcard").first.click(button="right"); await pg.wait_for_timeout(300); await pg.locator(".sw-lpress .sw-lok").click(); await pg.wait_for_timeout(300); await pg.locator(".sw-lsvq button", has_text="全部").click()
+            for i in range(100):
+                await pg.wait_for_timeout(300)
+                if await pg.locator(".sw-lsvp b", has_text="存好了").count(): break
+            if await pg.locator(".sw-lsvp button", has_text="關閉").count(): await pg.locator(".sw-lsvp button", has_text="關閉").click()
+            await pg.wait_for_timeout(600); nw = dls[nd2:]; mi = json.loads(find(await nw[0].path()).get("MIsw", "{}")) if nw else {}
+            check("長按 →「存檔」→「全部 N 桿」：一個剪好的檔、桿數和影片庫一樣、不是原始影片", len(nw) == 1 and len(mi.get("shots") or []) == n0c and not mi.get("raw"), ([d.suggested_filename for d in nw], len(mi.get("shots") or []), n0c))
+        nd1 = len(dls)
         await pg.evaluate("async()=>{const L=window.__swing.lib;for(const m of await L.list())await L.patch(m.id,{saved:0})}"); await pg.locator(".sw-lback").click(); await pg.wait_for_timeout(600)
         await pg.locator(".sw-lthumb").click(); await pg.locator(".sw-acts").wait_for(timeout=120000); await pg.wait_for_timeout(600); await pg.locator(".sw-nall").click(); await pg.locator(".sw-lcard").first.wait_for(timeout=8000); await pg.wait_for_timeout(400)
         await pg.locator(".sw-lsel").click(); await pg.wait_for_timeout(200)
@@ -95,7 +117,7 @@ async def main():
         await pg.screenshot(path=O + "select.png")
         await pg.locator(".sw-lsv").click(); await pg.wait_for_timeout(300); q = await pg.locator(".sw-lsvq").inner_text(); await pg.screenshot(path=O + "ask.png")
         check("「要存哪一種？」：全部桿（剪好的）、原始影片、取消", "要存哪一種" in q and "原始影片" in q and "取消" in q and ("全部" in q) == any(m["n"] for m in L), q)
-        await pg.locator(".sw-lsvq .sw-lno").click(); await pg.wait_for_timeout(200); check("取消：沒有存", len(dls) == 1 and not await pg.locator(".sw-lmodal").count())
+        await pg.locator(".sw-lsvq .sw-lno").click(); await pg.wait_for_timeout(200); check("取消：沒有存", len(dls) == nd1 and not await pg.locator(".sw-lmodal").count())
         async def batch(kind):
             n0 = len(dls); t0 = asyncio.get_event_loop().time(); await pg.locator(".sw-lsv").click(); await pg.wait_for_timeout(300); await pg.locator(".sw-lsvq button", has_text=kind).click()
             for i in range(100):

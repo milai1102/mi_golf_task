@@ -254,7 +254,7 @@
       if (stop.x) return close(); if (!chunks.length || chunks.reduce((a, c) => a + c.size, 0) < 20000) { close(); return flash("影片做不出來（錄影沒有正常結束）。再按一次「存檔」試試，還是不行請貼「複製除錯紀錄」", 8000); }
       const ext = mimeR.indexOf("mp4") >= 0 ? "mp4" : "webm", d = new Date(), name = `swing_${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}_${two ? "compare" : idx.length > 1 ? "all" + idx.length : label(its[0])}.${ext}`, file = new File(chunks, name, { type: mimeR.split(";")[0] });
       dlog("存檔完成", { mime: mimeR, recMime: rec.mimeType, tracksV: stream.getVideoTracks().length, tracksA: stream.getAudioTracks().length, ctx: ac && ac.state, rate: ac && ac.sampleRate, auN, auWhy, aFix, chunks: chunks.length, size: file.size }); ST.lastExport = { name, size: file.size, type: file.type, segs: idx.length, two: !!two, w: cv.width, h: cv.height, skel: skN, ball: blN, num: nmN, audio: auN, audioWhy: auWhy, audioFix: aFix, t0: its[0].s.t0, crop: !!crop, when: numPaint.ts || 0, whenAt: shotAt(its[0]) }; ST.lastFile = file;
-      O.bar.remove(); O.cx.remove(); O.txt.textContent = `做好了（${(file.size / 1048576).toFixed(1)} MB・${auN ? "有聲音" : "沒有聲音：" + auWhy}）`; O.ov.classList.add("done");
+      O.bar.remove(); O.cx.remove(); /* 有聲音是正常的不寫，只有沒有聲音才寫原因（使用者 2026-12-21：「做好了（51.2 MB）」就好） */ O.txt.textContent = `做好了（${(file.size / 1048576).toFixed(1)} MB${auN ? "" : "・沒有聲音：" + auWhy}）`; O.ov.classList.add("done");
       /* 做好就直接叫出手機的儲存／分享選單，不再多按一次「儲存」（使用者 2026-12-08 23:35：按了存檔就應該直接存）。
          瀏覽器規定分享一定要緊接在使用者按下去之後；影片要做好幾秒，有時瀏覽器會拒絕（NotAllowedError），那時才留下「儲存」讓使用者按 */
       /* 電腦（滑鼠）直接下載到「下載」資料夾（使用者 2026-12-11 15:46：網頁上存不了檔）：電腦的分享選單沒有「存檔」這一項（Mac 只有 AirDrop、郵件…），所以不叫分享；留一顆「再下載一次」 */
