@@ -7,7 +7,7 @@ from uitext import CHECK, BASE, strings
 W = int(sys.argv[1]) if len(sys.argv) > 1 else 360
 bw = subprocess.Popen(["broadwayd", "--address", "127.0.0.1", "--port", os.environ.get("UI_BWPORT", "8085"), ":9"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); time.sleep(1)
 os.environ.update(GDK_BACKEND="broadway", BROADWAY_DISPLAY=":9", WEBKIT_DISABLE_COMPOSITING_MODE="1", WEBKIT_DISABLE_DMABUF_RENDERER="1")
-bad = 0
+bad = 0; __import__("atexit").register(bw.terminate)
 try:
     import gi
     gi.require_version("Gtk", "3.0"); gi.require_version("WebKit2", "4.1")
