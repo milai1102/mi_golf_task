@@ -21,17 +21,18 @@
       for (let i = 0; i + run <= fr.length; i++) { let ok = true; for (let j = i; j < i + run; j++) if (fr[j] <= 0.6) { ok = false; break; } if (ok) { got.push((y0 + i) * k); break; } } }
     if (!got.length) return null; if (got.length === 2 && Math.abs(got[0] - got[1]) > 0.03 * H) return null; return got.reduce((x, y) => x + y, 0) / got.length;
   };
-  /* 地平線在畫面哪一列（2026-12-17，#340）：看得到天空用天空；看不到（有屋頂的練習場、室內）就用錄影時記的手機仰角：地平線＝畫面中間＋焦距×tan(仰角)（正＝鏡頭往上，地平線往下）；
-     沒有仰角、左右傾太大，或和遠方草地的上緣差太多（感應器的正負號不對之類），用草地的上緣；都沒有回傳 null（照舊當相機水平）。k＝地平線可以挪多少（畫面高的比例） */
+  /* 地平線在畫面哪一列。**錄影時記了手機仰角就一律用仰角**（2026-12-22）：地平線＝畫面中間＋焦距×tan(仰角)（正＝鏡頭往上，地平線往下），同一段腳架錄的每一桿都一樣。
+     天空下緣、草地上緣都只是「看起來像」：球場的天空下緣是樹梢（2026-12-18），室內的是天花板和牆的交界；室內草皮墊的邊緣只離幾公尺，一定在真的地平線下面。
+     測試集戶外 46 段有仰角的本來就都用仰角；找得到遠方草地上緣的 37 段裡 35 段差不到畫面高 2.5%，另外兩段是草地找錯列，沒有一段是仰角錯。正負號也不用另外查：左右傾 8°、仰角 30° 以內時手機是直立的，正負號由重力的方向直接決定（tilt.js）。
+     沒有仰角（沒給權限、別的地方來的檔）才看天空、再看草地；都沒有回傳 null（照舊當相機水平）。k＝地平線可以挪多少（畫面高的比例） */
   TJ.horizon = (a, sky, gr) => {
     const H = a.H, f = 0.79 * H * (a.zoom && a.zoom < 1 ? 0.7 : 1), t = a.tilt;
     const ty = t && isFinite(t[0]) && Math.abs(t[0]) <= 30 && !(Math.abs(t[1] || 0) > 8) ? H / 2 + f * Math.tan(rad(t[0])) : null;
-    /* 球場（2026-12-18 揚昇）：天空的下緣是樹梢、遠方的樹林，真的地平線只會在它下面（天空不會比地平線低）；樹林近的時候差到畫面高 7%，一號木落在半空中、樹上。
-       所以天空只是上限：有仰角、仰角算的地平線在天空下緣以下（低不到畫面高 12%，或高出不到 1%）就用仰角；沒有仰角、仰角算的比天空高很多（正負號不對之類）才用天空 */
-    if (sky != null) { if (ty != null && ty > 0.3 * H && ty < 0.88 * H && ty >= sky - 0.01 * H && ty - sky <= 0.12 * H) return { y: ty, how: "tilt", k: 0.02, sky }; return { y: sky, how: "sky", k: 0.02, ty }; }
-    if (ty != null && ty > 0.3 * H && ty < 0.88 * H && (gr == null || Math.abs(ty - gr) <= 0.05 * H)) return { y: ty, how: "tilt", k: 0.02, gr };
-    if (gr != null) return { y: gr, how: "grass", k: 0.03, ty }; return null;
+    if (ty != null && ty > 0.3 * H && ty < 0.88 * H) return { y: ty, how: "tilt", k: 0.02, sky, gr };
+    if (sky != null) return { y: sky, how: "sky", k: 0.02, ty }; if (gr != null) return { y: gr, how: "grass", k: 0.03, ty }; return null;
   };
+  /* 看得到外面（遠方的天空或草地）嗎：有仰角時，天空的下緣要在地平線上面不遠（畫面高 12% 內），草地的上緣要貼著地平線（5% 內）；天花板、腳下的草皮墊都不算。沒有仰角就照顏色 */
+  TJ.outdoor = (H, hz, sky, gr) => { if (!hz || hz.how !== "tilt") return sky != null || gr != null; return (sky != null && hz.y - sky <= 0.12 * H && hz.y - sky >= -0.05 * H) || (gr != null && Math.abs(hz.y - gr) <= 0.05 * H); };
   const cam = (r, dyh) => { const H = r.H, W = r.W, f = 0.79 * H * (r.zoom && r.zoom < 1 ? 0.7 : 1), pxm = r.g.h / 1.55, bx = r.tee[0], by = r.tee[1]; let yh = r.sky || H / 2; let ch = r.camHfix || Math.min(r.sky ? 2.0 : 1.6, Math.max(r.sky ? 0.4 : 0.7, (by - yh) / pxm)); yh = by - ch * pxm; yh += (dyh || 0) * H; ch = (by - yh) / pxm; return { f, pxm, Z0: f / pxm, cx: W / 2, yh, camH: ch, bx, by, X0: (bx - W / 2) / pxm, W, H }; };
   /* 飛行：回傳每 dt 一點的 t、x（右）、y（上）、z（前）；落地就停 */
   const sim = (s, th, ph, kl, tmax, ground, side) => {
@@ -137,6 +138,10 @@
     if ((prior && prior.kind === "chip" && q.carry_yd > 75) || (q.method === "far" && q.elev < 5)) q.trust = "none";
     const P = q.pts.filter((p, i) => q.inl[i]); let it = 0; P.forEach((p, i) => { if (p[2] < P[it][2]) it = i; }); const apex = it < P.length - 3 && P[P.length - 1][2] - P[it][2] > 4 * (S || 1); q.grade = apex || q.tlast >= 0.8 ? "A" : "B"; q.seen = q.tlast; return q;
   };
+  /* 一看就知道跟錯東西的線，整條不要（2026-12-22，docs/2026-12/2026-12-22_整組迴歸與錯的線.md；使用者 2026-12-08：不如不要顯示）。只看「初速固定在球桿常態」（vfix）的線，回傳原因或空字串：
+     1. 讓初速自己配，配出來不到常態的一半（oddV）：這幾個點根本不是全揮桿的球（切球噴起來的草皮），硬套全揮的初速會寫出一百多碼。測試集裡真的球最低 0.67
+     2. 只追到不到 oddT 秒，而且方向（8° 當一個標準差）和起飛角（球桿常態 ± sth）合起來離常態超過 oddS 個標準差：一個怪還可能，兩個一起怪就是把手臂、球桿的點串起來了。追不到半秒的真的球最高 2.8 */
+  TJ.oddLine = (q, prior) => { if (!q || !q.vfix || q.launch || q.method !== "far" || !prior || prior.kind !== "full") return ""; const C = { oddV: 0.5, oddT: 0.5, oddS: 4 }; if (q.vfree > 0 && q.vfree < C.oddV * q.speed) return "初速差太多"; return q.tlast < C.oddT && Math.hypot((q.elev - prior.th[0]) / prior.th[1], q.azim / 8) > C.oddS ? "方向和起飛角都不像" : ""; };
   /* 一桿從頭到尾。a：G（灰階畫格）、ts（相對擊球的秒）、W、H、ball、h（站姿高度）、feet（兩腳的 x，算站多遠）、pose、bg（RGBA，找地平線）、zoom */
   TJ.run = a => {
     const out = { ms: {} }, t0 = Date.now(); if (!a.ball && a.guess && a.h && TJ.teeFind) { const tf = out.tee = TJ.teeFind(a.G, a.ts, a.W, a.H, a.guess, a.h, a.alt); if (tf) a = Object.assign({}, a, { ball: tf.ball, teeQ: tf.q }); out.ms.tee = Date.now() - t0; }
@@ -146,12 +151,12 @@
     if (a.chip && (!prior || prior.kind !== "chip")) prior = { s: [16, 9], th: [28, 14], kind: "chip", wide: 1 };
     const env = { G: a.G, ts: a.ts, W: a.W, H: a.H, zoom: a.zoom, camHfix: a.camHfix, ball: a.ball, sky, hzK: hz && hz.k, prior, pri: a.pri }, cands = []; out.sky = sky; out.prior = prior; out.pri = a.pri;
     /* 切球的站姿（球離腳近）才試「近的大球」；兩條路都試，挑配得上、點多的 */
-    if (TJ.near && a.near !== false && (!prior || prior.kind === "chip" || a.near === true)) { const t1 = Date.now(), n = out.near = TJ.near(a); out.ms.near = Date.now() - t1; if (n && n.found && n.w >= 12) { const q = TJ.physOf("near", n, env); if (q && !q.err) cands.push(q); } }
-    /* 室內（看不到天空、也看不到遠方的草地）近的大球配得上就不用再找遠的小點，省時間；有屋頂的練習場看得到草地，照樣找遠的（2026-12-17：54° 切球） */
-    if (a.far !== false && !(sky0 == null && gr == null && cands.length && cands[0].found && a.both !== true)) { const t1 = Date.now(), f = out.far = TJ.far(a.G, a.ts, a.W, a.H, a.ball, a.h, a.pose, a.opt); out.ms.far = Date.now() - t1; if (f.found) { const q = TJ.physOf("far", f, env); if (q && !q.err) cands.push(q); } }
+    if (TJ.near && a.near !== false && (!prior || prior.kind === "chip" || a.near === true)) { const t1 = Date.now(), n = out.near = TJ.near(Object.assign({ strict: !!(hz && hz.how === "tilt" && !TJ.outdoor(a.H, hz, sky0, gr)) }, a)); out.ms.near = Date.now() - t1; if (n && n.found && n.w >= 12) { const q = TJ.physOf("near", n, env); if (q && !q.err) cands.push(q); } }
+    /* 室內（看不到外面的天空、遠方的草地：TJ.outdoor）近的大球配得上就不用再找遠的小點，省時間；有屋頂的練習場看得到草地，照樣找遠的（2026-12-17：54° 切球） */
+    if (a.far !== false && !(!TJ.outdoor(a.H, hz, sky0, gr) && cands.length && cands[0].found && a.both !== true)) { const t1 = Date.now(), f = out.far = TJ.far(a.G, a.ts, a.W, a.H, a.ball, a.h, a.pose, a.opt); out.ms.far = Date.now() - t1; if (f.found) { const q = TJ.physOf("far", f, env); if (q && !q.err) cands.push(q); } }
     /* 近的大球量得到出手時間和大小，配得上就用它；除非遠的那條追了很久（戶外的切球，球一直看得到） */
     let best = null; cands.forEach(q => { if (!best || (q.found ? 1 : 0) > (best.found ? 1 : 0) || (q.found === best.found && q.nin > best.nin)) best = q; }); const nq = cands.find(q => q.method === "near" && q.found), fq = cands.find(q => q.method === "far" && q.found); if (nq && !(fq && fq.tlast >= 0.8)) best = nq;
-    if (best && best.found) { TJ.trust(best, prior, (out.far && out.far.S) || 1); out.phys = best; } else out.cand = best;
+    if (best && best.found) { TJ.trust(best, prior, (out.far && out.far.S) || 1); const od = TJ.oddLine(best, prior); if (od) { out.cand = best; out.odd = od; } else out.phys = best; } else out.cand = best;
     /* 全揮桿、上面都沒有線：看出手那幾格（traj_launch.js） */ if (!out.phys && !a.chip && prior && prior.kind === "full" && TJ.launch) { const t1 = Date.now(), l = out.launch = TJ.launch(a, env); out.ms.launch = Date.now() - t1; if (l.phys && l.phys.found) { TJ.trust(l.phys, prior, Math.max(a.H, a.W) / 1280); if (l.phys.trust !== "none" && Math.abs(l.phys.azim) <= 15) out.phys = l.phys; else l.why = "不合理"; } else if (l.ok && !l.why) l.why = "配不上"; }
     out.ms.all = Date.now() - t0; return out;
   };
@@ -162,13 +167,21 @@
     const G = a.G, ts = a.ts, t0 = Date.now(), out = { shift: 0 }; let tf = null;
     /* 切球：球可能比姿勢抓的擊球時間早 1 秒就打出去了（那時「站姿那一格」球已經不在），打完 1 秒多又撥下一顆過來。
        所以「之前」用最前面的畫格，「之後」從早到晚試幾個時間，第一個確認得到（那裡的對比真的消失）的就用 */
-    if (a.chip) { const last = ts[ts.length - 1] - 0.03; let first = null; for (const tp of [-0.3, 0.4, 1.0, last]) { if (tp > last + 1e-6) continue; const r1 = TJ.teeFind(G, ts, a.W, a.H, a.guess, a.h, null, { pre: [ts[0] - 0.01, ts[0] + 0.3], post: tp, dep: [-2.0, Math.min(1.0, tp)] }); if (r1 && !first) first = r1; if (r1 && r1.q) { tf = r1; break; } } tf = tf || first; }
+    /* 找揮桿時已經看過球什麼時候不見（hitchk.js：a.dep＝相對擊球的秒、a.db＝那顆球的位置）：球就是那時候離開的，只在它前後找，找不到就不畫（2026-12-22）。
+       原本自己從頭找：站姿時桿頭貼在球後面，起桿那一刻桿頭移走，那裡的畫面一樣「變了」，就當成球離開、提早 0.8–1.9 秒，追到的是上桿的桿子——還沒打就先飛出一條線
+       （測試集和 12-22 的手機紀錄，提早超過 0.3 秒的每一桿都是錯的或畫不出來） */
+    if (a.chip && a.dep != null) { const d0 = a.dep; for (let i = 0; i < ts.length; i++) ts[i] -= d0; (a.pose || []).forEach(q => { q.t -= d0; }); out.shift = d0; const last = ts[ts.length - 1] - 0.03;
+      const rb = Math.floor(Math.max(3, 0.011 * a.h)); let q = a.db ? TJ.teeAt(G, ts, a.W, a.H, a.db[0], a.db[1], rb) : null;
+      if (!q) for (const tp of [0.4, 0.6, 1.0]) { if (tp > last) continue; const r1 = TJ.teeFind(G, ts, a.W, a.H, a.db || a.guess, a.h, null, { pre: [-0.5, -0.12], post: tp, dep: [-0.25, 0.25] }); if (!(r1 && r1.q)) continue; const i = TJ.leave(r1.q.c, ts); if (i > 0) { q = r1.q; q.i0 = i; break; } }
+      if (q) { tf = { ball: [q.x0, q.y0], how: "hit", q, dep: ts[q.i0] }; a.late = 1; }
+      if (!tf) { out.msTee = Date.now() - t0; out.bad = "看不清楚球什麼時候離開"; return out; } }
+    else if (a.chip) { const last = ts[ts.length - 1] - 0.03; let first = null; for (const tp of [-0.3, 0.4, 1.0, last]) { if (tp > last + 1e-6) continue; const r1 = TJ.teeFind(G, ts, a.W, a.H, a.guess, a.h, null, { pre: [ts[0] - 0.01, ts[0] + 0.3], post: tp, dep: [-2.0, Math.min(1.0, tp)] }); if (r1 && !first) first = r1; if (r1 && r1.q) { tf = r1; break; } } tf = tf || first; }
     else tf = TJ.teeFind(G, ts, a.W, a.H, a.guess, a.h, null, null); out.msTee = Date.now() - t0; if (!tf) { out.bad = "找不到球座上的球"; return out; }
-    if (a.chip && tf.q) { const sh = ts[Math.max(0, tf.q.i0 - 1)]; if (Math.abs(sh) > 0.03) { for (let i = 0; i < ts.length; i++) ts[i] -= sh; (a.pose || []).forEach(q => { q.t -= sh; }); let k0 = 0; while (k0 < ts.length - 20 && ts[k0] < -0.62) k0++; if (k0) { G.splice(0, k0); ts.splice(0, k0); tf.q.i0 -= k0; } out.shift = sh; } }
+    if (a.chip && tf.q) { const sh = ts[Math.max(0, tf.q.i0 - 1)]; if (Math.abs(sh) > 0.03) { for (let i = 0; i < ts.length; i++) ts[i] -= sh; (a.pose || []).forEach(q => { q.t -= sh; }); let k0 = 0; while (k0 < ts.length - 20 && ts[k0] < -0.62) k0++; if (k0) { G.splice(0, k0); ts.splice(0, k0); tf.q.i0 -= k0; } out.shift += sh; } }
     const r = out.r = TJ.run(Object.assign({}, a, { ball: tf.ball, teeQ: tf.q })); r.tee = tf; r.zoom = a.zoom;
     out.go = !!(r.far && r.far.found && r.far.t1 > ts[ts.length - 1] - 0.3 && (!r.phys || r.phys.method === "far")); return out;
   };
   /* 第二段：後面的畫格解出來之後，遠的那條接著追、重新配 */
-  TJ.shot2 = (r, G, ts, W, H) => { if (!(r.far && r.far.found)) return r; const f = TJ.farFinish(r.far, G, ts, W, H), q = f.found && TJ.physOf("far", f, { G, ts, W, H, zoom: r.zoom, ball: r.ball, sky: r.sky, hzK: r.hz && r.hz.k, prior: r.prior, pri: r.pri }); if (q && !q.err && q.found) { TJ.trust(q, r.prior, f.S); r.phys = q; } return r; };
+  TJ.shot2 = (r, G, ts, W, H) => { if (!(r.far && r.far.found)) return r; const f = TJ.farFinish(r.far, G, ts, W, H), q = f.found && TJ.physOf("far", f, { G, ts, W, H, zoom: r.zoom, ball: r.ball, sky: r.sky, hzK: r.hz && r.hz.k, prior: r.prior, pri: r.pri }); if (q && !q.err && q.found) { TJ.trust(q, r.prior, f.S); const od = TJ.oddLine(q, r.prior); if (od) { r.odd = od; if (r.phys && !r.phys.launch) r.phys = null; r.cand = q; } else { r.phys = q; r.odd = ""; } } return r; };
 });
 SWING.tjMods[SWING.tjMods.length - 1]();

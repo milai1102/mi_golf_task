@@ -44,6 +44,10 @@ async def main():
                 if await pg.evaluate("()=>!window.__swing.tjBusy"): break
             r = await pg.evaluate("()=>{const S=window.__swing.items[window.__swing.k].s; return {hit:S.keys&&S.keys.hit, tj:S.tj, ball:!!S.ball, npts:S.ball&&S.ball.pts.length, p0:S.ball&&S.ball.pts[0], p1:S.ball&&S.ball.pts[S.ball.pts.length-1], now:document.querySelector('video').currentTime, t01:[S.t0,S.t1], dbg:S.tjDbg||null}}"); r["sec"] = round(time.time() - t0, 1); R.append(r); print(k + 1, json.dumps({x: y for x, y in r.items() if x != "dbg"}, ensure_ascii=False), flush=True)
             if out: os.makedirs(out, exist_ok=True); await pg.wait_for_timeout(900); await pg.screenshot(path=os.path.join(out, "%s_%d_w%d.png" % (os.path.basename(f)[:-4][-24:], k + 1, w)))
+        # 全部算完之後再讀一次：備用算法（TRAJ.sib，照同一段其他桿）要等別的桿都算好才會改這一桿
+        F = await pg.evaluate("()=>window.__swing.items.filter(x=>!x.whole).map(x=>({tj:x.s.tj,ball:!!x.s.tjBall}))")
+        for k, r in enumerate(R):
+            if k < len(F) and F[k]["tj"] and json.dumps(F[k]["tj"], sort_keys=True) != json.dumps(r["tj"], sort_keys=True): r["tj0"] = r["tj"]; r["tj"] = F[k]["tj"]; print(k + 1, "照同一段其他桿改了", json.dumps({x: y for x, y in r["tj"].items() if x != "tm"}, ensure_ascii=False), flush=True)
         print("errors", errs); await b.close()
         if "--json" in a: json.dump(dict(file=f, n=n, shots=R, errors=errs), open(a[a.index("--json") + 1], "w"), ensure_ascii=False)
 asyncio.run(main())

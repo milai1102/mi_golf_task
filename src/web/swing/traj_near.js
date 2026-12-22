@@ -22,9 +22,18 @@
     if (!best) return null; let c = best[3]; const sg = pctl(c, 92) >= -pctl(c, 8) ? 1 : -1; c = c.map(v => v * sg); const hi = pctl(c, 92), lo = pctl(c, 8); if (hi - lo < 20) return null;
     /* 「球還在」的門檻：從最低往上 15%（至少 5），不用中間值——站姿時桿頭放在球後面，最高值被撐大，中間值會把球還在的那幾格當成不在（#342） */ const on = Array.from(c).map(v => v > lo + Math.max(5, 0.15 * (hi - lo))), d = []; for (let i = 1; i < ts.length; i++) d.push(ts[i] - ts[i - 1]); const fd = med(d), n = Math.max(3, Math.floor(0.15 / fd)), cand = [];
     for (let i = n; i < c.length - n; i++) { let a = 0, b = false; for (let k = i - n; k < i; k++) if (on[k]) a++; for (let k = i; k < i + n; k++) if (on[k]) b = true; if (a / n > 0.8 && !b) cand.push(i); }
-    if (!cand.length) return null; let i = cand[0]; cand.forEach(k => { if (Math.abs(ts[k]) < Math.abs(ts[i])) i = k; }); return { x0: best[1], y0: best[2], i0: i, sg, con: hi - lo };
+    if (!cand.length) return null; let i = cand[0]; cand.forEach(k => { if (Math.abs(ts[k]) < Math.abs(ts[i])) i = k; }); return { x0: best[1], y0: best[2], i0: i, sg, con: hi - lo, c };
   };
   TJ.tee = tee;
+  /* 知道球大約什麼時候離開（找揮桿時看過，時間 0）：那個位置的亮度差掉到上桿那段時間（桿頭不在旁邊，只有球）的一半以下、而且連三格都是，就是離開的那一格。
+     上面 tee() 的 15% 門檻在這裡會晚一兩格（球剛起飛的殘影、桿頭跟著掃過去都還算「在」），出手時間晚兩格球速就多兩三成（2026-12-22） */
+  /* 知道那顆球在哪裡（hitchk.js 找到的，差不到一個球）：在它旁邊挑上桿那段時間最亮的位置，回傳那裡的亮度差隨時間（中心減外圈，不用積分表：只量幾十個位置）。
+     tee() 要「前面大多在、後面完全沒有」才認，擊球之後桿頭、草皮飛過去就認不出來（2026-12-22 練習場草地兩桿） */
+  TJ.teeAt = (G, ts, W, H, x, y, r) => { const R3 = 3 * r, inn = [], out = []; for (let dy = -R3; dy <= R3; dy++) for (let dx = -R3; dx <= R3; dx++) { const rr = Math.hypot(dx, dy); if (rr <= 0.7 * r) inn.push(dy * W + dx); else if (rr > 1.6 * r && rr < 3 * r) out.push(dy * W + dx); }
+    const con = (g, p) => { let a = 0, b = 0; for (const q of inn) a += g[p + q]; for (const q of out) b += g[p + q]; return a / inn.length - b / out.length; }, pre = []; for (let i = 0; i < ts.length; i++) if (G[i] && ts[i] > -0.5 && ts[i] < -0.12) pre.push(i); if (pre.length < 4) return null; const P = pre.filter((v, i) => i % 2 === 0);
+    let best = null; for (let dy = -r; dy <= r; dy++) for (let dx = -r; dx <= r; dx++) { const xx = Math.round(x) + dx, yy = Math.round(y) + dy; if (xx - R3 < 0 || yy - R3 < 0 || xx + R3 >= W || yy + R3 >= H) continue; const m = med(P.map(i => con(G[i], yy * W + xx))); if (!best || m > best[0]) best = [m, xx, yy]; }
+    if (!best || best[0] < 15) return null; const c = Float32Array.from(G, g => con(g, best[2] * W + best[1])), i0 = TJ.leave(c, ts); return i0 > 0 ? { x0: best[1], y0: best[2], i0, sg: 1, con: best[0], c } : null; };
+  TJ.leave = (c, ts) => { const L = [], n = c.length; for (let i = 0; i < n; i++) if (ts[i] > -0.5 && ts[i] < -0.12) L.push(c[i]); if (L.length < 4) return -1; const h = 0.5 * med(L); if (!(h > 4)) return -1; for (let i = 1; i < n - 3; i++) if (ts[i] > -0.17 && ts[i] < 0.1 && c[i] < h && c[i + 1] < h && c[i + 2] < h) return c[i - 1] >= h ? i : -1; return -1; };
   /* 自動找球座上的球（網頁沒有人工標的球位）：guess＝從站姿推的位置。「擊球前有、擊球後 1 秒不見了」的一小團（中心圓減外圈），離推的位置越近越好；
      再和錄影前找到的球（alt）一起，用「那裡的對比有沒有在擊球前後消失」確認，取明顯的。離線對 79 桿：87% 落在球上（0.03 個站姿高度內） */
   TJ.teeFind = (G, ts, W, H, guess, h, alt, o) => {
@@ -67,19 +76,22 @@
   };
   const pred = (p, t, e) => { const den = 1 + p[2] * t; return [p[0] * t / den, (p[1] * t + e * t * t) / den]; };
   /* B：候選（座標相對球座）[格, t, U, Y, 面積, 長寬比, 峰值]。回傳最好的 (a,b,c)、對得上的候選 */
-  const ransac = (B, e, fd, r, h, rand) => {
+  const ransac = (B, e, fd, r, h, rand, late) => {
     let best = null; const n = B.length, tol0 = Math.max(4, 0.7 * r, fd > 0.025 ? 0.014 * h : 0), RB = B.map(b => Math.sqrt(b[4] / Math.PI)), WT = B.map(b => Math.min(2, Math.max(0.3, b[6] / 40))), fr = B.map(b => b[0] | 0), fmax = Math.max(...fr) + 1, ww = new Float32Array(fmax), st = new Int32Array(fmax), es = new Uint8Array(fmax), U = Float64Array.from(B, b => b[2]), Y = Float64Array.from(B, b => b[3]), AS = Float64Array.from(B, b => b[5]), TL = Float64Array.from(B, b => Math.max(tol0, 0.03 * Math.hypot(b[2], b[3]))); let stamp = 0; /* 容許的誤差跟著離球座的距離放寬：簡化的式子（沒有阻力、尺度照人估）飛遠了會差到十幾像素 */
-    const okAt = (p, t, j) => { const den = 1 + p[2] * t[j], u = p[0] * t[j] / den, y = (p[1] * t[j] + e * t[j] * t[j]) / den; if (Math.hypot(u - B[j][2], y - B[j][3]) >= TL[j]) return false; const rat = RB[j] / (r / den); return rat > 0.45 && rat < (t[j] < 0.1 ? 5 : 3) && (t[j] < 0.12 || B[j][5] < 2.1); };
+    const okAt = (p, t, j) => { if (t[j] <= 0) return false; const den = 1 + p[2] * t[j], u = p[0] * t[j] / den, y = (p[1] * t[j] + e * t[j] * t[j]) / den; if (Math.hypot(u - B[j][2], y - B[j][3]) >= TL[j]) return false; const rat = RB[j] / (r / den); return rat > 0.45 && rat < (t[j] < 0.1 ? 5 : 3) && (t[j] < 0.12 || B[j][5] < 2.1); };
     /* 每秒 30 格時球第一格就飛了上百像素，離開的時間差四分之一格就對不上，所以切細一點 */
-    for (const dt of (fd > 0.025 ? [-1, -0.75, -0.5, -0.25, 0] : [-1, -0.5, 0])) {
-      const t = B.map(b => b[1] + (1 + dt) * fd), tA = Float64Array.from(t); let pr = []; for (let i = 0; i < n; i++) { if (t[i] >= 0.3) continue; for (let j = 0; j < n; j++) { const d = t[j] - t[i]; if (d > 1.5 * fd && d < 0.3) pr.push(i * 65536 + j); } }
+    for (const dt of (late ? [-1.75, -1.5, -1.25] : []).concat(fd > 0.025 ? [-1, -0.75, -0.5, -0.25, 0] : [-1, -0.5, 0])) { /* late（球離開的那一格是照 TJ.leave 找的，已經沒有晚的問題）：那一格球可能只動了一點點，出手的時間要能落在那一格之後，不然頭幾格對不上（差到 18 像素） */
+      const t = B.map(b => b[1] + (1 + dt) * fd), tA = Float64Array.from(t); let pr = [];
+      /* 一格常有幾十個小點，兩兩一對有幾十萬對，隨機抽 6000 對大多抽不到球，同一桿差一格就換一條線、跟到草皮（2026-12-22，1221 1356 第 4 桿）。先用算式篩過再抽：兩點的上下定出 c 和 b，再看大小、左右對不對得上（條件和下面解出來之後的一樣，只是先算便宜的） */
+      const uT = Float64Array.from(t, (v, i) => (v > 0 ? U[i] / v : 0)), yT = Float64Array.from(t, (v, i) => (v > 0 ? Y[i] / v - e * v : 0)), okS = (i, c) => { const q = RB[i] * (1 + c * tA[i]) / r; return q > 0.4 && q < (tA[i] < 0.1 ? 5.5 : 3.3) && (tA[i] < 0.12 || AS[i] < 2.1); };
+      for (let i = 0; i < n; i++) { const ti = tA[i]; if (ti >= 0.3 || ti <= 0) continue; for (let j = 0; j < n; j++) { const d = tA[j] - ti; if (!(d > 1.5 * fd && d < 0.3)) continue; const dY = Y[j] - Y[i]; if (dY > -1 && dY < 1) { pr.push(i * 65536 + j); continue; } const c = (yT[i] - yT[j]) / dY; if (!(c > 0.03 && c < 13)) continue; const b = yT[i] + c * Y[i]; if (!(b < -0.13 * h)) continue; const a = uT[i] + c * U[i]; if (Math.abs(a) > 1.5 * -b || Math.abs(a * tA[j] / (1 + c * tA[j]) - U[j]) > 1.5 * TL[j]) continue; if (okS(i, c) && okS(j, c)) pr.push(i * 65536 + j); } }
       if (!pr.length) continue; const MAXP = 6000; if (pr.length > MAXP) { for (let i = 0; i < MAXP; i++) { const j = i + Math.floor(rand() * (pr.length - i)), x = pr[i]; pr[i] = pr[j]; pr[j] = x; } pr = pr.slice(0, MAXP); }
       for (const q of pr) {
         const I = (q / 65536) | 0, J = q % 65536, rows = [], y = []; for (const K of [I, J]) { rows.push([-t[K], 0, B[K][2] * t[K]]); y.push(-B[K][2]); rows.push([0, -t[K], B[K][3] * t[K]]); y.push(e * t[K] * t[K] - B[K][3]); }
         const p = TJ.lstsq(rows, y, 3, 1e-6); if (!p || !(p[2] > 0.05 && p[2] < 12 && p[1] < -0.15 * h && Math.abs(p[0]) < 1.3 * Math.abs(p[1]))) continue;
         /* 大小要對：球越遠越小；一格只算一次；要從很早就對得上（頭 0.12 秒內至少兩格） */
         let nf = 0, ne = 0, sc = 0; const pa = p[0], pb = p[1], pc = p[2]; stamp++;
-        for (let j = 0; j < n; j++) { const tj = tA[j], den = 1 + pc * tj, du = pa * tj / den - U[j], tl = TL[j]; if (du >= tl || du <= -tl) continue; const dy = (pb * tj + e * tj * tj) / den - Y[j]; if (du * du + dy * dy >= tl * tl) continue; const rat = RB[j] * den / r; if (!(rat > 0.45 && rat < (tj < 0.1 ? 5 : 3) && (tj < 0.12 || AS[j] < 2.1))) continue; const f = fr[j]; if (st[f] !== stamp) { st[f] = stamp; ww[f] = 0; nf++; es[f] = 0; } if (WT[j] > ww[f]) { sc += WT[j] - ww[f]; ww[f] = WT[j]; } if (tj < 0.13 && !es[f]) { es[f] = 1; ne++; } }
+        for (let j = 0; j < n; j++) { const tj = tA[j]; if (tj <= 0) continue; const den = 1 + pc * tj, du = pa * tj / den - U[j], tl = TL[j]; if (du >= tl || du <= -tl) continue; const dy = (pb * tj + e * tj * tj) / den - Y[j]; if (du * du + dy * dy >= tl * tl) continue; const rat = RB[j] * den / r; if (!(rat > 0.45 && rat < (tj < 0.1 ? 5 : 3) && (tj < 0.12 || AS[j] < 2.1))) continue; const f = fr[j]; if (st[f] !== stamp) { st[f] = stamp; ww[f] = 0; nf++; es[f] = 0; } if (WT[j] > ww[f]) { sc += WT[j] - ww[f]; ww[f] = WT[j]; } if (tj < 0.13 && !es[f]) { es[f] = 1; ne++; } }
         if (nf < 4 || ne < 2) continue; if (!best || sc > best[0]) best = [sc, p, dt];
       }
     }
@@ -91,6 +103,14 @@
     }
     let w = 0; sel.forEach(j => { w += WT[j]; }); return { p, dt, sel, t, w };
   };
+  /* 碰到東西之前的自由飛行（使用者 2026-12-22：室內球打到牆會彈回來，不要被彈回來的影響，看起飛的速度和角度就好）。
+     P：追到的點 [秒（相對離開的那一格）, x, y（相對球座）]，照時間排。自由飛行（只有重力）在畫面上是 U(1+ct)=at、Y(1+ct)=bt+et²；出手的時間（那一格前後不到一格）一起找。
+     從頭開始一點一點加長，量「到這一點為止」配得多準：還在飛的時候誤差一直是一兩個像素，一碰到牆、球袋、網子、地面，方向和速度突然改變，誤差馬上跳上去。
+     取誤差還在 s 以內、最長的那一段；後面至少兩點離這條線超過 2s 才當成碰到東西。整條都配得好就不切，連開頭都配不好（手拿著晃、點太亂）也不切。回傳 { k（留幾點）, t（出手的時間，秒）, rms, hit } */
+  const flyFit = (P, k, e, t0) => { let g = null, p = null, w = null; for (let it = 0; it < 3; it++) { const rows = [], y = []; for (let i = 0; i < k; i++) { const t = P[i][0] - t0, q = w ? w[i] : 1; if (t <= 0.004) return null; rows.push([-t * q, 0, P[i][1] * t * q]); y.push(-P[i][1] * q); rows.push([0, -t * q, P[i][2] * t * q]); y.push((e * t * t - P[i][2]) * q); } p = TJ.lstsq(rows, y, 3, 1e-9); if (!p) return null; w = []; for (let i = 0; i < k; i++) w.push(1 / Math.max(0.3, 1 + p[2] * (P[i][0] - t0))); }
+    let s = 0; const d = []; for (let i = 0; i < P.length; i++) { const q = pred(p, P[i][0] - t0, e), r = Math.hypot(q[0] - P[i][1], q[1] - P[i][2]); d.push(r); if (i < k) s += r * r; } g = { p, t0, rms: Math.sqrt(s / k), d }; return g; };
+  TJ.freeFlight = (P, e, fd, s) => { const n = P.length, at = k => { let b = null; for (let q = -1; q <= 0.95; q += 0.1) { const g = flyFit(P, k, e, q * fd); if (g && g.p[2] > 0 && (!b || g.rms < b.rms)) b = g; } return b; };
+    for (let k = n; k >= 6; k--) { const g = at(k); if (!g || g.rms > s || g.d[k - 1] > 2 * s) continue; if (k === n) return { k, t: g.t0, rms: g.rms, p: g.p, hit: false }; let far = 0; for (let i = k; i < n; i++) if (g.d[i] > 2 * s) far++; return { k, t: g.t0, rms: g.rms, p: g.p, hit: far >= 2 }; } return null; };
   TJ.near = a => {
     const G = a.nearG || a.G, ts = a.nearTs || a.ts, off = a.nearOff || [0, 0], W = a.nearW || a.W, H = a.nearH || a.H, r = { method: "near", found: false, grade: "-", ok: false, pts: [], S: Math.max(a.W, a.H) / 1280 }, t0 = Date.now();
     if (!a.h || !a.ball) { r.why = "沒有站姿"; return r; } const h = a.h; r.g = { h, pxm: h / 1.55 }; const d = []; for (let i = 1; i < ts.length; i++) d.push(ts[i] - ts[i - 1]); const fd = med(d), rb = Math.floor(Math.max(3, 0.011 * h)), bx = a.ball[0] - off[0], by = a.ball[1] - off[1];
@@ -98,9 +118,21 @@
     const x0 = tq.x0, y0 = tq.y0, i0 = tq.i0; r.dep = ts[i0]; r.tee = [x0 + off[0], y0 + off[1]]; let B = blobs(G, ts, W, H, i0, x0, y0, rb, h, fd); r.nb = B.length; if (B.length < 4) { r.why = "沒有候選"; return r; }
     B = B.filter(b => Math.hypot(b[2] - x0, b[3] - y0) > 2 * rb); const e = 0.5 * G_ * r.g.pxm; let q = null, Bq = null, seed = 1; const rand = () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
     /* 亮的、暗的各配一次，再混在一起配一次，取對得上最多的（球從深色的背景飛進天空，會從比背景亮變成比背景暗） */
-    for (const sgn of [1, -1, 0]) { const Bs = sgn ? B.filter(b => b[6] === sgn) : B; if (Bs.length < 4) continue; const qq = ransac(Bs.map(b => [b[0], b[1], b[2] - x0, b[3] - y0, b[4], b[5], b[7]]), e, fd, rb, h, rand); if (qq && (!q || qq.w > q.w)) { q = qq; Bq = Bs; } }
+    const sF = Math.max(1.6 * r.S, 0.003 * h); /* 還在飛的時候配得多準：球越大（人越近）越不準 */ let ff = null;
+    const kF = a.strict ? 6 : 8; /* 自由飛行至少幾格才算數：戶外的草皮、桿頭有時 6、7 格也配得上（1221 1356 第 4 桿） */
+    const pick = L => { let q1 = null, B1 = null; for (const sgn of [1, -1, 0]) { const Bs = sgn ? L.filter(b => b[6] === sgn) : L; if (Bs.length < 4) continue; const qq = ransac(Bs.map(b => [b[0], b[1], b[2] - x0, b[3] - y0, b[4], b[5], b[7]]), e, fd, rb, h, rand, !!a.late); if (qq && (!q1 || qq.w > q1.w)) { q1 = qq; B1 = Bs; } } if (!q1) return null; const s1 = q1.sel.slice().sort((i, j) => q1.t[i] - q1.t[j]); return { q: q1, B: B1, s: s1, f: (f => (f && f.k >= kF ? f : null))(TJ.freeFlight(s1.map(j => [B1[j][1], B1[j][2] - x0, B1[j][3] - y0]), e, fd, sF)) }; };
+    /* 挑對得上最多的那一串；再看它是不是真的自由飛行（開頭那一段誤差只有一兩個像素）。桿頭送出去也會串成一條、點還比球多（2026-12-22，1216 211907 第 7 桿），但它不照重力飛：室內（a.strict）就拿掉那些點再找一次，最多三次，都不是就不畫。戶外的球小、會飛過天空和草地的交界，配得沒那麼準，照舊用第一次的。
+       碰到牆之後的點常常比之前多，整段一起找會挑到「連彈回來都勉強配得上」的那一條、把開頭幾格擠掉；所以另外只看前 0.25、0.4 秒各找一次，取自由飛行最長的 */
+    for (const T1 of [9, 0.4, 0.25]) { let Bl = T1 > 1 ? B : B.filter(b => b[1] <= T1);
+      for (let it = 0; it < (a.strict && T1 > 1 ? 3 : 1); it++) { const z = pick(Bl); if (!z || ((it || T1 < 1) && z.q.w < 12)) break; if (!q || (z.f && (!ff || z.f.k > ff.k || (z.f.k === ff.k && z.f.rms < ff.rms)))) { q = z.q; Bq = z.B; ff = z.f; } if (z.f) break; const rm = new Set(z.s.map(j => z.B[j])); Bl = Bl.filter(b => !rm.has(b)); } }
     if (!q) { r.why = "配不出軌跡"; return r; } const sel = q.sel.slice().sort((i, j) => q.t[i] - q.t[j]), pts = sel.map(j => [ts[i0] + Bq[j][1], Bq[j][2] + off[0], Bq[j][3] + off[1], Bq[j][7], Bq[j][6]]); let span = 0; pts.forEach(p => { span = Math.max(span, Math.hypot(p[1] - r.tee[0], p[2] - r.tee[1]) / h); });
-    Object.assign(r, { ok: true, pts, p: q.p, dtf: q.dt, n2: pts.length, w: q.w, t0: pts[0][0], t1: pts[pts.length - 1][0], fd, span, dur: pts[pts.length - 1][0] - r.dep, tl: r.dep - (1 + q.dt) * fd, ms: Date.now() - t0 }); r.found = pts.length >= 5 && span >= 0.08 && q.w >= 6; r.grade = r.found ? "B" : "-"; return r;
+    Object.assign(r, { ok: true, pts, p: q.p, dtf: q.dt, n2: pts.length, w: q.w, t0: pts[0][0], t1: pts[pts.length - 1][0], fd, span, dur: pts[pts.length - 1][0] - r.dep, tl: r.dep - (1 + q.dt) * fd, ms: Date.now() - t0 }); r.found = pts.length >= 5 && span >= 0.08 && q.w >= 6; r.grade = r.found ? "B" : "-";
+    if (!ff && a.strict) { r.found = false; r.why = "不像自由飛行的球"; return r; }
+    /* 串線時連彈回來的點一起配，開頭那幾格常常被擠掉；切出自由飛行那一段之後，照這條線把同一段時間裡漏掉的格補回來再配一次，補了更準、更長才用 */
+    if (ff && ff.hit) for (let it = 0; it < 2; it++) { const by_ = new Map(), T1 = pts[ff.k - 1][0] - r.dep + 1e-6; for (const b of B) { const t = b[1] - ff.t; if (t <= 0.004 || b[1] > T1) continue; const q = pred(ff.p, t, e), d = Math.hypot(q[0] - (b[2] - x0), q[1] - (b[3] - y0)), c = by_.get(b[0]); if (d < Math.max((b[1] < 0.12 ? 0.03 : 0.014) * h, 4 * r.S) && (!c || d < c[0])) by_.set(b[0], [d, b]); }
+      const L = Array.from(by_.values()).map(q => q[1]).sort((p, q) => p[1] - q[1]); if (L.length <= ff.k) break; const old = pts.slice(ff.k); let P2 = null, f2 = null; for (const c of [0, 1]) { /* 第一格常和桿頭黏在一起，配不進去就不要它 */ const Q = L.slice(c).map(b => [ts[i0] + b[1], b[2] + off[0], b[3] + off[1], b[7], b[6]]).concat(old), f = TJ.freeFlight(Q.map(p => [p[0] - ts[i0], p[1] - r.tee[0], p[2] - r.tee[1]]), e, fd, sF); if (f && (!f2 || f.k > f2.k)) { P2 = Q; f2 = f; } } if (!f2 || f2.k <= ff.k) break; ff = f2; pts.length = 0; P2.forEach(p => pts.push(p)); if (!ff.hit) break; }
+    if (ff) { r.ff = { k: ff.k, n: pts.length, rms: +ff.rms.toFixed(1), hit: ff.hit ? 1 : 0, t: +ff.t.toFixed(3), at: +(pts[ff.k - 1][0] - r.dep).toFixed(2) }; if (a.noCut !== true) { r.tl = r.dep + ff.t; if (ff.hit) { r.ptsAll = pts; r.pts = pts.slice(0, ff.k); } } }
+    return r;
   };
 });
 SWING.tjMods[SWING.tjMods.length - 1]();

@@ -22,6 +22,7 @@ const SWING = (() => {
     stillV: 0.8,     /* 站好不動：雙手移動速度低於這個值（每秒幾個肩臀長度） */
     stillB: 0.7,     /* 站好不動：身體左右移動速度也要低於這個值（每秒幾個肩臀長度）；走路時雙手相對臀部不動，只看雙手會把走路當成站好（使用者 2026-12-09 22:33） */
     stillMin: 0.4,   /* 站好至少要停多久（秒），連續來回揮的練習沒有這一段 */
+    walkTor: 1.4, goneTor: 0.78,   /* 全揮桿：下桿到擊球的軀幹長度是站姿的幾倍。超過 walkTor＝人正朝手機走過來（打完最後一球去拿手機，手擺動的樣子像揮桿）；不到 goneTor＝人走出畫面了、骨架抓在別的東西上。都不算一桿。測試集 156 個真的全揮桿候選 0.89–1.06，走過來的 1.91、1.93，沒人的 0.37–0.69（2026-12-22） */
     backMax: 3.5,    /* 上桿最長幾秒（從起桿到頂點） */
     downMax: 0.9,    /* 下桿最長幾秒（頂點到擊球） */
     thruMax: 1.5,    /* 擊球到收桿最長幾秒 */
@@ -127,6 +128,8 @@ const SWING = (() => {
       if (take < 0) { if (!C.relax) { why("沒有站姿"); return false; }
         /* 寬鬆模式（已經剪好的短片，開頭就在揮了）：起桿＝雙手開始往上的地方，沒有就從影片開頭算 */
         loose = true; take = A[0]; while (take > back && h[take - 1] === h[take - 1] && h[take - 1] < h[take]) take--; }
+      /* 人朝手機走過來、走出畫面：下桿到擊球的軀幹長度和站姿（起桿前半秒）比。假的全揮桿不只多一桿，還會讓整段只看全揮桿、把真的切球關掉（2026-12-22 室內 5 桿只剩 1 桿、2026-12-17 室內 6 桿只剩 1 桿） */
+      if (C.walkTor && !loose) { const mt = (a, b) => { const w = []; for (let i = Math.max(0, Math.round(a)); i <= Math.min(n - 1, Math.round(b)); i++) if (G.tr[i] > 0) w.push(G.tr[i]); w.sort((p, q) => p - q); return w.length >= 3 ? w[w.length >> 1] : NaN; }, r = mt(hitI - 0.5 * C.hz, hitI + 0.35 * C.hz) / mt(take - 0.5 * C.hz, take); if (r > C.walkTor || r < (C.goneTor || 0)) { why("人走過來、走開（軀幹 " + r.toFixed(2) + " 倍）"); return false; } }
       /* 手離開站姿的位置才算起桿（站好之後常有一小段很慢的啟動） */
       while (take + 1 < A[0] && h[take + 1] === h[take + 1] && h[take + 1] <= C.low && v[take + 1] < C.stillV * 1.5) take++;
       /* 站姿往前延伸：容許小小的晃桿，最多留 preMax 秒 */
