@@ -1,6 +1,6 @@
 /* 把這台裝置上的資料（匯入的歷史＋桿弟記的場次，LOCAL.db()）算成各頁的圖，放進 REPORT.sections，boot.js 照常畫。
    - 成績的四頁（REPORT.local）：網站本身沒有任何人的成績。一場都沒有時最上面一行「還沒有成績。先用作者的資料當範例，或用桿弟記第一場。」＋上下兩顆大鍵（使用者 2026-12-18：不放編出來的範例卡片）；
-     資料不夠的圖寫「再記 N 場就會出現」。
+     資料不夠的圖不出現、不寫（使用者 2026-12-22：「放一堆那種東西在那裡，根本就沒有用」）；記了幾場、整頁一張都還畫不出來時，只有一句「再記 N 場就有統計」。
    - 看作者的高爾夫球資料（authorview.js）時，讀的是作者的檔，頁首有「範例」小鍵，場次最下面「用桿弟記你的第一場」。
    - 桿弟頁：有自己的紀錄（或正在看作者的高爾夫球資料）就把「依紀錄」的模型換成算出來的（LOCAL.caddieModel，和 Python 的 caddie_model 同一套）；沒有的人照舊只有「我設定的距離」。 */
 (() => {
@@ -36,14 +36,15 @@
   const n = D.R.length; REPORT.meta = REPORT.meta.replace(/^(v[^・]*)/, "$1・" + (av ? "作者的資料 " : "這台裝置 ") + n + " 場");
   const ids = PAGES[REPORT.page] || [], NS = REPORT.navshort || {}, out = [], X = { note: "", data: [], table: { head: [], rows: [] } };
   if (!av && !n && REPORT.page !== "courses.html") out.push(Object.assign({ id: "first", title: "", short: "", kind: "lempty" }, X));
-  ids.forEach(id => { const S = LOCAL.SECTIONS[id], base = { id, title: TITLES[id] || id, short: NS[id] || TITLES[id] || id, note: "", data: [], table: { head: [], rows: [] } };
+  let lack = Infinity; ids.forEach(id => { const S = LOCAL.SECTIONS[id], base = { id, title: TITLES[id] || id, short: NS[id] || TITLES[id] || id, note: "", data: [], table: { head: [], rows: [] } };
     if (id === "rounds" && !n) return;
-    const need = S ? S.need(D) : 1; if (need > 0) { out.push(Object.assign(base, { kind: "need", need })); return; }
+    const need = S ? S.need(D) : 1; if (need > 0) { lack = Math.min(lack, need); return; }
     try { const sec = S.f(D, REPORT.targets || {}); sec.short = NS[id] || sec.title; out.push(sec); } catch (e) { console.error(id, e); out.push(Object.assign(base, { kind: "need", need: 0 })); } });
+  if (n && !out.length && isFinite(lack)) out.push(Object.assign({ id: "need", title: "", short: "", kind: "need", need: lack }, X));
   if (av && REPORT.page === "index.html") out.push(Object.assign({ id: "mine", title: "", short: "", kind: "lmine" }, X));   /* 看作者的高爾夫球資料時：場次最下面一顆，馬上可以開始記自己的 */
   REPORT.sections = out;
 })();
-DRAW.need = (sec, host) => { const b = h("div", "lneed", host); MSG(h("b", "", b), sec.need ? `再記 ${sec.need} 場就會出現` : "場次還不夠，這張圖算不出來"); };
+DRAW.need = (sec, host) => { const b = h("div", "lneed", host); MSG(h("b", "", b), sec.need ? `再記 ${sec.need} 場就有統計` : "這張圖畫不出來"); };
 /* 一場都沒有（也沒在看作者的高爾夫球資料）：一行說明＋上下兩顆大鍵，和影片頁入口的「開相機錄／選影片」同一種（圖示＋標題＋一行小字；使用者 2026-12-18：「看作者的高爾夫球資料」就是範例，第一次來的人要一眼看懂） */
 const LICO = { av: '<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>', cad: '<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 21V3l11 4.5L6 12"/><path d="M3 21h8"/></svg>' };
 const lbig = (el, ico, title, sub) => { el.classList.add("lbig"); el.textContent = ""; const i = h("span", "lbico", el); i.innerHTML = ico; const t = h("span", "lbtx", el); h("b", "", t, title); if (sub) h("small", "", t, sub); return el; };

@@ -143,7 +143,7 @@ html body .sw-empty{padding-top:0}
 html body .sw-start{gap:var(--gap-row)}
 html body #about .chart>*{margin-top:var(--gap-sec)}html body #about .chart>.ab-how{margin-top:0}
 html body #about .chart>:first-child{margin-top:0}
-html body .lfirst:not(.l0),html body .lneed{border:1px solid var(--border);border-radius:var(--r-card)}
+html body .lfirst:not(.l0){border:1px solid var(--border);border-radius:var(--r-card)}html body .lneed{border:0;padding:4px 0;margin:0;background:none}
 html body .cad-sheet .skip,html body .cad-sheet .nwclub .nwdel{border-style:solid}
 /* 面板的「確認」一直看得到（2026-12-18：360 寬記成績要往下捲才按得到確認）：最下面那一排貼在面板底部，內容在它後面捲 */
 .cad-sheet .box>.finbar,.cad-sheet .box .finbar:last-child{position:sticky;bottom:calc(-14px - env(safe-area-inset-bottom));z-index:2;margin:14px -14px calc(-14px - env(safe-area-inset-bottom));padding:10px 14px calc(14px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--surface) 90%,var(--ink) 10%);box-shadow:0 -8px 14px -6px rgba(0,0,0,.28)}
