@@ -6,7 +6,7 @@ s=open(__import__('os').path.join(__import__('os').path.dirname(__import__('os')
 i=s.index('const REPORT = ')+15; R,_=json.JSONDecoder().raw_decode(s[i:])
 sec=[x for x in R['sections'] if x['kind']=='caddie'][0]
 if not sec['data'] and R.get('cm'):   # 桿弟用球場簡圖（2026-12-18）：照網頁同一套轉法把 data/course_model 轉回來（沒有歷次擊球的白點）
-  import subprocess,os; _r=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..'); X=json.loads(subprocess.run(['node',os.path.join(_r,'scripts/course_model/caddie_dump.js'),os.path.join(_r,'reports/caddie.html')],capture_output=True,text=True,check=True).stdout); sec['data']=X['data']; R['geo']=X['geo']
+  import subprocess,os; _r=os.path.join(os.path.dirname(os.path.abspath(__file__)),'..'); X=json.loads(subprocess.run(['node',os.path.join(_r,'src/course_model/caddie_dump.js'),os.path.join(_r,'reports/caddie.html')],capture_output=True,text=True,check=True).stdout); sec['data']=X['data']; R['geo']=X['geo']
 GEO=R['geo']
 import glob
 fp=[f for f in glob.glob('/usr/share/fonts/**/*',recursive=True) if 'CJK' in f or 'Noto' in f and 'Sans' in f]

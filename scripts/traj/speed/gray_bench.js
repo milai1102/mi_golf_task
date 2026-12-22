@@ -1,9 +1,0 @@
-/* 「解碼出來的 Y → 轉正的灰階」這一步：現在的 JS（traj_ui.js yGray 的迴圈原樣）對 WebAssembly。node scripts/traj/speed/gray_bench.js
-   1920×1080、存成橫的（rot 90，網頁錄的直式影片就是這樣）和 rot 0 各量一次，結果要逐位元相同。 */
-const fs = require("fs"), path = require("path"), X = new WebAssembly.Instance(new WebAssembly.Module(fs.readFileSync(path.join(__dirname, "wasm/kern.wasm"))), { env: { abort() {} } }).exports;
-const lut = new Uint8Array(256); for (let v = 0; v < 256; v++) lut[v] = Math.max(0, Math.min(255, Math.round((v - 16) * 255 / 219)));
-const jsGray = (ybuf, st, off, w0, h0, rot) => { const W = rot % 180 ? h0 : w0, H = rot % 180 ? w0 : h0, g = new Uint8Array(W * H); for (let sy = 0; sy < h0; sy++) { let j = off + sy * st, o, d; if (!rot) { o = sy * W; d = 1; } else if (rot === 90) { o = h0 - 1 - sy; d = W; } else if (rot === 270) { o = (H - 1) * W + sy; d = -W; } else { o = (h0 - 1 - sy) * W + w0 - 1; d = -1; } for (let sx = 0; sx < w0; sx++, j++, o += d) g[o] = lut[ybuf[j]]; } return g; };
-const w0 = 1920, h0 = 1080, st = 1920, n = w0 * h0, src = new Uint8Array(n); let s = 7; for (let i = 0; i < n; i++) { s = (s * 1103515245 + 12345) >>> 0; src[i] = s >>> 24; }
-X.memory.grow(Math.ceil((n * 2 + 4096) / 65536) + 1); const base = 65536 + 1024, pS = base + 256, pD = pS + n, u8 = new Uint8Array(X.memory.buffer); u8.set(lut, base);
-const med = f => { const t = []; for (let k = 0; k < 15; k++) { const a = process.hrtime.bigint(); f(); t.push(Number(process.hrtime.bigint() - a) / 1e6); } t.sort((a, b) => a - b); return +t[7].toFixed(2); };
-for (const rot of [0, 90, 270, 180]) { let g; const tj = med(() => { g = jsGray(src, st, 0, w0, h0, rot); }), tw = med(() => { u8.set(src, pS); X.gray(pS, st, w0, h0, rot, pD, base); }), out = u8.subarray(pD, pD + n); let same = true; for (let i = 0; i < n; i++) if (out[i] !== g[i]) { same = false; break; } console.log("rot", rot, "JS", tj, "ms／格", "wasm（含抄進去）", tw, "ms／格", same ? "相同" : "不同"); }

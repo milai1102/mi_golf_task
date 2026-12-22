@@ -35,7 +35,7 @@ python3 tests/s10.py                                       # 跑單一個測試
 | 桿弟：各桿距離的依據（我的紀錄／我設定的距離：沒有任何紀錄照樣有建議和落點圈、切換後建議跟著變、切回來一模一樣、存在 `mi-caddie-ref`；用一般球友的預設距離四個球場每一洞發球台不落沙坑水、不用長桿打小半桿） | `caddieref.py dark 393`、`caddieref.py light 360`、`hazard.py dark 393 set` |
 | 桿弟：選球場（搜尋、北中南東國外、縣市、點地圖出小卡再選這座、只記 GPS 寫「還沒有圖資」、最近用過／離你最近／使用中；成績球場頁同一張台灣圖、不載外部） | `picker.py light 393`、`picker.py dark 360` |
 | 桿弟：使用者的選擇重新載入還在（球場、前後九、九洞組合、模式、照片、球桿距離；隔天、球場順序變了、同簡稱兩筆、localStorage 滿了） | `caddiepersist.py dark 393`、`caddiepersist.py light 360` |
-| 桿弟的球場資料（球場簡圖，新版 #359）：打過的 452 洞轉回來和原本的位置一樣；桿弟頁的 Python 測試沒有球場資料時由 `tests/cadlib.py` 的 `fill()` 補（`scripts/course_model/caddie_dump.js`）；新舊建議逐洞比用 `MI_CADDIE_SRC=old` 建一份舊的 | `node tests/coursedata_node.js 舊的caddie.html` |
+| 桿弟的球場資料（球場簡圖，新版 #359）：打過的 452 洞轉回來和原本的位置一樣；桿弟頁的 Python 測試沒有球場資料時由 `tests/cadlib.py` 的 `fill()` 補（`src/course_model/caddie_dump.js`）；新舊建議逐洞比用 `MI_CADDIE_SRC=old` 建一份舊的 | `node tests/coursedata_node.js 舊的caddie.html` |
 | 成績→我的（桿弟記的場次）：和 Python 逐洞一致、「我的｜範例」切換、桿弟記完每洞自動列進成績（沒有「儲存這一場」鍵）、同一場匯入的和桿弟的用新的那一份 | `python3 tests/myrounds_ref.py > /tmp/ref.json && node tests/myrounds_node.js /tmp/ref.json`、`MYR_URL=http://127.0.0.1:埠/reports/ myrounds.py dark 393`（360、1280、light 也跑） |
 | 資料與備份（匯出包了哪些鍵、清空再匯入一模一樣、桿弟場次合併、壞檔不動、定期提醒的時機、桿弟記完最後一洞問一次） | `BK_URL=http://127.0.0.1:PORT/reports backup.py dark 393`、`… light 360`、`… light 1280` |
 | 作者手機的備份檔彙整進來（`scripts/ingest_backup.py`：每一洞新的為準、衝突留伺服器的、dry-run 不寫、真的跑完問題：無＋兩份匯出；在 repo 的暫存複本裡跑） | `python3 tests/ingest_backup.py`（約 30 秒） |
@@ -107,7 +107,7 @@ python3 tests/s10.py                                       # 跑單一個測試
 - `node tests/traj_node.js 資料夾… [--auto] [--json 檔]`：純計算的 `SWING.traj`（`src/web/swing/traj*.js`）對 `scripts/traj/dump_bin.py` 倒出來的一桿（原解析度灰階畫格）跑，印每一步花多久、追到幾點、初速、起飛角、距離；`--auto` 不給答案的球位，讓程式自己找。改了算法、拿掉或加上任何一步，都要整組跑過、和上一次比。
 - `python3 tests/swing_traj.py 影片.mp4 [截圖資料夾] [--max N] [--cpu N] [--json 檔]`：在瀏覽器開一段影片、每一桿按「軌跡」，印結果和每一步的時間、截圖（要先開 `python3 -m http.server 8765`；影片用 `data/swing/.acc/` 轉好的）。一段 1–3 分鐘。
 
-- WebAssembly（`traj_wasm.js`）：`node scripts/traj/speed/cmp.js prodj,prod,prodw 倒出來的資料夾/*/` 比 JS／SIMD／純量三種逐桿結果（最後一行「結果不同 0 桿」才算過）；`tests/swing_traj.py` 的 `fc` 欄寫用了哪一種，`--nowk` 測頁面上算的那條路。改 `kern.ts` 後跑 `scripts/traj/speed/wasm/build.sh` 重建、寫回 `traj_wasm.js`。
+- WebAssembly（`traj_wasm.js`）：`node scripts/traj/wasm/cmp.js prodj,prod,prodw 倒出來的資料夾/*/` 比 JS／SIMD／純量三種逐桿結果（最後一行「結果不同 0 桿」才算過）；`tests/swing_traj.py` 的 `fc` 欄寫用了哪一種，`--nowk` 測頁面上算的那條路。改 `kern.ts` 後跑 `scripts/traj/wasm/build.sh` 重建、寫回 `traj_wasm.js`。
 
 ## 除錯紀錄留一整天（`tests/dbglog_node.js`、`tests/swing_dbglog.py`）
 
