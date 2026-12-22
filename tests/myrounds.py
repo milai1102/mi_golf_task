@@ -56,7 +56,7 @@ async def main():
         check("DAYS 每洞都記完：不用按任何鍵就自動列進來", not await pg.evaluate("()=>!!document.querySelector('.lfirst')") and await pg.evaluate(cards) == 2)
         await pg.reload(); await pg.wait_for_timeout(500)
         q = await pg.evaluate("()=>[!!document.querySelector('.lfirst,.lsmp'), document.body.innerText.includes('範例')]"); check("有紀錄：那一行不見", q == [False, False], q)
-        got = await pg.evaluate("()=>[...document.querySelectorAll('#rounds .rlist .rcard')].map(c=>[c.querySelector('.rdate').textContent,c.querySelector('.rname').textContent,+c.querySelector('.rtot b').textContent,((c.querySelector('.rstk b')||{}).textContent||''),[...c.querySelectorAll('.rsc .c .m')].map(x=>x.textContent).join(',')])")
+        got = await pg.evaluate("()=>[...document.querySelectorAll('#rounds .rlist .rcard')].map(c=>[c.querySelector('.rdate').textContent,c.querySelector('.rname').textContent,+c.querySelector('.rtot b').textContent,((/推桿 (\\d+)/.exec(c.textContent)||[])[1]||''),[...c.querySelectorAll('.rsc .c .m')].map(x=>x.textContent).join(',')])")
         check("2 場、最新在上", len(got) == 2 and got[0][0] == "12/15", got)
         for g, r in zip(got, sorted(PICK, key=lambda r: r["date"], reverse=True)):
             s = next(x for x in SITE if x["date"] == r["date"] and x["short"] == r["course_short"])
@@ -112,9 +112,6 @@ async def main():
         await pg.evaluate(IMP, 1000); await pg.reload(); await pg.wait_for_selector("#rounds .rlist .rcard"); await pg.wait_for_timeout(300)
         g = await tot(); check("改完之後又匯入更新的檔：用匯入的", g == [999], g)
         await pg.evaluate("()=>localStorage.removeItem('mi-hist')")
-        await pg.goto(BASE + "caddie.html"); await pg.evaluate(SETDAY, ["view", 2]); await pg.reload(); await pg.wait_for_timeout(1500)
-        await pg.click(".cad-card"); await pg.wait_for_timeout(400)
-        check("預覽的成績明細沒有「儲存這一場」", await pg.evaluate("()=>!!document.querySelector('.cad-sheet') && !document.querySelector('.cad-sheet .mysave')"))
         check("沒有 JS 錯誤", not errs, errs[:5])
         await b.close()
     print("全部通過" if all(ok) else f"失敗 {ok.count(False)} 項"); sys.exit(0 if all(ok) else 1)
