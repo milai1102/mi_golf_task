@@ -1,7 +1,36 @@
 const REPORT = __DATA__;
 const NS = "http://www.w3.org/2000/svg";
 const el = (tag, attrs, parent, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; };
-const h = (tag, cls, parent, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; };
+/* 訊息斷行（使用者 2026-12-22：訊息、對話框斷行斷在奇怪的地方）：一句話切成詞組，一個詞組包一個 <x-p>（inline-block），只在詞組之間換行；
+   詞組太長放不下一行，再照詞（Intl.Segmenter）切。不靠 word-break: keep-all：Safari 的 keep-all 只在空白換行，中文標點後面不換。
+   MSG(el, 字)＝把 el 變成訊息元件，之後 el.textContent = … 也照詞組切（讀 textContent 照舊拿到整句）；MSG.box(容器)＝之後用 h() 放進這個容器的字都是訊息（按鍵除外）。斷行的測試：tests/uitext.py */
+const MSG = (() => {
+  const TC = Object.getOwnPropertyDescriptor(Node.prototype, "textContent"), HAN = /[\u3400-\u9fff]/, AN = /[A-Za-z0-9.%°+−\-–～#✕✓⚠/:]/, OPEN = "（「『", CLOSE = "）」』", STOP = "，。；：？！、・…→》";
+  /* 瀏覽器的詞典沒有的詞（高爾夫的、這個網站的） */ const LEX = /(桿弟|揮桿|球袋|暫存區|發球台|這台裝置上|這台手機|裝置上|手機上|地圖上|圖上|圖資|頻閃|軌跡|推回|三推|打壞|切不上|前九|後九|補記|補登|重新整理|存檔|這一[桿洞場段天座頁]|那一[桿洞場段天座頁]|第一[桿洞場段推座])/;
+  /* 短的括號整個不拆 */ const PAR = /(（[^（）]{1,7}）|「[^「」]{1,7}」)/;
+  let sg = null; const words = s => { try { if (!sg) sg = new Intl.Segmenter("zh-Hant", { granularity: "word" }); return s.split(PAR).filter(Boolean).flatMap(x => (PAR.test(x) ? [x] : x.split(LEX).filter(Boolean))).flatMap(x => (PAR.test(x) || LEX.test(x) ? [x] : [...sg.segment(x)].map(q => q.segment))); } catch (e) { return null; } };
+  /* 幾個字（不算標點） */ const vis = s => [...s].filter(c => !/\s/.test(c) && !OPEN.includes(c) && !CLOSE.includes(c) && !STOP.includes(c)).length;
+  /* 一行字 → 詞組：逗號、句號、頓號、「・」「→」後面，（「 前面，）」 後面，中文字之間的空白 */
+  const phrases = s => { const out = []; let b = "", inp = 0; const cs = [...s], push = () => { if (b) out.push(b); b = ""; };
+    cs.forEach((c, i) => { const p = cs[i - 1] || "", n = cs[i + 1] || ""; if (c === "（") { const e = cs.indexOf("）", i); inp = e > 0 && e - i < 14 ? e : 0; } const keep = inp && i < inp; /* 短的括號裡面不分詞組 */
+      if (OPEN.includes(c) && b && !OPEN.includes(p)) push();
+      if (/\s/.test(c)) { b += c; if (!keep && (c === "\u3000" || STOP.includes(p) || CLOSE.includes(p) || !(AN.test(p) || AN.test(n) || !p || !n))) push(); return; }
+      b += c; if (!keep && (STOP.includes(c) || CLOSE.includes(c)) && n && !STOP.includes(n) && !CLOSE.includes(n) && !/\s/.test(n) && !(CLOSE.includes(c) && AN.test(n))) push(); });
+    push(); const r = []; let pre = ""; out.forEach((x, i) => { x = pre + x; pre = ""; const l = (r[r.length - 1] || "").trim().slice(-1); if (vis(x) < 2 && !/[A-Za-z0-9]{2}/.test(x) && (!l || STOP.includes(l)) && i < out.length - 1) { pre = x; return; } if (r.length && (vis(x) < 2 || vis(r[r.length - 1]) < 2 || (OPEN.includes(x[0]) && vis(x) < 5 && !STOP.includes(r[r.length - 1].trim().slice(-1))))) r[r.length - 1] += x; else r.push(x); }); return r; };
+  /* 太長的詞組再切成詞：數字和單位、單獨一個字的詞、括號和標點都黏在旁邊 */
+  const UNIT = /^[桿段洞碼場座球秒分天行個月日推步格項次]/;
+  const cut = s => { const w = words(s); if (!w) return [s]; const r = []; let glue = false; w.forEach(x => { const l = r.length ? r[r.length - 1] : "", a = l.trim().slice(-1);
+      const stick = !l || glue || (x[0] === "（" && PAR.test(x) && vis(x) < 3) || /^\s/.test(x) || STOP.includes(x[0]) || CLOSE.includes(x[0]) || OPEN.includes(a) || a === "第" || AN.test(a) && (AN.test(x[0]) || vis(x) < 2 || UNIT.test(x)) || vis(x) < 2 && "的了嗎呢吧過著到在桿段洞場座碼個次天份".includes(x) || vis(l) < 2;
+      glue = /^\s+$/.test(x); if (stick && r.length) r[r.length - 1] += x; else r.push(x); });
+    /* 還是只有一個字的，黏到前面（第一個就黏到後面） */ for (let i = 0; i < r.length && r.length > 1; i++) if (vis(r[i]) < 2) { if (i) { r[i - 1] += r[i]; r.splice(i--, 1); } else { r[1] = r[0] + r[1]; r.splice(i--, 1); } } return r; };
+  /* 短的（7 個字寬以內）整個不准斷 */ const wid = s => [...s].reduce((a, c) => a + (/\s/.test(c) ? 0.3 : c.charCodeAt(0) < 256 ? 0.6 : 1), 0);
+  const xp = (p, t) => { const e = document.createElement("x-p"); if (t != null) { e.append(t); if (wid(t) < 7.7) e.className = "n"; } p.append(e); return e; };
+  const put = (el, t) => { t = t == null ? "" : String(t); if (!HAN.test(t) || (vis(t) < 4 && !/\n/.test(t))) { TC.set.call(el, t); return; } el.replaceChildren(); t.split("\n").forEach((ln, i) => { if (i) el.append("\n");
+      phrases(ln).forEach(p => { const m = /^(.*?)(\s*)$/.exec(p); const k = vis(m[1]) > 4 ? cut(m[1]) : [m[1]]; if (k.length > 1) { const o = xp(el); k.forEach(q => { const z = /^(.*?)(\s*)$/.exec(q); xp(o, z[1]); if (z[2]) o.append(z[2]); }); } else xp(el, m[1]); if (m[2]) el.append(m[2]); }); }); };
+  const F = (el, t) => { if (!el) return el; if (!el.__msg) { el.__msg = 1; el.classList.add("msgt"); Object.defineProperty(el, "textContent", { configurable: true, get() { return TC.get.call(el); }, set(v) { put(el, v); } }); } if (t != null) put(el, t); return el; };
+  F.box = c => { if (c) c.__mbox = 1; return c; }; F.phrases = phrases; F.cut = cut; return F;
+})();
+const h = (tag, cls, parent, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) { if (parent && parent.__mbox && tag !== "button") MSG(e, text); else e.textContent = text; } if (parent) parent.appendChild(e); return e; };
 
 const BIN = 10;   // 色條每格 10 碼
 const OK = REPORT.success;   // 成功門檻：眾數的幾成

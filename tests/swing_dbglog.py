@@ -1,9 +1,9 @@
 """除錯紀錄留一整天的測試（使用者 2026-12-16）：python3 tests/swing_dbglog.py [影片.mp4]
 要先在 repo 根目錄開 python3 -m http.server 8765。影片預設用 data/swing/.acc/chip/ 的第一段。
 ① 除錯模式關著：不記、IndexedDB 不增加、沒有「複製紀錄」、存出去的檔案沒有 MIlg ② 打開：寫一行分隔、之後照記
-③ 寫一萬多行不卡、重新整理後還在、超過上限和過期的會清 ④ 「複製紀錄」拿到完整內容、旁邊寫幾行 ⑤ 存出去的檔案有 MIlg、讀得回來
+③ 寫一萬多行不卡、重新整理後還在、超過上限和過期的會清 ④ 「複製紀錄」拿到完整內容、下面一行「貼到 email 寄給開發者」＋「寄信」（mailto 不帶紀錄；沒有作者 email 的網站沒有） ⑤ 存出去的檔案有 MIlg、讀得回來
 ⑥ 網址帶 #up=：開著會把全部紀錄 POST 到 /log?k=、內容完整，然後導到上傳頁；關著不送、照樣導過去；接收端掛掉也導過去；不是 https（本機除外）不送不導"""
-import asyncio, glob, json, os, sys, threading, urllib.parse
+import asyncio, glob, json, os, re, sys, threading, urllib.parse
 from http.server import BaseHTTPRequestHandler, HTTPServer
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../scripts/ball_model"))
 from local_server import browser_channel
@@ -29,7 +29,7 @@ async def main():
         async def openvid():
             await pg.set_input_files(".sw-wrap input[type=file]", vid); await pg.locator(".sw-cf .sw-save").click(); await pg.locator(".sw-rsave").wait_for(timeout=180000)
         async def save():
-            await pg.locator(".sw-rsave").click(); await pg.wait_for_timeout(300); await pg.locator(".sw-menu button", has_text="原始檔").click(); await pg.wait_for_function("()=>window.__swing.lastCutFile", timeout=30000)
+            await pg.locator(".sw-rsave").click(); await pg.wait_for_timeout(300); await pg.locator(".sw-menu button", has_text="原始影片").click(); await pg.wait_for_function("()=>window.__swing.lastCutFile", timeout=30000)
             return await pg.evaluate("async()=>{const f=window.__swing.lastCutFile,u=new Uint8Array(await f.arrayBuffer());return {log:SWING.mp4Log(u),info:!!SWING.mp4Info(u),size:f.size}}")
         # ① 關著（預設是開的，使用者 2026-12-16；關掉＝存 "0"）
         ABOUT = URL.split('?')[0].replace('swing.html', 'about.html')
@@ -49,7 +49,15 @@ async def main():
         await pg.reload(); await pg.wait_for_timeout(800); old = await pg.evaluate("async()=>{await MILOG.ready();return MILOG.lines().filter(s=>/很舊的一行/.test(s)).length}"); await pg.wait_for_timeout(300); n3 = await pg.evaluate("()=>new Promise(r=>{const q=indexedDB.open('mi-swing-log',1);q.onsuccess=()=>{const c=q.result.transaction('l').objectStore('l').get(IDBKeyRange.upperBound((Date.now()-3.5*864e5)*1000));c.onsuccess=()=>r(c.result?1:0)}})")
         check("超過 3 天的自動清掉", old == 0 and n3 == 0, (old, n3))
         # ④ 複製
-        await pg.goto(ABOUT); await pg.wait_for_timeout(800); await pg.locator(".ab-cp").click(); await pg.wait_for_timeout(400); clip = await pg.evaluate("()=>navigator.clipboard.readText()"); st = await pg.evaluate("()=>({n:MILOG.count(),btn:document.querySelector('.ab-cp').textContent})"); await pg.goto(URL); await pg.wait_for_timeout(500)
+        await pg.goto(ABOUT); await pg.wait_for_timeout(800); MU = "()=>{const v=e=>!!e&&!e.hidden&&e.offsetWidth>0,m=document.querySelector('.ab-ml'),k=document.querySelector('.ab-dn.ok'),bx=document.querySelector('.ab-dbg').getBoundingClientRect();return {ml:v(m),href:(m&&m.getAttribute('href'))||'',line:v(k)?k.textContent:'',note:[...document.querySelectorAll('.ab-dbg .ab-dn:not(.ok)')].filter(v).map(e=>e.textContent).join(''),link:[...document.querySelectorAll('.ab-link')].map(a=>a.textContent).join('|'),in:!v(m)||(m.getBoundingClientRect().right<=bx.right&&m.getBoundingClientRect().left>=bx.left),sc:document.scrollingElement.scrollWidth-innerWidth}}"
+        m0 = await pg.evaluate(MU); check("關於：email 那一列寫「意見、問題寄給我」；除錯卡片寫「紀錄不會自動送出」；複製前沒有「寄信」", "意見、問題寄給我" in m0["link"] and "紀錄不會自動送出" in m0["note"] and not m0["ml"] and not m0["line"], m0); await pg.screenshot(path="/tmp/golf_tests/dbg_about0.png", full_page=True)
+        await pg.locator("button.ab-cp").click(); await pg.wait_for_timeout(400); m1 = await pg.evaluate(MU); href = urllib.parse.unquote(m1["href"]); await pg.locator(".ab-dbg").scroll_into_view_if_needed(); await pg.screenshot(path="/tmp/golf_tests/dbg_about1.png")
+        check("複製之後：「已複製，貼到 email 寄給開發者」＋「寄信」；mailto 有版號、沒有紀錄內容", m1["ml"] and m1["line"] == "已複製，貼到 email 寄給開發者" and href.startswith("mailto:") and "@" in href and " v" in href and "除錯紀錄" in href and href.split("body=")[1].strip() == "" and len(m1["href"]) < 400 and "Mozilla" not in href and m1["in"] and m1["sc"] <= 0, m1)
+        src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "reports", "about.html"), encoding="utf-8").read(); check("網頁原始碼裡沒有明文的 email", href[7:].split("?")[0] not in src, "")
+        for nm, fn in (("about.json 沒有 email", lambda s: re.sub(r'"m": ?"[A-Za-z0-9+/=]+"', '"m_": ""', s, 1)), ("沒有 about.json", lambda s: re.sub(r'("kind": ?"about", ?"data": ?)\{.*?\}(, ?"table")', r'\1{}\2', s, 1, re.S))):
+            body = fn(src); check(nm + "：測試用的頁面改到了", body != src); p2 = await ctx.new_page(); p2.on("pageerror", lambda e: errs.append(str(e)[:300])); await p2.route("**/about.html*", lambda rt, b=body: rt.fulfill(body=b, content_type="text/html; charset=utf-8")); await p2.goto(ABOUT); await p2.wait_for_timeout(700); await p2.locator("button.ab-cp").click(); await p2.wait_for_timeout(300); m2 = await p2.evaluate(MU); await p2.screenshot(path="/tmp/golf_tests/dbg_about_%s.png" % ("nomail" if "email" in nm else "nojson"), full_page=True)
+            check(nm + "：沒有 email 連結、沒有「寄信」、只寫「已複製」、版面不超出", "寄給我" not in m2["link"] and not m2["ml"] and not m2["href"] and m2["line"] == "已複製" and "@" not in (await p2.locator("#main").inner_text()) and m2["sc"] <= 0, m2); await p2.close()
+        clip = await pg.evaluate("()=>navigator.clipboard.readText()"); st = await pg.evaluate("()=>({n:MILOG.count(),btn:document.querySelector('.ab-dn.ok').textContent})"); await pg.goto(URL); await pg.wait_for_timeout(500)
         check("複製得到完整內容（%d 字、%d 行），含之前幾次打開的" % (len(clip), clip.count("\n")), clip.count("\n") >= st["n"] - 2 and clip.count(" ====") >= 2 and "abcdefghijklmnopqrstuvwxyz" in clip and "站位偵測" in clip and "已複製" in st["btn"], (clip.count("\n"), clip.count(" ===="), "站位偵測" in clip, "abcdefghijklmnopqrstuvwxyz" in clip, st))
         # ⑤ 存檔帶紀錄
         await openvid(); r = await save(); check("開著：存出去的檔案有 MIlg（%d 字）、有這次打開的分隔和開影片之後的紀錄、MIsw 照舊" % len(r["log"] or ""), bool(r["log"]) and "====" in r["log"] and "解碼掃描" in r["log"] and "很舊" not in r["log"] and r["info"] and len(r["log"].encode()) <= 200000, str(r)[:300])

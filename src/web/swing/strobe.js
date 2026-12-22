@@ -42,7 +42,7 @@
   const saveStrobe = async (V, its, done) => { root.classList.add("sw-busy"); let over = false; const v = V.el, muted = v.muted, stop = { x: false }, fin = () => { if (over) return; over = true; stop.x = true; root.classList.remove("sw-busy"); try { v.pause(); v.playbackRate = ST.rate; v.muted = muted; } catch (e) {} O.ov.remove(); done(); }, O = overlay(() => fin());
     const bar = p => { O.fill.style.width = Math.round(p * 100) + "%"; }; O.txt.textContent = "做頻閃影片…"; bar(0);
     const types = ["video/mp4;codecs=avc1.42E01E", "video/mp4", "video/webm;codecs=vp9", "video/webm;codecs=vp8", "video/webm"], mime = window.MediaRecorder ? types.find(t => MediaRecorder.isTypeSupported(t)) : null, cv = document.createElement("canvas");
-    if (!mime || !cv.captureStream) { O.txt.textContent = "這個瀏覽器不能把頻閃存成影片"; O.cx.textContent = "關閉"; return; }
+    if (!mime || !cv.captureStream) { O.txt.textContent = "這個瀏覽器不能存影片"; O.cx.textContent = "關閉"; return; }
     const t0 = performance.now(), ok = []; v.muted = true;
     for (let i = 0; i < its.length && !stop.x; i++) { const S = its[i].s; O.txt.textContent = `準備頻閃 ${i + 1}/${its.length}…`; if (!S.stb) { try { S.stb = await STROBE.build(v, S, V.samples); } catch (e) { S.stb = { why: String(e && e.message || e).slice(0, 60) }; } } if (S.stb.layers && S.stb.layers.length) ok.push(S.stb); bar(0.4 * (i + 1) / its.length); }
     if (stop.x) return; if (!ok.length) { O.txt.textContent = "做不了頻閃：" + ((its[0].s.stb || {}).why || "找不到人"); O.cx.textContent = "關閉"; return; }
@@ -58,4 +58,4 @@
     const ext = /mp4/.test(mime) ? "mp4" : "webm", name = cutName(V, ok.length, false, false).replace(/\.(mp4|mov)$/, "") + "_頻閃." + ext, file = blob && blob.size ? new File([blob], name, { type: blob.type }) : null;
     dlog("頻閃存檔", { n: ok.length, of: its.length, mime, size: file ? file.size : 0, ms: Math.round(performance.now() - t0) }); ST.lastStrobe = file ? { name, size: file.size, type: file.type } : { why: "沒有錄到" };
     if (!file) { O.txt.textContent = "頻閃影片沒有錄成功"; O.cx.textContent = "關閉"; return; }
-    O.txt.textContent = `做好了（頻閃・${ok.length} 桿・${(file.size / 1048576).toFixed(1)} MB）`; O.ov.classList.add("done", "cut"); await deliver(O, file, fin); };
+    O.txt.textContent = `做好了（${(file.size / 1048576).toFixed(1)} MB）`; O.ov.classList.add("done", "cut"); await deliver(O, file, fin); };

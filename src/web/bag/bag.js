@@ -15,7 +15,7 @@ DRAW.bag = (sec, host) => {
   const nIn = () => MYBAG.cat().filter(z => dr.c[z[0]][2]).length;
   const nm = n => ABR[n] || (MYBAG.cat().find(z => z[0] === n) || [])[1] || n;
   const dist = n => dr.c[n][0];
-  const msgAt = (box, t) => { let m = box.querySelector(".mb-msg"); if (!m) m = h("div", "mb-msg", box); m.textContent = t; };
+  const msgAt = (box, t) => { let m = box.querySelector(".mb-msg"); if (!m) m = MSG(h("div", "mb-msg", box)); m.textContent = t; };
   /* 展開區：直接改 dr.c[n] 並存起來 */
   const edit = (n, host) => { const v = dr.c[n], box = h("div", "mb-ed", host), again = () => { if (!save()) msgAt(box, "存不進這台裝置，空間可能滿了"); paint0(); };
     const sec2 = lab => { const s = h("div", "mb-sec", box); h("span", "mb-sl", s, lab); return s; };

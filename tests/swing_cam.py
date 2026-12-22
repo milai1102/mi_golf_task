@@ -60,7 +60,7 @@ async def main():
             await pg.wait_for_timeout(500)
             if await pg.locator(".sw-keep .sw-kgo").count(): break
         kp = await pg.evaluate("()=>{const k=document.querySelector('.sw-keep');if(!k)return null;const r=k.getBoundingClientRect();return {t:k.querySelector('b').textContent,fit:r.left>=0&&r.right<=innerWidth&&[...k.querySelectorAll('button')].every(b=>b.scrollWidth<=b.clientWidth+1)}}")
-        check("錄到一半網頁被關掉：重新打開，自己放進影片庫", bool(kp) and "已放進影片庫" in kp["t"] and kp["fit"], kp); await pg.screenshot(path=O + "keep.png")
+        check("錄到一半網頁被關掉：重新打開，自己放進影片庫", bool(kp) and "已放進暫存區" in kp["t"] and kp["fit"], kp); await pg.screenshot(path=O + "keep.png")
         await pg.locator(".sw-kgo").click(); await pg.locator(".sw-lcard").first.wait_for(timeout=8000); await pg.locator(".sw-lcard").first.click()
         for i in range(300):
             await pg.wait_for_timeout(1000)

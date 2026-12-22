@@ -110,7 +110,7 @@ const REOPEN = (() => {
     put(K.start, { day: tod, sh: short, j: js.length ? js[0] : li, s: s10 }); put(K.combo, { day: tod, sh: short, f: js.length ? js[0] : li, b: js.length > 1 ? js[1] : nb ? nb[0] : null });
     if (nf) { const o0 = J(K.nine, null) || {}, mem = Object.assign({}, o0.mem || {}); mem[short] = [q.f, nb ? q.b : null]; put(K.nine, { day: tod, d: date, sh: short, f: q.f, b: nb ? q.b : null, mem }); }
     put(K.mode, { day: tod, mode, d: date, man: true, onc: false, k: kind === "add" ? "add" : "past" });
-    return { ok: 1, msg: miss ? `有 ${miss} 洞對不上這座球場的分區，沒有放進來` : "" }; };
+    return { ok: 1, msg: miss ? `有 ${miss} 洞對不上分區，沒放進來` : "" }; };
 
   /* 桿弟頁一打開呼叫：網址有 #open=日期|簡稱 就處理，處理完把 # 拿掉 */
   /* 球場清單和桿弟的 sec.data 同一份順序（coursedata.js boot：索引每一座、有分區的）；要在 CD.boot 之前跑，boot 才會讀到這裡選好的球場 */

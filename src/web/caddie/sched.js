@@ -32,8 +32,8 @@ const RSCHED = (() => {
     const draw = () => { el.replaceChildren(); h("b", "md-st", el, `${no || "②"} 哪一天？`); const days = new Set(list().filter(e => e.d).map(e => e.d));
       const r = h("div", "md-days rs-nd", el), nb = h("button", "md-d" + (sel === "none" ? " on" : ""), r, "不指定日期"); nb.type = "button"; nb.addEventListener("click", () => { sel = "none"; tch = true; draw(); });
       RCAL.make(el, { min: todayS(), sel: isDay(sel) ? sel : null, dot: d => days.has(d), onPick: d => { sel = d; tch = true; draw(); } });
-      if (!e0) return; const rm = h("div", "rs-rm", el), nm = c + (e0.d ? " " + md(e0.d) : ""), link = h("button", "rs-rml", rm, "從行事曆拿掉"); link.type = "button";
-      link.addEventListener("click", () => { rm.replaceChildren(); h("span", "", rm, `拿掉 ${nm}？`); const y = h("button", "rs-rmy", rm, "拿掉"), n = h("button", "rs-rmn", rm, "取消"); y.type = n.type = "button"; n.addEventListener("click", draw);
+      if (!e0) return; const rm = MSG.box(h("div", "rs-rm", el)), nm = c + (e0.d ? " " + md(e0.d) : ""), link = h("button", "rs-rml", rm, "從行事曆拿掉"); link.type = "button";
+      link.addEventListener("click", () => { rm.replaceChildren(); MSG(h("span", "", rm), `拿掉 ${nm}？`); const y = h("button", "rs-rmy", rm, "拿掉"), n = h("button", "rs-rmn", rm, "取消"); y.type = n.type = "button"; n.addEventListener("click", draw);
         y.addEventListener("click", () => { drop(c, e0.d); e0 = null; sel = undefined; tch = false; draw(); if (onChange) onChange(`已從行事曆拿掉 ${nm}`); }); }); };
     draw();
     const commit = () => { if (sel === undefined) return false; const d = sel === "none" ? null : sel; if (e0 && e0.d === d) { setPref(c, d); return false; } put(c, d, e0 ? e0.d : undefined); e0 = entryOf(c); return true; };

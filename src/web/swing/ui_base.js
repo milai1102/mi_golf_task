@@ -116,7 +116,7 @@ DRAW.swing = (sec, host) => {
      所以按了「選影片」、回到網頁之後還沒拿到檔案，就蓋一層「正在讀取影片」，主畫面的鍵都按不到；拿到檔案、取消選擇（cancel）、按「取消」才拿掉。按了「取消」之後才到的檔案不用 */
   const PW = { on: false, t: 0, ov: null, tm: 0, drop: false };
   const pwHide = () => { clearTimeout(PW.tm); if (PW.ov) { PW.ov.remove(); PW.ov = null; } };
-  const pwShow = () => { if (!PW.on || PW.ov) return; PW.ov = h("div", "sw-pwait", root); h("b", "", PW.ov, "正在讀取影片…"); h("small", "", PW.ov, "手機正在準備檔案，影片越長越久"); const c = h("button", "sw-cxl", PW.ov, "取消"); c.type = "button"; c.addEventListener("click", () => { PW.on = false; PW.drop = true; pwHide(); dlog("選影片等待", { cancel: Math.round(performance.now() - PW.t) }); }); };
+  const pwShow = () => { if (!PW.on || PW.ov) return; PW.ov = MSG.box(h("div", "sw-pwait", root)); h("b", "", PW.ov, "正在讀取影片…"); h("small", "", PW.ov, "影片越長越久"); const c = h("button", "sw-cxl", PW.ov, "取消"); c.type = "button"; c.addEventListener("click", () => { PW.on = false; PW.drop = true; pwHide(); dlog("選影片等待", { cancel: Math.round(performance.now() - PW.t) }); }); };
   const pick = () => { PW.on = true; PW.drop = false; PW.t = performance.now(); pwHide(); picker.click(); };
   const pwBack = () => { if (!PW.on || PW.ov || document.visibilityState === "hidden") return; clearTimeout(PW.tm); PW.tm = setTimeout(pwShow, 600); };
   window.addEventListener("focus", pwBack); document.addEventListener("visibilitychange", pwBack); picker.addEventListener("cancel", () => { PW.on = false; pwHide(); });
