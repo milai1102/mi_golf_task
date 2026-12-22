@@ -303,7 +303,7 @@ async def real():
             if cpu > 1 and not thr and "錄製" in r[0]: await cdp.send("Emulation.setCPUThrottlingRate", {"rate": cpu}); thr = True; print("    CPU 放慢 %g 倍（錄製開始）" % cpu)
         if thr: await cdp.send("Emulation.setCPUThrottlingRate", {"rate": 1})
         await pg.wait_for_timeout(1500); dt = asyncio.get_event_loop().time() - t0
-        lt = await pg.evaluate("()=>window.__swing.lastLibTj") or {}; lg = await pg.evaluate("()=>(window.__swing.dbg||[]).filter(l=>/錄製每一桿|錄製換影片元件|暫存區＋軌跡|存檔停止錄影|錄影沒有資料|存檔完成|存檔輸出|存檔直接交檔/.test(l)).map(l=>l.slice(0,900))")
+        lt = await pg.evaluate("()=>window.__swing.lastLibTj") or {}; lg = await pg.evaluate("()=>(window.__swing.dbg||[]).filter(l=>/錄製每一桿|存檔的長度|片尾總表 |錄製換影片元件|暫存區＋軌跡|存檔停止錄影|錄影沒有資料|存檔完成|存檔輸出|存檔直接交檔/.test(l)).map(l=>l.slice(0,900))")
         print("  用了 %.0f 秒" % dt); [print("   ", l) for l in lg]
         if cache and not tjc and sum(len(v) for v in (await pg.evaluate("async()=>{const L=window.__swing.lib,o={};for(const m of await L.list()){const M=await L.meta(m.id);o[M.name]=M.tj||[]}return o}")).values()):
             T = await pg.evaluate("async()=>{const L=window.__swing.lib,o={};for(const m of await L.list()){const M=await L.meta(m.id);o[M.name]=M.tj||[]}return o}"); src = {}
@@ -324,6 +324,7 @@ async def real():
             print("  輸出 %s：%.1f 秒（揮桿 %.1f＋總表 %.1f），停住的畫面 %s，總覽圖 %s" % (f, dur, SEG, tb, frz, os.path.join(out, "sheet_%s.jpg" % tag)))
             check("[%s] 每一桿都做完（%d 桿，失敗 %d、沒播到結尾 %d）" % (tag, len(segs), len(bad), len(short)), len(segs) == len(shots[0]) * 0 + sum(map(len, shots)) and not bad and not short and not lt.get("fails"), segs)
             check("[%s] 沒有停住超過 1.2 秒的畫面（片尾總表除外）" % tag, not frz, frz)
+            rl = [json.loads(l[l.index("{"):]) for l in lg if "存檔的長度" in l]; check("[%s] 紀錄裡的真正長度和檔案一樣（%s）" % (tag, rl), len(rl) == 1 and abs((rl[0].get("real") or 0) - dur) < 0.5 and rl[0]["short"] == 0 and rl[0]["hum"], (rl, dur))
             check("[%s] 長度 %.1f ≈ 揮桿 %.1f＋總表 %.1f、有影像和聲音、畫了軌跡和資訊列" % (tag, dur, SEG, tb), -0.5 < dur - SEG - tb < 1.0 + (0.8 if cpu > 1 else 0.25) * len(segs) + 0.2 * sum(L.get("stall") or 0 for L in segs) and {"video", "audio"} <= {s["codec_type"] for s in pr.get("streams", [])} and lt.get("ball", 0) > 0 and lt.get("num", 0) > 0, (dur, lt))
             if "eldead" in sim: check("[%s] 影片元件換過一支新的（錄製換影片元件）" % tag, any("錄製換影片元件" in l for l in lg) and any("rebuilt" in str(L) for L in segs), lg)
             if "decslow" in sim: check("[%s] 解碼跟不上時錄影先暫停（stall＞0）" % tag, any((L.get("stall") or 0) > 0 for L in segs), segs)
