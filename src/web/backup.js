@@ -9,7 +9,7 @@ const MIBK = (() => {
     "mi-caddie": "上次看的球場和洞（今天的狀態）", "mi-last-page": "這台裝置上次看的那一頁（重開 App 回到那一頁）", "mi-gps-last": "這台裝置最後一次的定位", "mi-gps-ok": "這台裝置給過定位權限", "mi-caddie-mode": "今天的模式", "mi-caddie-force": "今天手動選的洞", "mi-caddie-start": "今天從第幾洞開打", "mi-caddie-round": "今天選的場次", "mi-caddie-combo": "今天的前後九", "mi-caddie-nine": "這一場打哪兩區（前九、後九）",
     "mi-caddie-avview": "看作者資料時打開的過去一場（暫存）", "mi-caddie-track": "舊版暫存", "mi-caddie-sim": "舊版暫存",
     "mi-res": "上次看的成績分頁", "mi-persist": "瀏覽器同不同意保留資料（這台裝置的）",
-    "mi-swing-crumb": "錄影當掉時的除錯紀錄", "mi-swing-sharen": "這台裝置分享選單一次能交幾段", "mi-swing-tiltsg": "這台裝置感應器的正負號", "mi-swing-club": "舊版暫存" };
+    "mi-swing-crumb": "錄影當掉時的除錯紀錄", "mi-swing-ring": "除錯紀錄的第二份", "mi-swing-logdb": "除錯紀錄的資料庫名字", "mi-swing-recs": "還沒放進暫存區的錄影（這台裝置的檔案）", "mi-swing-gone": "刪掉的錄影檔名", "mi-swing-cut": "上次錄到一半的紀錄", "mi-swing-sharen": "這台裝置分享選單一次能交幾段", "mi-swing-tiltsg": "這台裝置感應器的正負號", "mi-swing-club": "舊版暫存" };
   const ROUNDS = ["mi-caddie-shots", "mi-caddie-days", "mi-caddie-post"];
   const now = () => Date.now() + (+(() => { try { return localStorage.getItem("__bk_skew"); } catch (e) { return 0; } })() || 0);
   const get = k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, put = (k, v) => { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } };

@@ -47,6 +47,7 @@ swing/traj_near.js
 swing/traj_launch.js
 swing/traj_wasm.js
 swing/clip.js
+swing/diag.js
 swing/dbglog.js
 swing/ui_base.js
 swing/sound.js
