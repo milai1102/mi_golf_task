@@ -4,7 +4,7 @@ name 東方高爾夫俱樂部
 region 桃園市
 source osm | © OpenStreetMap contributors | ODbL 1.0（https://www.openstreetmap.org/copyright）；改作的資料庫要用同樣授權並標示出處
 source web | 球場官網（或公開的球場介紹頁）的計分卡與球道圖：標準桿、各色發球台碼數、洞序 | 事實資料（洞數、標準桿、碼數）；不存官網的圖
-source aerial_auto | 國土測繪中心正射影像（NLSC PHOTO2）自動辨識 | 只供本機推導，原圖不散布；公開前要問國土測繪中心
+source aerial_auto | 國土測繪中心正射影像（NLSC PHOTO2）自動辨識 | 原圖不散布
 source inferred | 程式推論（直線路線、預設大小的果嶺…）
 note OSM 用在：旗桿 18、發球台 18、路線 18、水 8、球場範圍（© OpenStreetMap contributors，ODbL）
 note 計分卡：https://www.golfify.io/courses/the-orient-golf-country-club（html golfify.io directory scorecard (no date; fetched 2026-12-18)）

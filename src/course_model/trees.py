@@ -220,7 +220,7 @@ def main():
         if not os.path.exists(fp): continue
         M = fmt.load(fp); a, b = apply(M)
         if a and not any(x["id"] == "aerial_auto" for x in M.get("sources", [])):
-            M.setdefault("sources", []).append({"id": "aerial_auto", "text": "國土測繪中心正射影像（NLSC PHOTO2）自動辨識", "license": "只供本機推導，原圖不散布；公開前要問國土測繪中心"})
+            M.setdefault("sources", []).append({"id": "aerial_auto", "text": "國土測繪中心正射影像（NLSC PHOTO2）自動辨識", "license": "原圖不散布"})
         if a or b:
             txt = fmt.dump(M); fmt.parse(txt); open(fp, "w", encoding="utf-8").write(txt)
         print(short, "重找", a, "洞，補密度", b, "塊", flush=True)

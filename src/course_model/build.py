@@ -19,7 +19,7 @@ NORTH = ("揮皇", "大溪", "美麗華", "北投國華", "東方", "臺灣", "�
 OSM_SRC = {"id": "osm", "text": "© OpenStreetMap contributors", "license": "ODbL 1.0（https://www.openstreetmap.org/copyright）；改作的資料庫要用同樣授權並標示出處"}
 GARMIN_SRC = {"id": "garmin", "text": "自己重新描的球洞輪廓（參考 Garmin Connect 球洞圖）；旗桿是實打紀錄的座標", "license": ""}
 GPS_SRC = {"id": "gps", "text": "使用者實打的 GPS（Garmin 手錶、桿弟網頁）", "license": "使用者自己的資料"}
-AER_SRC = {"id": "aerial_auto", "text": "國土測繪中心正射影像（NLSC PHOTO2）自動辨識", "license": "只供本機推導，原圖不散布；公開前要問國土測繪中心"}
+AER_SRC = {"id": "aerial_auto", "text": "國土測繪中心正射影像（NLSC PHOTO2）自動辨識", "license": "原圖不散布"}
 INF_SRC = {"id": "inferred", "text": "程式推論（直線路線、預設大小的果嶺…）", "license": ""}
 SC_SRC = {"id": "scorecard", "text": "計分卡碼數（沿路線往回推發球台）", "license": ""}
 WEB_SRC = {"id": "web", "text": "球場官網（或公開的球場介紹頁）的計分卡與球道圖：標準桿、各色發球台碼數、洞序", "license": "事實資料（洞數、標準桿、碼數）；不存官網的圖"}
@@ -407,7 +407,7 @@ def finish(short, M, why):
     complete.apply(M, osm_load(short), why)
     import trees                                           # 樹林：空拍重找（空拍自動描的洞、沒打過的洞）、每一塊的密度
     if trees.apply(M, why)[0]: used.add("aerial_auto")
-    import holegeo                                         # 球洞範圍、沙坑、水：空拍補（通過驗收的種類，docs/2026-12/2026-12-19_北部球場資料.md）
+    import holegeo                                         # 球洞範圍、沙坑、水：空拍補（通過驗收的種類）
     if holegeo.apply(M, why): used.add("aerial_auto")
     _sources(M, used)
     M["sources"].sort(key=lambda s: [x["id"] for x in ALL_SRC].index(s["id"]))

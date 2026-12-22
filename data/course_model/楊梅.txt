@@ -7,7 +7,7 @@ source gps | 使用者實打的 GPS（Garmin 手錶、桿弟網頁） | 使用�
 source garmin | 自己重新描的球洞輪廓（參考 Garmin Connect 球洞圖）；旗桿是實打紀錄的座標
 source osm | © OpenStreetMap contributors | ODbL 1.0（https://www.openstreetmap.org/copyright）；改作的資料庫要用同樣授權並標示出處
 source web | 球場官網（或公開的球場介紹頁）的計分卡與球道圖：標準桿、各色發球台碼數、洞序 | 事實資料（洞數、標準桿、碼數）；不存官網的圖
-source aerial_auto | 國土測繪中心正射影像（NLSC PHOTO2）自動辨識 | 只供本機推導，原圖不散布；公開前要問國土測繪中心
+source aerial_auto | 國土測繪中心正射影像（NLSC PHOTO2）自動辨識 | 原圖不散布
 source inferred | 程式推論（直線路線、預設大小的果嶺…）
 note OSM 用在：果嶺 3、球場範圍（© OpenStreetMap contributors，ODbL）
 note 計分卡：https://www.golfify.io/courses/formosa-yangmei-country-club（html golfify.io directory scorecard (no date; fetched 2026-12-18)）

@@ -6,7 +6,7 @@ source garmin | 自己重新描的球洞輪廓（參考 Garmin Connect 球洞圖
 source osm | © OpenStreetMap contributors | ODbL 1.0（https://www.openstreetmap.org/copyright）；改作的資料庫要用同樣授權並標示出處
 source web | 球場官網（或公開的球場介紹頁）的計分卡與球道圖：標準桿、各色發球台碼數、洞序 | 事實資料（洞數、標準桿、碼數）；不存官網的圖
 source scorecard | 計分卡碼數（沿路線往回推發球台）
-source aerial_auto | 國土測繪中心正射影像（NLSC PHOTO2）自動辨識 | 只供本機推導，原圖不散布；公開前要問國土測繪中心
+source aerial_auto | 國土測繪中心正射影像（NLSC PHOTO2）自動辨識 | 原圖不散布
 note OSM 用在：球場範圍（© OpenStreetMap contributors，ODbL）
 note 計分卡：https://www.sunrise-golf.com.tw/index.php?do=golf&id=1 (… id=1..18、球道攻略-第N洞)、https://www.golfify.io/courses/sunrise-golf-country-club-sunrise（html 官網 球道攻略 per-hole pages (site © 2021, images uploaded 2021-07-29; fetched 2026-12-18)）
 note 計分卡備註：Official page has two greens A/B per hole with separate yardages; no handicap shown (hcp=? ).
