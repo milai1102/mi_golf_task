@@ -1,12 +1,11 @@
 /* 桿弟球洞圖：單洞插畫（2026-12-19，使用者：要和 Garmin 一樣美，但是我們自己的畫法；設計研究在 docs/2026-12/2026-12-19_球洞圖插畫.md）。
-   只有桿弟頁載入（src/web/caddie/）。和 terrain.js（TERR2，v374 的畫法）同一個掛勾：TERR3.draw(mapBox, svg, H, geo, key, log)，回傳 false 就照舊畫向量。
-   localStorage.__terr_style = "v374" 換回 TERR2（比較用）。
+   只有桿弟頁載入（src/web/caddie/）。caddie.js 只有一個掛勾：TERR3.draw(mapBox, svg, H, geo, key, log)；空拍模式也畫，墊在照片底下。舊的兩種畫法（向量圖、v374 的地形）2026-12-22 刪掉了。
    - 只畫這一洞：一座平滑的島（包住發球台、路線、球道、果嶺、附近的沙坑和水，往外留一點，再整個模糊、取等高線、Chaikin 平滑），
      島外是一整片安靜的底色（淺色：淡鼠尾草綠；深色：深綠灰），可以四處拉，拉到哪裡都是同一片底色，不畫鄰洞的任何東西。
    - 島裡的地面只有一種綠；球道、果嶺靠細條紋和一點點明度差、柔邊區分。所有輪廓畫之前先簡化（去掉空拍描的階梯）再平滑。
    - 樹一棵一棵種在綠地上：位置照固定的格子＋雜湊（同一洞每次一樣），樹林多邊形的 dens 決定多密，島的邊上排一到兩排；
      先畫整層影子（往右下，同一個光源），再從上往下畫樹冠（左上亮、右下暗），三種綠混著、約一成黃綠／黃。不先塗深色底。
-   - 一洞、一個縮放等級畫一次就留著（和 TERR2 同一套快取、放大重畫）；樹冠小圖照大小快取，換洞不用重做。
+   - 一洞、一個縮放等級畫一次就留著（放大重畫）；樹冠小圖照大小快取，換洞不用重做。
    - island(H, geo)：島的形狀（圖上的像素座標），空拍模式用它把這一洞以外壓暗。 */
 const TERR3 = (() => {
   const MAXPX = 5e6, TOTPX = 1.4e7, KEEP = 4, cache = [], DENS = 0.65;
@@ -251,7 +250,7 @@ const TERR3 = (() => {
     return { cv, ms: Math.round(performance.now() - t0), n: vis.length, isl };
   };
 
-  /* ---------- 放進球洞圖（和 TERR2 同一套：快取、縮放重畫、跟著 viewBox 移動） ---------- */
+  /* ---------- 放進球洞圖（快取、縮放重畫、跟著 viewBox 移動） ---------- */
   const regionOf = (H, geo) => { const isl = islandOf(H, geo); if (!isl) return null; const m = 70 / (H.k || 1), [a, b, c, d] = isl.bb; return [a - m, b - m, c + m, d + m]; };
   const place = (box, svg, ent) => { try { const m = svg.getScreenCTM(); if (!m || !m.a) return false; const r = box.getBoundingClientRect(), s = m.a / ent.p; ent.cv.style.transform = `translate(${m.a * ent.R[0] + m.e - r.left - box.clientLeft}px,${m.d * ent.R[1] + m.f - r.top - box.clientTop}px) scale(${s})`; return true; } catch (e) { return false; } };
   let obs = null, cur = null; const redraw = () => cur && cur.args && cur.svg.isConnected ? draw(...cur.args) : false;

@@ -31,7 +31,7 @@ caddie/nines.js
 caddie/add.js
 caddie/past.js
 caddie/sched.js
-caddie/terrain.js caddie/terrain3.js
+caddie/terrain3.js
 roundlist.js
 roundmap/roundmap.js roundmap/review.js
 plan.js
