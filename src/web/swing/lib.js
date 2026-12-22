@@ -3,7 +3,7 @@
      留的是整理好的檔案（不分段、第一格在第 0 秒，檔案裡寫了揮桿的位置 MIsw），所以之後存到相簿不用再處理、也不佔記憶體。
      另外記：錄影中算好的姿勢（點進去看時不用重掃）、幾桿、縮圖（第一桿上桿頂點那一格、照人的範圍裁，不是影片第一格）、有沒有存到相簿。
      瀏覽頁面（相機左下角的縮圖、主畫面的「瀏覽影片」進來）：一張一張卡片，點了進原本的回看；存到相簿在回看的「存檔」→「原始影片」（暫存區只留刪除，2026-12-18）。
-     網頁讀不到相簿，所以瀏覽只看得到網頁自己這一份：存到相簿的過 libDays 天（預設 3）自動刪掉這一份，還沒存的不自動刪（刪了就真的沒了）。
+     網頁讀不到相簿，所以瀏覽只看得到網頁自己這一份：存到相簿的過 libDays 天（預設 7，使用者 2026-12-22：3 天太短）自動刪掉這一份，還沒存的不自動刪（刪了就真的沒了）。
      存不進去（無痕模式、空間滿了）不能弄丟剛錄的：先留在記憶體裡（卡片標「只在記憶體」），這次打開網頁的期間照樣看得到、存得了 ---- */
   /* ---- 影片庫的檔「長胖了」要修（使用者的 iPhone 2026-12-16 18:09 除錯紀錄）----
      存進 IndexedDB 的是「剪接頭＋原始錄影的很多小片段」組成的檔；iPhone 存的時候每一個小片段都存成它所在的那一整塊錄影（約 1 秒、3.6 MB），
@@ -30,7 +30,7 @@
     let dbp = null; const cache = {}, mem = {};
     const db = () => dbp || (dbp = new Promise((res, rej) => { try { const q = indexedDB.open("mi-swing-lib", 1); q.onupgradeneeded = () => { const d = q.result; if (!d.objectStoreNames.contains("meta")) d.createObjectStore("meta", { keyPath: "id" }); if (!d.objectStoreNames.contains("blob")) d.createObjectStore("blob"); }; q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); } catch (e) { rej(e); } }));
     const tx = (names, mode, fn) => db().then(d => new Promise((res, rej) => { const t = d.transaction(names, mode); let out; t.oncomplete = () => res(out); t.onerror = t.onabort = () => rej(t.error || new Error("存不進去")); fn(t, v => (out = v)); }));
-    const days = () => (SWING.CFG && SWING.CFG.libDays) || 3; let gcAt = 0;
+    const days = () => (SWING.CFG && SWING.CFG.libDays) || 7; let gcAt = 0;
     const dead = new Set(), del = async id => { dead.add(id); delete cache[id]; delete got[id]; delete mem[id]; const M = await meta(id); await tx(["meta", "blob"], "readwrite", t => { t.objectStore("meta").delete(id); t.objectStore("blob").delete(id); t.objectStore("blob").delete("h" + id); }).catch(() => null);
       /* 原始錄影在 OPFS 的（2026-12-18 起）：檔案一起刪；錄影保險還指著同一個檔的那一筆也清掉 */ if (M && M.opfs) { await RECF.remove(M.opfs); const R = (await REC.all()).filter(v => v.opfs === M.opfs); for (const v of R) await REC.clear(v); } };
     const patch = (id, o) => { if (dead.has(id)) return Promise.resolve(); if (mem[id]) { Object.assign(mem[id].meta, o); return Promise.resolve(); } return tx(["meta"], "readwrite", t => { const s = t.objectStore("meta"), g = s.get(id); g.onsuccess = () => { if (g.result) s.put(Object.assign(g.result, o)); }; }).catch(() => null); };
