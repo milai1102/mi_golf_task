@@ -14,13 +14,13 @@ const open = async (file, direct) => { if (!ST.libOpening) ST.libCur = null; if 
     if (direct && ST.camSecs > 0 && !(Math.abs(video.duration - ST.camSecs) <= Math.max(2, ST.camSecs * 0.25))) { video.__dur = ST.camSecs; dlog("影片長度不對", { dur: +(+video.duration).toFixed(2), rec: +ST.camSecs.toFixed(2) }); }
     const vDur = () => Math.min(video.duration, video.__dur || Infinity);
     /* 比較用的影片只收從這裡存出去的一桿（固定 4 秒）：超過 CMP_MAX 秒的不收、不分析（使用者 2026-12-08：長影片一定不是我們存的，先分析、存出一桿再來比） */
-    if (ST.cmpWith && !(vDur() <= SWING.CFG.cmpMax + 0.05)) return back("這段太長，不是存出去的一桿。先分析、存出那一桿再來比");
+    if (ST.cmpWith && !(vDur() <= SWING.CFG.cmpMax + 0.05)) return back("這段太長。先存出一桿再來比");
     try { video.muted = true; await within(video.play(), 1500); await sleep(120); video.pause(); } catch (e) {}
     await seekTo(video, Math.min(0.2, (vDur() || 1) / 2)); await frameReady(video); if (tok.x) return;
-    const ans = direct ? "go" : await new Promise(res => { const ov = h("div", "sw-ov sw-cf", stage); h("div", "sw-txt", ov, `這段影片長 ${fmt(vDur())}，要分析嗎？`); const ok = h("button", "sw-save", ov, "開始分析"), re = h("button", "sw-cxl", ov, "重選"), cx = h("button", "sw-cxl", ov, "取消"); ok.type = re.type = cx.type = "button"; h("small", "", ov, "只在這台裝置上分析，不會上傳");
+    const ans = direct ? "go" : await new Promise(res => { const ov = MSG.box(h("div", "sw-ov sw-cf", stage)); h("div", "sw-txt", ov, `影片長 ${fmt(vDur())}，要分析嗎？`); const ok = h("button", "sw-save", ov, "開始分析"), re = h("button", "sw-cxl", ov, "重選"), cx = h("button", "sw-cxl", ov, "取消"); ok.type = re.type = cx.type = "button";
       ok.addEventListener("click", () => res("go")); re.addEventListener("click", () => { res("re"); pick(); }); cx.addEventListener("click", () => res("no")); });
     stage.querySelectorAll(".sw-ov").forEach(e => e.remove()); if (tok.x) return; if (ans !== "go") return back();
-    const O = overlay(() => back()); ST.log = []; let stepN = "", stepT = performance.now(); const step = n => { stepN = n; stepT = performance.now(); ST.log.push(n); O.dg.textContent = ""; }, tick = setInterval(() => { if (tok.x || !O.ov.isConnected) return clearInterval(tick); const w = (performance.now() - stepT) / 1000; if (w > 8) O.dg.textContent = `停在「${stepN}」${Math.round(w)} 秒。太久的話按取消再選一次`; }, 1000);
+    const O = overlay(() => back()); ST.log = []; let stepN = "", stepT = performance.now(); const step = n => { stepN = n; stepT = performance.now(); ST.log.push(n); O.dg.textContent = ""; }, tick = setInterval(() => { if (tok.x || !O.ov.isConnected) return clearInterval(tick); const w = (performance.now() - stepT) / 1000; if (w > 8) O.dg.textContent = `停在「${stepN}」${Math.round(w)} 秒，太久就按取消重選`; }, 1000);
     step("準備"); try { lock = navigator.wakeLock && await navigator.wakeLock.request("screen"); } catch (e) {}
     try { await ready(video); } catch (e) { return back("影片打不開。請選手機錄的影片"); }
     if (tok.x) return;

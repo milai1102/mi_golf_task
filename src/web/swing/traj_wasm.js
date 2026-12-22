@@ -1,5 +1,5 @@
 /* ---- 軌跡：找候選點最重的那一段（差分＋模糊＋門檻）用 WebAssembly 算（使用者 2026-12-15：要快，別的 App 是即時的） ----
-   原始碼和建置在 scripts/traj/speed/wasm/（kern.ts、build.sh；下面兩個常數是 build.sh 寫進來的，不要手改）。
+   原始碼和建置在 scripts/traj/wasm/（kern.ts、build.sh；下面兩個常數是 build.sh 寫進來的，不要手改）。
    逐級退回：有 SIMD 用 SIMD 版（kind "simd"，連近的大球的差分一起）→ 沒有 SIMD 用純量版（"wasm"）→ 都不行用原本的 JS（"js"，why 寫原因）。
    不相信它：每換一種畫面大小，第一格 wasm 和 JS 各算一次、整份輸出逐位元比過（TJ.frameCands 裡），近的大球每一桿的第一格也比；
    有一點不同就整個關掉、之後全部用 JS（那一格用的是 JS 的結果，所以結果永遠和 JS 一樣）。記憶體要不到也退回 JS。

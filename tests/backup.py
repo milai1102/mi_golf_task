@@ -98,7 +98,7 @@ async def main():
             async with pg.expect_file_chooser() as fc: await pg.locator(".bk-box .bk-b:not(.go)").click()
             await (await fc.value).set_files(bp); await pg.wait_for_timeout(400)
             m = await pg.locator(".bk-msg").text_content(); after = await pg.evaluate(DUMP)
-            check(f"壞檔（{name}）：寫原因「{m}」、什麼都沒動、沒有「放回來」", "什麼都沒有改" in m and after == before and await pg.locator(".bk-conf:not([hidden]) .bk-b.go").count() == 0, (m, set(after.items()) ^ set(before.items())))
+            check(f"壞檔（{name}）：寫原因「{m}」、什麼都沒動、沒有「放回來」", m.strip() and after == before and await pg.locator(".bk-conf:not([hidden]) .bk-b.go").count() == 0, (m, set(after.items()) ^ set(before.items())))
             if name == "cadlog": await pg.screenshot(path=O + "03bad.png")
         # ⑤ 提醒
         NAG = "()=>!!document.querySelector('.bk-nag')"

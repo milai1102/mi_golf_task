@@ -139,7 +139,7 @@ async def main():
             await pg.wait_for_timeout(500)
             if await pg.locator(".sw-keep .sw-kgo").count(): break
         kt = await pg.locator(".sw-keep b").text_content() if await pg.locator(".sw-keep").count() else ""
-        check("重新載入：上次的錄影自己放進影片庫（不走舊的分析→回看）", "已放進影片庫" in kt and await pg.locator(".sw-acts").count() == 0 and await pg.evaluate("async()=>!(await window.__swing.rec.pending())"), kt); await pg.screenshot(path=O + "rescue.png")
+        check("重新載入：上次的錄影自己放進影片庫（不走舊的分析→回看）", "已放進暫存區" in kt and await pg.locator(".sw-acts").count() == 0 and await pg.evaluate("async()=>!(await window.__swing.rec.pending())"), kt); await pg.screenshot(path=O + "rescue.png")
         await pg.locator(".sw-keep .sw-kgo").click(); await pg.locator(".sw-lcard").first.wait_for(timeout=8000); await pg.wait_for_timeout(300)
         rc = await pg.evaluate("()=>{const c=document.querySelector('.sw-lcard');return {img:!!c.querySelector('img'),tx:c.querySelector('.sw-ltx').textContent}}")
         check("救回來的那一段：清單裡有縮圖、寫幾桿", rc["img"] and "桿" in rc["tx"], rc)

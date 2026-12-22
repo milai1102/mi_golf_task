@@ -60,10 +60,10 @@ async def main():
         await pg.reload(); kt = ""
         for i in range(240):
             await pg.wait_for_timeout(500); kt = await pg.evaluate("()=>{const k=document.querySelector('.sw-keep');return k?k.textContent:''}")
-            if "已放進影片庫" in kt or "讀不出來" in kt: break
+            if "已放進暫存區" in kt or "讀不出來" in kt: break
         ids = await pg.evaluate("async()=>(await window.__swing.lib.list()).map(m=>m.id)"); new = [i for i in ids if i != bb]
         z = await pg.evaluate(INFO, new[0]) if new else {}
-        check("錄影中重新載入：自己放進影片庫，用同一個 OPFS 檔、讀回來對", "已放進影片庫" in kt and cur and z.get("opfs") == cur[-1]["opfs"] and z.get("sane") is not False and not z.get("pend"), (kt, cur, z))
+        check("錄影中重新載入：自己放進影片庫，用同一個 OPFS 檔、讀回來對", "已放進暫存區" in kt and cur and z.get("opfs") == cur[-1]["opfs"] and z.get("sane") is not False and not z.get("pend"), (kt, cur, z))
         # 4：退路
         await pg.evaluate("()=>localStorage.setItem('__swing_cfg',JSON.stringify({recFile:false}))"); await pg.reload(); await pg.wait_for_timeout(1500)
         await pg.locator(".sw-pcam").click(); c = await rec(pg, 5); w = await pg.evaluate(INFO, c)
