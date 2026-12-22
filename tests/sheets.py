@@ -18,8 +18,8 @@ async def main():
         await pg.goto(os.environ.get("CAD_BASE", "http://localhost:8765") + "/reports/caddie.html"); await pg.wait_for_timeout(300)
         await pg.evaluate("ci=>{localStorage.clear();const d=new Date().toLocaleDateString('sv');localStorage.__cad_noask=1;localStorage.setItem('mi-caddie',JSON.stringify([ci,0,'第一',0,d]));localStorage.setItem('mi-caddie-mode',JSON.stringify({day:d,mode:'view',d,man:true}))}", CI)
         await pg.reload(); await pg.wait_for_timeout(3000)
-        top = lambda: pg.evaluate("()=>[document.querySelector('.cad-course').textContent+' '+[...document.querySelectorAll('.cad-seg button.on')].map(b=>b.textContent).join(''), document.querySelector('.cad-mode').textContent]")
-        t0 = await top(); check("上面那一排選到阿諾", '阿諾' in t0[0], t0)
+        top = lambda: pg.evaluate("()=>[document.querySelector('.cad-course').textContent+' '+[...document.querySelectorAll('.cad-seg button.on')].map(b=>b.textContent).join(''), (e=>e.dataset.m==='live'?'上場記錄':e.querySelector('span').firstChild.textContent)(document.querySelector('.cad-here'))]")
+        t0 = await top(); check("第一列「阿諾｜帕瑪」選到阿諾", '阿諾' in t0[0], t0)
         # 模式
         await pg.click(".cad-mode"); await pg.wait_for_timeout(400)
         check("模式：沒有 ✕", await pg.locator(".cad-sheet .hd .x").count() == 0)
@@ -28,15 +28,16 @@ async def main():
         await pg.mouse.click(W // 2, 120); await pg.wait_for_timeout(300)
         check("模式：點外面不關", await pg.locator(".cad-sheet .finbar").count() == 1)
         await __import__("cadlib").sheet_cxl(pg); await pg.wait_for_timeout(400)
-        check("模式：取消＝不變", ('上場前規劃' in (await top())[1] or '上場記錄' in (await top())[1]) and await pg.locator(".cad-sheet .finbar").count() == 0, await top())
-        # 上場記錄：第一有兩組 18 洞，在面板的「② 哪一座 18 洞？」選（#478）；右上角兩格是那一組的 OUT／IN，後九預設同一組的另一半
+        check("模式：取消＝不變", ('規劃' in (await top())[1] or '上場記錄' in (await top())[1]) and await pg.locator(".cad-sheet .finbar").count() == 0, await top())
+        # 上場記錄：第一有兩組 18 洞，在第一列兩格左邊那顆「阿諾▾」選（2026-12-22）；兩格是那一組的 OUT／IN，後九預設同一組的另一半
         await pg.click(".cad-mode"); await pg.wait_for_timeout(300); await pg.click(".cad-sheet .md-pick[data-k=live]"); await pg.wait_for_timeout(300)
         await pg.screenshot(path=O + "live.png")
-        await pg.locator(".cad-sheet .md-sub:not([hidden]) .md-grp .nine-g button", has_text="阿諾").click(); await pg.wait_for_timeout(300)
+        check("上場記錄的面板只有「① 球場」", await pg.evaluate("()=>[...document.querySelectorAll('.cad-sheet .md-sub:not([hidden]) .md-st')].map(e=>e.textContent)") == ["① 球場"])
         await pg.click(".cad-sheet .mdbox .finbar .ok"); await pg.wait_for_timeout(600)
+        g18 = lambda: pg.evaluate("()=>{const e=document.querySelector('.cad-g18');return e.hidden?null:e.textContent}")
         seg = lambda: pg.evaluate("()=>[...document.querySelectorAll('.cad-seg button')].map(b=>b.textContent)")
         nine = lambda: pg.evaluate("()=>JSON.parse(localStorage.getItem('mi-caddie-nine')||'null')")
-        check("上場記錄選阿諾：球場「第一 阿諾」、右上角「OUT▾｜IN▾」", (await top())[0].startswith("第一 阿諾") and await seg() == ["OUT▾", "IN▾"], [await top(), await seg()])
+        check("上場記錄：球場「第一」、「阿諾▾」「OUT▾｜IN▾」", (await top())[0].startswith("第一 ") and await g18() == "阿諾▾" and await seg() == ["OUT▾", "IN▾"], [await top(), await seg()])
         # 後九打哪一區？：點 IN 那一格的 ▾
         async def back():
             await pg.locator(".cad-seg button").nth(1).locator(".dd").click(); await pg.wait_for_timeout(400)
@@ -51,7 +52,7 @@ async def main():
         check("後九：取消＝不變", await seg() == ["OUT▾", "IN▾"] and await pg.locator(".cad-sheet .finbar").count() == 0, await seg())
         check("後九：取消不寫進設定", await nine() == n0, [n0, await nine()])
         await back(); await q.filter(has_text="帕瑪 IN").click(); await pg.click(".cad-sheet .finbar .ok"); await pg.wait_for_timeout(500); n1 = await nine()
-        check("後九：確認＝帕瑪 IN、球場還是第一 阿諾", await seg() == ["OUT▾", "帕瑪IN▾"] and (await top())[0].startswith("第一 阿諾") and await pg.locator(".cad-sheet .finbar").count() == 0, [await seg(), await top()])
+        check("後九：確認＝帕瑪 IN、混打兩格都寫哪一座", await seg() == ["阿諾OUT▾", "帕瑪IN▾"] and (await top())[0].startswith("第一 ") and await pg.locator(".cad-sheet .finbar").count() == 0, [await seg(), await top()])
         check("後九：確認後設定只有後九換了", n1 and n1["b"] != (n0 or {}).get("b") and n1["f"] == (n0 or n1)["f"], [n0, n1])
         print("errs:", errs); check("沒有 JS 錯誤", not errs)
         await b.close()

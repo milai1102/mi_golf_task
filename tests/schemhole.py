@@ -71,8 +71,7 @@ async def main():
             await pg.screenshot(path=O + f"a{par}.png")
         # (c) 預覽：記桿、記成績
         await start(pg, 'view', 0); await add(pg, "H"); s = await shots(pg); check("預覽：按＋記下一桿", len(s) == 1, len(s)); await add(pg, "H")
-        await score(pg, 2, 2, 8); hh = await hrec(pg)
-        check("預覽：記成績完成（推桿 2）", hh.get('putts') == 2, {k: hh.get(k) for k in ('on', 'putts', 'steps')})
+        check("預覽：記到第 2 桿、規劃沒有「記錄成績」（#487）", len(await shots(pg)) == 2 and await pg.locator(".cad-finb").is_hidden(), len(await shots(pg)))
         await ctx.close()
         # (c) 補登
         ctx, pg, errs2 = await newpg(b); await start(pg, 'post', 0); await add(pg, "H"); await add(pg, "H")

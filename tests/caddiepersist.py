@@ -16,7 +16,7 @@ D = __import__("cadlib").fill(D)   # 桿弟用球場簡圖時，球場資料從 
 D = __import__("cadlib").author_model(D)   # 公開網站的桿弟頁沒有作者的球桿樣本（PR #360）：照原本的算法算回來，瀏覽器用「看作者的高爾夫球資料」
 sec = [x for x in D['sections'] if x.get('kind') == 'caddie'][0]; DATA = sec['data']
 IDX = lambda sh: [k for k, C in enumerate(DATA) if C['short'] == sh]
-ST = "()=>({c:document.querySelector('.cad-course').textContent.replace('▾',''),h:document.querySelector('.cad-hole .hn b').textContent,m:document.querySelector('.cad-mode').textContent,seg:[...document.querySelectorAll('.cad-seg button.on')].map(b=>b.textContent.replace('▾','')).join(','),ph:localStorage.getItem('mi-caddie-photo'),ref:(window.__cadRef()||{}).use,sv:JSON.parse(localStorage.getItem('mi-caddie')||'null')})"
+ST = "()=>({c:document.querySelector('.cad-course').textContent.replace('▾',''),h:document.querySelector('.cad-hole .hn b').textContent,m:(e=>e.dataset.m==='live'?'上場記錄':e.querySelector('span').firstChild.textContent)(document.querySelector('.cad-here')),seg:[...document.querySelectorAll('.cad-seg button.on')].map(b=>b.textContent.replace('▾','')).join(','),ph:localStorage.getItem('mi-caddie-photo'),ref:(window.__cadRef()||{}).use,sv:JSON.parse(localStorage.getItem('mi-caddie')||'null')})"
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()
@@ -41,6 +41,8 @@ async def main():
                 if isinstance(nine, int): await bs.nth(nine if nine >= 0 else await bs.count() + nine).click()
                 else: await bs.filter(has_text=nine).first.click()
                 await pg.click(".cad-sheet .finbar .ok"); await pg.wait_for_timeout(500); NINE[0] = None
+        async def live():   # 不在球場重新載入＝回到規劃（一座 18 洞沒有 OUT／IN）；切回上場記錄看前九還在不在
+            await pg.click(".cad-course"); await pg.wait_for_timeout(250); await pg.click(".cad-sheet .md-pick[data-k=live]"); await pg.wait_for_timeout(250); await pg.click(".cad-sheet .mdbox .finbar .ok"); await pg.wait_for_timeout(600)
         await pg.goto(URL); await pg.evaluate("()=>{localStorage.clear();localStorage.__cad_noask=1}"); await reload()
         # ① 18 洞球場
         await pick("揚昇"); await ok_(); await pg.click(".cad-nb.nx"); await pg.wait_for_timeout(300); await pg.click(".cad-nb.nx"); await pg.wait_for_timeout(300)
@@ -51,7 +53,8 @@ async def main():
         # 前後九：楊梅 IN 開打
         await pick("楊梅", "IN"); await ok_()
         a = await st(); await reload(); r = await st()
-        check("楊梅從 IN 開打（第 10 洞），重新載入還是楊梅 IN 第 10 洞", r['c'] == '楊梅' and r['h'] == '10' and r['seg'] == 'IN', (a, r))
+        check("楊梅從 IN 開打（第 10 洞），重新載入：不在球場＝規劃，還是楊梅第 10 洞", a['seg'] == 'IN' and r['c'] == '楊梅' and r['h'] == '10' and r['m'] == '規劃' and r['seg'] == '', (a, r))
+        await live(); r = await st(); check("切回上場記錄：楊梅 IN 第 10 洞還在", r['c'] == '楊梅' and r['h'] == '10' and r['seg'] == 'IN' and r['m'] == '上場記錄', r)
         # 九洞一區的組合
         nine = next((C for C in DATA if len(C['layouts']) > 2 and all(len(L['holes']) <= 9 for L in C['layouts'])), None)
         if nine:
@@ -66,7 +69,7 @@ async def main():
         await pg.reload(); await pg.wait_for_timeout(1500)
         ph = await pg.evaluate("()=>{const b=[...document.querySelectorAll('.cad-map button')].find(x=>/^(照片|線圖)$/.test(x.textContent));if(b)b.click();return localStorage.getItem('mi-caddie-photo')}")
         await pg.wait_for_timeout(5500); a = await st(); await reload(); await pg.wait_for_timeout(5500); r = await st()
-        check("規劃、我設定的距離、底圖照片開關，重新載入都在", r['m'].startswith('上場前規劃') and r['ref'] == 'set' and r['ph'] == a['ph'] and (ph is not None or D.get('cm')) and r['c'] == '楊梅', (a, r))
+        check("規劃、我設定的距離、底圖照片開關，重新載入都在", r['m'].startswith('規劃') and r['ref'] == 'set' and r['ph'] == a['ph'] and (ph is not None or D.get('cm')) and r['c'] == '楊梅', (a, r))
         await pg.evaluate("()=>{const d=new Date();d.setDate(d.getDate()-1);const p=v=>String(v).padStart(2,'0');const k=d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());const sv=JSON.parse(localStorage.getItem('mi-caddie'));localStorage.setItem('mi-caddie-mode',JSON.stringify({day:new Date().toLocaleDateString('sv'),mode:'post',d:k,man:true,onc:false}));sessionStorage.setItem('mi-cad-past',k);setTimeout(()=>location.reload(),0)}"); await pg.wait_for_timeout(2500)
         a = await st(); await reload(); r = await st()
         check("補登（過去的一天），同一次開著重新載入還是那一天", __import__('re').match(r'(補登 )?\d+/\d+$', r['m']) and r['m'] == a['m'], (a, r))
@@ -75,7 +78,7 @@ async def main():
         await pick("楊梅", "IN"); await ok_(); await pg.click(".cad-nb.nx"); await pg.wait_for_timeout(300)
         await pg.evaluate("()=>{const y='2026-01-01';for(const k of ['mi-caddie-start','mi-caddie-combo']){const o=JSON.parse(localStorage.getItem(k)||'null');if(o){o.day=y;localStorage.setItem(k,JSON.stringify(o));}}const a=JSON.parse(localStorage.getItem('mi-caddie'));a[4]=y;localStorage.setItem('mi-caddie',JSON.stringify(a));}")
         await reload(); r = await st()
-        check("隔天打開：球場和 IN 開打照舊，洞回到第 10 洞", r['c'] == '楊梅' and r['seg'] == 'IN' and r['h'] == '10', r)
+        check("隔天打開：球場照舊，洞回到上次開打的第 10 洞、不在球場＝規劃", r['c'] == '楊梅' and r['h'] == '10' and r['m'] == '規劃', r)
         # ④ 球場順序變了、同簡稱兩筆
         ys = IDX('揚昇')[0]; cid = DATA[ys]['layouts'][0]['cid']; d = await pg.evaluate("()=>new Date().toLocaleDateString('sv')")
         await pg.evaluate("([a])=>localStorage.setItem('mi-caddie',JSON.stringify(a))", [[(ys + 3) % len(DATA), 0, '揚昇', 4, d, cid, 5]]); await reload(); r = await st()
