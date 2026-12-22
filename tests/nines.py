@@ -1,6 +1,6 @@
 # 前九、後九打哪一區（使用者 2026-12-21，docs/2026-12/2026-12-21_前九後九.md）：照真的一場走一遍（假定位）。
 # 第一列（使用者 2026-12-22，docs/2026-12/2026-12-21_桿弟第一列球場名.md）：左邊球場名（點了開面板；面板只選做什麼、球場、哪一天），右邊：上場記錄、補登、過去＝兩格［前九▾］［後九▾］（後九沒選＝「？▾」；兩格一樣寬），
-#   好幾座 18 洞的地方兩格左邊多一顆「阿諾▾」；上場前規劃＝全部的選擇攤開、點一下就換（阿諾｜帕瑪、A｜B｜C），一座 18 洞沒有這一格。模式寫在地圖左上角那一格（cadlib.mode）。
+#   好幾座 18 洞的地方兩格左邊多一顆「阿諾▾」；上場前規劃＝全部的選擇攤開、點一下就換（阿諾｜帕瑪、A｜B｜C），一座 18 洞沒有這一格。模式寫在第一列最左邊的模式鍵（cadlib.mode）。
 # 到場的前九（使用者 2026-12-21：停車場的定位不準）：只有站在某一區第一洞的發球台 40 碼內才用那一區，否則第一區（OUT／第一個九洞），不用「上次」。
 # (J) 礁溪（一組 18 洞，12/31 真的要去打）：停車場打開 → 上場記錄「OUT▾｜IN▾」→ 球車上才知道從 10 開始：前九改 IN →「IN▾｜OUT▾」（後九自己跟著、不問）→
 #     記 10–18、第 18 洞下一洞到第 1 洞（不問）、記 1–9 → 成績 72、順序從 IN 開始；另外站在第 10 洞發球台打開＝自動 IN。
@@ -76,7 +76,7 @@ async def newctx(b, g):
     await pg.goto(BASE + "caddie.html"); await pg.evaluate("()=>{localStorage.clear();localStorage.__cad_noask=1}")
     await pg.reload(); await pg.wait_for_selector(".cad-course"); await wait(pg, 3500)
     if g and g[0] != 25.03:   # 在球場：等定位＋球場資料讀到、自動切成上場記錄（機器忙的時候會超過 3.5 秒）
-        try: await pg.wait_for_function("()=>(e=>e.dataset.m==='live'?'上場記錄':e.querySelector('span').firstChild.textContent)(document.querySelector('.cad-here')).startsWith('上場記錄')&&document.querySelectorAll('.cad-seg button').length===2", timeout=30000); await wait(pg, 800)
+        try: await pg.wait_for_function("()=>(b=>{const e=document.querySelector('.cad-here'),d=e.hidden?'':[...e.querySelector('span').childNodes].filter(x=>x.nodeType===3).map(x=>x.data).join('');return b.dataset.m==='live'?'上場記錄':(b.querySelector('.nm').textContent+' '+d).trim()})(document.querySelector('.cad-mode')).startsWith('上場記錄')&&document.querySelectorAll('.cad-seg button').length===2", timeout=30000); await wait(pg, 800)
         except Exception: pass
     return ctx, pg, errs
 async def panel(pg, k=None):
@@ -266,7 +266,7 @@ async def run_DE(b):
     await pg.locator(".cad-sheet .md-plist .md-prow").filter(has_text=md).first.click(); await wait(pg, 300)
     await pg.click(".cad-sheet .mdbox .finbar .ok"); await wait(pg, 3500)
     m = (await __import__("cadlib").mode(pg)).strip()
-    check("E 過去的比賽：地圖左上角 M/D、右上角正好「西▾｜東▾」", m == md and await pg.evaluate(SEG) == ["*西▾", "東▾"], (m, await pg.evaluate(SEG)))
+    check("E 過去的比賽：模式鍵「過去」、地圖左上角 M/D、右上角正好「西▾｜東▾」", m == "過去 " + md and await pg.evaluate(SEG) == ["*西▾", "東▾"], (m, await pg.evaluate(SEG)))
     await ask_slot(pg, 0); t = await pg.evaluate(SH); await choose(pg, "南"); q = await pg.evaluate(SH)
     check("E 改前九：同一個面板、問「已經記的 9 洞也搬到 南 嗎？」", t == "前九打哪一區？" and q == "已經記的 9 洞也搬到 南 嗎？", (t, q))
     await pg.click(".cad-sheet .nine-mv"); await wait(pg, 700)

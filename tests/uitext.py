@@ -117,7 +117,7 @@ async def main():
         await pg.locator(".cad-mode").click(); await pg.wait_for_timeout(300); await see("桿弟這一場要做什麼", ".cad-sheet")
         for k in ("live", "view", "add", "past"):
             if await pg.locator(f".md-pick[data-k={k}]").count(): await pg.locator(f".md-pick[data-k={k}]").click(); await pg.wait_for_timeout(250); await see("桿弟模式" + k, ".cad-sheet")
-        await pg.locator(".cad-sheet .finbar .cxl").click(); await pg.wait_for_timeout(300); await pg.locator(".cad-here").click(); await pg.wait_for_timeout(250); ck("規劃時點地圖左上角那一格：開同一個面板", await pg.locator(".cad-sheet .mdbox").count() == 1); await pg.locator(".cad-sheet .finbar .cxl").click(); await pg.wait_for_timeout(200)
+        await pg.locator(".cad-sheet .finbar .cxl").click(); await pg.wait_for_timeout(300); ck("規劃沒排日期：地圖左上角那一格不出現", not await pg.locator(".cad-here").is_visible())
         await pg.locator(".cad-add").click(); await pg.wait_for_timeout(500); await see("桿弟按加號的面板", ".cad-sheet"); await pg.locator(".cad-sheet .finbar .ok").click(); await pg.wait_for_timeout(400)
         box = await pg.locator(".cad-map svg").first.bounding_box(); await pg.mouse.click(box["x"] + box["width"] * 0.42, box["y"] + box["height"] * 0.55); await pg.wait_for_timeout(700); ck("桿弟問句出現", await pg.locator(".cad-msg.ask, .cad-msg .askb").count() > 0); await see("桿弟在這裡補一桿", ".cad-map")
         await pg.locator(".cad-msg .askb:not(.ok)").first.click(); await pg.wait_for_timeout(300); await pg.locator(".cad-hole").click(); await pg.wait_for_timeout(300); await see("桿弟選哪一洞", ".cad-sheet"); await pg.locator(".cad-sheet .rs-rml").click(); await pg.wait_for_timeout(200); await see("桿弟清掉一洞的規劃", ".cad-sheet"); await pg.locator(".cad-sheet .hd .x").click()

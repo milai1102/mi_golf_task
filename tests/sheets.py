@@ -18,7 +18,7 @@ async def main():
         await pg.goto(os.environ.get("CAD_BASE", "http://localhost:8765") + "/reports/caddie.html"); await pg.wait_for_timeout(300)
         await pg.evaluate("ci=>{localStorage.clear();const d=new Date().toLocaleDateString('sv');localStorage.__cad_noask=1;localStorage.setItem('mi-caddie',JSON.stringify([ci,0,'第一',0,d]));localStorage.setItem('mi-caddie-mode',JSON.stringify({day:d,mode:'view',d,man:true}))}", CI)
         await pg.reload(); await pg.wait_for_timeout(3000)
-        top = lambda: pg.evaluate("()=>[document.querySelector('.cad-course').textContent+' '+[...document.querySelectorAll('.cad-seg button.on')].map(b=>b.textContent).join(''), (e=>e.dataset.m==='live'?'上場記錄':e.querySelector('span').firstChild.textContent)(document.querySelector('.cad-here'))]")
+        top = lambda: pg.evaluate("()=>[document.querySelector('.cad-course').textContent+' '+[...document.querySelectorAll('.cad-seg button.on')].map(b=>b.textContent).join(''), (b=>{const e=document.querySelector('.cad-here'),d=e.hidden?'':[...e.querySelector('span').childNodes].filter(x=>x.nodeType===3).map(x=>x.data).join('');return b.dataset.m==='live'?'上場記錄':(b.querySelector('.nm').textContent+' '+d).trim()})(document.querySelector('.cad-mode'))]")
         t0 = await top(); check("第一列「阿諾｜帕瑪」選到阿諾", '阿諾' in t0[0], t0)
         # 模式
         await pg.click(".cad-mode"); await pg.wait_for_timeout(400)
