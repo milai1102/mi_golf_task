@@ -101,7 +101,7 @@ const REOPEN = (() => {
       if (C && !exact && labelsOf(lname).length === 2 && +hole > 9) { Lc = areaLayout(C, lname, 10, null) || Lc; hn = +hole - 9; }
       const j = Lc ? layoutOf(E, Lc.cid) : (E.layouts.length === 1 ? 0 : -1);
       if (j >= 0) { const k = E.layouts[j].holes.findIndex(x => String(x.h) === String(hn)); if (k >= 0) { li = j; hi = k; } } }
-    /* 補登一場「③ 打哪兩區？」（使用者 2026-12-21，nines.js）：那一天這座球場還沒有紀錄時，從選的前九開始，兩區寫進 mi-caddie-nine（d＝那一天） */
+    /* 網址帶「前九,後九」（#open=…|add|f,b；2026-12-22 起面板不再產生，舊網址照樣能用，沒帶就由 caddie.js 從第一區開始）：那一天這座球場還沒有紀錄時，從選的前九開始，兩區寫進 mi-caddie-nine（d＝那一天） */
     const pk = k => { const m = /^(\d+):(\d+)$/.exec(k || ""); return m && E.layouts[+m[1]] && E.layouts[+m[1]].holes[+m[2]] ? [+m[1], +m[2]] : null; }, q = nn && !js.length && typeof RNINE !== "undefined" ? RNINE.parse(nn) : { f: null, b: null }, nf = pk(q.f), nb = pk(q.b);
     if (nf) { li = nf[0]; hi = nf[1]; }
     const L = E.layouts[li] || E.layouts[0];
@@ -133,7 +133,7 @@ const REOPEN = (() => {
     let v; try { v = decodeURIComponent(m[1]); } catch (e) { return null; }
     const [date, short, lname, hole, via, nn] = v.split("|"); if (!/^\d{4}-\d\d-\d\d$/.test(date || "") || !short) return null;
     try { const r = open(courses(sec), date, short, lname, hole, via === "add" ? "add" : "past", nn); r.date = date; r.short = short; return r; } catch (e) { return { ok: 0, msg: "打不開這一場", err: String(e).slice(0, 120) }; } };
-  /* 刪除這一場（使用者 2026-12-19，桿弟左上角「這一場要做什麼？」選「過去的比賽」才有，past.js）：那一天、那座球場在這台手機上的每一份都拿掉——
+  /* 刪除這一場（使用者 2026-12-19，桿弟「這一場要做什麼？」選「過去的比賽」才有，past.js）：那一天、那座球場在這台手機上的每一份都拿掉——
      桿弟的正式（今天 mi-caddie-shots、之前的天 mi-caddie-days）、補登（mi-caddie-post）裡這座球場的洞，成績頁的那一場（mi-caddie-rounds、匯入的 mi-hist、儲存的記號 mi-caddie-saved），
      那一天已經沒有任何洞時也拿掉 mi-caddie-keep 的日期。不留刪除記號：之後匯入舊的備份會把它帶回來（使用者：匯入就是覆蓋，這是預期的）。規劃（mi-caddie-view）不碰。回傳拿掉了幾樣 */
   const has = (date, short) => { const live = J(K.live, null), days = J(K.days, {}) || {}, post = J(K.post, {}) || {}, key = date + "|" + short;

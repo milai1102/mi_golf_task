@@ -28,7 +28,7 @@ async def newctx(b, geo=None, state=None, clock=None):
     pg.on("pageerror", lambda e: errs.append(str(e))); pg.on("console", lambda m: errs.append(m.text[:200]) if m.type == "error" else None)
     if clock: await pg.clock.set_fixed_time(clock)
     return ctx, pg, errs
-async def label(pg): return await pg.evaluate("()=>[document.querySelector('.cad-course').textContent.replace(/\\s+/g,''),document.querySelector('.cad-mode').textContent.replace(/\\s+/g,''),document.querySelector('.cad-mode').classList.contains('past')]")
+async def label(pg): return await pg.evaluate("()=>[document.querySelector('.cad-course').textContent.replace(/\\s+/g,''),(e=>e.dataset.m==='live'?'上場記錄':e.querySelector('span').firstChild.textContent)(document.querySelector('.cad-here')).replace(/\\s+/g,''),['add','past'].includes(document.querySelector('.cad-here').dataset.m)]")
 async def view(pg): return await pg.evaluate("()=>JSON.parse(localStorage.getItem('mi-caddie-view')||'{}').holes||{}")
 async def next_hole(pg):
     await pg.click(".cad-nb.nx"); await pg.wait_for_timeout(300); await pg.evaluate("()=>{const b=document.querySelector('.cad-msg .askb:not(.ok)');if(b)b.click()}"); await pg.wait_for_timeout(400)
@@ -43,7 +43,7 @@ async def main():
         await pg.goto(BASE + "caddie.html"); await pg.wait_for_timeout(300)
         await pg.evaluate("([ci,d])=>{localStorage.clear();localStorage.__cad_noask=1;localStorage.setItem('mi-caddie',JSON.stringify([ci,0,'楊梅',0,d]))}", [CI, P2(TODAY)])
         await pg.reload(); await pg.wait_for_timeout(2500)
-        lb = await label(pg); check("① 不在球場：最上面寫「上場前規劃」", lb[1] == "上場前規劃" and lb[0].startswith("楊梅") and not lb[2], lb)
+        lb = await label(pg); check("① 不在球場：地圖左上角寫「規劃」", lb[1] == "規劃" and lb[0].startswith("楊梅") and not lb[2], lb)
         await pg.screenshot(path=O + "1a_plan_empty.png")
         await __import__("cadlib").open_course(pg); await pg.wait_for_timeout(300); t = await pg.inner_text(".cad-sheet"); await pg.screenshot(path=O + "1b_panel.png")
         check("① 換球場：直接選球場、沒有球桿距離（搬到我的球袋）、沒有日期和「預覽／正式／補登」可選", "選球場" in t and "球桿距離" not in t and "日期" not in t and "預覽" not in t and "正式" not in t and "補登" not in t, t[:90].replace("\n", " "))
@@ -86,7 +86,7 @@ async def main():
         await pg.screenshot(path=O + "1e_post.png")
         await pg.reload(); await pg.wait_for_timeout(2500); lb = await label(pg)
         check("① 補記的日子重新載入還在（同一次開著網站）", lb[2], lb)
-        await pg.click(".cad-mode"); await pg.click(".cad-sheet .md-pick[data-k=view]"); await __import__("cadlib").sheet_ok(pg); await pg.wait_for_timeout(500); lb = await label(pg); check("① 左上角選「上場前規劃」", lb[1] == "上場前規劃" and not lb[2], lb)
+        await pg.click(".cad-mode"); await pg.click(".cad-sheet .md-pick[data-k=view]"); await __import__("cadlib").sheet_ok(pg); await pg.wait_for_timeout(500); lb = await label(pg); check("① 面板選「上場前規劃」", lb[1] == "規劃" and not lb[2], lb)
         state = await ctx.storage_state(); check("① 沒有 JS 錯誤", not errs, errs); await ctx.close()
         # ---------- ② 隔天到球場：記錄模式照規劃畫 ----------
         tm = datetime.datetime.combine(TODAY + datetime.timedelta(days=1), datetime.time(9, 0)); t1 = ll(HS[0], HS[0]['tee'])
@@ -123,7 +123,7 @@ async def main():
         lb = await label(pg); md = (TODAY - datetime.timedelta(days=5)); check("③ 從成績打開 12/18 這類過去的一場：最上面寫「M/D」、沒有「‹ 成績」", lb[2] and lb[1] == f"{md.month}/{md.day}" and await pg.locator(".cad-back").count() == 0 and await pg.locator(".cad-today").count() == 0, lb)
         await pg.screenshot(path=O + "3a_past.png")
         await pg.evaluate("(j)=>{const s=document.querySelector('.cad-top select');s.value=j;s.dispatchEvent(new Event('change'))}", CJ); await pg.wait_for_timeout(800)
-        lb = await label(pg); check("③ 換球場＝回到今天（不再寫過去的日期）", not lb[2] and lb[1] in ("上場記錄", "上場前規劃"), lb)
+        lb = await label(pg); check("③ 換球場＝回到今天（不再寫過去的日期）", not lb[2] and lb[1] in ("上場記錄", "規劃"), lb)
         mm = await pg.evaluate("()=>localStorage.getItem('mi-caddie-mode')"); check("③ 存著的過去模式清掉", mm is None, mm)
         await pg.screenshot(path=O + "3b_back.png")
         # 直接點頁籤（沒有 #open）：一律今天

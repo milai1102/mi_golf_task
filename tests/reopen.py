@@ -66,7 +66,7 @@ async def main():
         await pg.locator('.rsegrow a.rgo').scroll_into_view_if_needed(); await pg.screenshot(path=O + "sheet.png"); shots.append("sheet")
         days0 = await pg.evaluate("()=>localStorage.getItem('mi-caddie-days')")
         await pg.click('.rsegrow a.rgo'); await pg.wait_for_timeout(5000)
-        st = await pg.evaluate("()=>({u:location.href,m:JSON.parse(localStorage.getItem('mi-caddie-mode')),sel:JSON.parse(localStorage.getItem('mi-caddie')),hole:document.querySelector('.cad-hole').textContent.replace(/\\s+/g,''),pill:document.querySelector('.cad-mode').textContent.replace(/\\s+/g,'')})")
+        st = await pg.evaluate("()=>({u:location.href,m:JSON.parse(localStorage.getItem('mi-caddie-mode')),sel:JSON.parse(localStorage.getItem('mi-caddie')),hole:document.querySelector('.cad-hole').textContent.replace(/\\s+/g,''),pill:(e=>e.dataset.m==='live'?'上場記錄':e.querySelector('span').firstChild.textContent)(document.querySelector('.cad-here')).replace(/\\s+/g,'')})")
         check("(a) 切到那一天（正式、過去的一天）、楊梅、第 1 洞、網址的 # 拿掉", st["m"]["mode"] == "live" and st["m"]["d"] == d5 and st["sel"][2] == "楊梅" and st["sel"][3] == 0 and st["hole"].startswith("第1洞") and "#" not in st["u"], st)
         n = await pg.evaluate("()=>document.querySelectorAll('.cad-map svg circle, .cad-map svg .shot, .cad-map svg [data-shot]').length")
         await pg.screenshot(path=O + "open.png"); shots.append("open")
@@ -91,7 +91,7 @@ async def main():
         await setup(pg, "([d,r])=>{localStorage.setItem('mi-caddie-rounds',JSON.stringify({[d+'|楊梅']:r}));localStorage.setItem('mi-caddie-saved',JSON.stringify({[d+'|楊梅']:'x'}))}", [d40, R40])
         await card_open(pg); before = (await pg.evaluate(SHORTS))[0]
         await pg.click('.rsegrow a.rgo'); await pg.wait_for_timeout(5000)
-        st = await pg.evaluate("()=>({m:JSON.parse(localStorage.getItem('mi-caddie-mode')),sel:JSON.parse(localStorage.getItem('mi-caddie')),keep:localStorage.getItem('mi-caddie-keep'),pill:document.querySelector('.cad-mode').textContent.replace(/\\s+/g,'')})")
+        st = await pg.evaluate("()=>({m:JSON.parse(localStorage.getItem('mi-caddie-mode')),sel:JSON.parse(localStorage.getItem('mi-caddie')),keep:localStorage.getItem('mi-caddie-keep'),pill:(e=>e.dataset.m==='live'?'上場記錄':e.querySelector('span').firstChild.textContent)(document.querySelector('.cad-here')).replace(/\\s+/g,'')})")
         P = await holes_of(pg, 'mi-caddie-post', d40)
         check("(b) 打開：補登模式、那一天、第 1 洞、18 洞都轉進來、每洞桿數照放", st["m"]["mode"] == "post" and st["m"]["d"] == d40 and st["sel"][3] == 0 and len(P) == 18 and all(P[k]["putts"] == R40["holes"][[c for c in R40["holes"] if c.split('_')[1] == k.split('|')[2]][0]]["putts"] for k in P), (st, len(P)))
         await pg.screenshot(path=O + "b_open.png"); shots.append("b_open")
@@ -171,7 +171,7 @@ async def main():
         multi = [x for x in AVJ['rounds'] if len({h[2] for h in x['h']}) >= 2 or '~' in (x['h'][0][2] if x['h'] else '')]
         # (h1) 路 (a)：成績的回顧點一洞（帶英文分區名和洞號）、「桿弟 ›」；斑芝花 Lake 第 3 洞
         await pg.goto("about:blank"); await pg.goto(BASE + "caddie.html#open=" + __import__('urllib.parse').parse.quote("2026-11-20|斑芝花|Bombax Golf Country Club ~ Lake|3", safe="")); await pg.wait_for_timeout(4500)
-        st = await pg.evaluate("()=>({sel:JSON.parse(localStorage.getItem('mi-caddie')),av:JSON.parse(localStorage.getItem('mi-caddie-avview')||'{}'),last:REOPEN.last,hole:document.querySelector('.cad-hole').textContent.replace(/\\s+/g,''),area:document.querySelector('.cad-course').textContent})")
+        st = await pg.evaluate("()=>({sel:JSON.parse(localStorage.getItem('mi-caddie')),av:JSON.parse(localStorage.getItem('mi-caddie-avview')||'{}'),last:REOPEN.last,hole:document.querySelector('.cad-hole').textContent.replace(/\\s+/g,''),area:(document.querySelector('.cad-seg button.on')||document.querySelector('.cad-course')).textContent})")
         ks = sorted((st["av"].get("holes") or {}).keys())
         check("(h) 斑芝花 Lake 第 3 洞：沒有「對不上」、18 洞都放進來", st["last"]["ok"] and not st["last"]["msg"] and len(ks) == 18, (st["last"], len(ks)))
         check("(h) 斑芝花：Mountain＝分區 0、Lake＝分區 1，各 9 洞", sum(k.startswith("斑芝花|0|") for k in ks) == 9 and sum(k.startswith("斑芝花|1|") for k in ks) == 9, ks)
@@ -182,15 +182,15 @@ async def main():
         st = await pg.evaluate("()=>({sel:JSON.parse(localStorage.getItem('mi-caddie')),hole:document.querySelector('.cad-hole').textContent.replace(/\\s+/g,''),n:document.querySelectorAll('.cad-shot,.cad-pin').length})")
         check("(h) 斑芝花 11/20：第 1 洞、青山", st["sel"][1] == 0 and st["sel"][3] == 0 and st["hole"].startswith("第1洞"), st)
         await pg.screenshot(path=O + "h_first.png"); shots.append("h_first")
-        # (h3) 路 (b)：桿弟左上角 → 過去的比賽 → 11/20 斑芝花 → 確認
+        # (h3) 路 (b)：桿弟球場名 → 過去的比賽 → 11/20 斑芝花 → 確認
         await pg.goto(BASE + "caddie.html"); await pg.wait_for_timeout(3500)
         await pg.click(".cad-mode"); await pg.wait_for_timeout(300)
         await pg.locator(".mdbox button:has-text('過去的比賽')").first.click(); await pg.wait_for_timeout(300)
         await pg.locator(".md-prow:has-text('斑芝花')").filter(has_text="11/20").first.click(); await pg.wait_for_timeout(200)
         await pg.screenshot(path=O + "h_past.png"); shots.append("h_past")
         await pg.locator(".mdbox button.ok, .mdbox .ok").first.click(); await pg.wait_for_timeout(5000)
-        st = await pg.evaluate("()=>({last:REOPEN.last,mode:document.querySelector('.cad-mode').textContent,hole:document.querySelector('.cad-hole').textContent.replace(/\\s+/g,''),n:Object.keys((JSON.parse(localStorage.getItem('mi-caddie-avview')||'{}').holes)||{}).length})")
-        check("(h) 過去的比賽選 11/20 斑芝花：18 洞、第 1 洞、左上角寫 11/20", st["n"] == 18 and st["hole"].startswith("第1洞") and "11/20" in st["mode"].replace(" ", ""), st)
+        st = await pg.evaluate("()=>({last:REOPEN.last,mode:(e=>e.dataset.m==='live'?'上場記錄':e.querySelector('span').firstChild.textContent)(document.querySelector('.cad-here')),hole:document.querySelector('.cad-hole').textContent.replace(/\\s+/g,''),n:Object.keys((JSON.parse(localStorage.getItem('mi-caddie-avview')||'{}').holes)||{}).length})")
+        check("(h) 過去的比賽選 11/20 斑芝花：18 洞、第 1 洞、地圖左上角寫 11/20", st["n"] == 18 and st["hole"].startswith("第1洞") and "11/20" in st["mode"].replace(" ", ""), st)
         q = await pg.evaluate("()=>({ps:new Set(JSON.parse(localStorage.getItem('mi-caddie-avview')).holes['斑芝花|0|1'].s.map(z=>z.p.join())).size,add:document.querySelector('.cad-add').textContent.replace(/\\s+/g,''),full:document.querySelectorAll('.rsc9').length,combo:[...document.querySelectorAll('.cad-seg button')].map(x=>x.textContent)})")
         check("(h) 沒有位置的桿照 GPS 放到圖上（不是都在原地）", q["ps"] >= 3, q)
         check("(h) 過去的比賽：不寫「重新規劃」、是完整計分卡（兩個九洞）、青山｜綠水兩個鍵", "重新規劃" not in q["add"] and q["full"] == 2 and [x.rstrip("▾") for x in q["combo"]] == ["青山", "綠水"], q)

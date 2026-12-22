@@ -1,6 +1,6 @@
 # 場次頁和桿弟最上面的整理（使用者 2026-12-19）：
 # (a) 場次頁「桿弟 ›」在「成績單｜回顧｜明細｜開球」那排最右邊（和分段切換同一排、同高）；手機沒有標題列、卡片沒有「‹」，預設成績單；電腦右欄保留日期球場、沒有成績單。
-# (b) 補登在桿弟左上角「這一場要做什麼？」（上場記錄｜上場前規劃｜補登一場；場次列表沒有補記鍵）：選楊梅、補登其他日期 → 桿弟是那一天、楊梅、空白一場，沒有細排；看作者資料時沒有「補登一場」。
+# (b) 補登在桿弟點球場名開的「這一場要做什麼？」（上場記錄｜上場前規劃｜補登一場；場次列表沒有補記鍵）：選楊梅、補登其他日期 → 桿弟是那一天、楊梅、空白一場，沒有細排；看作者資料時沒有「補登一場」。
 # (c) 桿弟最上面：模式在最前面（點了開面板）、球場只是顯示（2026-12-21：換球場在面板裡的「換球場 ›」），設定球場沒有日期、補記。
 # 用法：FLOW_URL=http://127.0.0.1:埠/reports/ python3 tests/flow.py [dark|light] [寬度]　截圖在 /tmp/golf_tests/flow_*
 import asyncio, datetime, json, os, re, sys
@@ -36,11 +36,11 @@ async def main():
         ctx, pg, errs = await ctx_pg(b)
         await pg.goto(BASE + "index.html"); await pg.evaluate("([d,days])=>{localStorage.clear();localStorage.setItem('mi-caddie-days',JSON.stringify({[d]:days}));localStorage.setItem('mi-caddie-saved',JSON.stringify({[d+'|楊梅']:'x'}))}", [d5, to_phone(r)]); await pg.reload()
         await pg.wait_for_selector('#rounds .rlist .rcard'); await pg.wait_for_timeout(400)
-        # (b) 補登一場：場次列表沒有補記鍵，在桿弟左上角「這一場要做什麼？」
+        # (b) 補登一場：場次列表沒有補記鍵，在桿弟點球場名開的「這一場要做什麼？」
         check("(b) 場次列表沒有補記鍵", await pg.locator(".radd").count() == 0 and "補記" not in await pg.inner_text("#rounds"))
         await pg.screenshot(path=O + "list.png")
         await pg.goto(BASE + "caddie.html"); await pg.wait_for_selector(".cad-course"); await pg.wait_for_timeout(2500)
-        m0 = (await pg.inner_text(".cad-mode")).strip(); check("(c) 左上角寫模式（上場記錄／上場前規劃），不寫今天、…", m0 in ("上場記錄", "上場前規劃"), m0)
+        m0 = (await __import__("cadlib").mode(pg)).strip(); check("(c) 地圖左上角寫模式（定位燈／規劃），不寫今天、…", m0 in ("上場記錄", "規劃"), m0)
         # 球場只是顯示（2026-12-21）：在「這一場要做什麼？」的「換球場 ›」直接開選球場（同一天晚上：換球場只選球場，前九後九在面板裡）
         await __import__("cadlib").open_course(pg); await pg.wait_for_selector(".cad-sheet .cpk"); await pg.wait_for_timeout(500); await pg.screenshot(path=O + "pick.png")
         t = await pg.inner_text(".cad-sheet"); check("(c) 換球場 › 直接開選球場；沒有球桿距離（搬到我的球袋）、日期、補記", "選球場" in t and "球桿距離" not in t and "補記" not in t and "補登" not in t and await pg.locator(".cad-sheet .md-d").count() == 0, t[:80])
@@ -49,17 +49,17 @@ async def main():
         if await pg.locator(".cad-sheet .finbar .ok").count(): await pg.click(".cad-sheet .finbar .ok"); await pg.wait_for_timeout(400)
         if await pg.locator(".cad-sheet .mdbox").count(): await pg.click(".cad-sheet .mdbox .finbar .ok"); await pg.wait_for_timeout(400)
         check("(b) 選到楊梅", "楊梅" in await pg.inner_text(".cad-course"))
-        # 左上角 → 這一場要做什麼？
+        # 球場名 → 這一場要做什麼？
         await pg.click(".cad-mode"); await pg.wait_for_selector(".cad-sheet .md-pick"); await pg.wait_for_timeout(300); await pg.screenshot(path=O + "mode.png")
         t = await pg.inner_text(".cad-sheet"); ks = await pg.evaluate("()=>[...document.querySelectorAll('.cad-sheet .md-pick b')].map(e=>e.textContent)")
         check("(b) 面板：這一場要做什麼？四個選項", "這一場要做什麼" in t and ks == ["上場記錄", "上場前規劃", "補登一場", "過去的比賽"], ks)
-        check("(b) 預選現在的模式、日期先收起來", await pg.evaluate("(m)=>{const o=document.querySelector('.cad-sheet .md-pick.on b');const p=document.querySelector('.cad-sheet .md-post');return o&&o.textContent===m&&p&&p.hidden}", m0))
+        check("(b) 預選現在的模式、日期先收起來", await pg.evaluate("(m)=>{const o=document.querySelector('.cad-sheet .md-pick.on b');const p=document.querySelector('.cad-sheet .md-post');return o&&o.textContent===m&&p&&p.hidden}", {"規劃": "上場前規劃"}.get(m0, m0)))
         await pg.mouse.click(5, 5); await pg.wait_for_timeout(300); check("(b) 點外面不會關", await pg.locator(".cad-sheet .md-pick").count() == 4)
         await pg.click(".cad-sheet .md-pick[data-k=add]"); await pg.wait_for_timeout(200)
         t = await pg.inner_text(".cad-sheet"); check("(b) 補登一場才出現「① 球場」「② 哪一天？」月曆、預選昨天", "① 球場" in t and "② 哪一天？" in t and await pg.evaluate("(y)=>{const b=document.querySelector('.cad-sheet .md-post .rc-d.on');return !!b&&b.dataset.d===y&&!document.querySelector('.cad-sheet .md-post input')}", ago(1)), t)
         await pg.screenshot(path=O + "add.png")
         await pg.click(".cad-sheet .finbar .cxl"); await pg.wait_for_timeout(300)
-        check("(b) 取消：什麼都沒變", (await pg.inner_text(".cad-mode")).strip() == m0 and await pg.evaluate("()=>{const s=document.querySelector('.cad-sheet');return !s||s.hidden}"))
+        check("(b) 取消：什麼都沒變", (await __import__("cadlib").mode(pg)).strip() == m0 and await pg.evaluate("()=>{const s=document.querySelector('.cad-sheet');return !s||s.hidden}"))
         await pg.click(".cad-mode"); await pg.wait_for_selector(".cad-sheet .md-pick"); await pg.click(".cad-sheet .md-pick[data-k=add]")
         y = ago(40)
         for _ in range(3):
@@ -68,21 +68,21 @@ async def main():
         await pg.click(f'.cad-sheet .md-post .rc-d[data-d="{y}"]'); await pg.wait_for_timeout(100)
         check("(b) 月曆往前翻、選得到上個月的一天", await pg.evaluate("(y)=>{const b=document.querySelector('.cad-sheet .md-post .rc-d.on');return !!b&&b.dataset.d===y}", y))
         await pg.click(".cad-sheet .finbar .ok"); await pg.wait_for_timeout(4000)
-        st = await pg.evaluate("()=>({m:JSON.parse(localStorage.getItem('mi-caddie-mode')),sel:JSON.parse(localStorage.getItem('mi-caddie')),post:JSON.parse(localStorage.getItem('mi-caddie-post')||'{}'),mode:document.querySelector('.cad-mode').textContent,u:location.href})")
+        st = await pg.evaluate("()=>({m:JSON.parse(localStorage.getItem('mi-caddie-mode')),sel:JSON.parse(localStorage.getItem('mi-caddie')),post:JSON.parse(localStorage.getItem('mi-caddie-post')||'{}'),mode:(e=>e.dataset.m==='live'?'上場記錄':e.querySelector('span').firstChild.textContent)(document.querySelector('.cad-here')),u:location.href})")
         check("(b) 桿弟：補登、日期是選的那天、楊梅、空白", st["m"]["d"] == y and st["m"]["mode"] == "post" and st["sel"][2] == "楊梅" and not st["post"].get(y, {}).get("holes") and "#" not in st["u"], st)
-        check("(c) 左上角寫「補登 M/D」（橘色）", st["mode"].strip() == f"補登 {int(y[5:7])}/{int(y[8:])}" and "past" in await pg.get_attribute(".cad-mode", "class"), st["mode"])
+        check("(c) 地圖左上角寫「補登 M/D」", st["mode"].strip() == f"補登 {int(y[5:7])}/{int(y[8:])}" and await pg.get_attribute(".cad-here", "data-m") == "add", st["mode"])
         check("(b) 從桿弟補登：沒有細排（沒有「‹ 成績」、沒有「回到今天」）", await pg.evaluate("()=>{const bk=document.querySelector('.cad-back');return !bk&&!document.querySelector('.cad-today')&&!document.querySelector('.cad-top').classList.contains('sub')}"))
         await pg.screenshot(path=O + "cad_past.png")
-        pos = await pg.evaluate("()=>{const q=s=>document.querySelector(s).getBoundingClientRect();return [q('.cad-mode').left,q('.cad-course').left,q('.cad-seg').left,q('.cad-mode').height,q('.cad-course').height,q('.cad-mode').top,q('.cad-seg').top]}")
-        check("(c) 順序：模式、球場、OUT IN；同高、同一排", pos[0] < pos[1] < pos[2] and abs(pos[3] - pos[4]) < 1 and abs(pos[5] - pos[6]) < 1, pos)
+        pos = await pg.evaluate("()=>{const q=s=>document.querySelector(s).getBoundingClientRect();return [q('.cad-course').left,q('.cad-seg').left,q('.cad-course').height,q('.cad-seg').height,q('.cad-course').top,q('.cad-seg').top]}")
+        check("(c) 順序：球場、OUT IN；同高、同一排", pos[0] < pos[1] and abs(pos[2] - pos[3]) < 1 and abs(pos[4] - pos[5]) < 1, pos)
         # 補登的日子 → 上場前規劃
         await pg.click(".cad-mode"); await pg.wait_for_selector(".cad-sheet .md-pick")
         check("(b) 補登的日子打開面板：預選補登、那一天", await pg.evaluate("(y)=>{const o=document.querySelector('.cad-sheet .md-pick.on');const i=document.querySelector('.cad-sheet .md-post .rc-d.on');return o&&o.dataset.k==='add'&&!!i&&i.dataset.d===y}", y))
-        await pg.click(".cad-sheet .md-pick[data-k=view]"); await pg.click(".cad-sheet .finbar .ok"); await pg.wait_for_timeout(600); m = (await pg.inner_text(".cad-mode")).strip()
-        check("(c) 換成上場前規劃", m == "上場前規劃" and "sim" in await pg.get_attribute(".cad-mode", "class"), m); await pg.screenshot(path=O + "cad_today.png")
-        await pg.click(".cad-mode"); await pg.wait_for_selector(".cad-sheet .md-pick"); await pg.click(".cad-sheet .md-pick[data-k=live]"); await pg.click(".cad-sheet .finbar .ok"); await pg.wait_for_timeout(6500); m = (await pg.inner_text(".cad-mode")).strip()
+        await pg.click(".cad-sheet .md-pick[data-k=view]"); await pg.click(".cad-sheet .finbar .ok"); await pg.wait_for_timeout(600); m = (await __import__("cadlib").mode(pg)).strip()
+        check("(c) 換成上場前規劃", m == "規劃" and await pg.get_attribute(".cad-here", "data-m") == "view", m); await pg.screenshot(path=O + "cad_today.png")
+        await pg.click(".cad-mode"); await pg.wait_for_selector(".cad-sheet .md-pick"); await pg.click(".cad-sheet .md-pick[data-k=live]"); await pg.click(".cad-sheet .finbar .ok"); await pg.wait_for_timeout(6500); m = (await __import__("cadlib").mode(pg)).strip()
         check("(c) 不在球場也能選上場記錄、5 秒後不會自己跳回規劃", m == "上場記錄", m)
-        # (e) 過去的比賽：選了才出現清單（新的在上、一列＝日期、球場、總桿，44 px、16 px），點一列＋確認＝打開那一場、左上角「M/D」
+        # (e) 過去的比賽：選了才出現清單（新的在上、一列＝日期、球場、總桿，44 px、16 px），點一列＋確認＝打開那一場、地圖左上角「M/D」
         await pg.click(".cad-mode"); await pg.wait_for_selector(".cad-sheet .md-pick")
         check("(e) 上場記錄：清單收起來", await pg.evaluate("()=>{const p=document.querySelector('.cad-sheet .md-past');return !!p&&p.hidden}"))
         await pg.click(".cad-sheet .md-pick[data-k=past]"); await pg.wait_for_timeout(200)
@@ -94,12 +94,12 @@ async def main():
         await pg.evaluate("(md)=>{[...document.querySelectorAll('.cad-sheet .md-prow')].find(e=>e.querySelector('.pd').textContent===md).click()}", md5); await pg.wait_for_timeout(200)
         check("(e) 點一列＝選到", await pg.locator(".cad-sheet .md-prow.on").count() == 1)
         await pg.click(".cad-sheet .finbar .ok"); await pg.wait_for_timeout(4000)
-        st = await pg.evaluate("()=>({m:JSON.parse(localStorage.getItem('mi-caddie-mode')),sel:JSON.parse(localStorage.getItem('mi-caddie')),mode:document.querySelector('.cad-mode').textContent.trim(),u:location.href})")
-        check("(e) 打開那一場、左上角「M/D」（橘色）", st["m"]["d"] == d5 and st["m"].get("k") == "past" and st["sel"][2] == "楊梅" and st["mode"] == f"{md5}" and "past" in await pg.get_attribute(".cad-mode", "class") and "#" not in st["u"], st)
+        st = await pg.evaluate("()=>({m:JSON.parse(localStorage.getItem('mi-caddie-mode')),sel:JSON.parse(localStorage.getItem('mi-caddie')),mode:(e=>e.dataset.m==='live'?'上場記錄':e.querySelector('span').firstChild.textContent)(document.querySelector('.cad-here')).trim(),u:location.href})")
+        check("(e) 打開那一場、地圖左上角「M/D」", st["m"]["d"] == d5 and st["m"].get("k") == "past" and st["sel"][2] == "楊梅" and st["mode"] == f"{md5}" and await pg.get_attribute(".cad-here", "data-m") == "past" and "#" not in st["u"], st)
         await pg.screenshot(path=O + "past_open.png")
         check("(e) 桿弟自己選的過去比賽：沒有「‹ 成績」", await pg.evaluate("()=>{return !document.querySelector('.cad-back')}"))
         await pg.reload(); await pg.wait_for_selector(".cad-course"); await pg.wait_for_timeout(2500)
-        check("(e) 重新整理（同一次開著網站）還是「過去 M/D」", (await pg.inner_text(".cad-mode")).strip() == f"{md5}", await pg.inner_text(".cad-mode"))
+        check("(e) 重新整理（同一次開著網站）還是「過去 M/D」", (await __import__("cadlib").mode(pg)).strip() == f"{md5}", await __import__("cadlib").mode(pg))
         await pg.click(".cad-mode"); await pg.wait_for_selector(".cad-sheet .md-pick")
         check("(e) 過去的日子打開面板：預選過去的比賽、那一場", await pg.evaluate("(md)=>{const o=document.querySelector('.cad-sheet .md-pick.on');const r=document.querySelector('.cad-sheet .md-prow.on');return o&&o.dataset.k==='past'&&r&&r.querySelector('.pd').textContent===md}", md5))
         await pg.click(".cad-sheet .finbar .cxl")

@@ -26,7 +26,7 @@ async def main():
         await pg.reload(); await pg.wait_for_timeout(5000)
         hole = lambda: pg.inner_text(".cad-hole")
         st = lambda: pg.evaluate("()=>{const o=JSON.parse(localStorage.getItem('mi-caddie-shots')||'{}');return o.holes||{}}")
-        md = await pg.inner_text(".cad-mode"); check("在球場打開 → 正式", md.startswith("正式"), md)
+        md = await __import__("cadlib").mode(pg); check("在球場打開 → 正式", md.startswith("正式"), md)
         check("第 1 洞", "1" in (await hole()).split("\n")[1] if "\n" in await hole() else "1" in await hole(), await hole())
         # 發球台按＋
         await pg.click(".cad-add"); await pg.wait_for_timeout(200); await pg.locator('.cad-sheet .clubs3 button[data-c="1W"]').first.click(); await pg.evaluate("()=>{const b=document.querySelector('.cad-sheet .finbar .ok');if(b&&document.querySelector('.cad-sheet .clubs3'))b.click()}"); await pg.wait_for_timeout(1500)
