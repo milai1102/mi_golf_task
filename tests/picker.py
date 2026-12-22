@@ -50,7 +50,7 @@ async def main():
         check("桃園市：地圖上有每一座的名字", await pg.locator(".tw-map .pn text").count() >= 3)
         await pg.screenshot(path=O + "taoyuan.png")
         await pg.click('.cpk-seg button[data-r="國外"]'); await pg.wait_for_timeout(400)
-        check("國外：名單只剩國外、寫地圖上沒有", await pg.evaluate(ROWS) == N["國外"] and "不在地圖上" in await pg.inner_text(".cpk-hint"))
+        check("國外：名單只剩國外、請從下面選", await pg.evaluate(ROWS) == N["國外"] and "從下面選" in await pg.inner_text(".cpk-hint"))
         await pg.click('.cpk-seg button[data-r=""]'); await pg.wait_for_timeout(300)
         # 點地圖：小卡
         await pg.click('.cpk-seg button[data-r="北部"]'); await pg.locator(".cpk-cos button", has_text="桃園市").click(); await pg.wait_for_timeout(600)

@@ -49,7 +49,7 @@ const CPK = (() => {
       if (st.q) {
         const cty = qCounty();
         if (!on.length && cty) { const [cx, cy] = cty.c, d = c => Math.hypot(PB[c.s].p[0] - cx, PB[c.s].p[1] - cy); h("h4", "", list, `${cty.n}沒有球場・離它最近的`); IDX.filter(c => PB[c.s].p).sort((a, b) => d(a) - d(b)).slice(0, 8).forEach(c => row(c)); return; }
-        h("h4", "", list, on.length ? `找到 ${on.length} 座` : ""); if (!on.length) h("div", "note", list, `找不到「${st.q}」。試試縣市（桃園）、鄉鎮（林口）或舊名。`);
+        h("h4", "", list, on.length ? `找到 ${on.length} 座` : ""); if (!on.length) MSG(h("div", "note", list), `找不到「${st.q}」\n試試縣市、鄉鎮或舊名`);
         on.forEach(c => row(c)); return;
       }
       if (!st.reg) {
@@ -73,7 +73,7 @@ const CPK = (() => {
       return M.all(ms);
     };
     const TWM_ALL = () => M.fit([[26, 10], [312, 392]], 4);
-    const refresh = ms => { sync(); fillSeg(); fillList(); hint.textContent = st.reg === "國外" && !st.q ? "國外的球場不在地圖上，請從下面選" : ""; view(ms); };
+    const refresh = ms => { sync(); fillSeg(); fillList(); MSG(hint).textContent = st.reg === "國外" && !st.q ? "國外的球場請從下面選" : ""; view(ms); };
     const setReg = r => { st.rng = false; st.reg = r; st.co = ""; st.q = ""; q.value = ""; st.sel = ""; closeCard(true); refresh(); };
     const setCo = co => { st.rng = false; st.co = co; if (co) st.reg = RG.find(r => REG[r].includes(co)) || st.reg; st.sel = ""; closeCard(true); refresh(); };
     q.addEventListener("input", () => { st.rng = false; st.q = q.value.trim(); st.sel = ""; closeCard(true); refresh(250); });

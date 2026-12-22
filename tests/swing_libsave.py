@@ -154,7 +154,7 @@ async def main():
         # 選兩段 → 原始影片：不合成（使用者 2026-12-21：不做可能壞掉的功能），說一句請他長按單一段存
         n0 = len(dls); await pg.locator(".sw-lsv").click(); await pg.wait_for_timeout(300); await pg.locator(".sw-lsvq button", has_text="原始影片").click(); await pg.wait_for_timeout(500)
         q = await pg.locator(".sw-lsvq").inner_text(); await pg.screenshot(path=O + "raw_multi.png"); await pg.locator(".sw-lsvq button", has_text="知道了").click(); await pg.wait_for_timeout(300)
-        check("選兩段 → 原始影片：「原始影片暫時不支援合成一個檔」「請長按單一段影片存原始影片」「知道了」，沒有存", "原始影片暫時不支援合成一個檔" in q and "請長按單一段影片存原始影片" in q and len(dls) == n0 and not await pg.locator(".sw-lmodal").count() and not await pg.locator(".sw-lsvp").count(), q)
+        check("選兩段 → 原始影片：「原始影片暫時不支援合成」「長按那一段 → 存檔」「知道了」，沒有存", "原始影片暫時不支援合成" in q and "長按那一段 → 存檔" in q and len(dls) == n0 and not await pg.locator(".sw-lmodal").count() and not await pg.locator(".sw-lsvp").count(), q)
         await pg.evaluate(RELIB); await reopen(); await pickall()
         L = await pg.evaluate("async()=>(await window.__swing.lib.list()).map(m=>({id:m.id,n:m.n,secs:m.secs,t:m.t}))")
         if any(m["n"] for m in L):

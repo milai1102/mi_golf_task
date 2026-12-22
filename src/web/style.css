@@ -333,3 +333,7 @@ html body .cad-top .cad-seg button.q .nm{font-size:18px;font-weight:800}
 html body .cad-top .cad-seg button.two .nm{display:flex;flex-direction:column;align-items:center;line-height:1.05;font-size:13px}
 html body .cad-top .cad-seg button.two .nm span{overflow:hidden;text-overflow:ellipsis;max-width:100%}
 @media(max-width:380px){html body .cad-top .cad-seg:not(.one):not([hidden]){width:128px}html body .cad-top .cad-seg:not(.one) button{padding:0 2px}}
+/* 訊息斷行（core.js 的 MSG，使用者 2026-12-22）：一個詞組一個 <x-p>，只在詞組之間換行；行和行盡量一樣長（Safari 17.5 起有 text-wrap: balance，更舊的照樣只在詞組之間換） */
+.msgt{white-space:pre-line;text-wrap:balance}
+x-p{display:inline-block;max-width:100%;overflow-wrap:anywhere}x-p.n{white-space:nowrap}
+.cad-ctip{width:max-content}

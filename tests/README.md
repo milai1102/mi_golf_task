@@ -20,6 +20,7 @@ python3 tests/s10.py                                       # 跑單一個測試
 
 | 改了 | 至少要跑 |
 |---|---|
+| 任何訊息、對話框、面板、提示的字（斷行：不准一行一個字、標點開頭、數字和單位分開、括號中間斷開） | `UI_BASE=http://127.0.0.1:埠/reports/ uitext.py light 360`、`… dark 393`、`… light 1280`；WebKit（iPhone 的引擎）`/usr/bin/python3 tests/uitext_wk.py 360` |
 | 桿弟：記桿、補桿、修改一桿、拖圈 | `insert.py`、`r5.py`、`r6.py`、`states2.py`、`del.py`、`liesave.py` |
 | 桿弟：換洞、前九後九、設定球場 | `s10.py`、`combo.py`、`combo3.py`、`seg2.py`、`lay.py`、`r6b.py` |
 | 桿弟：正式上場的即時互動（按＋立刻記、面板沒有 ✕、刪掉這一桿、走路時上一桿碼數與離旗桿即時變、藍點／紅點、定位燈、正式不估） | `playlive.py dark 393`、`playlive.py light 360` |
