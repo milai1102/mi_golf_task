@@ -300,15 +300,15 @@ html body .ptabs a,html body .rsub a{font-size:16px;font-weight:700}html body .p
 .mdbox .md-sub .md-days{margin-top:8px}
 .cad-sheet .mdbox .md-st,.cad-sheet .mdbox .md-post>b.md-st{font-size:16px;font-weight:800}
 .cad-top .cad-mode.rs-two b::after{content:none}
-/* 上場前規劃「② 哪一天？」：「不指定日期」放在月曆上面（使用者 2026-12-21：放在月曆下面要捲才看得到） */
-.cad-sheet .rs-pick .rs-nd{margin:6px 0 8px}
+/* 上場前規劃「② 哪一天？」：「不指定日期」放在月曆上面（使用者 2026-12-21：放在月曆下面要捲才看得到）；「不指定日期｜指定日期」一樣寬（2026-12-22） */
+.cad-sheet .rs-pick .rs-nd{display:grid;grid-template-columns:1fr 1fr;margin:6px 0 8px}.cad-sheet .rs-pick .rs-nd .md-d{font-size:16px;height:48px;padding:0 4px}
 /* 前九後九（nines.js，2026-12-21）：面板裡的「② 先打哪一區？」「③ 打哪兩區？」、「後九打哪一區？」的膠囊；上面那一排列出全部的區時（規劃）放不下就左右滑，字不縮、不換行 */
-.nine-g{display:flex;flex-wrap:wrap;gap:var(--gap-row)}
-.nine-g button{font:inherit;font-size:16px;font-weight:700;min-width:64px;height:var(--seg-h);padding:0 14px;border:1px solid var(--axis);border-radius:var(--r);background:var(--surface);color:var(--ink);cursor:pointer;white-space:nowrap}
+.nine-g{display:grid;grid-template-columns:repeat(var(--nc,3),minmax(0,1fr));gap:var(--gap-row)}
+.nine-g button{font:inherit;font-size:16px;font-weight:700;min-width:0;height:48px;padding:0 4px;overflow:hidden;text-overflow:ellipsis;border:1px solid var(--axis);border-radius:var(--r);background:var(--surface);color:var(--ink);cursor:pointer;white-space:nowrap}
 .nine-g button.on{background:var(--sel-bg);color:var(--sel-ink);border-color:var(--sel-bd);font-weight:800}
 .nine-row{display:flex;align-items:flex-start;gap:10px}
 .nine-row+.nine-row{margin-top:var(--gap-row)}
-.nine-row .nine-l{flex:0 0 auto;font-size:15px;font-weight:700;color:var(--muted);line-height:var(--seg-h)}
+.nine-row .nine-l{flex:0 0 auto;font-size:15px;font-weight:700;color:var(--muted);line-height:48px}
 .nine-row .nine-g{flex:1 1 auto}
 .cad-sheet .nine-box .nine-g{margin:4px 0 14px}
 .cad-sheet .mdbox .md-rst{margin-top:0}
@@ -342,3 +342,5 @@ x-p{display:inline-block;max-width:100%;overflow-wrap:anywhere}x-p.n{white-space
 @media(max-width:640px){.has-back .cad-map.noscd>.cad-finb{bottom:100px}.has-back .cad-map.noscd.hasfin .hud.br{bottom:194px;max-height:calc(100% - 262px)}.has-back .cad-map.noscd:not(.hasfin) .hud.br{bottom:100px}}
 /* 電腦版最下面兩顆「記錄成績」「＋第 N 桿」一樣大（2026-12-22）；有「返回」時往上讓開，不被蓋住 */
 @media(min-width:900px){.cad-wrap>.cad-side>.cad-foot>.cad-finb,.cad-wrap>.cad-side>.cad-gps>.cad-add{box-sizing:border-box;min-height:0!important;margin:0!important;font-size:20px!important;gap:8px}.cad-wrap>.cad-side>.cad-foot>.cad-finb span:not(.ic),.cad-wrap>.cad-side>.cad-gps>.cad-add span{font-size:20px!important;font-weight:800}.has-back .cad-wrap>.cad-side{padding-bottom:104px}}
+/* 選區的按鍵寬度固定，不跟著字（A、B、C）變窄（使用者 2026-12-22） */
+html body .cad-top .cad-seg.one:not([hidden]){width:96px;flex:0 0 auto!important}html body .cad-top .cad-seg.one button{width:100%;padding:0 6px;justify-content:center}

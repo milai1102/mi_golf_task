@@ -27,14 +27,14 @@ const RSCHED = (() => {
   const drop = (c, d) => { save(list().filter(e => !(e.c === c && e.d === d))); };
   const label = c => { const e = entryOf(c); return e && e.d ? md(e.d) : null; };
   const weekend = () => { const out = []; for (let k = 1; out.length < 2 && k < 10; k++) { const x = new Date(); x.setDate(x.getDate() + k); if (x.getDay() === 6 || x.getDay() === 0) out.push(fmt(x)); } return out; };
-  /* ① 桿弟「這一場要做什麼？」裡「上場前規劃」下面的「② 哪一天？」：「不指定日期」（在月曆上面）＋月曆（cal.js，今天以後；有排球場的那一天下面一個藍點）。回傳 { el, commit, st }：commit() 在按「確認」時呼叫，沒選任何一天就什麼都不做；st()＝現在選的（換球場回來時照舊，undefined＝沒動過） */
-  const chips = (par, c, onChange, keep, no) => { const el = h("div", "rs-pick", par); let e0 = entryOf(c), sel = keep !== undefined ? keep : e0 ? (e0.d || "none") : undefined, tch = keep !== undefined;
+  /* ① 桿弟「這一場要做什麼？」裡「上場前規劃」下面的「② 哪一天？」：「不指定日期｜指定日期」兩格，點「指定日期」展開月曆（cal.js，今天以後；有排球場的那一天下面一個藍點）。回傳 { el, commit, st }：commit() 在按「確認」時呼叫，沒選任何一天就什麼都不做；st()＝現在選的（換球場回來時照舊，undefined＝沒動過） */
+  const chips = (par, c, onChange, keep, no) => { const el = h("div", "rs-pick", par); let e0 = entryOf(c), sel = keep !== undefined ? keep : e0 ? (e0.d || "none") : undefined, tch = keep !== undefined, op = false;
     const draw = () => { el.replaceChildren(); h("b", "md-st", el, `${no || "②"} 哪一天？`); const days = new Set(list().filter(e => e.d).map(e => e.d));
-      const r = h("div", "md-days rs-nd", el), nb = h("button", "md-d" + (sel === "none" ? " on" : ""), r, "不指定日期"); nb.type = "button"; nb.addEventListener("click", () => { sel = "none"; tch = true; draw(); });
-      RCAL.make(el, { min: todayS(), sel: isDay(sel) ? sel : null, dot: d => days.has(d), onPick: d => { sel = d; tch = true; draw(); } });
+      const r = h("div", "md-days rs-nd", el), nb = h("button", "md-d" + (sel === "none" && !op ? " on" : ""), r, "不指定日期"), db = h("button", "md-d rs-dd" + (isDay(sel) || op ? " on" : ""), r, isDay(sel) ? md(sel) + "（" + "日一二三四五六"[new Date(sel + "T12:00").getDay()] + "）" : "指定日期"); nb.type = db.type = "button"; db.setAttribute("aria-expanded", op); if (isDay(sel)) db.dataset.d = sel; nb.addEventListener("click", () => { sel = "none"; tch = true; op = false; draw(); }); db.addEventListener("click", () => { op = !op; draw(); });
+      /* 月曆點「指定日期」才展開，選了一天就收起來、那一格寫日期（使用者 2026-12-22：這樣比較緊湊） */ if (op) RCAL.make(el, { min: todayS(), sel: isDay(sel) ? sel : null, dot: d => days.has(d), onPick: d => { sel = d; tch = true; op = false; draw(); } });
       if (!e0) return; const rm = MSG.box(h("div", "rs-rm", el)), nm = c + (e0.d ? " " + md(e0.d) : ""), link = h("button", "rs-rml", rm, "從行事曆拿掉"); link.type = "button";
       link.addEventListener("click", () => { rm.replaceChildren(); MSG(h("span", "", rm), `拿掉 ${nm}？`); const y = h("button", "rs-rmy", rm, "拿掉"), n = h("button", "rs-rmn", rm, "取消"); y.type = n.type = "button"; n.addEventListener("click", draw);
-        y.addEventListener("click", () => { drop(c, e0.d); e0 = null; sel = undefined; tch = false; draw(); if (onChange) onChange(`已從行事曆拿掉 ${nm}`); }); }); };
+        y.addEventListener("click", () => { drop(c, e0.d); e0 = null; sel = undefined; tch = false; op = false; draw(); if (onChange) onChange(`已從行事曆拿掉 ${nm}`); }); }); };
     draw();
     const commit = () => { if (sel === undefined) return false; const d = sel === "none" ? null : sel; if (e0 && e0.d === d) { setPref(c, d); return false; } put(c, d, e0 ? e0.d : undefined); e0 = entryOf(c); return true; };
     return { el, commit, st: () => tch ? sel : undefined }; };
