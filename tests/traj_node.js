@@ -3,7 +3,7 @@
    和離線研究（scripts/traj/track.py、phys.py）對同一桿的結果比。加 --json 檔名 把結果存下來。 */
 const fs = require("fs"), path = require("path");
 global.SWING = {};
-["traj.js", "traj_phys.js", "traj_near.js"].forEach(f => { const p = path.join(process.env.TJ_SRC || path.join(__dirname, "../src/web/swing"), f); if (fs.existsSync(p)) eval(fs.readFileSync(p, "utf8")); });
+["traj.js", "traj_phys.js", "traj_near.js", "traj_launch.js"].forEach(f => { const p = path.join(process.env.TJ_SRC || path.join(__dirname, "../src/web/swing"), f); if (fs.existsSync(p)) eval(fs.readFileSync(p, "utf8")); });
 /* 球桿常態（SWING.CFG.tjPri）照網頁用的那一份：從 core.js 取出 SWING 的設定 */ const PRI = (() => { try { const src = fs.readFileSync(path.join(process.env.TJ_SRC || path.join(__dirname, "../src/web/swing"), "core.js"), "utf8"), a = src.indexOf("const CFG = Object.assign({") + 26, b = src.indexOf("}, ((typeof REPORT", a); return eval("(" + src.slice(a, b + 1) + ")").tjPri || null; } catch (e) { return null; } })();
 /* 手機仰角（地平線）：TJ_TILT＝JSON 檔 { 名稱: [仰角, 左右傾] }，沒有就看 meta.json 的 tilt */ const TILT = process.env.TJ_TILT ? JSON.parse(fs.readFileSync(process.env.TJ_TILT, "utf8")) : {};
 if (process.env.TJ_PH) SWING.traj.PH = JSON.parse(process.env.TJ_PH);
