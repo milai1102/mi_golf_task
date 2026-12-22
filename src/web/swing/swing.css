@@ -695,3 +695,4 @@
 .sw-camov .sw-cnote button{flex:none;font:inherit;font-size:15px;font-weight:800;height:40px;padding:0 12px;border:0;border-radius:var(--r-in);background:var(--acc);color:#fff;white-space:nowrap;cursor:pointer}
 .sw-camrec .sw-camov .sw-cnote{display:none}
 .sw-keep button.sw-kno{flex:0 0 96px}
+.sw-lthumb.wait img,.sw-lthumb.wait i{opacity:.45}
