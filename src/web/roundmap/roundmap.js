@@ -49,9 +49,8 @@ const RMAP = (() => {
   /* 落點在不在球道上（使用者和手錶都沒記的時候才用；tests/fairway_ref.py 用 Python 另外算一次來比）：落在球場檔描過的球道裡＝是；落在沙坑、水裡＝不是；沒有描過球道的洞回傳 null＝沒有判斷，不當成沒上。
      FWS＝相信哪一種來源的球道、邊上放寬幾碼：從 Garmin 球洞圖描的球道系統性偏窄，作者 453 個有手錶球位的開球，不放寬只認得出三分之二（一致 82%），放寬 5 碼一致 90%（95% 信賴 87–93%）、上球道的總數也對得上（235／230）；
      空拍自動找的（aerial_auto）常常整片草地都是「球道」、照預設推的帶子沒有來源，都不拿來判斷。 */
-  const FWS = { garmin: 5, osm: 0, manual: 0, web: 0, aerial: 0, gps: 0 };
+  const FWS = CD.FWS, edgeD = CD.edgeD;   /* 放寬幾碼只有一份，在 coursedata.js，桿弟猜球位也用 */
   const inside = (q, pl) => { let c = false; for (let i = 0, j = pl.length - 1; i < pl.length; j = i++) { const a = pl[i], b = pl[j]; if ((a[1] > q[1]) !== (b[1] > q[1]) && q[0] < (b[0] - a[0]) * (q[1] - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
-  const edgeD = (q, pl) => { let m = Infinity; pl.forEach((a, i) => { const b = pl[(i + 1) % pl.length], vx = b[0] - a[0], vy = b[1] - a[1], t = Math.max(0, Math.min(1, ((q[0] - a[0]) * vx + (q[1] - a[1]) * vy) / (vx * vx + vy * vy || 1))); m = Math.min(m, Math.hypot(q[0] - a[0] - t * vx, q[1] - a[1] - t * vy)); }); return m; };
   const onFairway = (H, geo, q) => { const F = ((geo && geo.fairway) || []).filter(pl => pl.src in FWS); if (!F.length || H.sch) return null;
     if (["sand", "water"].some(k => (geo[k] || []).some(pl => inside(q, pl)))) return false; return F.some(pl => inside(q, pl) || edgeD(q, pl) * H.k <= FWS[pl.src]); };
   const COL = { fw: "#2f9e44", L: "#2f9e44", R: "#2f9e44", na: "#2f9e44", pen: "#e03131" };   /* 只分「罰桿」和其他：偏哪一邊、離譜的原因都直接寫在球旁邊，不用顏色和圖例 */
