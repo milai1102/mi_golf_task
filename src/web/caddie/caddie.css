@@ -30,3 +30,4 @@
 .cad-tag.ar{background:rgba(0,0,0,.55);color:#fff;border:0;box-shadow:none;font-size:15px;line-height:18px;font-weight:800;padding:0 6px;border-radius:6px;pointer-events:none;text-shadow:0 1px 2px rgba(0,0,0,.6)}
 .csc2 .nm9{writing-mode:vertical-rl;display:block;align-self:center;font-size:14px;font-weight:800;letter-spacing:1px;margin:0 3px 0 0;line-height:1;color:var(--ink)}
 .csc2 .nm9.rng{writing-mode:horizontal-tb;display:flex;font-size:11px;letter-spacing:0}
+/* 空拍圖磚還沒載好：先看底下的插畫（caddie.js 的 phC） */.cad-map svg.ph-wait .cad-photo,.cad-map svg.ph-wait .cad-photo-v{visibility:hidden}

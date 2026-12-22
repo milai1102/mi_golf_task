@@ -44,16 +44,8 @@ const NARROW = () => innerWidth <= 640;
 // 寬度不夠時：圖照 min 寬度畫（字不縮小），外框改成可以左右滑動
 const wide = (host, min, mobile) => { const cw = host.clientWidth; if (cw >= min) return cw;
   const w = mobile || min; host.classList.add("scroll"); host.style.setProperty("--w", w + "px"); return w; };
-// 球場示意圖的畫法：長草是底色，樹林用深色加樹冠的圓點，球道用淺色斜條紋加亮邊，果嶺最亮，沙坑米色，水藍色
-const COURSE_STYLE = { outline: { fill: "#4a8a3c" }, tree: { fill: "url(#pTree)", stroke: "#14351b", "stroke-width": 3, "stroke-linejoin": "round" }, water: { fill: "#3d8fe6", stroke: "#8cc4ff", "stroke-width": 1.5 },
-  fairway: { fill: "url(#pFw)", stroke: "#c9f0a2", "stroke-width": 1.6, "stroke-linejoin": "round" }, sand: { fill: "#f1e2b4", stroke: "#b9a36a", "stroke-width": 1 }, green: { fill: "#b5ec83", stroke: "#e6ffc9", "stroke-width": 1.4, "stroke-linejoin": "round" } };
-// 桿弟頁的球場配色：長草與樹林收暗，球道、果嶺、沙坑、水要一眼分得出來；邊線不隨放大變粗
-const NS2 = { "vector-effect": "non-scaling-stroke", "stroke-linejoin": "round" };
-const CADDIE_STYLE = { outline: { fill: "#2f5f28" }, tree: Object.assign({ fill: "url(#pTree2)", stroke: "#0f2814", "stroke-width": 1 }, NS2), water: Object.assign({ fill: "#1683ff", stroke: "#c3e4ff", "stroke-width": 2.2 }, NS2),
-  fairway: Object.assign({ fill: "url(#pFw2)", stroke: "#dcf8bd", "stroke-width": 1.6 }, NS2), sand: Object.assign({ fill: "#f7e8b8", stroke: "#b9924a", "stroke-width": 1.8 }, NS2), green: Object.assign({ fill: "#bff58e", stroke: "#ffffff", "stroke-width": 1.8 }, NS2) };
-const CADDIE_STYLE2 = { outline: { fill: "#2c5a27" }, tree: Object.assign({ fill: "url(#pTree3)", stroke: "#0b2010", "stroke-width": 1 }, NS2), water: Object.assign({ fill: "url(#gWater)", stroke: "#bfe2ff", "stroke-width": 2 }, NS2), fairway: Object.assign({ fill: "url(#pFw3)", stroke: "#d9f7b6", "stroke-width": 1.4 }, NS2), sand: Object.assign({ fill: "url(#gSand)", stroke: "#b48c45", "stroke-width": 1.6 }, NS2), green: Object.assign({ fill: "url(#gGreen)", stroke: "#ffffff", "stroke-width": 1.8 }, NS2) };
-const drawCourse2 = (svg, geo) => ["outline", "tree", "fairway", "water", "sand", "green"].forEach(key => { const g = el("g", key === "tree" ? { filter: "url(#fTree)" } : key === "fairway" || key === "green" ? { filter: "url(#fLift)" } : key === "water" || key === "sand" ? { filter: "url(#fSink)" } : {}, svg); (geo[key] || []).forEach(p => el("polygon", Object.assign({ points: p.map(q => q.join(",")).join(" ") }, CADDIE_STYLE2[key]), g)); });
-const drawCourse = (svg, geo, style) => ["outline", "tree", "fairway", "water", "sand", "green"].forEach(key => (geo[key] || []).forEach(p => el("polygon", Object.assign({ points: p.map(q => q.join(",")).join(" ") }, (style || COURSE_STYLE)[key]), svg)));
+// 球洞的向量圖（只剩桿弟放大時左下角的小地圖在用，style 由呼叫的給）；大圖是單洞插畫（caddie/terrain3.js）或空拍
+const drawCourse = (svg, geo, style) => ["outline", "tree", "fairway", "water", "sand", "green"].forEach(key => (geo[key] || []).forEach(p => el("polygon", Object.assign({ points: p.map(q => q.join(",")).join(" ") }, style[key]), svg)));
 const boxLegend = host => {
     const lg = h("div", "legend", host.parentNode);
     const sw = [0.1, 0.3, 0.5, 0.75, 1].map(t => `<rect x="${(t === 1 ? 4 : [0.1, 0.3, 0.5, 0.75].indexOf(t)) * 15}" y="1" width="14" height="12" rx="2" fill="${prob(t)}"/>`).join("");
