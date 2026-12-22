@@ -17,7 +17,7 @@
   const diet = async (size, where) => { if (!(size > bigMB() * 1048576)) { freeMem(); return null; } const t0 = performance.now(), o = { where, mb: Math.round(size / 1048576), big: bigMB(), bg: 0, vid: 0 }; ST.tjHold = true;
     (ST.vids || []).forEach(V => { if (V.bg && !V.bg.x) { V.bg.x = true; o.bg++; } });
     try { await within(TRAJ.release(), 8000); o.tj = Math.round(performance.now() - t0); } catch (e) { o.tj = "逾時"; }
-    o.pi = ST.pi ? 1 : 0; try { dropImg("存大檔"); } catch (e) {}
+    o.pi = ST.pi ? 1 : 0; try { dropImg("存大檔"); STAND.free(); } catch (e) {}
     (ST.vids || []).forEach(V => { const el = V.el; if (!el || !V.url || !el.getAttribute("src")) return; try { el.pause(); el.removeAttribute("src"); el.load(); V.unl = 1; o.vid++; } catch (e) {} });
     o.cam = ST.camKeep ? 1 : 0; o.ms = Math.round(performance.now() - t0); dlog("存大檔先騰記憶體", o); ST.crumb("騰記憶體", o.ms); return o; };
   const undiet = d => { if (!d) return; ST.tjHold = false; (ST.vids || []).forEach(V => { if (!V.unl) return; V.unl = 0; try { V.el.src = V.url; } catch (e) {} }); };
@@ -35,13 +35,13 @@
      記憶體只多一塊，不管多大。先看空間（navigator.storage.estimate）；檔名就是存出去的名字（分享選單照它取名）。用完 dropDisk 刪掉；沒刪到的（網頁被關掉）下次打開暫存區由 RECF.gc 清（5 分鐘沒動、影片庫沒指到） */
   const toDisk = async (f, prog, stopped) => { const t0 = performance.now(); try { if ((await within(RECF.probe(), 4000).catch(() => "mem")) !== "opfs") return { why: "沒有 OPFS：" + RECF.why() }; } catch (e) { return { why: "沒有 OPFS" }; }
     try { const est = navigator.storage && navigator.storage.estimate ? await navigator.storage.estimate() : null; if (est && est.quota && est.quota - (est.usage || 0) < f.size + 64 * 1048576) return { why: "空間不夠", free: Math.round((est.quota - (est.usage || 0)) / 1048576) }; } catch (e) {}
-    const name = f.name; RECF.hold(name); try { await within(RECF.call({ op: "open", name }), 6000); const CH = 4 * 1048576; for (let o = 0; o < f.size; o += CH) { if (stopped && stopped()) throw new Error("停止"); let ab = await f.slice(o, Math.min(f.size, o + CH)).arrayBuffer(); await RECF.call({ op: "add", buf: ab, sq: o }, [ab]); ab = null; if (prog) prog(Math.min(1, (o + CH) / f.size)); }
-      const r = await RECF.call({ op: "close" }), d = await RECF.file(name); if (!d || d.size !== f.size || (r && r.size !== f.size)) throw new Error("大小不對 " + (d && d.size) + "/" + f.size);
+    const name = f.name; RECF.hold(name); try { await within(RECF.call({ op: "open", name }), 6000); const CH = 4 * 1048576; for (let o = 0; o < f.size; o += CH) { if ((stopped && stopped()) || HUSH.rec()) throw new Error("停止"); let ab = await f.slice(o, Math.min(f.size, o + CH)).arrayBuffer(); await RECF.call({ op: "add", name, buf: ab, sq: o }, [ab]); ab = null; if (prog) prog(Math.min(1, (o + CH) / f.size)); }
+      const r = await RECF.call({ op: "close", name }), d = await RECF.file(name); if (!d || d.size !== f.size || (r && r.size !== f.size)) throw new Error("大小不對 " + (d && d.size) + "/" + f.size);
       /* 寫完、關掉才 getFile，之後不再動這個檔（檔案型的 Blob 帶著修改時間，之後再寫，讀的時候會失敗）；頭、中、尾照樣本表檢查一次 */ let ok = null; try { const H = await headOf(d); if (H) ok = (await SWING.mp4Sane(H.head, async (o, n) => new Uint8Array(await d.slice(o, o + n).arrayBuffer()), d.size)).ok; } catch (e) {} if (ok === false) throw new Error("內容對不上檔頭");
       return { file: d, disk: name, ms: Math.round(performance.now() - t0), sane: ok }; 
-    } catch (e) { try { await RECF.call({ op: "close" }); } catch (e2) {} RECF.free(name); await RECF.remove(name); return { why: String(e && e.message || e).slice(0, 80) }; } };
-  /* keep：存好了的檔留在磁碟上（<a download> 的網址不能太早失效），下一次打開暫存區由 RECF.gc 清（5 分鐘沒動、影片庫沒指到）；停止、出錯的馬上刪 */
-  const dropDisk = (name, keep) => { if (!name) return; RECF.free(name); if (!keep) RECF.remove(name); };
+    } catch (e) { try { await RECF.call({ op: "close", name }); } catch (e2) {} RECF.free(name); await RECF.remove(name); return { why: String(e && e.message || e).slice(0, 80) }; } };
+  /* ms：存好了的檔再留一下（<a download> 的網址不能太早失效）就刪，不佔空間（2026-12-22：原本要等下次打開暫存區才清）；沒刪到的（網頁被關掉）由 RECF.gc 清。停止、出錯的馬上刪 */
+  const dropDisk = (name, ms) => { if (!name) return; RECF.free(name); if (ms) RECF.later(name, ms); else RECF.remove(name); };
   ST.toDisk = toDisk;
   /* prog(0–1, "寫進檔案"／"讀進記憶體")；回傳 { file, disk（磁碟上的檔名）, how: disk｜mem｜slice } */
   const toOut = async (f, prog, stopped, where) => { const t0 = performance.now(), mb = Math.round(f.size / 1048576);
@@ -57,7 +57,7 @@
     dlog("存檔直接交檔", { where, method: "share", mb: Math.round(f.size / 1048576), r, ms, hid: Math.round(hid), flash: fl ? 1 : 0, watch: watch ? 1 : 0 }); return fl ? "flash" : r; };
   const dlFile = f => { const a = document.createElement("a"), u = URL.createObjectURL(f); a.href = u; a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); };
   /* 交出檔案（回看）：電腦直接下載；手機叫分享選單（被擋就留一顆「存到手機」）；分享選單交不出去（flash）就換「存到檔案」（<a download> 指到同一個檔，不讀進記憶體） */
-  const deliver = async (O, file, fin, ok, noAuto, out) => { out = out || {}; const okd = () => { if (ok) { try { ok(); } catch (e) {} ok = null; } }, watch = out.how && out.how !== "mem", mb = Math.round(file.size / 1048576), done = () => { if (out.disk) { dropDisk(out.disk, true); out.disk = null; } fin(); };
+  const deliver = async (O, file, fin, ok, noAuto, out) => { out = out || {}; const okd = () => { if (ok) { try { ok(); } catch (e) {} ok = null; } }, watch = out.how && out.how !== "mem", mb = Math.round(file.size / 1048576), done = () => { if (out.disk) { dropDisk(out.disk, 180000); out.disk = null; } fin(); };
     if (window.matchMedia && matchMedia("(hover: hover) and (pointer: fine)").matches) { dlFile(file); okd(); O.txt.textContent += "・在「下載」資料夾"; O.cx.remove(); const again = h("button", "sw-save", O.ov, "再下載一次"), cl = h("button", "sw-cxl", O.ov, "關閉"); again.type = cl.type = "button"; again.addEventListener("click", () => dlFile(file)); cl.addEventListener("click", done); return; }
     const toFiles = () => { O.ov.querySelectorAll(".sw-save,.sw-cxl").forEach(e => e.remove()); O.txt.textContent = "分享選單沒有打開\n先存到「檔案」，再從那裡存到相簿"; const b = h("button", "sw-save need", O.ov, "存到檔案"), cl = h("button", "sw-cxl", O.ov, "關閉"); b.type = cl.type = "button"; cl.addEventListener("click", done);
       b.addEventListener("click", () => { const t0 = performance.now(); try { dlFile(file); dlog("存檔直接交檔", { where: "回看", method: "a-download", mb, ms: Math.round(performance.now() - t0) }); } catch (e) { dlog("存檔直接交檔", { where: "回看", method: "a-download", mb, err: String(e && e.name || e).slice(0, 40) }); } okd(); done(); }); };

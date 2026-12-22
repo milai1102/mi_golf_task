@@ -79,6 +79,12 @@ python3 tests/s10.py                                       # 跑單一個測試
 
 `python3 tests/swing_recfile.py [影片.y4m]`（約 2 分鐘）：錄影直接寫進 OPFS 的檔（`recstore.js`）：影片庫記檔名不另存、讀回來對、連錄兩段各一個檔、刪一段檔跟著刪、錄影中重新載入用同一個檔救回來、`swing_cfg.recFile: false` 照舊。改錄影保險、影片庫的存讀刪要跑。量記憶體用 `swing_mem.py … --disk`（不加是無痕，IndexedDB、OPFS 都算在瀏覽器程序的記憶體）。
 
+`python3 tests/swing_recfail.py 影片.y4m [編號,…]`（約 5 分鐘）：儲存空間出問題時錄影不能默默不見（`docs/2026-12/2026-12-22_錄影到一半跳掉.md`）：沒有 OPFS、寫不進去、錄到一半空間滿、寫檔的把手斷一次、IndexedDB 打不開／沒有回應／錄到一半斷線、只剩檔案的錄影自己回來、按返回不會弄丟、空間快滿先刪存過的、刪掉的不會回來、停了馬上又錄。`THEME`、`VW` 換深淺和寬度，`SHOT` 存截圖。
+
+`python3 tests/swing_hold.py 影片.y4m [log|lib|rec|opfs]`（約 3 分鐘）：另一頁（換頁後被凍起來的）佔住資料庫或錄影檔時，照樣錄得到、關於頁不是 0 行、那一頁關掉之後都回來。
+
+`python3 tests/swing_soak.py 影片.y4m [段數] [每段秒數] [間隔] --gpu`（8 段約 4 分鐘）：打開時有一段要救，馬上連錄很多段：錄影中沒有別的東西在跑、每一段都讀得到、記憶體不跟著段數一直變大。
+
 ## 刪除影片（`tests/swing_libdel.py`）
 
 `python3 tests/swing_libdel.py 影片.y4m [dark|light] [寬度]`（約 1.5 分鐘）：瀏覽頁長按卡片、右鍵、回看的「刪除影片」、刪掉還在背景算軌跡的那一段。改 `lib.js` 的瀏覽頁、回看最下面那一排要跑。

@@ -22,7 +22,7 @@
     /* o：t0、t1（要哪一段）、extra（另外要的時間）、gray(g, W, H, t)、canvas(c, t)（needC(t) 是真的那幾格，另外給轉好方向的畫布）、mid＝{ t, fn }（過了 t 叫一次 fn，回傳 false 就不再解） */
     const decodeGray = async (file, T, o) => { const S = T.S, P = T.P, O = T.ord, want = new Set(); let kLast = -1; for (const k of O) { const t = P[k]; if ((t >= o.t0 - 1e-6 && t <= o.t1 + 1e-6) || o.extra.some(q => Math.abs(q - t) < 1e-4)) { want.add(Math.round(t * 1e6)); kLast = Math.max(kLast, k); } } if (!want.size) return null;
       let k0 = 1e9; for (let k = 0; k < P.length; k++) if (want.has(Math.round(P[k] * 1e6))) k0 = Math.min(k0, k); while (k0 > 0 && S.sync && !S.sync[k0]) k0--;
-      const st = { n: 0, dec: 0, y: -1, r: null, fmt: null, msY: 0, msC: 0 }, q = []; let err = null, stop = false, asked = false; const dec = new VideoDecoder({ output: fr => q.push(fr), error: e => { err = String(e && e.message || e); } });
+      const hush = () => HUSH.rec() && !(SWING.CFG && SWING.CFG.tjRecIn), st = { n: 0, dec: 0, y: -1, r: null, fmt: null, msY: 0, msC: 0 }, q = []; let err = null, stop = false, asked = false; const dec = new VideoDecoder({ output: fr => q.push(fr), error: e => { err = String(e && e.message || e); } });
       const draw = fr => { const rot = T.rot, w0 = fr.displayWidth, h0 = fr.displayHeight, sw = rot % 180 ? h0 : w0, sh = rot % 180 ? w0 : h0; if (upc.width !== sw || upc.height !== sh) { upc.width = sw; upc.height = sh; } upx.save(); upx.translate(sw / 2, sh / 2); upx.rotate(rot * Math.PI / 180); upx.drawImage(fr, -w0 / 2, -h0 / 2, w0, h0); upx.restore(); upc.videoWidth = sw; upc.videoHeight = sh; return upc; };
       const one = async fr => { const t = fr.timestamp / 1e6; st.dec++; if (stop || err || !want.has(fr.timestamp)) return; if (o.mid && !asked && t > o.mid.t) { asked = true; if (!(await o.mid.fn())) { stop = true; return; } }
         let G = null, c = null; const ta = performance.now(); if (st.y !== 0) { try { G = await yGray(fr, T.rot); } catch (e) { G = null; } if (!G) st.y = 0; } st.msY += performance.now() - ta; const tb = performance.now();
@@ -30,9 +30,9 @@
         if (!G) { c = draw(fr); G = cGray(c); } else if (o.needC(t) && !c) c = draw(fr); st.msC += performance.now() - tb; st.n++; o.gray(G.g, G.W, G.H, t); if (c && (o.needC(t) || st.n === 1)) o.canvas(c, t); };
       const drain = async all => { q.sort((a, b) => a.timestamp - b.timestamp); while (q.length > (all ? 0 : 4)) { const fr = q.shift(); try { await one(fr); } finally { fr.close(); } } };
       try { dec.configure(T.conf); let i = k0; while (i <= kLast && !stop && !err) { let j = i, bytes = 0; while (j <= kLast && bytes < (4 << 20) && (j === i || S.off[j] === S.off[j - 1] + S.size[j - 1])) { bytes += S.size[j]; j++; } const buf = new Uint8Array(await file.slice(S.off[i], S.off[i] + bytes).arrayBuffer()); let p = 0;
-          for (let k = i; k < j && !stop; k++) { dec.decode(new EncodedVideoChunk({ type: !S.sync || S.sync[k] ? "key" : "delta", timestamp: Math.round(P[k] * 1e6), duration: Math.round(S.dur[k] / S.ts * 1e6), data: buf.subarray(p, p + S.size[k]) })); p += S.size[k]; while (dec.decodeQueueSize > 12 && !err) await new Promise(r => setTimeout(r, 0)); await drain(false); }
+          for (let k = i; k < j && !stop; k++) { if (hush()) { err = "讓錄影先"; break; } dec.decode(new EncodedVideoChunk({ type: !S.sync || S.sync[k] ? "key" : "delta", timestamp: Math.round(P[k] * 1e6), duration: Math.round(S.dur[k] / S.ts * 1e6), data: buf.subarray(p, p + S.size[k]) })); p += S.size[k]; while (dec.decodeQueueSize > 12 && !err) await new Promise(r => setTimeout(r, 0)); await drain(false); }
           i = j; } if (!stop) { await dec.flush(); await drain(true); } } catch (e) { err = err || String(e && e.message || e); }
-      q.forEach(fr => { try { fr.close(); } catch (e) {} }); try { dec.close(); } catch (e) {} if (err) { dlog("軌跡解碼失敗", err.slice(0, 120)); return null; } st.msY = Math.round(st.msY); st.msC = Math.round(st.msC); return st; };
+      q.forEach(fr => { try { fr.close(); } catch (e) {} }); try { dec.close(); } catch (e) {} if (err) { if (err !== "讓錄影先") dlog("軌跡解碼失敗", err.slice(0, 120)); return null; } st.msY = Math.round(st.msY); st.msC = Math.round(st.msC); return st; };
     const run = async (V, S, say) => {
       const TJ = SWING.traj, file = V.file, tm = {}, tA = performance.now(), fail = why => { S.tj = { why, tm }; dlog("軌跡", { why, tm }); return why; };
       if (!file || !window.VideoDecoder) return fail("這個瀏覽器（或這種影片）還不能算軌跡"); const T = await trackOf(file); if (!T) return fail("這種影片還不能算軌跡");
@@ -79,7 +79,7 @@
       return ENG; }, noWk = () => { try { return !!localStorage.getItem("__tj_nowk"); } catch (e) { return false; } };
     /* 一次只算一桿，排隊。偷時間（使用者 2026-12-15：按下去才開始算怎麼加速都很喘）：進回看之後就在背景一桿一桿先算好（正在看的那一桿先），
        按「軌跡」時算好的直接出來，還沒算到的才等。alive() 回傳 false（離開回看）就停 */
-    let chain = Promise.resolve(); const ensure = (V, S, say) => { if (S.tj) return Promise.resolve(S.tjMsg || ""); if (!S.tjP) S.tjP = chain = chain.then(() => S.tj ? S.tjMsg || "" : run(V, S, say || (() => {}))).then(m => { S.tjP = null; S.tjMsg = m; return m; }, e => { S.tjP = null; S.tj = S.tj || { why: "計算出錯" }; dlog("軌跡出錯", String(e && (e.stack || e.message) || e).slice(0, 300)); return S.tjMsg = "軌跡出錯"; }); return S.tjP; };
+    let chain = Promise.resolve(), kills = 0; /* 開始錄影：正在算的那一桿停掉（Worker 直接關、記憶體馬上還回去），那一桿當成還沒算 */ const kill = () => { if (SWING.CFG && SWING.CFG.tjRecIn) return; kills++; if (ENG && ENG.kill) { ENG.kill(); ENG = null; } }; const ensure = (V, S, say) => { if (S.tj) return Promise.resolve(S.tjMsg || ""); let k0 = 0; const cut = () => { if (k0 === kills) return false; S.tjP = null; S.tj = null; S.tjBall = null; S.tjMsg = ""; return true; }; if (!S.tjP) S.tjP = chain = chain.then(() => { k0 = kills; if (S.tj) return S.tjMsg || ""; if (HUSH.rec() && !(SWING.CFG && SWING.CFG.tjRecIn)) { k0 = -1; return ""; } return run(V, S, say || (() => {})); }).then(m => { if (cut()) return ""; S.tjP = null; S.tjMsg = m; return m; }, e => { if (cut()) return ""; S.tjP = null; S.tj = S.tj || { why: "計算出錯" }; dlog("軌跡出錯", String(e && (e.stack || e.message) || e).slice(0, 300)); return S.tjMsg = "軌跡出錯"; }); return S.tjP; };
     const auto = async (V, list, alive, onOne) => { const t0 = performance.now(); let n = 0; for (const S of list) { if (!alive() || document.hidden || ST.tjHold) break; if (S.tj || !S.keys) continue; await ensure(V, S); n++; sib(list); if (alive() && onOne) onOne(S); await sleep(150); } if (n) dlog("軌跡先算好", { n, ms: Math.round(performance.now() - t0) }); };
     /* 備用算法（使用者 2026-12-15：知道不合理就換一個算法，讓它只是誤差大、不是離譜）：線索少（prior）的那一桿，球速和同一段影片裡「量到的」幾桿差四成以上，
        就不信站姿推的常態，改用那幾桿的中位數（同一段影片多半是同一支桿）；線只畫量到的那一段 */
@@ -93,6 +93,6 @@
     /* 放掉算軌跡的 Worker（2026-12-16：一桿算完 Worker 裡還留著幾百 MB——畫格、WebAssembly 的記憶體只會長不會縮）。錄影中先算每一桿算完就放掉，下一桿再開一個新的（開一個約幾十毫秒）。
        排在同一條隊伍裡做，不會放掉正在算的 */
     const release = () => (chain = chain.then(() => { if (ENG && ENG.kill) { ENG.kill(); ENG = null; } }, () => {}));
-    return { run, ensure, auto, sib, release };
+    return { run, ensure, auto, sib, release, kill };
 
   })();
