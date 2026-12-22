@@ -10,12 +10,13 @@
   /* ---- 錄影優先（2026-12-22，docs/2026-12/2026-12-22_錄影到一半跳掉.md）----
      錄影中、暫停中網頁只做四件事：相機、錄影、寫檔、邊錄邊算姿勢。其他的（救回上次的錄影、檢查有沒有打到球、算軌跡、縮圖、補縮圖、清檔）都排進 HUSH.job，一次只做一件：
      lv 1＝錄影中不做；lv 0＝相機開著就不做（要另外掃整段的）。按下錄影（begin）的時候正在做的那一件馬上停（tok.x、guard 會丟出來），記憶體放掉，錄完再從頭做那一件 */
-  const HUSH = (() => { let lvl = 0, cur = null, seq = 0; const Q = [], stops = new Set(), cuts = new Set(); /* lvl：0 沒開相機、1 相機開著、2 錄影中 */ const may = j => (j.lv === 0 ? lvl === 0 : lvl < 2);
+  const HUSH = (() => { let lvl = 0, cur = null, seq = 0; const Q = [], stops = new Set(), cuts = new Set(); /* lvl：0 沒開相機、1 相機開著、2 錄影中 */ let still = 0; /* still：正在把影片錄成新檔（export.js），背景的一律等，不然搶運算會掉格（2026-12-22：v496 起剛錄完就合成，每桿 190 格掉到 40 格） */ const may = j => !still && (j.lv === 0 ? lvl === 0 : lvl < 2);
     const next = () => { if (cur) return; Q.sort((a, b) => a.pri - b.pri || b.id - a.id); const i = Q.findIndex(may); if (i < 0) return; const j = cur = Q.splice(i, 1)[0]; j.tok = { x: false }; j.run = (async () => { let r = null, er = null; const tok = j.tok; /* 一件卡住不能擋住後面的（存檔、回看都在排隊）：叫它停 8 秒還沒停、或做了 10 分鐘還沒好，就不等它了 */ let bye = null; const over = new Promise(res => { bye = res; }), t0 = Date.now(); let tx = 0; const iv = setInterval(() => { if (tok.x && !tx) tx = Date.now(); if ((tx && Date.now() - tx > 8000) || Date.now() - t0 > 600000) { dlog("背景工作卡住，跳過", { job: j.name, s: Math.round((Date.now() - t0) / 1000), cut: tok.x ? 1 : 0 }); bye("stuck"); } }, 500);
       try { r = await Promise.race([j.fn(tok), over]); if (r === "stuck") { r = null; er = new Error("卡住"); j.no = true; tok.x = true; } } catch (e) { er = e; } clearInterval(iv); cur = null; if (j.no) j.rej(er); else if (tok.x) { Q.push(j); } else if (er) j.rej(er); else j.res(r); setTimeout(next, 30); })(); };
     const cut = () => { if (cur && !may(cur)) { cur.tok.x = true; cuts.forEach(f => f()); cuts.clear(); } };
     return { lvl: () => lvl, rec: () => lvl === 2, busy: () => !!cur, left: () => Q.length + (cur ? 1 : 0), names: () => (cur ? ["*" + cur.name] : []).concat(Q.map(j => j.name)),
       level: v => { if (v === lvl) return; lvl = v; cut(); next(); },
+      still: async on => { still = Math.max(0, still + (on ? 1 : -1)); if (!on) return next(); const nm = cur ? cur.name : "", t0 = performance.now(); cut(); while (cur && performance.now() - t0 < 3000) await new Promise(r => setTimeout(r, 20)); if (nm) dlog("讓存檔先", { job: nm, ms: Math.round(performance.now() - t0), still: cur ? 1 : 0 }); },
       /* pri 小的先做，同樣的新的先做；fn(tok) 可能會從頭再做一次 */ job: (name, lv, pri, fn) => new Promise((res, rej) => { Q.push({ name, lv, pri, fn, res, rej, id: ++seq, tok: { x: false } }); next(); }),
       /* 等很久的東西（影片元件載入…）：要讓路時馬上丟出來 */ guard: (p, tok) => new Promise((res, rej) => { if (tok && tok.x) return rej(new Error("讓錄影先")); const f = () => rej(new Error("讓錄影先")); if (tok) cuts.add(f); Promise.resolve(p).then(v => { cuts.delete(f); res(v); }, e => { cuts.delete(f); rej(e); }); }),
       onRec: f => { stops.add(f); },
