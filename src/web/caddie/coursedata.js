@@ -12,7 +12,7 @@ const CD = (() => {
   const IDX = (typeof REPORT !== "undefined" && REPORT.cm) || [], BY = {}; IDX.forEach(x => { BY[x.s] = x; });
   const BASE = "../data/course_model/";
 
-  /* ---------- 讀檔（和 scripts/course_model/fmt.py 的 parse 同一套） ---------- */
+  /* ---------- 讀檔（和 src/course_model/fmt.py 的 parse 同一套） ---------- */
   const coords = s => String(s || "").split(/\s+/).filter(Boolean).map(t => t.split(",").map(Number));
   const attrs = ws => { const a = {}, w = []; ws.forEach(t => { const i = t.indexOf("="); if (i > 0) a[t.slice(0, i)] = t.slice(i + 1); else w.push(t); }); return [a, w]; };
   const parse = text => {

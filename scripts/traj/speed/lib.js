@@ -1,9 +1,0 @@
-/* 軌跡加速研究的共用工具：載入正式的 SWING.traj、讀 dump_web.py 倒出來的一桿、照網頁同一套流程（shot1／shot2）跑。
-   這個資料夾裡的東西都是量測和原型，不會被網站載入。 */
-const fs = require("fs"), path = require("path");
-const load = () => { global.SWING = {}; ["traj.js", "traj_phys.js", "traj_near.js"].forEach(f => eval(fs.readFileSync(path.join(__dirname, "../../../src/web/swing", f), "utf8"))); return SWING.traj; };
-const readShot = d => { const m = JSON.parse(fs.readFileSync(path.join(d, "meta.json"), "utf8")), buf = fs.readFileSync(path.join(d, "g.bin")), n = m.W * m.H, G = m.ts.map((t, i) => new Uint8Array(buf.buffer, buf.byteOffset + i * n, n)); const bg = fs.existsSync(path.join(d, "bg.bin")) ? new Uint8Array(fs.readFileSync(path.join(d, "bg.bin"))) : null; return { m, G, bg }; };
-const runShot = (TJ, s) => { const m = s.m, G1 = s.G.slice(0, m.n1), ts1 = m.ts.slice(0, m.n1), o = TJ.shot1({ G: G1, ts: ts1, W: m.W, H: m.H, guess: m.guess, h: m.h, feet: m.feet, pose: JSON.parse(JSON.stringify(m.pose)), bg: s.bg, zoom: m.zoom, chip: m.chip, aR: m.aR }); if (o.bad) return { bad: o.bad }; const r = o.r; if (o.go) { for (let i = m.n1; i < s.G.length; i++) { G1.push(s.G[i]); ts1.push(m.ts[i] - o.shift); } TJ.shot2(r, G1, ts1, m.W, m.H); } return { r, shift: o.shift, go: o.go }; };
-/* 結果的指紋：兩次跑出來一樣不一樣只比這個 */
-const sig = x => { if (x.bad) return "X " + x.bad; const r = x.r, q = r.phys, f = r.far, n = r.near; return [r.ball.map(v => v.toFixed(1)).join(","), "sh" + x.shift.toFixed(3), n ? (n.found ? "near" + n.n2 : "near-") : "", f ? (f.ok ? "far" + f.n2 + "/" + (f.t1 || 0).toFixed(3) + (f.found ? "" : "nf") : "far:" + f.why) : "", q ? `${q.method} ${q.trust} v${q.speed.toFixed(2)} th${q.elev.toFixed(2)} az${q.azim.toFixed(2)} ${q.carry_yd.toFixed(1)}yd n${q.nin}` : "noline"].join(" | "); };
-module.exports = { load, readShot, runShot, sig };

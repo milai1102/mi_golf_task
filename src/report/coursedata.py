@@ -11,7 +11,7 @@ from . import twmap
 _ZH = {"Arnold": "阿諾", "Palmer": "帕瑪", "Mountain": "青山", "Lake": "綠水"}   # 和 caddie.js 的 AREA_ZH 一樣（一個字的東西南北中左右不放，搜尋會撈到一堆）
 
 MODEL_DIR = os.path.join(ROOT, "data/course_model")
-TW_CSV = os.path.join(ROOT, "scripts/course_model/tw_courses.csv")
+TW_CSV = os.path.join(ROOT, "data/tw_courses.csv")
 CADDIE_SRC = os.environ.get("MI_CADDIE_SRC") or "model"   # 只給測試比新舊
 
 

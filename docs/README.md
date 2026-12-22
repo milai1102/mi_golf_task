@@ -11,6 +11,7 @@
 | [guide/requirements.md](guide/requirements.md) | 要回答的問題、清理規則、各指標目前的定義與理由、待定義 |
 | [guide/findings.md](guide/findings.md) | 已確定的分析結論（對應的圖已移到「更多分析」） |
 | [guide/ai_caddie.md](guide/ai_caddie.md) | AI 桿弟的設計：攻略引擎、路線、落點、記桿 |
+| [guide/course_model.md](guide/course_model.md) | 球場資料（`data/course_model/`）的檔案格式與授權 |
 | [templates/CLAUDE.new_user.md](templates/CLAUDE.new_user.md) | 新使用者的 CLAUDE.md 範本（`src/new_user.py` 會換上它） |
 
 ## 開發紀錄（依月份，`YYYY-MM-DD_主題.md`）

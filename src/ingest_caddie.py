@@ -14,13 +14,13 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 def caddie_data():
     """桿弟頁的球場資料（sec.data）。桿弟用球場簡圖（REPORT.cm，2026-12-18）時頁面裡只有索引，
-    照網頁同一套轉法（node scripts/course_model/caddie_dump.js）從 data/course_model 轉回來，球場、分區的順序和桿弟頁一樣。"""
+    照網頁同一套轉法（node src/course_model/caddie_dump.js）從 data/course_model 轉回來，球場、分區的順序和桿弟頁一樣。"""
     p = os.path.join(ROOT, "reports/caddie.html"); s = open(p, encoding="utf-8").read()
     R = json.loads(re.search(r"const REPORT = (\{.*?\});\n", s, re.S).group(1))
     sec = [x for x in R["sections"] if x.get("kind") == "caddie"][0]
     if not sec["data"] and R.get("cm"):
         import subprocess
-        sec["data"] = json.loads(subprocess.run(["node", os.path.join(ROOT, "scripts/course_model/caddie_dump.js"), p], capture_output=True, text=True, check=True).stdout)["data"]
+        sec["data"] = json.loads(subprocess.run(["node", os.path.join(ROOT, "src/course_model/caddie_dump.js"), p], capture_output=True, text=True, check=True).stdout)["data"]
     return sec["data"]
 
 def caddie_courses():
