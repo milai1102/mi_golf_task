@@ -119,9 +119,10 @@ async def main():
             if await pg.locator(f".md-pick[data-k={k}]").count(): await pg.locator(f".md-pick[data-k={k}]").click(); await pg.wait_for_timeout(250); await see("桿弟模式" + k, ".cad-sheet")
         await pg.locator(".cad-sheet .finbar .cxl").click(); await pg.wait_for_timeout(300); await pg.locator(".cad-course").click(); await pg.wait_for_timeout(150); await pg.screenshot(path=O + "桿弟球場在左上角選.png")
         await pg.locator(".cad-add").click(); await pg.wait_for_timeout(500); await see("桿弟按加號的面板", ".cad-sheet"); await pg.locator(".cad-sheet .finbar .ok").click(); await pg.wait_for_timeout(400)
-        await pg.locator(".cad-finb").click(); await pg.wait_for_timeout(300); await see("桿弟記成績", ".cad-sheet"); await pg.locator(".cad-sheet .finbar .cxl").click(); await pg.wait_for_timeout(200)
         box = await pg.locator(".cad-map svg").first.bounding_box(); await pg.mouse.click(box["x"] + box["width"] * 0.42, box["y"] + box["height"] * 0.55); await pg.wait_for_timeout(700); ck("桿弟問句出現", await pg.locator(".cad-msg.ask, .cad-msg .askb").count() > 0); await see("桿弟在這裡補一桿", ".cad-map")
-        await pg.locator(".cad-card").click(); await pg.wait_for_timeout(300); await see("桿弟成績明細", ".cad-sheet")
+        await pg.locator(".cad-msg .askb:not(.ok)").first.click(); await pg.wait_for_timeout(300); await pg.locator(".cad-hole").click(); await pg.wait_for_timeout(300); await see("桿弟選哪一洞", ".cad-sheet"); await pg.locator(".cad-sheet .rs-rml").click(); await pg.wait_for_timeout(200); await see("桿弟清掉一洞的規劃", ".cad-sheet"); await pg.locator(".cad-sheet .hd .x").click()
+        # 上場記錄才有「記錄成績」（規劃沒有，使用者 2026-12-22）
+        await pg.locator(".cad-mode").click(); await pg.wait_for_timeout(300); await pg.locator(".md-pick[data-k=live]").click(); await pg.wait_for_timeout(250); await pg.locator(".cad-sheet .finbar .ok").click(); await pg.wait_for_timeout(800); await pg.locator(".cad-finb").click(); await pg.wait_for_timeout(300); await see("桿弟記成績", ".cad-sheet"); await pg.locator(".cad-sheet .finbar .cxl").click(); await pg.wait_for_timeout(200)
         # ② 成績、關於、球袋
         await go("index.html", 1200); await see("成績一場都沒有", "#main"); await go("bag.html"); await see("我的球袋", "#main")
         await go("about.html"); await see("關於", ".ab-stack")

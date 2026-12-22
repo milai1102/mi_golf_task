@@ -57,10 +57,14 @@ async def main():
         V = await view(pg); check("① 規劃再記第 2 洞", "楊梅|0|2" in V and len(V["楊梅|0|2"]["s"]) == 2, list(V))
         st = await pg.evaluate("()=>({shots:localStorage.getItem('mi-caddie-shots'),post:localStorage.getItem('mi-caddie-post'),mode:localStorage.getItem('mi-caddie-mode')})")
         check("① 規劃不寫進正式／補登、不存模式", not json.loads(st["shots"] or '{"holes":{}}')["holes"] and st["post"] in (None, "{}") and st["mode"] is None, st)
-        # 成績明細：清掉這一洞
-        await pg.click(".cad-card"); await pg.wait_for_timeout(300); t = await pg.inner_text(".cad-sheet"); await pg.screenshot(path=O + "1d_card.png")
-        check("① 成績明細（規劃）：有「清掉這一洞」、沒有「設成預設」", "清掉這一洞" in t and "設成預設" not in t and "預設" not in t, t[:100].replace("\n", " "))
-        await pg.locator(".cad-sheet button", has_text="清掉這一洞").click(); await pg.locator(".cad-sheet button", has_text="再按一次確認").click(); await pg.wait_for_timeout(400)
+        # 規劃沒有計分卡（使用者 2026-12-22），地圖拉到底；清掉一洞在「選哪一洞？」下面
+        g = await pg.evaluate("()=>({card:document.querySelector('.cad-card').offsetHeight,fin:document.querySelector('.cad-finb').offsetHeight,gap:innerHeight-document.querySelector('.cad-map').getBoundingClientRect().bottom,narrow:innerWidth<=640})")
+        check("① 規劃：沒有計分卡、沒有「記錄成績」、地圖拉到畫面底", g["card"] == 0 and g["fin"] == 0 and (not g["narrow"] or 0 <= g["gap"] <= 24), g)
+        await pg.click(".cad-nb.nx"); await pg.wait_for_timeout(400); q = await pg.locator(".cad-map").inner_text(); hn = await pg.inner_text(".cad-hole"); check("① 規劃按「下一洞」：直接到第 3 洞，不問成績", "還沒記" not in q and "3" in hn, (hn, q[:60])); await pg.click(".cad-nb.pv"); await pg.wait_for_timeout(400)
+        await pg.click(".cad-hole"); await pg.wait_for_timeout(300); t = await pg.inner_text(".cad-sheet"); pl = await pg.locator(".cad-sheet .hgrid button.pl b").all_inner_texts(); await pg.screenshot(path=O + "1d_card.png")
+        check("① 選哪一洞：規劃過的第 1、2 洞有藍點、下面有「清掉第 2 洞的規劃」", "清掉第 2 洞的規劃" in t and pl == ["1", "2"], (t[:100].replace("\n", " "), pl))
+        await pg.locator(".cad-sheet .rs-rml").click(); await pg.locator(".cad-sheet .rs-rmn").click(); V = await view(pg); check("① 按「取消」：沒清", "楊梅|0|2" in V)
+        await pg.locator(".cad-sheet .rs-rml").click(); await pg.screenshot(path=O + "1e_clear.png"); await pg.locator(".cad-sheet .rs-rmy").click(); await pg.wait_for_timeout(400)
         V = await view(pg); check("① 清掉第 2 洞的規劃（第 1 洞還在）", "楊梅|0|2" not in V and "楊梅|0|1" in V, list(V))
         old2 = V["楊梅|0|2"]["s"][0]["c"] if "楊梅|0|2" in V else None; await cadlib.club(pg, "6i"); await cadlib.club(pg, "P"); await cadlib.club(pg, "A"); V = await view(pg)
         check("① 重記第 2 洞＝新的一份（舊的蓋掉）", len(V["楊梅|0|2"]["s"]) == 3 and V["楊梅|0|2"]["s"][0]["c"] != "一號木桿" and V["楊梅|0|2"]["s"][0]["c"] != old2, [z["c"] for z in V["楊梅|0|2"]["s"]])
@@ -157,7 +161,6 @@ async def main():
         await pg.click(".cad-sheet .mdbox .finbar .cxl"); await pg.wait_for_timeout(300)
         await pg.click(".cad-mode"); await pg.wait_for_timeout(300); check("⑤ 再開面板：不再有重置", await pg.locator(SUB + " .md-rst").count() == 0)
         await pg.click(".cad-sheet .mdbox .finbar .cxl"); await pg.wait_for_timeout(200)
-        await pg.click(".cad-card"); await pg.wait_for_timeout(300); t = await pg.inner_text(".cad-sheet"); check("⑤ 成績明細沒有「清空全部規劃」", "清空全部規劃" not in t)
         check("⑤ 沒有 JS 錯誤", not errs, errs); await ctx.close()
         # 記錄模式（今天、在球場）面板沒有這顆鍵
         t1 = ll(HS[0], HS[0]['tee'])

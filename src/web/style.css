@@ -337,3 +337,8 @@ html body .cad-top .cad-seg button.two .nm span{overflow:hidden;text-overflow:el
 .msgt{white-space:pre-line;text-wrap:balance}
 x-p{display:inline-block;max-width:100%;overflow-wrap:anywhere}x-p.n{white-space:nowrap}
 .cad-ctip{width:max-content}
+/* 上場前規劃沒有計分卡（2026-12-22）：地圖拉到畫面底；有「返回」時右欄往上讓開（caddie.js 的 bkH） */
+.cad-card[hidden]{display:none!important}.cad-sheet .hgrid button{position:relative}.cad-sheet .hgrid button.pl::after{content:"";position:absolute;left:50%;bottom:6px;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:#2f6fdb}.cad-sheet .hgrid button.pl.on::after{background:#fff}
+@media(max-width:640px){.has-back .cad-map.noscd>.cad-finb{bottom:100px}.has-back .cad-map.noscd.hasfin .hud.br{bottom:194px;max-height:calc(100% - 262px)}.has-back .cad-map.noscd:not(.hasfin) .hud.br{bottom:100px}}
+/* 電腦版最下面兩顆「記錄成績」「＋第 N 桿」一樣大（2026-12-22）；有「返回」時往上讓開，不被蓋住 */
+@media(min-width:900px){.cad-wrap>.cad-side>.cad-foot>.cad-finb,.cad-wrap>.cad-side>.cad-gps>.cad-add{box-sizing:border-box;min-height:0!important;margin:0!important;font-size:20px!important;gap:8px}.cad-wrap>.cad-side>.cad-foot>.cad-finb span:not(.ic),.cad-wrap>.cad-side>.cad-gps>.cad-add span{font-size:20px!important;font-weight:800}.has-back .cad-wrap>.cad-side{padding-bottom:104px}}

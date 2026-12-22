@@ -52,8 +52,7 @@ async def main():
         check("預覽點空白會問補一桿", '補一桿' in await pg.inner_text('.cad-map'))
         await pg.screenshot(path=O + "1ask.png")
         await pg.locator(".cad-msg .askb:not(.ok)").click(); await pg.wait_for_timeout(300)
-        await pg.click(".cad-card"); await pg.wait_for_timeout(300); t = await pg.inner_text(".cad-sheet"); await pg.screenshot(path=O + "1round.png")
-        check("規劃成績表寫不算成績、沒有「清空全部規劃」", "不算成績" in t and "清空全部規劃" not in t, t.replace("\n", " ")[:100]); await pg.click(".cad-sheet .hd .x"); await pg.wait_for_timeout(200)
+        check("規劃沒有計分卡（使用者 2026-12-22）", not await pg.locator(".cad-card").is_visible())
         await pg.reload(); await pg.wait_for_timeout(1500)
         n = await pg.evaluate("()=>Object.keys(JSON.parse(localStorage.getItem('mi-caddie-view')||'{}').holes||{}).length")
         check("預覽紀錄重新整理後還在", n == 1, n)
@@ -63,7 +62,7 @@ async def main():
         txt = await pg.inner_text(".cad-sheet")
         check("換球場：直接開選球場，沒有球桿距離、日期、預覽／正式／補登", "選球場" in txt and "球桿距離" not in txt and not any(k in txt for k in ["日期", "預覽", "正式", "補登"]), txt.replace("\n", " ")[:200])
         await pg.click(".cad-sheet .bksq"); await pg.wait_for_timeout(200); await pg.click(".cad-sheet .mdbox .finbar .cxl"); await to_day(pg, y2)
-        md = await pg.inner_text(".cad-mode"); check("切到補登（兩天前）：左上角「補登 M/D」", md.startswith("補登 ") and md[3].isdigit(), md)
+        md = await pg.inner_text(".cad-mode"); check("過去的比賽（兩天前）：左上角只寫「M/D」", md[0].isdigit() and "/" in md, md)
         await pg.screenshot(path=O + "3post.png")
         # 補登：第一桿在發球台、第二桿沿路線估
         await add("1W"); await add("H")
@@ -83,7 +82,7 @@ async def main():
         # 過去的正式
         await to_day(pg, y1)
         md = await pg.inner_text(".cad-mode"); cls = await pg.get_attribute(".cad-mode", "class")
-        check("過去的一天（有正式紀錄）：按鈕寫「補登 M/D」、換顏色", md.startswith("補登 ") and "past" in cls, (md, cls))
+        check("過去的一天（有正式紀錄）：按鈕只寫「M/D」、換顏色", md[0].isdigit() and "/" in md and "past" in cls, (md, cls))
         await pg.screenshot(path=O + "5past.png")
         await pg.click(".cad-card"); await pg.wait_for_timeout(300); hd = await pg.inner_text(".cad-sheet"); await pg.screenshot(path=O + "6round.png")
         check("過去那天的成績表", "的正式紀錄" in hd, hd.replace("\n", " ")[:120]); await pg.click(".cad-sheet .hd .x")
