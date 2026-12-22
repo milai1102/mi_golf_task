@@ -40,7 +40,7 @@
       /* 寫完、關掉才 getFile，之後不再動這個檔（檔案型的 Blob 帶著修改時間，之後再寫，讀的時候會失敗）；頭、中、尾照樣本表檢查一次 */ let ok = null; try { const H = await headOf(d); if (H) ok = (await SWING.mp4Sane(H.head, async (o, n) => new Uint8Array(await d.slice(o, o + n).arrayBuffer()), d.size)).ok; } catch (e) {} if (ok === false) throw new Error("內容對不上檔頭");
       return { file: d, disk: name, ms: Math.round(performance.now() - t0), sane: ok }; 
     } catch (e) { try { await RECF.call({ op: "close" }); } catch (e2) {} RECF.free(name); await RECF.remove(name); return { why: String(e && e.message || e).slice(0, 80) }; } };
-  /* keep：存好了的檔留在磁碟上（可以「再存一次」；<a download> 的網址不能太早失效），下一次打開暫存區由 RECF.gc 清（5 分鐘沒動、影片庫沒指到）；停止、出錯的馬上刪 */
+  /* keep：存好了的檔留在磁碟上（<a download> 的網址不能太早失效），下一次打開暫存區由 RECF.gc 清（5 分鐘沒動、影片庫沒指到）；停止、出錯的馬上刪 */
   const dropDisk = (name, keep) => { if (!name) return; RECF.free(name); if (!keep) RECF.remove(name); };
   ST.toDisk = toDisk;
   /* prog(0–1, "寫進檔案"／"讀進記憶體")；回傳 { file, disk（磁碟上的檔名）, how: disk｜mem｜slice } */
