@@ -35,9 +35,9 @@
       /* 原始錄影在 OPFS 的（2026-12-18 起）：檔案一起刪；錄影保險還指著同一個檔的那一筆也清掉 */ if (M && M.opfs) { await RECF.remove(M.opfs); const R = (await REC.all()).filter(v => v.opfs === M.opfs); for (const v of R) await REC.clear(v); } };
     const patch = (id, o) => { if (dead.has(id)) return Promise.resolve(); if (mem[id]) { Object.assign(mem[id].meta, o); return Promise.resolve(); } return tx(["meta"], "readwrite", t => { const s = t.objectStore("meta"), g = s.get(id); g.onsuccess = () => { if (g.result) s.put(Object.assign(g.result, o)); }; }).catch(() => null); };
     /* 清單：新的在前；順手把「存過相簿、超過 libDays 天」的刪掉。姿勢資料很大，清單不帶（要開那一段時才讀） */
-    const list = async () => { let all = []; try { all = await tx(["meta"], "readonly", (t, out) => { const g = t.objectStore("meta").getAll(); g.onsuccess = () => out(g.result || []); }); } catch (e) { all = []; }
+    const list = async () => { let all = [], bad = false; try { all = await tx(["meta"], "readonly", (t, out) => { const g = t.objectStore("meta").getAll(); g.onsuccess = () => out(g.result || []); }); } catch (e) { all = []; bad = true; dlog("影片庫讀不到", String(e && e.name || e).slice(0, 60)); }
       const old = all.filter(m => m.saved && Date.now() - m.saved > days() * 864e5); for (const m of old) await del(m.id); if (old.length) dlog("影片庫清掉", { n: old.length, days: days() });
-      /* 沒有人用的錄影檔（OPFS）：影片庫、錄影保險都沒指到的，一分鐘最多清一次 */ if (Date.now() - gcAt > 60000) { gcAt = Date.now(); REC.all().then(R => RECF.gc(new Set(all.filter(m => old.indexOf(m) < 0 && m.opfs).map(m => m.opfs).concat(R.filter(v => v.opfs).map(v => v.opfs))))).catch(() => {}); }
+      /* 沒有人用的錄影檔（OPFS）：影片庫、錄影保險都沒指到的，一分鐘最多清一次 */ /* 讀不到清單時不清 */ if (!bad && Date.now() - gcAt > 60000) { gcAt = Date.now(); REC.all().then(R => RECF.gc(new Set(all.filter(m => old.indexOf(m) < 0 && m.opfs).map(m => m.opfs).concat(R.filter(v => v.opfs).map(v => v.opfs))))).catch(() => {}); }
       return all.filter(m => old.indexOf(m) < 0).concat(Object.keys(mem).map(k => mem[k].meta)).map(m => { const o = Object.assign({}, m); delete o.live; delete o.tj; return o; }).sort((a, b) => b.t - a.t); };
     const meta = id => mem[id] ? Promise.resolve(mem[id].meta) : tx(["meta"], "readonly", (t, out) => { const g = t.objectStore("meta").get(id); g.onsuccess = () => out(g.result || null); }).catch(() => null);
     /* 檔案：只是指到硬碟上那一份（不讀進記憶體）；先拿好放著，按「存到相簿」時才能馬上交給分享選單 */
