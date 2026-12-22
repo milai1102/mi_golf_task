@@ -150,7 +150,12 @@ const CD = (() => {
   const holder = x => { const fr = courseFrame(x.bb, x.c); return { short: x.s, name: x.nm, n: x.n || 0, last: x.last || "", region: x.rg, ll: x.c, cm: 1, full: 0, layouts: x.L.map(L => ({ cid: L.cid, label: String(L.lb || "").replace(/_/g, " "), holes: fr ? L.h.map(z => Object.assign(noposHole(z[0], z[1], z[2], fr), { ld: 1 })) : [] })).filter(L => L.holes.length) }; };
 
   /* ---------- 瀏覽器：讀檔、存手機、空拍圖 ---------- */
-  if (typeof window === "undefined" || typeof indexedDB === "undefined") return { parse, toCaddie, holder, px, frameLL, aimLL, schLL, IDX };
+  /* 球道的邊上放寬幾碼（來源不同，準的程度不同；為什麼是 5 碼看 roundmap.js 的 onFairway）。成績頁的「上不上球道」、桿弟猜球位都用這一份 */
+  const FWS = { garmin: 5, osm: 0, manual: 0, web: 0, aerial: 0, gps: 0 };
+  const edgeD = (q, pl) => { let m = Infinity; pl.forEach((a, i) => { const b = pl[(i + 1) % pl.length], vx = b[0] - a[0], vy = b[1] - a[1], t = Math.max(0, Math.min(1, ((q[0] - a[0]) * vx + (q[1] - a[1]) * vy) / (vx * vx + vy * vy || 1))); m = Math.min(m, Math.hypot(q[0] - a[0] - t * vx, q[1] - a[1] - t * vy)); }); return m; };
+  /* 桿弟猜球位：在球道裡，或離偏窄的球道（從球洞圖描的）放寬的碼數以內；在樹林裡不放寬 */
+  const nearFw = (H, geo, q) => !((geo && geo.tree) || []).some(pl => inPoly(q, pl)) && ((geo && geo.fairway) || []).some(pl => FWS[pl.src] > 0 && edgeD(q, pl) * H.k <= FWS[pl.src]);
+  if (typeof window === "undefined" || typeof indexedDB === "undefined") return { FWS, edgeD, nearFw, parse, toCaddie, holder, px, frameLL, aimLL, schLL, IDX };
   let dbP = null; const db = () => dbP || (dbP = new Promise((ok, no) => { const q = indexedDB.open("mi-course", 1); q.onupgradeneeded = () => { const d = q.result; ["txt", "tile", "aer"].forEach(s => { if (!d.objectStoreNames.contains(s)) d.createObjectStore(s); }); }; q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); }).catch(e => { dbP = null; throw e; }));
   const tx = (st, mode, fn) => db().then(d => new Promise((ok, no) => { const t = d.transaction(st, mode), s = t.objectStore(st); let r; const q = fn(s); if (q) q.onsuccess = () => { r = q.result; }; t.oncomplete = () => ok(r); t.onerror = () => no(t.error); t.onabort = () => no(t.error); }));
   const get = (st, k) => tx(st, "readonly", s => s.get(k)).catch(() => null), put = (st, k, v) => tx(st, "readwrite", s => s.put(v, k)).catch(() => null), del = (st, k) => tx(st, "readwrite", s => s.delete(k)).catch(() => null);
@@ -248,7 +253,7 @@ const CD = (() => {
   };
   /* 沒有位置的洞：右下角畫一條直的示意球道（發球台 → 旗桿，碼數照計分卡），不是真的方向 */
   const schem = H => { const d = h("div", "cd-schem"), sv = el("svg", { viewBox: "0 0 150 30", width: 150, height: 30 }, d); el("line", { x1: 12, y1: 15, x2: 132, y2: 15, stroke: "currentColor", "stroke-width": 6, "stroke-opacity": 0.25, "stroke-linecap": "round" }, sv); el("line", { x1: 12, y1: 15, x2: 132, y2: 15, stroke: "currentColor", "stroke-width": 1.4, "stroke-dasharray": "4 4" }, sv); el("circle", { cx: 12, cy: 15, r: 4, fill: "#fff", stroke: "#111", "stroke-width": 1.2 }, sv); el("line", { x1: 134, y1: 22, x2: 134, y2: 4, stroke: "currentColor", "stroke-width": 1.6 }, sv); el("polygon", { points: "134,4 146,8 134,12", fill: "#ff2d2d" }, sv); h("div", "cd-schem-t", d, `示意・Par ${H.par}${H.yd ? "・" + H.yd + " 碼" : ""}`); return d; };
-  return { schem, parse, toCaddie, holder, px, frameLL, aimLL, schLL, IDX, BY, text, load, near, pending, inCourse, match, level, boot, aerStart, aerStop, aerRun: RUN, aerOK, aerInfo, aerGet, aerDel, hasAer, tileHref, zoomOf, tilesOf, loaded: s => !!done[s] };
+  return { FWS, edgeD, nearFw, schem, parse, toCaddie, holder, px, frameLL, aimLL, schLL, IDX, BY, text, load, near, pending, inCourse, match, level, boot, aerStart, aerStop, aerRun: RUN, aerOK, aerInfo, aerGet, aerDel, hasAer, tileHref, zoomOf, tilesOf, loaded: s => !!done[s] };
 })();
 if (typeof DRAW !== "undefined" && DRAW.caddie && CD.IDX.length) { const _cad = DRAW.caddie; DRAW.caddie = (sec, host) => { CD.boot(sec); _cad(sec, host); }; }
 if (typeof module !== "undefined") module.exports = CD;
