@@ -16,13 +16,24 @@ HEADER = ["date", "course", "layout", "tee", "seq", "hole", "par", "hole_strokes
           "shot_no", "club", "shot_type", "start_lie", "end_lie", "distance_m", "to_pin_start_m", "to_pin_end_m", "garmin_scorecard_id",
           "strokes_to_green", "first_putt_steps", "site_key", "pin_lat", "pin_lon"]
 
-def gps_layouts():
-    """球場代碼 → Garmin 的分區名稱（手錶的座標檔第一行）。"""
-    lay = {}
-    for p in glob.glob(os.path.join(ROOT, "data/raw/gps", "*.txt")):
+LAYOUTS = os.path.join(ROOT, "data/garmin_layouts.csv")
+
+def garmin_layouts():
+    """球場代碼 → Garmin 的分區名稱（data/garmin_layouts.csv，進版控）。
+    原本每次從手錶的座標檔（data/raw/gps，不進版控）第一行讀，沒有那個資料夾的副本建出來的網站分區名稱、球場難度就不一樣（2026-12-22）。"""
+    return {r["cid"]: r["layout"] for r in csv.DictReader(open(LAYOUTS, encoding="utf-8"))} if os.path.exists(LAYOUTS) else {}
+
+def sync_layouts():
+    """手錶的座標檔裡有、清單裡還沒有的球場，把「代碼、分區名稱」補進 data/garmin_layouts.csv（ingest_export.py 匯入後自動跑）。
+    只抄第一行的球場代碼和 Garmin 的分區名稱（公開的球場名稱），不抄日期、座標。回傳補了哪幾個。"""
+    lay = garmin_layouts(); new = []
+    for p in sorted(glob.glob(os.path.join(ROOT, "data/raw/gps", "*.txt"))):
         c = open(p, encoding="utf-8").readline().rstrip("\n").split("|")
-        if c[0] == "C" and "/" not in c[2]: lay.setdefault(c[1], c[2])
-    return lay
+        if c[0] == "C" and "/" not in c[2] and c[1] not in lay: lay[c[1]] = c[2]; new.append(c[1])
+    if new:
+        with open(LAYOUTS, "w", newline="", encoding="utf-8") as f:
+            w = csv.writer(f, lineterminator="\n"); w.writerow(["cid", "layout"]); w.writerows(sorted(lay.items()))
+    return new
 
 def layout_name(cid, Lx, nm, lay):
     """場次檔 layout 欄寫的分區名稱。"""
@@ -44,7 +55,7 @@ def main():
     if not os.path.exists(os.path.join(ROOT, "reports/caddie.html")): print("還沒有 reports/caddie.html，略過"); return
     names = list(csv.DictReader(open(os.path.join(ROOT, "data/raw/course_names.csv"), encoding="utf-8")))
     zh = {r.get("short") or r["name_zh"]: r for r in names}
-    lay = gps_layouts()                                          # 球場代碼 → Garmin 的分區名稱
+    lay = garmin_layouts()                                       # 球場代碼 → Garmin 的分區名稱
     C = caddie_courses(); AH = caddie_holes(); made = 0
     for p in sorted(glob.glob(os.path.join(ROOT, "data/raw/caddie", "*.json"))):
         d = json.load(open(p, encoding="utf-8")); short = d["course_short"]; nm = zh.get(short)

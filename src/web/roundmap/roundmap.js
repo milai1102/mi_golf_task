@@ -1,15 +1,15 @@
 /* 成績 → 場次 → 一場的明細裡的「開球」（使用者 2026-12-19：開球改成一張散布圖；每洞的揮桿圖拿掉了，要看每一桿到桿弟看）。
    只有成績的場次頁（index.html）載入。球場路線和桿弟同一份：data/course_model/<簡稱>.txt（選到的那一座才讀），用 CD.parse／CD.toCaddie 轉成球洞的圖框和路線。
-   場次裡每一桿的座標是舊的圖框（Garmin 的圖框或桿弟的圖框，兩種都可能），所以先換成經緯度、再換進新的圖框。
+   場次裡每一桿的座標是這一洞的圖框（REPORT.cc 第 5 格，和球場檔的 frame 同一個），先換成經緯度、再換進球場檔的圖框。
    開球：這一場所有 Par 4、5 的一號木桿開球放在同一張扇形散布圖上（發球台在下方中心，往上是距離，左右是偏離路線）。 */
 const RMAP = (() => {
   const YD = 1.09361, MLAT = 110540, mlon = lat => 111320 * Math.cos(lat * Math.PI / 180), MODELS = {};
   const MIN_W = 320;
 
-  /* ---------- 球場資料（和桿弟同一份檔，一座只讀一次） ---------- */
-  const loadModel = short => MODELS[short] || (MODELS[short] = (async () => {
-    try { if (typeof CD === "undefined") return null; const res = await fetch("../data/course_model/" + encodeURIComponent(short) + ".txt"); if (!res.ok) return null; return CD.toCaddie(CD.parse(await res.text())); } catch (e) { return null; }
-  })());
+  /* ---------- 球場資料（和桿弟同一份檔、同一份快取 CD.text，一座只讀一次；讀不到的不記，下次打開再試） ---------- */
+  const loadModel = short => MODELS[short] || (MODELS[short] = (async () => { let m = null;
+    try { if (typeof CD !== "undefined" && CD.text) { const t = await CD.text(short); if (t.txt) m = CD.toCaddie(CD.parse(t.txt)); } } catch (e) {}
+    if (!m) delete MODELS[short]; return m; })());
   const courseOf = r => { const cs = (REPORT.cc && REPORT.cc.courses) || []; return cs.find(c => c.short === r.short) || cs.find(c => c.name === r.course) || null; };
   const ccHole = (C, cid, n) => { if (!C) return null; for (let i = 0; i < C.layouts.length; i++) { const L = C.layouts[i]; if (L.cid !== cid) continue; const H = L.holes.find(x => x[0] === n); if (H) return { H, li: i }; } return null; };
 
@@ -17,15 +17,10 @@ const RMAP = (() => {
   const toLl = (ll, p) => { const [lat0, lon0, a, b, c, d, e, f] = ll, det = a * e - b * d, X = p[0] - c, Y = p[1] - f; return [lat0 + (a * Y - d * X) / det, lon0 + (X * e - b * Y) / det]; };
   const distM = (a, b) => Math.hypot((a[0] - b[0]) * MLAT, (a[1] - b[1]) * mlon(a[0]));
   const kOf = (ll, lat) => { const det = Math.abs(ll[2] * ll[6] - ll[3] * ll[5]) || 1; return Math.sqrt(MLAT * mlon(lat) / det) / 0.9144; };
-  /* 這一洞的座標是哪一個舊圖框：旗桿換成經緯度和計分卡的旗桿最接近的那一個 */
-  const oldLL = (cch, pin) => {
-    const cands = [cch[6], cch[5]].filter(Boolean); if (cands.length < 2 || !pin || !cch[4]) return cands[0] || null;
-    let best = cands[0], bd = 1e9; cands.forEach(ll => { const d = distM(toLl(ll, pin), cch[4]); if (d < bd) { bd = d; best = ll; } }); return best;
-  };
   /* 一洞的新圖框：{ H, geo, conv(舊圖框的點) → 新圖框的點 }；球場資料讀不到時 H 只有圖框，沒有 geo */
   const frameOf = (model, C, cur) => {
     const hit = ccHole(C, cur.cid, cur.h), cch = hit && hit.H; if (!cch) return null;
-    const ll0 = oldLL(cch, cur.pin); if (!ll0) return null;
+    const ll0 = cch[5]; if (!ll0) return null;
     const tee0 = cur.shots[0] ? toLl(ll0, [cur.shots[0][2], cur.shots[0][3]]) : null;
     let H = null, geo = null;
     if (model) { const ML = model.course.layouts.find(L => L.cid === cur.cid) || model.course.layouts[hit.li]; if (ML) { const m = ML.holes.find(x => x.h === cur.h); if (m) { H = Object.assign({}, m); geo = (model.geo[ML.cid] || {})[String(cur.h)] || null; } } }
@@ -51,22 +46,38 @@ const RMAP = (() => {
       if (!best || d < best.d) best = { d, s: acc + tc, lat: ux * vy - uy * vx }; acc += L; }
     return { s: best.s * H.k, lat: best.lat * H.k };
   };
-  const COL = { fw: "#2f9e44", L: "#2f9e44", R: "#2f9e44", pen: "#e03131" };   /* 只分「罰桿」和其他：偏哪一邊、離譜的原因都直接寫在球旁邊，不用顏色和圖例 */
+  /* 落點在不在球道上（使用者和手錶都沒記的時候才用；tests/fairway_ref.py 用 Python 另外算一次來比）：落在球場檔描過的球道裡＝是；落在沙坑、水裡＝不是；沒有描過球道的洞回傳 null＝沒有判斷，不當成沒上。
+     FWS＝相信哪一種來源的球道、邊上放寬幾碼：從 Garmin 球洞圖描的球道系統性偏窄，作者 453 個有手錶球位的開球，不放寬只認得出三分之二（一致 82%），放寬 5 碼一致 90%（95% 信賴 87–93%）、上球道的總數也對得上（235／230）；
+     空拍自動找的（aerial_auto）常常整片草地都是「球道」、照預設推的帶子沒有來源，都不拿來判斷。 */
+  const FWS = { garmin: 5, osm: 0, manual: 0, web: 0, aerial: 0, gps: 0 };
+  const inside = (q, pl) => { let c = false; for (let i = 0, j = pl.length - 1; i < pl.length; j = i++) { const a = pl[i], b = pl[j]; if ((a[1] > q[1]) !== (b[1] > q[1]) && q[0] < (b[0] - a[0]) * (q[1] - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
+  const edgeD = (q, pl) => { let m = Infinity; pl.forEach((a, i) => { const b = pl[(i + 1) % pl.length], vx = b[0] - a[0], vy = b[1] - a[1], t = Math.max(0, Math.min(1, ((q[0] - a[0]) * vx + (q[1] - a[1]) * vy) / (vx * vx + vy * vy || 1))); m = Math.min(m, Math.hypot(q[0] - a[0] - t * vx, q[1] - a[1] - t * vy)); }); return m; };
+  const onFairway = (H, geo, q) => { const F = ((geo && geo.fairway) || []).filter(pl => pl.src in FWS); if (!F.length || H.sch) return null;
+    if (["sand", "water"].some(k => (geo[k] || []).some(pl => inside(q, pl)))) return false; return F.some(pl => inside(q, pl) || edgeD(q, pl) * H.k <= FWS[pl.src]); };
+  const COL = { fw: "#2f9e44", L: "#2f9e44", R: "#2f9e44", na: "#2f9e44", pen: "#e03131" };   /* 只分「罰桿」和其他：偏哪一邊、離譜的原因都直接寫在球旁邊，不用顏色和圖例 */
   const driveData = (r, model) => {
     const C = courseOf(r), out = [];
     r.gps.holes.forEach(cur => { const s0 = cur.shots[0], row = r.holes[cur.n - 1] || [], par = cur.par || row[1]; if (!s0 || s0[1] !== "d" || !(par >= 4)) return;
       const D = holeData(model, C, cur); if (!D) return; const a = D.pts[0], b = D.ends[0]; if (!a || !b) return;
       const A = along(D.H, a), B = along(D.H, b), fwd = Math.max(0, B.s - A.s), lat = B.lat - A.lat, hz = (row[3] && row[3][0] && row[3][0][4]) || s0[9] || (/Water|OB/i.test(s0[7] || "") ? "罰桿" : "");
-      const dv = (r.gps.drive || []).find(d => d.hole === cur.n), fwk = dv && dv.fw != null ? !!dv.fw : Math.abs(lat) <= 15;
-      out.push({ n: cur.n, fwd, lat, hz, kind: hz ? "pen" : fwk ? "fw" : lat < 0 ? "L" : "R" }); });
+      /* 記下來的（使用者的球位、手錶的、匯入檔裡的）一定優先；沒記而且落點是真的（有下一桿、有距離）才照球場檔判斷 */
+      const dv = (r.gps.drive || []).find(d => d.hole === cur.n), fwk = dv && dv.fw != null ? !!dv.fw : cur.shots.length > 1 && s0[6] > 0 ? onFairway(D.H, D.geo, b) : null;
+      out.push({ n: cur.n, fwd, lat, hz, kind: hz ? "pen" : fwk === null ? "na" : fwk ? "fw" : lat < 0 ? "L" : "R" }); });
     return out;
   };
+  /* 球場檔在手機裡（桿弟用過、或這一場打開時先抓好了）就直接畫；2.5 秒還讀不到先寫記下來的，讀到了再換成圖 */
+  const keyOf = r => { const C = courseOf(r); return C ? C.short : r.short; };
   const drivePanel = (r, host) => {
-    const ph = h("div", "rmload", host, "讀取球場…"), C = courseOf(r);
-    loadModel(C ? C.short : r.short).then(model => { ph.remove(); paintDrive(r, host, driveData(r, model)); });
+    const box = h("div", "", host); h("div", "rmload", box, "讀取球場…"); let drawn = false;
+    const paint = model => { if (!box.isConnected || (drawn && !model)) return; drawn = true; box.replaceChildren(); paintDrive(r, box, driveData(r, model), !model); };
+    const t = setTimeout(() => paint(null), 2500); loadModel(keyOf(r)).then(model => { clearTimeout(t); paint(model); });
   };
-  const paintDrive = (r, host, d) => {
+  const warm = r => { if (r && r.gps) loadModel(keyOf(r)); };
+  const fwTxt = d => { const fw = d.filter(p => p.kind === "fw").length, na = d.filter(p => p.kind === "na").length; return na === d.length ? "上球道沒有判斷" : `上球道 ${fw} 球` + (na ? `・${na} 球沒有判斷` : ""); };
+  const paintDrive = (r, host, d, off) => {
     if (!d.length) { h("p", "note", host, "這一場沒有一號木開球紀錄"); return; }
+    /* 沒有球場檔就不知道路線往哪裡彎，左右偏幾碼是錯的（狗腿洞差到 40 碼）：不畫圖，只寫記下來的 */
+    if (off) { h("div", "", h("div", "rmsum", host), `一號木 ${d.length} 球・${fwTxt(d)}`); MSG(h("p", "note", host), "球場還沒下載，有網路時再打開就有圖"); return; }
     const W = Math.max(host.clientWidth, MIN_W), nar = W < 560, Hh = nar ? 380 : 440, top = 22, bot = 26, cx = W / 2, ty = Hh - bot;
     const med = d.map(p => p.fwd).sort((x, y) => x - y)[Math.floor((d.length - 1) / 2)], maxF = Math.max(...d.map(p => p.fwd)), maxL = Math.max(20, ...d.map(p => Math.abs(p.lat)));
     const minF = Math.min(...d.map(p => p.fwd)), lo = Math.max(0, Math.floor((minF - 12) / 50) * 50), R = Math.max(lo + 100, Math.ceil((maxF + 10) / 50) * 50); let sc = (ty - top) / (R - lo); sc = Math.min(sc, (W / 2 - 18) / maxL);
@@ -98,9 +109,9 @@ const RMAP = (() => {
     lbl.forEach(([p, k, w]) => { const lft = k.bx[0] < p.x - 4 && k.bx[1] <= p.x + 2, mid = k.bx[0] < p.x && k.bx[1] > p.x, tx = mid ? (k.bx[0] + k.bx[1]) / 2 : lft ? k.bx[1] : k.bx[0];
       if (k.rad > rr + 30) { const ex = mid ? tx : lft ? k.bx[1] + 2 : k.bx[0] - 2; el("line", { x1: p.x, y1: p.y, x2: ex, y2: k.ay, stroke: "var(--down)", "stroke-width": 1, "stroke-opacity": 0.7 }, svg); }
       el("text", { x: tx, y: k.ay + 4, "text-anchor": mid ? "middle" : lft ? "end" : "start", "font-size": 12, "font-weight": 800, fill: "var(--down)", "data-why": p.n, class: "rmwhy" }, svg, p.why); });
-    const fwn = d.filter(p => p.kind === "fw").length, odd = d.filter(p => p.odd).sort((a, b) => a.n - b.n), sm = h("div", "rmsum", host);
-    h("div", "", sm, `一號木 ${d.length} 球・平均 ${avg} 碼・上球道 ${fwn} 球`);
+    const odd = d.filter(p => p.odd).sort((a, b) => a.n - b.n), sm = h("div", "rmsum", host);
+    h("div", "", sm, `一號木 ${d.length} 球・平均 ${avg} 碼・${fwTxt(d)}`);
     if (odd.length) h("div", "rmbad", sm, "要檢討：" + odd.map(p => `第 ${p.n} 洞 ${p.why}`).join("、"));
   };
-  return { drive: drivePanel, driveData, along };
+  return { drive: drivePanel, driveData, along, onFairway, warm };
 })();

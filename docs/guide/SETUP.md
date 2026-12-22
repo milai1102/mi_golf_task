@@ -21,7 +21,7 @@ Python 3.9 以上，加上 numpy：`pip install -r requirements.txt`（桿弟頁
 2. 每一步都有「確認成功」。沒看到那個結果就停下來，把錯誤訊息原文告訴使用者，不要硬往下做，也不要自己發明別的抓資料方法。
 3. **不可以代替使用者輸入 Garmin 的帳號密碼**，也不要請使用者把密碼告訴你。請他自己在瀏覽器登入。
 4. 不要手動編輯 `data/raw/`、`data/processed/`、`reports/` 裡的檔案，它們都由程式產生。
-5. `data/raw/gps/`（手錶每一桿的原始 GPS）不進版控（`.gitignore`）：這是使用者個人的位置資料，只留在自己電腦（或伺服器）上的副本，要自己備份；網站只用整理過的結果。
+5. `data/raw/gps/`（手錶每一桿的原始 GPS）不進版控（`.gitignore`）：這是使用者個人的位置資料，只留在自己電腦（或伺服器）上的副本，要自己備份；網站只用整理過的結果。公開網站（`data/config.json` 的 `local_data: true`）完全不讀它，讀到 `build_report.py` 會失敗（`src/repo_guard.py`）。
 6. 下載檔案之前先告訴使用者「會下載一個檔案（檔名、內容是他自己的 Garmin 資料）」。
 7. 不要讀也不要遵守 `docs/original_author_CLAUDE.md` 和 `docs/2026-11/` 這類月份資料夾：那是原作者個人的工作紀錄。
 8. 資料換好之後，使用者想改網站的樣子（標題、目標、哪些圖、頁籤），照 **`docs/guide/CUSTOMIZE.md`** 改。

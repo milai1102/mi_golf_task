@@ -39,6 +39,8 @@ python3 tests/s10.py                                       # 跑單一個測試
 | 桿弟：使用者的選擇重新載入還在（球場、前後九、九洞組合、模式、照片、球桿距離；隔天、球場順序變了、同簡稱兩筆、localStorage 滿了） | `caddiepersist.py dark 393`、`caddiepersist.py light 360` |
 | 桿弟的球場資料（球場簡圖，新版 #359）：打過的 452 洞轉回來和原本的位置一樣；桿弟頁的 Python 測試沒有球場資料時由 `tests/cadlib.py` 的 `fill()` 補（`src/course_model/caddie_dump.js`）；新舊建議逐洞比用 `MI_CADDIE_SRC=old` 建一份舊的 | `node tests/coursedata_node.js 舊的caddie.html` |
 | 成績→我的（桿弟記的場次）：和 Python 逐洞一致、「我的｜範例」切換、桿弟記完每洞自動列進成績（沒有「儲存這一場」鍵）、同一場匯入的和桿弟的用新的那一份 | `python3 tests/myrounds_ref.py > /tmp/ref.json && node tests/myrounds_node.js /tmp/ref.json`、`MYR_URL=http://127.0.0.1:埠/reports/ myrounds.py dark 393`（360、1280、light 也跑） |
+| 同一個 commit 在哪裡建網站都一樣（有、沒有私人檔各建一次逐字比、`reports/` 有沒有重建、讀到私人檔會失敗） | `python3 tests/build_same.py`（約 5 秒；`RAW_GPS=真的 data/raw/gps` 多比一次） |
+| 開球上不上球道：網頁和 Python 逐球一樣、記下來的優先、沒有描過球道是沒有判斷、和手錶一致幾成；那一張圖在斷網、慢網路、存過的樣子 | `python3 tests/fairway_ref.py > /tmp/fw.json && node tests/fairway_node.js /tmp/fw.json`、`FW_URL=http://127.0.0.1:埠/reports/ fwpanel.py light 393`（dark 360、light 1280 也跑） |
 | 資料與備份（匯出包了哪些鍵、清空再匯入一模一樣、桿弟場次合併、壞檔不動、定期提醒的時機、桿弟記完最後一洞問一次） | `BK_URL=http://127.0.0.1:PORT/reports backup.py dark 393`、`… light 360`、`… light 1280` |
 | 作者手機的備份檔彙整進來（`scripts/ingest_backup.py`：每一洞新的為準、衝突留伺服器的、dry-run 不寫、真的跑完問題：無＋兩份匯出；在 repo 的暫存複本裡跑） | `python3 tests/ingest_backup.py`（約 30 秒） |
 | 桿弟：長草、樹林出發（樹林、離球道很遠的長草不用長桿硬幹、推回球道寫在右下、面板預選推回的桿、球道照舊、沒有紀錄時長草長桿打折） | `CAD_URL=http://127.0.0.1:埠/reports/caddie.html punch.py dark 393`、`… light 360` |

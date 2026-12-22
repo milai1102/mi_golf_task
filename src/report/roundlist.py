@@ -1,6 +1,5 @@
 """場次頁：每一場的卡片、計分卡與展開後的細節（明細、回顧、開球、桿弟）。"""
 from .plan import *
-from .rounds import _geofit
 
 _CM = None
 def round_area(short, layouts, n):
@@ -12,8 +11,9 @@ def round_area(short, layouts, n):
         _CM = {x["s"]: x["L"] for x in course_index([])}
     L = _CM.get(short) or []; lab = layout_labels(layouts)
     if len(L) < 2 or " / " in layouts or len(lab) != 1: return ""
-    suf = layouts.split("~", 1)[-1].strip()
-    return lab[0] if any(x["lb"].replace("_", " ") == suf and len(x["h"]) >= 18 for x in L) else ""
+    from site_round import garmin_layouts
+    lay = garmin_layouts(); suf = layouts.split("~", 1)[-1].strip()                 # 分區用 Garmin 的名稱（「~ Left」）或球場檔的名稱（「~ 左」）認，和網頁一樣（南一 左、右各 18 洞）
+    return lab[0] if any((lay.get(x["cid"]) == layouts or x["lb"].replace("_", " ") == suf) and len(x["h"]) >= 18 for x in L) else ""
 
 def section_roundlist(con):
     tags = {"short_course": "小九洞", "partial": "未完成", "nine": "9 洞"}; out = []
@@ -47,17 +47,16 @@ def section_roundlist(con):
 def my_course_table(cad):
     """「成績→我的」在手機上把桿弟的紀錄轉成場次卡片要用的球場資料（src/web/myrounds.js）。
     和 site_round.py 同一套定義：標準桿、洞長（公尺→碼）、旗桿經緯度、分區名稱；球場順序和桿弟頁一樣（桿弟的「簡稱|第幾個分區|洞號」照這個順序對回球場代碼）。"""
-    from site_round import gps_layouts, layout_name, hole_pin, hole_len_m
+    from site_round import garmin_layouts, layout_name, hole_pin, hole_len_m
     names = {r.get("short") or r["name_zh"]: r for r in csv.DictReader(open(os.path.join(ROOT, "data/raw/course_names.csv"), encoding="utf-8"))}
-    lay = gps_layouts(); out = []
+    lay = garmin_layouts(); out = []
     for c in cad["data"]:
         nm = names.get(c["short"]); Ls = []
         for L in c["layouts"]:
             hs = []
             for H in L["holes"]:
                 m = hole_len_m(H) or (round(H["yd"] / 1.09361) if H.get("yd") else None); pin = hole_pin(H)      # 球場簡圖沒有位置的洞：洞長照計分卡、沒有旗桿
-                gf = _geofit().get((L["cid"], H["h"]))            # 擊球路線換算到球洞圖用的（rounds.round_gps 用 _geofit；桿弟頁的 ll 沒有預覽檔補的那幾洞）
-                hs.append([H["h"], H.get("par"), m, round(m * 1.09361) if m else None, list(pin) if pin else None, H.get("ll")] + ([gf] if gf and gf != H.get("ll") else []))
+                hs.append([H["h"], H.get("par"), m, round(m * 1.09361) if m else None, list(pin) if pin else None, H.get("ll")])                # 第 5 格：這一洞的圖框（經緯度 → 像素），擊球路線、匯入的場次都用它換算
             ln = layout_name(L["cid"], L, nm, lay) if nm else ""
             Ls.append({"cid": L["cid"], "label": L.get("label") or "", "pl": layout_labels(ln) if nm else [], "holes": hs, "lname": ln})
         out.append({"short": c["short"], "name": nm["name_zh"] if nm else c.get("name") or c["short"], "layouts": Ls})

@@ -7,7 +7,7 @@ DRAW.roundlist = (sec0, host) => {
     const items = {}; items["回顧"] = p => RVW.draw(r, p, sec.data); items["明細"] = p => p.appendChild(shotsTable(r)); if (r.gps) items["開球"] = p => RMAP.drive(r, p);
     const show = (label, user) => { cur = label; panel.replaceChildren(); Object.keys(bs).forEach(k => { bs[k].classList.toggle("on", k === label); bs[k].setAttribute("aria-selected", String(k === label)); }); items[label](panel); if (user && onTab) onTab(label); };
     TABS.filter(k => items[k]).forEach(k => { const b = h("button", "", seg, k); b.type = "button"; b.setAttribute("role", "tab"); bs[k] = b; b.addEventListener("click", () => { if (cur !== k) show(k, true); }); });
-    go.href = RVW.hrefOf(r, null, null); show(items[tab0] ? tab0 : DEF(), false); return { row, panel, tab: () => cur }; };
+    go.href = RVW.hrefOf(r, null, null); RMAP.warm(r); show(items[tab0] ? tab0 : DEF(), false); return { row, panel, tab: () => cur }; };
   const mistOf = hs => { const c = { pen: 0, mis: 0, chip: 0 }; hs.forEach(x => x[3].forEach(y => { if (y[5]) c[y[5]] = (c[y[5]] || 0) + 1; })); const p3 = hs.filter(x => x[4] != null && x[4] >= 3).length, ps = [["罰桿", c.pen], ["打壞", c.mis], ["切不上", c.chip], ["三推", p3]].filter(q => q[1]); return { n: c.pen + c.mis + c.chip + p3, txt: ps.map(q => q[0] + " " + q[1]).join("・") }; };
   const shotsTable = r => { const box = document.createElement("div"), tb = h("table", "rt", box), hh = h("tr", "", tb);
     ["洞", "Par", "碼", "擊球", "ON", "推", "桿", "±"].forEach(x => h("th", "", hh, x));

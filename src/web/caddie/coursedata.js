@@ -129,8 +129,8 @@ const CD = (() => {
         H = { h: Hm.n, par: Hm.par || 4, yd: tyd || card, k, ll, tee: rnd(P(t.coords[0])), pin: rnd(P(p.coords[0])), pll: p.coords[0].slice(), cm: fr ? 1 : 2 };
         H.path = r ? r.coords.map(q => rnd(P(q))) : [H.tee.slice(), H.pin.slice()];
         if (todo.some(x => /發球台是猜的/.test(x))) H.tee_guess = 1;
-        /* 樹林：dens（0–1，多密）跟著多邊形走（畫圖用，沒有＝預設）；同時包住發球台和旗桿的「樹林」一定是錯的（例如描的時候洞不見了、整張圖都是樹林，2026-12-18 揚昇 4、8 洞），不用 */
-        ["outline", "fairway", "green", "sand", "water", "tree"].forEach(kd => all(kd).forEach(it => { if (it.coords.length < 3) return; const pl = it.coords.map(q => rnd(P(q))); if (kd === "tree") { if (inPoly(H.tee, pl) && inPoly(H.pin, pl)) { H.badTree = (H.badTree || 0) + 1; return; } const dn = parseFloat(it.attrs.dens); if (dn >= 0 && dn <= 1) pl.dens = dn; if (it.src) pl.src = it.src; } (g[kd] = g[kd] || []).push(pl); }));
+        /* 樹林、球道帶著來源 src（成績頁「開球」只相信描過的球道，roundmap.js）；樹林：dens（0–1，多密）跟著多邊形走（畫圖用，沒有＝預設）；同時包住發球台和旗桿的「樹林」一定是錯的（例如描的時候洞不見了、整張圖都是樹林，2026-12-18 揚昇 4、8 洞），不用 */
+        ["outline", "fairway", "green", "sand", "water", "tree"].forEach(kd => all(kd).forEach(it => { if (it.coords.length < 3) return; const pl = it.coords.map(q => rnd(P(q))); if (kd === "tree") { if (inPoly(H.tee, pl) && inPoly(H.pin, pl)) { H.badTree = (H.badTree || 0) + 1; return; } const dn = parseFloat(it.attrs.dens); if (dn >= 0 && dn <= 1) pl.dens = dn; } if ((kd === "tree" || kd === "fairway") && it.src) pl.src = it.src; (g[kd] = g[kd] || []).push(pl); }));
         if (!g.outline) {
           /* 沒有球洞範圍（不是從 Garmin 描的）：照格式的預設推，桿弟的球位、樹林判斷才有東西可以看（docs/guide/course_model.md「缺的東西怎麼畫」） */
           const lat0 = p.coords[0][0], kx = mlon(lat0), loc = q => [(q[1] - p.coords[0][1]) * kx, (q[0] - lat0) * MLAT], back = q => [lat0 + q[1] / MLAT, p.coords[0][1] + q[0] / kx];
@@ -165,14 +165,18 @@ const CD = (() => {
     Object.keys(geo).forEach(cid => { REPORT.geo[cid] = geo[cid]; });
     done[short] = 1; window.dispatchEvent(new CustomEvent("cd-loaded", { detail: short }));
   };
-  /* 讀一座球場：手機裡有、而且和網站上的是同一版就直接用；不同版或沒有就從網站抓，抓不到（沒網路）先用手機裡舊的 */
+  /* 一座球場的檔（桿弟和成績頁「開球」共用同一份快取）：手機裡有、而且和網站上的是同一版就直接用；不同版或沒有就從網站抓，抓不到（沒網路）先用手機裡舊的。回傳 { txt, how, err }，都沒有時 txt 是 null */
+  const text = async short => {
+    const ix = BY[short]; if (!ix) return { txt: null }; const c = await get("txt", short); if (c && c.hs === ix.hs) return { txt: c.txt, how: "cache" };
+    try { const r = await fetch(BASE + encodeURIComponent(short) + ".txt", { cache: "no-cache" }); if (!r.ok) throw new Error("HTTP " + r.status); const txt = await r.text(); put("txt", short, { hs: ix.hs, txt, t: Date.now() }); return { txt, how: "net" }; }
+    catch (e) { return { txt: c ? c.txt : null, how: "stale", err: String(e && e.message || e) }; }
+  };
   const load = short => {
     if (done[short]) return Promise.resolve(true); if (busy[short]) return busy[short];
     const ix = BY[short]; if (!ix) return Promise.resolve(false);
     return (busy[short] = (async () => {
-      const t0 = Date.now(); let c = await get("txt", short), how = "cache";
-      if (!c || c.hs !== ix.hs) { try { const r = await fetch(BASE + encodeURIComponent(short) + ".txt", { cache: "no-cache" }); if (!r.ok) throw new Error("HTTP " + r.status); const txt = await r.text(); c = { hs: ix.hs, txt, t: Date.now() }; how = "net"; put("txt", short, c); } catch (e) { log("cmload", { s: short, err: String(e && e.message || e), have: !!c }); if (!c) return false; how = "stale"; } }
-      try { apply(short, parse(c.txt)); log("cmload", { s: short, how, ms: Date.now() - t0 }); return true; } catch (e) { log("cmload", { s: short, err: "parse " + (e && e.message) }); return false; }
+      const t0 = Date.now(), { txt, how, err } = await text(short); if (err) log("cmload", { s: short, err, have: !!txt }); if (!txt) return false;
+      try { apply(short, parse(txt)); log("cmload", { s: short, how, ms: Date.now() - t0 }); return true; } catch (e) { log("cmload", { s: short, err: "parse " + (e && e.message) }); return false; }
     })().finally(() => { delete busy[short]; }));
   };
   /* 人在哪一座球場附近（4 公里內）就先讀那一座：GPS 才對得到洞 */
@@ -244,7 +248,7 @@ const CD = (() => {
   };
   /* 沒有位置的洞：右下角畫一條直的示意球道（發球台 → 旗桿，碼數照計分卡），不是真的方向 */
   const schem = H => { const d = h("div", "cd-schem"), sv = el("svg", { viewBox: "0 0 150 30", width: 150, height: 30 }, d); el("line", { x1: 12, y1: 15, x2: 132, y2: 15, stroke: "currentColor", "stroke-width": 6, "stroke-opacity": 0.25, "stroke-linecap": "round" }, sv); el("line", { x1: 12, y1: 15, x2: 132, y2: 15, stroke: "currentColor", "stroke-width": 1.4, "stroke-dasharray": "4 4" }, sv); el("circle", { cx: 12, cy: 15, r: 4, fill: "#fff", stroke: "#111", "stroke-width": 1.2 }, sv); el("line", { x1: 134, y1: 22, x2: 134, y2: 4, stroke: "currentColor", "stroke-width": 1.6 }, sv); el("polygon", { points: "134,4 146,8 134,12", fill: "#ff2d2d" }, sv); h("div", "cd-schem-t", d, `示意・Par ${H.par}${H.yd ? "・" + H.yd + " 碼" : ""}`); return d; };
-  return { schem, parse, toCaddie, holder, px, frameLL, aimLL, schLL, IDX, BY, load, near, pending, inCourse, match, level, boot, aerStart, aerStop, aerRun: RUN, aerOK, aerInfo, aerGet, aerDel, hasAer, tileHref, zoomOf, tilesOf, loaded: s => !!done[s] };
+  return { schem, parse, toCaddie, holder, px, frameLL, aimLL, schLL, IDX, BY, text, load, near, pending, inCourse, match, level, boot, aerStart, aerStop, aerRun: RUN, aerOK, aerInfo, aerGet, aerDel, hasAer, tileHref, zoomOf, tilesOf, loaded: s => !!done[s] };
 })();
 if (typeof DRAW !== "undefined" && DRAW.caddie && CD.IDX.length) { const _cad = DRAW.caddie; DRAW.caddie = (sec, host) => { CD.boot(sec); _cad(sec, host); }; }
 if (typeof module !== "undefined") module.exports = CD;

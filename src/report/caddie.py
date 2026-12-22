@@ -1,7 +1,7 @@
 """AI 桿弟：攻略引擎的模型（還要幾桿的表、各桿分布）、瞄準線、經緯度換算、沒打過的球場、桿弟頁的資料。純計算，不用語言模型。"""
 import json
 from .rounds import *
-from .rounds import _geofit, _inside
+from .rounds import _inside, course_geo
 
 # ---------------------------------------------------------------- AI 桿弟：攻略引擎的資料（模擬器用）
 CADDIE_BAG = CFG.get("bag", [])     # 一號木只在發球台、54 度只在沙坑（JS 端判斷）
@@ -297,8 +297,7 @@ def preview_courses():
     out = []
     for fp in sorted(glob.glob(os.path.join(ROOT, "data/course_preview/*.json"))):
         pv = json.load(open(fp, encoding="utf-8")); cid = pv["cid"]
-        gp = os.path.join(ROOT, "data/course_geo", f"{cid}.json")
-        if cid not in GEO: GEO[cid] = json.load(open(gp))["holes"] if os.path.exists(gp) else {}
+        course_geo(cid)
         holes = []
         for H in pv["holes"]:
             if pv.get("frame") == "aerial":                                      # 自己用空拍描的球場：圖框、比例尺、經緯度轉換都已經算好
@@ -329,7 +328,7 @@ def section_caddie(con):
     courses = section_courses(con)["data"]; fit = caddie_geofit(); lateral = {}
     for c in courses:
         for L in c["layouts"]:
-            keep = []
+            keep = []; course_geo(L["cid"])
             for H in L["holes"]:
                 if (L["cid"], H["h"]) in fit: H["ll"] = fit[(L["cid"], H["h"])]
                 ks, tees, pin = [], [], None
@@ -387,9 +386,6 @@ def section_caddie(con):
     m["covr"] = cov(allr) if allr else [0.66, 1.67]
     m["covp"] = [COVER_IN, COVER_OUT]
     print("落點範圍倍率 [內圈 %d%%, 外圈 %d%%]:" % (COVER_IN * 100, COVER_OUT * 100), m["cov"], "全部:", m["covr"], "（原本的橢圓涵蓋 %.0f%%）" % (100 * sum(1 for r in allr if r <= 1) / max(1, len(allr))))
-    rc = CFG.get("caddie_ref", {}); roles = club_roles()
-    m["lie"] = dict(CADDIE_LIE_DEF, **CFG.get("caddie_lie", {}))
-    m["ref"] = bag_report()   # 球桿的分類、距離、在不在袋子裡：使用者自己在「我的球袋」設（mi-caddie-ref），這裡只給預設
     note = ("在圖上點一下，當成球現在的位置。系統算出離旗桿幾碼、判斷球位，再用你的歷史紀錄估計「用每一支桿，預期還要幾桿進洞」，建議數字最小的那一支。"
             "做法：①「還要幾桿」的表：你每一筆擊球之前的位置（離旗桿幾碼、什麼球位）→ 那一洞從這一桿起實際又用了幾桿，分組取平均並修成不遞減。"
             "② 每支桿的結果直接取你用這支桿打過的球：離旗桿在這支桿打得到的範圍內，取起點距離相近（±25%）的那些球實際的結果；超出範圍就取全揮桿的前進距離，算出落點再查表。"
@@ -400,7 +396,7 @@ def section_caddie(con):
             "③ 預期桿數＝1＋這些結果的平均，± 是標準誤（含查表那張表本身的誤差）。兩支桿的差距小於誤差時不能說哪一支比較好。"
             f"資料：正規球場 {m['shots']} 筆擊球；沙坑樣本少，用「比長草多 {m['bunker']} 桿」估計；果嶺上平均 {m['green']} 推。"
             "「我在這裡，怎麼打？」用手機的定位找出你在哪個球場、哪一洞、圖上的哪個位置（每一洞的經緯度和圖上座標的對應，是用你歷次擊球的座標算出來的），再唸出同一句話；位置只在你的瀏覽器裡計算，不會傳到任何地方。限制：沒有考慮風、高低差、障礙物的罰桿，也沒有考慮左右偏差；旗桿位置是你上次打的那天的。球場輪廓是依 Garmin 地圖重新描的示意圖，球位判斷可能有誤，可以手動改。")
-    return {"id": "caddie", "title": "AI 桿弟（模擬器）", "note": note, "kind": "caddie", "data": courses, "model": m, "auto_hole": bool(CFG.get("caddie_auto_hole", False)), "arcs": bool(CFG.get("caddie_arcs", True)), "table": {"head": [], "rows": []}}
+    return _caddie_sec(courses, m, note)
 
 # 公開網站上桿弟「還要幾桿」的內建表（2026-12-18 晚上，使用者：網站上不放作者個人的東西）：不是任何人的紀錄，
 # 是一般球友（一場約 100 桿）的估計值——形狀參考 Mark Broadie《Every Shot Counts》的業餘基準（離旗桿越遠越多、長草比球道多 0.15–0.3 桿），
@@ -412,16 +408,21 @@ GENERIC_E = {"F": [[d, y, 0, 0.12] for d, y in _GF],
              "T": [[d, y, 0, 0.12] for d, y in [(100, 3.6), (150, 3.95), (200, 4.4), (250, 4.8), (300, 5.0), (350, 5.3), (400, 5.65), (450, 6.0), (500, 6.3), (550, 6.6)]]}
 GENERIC = {"E": GENERIC_E, "bunker": 0.3, "green": 2.1, "latr": [-0.15, 0, 0.15], "covr": [0.66, 1.67]}   # 沙坑比長草多 0.3 桿、果嶺上平均 2.1 推（一場約 38 推）、左右偏差和落點範圍用程式原本沒有資料時的預設
 
-def public_caddie(sec):
-    """新版（2026-12-18）公開網站上的桿弟頁：不放任何人的打球紀錄。
-    拿掉每一洞歷次的擊球（plays）、每個球場打過幾場和最後一次的日期；攻略引擎的表（「幾碼、什麼球位、還要幾桿」、沙坑、果嶺推桿、左右偏差和落點範圍的比例）換成一般球友的估計值（GENERIC），
-    各桿的樣本、球袋、今天的收縮、各桿的左右偏差清空：沒有自己紀錄的人用「我設定的距離」，有紀錄的人由瀏覽器從這台裝置上的資料算（src/web/local_ui.js）。"""
-    for c in sec["data"]:
+def public_caddie(courses=()):
+    """公開網站的桿弟頁（2026-12-18）：不放任何人的打球紀錄，也不讀資料庫和手錶的 GPS（同一個 commit 在哪裡建都一樣，2026-12-22）。
+    攻略引擎的表（「幾碼、什麼球位、還要幾桿」、沙坑、果嶺推桿、左右偏差和落點範圍的比例）是一般球友的估計值（GENERIC），各桿的樣本、球袋、今天的收縮、各桿的左右偏差是空的：
+    沒有自己紀錄的人用「我設定的距離」，有紀錄的人由瀏覽器從這台裝置上的資料算（src/web/local_ui.js）。
+    courses 平常是空的（球場由瀏覽器讀 data/course_model）；測試用的舊桿弟頁（MI_CADDIE_SRC=old）才放球場，拿掉每一洞歷次的擊球（plays）、打過幾場和最後一次的日期。"""
+    for c in courses:
         c["n"] = 0; c["last"] = ""
         for L in c["layouts"]:
             for H in L["holes"]: H.pop("plays", None)
-    m = sec["model"]
-    for k, v in (("clubs", {}), ("bag", []), ("today", {}), ("lat", {}), ("cov", {}), ("shots", 0)): m[k] = v
-    m.update(json.loads(json.dumps(GENERIC)))                                    # 「還要幾桿」的表、沙坑、推桿、左右偏差、落點範圍：一般球友的估計值，不用作者的
-    sec["note"] = ""
-    return sec
+    G = json.loads(json.dumps(GENERIC))
+    m = {"E": G["E"], "bunker": G["bunker"], "green": G["green"], "clubs": {}, "bag": [], "shots": 0, "today": {}, "half": CFG.get("caddie_recent_half", RECENT_HALF), "mishit": MISHIT_RATIO,
+         "lat": {}, "latr": G["latr"], "cov": {}, "covr": G["covr"], "covp": [COVER_IN, COVER_OUT]}
+    return _caddie_sec(list(courses), m, "")
+
+def _caddie_sec(courses, m, note):
+    m["lie"] = dict(CADDIE_LIE_DEF, **CFG.get("caddie_lie", {}))
+    m["ref"] = bag_report()   # 球桿的分類、距離、在不在袋子裡：使用者自己在「我的球袋」設（mi-caddie-ref），這裡只給預設
+    return {"id": "caddie", "title": "AI 桿弟（模擬器）", "note": note, "kind": "caddie", "data": courses, "model": m, "auto_hole": bool(CFG.get("caddie_auto_hole", False)), "arcs": bool(CFG.get("caddie_arcs", True)), "table": {"head": [], "rows": []}}

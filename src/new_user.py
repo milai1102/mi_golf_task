@@ -6,7 +6,7 @@
      data/config.json、data/about.json（關於頁的自我介紹）與 reports/about/（照片）、data/club_roles.csv、data/course_ratings.csv、data/shot_fixes.csv、reports/*.html、data/swing（揮桿影片，本來就不進版控）
   2. 保留可以共用的球場資料：data/course_geo（球洞輪廓）、data/course_preview 與 data/course_build（還沒打過的球場）、
      data/course_model 與 data/tw_courses.csv（全台球場的球洞圖資料、球場清單）、
-     data/photos 與 data/areas（公開的空拍照片）、reports/vendor（姿勢辨識程式庫）、reports/howto（「使用說明」的截圖；換成自己的畫面跑 scripts/howto_shots.py）、data/raw/course_names.csv（球場中文名）、data/layout_names.csv、全部程式
+     data/photos 與 data/areas（公開的空拍照片）、reports/vendor（姿勢辨識程式庫）、reports/howto（「使用說明」的截圖；換成自己的畫面跑 scripts/howto_shots.py）、data/raw/course_names.csv（球場中文名）、data/layout_names.csv、data/garmin_layouts.csv（球場代碼 → Garmin 分區名稱）、全部程式
   3. 把原作者的工作紀錄 CLAUDE.md 搬到 docs/original_author_CLAUDE.md，換上給新使用者的簡短版（docs/templates/CLAUDE.new_user.md）
   4. 建立標記檔 data/.my_data，之後再執行會拒絕（避免誤刪你自己的資料）
 做完之後照 docs/guide/SETUP.md 第 3 步繼續。

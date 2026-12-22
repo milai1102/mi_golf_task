@@ -132,27 +132,28 @@ async def main():
             if not r or r.status != 200: continue
             await pg.evaluate(SETLS, {**SEED, "mi-backup-last": iso(20), "mi-backup-state": st(sig="old"), "mi-caddie-mode": json.dumps({"day": TODAY.isoformat(), "mode": "live", "d": TODAY.isoformat(), "man": True})}); await pg.reload(); await pg.wait_for_timeout(2500)
             check(f"提醒：{pgn} 不跳", not await pg.evaluate(NAG))
-        # ⑥ 桿弟：記完最後一洞問一次
+        # ⑥ 桿弟：記完最後一洞問一次（補登昨天；補登今天會當成規劃）
         await pg.goto(BASE + "/caddie.html"); await pg.wait_for_timeout(300)
         info = await pg.evaluate("()=>{const s=REPORT.sections.find(x=>x.kind==='caddie');const ci=s.data.findIndex(C=>C.short==='楊梅');const C=s.data[ci];return [ci,C.layouts[0].holes.length,C.layouts.length]}")
         ci, nh, nl = info
         async def score(hi, mode):
-            await pg.evaluate("([ci,hi,mode])=>{localStorage.clear();const d=new Date().toLocaleDateString('sv');localStorage.__cad_noask=1;localStorage.setItem('mi-caddie-ref',JSON.stringify({use:'set',c:{}}));localStorage.setItem('mi-caddie',JSON.stringify([ci,0,'楊梅',hi,d]));localStorage.setItem('mi-caddie-mode',JSON.stringify({day:d,mode,d,man:true}));const H={},t0=Date.now()-hi*900000;for(let k=0;k<hi;k++)H['楊梅|0|'+(k+1)]={s:[{p:[0,0],c:'一號木桿',t:t0+k*900000}],pen:0,putts:2,on:2,steps:3,st:t0+k*900000+60000};const R={day:d,holes:H};if(mode==='post')localStorage.setItem('mi-caddie-post',JSON.stringify({[d]:R}));else localStorage.setItem('mi-caddie-view',JSON.stringify(R));}", [ci, hi, mode])
+            await pg.evaluate("([ci,hi,mode])=>{localStorage.clear();const y0=new Date();y0.setDate(y0.getDate()-1);const yd=y0.toLocaleDateString('sv');const td=new Date().toLocaleDateString('sv'),d=mode==='post'?yd:td;localStorage.__cad_noask=1;if(mode==='post')sessionStorage.setItem('mi-cad-past',d);localStorage.setItem('mi-caddie-ref',JSON.stringify({use:'set',c:{}}));localStorage.setItem('mi-caddie',JSON.stringify([ci,0,'楊梅',hi,td]));localStorage.setItem('mi-caddie-mode',JSON.stringify({day:td,mode,d,man:true}));const H={},t0=Date.now()-hi*900000;for(let k=0;k<hi;k++)H['楊梅|0|'+(k+1)]={s:[{p:[0,0],c:'一號木桿',t:t0+k*900000}],pen:0,putts:2,on:2,steps:3,st:t0+k*900000+60000};const R={day:d,holes:H};if(mode==='post')localStorage.setItem('mi-caddie-post',JSON.stringify({[d]:R}));else localStorage.setItem('mi-caddie-view',JSON.stringify(R));}", [ci, hi, mode])
             await pg.reload(); await pg.wait_for_timeout(2500)
             await pg.click(".cad-finb"); await pg.wait_for_timeout(400)
             for row, v in ((0, "4"), (1, "2"), (2, "3")):
                 await pg.locator(".cad-sheet .nums").nth(row).locator("button", has_text=v).first.click(); await pg.wait_for_timeout(150)
             await pg.locator(".cad-sheet .finbar .ok").click(); await pg.wait_for_timeout(3500)
-            return await pg.evaluate("()=>[...document.querySelectorAll('.cad-msg')].some(e=>/要備份今天的紀錄嗎/.test(e.textContent))")
+            return await pg.evaluate("()=>[...document.querySelectorAll('.cad-msg')].some(e=>/要備份(今天|這一場)的紀錄嗎/.test(e.textContent))")
         print("   楊梅", nh, "洞，區數", nl)
         check("桿弟：記完第 1 洞不問", not await score(0, "post"))
         asked = await score(nh - 1, "post"); await pg.screenshot(path=O + "05caddie_ask.png")
-        check(f"桿弟補登：記完最後一洞（第 {nh} 洞）問「要備份今天的紀錄嗎？」", asked)
+        check(f"桿弟補登：記完最後一洞（第 {nh} 洞）問要不要備份", asked)
         if asked:
             async with pg.expect_download() as dl: await pg.locator(".cad-msg button.askb.ok").click()
             F2 = json.loads(open(await (await dl.value).path(), encoding="utf-8").read())
             check("桿弟：按「備份」存出檔案（reason＝caddie）", F2.get("reason") == "caddie" and "mi-caddie-post" in F2["keys"], F2.get("reason"))
-        check("桿弟預覽：記完最後一洞不問", not await score(nh - 1, "view"))
+        await pg.evaluate("()=>localStorage.clear()"); await pg.goto(BASE + "/index.html"); await pg.goto(BASE + "/caddie.html"); await pg.wait_for_timeout(1500)
+        check("桿弟規劃：沒有「記錄成績」，不會問備份（2026-12-22）", not await pg.locator(".cad-finb").is_visible())
         check("沒有 JS 錯誤", not errs, errs[:5])
         await b.close()
     print(f"\n{sum(ok)}/{len(ok)} 通過"); sys.exit(0 if all(ok) else 1)

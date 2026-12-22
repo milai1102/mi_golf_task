@@ -4,9 +4,6 @@
 const fs = require("fs"), path = require("path"), vm = require("vm");
 const ROOT = path.join(__dirname, ".."), ref = JSON.parse(fs.readFileSync(process.argv[2], "utf8"));
 const html = fs.readFileSync(path.join(ROOT, "reports/index.html"), "utf8"), REPORT = JSON.parse(/const REPORT = (\{.*?\});\n/s.exec(html)[1]);
-/* 球道輪廓（算開球離中線幾碼用）：網站在沒有 data/raw/gps 的副本建的話，REPORT.geo 只有幾座球場。比對算法時缺的從 data/course_geo 補，並且印出來，不默默略過 */
-const noGeo = new Set(), geoOf = cid => { const f = path.join(ROOT, "data/course_geo", cid + ".json"); return fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, "utf8")).holes : null; };
-REPORT.geo = REPORT.geo || {}; ref.forEach(R => R.holes && R.gps && R.gps.holes.forEach(h => { if (!REPORT.geo[h.cid]) { const g = geoOf(h.cid); if (g) { REPORT.geo[h.cid] = g; noGeo.add(R.short + " " + h.cid); } } }));
 const mem = {}, localStorage = { getItem: k => k in mem ? mem[k] : null, setItem: (k, v) => { mem[k] = String(v); }, removeItem: k => { delete mem[k]; } };
 const ctx = { REPORT, localStorage, console }; vm.createContext(ctx);
 ["myrounds.js", "local.js"].forEach(n => vm.runInContext(fs.readFileSync(path.join(ROOT, "src/web", n), "utf8"), ctx, { filename: n }));
@@ -37,7 +34,7 @@ const pxOf = (ll, q) => [ll[2] * (q[1] - ll[1]) + ll[3] * (q[0] - ll[0]) + ll[4]
 raws.forEach(r => { const A = cc.courses.find(c => c.short === r.course_short), B = CDATA.find(c => c.short === r.course_short); A.layouts.forEach((l, i) => l.holes.forEach(H => { if (!r.holes[l.cid + "_" + H[0]] || !H[4] || !H[5]) return;
   const b = B.layouts[i].holes.find(x => x.h === H[0]), p = H[4]; nf++; [[0, 0], [300 / 111320, 0], [0, 300 / 101000]].forEach(d => { const q = [p[0] + d[0], p[1] + d[1]], u = pxOf(H[5], q), v = b && b.ll ? pxOf(b.ll, q) : [NaN, NaN], e = Math.hypot(u[0] - v[0], u[1] - v[1]);
     if (!(e <= 1.5)) { console.log("圖框和球場檔不一樣", r.course_short, H[0], e.toFixed(1), "像素"); bad++; } }); })); }); console.log("圖框", nf, "洞和球場檔比過");
-const FR = {}; cc.courses.forEach(c => c.layouts.forEach(l => l.holes.forEach(H => { const ll = H[6] || H[5]; if (ll) FR[l.cid + "_" + H[0]] = Math.sqrt(110540 * 111320 * Math.cos(ll[0] * Math.PI / 180) / Math.abs(ll[2] * ll[6] - ll[3] * ll[5])) / 0.9144; })));
+const FR = {}; cc.courses.forEach(c => c.layouts.forEach(l => l.holes.forEach(H => { const ll = H[5]; if (ll) FR[l.cid + "_" + H[0]] = Math.sqrt(110540 * 111320 * Math.cos(ll[0] * Math.PI / 180) / Math.abs(ll[2] * ll[6] - ll[3] * ll[5])) / 0.9144; })));
 const PP = new Set(raws.flatMap(r => Object.entries(r.holes).filter(([, v]) => v.pp).map(([k]) => r.date + "|" + k)));
 const frame = got => { let n = 0; got.forEach(G => { if (!G.gps) { console.log("沒有擊球路線", G.date, G.short); bad++; return; } G.gps.holes.forEach(h => { const k = FR[h.cid + "_" + h.h], p = h.pin;
   if (!k || !p || p[0] < 0 || p[1] < 0 || p[0] > 730 || p[1] > 730) { console.log("圖框不對：旗桿不在圖裡", G.date, G.short, h.n, JSON.stringify(p)); bad++; }
@@ -74,5 +71,4 @@ cmp("phone", myRounds()); cmpRows("phone", MYR.rowsAll());
   delete mem["mi-hist"]; L.reset(); }
 /* 桿弟只留 14 天：手機上的紀錄清掉之後，存檔裡的還在 */
 mem["mi-caddie-days"] = "{}"; MYR.sync(); if (myRounds().length !== ref.length) { console.log("清掉之後場次不見了"); bad++; } else console.log("桿弟的紀錄過期清掉之後，存檔的", ref.length, "場還在");
-if (noGeo.size) console.log("注意：這份網站的 REPORT.geo 沒有這幾區的球道輪廓（在沒有 data/raw/gps 的副本建的），網頁上這幾區的「開球在不在球道」只看使用者記的球位：" + [...noGeo].join("、"));
 console.log(bad ? `不一致 ${bad} 處` : "全部一致"); process.exit(bad ? 1 : 0);
