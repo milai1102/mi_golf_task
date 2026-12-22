@@ -76,6 +76,8 @@
       for (const A of L) { if (!A.chip || gone.has(A)) continue; for (const B of L) { if (B === A || gone.has(B)) continue; const inFull = !B.chip && A.keys.hit >= B.keys.take - 0.1 && A.keys.hit <= B.keys.fin + 0.1; if (!inFull && !(B.chip && Math.abs(B.keys.hit - A.keys.hit) < C3.same2)) continue;
         const lose = inFull ? A : dist(A) > dist(B) ? A : B; gone.add(lose); const keep = lose === A ? B : A; D.swings.splice(D.swings.indexOf(lose), 1); D.rejected.push({ t: lose.keys.hit0 != null ? lose.keys.hit0 : lose.keys.hit, why: "切：和 " + keep.keys.hit.toFixed(2) + " 秒是同一桿（先空揮再打）" }); if (lose === A) break; } }
       D.swings.sort((a, b) => a.keys.hit - b.keys.hit); }
+    /* 切球：球不見的那一格（dep，秒）和那顆球的位置（db，畫面比例）跟著這一桿走，算軌跡時照這個，不再自己猜一次球什麼時候離開（2026-12-22，traj_phys.js 的 TJ.shot1） */
+    for (const S of D.swings) { const r = S.chip && H.get(S); if (!r || r.ok !== true || !(r.td > 0)) continue; S.keys.dep = r.td; if (r.box && r.WH && r.x != null) S.keys.db = [(r.x + r.box[0]) / r.WH[0], (r.y + r.box[1]) / r.WH[1]]; }
     return { out, eLog, eDrop, moved }; };
   const HITCHK = (() => {
     const memo = new Map();
@@ -91,7 +93,7 @@
       const judge = last => SWING.hitJudge(F, ts, box[2], box[3], G.x * W - box[0], G.y * H - box[1], G.h * H, { addr, last, atEnd: ts.length && ts[ts.length - 1] >= lim - 0.1, feet: [G.fx * W - box[0], G.fy * H - box[1]], cfg: SWING.CFG.hitCfg, full: !S.chip, hit: K.hit, fcfg: SWING.CFG.emptyCfg });
       if (!(await grab(grid(Math.max(0, addr - 0.1), end1)))) return { ok: null, why: "解不了" }; if (!G) return { ok: null, why: "站姿沒有腳的位置" }; if (!box) return { ok: null, why: "球位在畫面外" };
       let r = judge(), more = 0; if (r.ok !== true && r.more > end1 + 0.05 && end1 < lim) { more = Math.min(lim, r.more + 0.4); if (await grab(grid(end1 + 1 / hz, more))) r = judge(true); } else if (r.more) r = judge(true);
-      r.dec = dec; r.msD = Math.round(msD); r.n = F.length; if (more) r.ext = +(more - end1).toFixed(2); r.at = [G.fx, G.fy, G.h]; r.gn = [+G.x.toFixed(4), +G.y.toFixed(4)]; r.box = box; r.addr = addr; return r; };
+      r.dec = dec; r.msD = Math.round(msD); r.n = F.length; if (more) r.ext = +(more - end1).toFixed(2); r.at = [G.fx, G.fy, G.h]; r.gn = [+G.x.toFixed(4), +G.y.toFixed(4)]; r.box = box; r.WH = [W, H]; r.addr = addr; return r; };
     /* D＝SWING.detect 的結果（就地改）；確定沒打到球的切球移到 D.rejected。同一段影片同一桿（站姿、擊球時間一樣）算過就用上次的結果 */
     /* 站姿那一格有沒有人（2026-12-17：練習場沒人的時候，連續模式的骨架把旁邊的球籃、看板認成人，切出兩桿假的）：站姿前後 0.25 秒三格用單張模式（每一格各算各的）找人，一格都找不到才不收 */
     const pmemo = new Map(), person = async (file, S, tok) => { const a = S.keys.addr != null ? S.keys.addr : S.keys.hit - 0.8, T = [a - 0.25, a, Math.min(a + 0.25, S.keys.hit - 0.3)].filter(t => t >= 0).map(t => +t.toFixed(4)); let seen = 0, n = 0; const hs = []; try { await loadImg(); } catch (e) { return null; } ST.piUse = (ST.piUse || 0) + 1; let ok; try { ok = await decodeEach(file, T, c => { n++; const lm = lmNow(c), p = lm && ST.stand.calc.pose(lm, c.width / c.height); hs.push(lm ? (p ? +p.h.toFixed(3) : -1) : null); if (p) seen++; }, tok); } finally { ST.piUse--; } S.whoH = hs; return ok && n >= 2 ? seen > 0 : null; };
@@ -110,7 +112,9 @@
     return { run };
   })();
   /* 切球的軌跡看得出來是錯的（traj_ui.js 用；使用者 2026-12-16：看得出來錯就不給答案，什麼都不畫、不寫數字）：q＝物理曲線（p0＝量到的第一個點 [秒, x, y]），ball＝球座上的球（像素），h＝站姿高度（像素）。回傳 null＝沒看出問題。
-     球速超過 chipV、距離超過 chipYd 就不給。量到的第一個點離球多遠（q.d0，個站姿高度）只記下來：遠的方法（far）第一個點本來就在 0.6–0.8 個站姿高度，真的切球和認錯的分不開（2026-12-16 測過），chipD 預設 0＝不用 */
-  SWING.tjOdd = (q, ball, h) => { const C = Object.assign({ chipV: 30, chipYd: 75, chipD: 0 }, SWING.CFG.hitCfg || {});
-    if (q.speed > C.chipV) return { why: "球速超出切球的範圍", v: +q.speed.toFixed(1) }; if (q.carry_yd > C.chipYd) return { why: "距離超出切球的範圍", yd: Math.round(q.carry_yd) };
+     球速超過 chipV、距離超過 chipYd、起飛角超過 chipTh 就不給（起飛角 2026-12-22：測試集切球對的線最高 45°，出現過的 52–67° 全部是錯的——只看到往上那一段、跟到草皮，或一號木上桿短被當成切球）。
+     球離兩腳中間超過 chipRho 個站姿高度也不給（2026-12-22：真的切球 104 桿都在 0.46 以內，一號木上桿短、被當成切球的那一桿 0.68，數字一定是錯的）。量到的第一個點離球多遠（q.d0，個站姿高度）只記下來：遠的方法（far）第一個點本來就在 0.6–0.8 個站姿高度，真的切球和認錯的分不開（2026-12-16 測過），chipD 預設 0＝不用 */
+  SWING.tjOdd = (q, ball, h) => { const C = Object.assign({ chipV: 30, chipYd: 75, chipTh: 50, chipRho: 0.57, chipD: 0 }, SWING.CFG.hitCfg || {});
+    if (q.rho > C.chipRho) return { why: "站姿像一號木，不是切球", rho: +q.rho.toFixed(2) };
+    if (q.speed > C.chipV) return { why: "球速超出切球的範圍", v: +q.speed.toFixed(1) }; if (q.carry_yd > C.chipYd) return { why: "距離超出切球的範圍", yd: Math.round(q.carry_yd) }; if (q.elev > C.chipTh) return { why: "起飛角超出切球的範圍", th: Math.round(q.elev) };
     const P = q.p0 ? [q.p0] : q.pts && q.inl ? q.pts.filter((p, i) => q.inl[i]) : []; if (ball && h > 0 && P.length) { const d = Math.hypot(P[0][1] - ball[0], P[0][2] - ball[1]) / h; q.d0 = +d.toFixed(2); q.t0p = +P[0][0].toFixed(2); if (C.chipD && d > C.chipD) return { why: "線沒有從球出發", d: +d.toFixed(2) }; } return null; };

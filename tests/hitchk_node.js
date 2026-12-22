@@ -37,10 +37,13 @@ ok("切球：擊球 1 秒以後才不見（撥球）", SWING.hitJudge(...(() => 
   const D6 = e6([T6(285, 237, 50, "一直在"), T6(340, 280, 44, "ok")]); await SWING.hitPost(D6.D, D6.jg, { dur: 60 }); ok("墊子上的亮點比球亮、打完還在 → 第 1 桿留著", D6.D.swings.length, 2);
   const D7 = e6([T6(285, 237, 50, "ok")]); await SWING.hitPost(D7.D, D7.jg, { dur: 60 }); ok("亮的那一顆後面那一桿才被打走（真的空揮）→ 拿掉", D7.D.swings.length, 1);
   const D8 = e6([T6(320, 300, 50, "一直在"), T6(340, 280, 44, "ok")]); await SWING.hitPost(D8.D, D8.jg, { dur: 60 }); ok("後面那一桿的亮點不在同一個位置 → 照舊拿掉", D8.D.swings.length, 1);
+  /* 切球：球不見的那一格和球的位置跟著這一桿走（keys.dep、keys.db），算軌跡用它，不再自己猜（2026-12-22） */
+  const cs = { chip: true, t0: 8, t1: 12, keys: { addr: 9.2, take: 9.5, top: 9.9, hit: 10, fin: 10.5 } }, D9 = { swings: [cs], rejected: [] }; await SWING.hitPost(D9, () => ({ ok: true, td: 10.07, c: 110, at, x: 200, y: 250, box: [300, 1400, 600, 480], WH: [1080, 1920], tries: [] }), { dur: 20 }); ok("切球：keys.dep、keys.db", [cs.keys.dep, +(cs.keys.db[0] * 1080).toFixed(0), +(cs.keys.db[1] * 1920).toFixed(0), cs.keys.hit].join(","), "10.07,500,1650,10");
   console.log(bad ? `${bad} 項不對` : "全部對"); process.exit(bad ? 1 : 0); })();
 const q = (v, yd, d) => ({ speed: v, carry_yd: yd, pts: [[0.05, 100 + d * 500, 100]], inl: [1] });
 ok("軌跡：正常的切球", SWING.tjOdd(q(15, 25, 0.1), [100, 100], 500), null);
 ok("軌跡：球速 68 m/s", !!SWING.tjOdd(q(68, 239, 0.1), [100, 100], 500), true);
 ok("軌跡：90 碼", !!SWING.tjOdd(q(28, 90, 0.1), [100, 100], 500), true);
+ok("軌跡：切球起飛角 59°（只看到往上那一段）", !!SWING.tjOdd(Object.assign(q(8, 6, 0.1), { elev: 59 }), [100, 100], 500), true); ok("軌跡：站姿像一號木的「切球」（球離腳 0.68 個站姿高度）", !!SWING.tjOdd(Object.assign(q(12, 16, 0.1), { rho: 0.68 }), [100, 100], 500), true); ok("軌跡：球離腳 0.46", SWING.tjOdd(Object.assign(q(14, 22, 0.1), { rho: 0.46 }), [100, 100], 500), null); ok("軌跡：切球起飛角 45°", SWING.tjOdd(Object.assign(q(14, 22, 0.1), { elev: 45 }), [100, 100], 500), null);
 ok("軌跡：第一個點離球 0.8 個站姿高度（預設不用）", SWING.tjOdd(q(15, 25, 0.8), [100, 100], 500), null);
 SWING.CFG.hitCfg = { chipD: 0.6 }; ok("軌跡：chipD 0.6 時第一個點離球 0.8", !!SWING.tjOdd(q(15, 25, 0.8), [100, 100], 500), true); SWING.CFG.hitCfg = null;

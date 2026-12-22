@@ -22,11 +22,12 @@ const one = (f, S, samples, dur, W, H) => { const K = S.keys, addr = K.addr != n
   const box = [x0, y0, x1 - x0, y1 - y0], A = Math.max(0, addr - 0.1), B = Math.min(lim, end1 + 2.5), fr = frames(f, box, A, B), pick = t => { let k = -1; for (let i = 0; i < fr.pts.length; i++) if (fr.pts[i] <= t + 1e-6) k = i; return k; };
   const build = e => { const F = [], ts = []; for (let t = A; t <= e + 1e-6; t += 1 / hz) { const k = pick(+t.toFixed(4)); if (k >= 0) { F.push(fr.F[k]); ts.push(+t.toFixed(4)); } } return { F, ts }; };
   let q = build(end1); const jd = (q, last) => SWING.hitJudge(q.F, q.ts, box[2], box[3], G.x * W - box[0], G.y * H - box[1], G.h * H, { addr, last, atEnd: q.ts.length && q.ts[q.ts.length - 1] >= lim - 0.1, feet: [G.fx * W - box[0], G.fy * H - box[1]], cfg: SWING.CFG.hitCfg, full: !S.chip, hit: K.hit, fcfg: SWING.CFG.emptyCfg });
-  let r = jd(q); if (r.ok !== true && r.more > end1 + 0.05 && end1 < lim) { q = build(Math.min(lim, r.more + 0.4)); r = jd(q, true); } else if (r.more) r = jd(q, true); r.at = [G.fx, G.fy, G.h]; r.addr = addr; return r; };
-const T = JSON.parse(fs.readFileSync(R + "data/swing/truth/swings.json")), C = JSON.parse(fs.readFileSync(R + "data/swing/truth/counts.json")), dir = process.argv[2], only = arg("--only");
+  let r = jd(q); if (r.ok !== true && r.more > end1 + 0.05 && end1 < lim) { q = build(Math.min(lim, r.more + 0.4)); r = jd(q, true); } else if (r.more) r = jd(q, true); r.at = [G.fx, G.fy, G.h]; r.box = box; r.WH = [W, H]; r.addr = addr; return r; };
+const TR = process.env.TRUTH || R + "data/swing/truth/"; /* ACC、TRUTH：測試影片、答案放別的地方時指定（worktree 裡沒有 data/swing） */
+const T = JSON.parse(fs.readFileSync(TR + "swings.json")), C = JSON.parse(fs.readFileSync(TR + "counts.json")), dir = process.argv[2], only = arg("--only");
 let tot = 0, got = 0, cut = 0;
 (async () => { for (const fn of fs.readdirSync(dir).filter(f => f.endsWith(".json")).sort()) { if (only && !fn.includes(only)) continue;
-  const d = JSON.parse(fs.readFileSync(dir + "/" + fn)); if (!d.samples) continue; const key = d.club + "/" + d.video.replace(/\.[^.]+$/, ""), c = C[key]; if (!c || c.drop) continue; const vf = R + "data/swing/.acc/" + d.club + "/" + d.video; const [W, H] = dims(vf), tr = T[key] || {};
+  const d = JSON.parse(fs.readFileSync(dir + "/" + fn)); if (!d.samples) continue; const key = d.club + "/" + d.video.replace(/\.[^.]+$/, ""), c = C[key]; if (!c || c.drop) continue; const vf = (process.env.ACC || R + "data/swing/.acc/") + d.club + "/" + d.video; const [W, H] = dims(vf), tr = T[key] || {};
   let D = SWING.detect(d.samples, d.dur); if (!D.swings.length) { const D2 = SWING.detect(d.samples, d.dur, { relax: true }); if (D2.swings.length) D = D2; }
   const memo = new Map(), jg = S => { if (!memo.has(S)) memo.set(S, one(vf, S, d.samples, d.dur, W, H)); return memo.get(S); }, lines = [];
   /* 和 hitchk.js 的 HITCHK.run 同一個順序：空揮 → 切球；判斷之後的取捨照 SWING.hitPost（有的話） */
