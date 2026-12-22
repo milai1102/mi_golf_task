@@ -137,6 +137,10 @@
     if ((prior && prior.kind === "chip" && q.carry_yd > 75) || (q.method === "far" && q.elev < 5)) q.trust = "none";
     const P = q.pts.filter((p, i) => q.inl[i]); let it = 0; P.forEach((p, i) => { if (p[2] < P[it][2]) it = i; }); const apex = it < P.length - 3 && P[P.length - 1][2] - P[it][2] > 4 * (S || 1); q.grade = apex || q.tlast >= 0.8 ? "A" : "B"; q.seen = q.tlast; return q;
   };
+  /* 一看就知道跟錯東西的線，整條不要（2026-12-22，docs/2026-12/2026-12-22_整組迴歸與錯的線.md；使用者 2026-12-08：不如不要顯示）。只看「初速固定在球桿常態」（vfix）的線，回傳原因或空字串：
+     1. 讓初速自己配，配出來不到常態的一半（oddV）：這幾個點根本不是全揮桿的球（切球噴起來的草皮），硬套全揮的初速會寫出一百多碼。測試集裡真的球最低 0.67
+     2. 只追到不到 oddT 秒，而且方向（8° 當一個標準差）和起飛角（球桿常態 ± sth）合起來離常態超過 oddS 個標準差：一個怪還可能，兩個一起怪就是把手臂、球桿的點串起來了。追不到半秒的真的球最高 2.8 */
+  TJ.oddLine = (q, prior) => { if (!q || !q.vfix || q.launch || q.method !== "far" || !prior || prior.kind !== "full") return ""; const C = { oddV: 0.5, oddT: 0.5, oddS: 4 }; if (q.vfree > 0 && q.vfree < C.oddV * q.speed) return "初速差太多"; return q.tlast < C.oddT && Math.hypot((q.elev - prior.th[0]) / prior.th[1], q.azim / 8) > C.oddS ? "方向和起飛角都不像" : ""; };
   /* 一桿從頭到尾。a：G（灰階畫格）、ts（相對擊球的秒）、W、H、ball、h（站姿高度）、feet（兩腳的 x，算站多遠）、pose、bg（RGBA，找地平線）、zoom */
   TJ.run = a => {
     const out = { ms: {} }, t0 = Date.now(); if (!a.ball && a.guess && a.h && TJ.teeFind) { const tf = out.tee = TJ.teeFind(a.G, a.ts, a.W, a.H, a.guess, a.h, a.alt); if (tf) a = Object.assign({}, a, { ball: tf.ball, teeQ: tf.q }); out.ms.tee = Date.now() - t0; }
@@ -151,7 +155,7 @@
     if (a.far !== false && !(sky0 == null && gr == null && cands.length && cands[0].found && a.both !== true)) { const t1 = Date.now(), f = out.far = TJ.far(a.G, a.ts, a.W, a.H, a.ball, a.h, a.pose, a.opt); out.ms.far = Date.now() - t1; if (f.found) { const q = TJ.physOf("far", f, env); if (q && !q.err) cands.push(q); } }
     /* 近的大球量得到出手時間和大小，配得上就用它；除非遠的那條追了很久（戶外的切球，球一直看得到） */
     let best = null; cands.forEach(q => { if (!best || (q.found ? 1 : 0) > (best.found ? 1 : 0) || (q.found === best.found && q.nin > best.nin)) best = q; }); const nq = cands.find(q => q.method === "near" && q.found), fq = cands.find(q => q.method === "far" && q.found); if (nq && !(fq && fq.tlast >= 0.8)) best = nq;
-    if (best && best.found) { TJ.trust(best, prior, (out.far && out.far.S) || 1); out.phys = best; } else out.cand = best;
+    if (best && best.found) { TJ.trust(best, prior, (out.far && out.far.S) || 1); const od = TJ.oddLine(best, prior); if (od) { out.cand = best; out.odd = od; } else out.phys = best; } else out.cand = best;
     /* 全揮桿、上面都沒有線：看出手那幾格（traj_launch.js） */ if (!out.phys && !a.chip && prior && prior.kind === "full" && TJ.launch) { const t1 = Date.now(), l = out.launch = TJ.launch(a, env); out.ms.launch = Date.now() - t1; if (l.phys && l.phys.found) { TJ.trust(l.phys, prior, Math.max(a.H, a.W) / 1280); if (l.phys.trust !== "none" && Math.abs(l.phys.azim) <= 15) out.phys = l.phys; else l.why = "不合理"; } else if (l.ok && !l.why) l.why = "配不上"; }
     out.ms.all = Date.now() - t0; return out;
   };
@@ -169,6 +173,6 @@
     out.go = !!(r.far && r.far.found && r.far.t1 > ts[ts.length - 1] - 0.3 && (!r.phys || r.phys.method === "far")); return out;
   };
   /* 第二段：後面的畫格解出來之後，遠的那條接著追、重新配 */
-  TJ.shot2 = (r, G, ts, W, H) => { if (!(r.far && r.far.found)) return r; const f = TJ.farFinish(r.far, G, ts, W, H), q = f.found && TJ.physOf("far", f, { G, ts, W, H, zoom: r.zoom, ball: r.ball, sky: r.sky, hzK: r.hz && r.hz.k, prior: r.prior, pri: r.pri }); if (q && !q.err && q.found) { TJ.trust(q, r.prior, f.S); r.phys = q; } return r; };
+  TJ.shot2 = (r, G, ts, W, H) => { if (!(r.far && r.far.found)) return r; const f = TJ.farFinish(r.far, G, ts, W, H), q = f.found && TJ.physOf("far", f, { G, ts, W, H, zoom: r.zoom, ball: r.ball, sky: r.sky, hzK: r.hz && r.hz.k, prior: r.prior, pri: r.pri }); if (q && !q.err && q.found) { TJ.trust(q, r.prior, f.S); const od = TJ.oddLine(q, r.prior); if (od) { r.odd = od; if (r.phys && !r.phys.launch) r.phys = null; r.cand = q; } else { r.phys = q; r.odd = ""; } } return r; };
 });
 SWING.tjMods[SWING.tjMods.length - 1]();

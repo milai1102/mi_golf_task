@@ -32,6 +32,11 @@ ok("切球：擊球 1 秒以後才不見（撥球）", SWING.hitJudge(...(() => 
   const D3 = { swings: [mf(7), mf(14), mf(21)], rejected: [] }; await SWING.hitPost(D3, S => ({ ok: false, why: "一直在", stay: 1, sure: 1, c: 72, at }), { dur: 25 }); ok("只有空揮的影片（三桿都確定空揮）→ 0 桿", D3.swings.length, 0);
   const D4 = { swings: [mf(7), mf(14), mf(21)], rejected: [] }; await SWING.hitPost(D4, S => S.keys.hit === 14 ? { ok: true, td: 14, at } : { ok: false, why: "一直在", stay: 1, sure: S.keys.hit === 7 ? 1 : 0, c: S.keys.hit === 7 ? 72 : 45, at }, { dur: 25 }); ok("確定空揮拿掉、打到的留著、後面沒有確認的不確定那一桿留著", D4.swings.map(S => S.keys.hit).join(","), "14,21");
   const D5 = { swings: [mf(7), mf(50)], rejected: [] }; await SWING.hitPost(D5, S => ({ ok: false, why: "一直在", stay: 1, sure: 0, c: 50, at }), { dur: 60 }); ok("不確定的空揮、後面沒有打到的 → 都留著", D5.swings.length, 2);
+  /* 墊子上不會動的亮點（2026-12-22，1658 第 1 桿）：亮點 a（51）、球 b（33，擊球時不見）；後面那一桿打到球之後亮點還在 → 第 1 桿是打到、留著。亮點換成腳前真的球（後面那一桿它才不見）→ 還是空揮 */
+  const T6 = (x, y, c, why) => ({ x, y, c, why, s: [] }), box = [100, 100, 400, 400], e6 = second => ({ D: { swings: [mf(20), mf(45)], rejected: [] }, jg: S => S.keys.hit === 20 ? { ok: false, why: "一直在", stay: 1, sure: 0, c: 51, hb: 700, box, at, tries: [T6(288, 236, 51, "一直在"), T6(350, 279, 33, "ok")] } : { ok: true, td: 45, c: 44, hb: 700, box: [103, 100, 400, 400], at, tries: second } });
+  const D6 = e6([T6(285, 237, 50, "一直在"), T6(340, 280, 44, "ok")]); await SWING.hitPost(D6.D, D6.jg, { dur: 60 }); ok("墊子上的亮點比球亮、打完還在 → 第 1 桿留著", D6.D.swings.length, 2);
+  const D7 = e6([T6(285, 237, 50, "ok")]); await SWING.hitPost(D7.D, D7.jg, { dur: 60 }); ok("亮的那一顆後面那一桿才被打走（真的空揮）→ 拿掉", D7.D.swings.length, 1);
+  const D8 = e6([T6(320, 300, 50, "一直在"), T6(340, 280, 44, "ok")]); await SWING.hitPost(D8.D, D8.jg, { dur: 60 }); ok("後面那一桿的亮點不在同一個位置 → 照舊拿掉", D8.D.swings.length, 1);
   console.log(bad ? `${bad} 項不對` : "全部對"); process.exit(bad ? 1 : 0); })();
 const q = (v, yd, d) => ({ speed: v, carry_yd: yd, pts: [[0.05, 100 + d * 500, 100]], inl: [1] });
 ok("軌跡：正常的切球", SWING.tjOdd(q(15, 25, 0.1), [100, 100], 500), null);
