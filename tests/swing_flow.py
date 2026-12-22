@@ -82,7 +82,7 @@ async def main():
         cards = await pg.evaluate("()=>[...document.querySelectorAll('.sw-lcard')].map(c=>{const r=c.getBoundingClientRect();return {img:!!c.querySelector('img'),tag:c.querySelector('em').textContent,tx:c.querySelector('.sw-ltx').textContent,fit:r.left>=0&&r.right<=innerWidth+1&&c.querySelector('.sw-ltx').scrollWidth<=c.clientWidth+1}})")
         check("兩張卡片：縮圖、時間、幾桿、「未存」，沒有超出畫面", len(cards) == 2 and all(x["img"] and x["tag"] == "未存" and re.search(r"\d\d:\d\d", x["tx"]) and "桿" in x["tx"] and x["fit"] for x in cards), cards)
         info = await pg.locator(".sw-lhd>b").text_content(); rule = await pg.locator(".sw-lib .sw-lfoot").text_content(); top = await pg.locator(".sw-lhd .sw-lrule").is_visible(); low = await pg.evaluate("()=>{const f=document.querySelector('.sw-lfoot').getBoundingClientRect(),c=[...document.querySelectorAll('.sw-lcard')].pop().getBoundingClientRect();return f.top>=c.bottom}"); bk = await pg.locator(".sw-lback").get_attribute("aria-label"); one = await pg.evaluate("()=>{const b=document.querySelector('.sw-lhd>b').getBoundingClientRect(),s=document.querySelector('.sw-lhd .sw-lsel').getBoundingClientRect();return b.height<40&&b.right<=s.left+0.5}")
-        check("最上面：標題「暫存區（2 段・N MB）」一行、不壓到「選取」；紅字「存到相簿的 3 天後刪除」在卡片最下面、上面沒有紅字；返回寫「相機」", info.startswith("暫存區（2 段・") and "MB" in info and rule == "存到相簿的 3 天後刪除" and low and not top and one and not await pg.locator(".sw-linfo").count() and bk == "回相機", (info, rule, low, top, one, bk)); await pg.screenshot(path=O + "lib.png")
+        check("最上面：標題「暫存區（2 段・N MB）」一行、不壓到「選取」；紅字「存到相簿的 7 天後刪除」在卡片最下面、上面沒有紅字；返回寫「相機」", info.startswith("暫存區（2 段・") and "MB" in info and rule == "存到相簿的 7 天後刪除" and low and not top and one and not await pg.locator(".sw-linfo").count() and bk == "回相機", (info, rule, low, top, one, bk)); await pg.screenshot(path=O + "lib.png")
         # 點卡片 → 回看
         await pg.locator(".sw-lcard").last.click(); await pg.locator(".sw-acts").wait_for(timeout=120000); await pg.wait_for_timeout(800)
         rv = await pg.evaluate("()=>({n:window.__swing.items.filter(x=>!x.whole).length,nav:[...document.querySelectorAll('.sw-rnav button')].filter(b=>b.style.display!=='none').map(b=>b.textContent),acts:[...document.querySelectorAll('.sw-acts button')].filter(b=>b.style.display!=='none').map(b=>b.textContent),lib:window.__swing.libCur!=null,log:window.__swing.log||[]})")
@@ -128,9 +128,10 @@ async def main():
         await pg.locator(".sw-lsel").click(); await pg.locator(".sw-lcard").first.click(); await pg.wait_for_timeout(200); await pg.screenshot(path=O + "lib_sel.png")
         await pg.locator(".sw-ldl").click(); await pg.wait_for_timeout(200); sure = await pg.locator(".sw-ldl").text_content(); await pg.locator(".sw-ldl").click(); await pg.wait_for_timeout(600)
         check("選取後刪除要按兩下；刪掉一段剩一張", "確定刪除" in sure and await pg.locator(".sw-lcard").count() == 1, sure)
-        # 存過相簿、超過 3 天的自動清掉；沒存過的不清
-        await pg.evaluate("async()=>{const L=window.__swing.lib,a=await L.list();await L.patch(a[0].id,{saved:Date.now()-4*864e5})}"); await pg.locator(".sw-lback").click(); await pg.wait_for_timeout(300); await pg.locator(".sw-plib").click(); await pg.wait_for_timeout(800)
-        check("存到相簿超過 3 天：網頁這一份自動清掉", await pg.locator(".sw-lcard").count() == 0 and await pg.locator(".sw-lnone").count() == 1); await pg.screenshot(path=O + "lib_empty.png")
+        # 存過相簿、超過 7 天的自動清掉（6 天的還在）；沒存過的不清
+        keep = await pg.evaluate("async()=>{const L=window.__swing.lib,a=await L.list();await L.patch(a[0].id,{saved:Date.now()-6*864e5});return (await L.list()).some(x=>x.id===a[0].id)}"); check("存到相簿 6 天：還在", keep)
+        await pg.evaluate("async()=>{const L=window.__swing.lib,a=await L.list();await L.patch(a[0].id,{saved:Date.now()-8*864e5})}"); await pg.locator(".sw-lback").click(); await pg.wait_for_timeout(300); await pg.locator(".sw-plib").click(); await pg.wait_for_timeout(800)
+        check("存到相簿超過 7 天：網頁這一份自動清掉", await pg.locator(".sw-lcard").count() == 0 and await pg.locator(".sw-lnone").count() == 1); await pg.screenshot(path=O + "lib_empty.png")
         # 錄影中網頁被關掉（重新載入）：錄影保險自己放進影片庫，有縮圖、有幾桿，進瀏覽、回看是「返回」
         await pg.locator(".sw-lback").click(); await pg.wait_for_timeout(300); await pg.locator(".sw-pcam").click(); await pg.locator(".sw-rec:not([disabled])").wait_for(timeout=20000); await pg.wait_for_timeout(1500)
         await pg.locator(".sw-rec").click(); await pg.wait_for_timeout(12000); await pg.reload(); await pg.wait_for_timeout(500)
