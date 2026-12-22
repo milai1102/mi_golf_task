@@ -65,11 +65,11 @@ async def author(ctx):
     await ctx.add_init_script("(()=>{try{localStorage.setItem('mi-av',%s);localStorage.setItem('mi-av-data',%s)}catch(e){}})()" % (json.dumps(flag), json.dumps(txt)))
 
 async def mode(pg):
-    """現在是哪一種（2026-12-22 起寫在地圖左上角那一格，和定位燈同一格）：上場記錄＝定位燈，回「上場記錄」；其他回那一格的字（「規劃」「規劃 12/25」「補登 12/18」「12/18」）"""
-    return await pg.evaluate("()=>{const e=document.querySelector('.cad-here');return e.dataset.m==='live'?'上場記錄':e.querySelector('span').firstChild.textContent}")
+    """現在是哪一種（第一列最左邊的模式鍵，2026-12-22）：上場回「上場記錄」；其他回模式鍵的兩個字＋地圖左上角那一格的日期（「規劃」「規劃 12/25」「補登 12/18」「過去 12/18」）"""
+    return await pg.evaluate("()=>(b=>{const e=document.querySelector('.cad-here'),d=e.hidden?'':[...e.querySelector('span').childNodes].filter(x=>x.nodeType===3).map(x=>x.data).join('');return b.dataset.m==='live'?'上場記錄':(b.querySelector('.nm').textContent+' '+d).trim()})(document.querySelector('.cad-mode'))")
 
 async def open_course(pg):
-    """選球場（從「這一場要做什麼？」的「換球場 ›」打開；面板＝點第一列左邊的球場名；點一座就回到面板，哪一座 18 洞、前九後九都在第一列右邊選）：
+    """選球場（從「這一場要做什麼？」的「換球場 ›」打開；面板＝點第一列最左邊的模式鍵；點一座就回到面板，哪一座 18 洞、前九後九都在第一列右邊選）：
     開模式面板 → 選到的那一項的「換球場 ›」（過去的比賽沒有，先換到上場記錄）"""
     await pg.click(".cad-mode"); await pg.wait_for_timeout(250)
     if await pg.locator(".cad-sheet .md-sub:not([hidden]) .md-crow").count() == 0:

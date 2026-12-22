@@ -30,7 +30,7 @@ async def main():
         before = await snap()
         check("從成績打開：沒有「‹ 成績」", await pg.evaluate("()=>!document.querySelector('.cad-back, .cad-subrow')"))
         md = f"{int(d5[5:7])}/{int(d5[8:])}"
-        check("從成績打開＝過去的比賽：地圖左上角「M/D」", (await __import__("cadlib").mode(pg)).strip() == f"{md}", await __import__("cadlib").mode(pg))
+        check("從成績打開＝過去的比賽：地圖左上角「M/D」", (await __import__("cadlib").mode(pg)).strip() == f"過去 {md}", await __import__("cadlib").mode(pg))
         await pg.click(".cad-mode"); await pg.wait_for_selector(".cad-sheet .md-pick"); await pg.wait_for_timeout(300); await pg.screenshot(path=O + "panel.png")
         check("預選「過去的比賽」、清單選到這一場", await pg.evaluate("(md)=>{const o=document.querySelector('.cad-sheet .md-pick.on');const r=document.querySelector('.cad-sheet .md-prow.on');return o&&o.dataset.k==='past'&&r&&r.querySelector('.pd').textContent===md}", md))
         t = (await pg.inner_text(".cad-sheet .md-rdel .rst")).strip(); check("過去的比賽：有「🗑 刪除這一場（M/D 楊梅）」", t == f"🗑 刪除這一場（{md} 楊梅）", t)
@@ -67,7 +67,7 @@ async def main():
         check("清單只剩另一場、還沒選就沒有刪除鍵", pr == [md8] and not await pg.evaluate(vis), pr); await pg.click(".cad-sheet .finbar .cxl")
         # 補登一場（從桿弟自己補登，|||add）：沒有刪除鍵
         await pg.goto(BASE + "caddie.html#open=" + d8 + "|楊梅|||add"); await pg.reload(); await pg.wait_for_selector(".cad-course"); await pg.wait_for_timeout(2500)
-        check("補登的一天：地圖左上角「補登 M/D」", (await __import__("cadlib").mode(pg)).strip() == f"補登 {md8}", await __import__("cadlib").mode(pg))
+        check("補登的一天：「補登 M/D」", (await __import__("cadlib").mode(pg)).strip() == f"補登 {md8}", await __import__("cadlib").mode(pg))
         await pg.click(".cad-mode"); await pg.wait_for_selector(".cad-sheet .md-pick"); await pg.wait_for_timeout(200)
         check("補登的一天：預選補登、沒有刪除鍵", await pg.evaluate("()=>document.querySelector('.cad-sheet .md-pick.on').dataset.k==='add'") and not await pg.evaluate(vis)); await pg.click(".cad-sheet .finbar .cxl")
         await pg.goto(BASE + "index.html"); await pg.wait_for_selector('#rounds .rlist .rcard'); await pg.wait_for_timeout(500)
@@ -85,7 +85,7 @@ async def main():
         href = href or await pg.get_attribute(".rgo", "href")
         await pg.goto(BASE + href); await pg.wait_for_selector(".cad-course"); await pg.wait_for_timeout(2500)
         await pg.click(".cad-mode"); await pg.wait_for_selector(".cad-sheet .finbar"); await pg.wait_for_timeout(200)
-        check("看作者的資料：從成績打開也是「M/D」", (await __import__("cadlib").mode(pg)).strip().startswith("12/"), await __import__("cadlib").mode(pg))
+        check("看作者的資料：從成績打開也是「M/D」", (await __import__("cadlib").mode(pg)).strip().startswith("過去 12/"), await __import__("cadlib").mode(pg))
         await pg.click(".cad-sheet .md-pick[data-k=past]"); await pg.wait_for_timeout(150)
         check("看作者的資料：過去的比賽列作者的場次、沒有刪除鍵", await pg.locator(".cad-sheet .md-prow").count() > 3 and not await pg.evaluate(vis)); await pg.screenshot(path=O + "av.png")
         errs_all += errs; await ctx.close(); await b.close()
