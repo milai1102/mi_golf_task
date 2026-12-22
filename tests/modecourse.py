@@ -33,7 +33,7 @@ async def main():
         check("面板：上場記錄下面「① 球場」＋換球場", st == ["live", "① 球場", True], st)
         await pg.screenshot(path=O + "live.png")
         # 上場前規劃：「① 去哪一座？」「② 哪一天？」月曆
-        await pg.click(".cad-sheet .md-pick[data-k=view]"); await pg.wait_for_timeout(200)
+        await pg.click(".cad-sheet .md-pick[data-k=view]"); await pg.wait_for_timeout(200); await pg.click(".cad-sheet .rs-pick .rs-dd"); await pg.wait_for_timeout(100); 
         st = await pg.evaluate("()=>{const s=document.querySelector('.cad-sheet .md-sub:not([hidden])');return [...s.querySelectorAll('.md-st')].map(e=>e.textContent).concat([s.querySelectorAll('.rc-d').length>27,!s.querySelector('input'),s.querySelector('.rc-d.td')&&s.querySelector('.rc-d.td').dataset.d])}")
         today = datetime.date.today().isoformat()
         check("上場前規劃：① 去哪一座？② 哪一天？月曆、沒有日期輸入、今天有框", st[:2] == ["① 去哪一座？", "② 哪一天？"] and st[2] and st[3] and st[4] == today, st)
@@ -49,10 +49,10 @@ async def main():
         r = await pg.evaluate(ROW)
         check("點第一：回到面板、上場前規劃、列上寫第一", st == ["view"] and r and r.startswith("第一"), (st, r))
         # 選一天（下個月）→ 換球場取消 → 日期還在
-        await pg.click(".cad-sheet .md-sub:not([hidden]) .rc-nv >> nth=1"); await pg.wait_for_timeout(100)
+        await pg.click(".cad-sheet .rs-pick .rs-dd"); await pg.wait_for_timeout(100); await pg.click(".cad-sheet .md-sub:not([hidden]) .rc-nv >> nth=1"); await pg.wait_for_timeout(100)
         dsel = await pg.evaluate("()=>{const b=[...document.querySelectorAll('.cad-sheet .md-sub:not([hidden]) .rc-d')].find(b=>!b.disabled&&b.dataset.d.endsWith('-15'));b.click();return b.dataset.d}"); await pg.wait_for_timeout(100)
         await pg.click(".cad-sheet .md-sub:not([hidden]) .md-crow"); await pg.wait_for_timeout(300); await pg.click(".cad-sheet .bksq"); await pg.wait_for_timeout(300)
-        on = await pg.evaluate("()=>{const b=document.querySelector('.cad-sheet .md-sub:not([hidden]) .rc-d.on');return b&&b.dataset.d}")
+        on = await pg.evaluate("()=>{const b=document.querySelector('.cad-sheet .rs-pick .rs-dd.on');return b&&b.dataset.d}")
         check("選球場按返回：回到面板、選的那一天還在", on == dsel and (await pg.evaluate(ROW)).startswith("第一"), (on, dsel))
         await pg.screenshot(path=O + "view.png")
         # 面板取消：整個還原（揚昇、上場記錄、行事曆沒加）
@@ -63,7 +63,7 @@ async def main():
         await pg.click(".cad-mode"); await pg.wait_for_timeout(300); await pg.click(".cad-sheet .md-pick[data-k=view]"); await pg.wait_for_timeout(200)
         await pg.click(".cad-sheet .md-sub:not([hidden]) .md-crow"); await pg.wait_for_timeout(600)
         await pg.fill(".cpk-q", "第一"); await pg.wait_for_timeout(400); await pg.locator(".cpk-list .cpk-row", has_text="第一").first.click(); await pg.wait_for_timeout(600)
-        await pg.click(".cad-sheet .md-sub:not([hidden]) .rc-nv >> nth=1"); await pg.wait_for_timeout(100)
+        await pg.click(".cad-sheet .rs-pick .rs-dd"); await pg.wait_for_timeout(100); await pg.click(".cad-sheet .md-sub:not([hidden]) .rc-nv >> nth=1"); await pg.wait_for_timeout(100)
         await pg.evaluate("d=>document.querySelector(`.cad-sheet .md-sub:not([hidden]) .rc-d[data-d=\"${d}\"]`).click()", dsel); await pg.wait_for_timeout(100)
         await pg.click(".cad-sheet .finbar .ok"); await pg.wait_for_timeout(800)
         c2 = await pg.evaluate(CRS); m2 = (await pg.inner_text(".cad-mode")).split(); sc = await pg.evaluate("()=>JSON.parse(localStorage.getItem('mi-caddie-sched')||'[]').map(e=>[e.c,e.d])")
@@ -72,7 +72,7 @@ async def main():
         await pg.screenshot(path=O + "top.png", clip={"x": 0, "y": 0, "width": W, "height": 260})
         # 再開：規劃預選、藍點在那一天；切到上場記錄 → 列上預選 GPS 的揚昇；切回規劃 → 第一
         await pg.click(".cad-mode"); await pg.wait_for_timeout(300)
-        r0 = await pg.evaluate(ROW); dot = await pg.evaluate("d=>!!document.querySelector(`.cad-sheet .md-sub:not([hidden]) .rc-d[data-d=\"${d}\"] .rc-dot`)", dsel)
+        await pg.click(".cad-sheet .rs-pick .rs-dd"); await pg.wait_for_timeout(100); r0 = await pg.evaluate(ROW); dot = await pg.evaluate("d=>!!document.querySelector(`.cad-sheet .md-sub:not([hidden]) .rc-d[data-d=\"${d}\"] .rc-dot`)", dsel)
         check("再開：上場前規劃、第一、那一天有藍點", r0.startswith("第一") and dot, (r0, dot))
         await pg.click(".cad-sheet .md-pick[data-k=live]"); await pg.wait_for_timeout(500)
         r1 = await pg.evaluate(ROW); check("切到上場記錄：預選 GPS 所在的揚昇", r1 and r1.startswith("揚昇"), r1)

@@ -7,17 +7,18 @@ import asyncio, datetime, json, os, sys
 from playwright.async_api import async_playwright
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 SCH = sys.argv[1] if len(sys.argv) > 1 else 'light'; W = int(sys.argv[2]) if len(sys.argv) > 2 else 393
-os.environ.setdefault("FLOW_URL", os.environ.get("SCHED_URL", "http://localhost:8765/reports/"))
+os.environ.setdefault("FLOW_URL", os.environ.get("SCHED_URL", os.environ.get("CAD_BASE", "http://localhost:8765") + "/reports/"))
 sys.argv = sys.argv[:1] + [SCH, str(W)]
 import flow
-BASE = os.environ.get("SCHED_URL", "http://localhost:8765/reports/")
+BASE = os.environ.get("SCHED_URL", os.environ.get("CAD_BASE", "http://localhost:8765") + "/reports/")
 OUTD = os.environ.get("SCHED_OUT", "/tmp/golf_tests"); os.makedirs(OUTD, exist_ok=True); O = f"{OUTD}/sched_{SCH}{W}_"; ok = []
 def check(name, cond, extra=""):
     ok.append(bool(cond)); print(("OK  " if cond else "BAD ") + name, "" if cond else extra)
 fut = lambda n: (datetime.date.today() + datetime.timedelta(days=n)).isoformat()
 md = lambda d: f"{int(d[5:7])}/{int(d[8:])}"
 async def calpick(pg, d):
-    """月曆（cal.js）：翻到那個月、點那一天"""
+    """月曆（cal.js）：上場前規劃先點「指定日期」展開（2026-12-22），翻到那個月、點那一天"""
+    if await pg.locator(".cad-sheet .rs-pick .rs-dd").is_visible() and not await pg.locator(".cad-sheet .md-sub:not([hidden]) .rc").count(): await pg.click(".cad-sheet .rs-pick .rs-dd"); await pg.wait_for_timeout(80)
     for _ in range(14):
         if await pg.locator(f'.cad-sheet .md-sub:not([hidden]) .rc-d[data-d="{d}"]').count(): break
         await pg.click(".cad-sheet .md-sub:not([hidden]) .rc-nv >> nth=1"); await pg.wait_for_timeout(60)
@@ -62,12 +63,13 @@ async def main():
         await pg.screenshot(path=O + "cad.png")
         # 面板：上場前規劃選到、「哪一天去打？」預選這一天、「從行事曆拿掉」
         await pg.click(".cad-mode"); await pg.wait_for_selector(".cad-sheet .rs-pick"); await pg.wait_for_timeout(300)
+        nc = await pg.locator(".cad-sheet .rs-pick .rc").count(); wd = await pg.evaluate("()=>[...document.querySelectorAll('.cad-sheet .rs-pick .rs-nd .md-d')].map(e=>Math.round(e.getBoundingClientRect().width))"); await pg.screenshot(path=O + "panel0.png"); await pg.click(".cad-sheet .rs-pick .rs-dd"); await pg.wait_for_timeout(100)
         g = await pg.evaluate("()=>{const p=document.querySelector('.cad-sheet .rs-pick'),v=document.querySelector('.cad-sheet .md-pick[data-k=view]');const w=v.nextElementSibling;return [document.querySelector('.cad-sheet .md-pick.on').dataset.k,!p.hidden,w&&w.classList.contains('md-sub')&&w.contains(p)&&!w.hidden,[...p.querySelectorAll('.md-d')].map(e=>e.textContent),(p.querySelector('.rc-d.on')||{dataset:{}}).dataset.d,!!p.querySelector('.rs-rml'),[...w.querySelectorAll('.md-st')].map(e=>e.textContent),[...p.querySelectorAll('.rc-d')].filter(b=>!b.disabled).every(b=>b.dataset.d>=new Date().toLocaleDateString('sv'))]}")
         wk = await pg.evaluate("()=>RSCHED.weekend()")
         mdw = lambda d: md(d) + " " + "日一二三四五六"[(datetime.date.fromisoformat(d).weekday() + 1) % 7]
         exp9 = mdw(d9)
         check("面板：預選上場前規劃、下面緊接「① 去哪一座？」「② 哪一天？」", g[0] == "view" and g[1] and g[2] and g[6] == ["① 去哪一座？", "② 哪一天？"], g)
-        check("日期：月曆（今天以前不能選）＋「不排日期」，預選那一天", g[3] == ["不指定日期"] and g[4] == d9 and g[5] and g[7], g)
+        check("日期：「不指定日期｜那一天」兩格一樣寬、月曆點了才展開（今天以前不能選），預選那一天", nc == 0 and len(wd) == 2 and wd[0] == wd[1] and g[3][0] == "不指定日期" and g[3][1].startswith(md(d9) + "（") and g[4] == d9 and g[5] and g[7], g)
         await pg.screenshot(path=O + "panel.png")
         await pg.click(".cad-sheet .md-pick[data-k=live]"); await pg.wait_for_timeout(150)
         check("選上場記錄：日期收起來", await pg.evaluate("()=>document.querySelector('.cad-sheet .rs-pick').hidden"))
@@ -93,6 +95,7 @@ async def main():
         # 月曆換到下個月選一天
         await pg.click(".cad-mode"); await pg.wait_for_selector(".cad-sheet .rs-pick"); await pg.wait_for_timeout(200)
         d20 = fut(40); await calpick(pg, d20)
+        check("選好一天：月曆收起來、那一格寫日期", await pg.locator(".cad-sheet .rs-pick .rc").count() == 0 and await pg.get_attribute(".cad-sheet .rs-pick .rs-dd.on", "data-d") == d20); await pg.click(".cad-sheet .rs-pick .rs-dd"); await pg.wait_for_timeout(80)
         check("月曆往後翻：選到的那一天綠底、標題是那個月", (await pg.evaluate("()=>{const b=document.querySelector('.cad-sheet .rs-pick .rc-d.on');return b&&b.dataset.d}")) == d20 and f"{int(d20[5:7])} 月" in await pg.inner_text(".cad-sheet .rs-pick .rc-tl"))
         await pg.click(".cad-sheet .finbar .ok"); await pg.wait_for_timeout(400)
         s = await pg.evaluate(SNAP); check("確認：改成那一天", [e for e in s if e[0] == "揚昇"] == [["揚昇", d20]], s)

@@ -11,7 +11,7 @@ const RNINE = (() => {
       if (n === 18 && !nine) { out.push({ k: j + ":0", j, a: 0, n: 9, name: (an ? an + " " : "") + "OUT" }); out.push({ k: j + ":9", j, a: 9, n: 9, name: (an ? an + " " : "") + "IN" }); }
       else out.push({ k: j + ":0", j, a: 0, n, name: an || (n + " 洞") }); });
     return out; };
-  const chips = (par, ps, sel, onPick) => { const g = h("div", "nine-g", par); ps.forEach(p => { const b = h("button", p.k === sel ? "on" : "", g, p.name); b.type = "button"; b.dataset.k = p.k; b.addEventListener("click", () => { g.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); onPick(p.k); }); }); return g; };
+  const chips = (par, ps, sel, onPick, total) => { /* 幾格一排照區數（A、B、C＝三格），一樣寬、不跟著字；前九後九兩排傳同一個 total 才對得齊 */ const N = total || ps.length; const g = h("div", "nine-g", par); g.style.setProperty("--nc", N === 4 ? 2 : Math.max(2, Math.min(3, N))); ps.forEach(p => { const b = h("button", p.k === sel ? "on" : "", g, p.name); b.type = "button"; b.dataset.k = p.k; b.addEventListener("click", () => { g.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); onPick(p.k); }); }); return g; };
   const parse = s => { const a = String(s || "").split(",").filter(x => /^\d+:\d+$/.test(x)); return { f: a[0] || null, b: a[1] || null }; };
   return { parts, chips, parse };
 })();

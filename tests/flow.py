@@ -7,7 +7,7 @@ import asyncio, datetime, json, os, re, sys
 from playwright.async_api import async_playwright
 R0 = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + '/'
 SCH = sys.argv[1] if len(sys.argv) > 1 else 'light'; W = int(sys.argv[2]) if len(sys.argv) > 2 else 393
-BASE = os.environ.get("FLOW_URL", "http://localhost:8765/reports/")
+BASE = os.environ.get("FLOW_URL", os.environ.get("CAD_BASE", "http://localhost:8765") + "/reports/")
 OUTD = os.environ.get("FLOW_OUT", "/tmp/golf_tests"); os.makedirs(OUTD, exist_ok=True); O = f"{OUTD}/flow_{SCH}{W}_"; ok = []
 def check(name, cond, extra=""):
     ok.append(bool(cond)); print(("OK  " if cond else "BAD ") + name, "" if cond else extra)
