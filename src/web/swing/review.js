@@ -264,5 +264,5 @@
      只預載掃描用的那一個；單張模式的模型等掃完、背景分析時才載（使用者已經在看影片了，不用等）。兩個都先載好時，實測同一段影片掃描抓到的畫格比較少（2051 對 2208、2241 格），多認出一桿收桿後走過來的假揮桿 */
   setTimeout(() => { const t = performance.now(); let no = ""; try { no = localStorage.getItem("__swing_nopi") || localStorage.getItem("__swing_nopre") || ""; } catch (e) {} if (no) return; loadPose().then(() => dlog("預載", { ms: Math.round(performance.now() - t), del: ST.delegate })).catch(e => dlog("預載失敗", String(e && e.message || e))); }, 400);
   picker.addEventListener("change", () => { const f = picker.files && picker.files[0]; picker.value = ""; const late = PW.drop; if (PW.on || late) dlog("選影片等待", { ms: Math.round(performance.now() - PW.t), size: f ? f.size : 0, late }); PW.on = false; PW.drop = false; pwHide(); if (late) return; if (f) open(f).catch(e => { console.error(e); const why = "分析時出了問題。請再選一次影片（" + String(e && e.message || e).slice(0, 80) + "；停在 " + ((ST.log || []).slice(-1)[0] || "開始") + "）"; dlog("分析出錯", String(e && (e.stack || e.message) || e).slice(0, 300)); ST.tok.x = true; const home = !!ST.replaceAll; ST.replaceAll = false; ST.cmpWith = null; try { if (ST.items.length && !home) { build(); flash(why, 12000); } else empty(why); } catch (e2) { console.error(e2); stage.replaceChildren(); ST.vids = []; ST.items = []; empty(why); } }); });
-  empty();
+  empty(); healBack();
 };

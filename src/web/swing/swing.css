@@ -689,3 +689,10 @@
 .sw-lmodal .sw-lprev{display:block;height:150px;width:auto;max-width:100%;margin:2px auto 0;border-radius:var(--r-in);background:#000}
 /* 置中的一行字：left:50% 會讓可用的寬度只剩半個畫面，字被擠成兩行（2026-12-22）；寬度照字的長度，到 86vw 才換行 */
 .sw-ltoast{width:max-content;box-sizing:border-box}
+/* 相機上面的提醒（空間不夠、暫存區打不開；2026-12-22）：一行字＋一顆鍵，錄影中收起來 */
+.sw-camov .sw-cnote{display:flex;align-items:center;gap:10px;max-width:100%;box-sizing:border-box;padding:6px 6px 6px 12px;border-radius:var(--r);background:rgba(0,0,0,.6);color:#fff;font-size:15px;font-weight:700;line-height:1.35;pointer-events:auto}
+.sw-camov .sw-cnote span:last-child{padding-right:6px}
+.sw-camov .sw-cnote button{flex:none;font:inherit;font-size:15px;font-weight:800;height:40px;padding:0 12px;border:0;border-radius:var(--r-in);background:var(--acc);color:#fff;white-space:nowrap;cursor:pointer}
+.sw-camrec .sw-camov .sw-cnote{display:none}
+.sw-keep button.sw-kno{flex:0 0 96px}
+.sw-lthumb.wait img,.sw-lthumb.wait i{opacity:.45}

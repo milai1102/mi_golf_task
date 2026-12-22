@@ -97,14 +97,15 @@
     };
     const stop = () => { on = false; clearInterval(tmr); tmr = 0; };
     /* 放掉分割模型（2026-12-18：錄影中、暫停中網頁被系統關掉三次）：它是另一份姿勢模型（自己的 WebAssembly、GPU 時自己的 WebGL），錄影中邊錄邊算已經有一份。
-       開始錄影、關相機就放掉，錄完回到預覽再載（約 0.3–1 秒）；正在算的那一格算完才放 */
+       原本開始錄影、關相機就放掉，錄完回到預覽再載。2026-12-22 改成留著、只是不算：Chrome 量到每載一次、關一次網頁就多約 20 MB 還不回來，一段錄影載兩次，連錄 10 段多 700 MB 以上。
+       只有存大檔（save.js 的 diet）才真的放掉；swing_cfg.mdlKeep: false 恢復每次放掉 */
     const drop = why => { const m = seg; seg = null; segP = null; if (!m) return; /* 出過錯（WebAssembly Aborted）的模型不能 close：closeGraph 會一直轉、整個網頁卡死（2026-12-18 swing_flow 點相機縮圖卡住就是這個），直接丟掉 */ if (dead) { dlog("站位偵測", { drop: why, close: 0 }); return; } const go = () => { if (busy) return setTimeout(go, 100); if (dead) return; try { m.close(); } catch (e) {} dlog("站位偵測", { drop: why }); }; go(); };
     return {
       start: (video, onChange) => { if (SWING.CFG.stand === false || dead) return; stop(); v = video; cb = onChange; hist = []; cur = null; lostAt = 0; rec = false; on = true; tmr = setInterval(tick, C().every); },
       /* 開始錄影：停掉、放掉模型（2026-12-18 起預設；SWING.CFG.stand.inRec: true 才照舊錄影中也偵測，那時候模型不放） */
-      record: () => { if (!on) return; clearInterval(tmr); if (!C().inRec) { stop(); drop("rec"); return; } rec = true; hist = []; cur = null; lostAt = 0; /* 錄影中的畫面是另一層，站好的位置要重新通知一次才畫得出來 */ tmr = setInterval(tick, C().recEvery); },
+      record: () => { if (!on) return; clearInterval(tmr); if (!C().inRec) { stop(); if (SWING.CFG.mdlKeep === false) drop("rec"); return; } rec = true; hist = []; cur = null; lostAt = 0; /* 錄影中的畫面是另一層，站好的位置要重新通知一次才畫得出來 */ tmr = setInterval(tick, C().recEvery); },
       /* 一段錄完回到錄影前的節奏（使用者 2026-12-15：錄完留在相機，馬上可以錄下一段） */ preview: () => { if (!v || !cb || SWING.CFG.stand === false || dead) return; clearInterval(tmr); rec = false; hist = []; cur = null; lostAt = 0; on = true; tmr = setInterval(tick, C().every); },
-      stop: () => { stop(); drop("stop"); }, now: () => cur, calc: { pose, predBall }
+      stop: () => { stop(); if (SWING.CFG.mdlKeep === false) drop("stop"); }, free: () => { stop(); drop("存大檔"); }, state: () => ({ on, seg: !!seg, busy }), now: () => cur, calc: { pose, predBall }
     };
   })();
   ST.stand = STAND;
