@@ -30,7 +30,7 @@ async def main():
         before = await snap()
         check("從成績打開：沒有「‹ 成績」", await pg.evaluate("()=>!document.querySelector('.cad-back, .cad-subrow')"))
         md = f"{int(d5[5:7])}/{int(d5[8:])}"
-        check("從成績打開＝過去的比賽：地圖左上角「M/D」", (await __import__("cadlib").mode(pg)).strip() == f"過去 {md}", await __import__("cadlib").mode(pg))
+        check("從成績打開＝過去的比賽：球場名後面「M/D」", (await __import__("cadlib").mode(pg)).strip() == f"過去 {md}", await __import__("cadlib").mode(pg))
         await pg.click(".cad-mode"); await pg.wait_for_selector(".cad-sheet .md-pick"); await pg.wait_for_timeout(300); await pg.screenshot(path=O + "panel.png")
         check("預選「過去的比賽」、清單選到這一場", await pg.evaluate("(md)=>{const o=document.querySelector('.cad-sheet .md-pick.on');const r=document.querySelector('.cad-sheet .md-prow.on');return o&&o.dataset.k==='past'&&r&&r.querySelector('.pd').textContent===md}", md))
         t = (await pg.inner_text(".cad-sheet .md-rdel .rst")).strip(); check("過去的比賽：有「🗑 刪除這一場（M/D 楊梅）」", t == f"🗑 刪除這一場（{md} 楊梅）", t)

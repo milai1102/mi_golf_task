@@ -22,7 +22,7 @@ python3 tests/s10.py                                       # 跑單一個測試
 |---|---|
 | 任何訊息、對話框、面板、提示的字（斷行：不准一行一個字、標點開頭、數字和單位分開、括號中間斷開） | `UI_BASE=http://127.0.0.1:埠/reports/ uitext.py light 360`、`… dark 393`、`… light 1280`；WebKit（iPhone 的引擎）`/usr/bin/python3 tests/uitext_wk.py 360` |
 | 桿弟：記桿、補桿、修改一桿、拖圈 | `insert.py`、`r5.py`、`r6.py`、`states2.py`、`del.py`、`liesave.py` |
-| 桿弟第一列（模式鍵、球場名、哪一座 18 洞、哪幾區）、地圖左上角那一格、「這一場要做什麼？」面板 | `CAD_BASE=http://127.0.0.1:埠 modebtn.py light`、`… dark`（模式鍵四種的字和寬度、球場名不能點、日期那一格、320／360／393／1280 放得下；加 `all`＝全部球場都量）、`CAD_BASE=http://127.0.0.1:埠 nines.py light 360`、`… dark 393`（整場的情境，每個字母一個，約 10 分鐘，可以只跑 `J A S P`）、`modecourse.py`、`sheets.py`；測試讀「現在是哪一種」一律用 `cadlib.mode()` |
+| 桿弟第一列（模式鍵、球場名、哪一座 18 洞、哪幾區）、地圖左上角那一格、「這一場要做什麼？」面板 | `CAD_BASE=http://127.0.0.1:埠 modebtn.py light`、`… dark`（模式鍵四種的字和寬度、球場名不能點、球場名後面的日期、地圖左上角那一格、320／360／393／1280 放得下；加 `all`＝全部球場都量）、`CAD_BASE=http://127.0.0.1:埠 nines.py light 360`、`… dark 393`（整場的情境，每個字母一個，約 10 分鐘，可以只跑 `J A S P`）、`modecourse.py`、`sheets.py`；測試讀「現在是哪一種」一律用 `cadlib.mode()` |
 | 桿弟：換洞、前九後九、設定球場 | `s10.py`、`combo.py`、`combo3.py`、`seg2.py`、`lay.py`、`r6b.py` |
 | 桿弟：正式上場的即時互動（按＋立刻記、面板沒有 ✕、刪掉這一桿、走路時上一桿碼數與離旗桿即時變、藍點／紅點、定位燈、正式不估） | `playlive.py dark 393`、`playlive.py light 360` |
 | 桿弟：漏了不擋只提示（沒記成績換洞、步數沒點、補一桿／修改一桿的確認取消、設成預設） | `confirm5.py dark 393`、`confirm5.py light 360` |
