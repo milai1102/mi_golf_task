@@ -152,6 +152,7 @@
     const env = { G: a.G, ts: a.ts, W: a.W, H: a.H, zoom: a.zoom, camHfix: a.camHfix, ball: a.ball, sky, hzK: hz && hz.k, prior, pri: a.pri }, cands = []; out.sky = sky; out.prior = prior; out.pri = a.pri;
     /* 切球的站姿（球離腳近）才試「近的大球」；兩條路都試，挑配得上、點多的 */
     if (TJ.near && a.near !== false && (!prior || prior.kind === "chip" || a.near === true)) { const t1 = Date.now(), n = out.near = TJ.near(Object.assign({ strict: !!(hz && hz.how === "tilt" && !TJ.outdoor(a.H, hz, sky0, gr)) }, a)); out.ms.near = Date.now() - t1; if (n && n.found && n.w >= 12) { const q = TJ.physOf("near", n, env); if (q && !q.err) cands.push(q); } }
+    out.ind = TJ.outdoor(a.H, hz, sky0, gr) ? 0 : 1; out.sg = [sky0, gr].map(v => (v == null ? null : Math.round(v)));
     /* 室內（看不到外面的天空、遠方的草地：TJ.outdoor）近的大球配得上就不用再找遠的小點，省時間；有屋頂的練習場看得到草地，照樣找遠的（2026-12-17：54° 切球） */
     if (a.far !== false && !(!TJ.outdoor(a.H, hz, sky0, gr) && cands.length && cands[0].found && a.both !== true)) { const t1 = Date.now(), f = out.far = TJ.far(a.G, a.ts, a.W, a.H, a.ball, a.h, a.pose, a.opt); out.ms.far = Date.now() - t1; if (f.found) { const q = TJ.physOf("far", f, env); if (q && !q.err) cands.push(q); } }
     /* 近的大球量得到出手時間和大小，配得上就用它；除非遠的那條追了很久（戶外的切球，球一直看得到） */

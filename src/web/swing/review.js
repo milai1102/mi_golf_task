@@ -200,7 +200,7 @@
     /* 軌跡是一個開關（使用者 2026-12-16）：打開之後換到別的一桿也一直開著、自己算；畫不出來的那一桿只在影片角落寫淡淡的「沒有軌跡」，不跳訊息（不自曝其短） */
     const tjShow = async S => { if (!ST.tjOn || !S || A().whole || !S.keys) { tjMark(); return; } const V = A().v;
       if (!(S.tj && S.tj.done)) { if (ST.tjBusy) return; ST.tjBusy = true; flash("算軌跡中…", 120000); await sleep(40); try { await TRAJ.ensure(V, S, () => {}); } catch (e) { dlog("軌跡出錯", String(e && (e.stack || e.message) || e).slice(0, 300)); } ST.tjBusy = false; if (dead) return; flash(""); TRAJ.sib(ST.items.filter(it => it.v === V && !it.whole && it.s).map(it => it.s)); }
-      if (cur() !== S || !ST.tjOn) return; S.ball = S.tjBall || null; tjMark(); layout(); drawBall(); paint(); return !!S.ball; };
+      if (cur() !== S || !ST.tjOn) return; S.ball = S.tjBall || null; tapeFor(); /* 結尾照落地改過，刻度跟著 */ tjMark(); layout(); drawBall(); paint(); return !!S.ball; };
     bTj.addEventListener("click", () => { if (A().whole || !cur().keys) return flash("這一桿算不了軌跡"); ST.tjOn = !ST.tjOn; if (!ST.tjOn) { ST.items.forEach(it => { if (it.s && it.s.tjBall && it.s.ball === it.s.tjBall) it.s.ball = null; }); tjMark(); layout(); drawBall(); paint(); return; } const S0 = cur(); tjShow(S0).then(ok => { if (ok && !dead && cur() === S0 && ST.tjOn) { pause(); seekTo(vidA(), S0.t0).then(() => { if (!dead && cur() === S0) play(); }); } }); });
     if (ST.tjOn) setTimeout(() => { if (!dead) tjShow(cur()); }, 0);
     bAn.addEventListener("click", () => { if (ST.stb) stbOff(); ST.sheet = !ST.sheet; bAn.classList.toggle("on", ST.sheet); ST.full = false; showSheet(); drawAnn(); drawBall(); if (ST.sheet && !A().whole) { try { bgStart(A().v); } catch (e) {} } try { ST.bgPaint(); } catch (e) {} });
