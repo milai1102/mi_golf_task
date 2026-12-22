@@ -44,6 +44,9 @@ def ingest_rounds(ex, path):
     n = 0
     for sid, text in ex.get("gps", {}).items():
         if str(sid) in new: open(os.path.join(GPS, f"{sid}.txt"), "w", encoding="utf-8").write(text); n += 1
+    from site_round import sync_layouts
+    lay = sync_layouts()
+    if lay: print(f"  新的球場代碼 {'、'.join(lay)}：分區名稱已補進 data/garmin_layouts.csv（要進版控）")
     print(f"{os.path.basename(path)}：新增 {len(new)} 張計分卡、{len([s for s in out['shots'].split(';') if s])} 桿、{n} 個座標檔")
     if ex.get("failed"): print(f"  注意：下載時有 {len(ex['failed'])} 張計分卡失敗，沒有包含在內：{[f[0] for f in ex['failed']]}")
     return len(new)

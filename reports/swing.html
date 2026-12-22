@@ -1160,7 +1160,7 @@ section{padding:14px 12px 12px;margin-top:14px;border-radius:var(--r-card)}secti
 <pattern id="pTree" width="22" height="22" patternUnits="userSpaceOnUse"><rect width="22" height="22" fill="#14351b"/><circle cx="6" cy="6" r="5.2" fill="#1f5128"/><circle cx="4.8" cy="4.8" r="2.4" fill="#2c6a35"/><circle cx="17" cy="16" r="5.6" fill="#1b4723"/><circle cx="15.8" cy="14.8" r="2.6" fill="#2a6332"/><circle cx="17" cy="4" r="3.2" fill="#193f20"/><circle cx="5" cy="17" r="3.4" fill="#1d4a25"/></pattern>
 </defs></svg><nav id="nav"></nav><main id="main"></main><p class="pmeta" id="meta"></p></div>
 <script>
-const REPORT = {"abbr": {"一號木桿": "1W", "三號木杆": "3W", "鐵木桿": "H", "6鐵": "6i", "7鐵": "7i", "8鐵": "8i", "9鐵": "9i", "P杆": "P", "A杆": "A", "54度": "54°", "60度": "60°", "Putter": "PT"}, "clubs": {"driver": "一號木桿", "fairway": "鐵木桿", "chip": "A杆", "sand": "54度"}, "meta": "v491・產生時間 2026-12-22 11:20", "ver": "491", "built": "12/22 11:20", "title": "MI 高球實驗室", "success": 0.9, "recent_n": 10, "backup_days": 7, "sections": [{"id": "swing", "title": "揮桿", "note": "", "kind": "swing", "data": {"model": "pose_landmarker_lite.task", "cfg": {}}, "table": {"head": [], "rows": []}, "short": "揮桿"}], "tabs": [["index.html", "成績"], ["caddie.html", "桿弟"], ["swing.html", "影片"], ["about.html", "關於"]], "tab": null, "sub": [["index.html", "場次"], ["data.html", "統計"], ["courses.html", "球場"]], "subon": null, "page": "swing.html", "geo": {}, "photos": {}, "bag": {"cat": [["一號木桿", "1W", 200, 1, "full"], ["三號木杆", "3W", 180, 0, "full"], ["五號木桿", "5W", 170, 0, "full"], ["鐵木桿", "H", 160, 1, "full"], ["5鐵", "5i", 150, 0, "full"], ["6鐵", "6i", 140, 1, "full"], ["7鐵", "7i", 130, 1, "full"], ["8鐵", "8i", 120, 1, "full"], ["9鐵", "9i", 110, 1, "full"], ["P杆", "P", 100, 1, "full"], ["A杆", "A", 85, 1, "chip"], ["54度", "54°", 70, 1, "chip"], ["60度", "60°", 55, 0, "chip"]], "big": 1.8, "reach": 0.1}};
+const REPORT = {"abbr": {"一號木桿": "1W", "三號木杆": "3W", "鐵木桿": "H", "6鐵": "6i", "7鐵": "7i", "8鐵": "8i", "9鐵": "9i", "P杆": "P", "A杆": "A", "54度": "54°", "60度": "60°", "Putter": "PT"}, "clubs": {"driver": "一號木桿", "fairway": "鐵木桿", "chip": "A杆", "sand": "54度"}, "meta": "v492・產生時間 2026-12-22 11:54", "ver": "492", "built": "12/22 11:54", "title": "MI 高球實驗室", "success": 0.9, "recent_n": 10, "backup_days": 7, "sections": [{"id": "swing", "title": "揮桿", "note": "", "kind": "swing", "data": {"model": "pose_landmarker_lite.task", "cfg": {}}, "table": {"head": [], "rows": []}, "short": "揮桿"}], "tabs": [["index.html", "成績"], ["caddie.html", "桿弟"], ["swing.html", "影片"], ["about.html", "關於"]], "tab": null, "sub": [["index.html", "場次"], ["data.html", "統計"], ["courses.html", "球場"]], "subon": null, "page": "swing.html", "geo": {}, "photos": {}, "bag": {"cat": [["一號木桿", "1W", 200, 1, "full"], ["三號木杆", "3W", 180, 0, "full"], ["五號木桿", "5W", 170, 0, "full"], ["鐵木桿", "H", 160, 1, "full"], ["5鐵", "5i", 150, 0, "full"], ["6鐵", "6i", 140, 1, "full"], ["7鐵", "7i", 130, 1, "full"], ["8鐵", "8i", 120, 1, "full"], ["9鐵", "9i", 110, 1, "full"], ["P杆", "P", 100, 1, "full"], ["A杆", "A", 85, 1, "chip"], ["54度", "54°", 70, 1, "chip"], ["60度", "60°", 55, 0, "chip"]], "big": 1.8, "reach": 0.1}};
 const NS = "http://www.w3.org/2000/svg";
 const el = (tag, attrs, parent, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; };
 /* 訊息斷行（使用者 2026-12-22：訊息、對話框斷行斷在奇怪的地方）：一句話切成詞組，一個詞組包一個 <x-p>（inline-block），只在詞組之間換行；
@@ -1428,20 +1428,14 @@ const MYR = (() => {
   const rateOf = (cc, fname, layouts) => { const RT = cc.rate || { cards: {}, manual: {} }; if (!layouts.every(l => l in RT.cards)) return [null, null, 0]; if (fname in RT.manual) return RT.manual[fname].concat([0]);
     const cards = layouts.map(l => RT.cards[l]), ok = cards.filter(c => c[1] && c[2]); if (!ok.length) return [null, null, 0]; if (cards.length === 1 || ok[0][1] > 50) return [ok[0][1], ok[0][2], 0];
     const slope = ok.reduce((t, c) => t + c[2], 0) / ok.length; if (ok.length === cards.length && cards.length === 2) return [ok[0][1] + ok[1][1], slope, 0]; return [ok[0][1] * 2, slope, 1]; };
-  /* rounds.fairway_offset：落點離最近一段球道中線幾碼 */
-  const inside = (pt, poly) => { const [x, y] = pt; let ins = false; for (let i = 0; i < poly.length; i++) { const [x1, y1] = poly[i], [x2, y2] = poly[(i - 1 + poly.length) % poly.length]; if ((y1 > y) !== (y2 > y) && x < (x2 - x1) * (y - y1) / (y2 - y1) + x1) ins = !ins; } return ins; };
-  const fwOffset = (s, e, meters, fws) => { const L = Math.hypot(e[0] - s[0], e[1] - s[1]); if (L < 5 || !fws || !fws.length) return null; const ux = (e[0] - s[0]) / L, uy = (e[1] - s[1]) / L, nx = uy, ny = -ux, ypp = meters / L * 1.09361;
-    const hit = []; for (let t = -120; t <= 120; t++) hit.push(fws.some(p => inside([e[0] + nx * t, e[1] + ny * t], p)));
-    let best = null; for (let t = 0; t < hit.length; t++) { if (!hit[t]) continue; let u = t; while (u + 1 < hit.length && hit[u + 1]) u++; const lo = t - 120, hi = u - 120, d = lo <= 0 && 0 <= hi ? 0 : Math.min(Math.abs(lo), Math.abs(hi)); if (hi - lo >= 6 && (!best || d < best[0])) best = [d, lo, hi]; t = u; }
-    if (!best) return null; return [pround((best[2] - best[1]) * ypp), pround((best[1] + best[2]) / 2 * ypp)]; };
   const rowsOf = (cc, R) => {
     const C = course(cc, R.course_short); if (!C) return null;
     const HS = {}; cc.courses.forEach(c => { if (c.short !== R.course_short) return; c.layouts.forEach(L => L.holes.forEach(H => { HS[L.cid + "_" + H[0]] = { L, H }; })); });   /* caddie_holes()：同一個簡稱的每一筆都算，後面的蓋前面的 */
     const t0 = v => { const ts = (v.shots || []).map(s => s.t).filter(Boolean).concat(v.st ? [v.st] : []); const m = ts.length ? Math.min(...ts) : 0; return m || 9e15; };
     const done = Object.entries(R.holes).filter(([, v]) => v.putts != null && v.on != null).sort((a, b) => t0(a[1]) - t0(b[1]));
-    const fname = fileOf(R.date, C.name), Hr = [], Sr = [], lays = [], pins = [], gps = [], drive = [], roles = typeof MYBAG !== "undefined" ? MYBAG.roles(cc.roles) : cc.roles || {}, woods = cc.woods || [], geo = (typeof REPORT !== "undefined" && REPORT.geo) || {};
+    const fname = fileOf(R.date, C.name), Hr = [], Sr = [], lays = [], pins = [], gps = [], drive = [], roles = typeof MYBAG !== "undefined" ? MYBAG.roles(cc.roles) : cc.roles || {}, woods = cc.woods || [];
     let tot = 0, par = 0, nsh = 0, adj = 0; const he = {};
-    done.forEach(([k, v], i) => { const seq = i + 1, X = HS[k]; if (!X) return; const [h, p, lenM, , pin] = X.H, ll = X.H[6] || X.H[5], st = v.on + v.putts, lname = X.L.lname || "";
+    done.forEach(([k, v], i) => { const seq = i + 1, X = HS[k]; if (!X) return; const [h, p, lenM, , pin] = X.H, ll = X.H[5], st = v.on + v.putts, lname = X.L.lname || "";
       if (!lays.includes(lname)) lays.push(lname); if (pin) pins.push([pin[0], pin[1]]);
       const ms = (v.shots || []).map(s => ({ club: s.club, s: s.drag ? [s.drag[0], s.drag[1]] : s.lat != null ? [s.lat, s.lon] : null, lie: s.lie || null, pen: s.pen || 0, est: s.est }));
       const ppt = v.pp && v.pp.lat != null ? [v.pp.lat, v.pp.lon] : null;
@@ -1455,10 +1449,11 @@ const MYR = (() => {
         Sr.push([seq, j + 1, m.club, stype, LIE[m.lie] || "Unknown", el, m.dist, m.dist != null ? pround(m.dist * YD) : null, m.ps, m.pe, "site", null, m.haz]); });
       /* 擊球路線（球洞圖上的座標）：rounds.round_gps 只有網站紀錄的那一段 */
       if (ll) { const px = q => q ? [pround(ll[2] * (q[1] - ll[1]) + ll[3] * (q[0] - ll[0]) + ll[4]), pround(ll[5] * (q[1] - ll[1]) + ll[6] * (q[0] - ll[0]) + ll[7])] : null, pinp = px(pin), cur = { n: seq, h, cid: X.L.cid, par: p, pin: pinp, shots: [] }; gps.push(cur);
-        const pts = ms.map(m => px(m.s)), fwys = ((geo[X.L.cid] || {})[String(h)] || {}).fairway || [];
+        const pts = ms.map(m => px(m.s));
         ms.forEach((m, j) => { const sp = pts[j], ep = j + 1 < ms.length ? pts[j + 1] : pinp; if (!sp || !ep) return; const club = m.club || "", cat = club === cc.driver ? "d" : roles[club] === "chip" ? "c" : woods.includes(club) || club.includes("木") ? "w" : "i", yd = m.dist != null ? pround(m.dist * YD) : 0;
           cur.shots.push([m.club, cat, sp[0], sp[1], ep[0], ep[1], yd, j + 1 === ms.length ? "Green" : "", "site", m.haz || ""]);
-          if (cat === "d" && j === 0 && m.dist && !m.haz) { const fo = fwOffset(sp, ep, m.dist, fwys); drive.push({ hole: seq, yd, width: fo ? fo[0] : null, off: fo ? fo[1] : null, fw: ms.length > 1 && ms[1].lie ? ms[1].lie === "F" : !!(fo && fo[0] && Math.abs(fo[1]) <= fo[0] / 2) }); } }); } });
+          /* 上不上球道：這裡只看使用者記的第二桿球位；沒記的寫 null，「開球」畫圖時照球場檔的球道判斷（roundmap.js 的 onFairway） */
+          if (cat === "d" && j === 0 && m.dist && !m.haz) drive.push({ hole: seq, yd, fw: ms.length > 1 && ms[1].lie ? ms[1].lie === "F" : null }); }); } });
     if (!Hr.length) return null;
     const k = Hr.length, cat = (cc.short_courses || []).includes(C.name) ? "short_course" : k === 18 ? "full_18" : k === 9 ? "nine" : "partial", [rating, slope, approx] = cat === "full_18" ? rateOf(cc, fname, lays) : [null, null, 0];
     const diff = rating ? pround(113 / slope * (adj - rating), 1) : null;
@@ -2549,7 +2544,7 @@ DRAW.roundlist = (sec0, host) => {
     const items = {}; items["回顧"] = p => RVW.draw(r, p, sec.data); items["明細"] = p => p.appendChild(shotsTable(r)); if (r.gps) items["開球"] = p => RMAP.drive(r, p);
     const show = (label, user) => { cur = label; panel.replaceChildren(); Object.keys(bs).forEach(k => { bs[k].classList.toggle("on", k === label); bs[k].setAttribute("aria-selected", String(k === label)); }); items[label](panel); if (user && onTab) onTab(label); };
     TABS.filter(k => items[k]).forEach(k => { const b = h("button", "", seg, k); b.type = "button"; b.setAttribute("role", "tab"); bs[k] = b; b.addEventListener("click", () => { if (cur !== k) show(k, true); }); });
-    go.href = RVW.hrefOf(r, null, null); show(items[tab0] ? tab0 : DEF(), false); return { row, panel, tab: () => cur }; };
+    go.href = RVW.hrefOf(r, null, null); RMAP.warm(r); show(items[tab0] ? tab0 : DEF(), false); return { row, panel, tab: () => cur }; };
   const mistOf = hs => { const c = { pen: 0, mis: 0, chip: 0 }; hs.forEach(x => x[3].forEach(y => { if (y[5]) c[y[5]] = (c[y[5]] || 0) + 1; })); const p3 = hs.filter(x => x[4] != null && x[4] >= 3).length, ps = [["罰桿", c.pen], ["打壞", c.mis], ["切不上", c.chip], ["三推", p3]].filter(q => q[1]); return { n: c.pen + c.mis + c.chip + p3, txt: ps.map(q => q[0] + " " + q[1]).join("・") }; };
   const shotsTable = r => { const box = document.createElement("div"), tb = h("table", "rt", box), hh = h("tr", "", tb);
     ["洞", "Par", "碼", "擊球", "ON", "推", "桿", "±"].forEach(x => h("th", "", hh, x));

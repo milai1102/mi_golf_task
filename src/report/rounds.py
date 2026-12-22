@@ -1,8 +1,8 @@
 """場次與擊球座標：球場分區名稱、每一場的擊球路線（手錶與網站合併）、失誤判斷、「打過的球場」頁。"""
 from .stats import *
 
-# ---------- 擊球座標與球場輪廓（有 data/raw/gps/<計分卡編號>.txt 的場次才有） ----------
-GEO = {}     # 球場代碼 → 每洞的向量輪廓（data/course_geo/*.json），整份報表共用一份
+# ---------- 擊球座標（手錶的要有 data/raw/gps/<計分卡編號>.txt，不進版控：只有匯出作者的歷史和自己架的網站用得到） ----------
+GEO = {}     # 球場代碼 → 每洞的向量輪廓（data/course_geo/*.json）：只有舊的桿弟頁（caddie.section_caddie）用
 
 def _inside(pt, poly):
     x, y = pt; ins = False
@@ -11,24 +11,12 @@ def _inside(pt, poly):
         if (y1 > y) != (y2 > y) and x < (x2 - x1) * (y - y1) / (y2 - y1) + x1: ins = not ins
     return ins
 
-def fairway_offset(s, e, meters, fairways):
-    """沿著垂直於擊球方向的線掃過落點，找最近的一段球道：回傳 (球道寬度碼, 落點離球道中線幾碼；正值＝偏右)。"""
-    L = ((e[0] - s[0]) ** 2 + (e[1] - s[1]) ** 2) ** 0.5
-    if L < 5 or not fairways: return None
-    ux, uy = (e[0] - s[0]) / L, (e[1] - s[1]) / L; nx, ny = uy, -ux; ypp = meters / L * 1.09361     # n 指向行進方向的左邊
-    hit = [any(_inside((e[0] + nx * t, e[1] + ny * t), p) for p in fairways) for t in range(-120, 121)]
-    best = None; t = 0
-    while t < len(hit):
-        if hit[t]:
-            u = t
-            while u + 1 < len(hit) and hit[u + 1]: u += 1
-            lo, hi = t - 120, u - 120; d = 0 if lo <= 0 <= hi else min(abs(lo), abs(hi))
-            if hi - lo >= 6 and (best is None or d < best[0]): best = (d, lo, hi)
-            t = u
-        t += 1
-    if not best: return None
-    _, lo, hi = best
-    return round((hi - lo) * ypp), round((lo + hi) / 2 * ypp)
+def course_geo(cid):
+    """一個球場代碼的向量輪廓（沒有檔就是空的）；讀過的放在 GEO。"""
+    if cid not in GEO:
+        gp = os.path.join(ROOT, "data/course_geo", f"{cid}.json")
+        GEO[cid] = json.load(open(gp))["holes"] if os.path.exists(gp) else {}
+    return GEO[cid]
 
 _LAYOUT_ZH = {"East": "東", "West": "西", "South": "南", "North": "北", "Center": "中", "Mountain": "青山", "Lake": "綠水", "Left": "左", "Right": "右", "Arnold": "阿諾", "Palmer": "帕瑪"}
 _LAYOUT_OVERRIDE = None
@@ -81,11 +69,32 @@ def bad_shot(shots, k, med, roles, mode=None):
     if not m: return 0
     return "mis" if d < k_ * m and (room is None or d < k_ * room) else 0
 
+def hole_frames():
+    """每一洞的圖框（經緯度 → 球洞圖像素）：{(球場代碼, 洞號): ll}，從球場檔（data/course_model）來，和網頁 REPORT.cc 帶的同一個。
+    原本用手錶的 GPS 重算（caddie_geofit），沒有那些檔的副本算出來就不一樣（2026-12-22）；兩種的差在 2 像素以內（452 洞）。"""
+    global _FRAMES
+    if _FRAMES is None:
+        from .coursedata import course_index, model_cad
+        _FRAMES = {(L["cid"], H["h"]): H["ll"] for c in model_cad(course_index([])) for L in c["layouts"] for H in L["holes"] if H.get("ll")}
+    return _FRAMES
+_FRAMES = None
+
+def to_px(ll, q):
+    """經緯度 → 球洞圖像素（取整數）。"""
+    return (round(ll[2] * (q[1] - ll[1]) + ll[3] * (q[0] - ll[0]) + ll[4]), round(ll[5] * (q[1] - ll[1]) + ll[6] * (q[0] - ll[0]) + ll[7]))
+
+def semi(q): return int(q[0]) * 180 / 2 ** 31, int(q[1]) * 180 / 2 ** 31           # Garmin 的 semicircle → 度
+
+def site_fw(ms):
+    """開球上不上球道，只看使用者在網站記的第二桿球位；沒記就是 None——「開球」那張圖畫的時候照球場檔的球道判斷（src/web/roundmap/roundmap.js 的 onFairway，全站只有那一個判斷）。"""
+    return ms[1]["lie"] == "F" if len(ms) > 1 and ms[1].get("lie") else None
+
 def round_gps(fname):
-    """讀一場的擊球座標；沒有就回傳 None。前九後九是兩張計分卡、兩個球場代碼，洞號會重複，所以每一洞都帶自己的球場代碼和這一場的第幾洞。"""
+    """讀一場的擊球座標；沒有就回傳 None。前九後九是兩張計分卡、兩個球場代碼，洞號會重複，所以每一洞都帶自己的球場代碼和這一場的第幾洞。
+    drive（一號木開球）的 fw：手錶的看 Garmin 記的落點球位，只有網站紀錄的看 site_fw()；記下來的值一律優先於球場檔的判斷。"""
     rows = list(csv.DictReader(open(os.path.join(ROOT, "data/rounds", fname), encoding="utf-8-sig")))
     seq_of = {(r["garmin_scorecard_id"], int(r["hole"])): int(r["seq"]) for r in rows}
-    roles = club_roles(); holes = []; drive = []
+    roles = club_roles(); holes = []; drive = []; raws = []
     for sid in dict.fromkeys(r["garmin_scorecard_id"] for r in rows):
         p = os.path.join(ROOT, "data/raw/gps", f"{sid}.txt")
         if not os.path.exists(p): continue
@@ -94,9 +103,6 @@ def round_gps(fname):
             c = line.rstrip("\n").split("|")
             if c[0] == "C":
                 cid = c[1]
-                if cid not in GEO:
-                    gp = os.path.join(ROOT, "data/course_geo", f"{cid}.json")
-                    GEO[cid] = json.load(open(gp))["holes"] if os.path.exists(gp) else {}
             elif c[0].startswith("H"):
                 n = int(c[0][1:]); seq = seq_of.get((sid, n)); pin = c[2].split(",")
                 cur = None
@@ -104,27 +110,29 @@ def round_gps(fname):
                 hc, hn = cid, n                                                  # 一張 18 洞的卡可能是兩區組合：後九其實是另一個球場代碼的第 1 到 9 洞，以地圖路徑為準
                 mp = c[3].split("/") if len(c) > 3 and c[3] else []
                 if len(mp) >= 2 and mp[0].startswith("gid") and mp[1].startswith("hole"): hc, hn = mp[0][3:], int(mp[1][4:])
-                if hc not in GEO:
-                    gp = os.path.join(ROOT, "data/course_geo", f"{hc}.json")
-                    GEO[hc] = json.load(open(gp))["holes"] if os.path.exists(gp) else {}
                 cur = {"n": seq, "h": hn, "cid": hc, "par": int(c[1]) if c[1] else None, "pin": [int(pin[2]), int(pin[3])] if len(pin) > 3 and pin[2] else None, "shots": []}; holes.append(cur)
+                raw = [cur, semi(pin) if pin[0] else None, []]; raws.append(raw)
             elif c[0] and cur is not None:
                 s, e = c[4].split(","), c[5].split(",")
                 if not s[2] or not e[2]: continue
                 club = c[1]; cat = "d" if club == DRIVER else "c" if roles.get(club) == "chip" else "w" if (club in WOODS or "木" in club) else "i"
                 sp, ep = (int(s[2]), int(s[3])), (int(e[2]), int(e[3])); yd = round(int(c[3]) * 1.09361)
-                cur["shots"].append([club, cat, sp[0], sp[1], ep[0], ep[1], yd, e[4]])
+                cur["shots"].append([club, cat, sp[0], sp[1], ep[0], ep[1], yd, e[4]]); raw[2].append((semi(s), semi(e)) if s[0] and e[0] else None)
                 if cat == "d" and int(c[0]) == 1:                                   # 只算開球那一桿
-                    fo = fairway_offset(sp, ep, int(c[3]), GEO.get(cur["cid"], {}).get(str(cur["h"]), {}).get("fairway", []))
-                    drive.append({"hole": seq, "yd": yd, "width": fo[0] if fo else None, "off": fo[1] if fo else None, "fw": e[4] == "Fairway"})
+                    drive.append({"hole": seq, "yd": yd, "fw": e[4] == "Fairway"})
+    for cur, pin, pts in raws:                       # Garmin 的像素和球場檔的圖框對不上（球場檔不是照 Garmin 的圖框做的，例如第一次用手錶打的新球場）：這一洞改用經緯度換算，網頁只認球場檔的圖框
+        ll = hole_frames().get((cur["cid"], cur["h"]))
+        if not ll or not pts or None in pts or not pin or not cur["pin"]: continue
+        d = sorted(math.dist(to_px(ll, q), sh[a:a + 2]) for sh, pq in zip(cur["shots"], pts) for q, a in zip(pq, (2, 4)))
+        if d[len(d) // 2] <= 8: continue
+        cur["pin"] = list(to_px(ll, pin))
+        for sh, (a, b) in zip(cur["shots"], pts): sh[2:6] = [*to_px(ll, a), *to_px(ll, b)]
     if holes and (rows[0]["date"], merge_shots.SHORT.get(rows[0]["course"], rows[0]["course"])) in merge_shots.caddie_files():
-        M = merge_shots.merge_round(fname, rows); fit = _geofit()               # 這一場網站也有記：每一洞的擊球換成兩個來源合併後的版本
+        M = merge_shots.merge_round(fname, rows); fit = hole_frames()               # 這一場網站也有記：每一洞的擊球換成兩個來源合併後的版本
         for cur in holes:
             mg = M.get(cur["n"]); ll = fit.get((cur["cid"], cur["h"]))
             if not mg: continue
-            def px(q, ll=ll):
-                if not q or not ll: return None
-                return (round(ll[2] * (q[1] - ll[1]) + ll[3] * (q[0] - ll[0]) + ll[4]), round(ll[5] * (q[1] - ll[1]) + ll[6] * (q[0] - ll[0]) + ll[7]))
+            px = lambda q, ll=ll: to_px(ll, q) if q and ll else None
             ms = mg["shots"]; pts = [x["sp"] or px(x["s"]) for x in ms]; pinp = tuple(cur["pin"]) if cur["pin"] else None; new = []
             for k, x in enumerate(ms):
                 sp = pts[k]; ep = pts[k + 1] if k + 1 < len(ms) else (pinp or x["ep"])
@@ -133,20 +141,17 @@ def round_gps(fname):
                 el = x["elie"] if x["src"] != "site" and not (k + 1 < len(ms) and ms[k + 1]["src"] == "site") else ("Green" if k + 1 == len(ms) else "")
                 new.append([club, cat, sp[0], sp[1], ep[0], ep[1], round(x["dist_m"] * 1.09361) if x["dist_m"] is not None else 0, el or "", x["src"], x.get("haz") or ""])
             cur["shots"] = new
+            if ms and ms[0]["src"] == "site" and ms[0]["club"] == DRIVER and ms[0]["dist_m"] and not ms[0].get("haz") and all(d["hole"] != cur["n"] for d in drive):      # 手錶漏記開球、網站有記
+                drive.append({"hole": cur["n"], "yd": round(ms[0]["dist_m"] * 1.09361), "fw": site_fw(ms)})
     if not holes and rows and rows[0].get("site_key") and (rows[0]["date"], merge_shots.SHORT.get(rows[0]["course"], rows[0]["course"])) in merge_shots.caddie_files():
-        M = merge_shots.merge_round(fname, rows); fit = _geofit()               # 只有網站紀錄：用網站每一桿的 GPS 畫揮桿圖與開球
-        par_of = {int(r["seq"]): int(r["par"]) for r in rows if r.get("par")}
+        M = merge_shots.merge_round(fname, rows); fit = hole_frames()               # 只有網站紀錄：用網站每一桿的 GPS 畫揮桿圖與開球
+        par_of = {int(r["seq"]): int(r["par"]) for r in rows if r.get("par")}; hand = {int(r["seq"]): r["fairway"] for r in rows if r.get("fairway")}
         for seq in sorted(M):
             hd = M[seq]["hole"]; cid, hn = hd.get("cid"), hd.get("h")
             if not cid or hn is None: continue
             ll = fit.get((cid, hn))
             if not ll: continue
-            if cid not in GEO:
-                gp = os.path.join(ROOT, "data/course_geo", f"{cid}.json")
-                GEO[cid] = json.load(open(gp))["holes"] if os.path.exists(gp) else {}
-            def px(q, ll=ll):
-                if not q: return None
-                return (round(ll[2] * (q[1] - ll[1]) + ll[3] * (q[0] - ll[0]) + ll[4]), round(ll[5] * (q[1] - ll[1]) + ll[6] * (q[0] - ll[0]) + ll[7]))
+            px = lambda q, ll=ll: to_px(ll, q) if q else None
             pinp = px(hd.get("pin")); cur = {"n": seq, "h": hn, "cid": cid, "par": par_of.get(seq), "pin": list(pinp) if pinp else None, "shots": []}; holes.append(cur)
             ms = M[seq]["shots"]; pts = [x.get("sp") or px(x.get("s")) for x in ms]
             for k, x in enumerate(ms):
@@ -156,22 +161,9 @@ def round_gps(fname):
                 yd = round(x["dist_m"] * 1.09361) if x.get("dist_m") is not None else 0
                 cur["shots"].append([club, cat, sp[0], sp[1], ep[0], ep[1], yd, "Green" if k + 1 == len(ms) else "", "site", x.get("haz") or ""])
                 if cat == "d" and k == 0 and x.get("dist_m") and not x.get("haz"):
-                    fo = fairway_offset(sp, ep, x["dist_m"], GEO.get(cid, {}).get(str(hn), {}).get("fairway", []))
-                    drive.append({"hole": seq, "yd": yd, "width": fo[0] if fo else None, "off": fo[1] if fo else None, "fw": ms[1].get("lie") == "F" if len(ms) > 1 and ms[1].get("lie") else bool(fo and fo[0] and abs(fo[1]) <= fo[0] / 2)})
+                    drive.append({"hole": seq, "yd": yd, "fw": hand[seq] == "HIT" if hand.get(seq) else site_fw(ms)})      # 場次檔人工填的優先
     holes.sort(key=lambda h: h["n"]); drive.sort(key=lambda d: d["hole"])
     return {"holes": holes, "drive": drive} if holes else None
-
-_GEOFIT = None
-def _geofit():
-    global _GEOFIT
-    if _GEOFIT is None:
-        from .caddie import caddie_geofit   # caddie 模組建立在本模組之上，這裡才載入，避免互相引用
-        _GEOFIT = caddie_geofit()
-        for fp in glob.glob(os.path.join(ROOT, "data/course_preview/*.json")):   # 沒打過、用空拍自己描的球場：預覽檔裡已經有經緯度換算
-            pv = json.load(open(fp, encoding="utf-8"))
-            for H in pv.get("holes", []):
-                if H.get("ll") and (pv["cid"], H["h"]) not in _GEOFIT: _GEOFIT[(pv["cid"], H["h"])] = H["ll"]
-    return _GEOFIT
 
 def section_courses(con):
     """球場紀錄：每個球場、每一洞把歷次打過的路線疊在一起，下場前或打完檢討用。"""

@@ -66,20 +66,14 @@ const MYR = (() => {
   const rateOf = (cc, fname, layouts) => { const RT = cc.rate || { cards: {}, manual: {} }; if (!layouts.every(l => l in RT.cards)) return [null, null, 0]; if (fname in RT.manual) return RT.manual[fname].concat([0]);
     const cards = layouts.map(l => RT.cards[l]), ok = cards.filter(c => c[1] && c[2]); if (!ok.length) return [null, null, 0]; if (cards.length === 1 || ok[0][1] > 50) return [ok[0][1], ok[0][2], 0];
     const slope = ok.reduce((t, c) => t + c[2], 0) / ok.length; if (ok.length === cards.length && cards.length === 2) return [ok[0][1] + ok[1][1], slope, 0]; return [ok[0][1] * 2, slope, 1]; };
-  /* rounds.fairway_offset：落點離最近一段球道中線幾碼 */
-  const inside = (pt, poly) => { const [x, y] = pt; let ins = false; for (let i = 0; i < poly.length; i++) { const [x1, y1] = poly[i], [x2, y2] = poly[(i - 1 + poly.length) % poly.length]; if ((y1 > y) !== (y2 > y) && x < (x2 - x1) * (y - y1) / (y2 - y1) + x1) ins = !ins; } return ins; };
-  const fwOffset = (s, e, meters, fws) => { const L = Math.hypot(e[0] - s[0], e[1] - s[1]); if (L < 5 || !fws || !fws.length) return null; const ux = (e[0] - s[0]) / L, uy = (e[1] - s[1]) / L, nx = uy, ny = -ux, ypp = meters / L * 1.09361;
-    const hit = []; for (let t = -120; t <= 120; t++) hit.push(fws.some(p => inside([e[0] + nx * t, e[1] + ny * t], p)));
-    let best = null; for (let t = 0; t < hit.length; t++) { if (!hit[t]) continue; let u = t; while (u + 1 < hit.length && hit[u + 1]) u++; const lo = t - 120, hi = u - 120, d = lo <= 0 && 0 <= hi ? 0 : Math.min(Math.abs(lo), Math.abs(hi)); if (hi - lo >= 6 && (!best || d < best[0])) best = [d, lo, hi]; t = u; }
-    if (!best) return null; return [pround((best[2] - best[1]) * ypp), pround((best[1] + best[2]) / 2 * ypp)]; };
   const rowsOf = (cc, R) => {
     const C = course(cc, R.course_short); if (!C) return null;
     const HS = {}; cc.courses.forEach(c => { if (c.short !== R.course_short) return; c.layouts.forEach(L => L.holes.forEach(H => { HS[L.cid + "_" + H[0]] = { L, H }; })); });   /* caddie_holes()：同一個簡稱的每一筆都算，後面的蓋前面的 */
     const t0 = v => { const ts = (v.shots || []).map(s => s.t).filter(Boolean).concat(v.st ? [v.st] : []); const m = ts.length ? Math.min(...ts) : 0; return m || 9e15; };
     const done = Object.entries(R.holes).filter(([, v]) => v.putts != null && v.on != null).sort((a, b) => t0(a[1]) - t0(b[1]));
-    const fname = fileOf(R.date, C.name), Hr = [], Sr = [], lays = [], pins = [], gps = [], drive = [], roles = typeof MYBAG !== "undefined" ? MYBAG.roles(cc.roles) : cc.roles || {}, woods = cc.woods || [], geo = (typeof REPORT !== "undefined" && REPORT.geo) || {};
+    const fname = fileOf(R.date, C.name), Hr = [], Sr = [], lays = [], pins = [], gps = [], drive = [], roles = typeof MYBAG !== "undefined" ? MYBAG.roles(cc.roles) : cc.roles || {}, woods = cc.woods || [];
     let tot = 0, par = 0, nsh = 0, adj = 0; const he = {};
-    done.forEach(([k, v], i) => { const seq = i + 1, X = HS[k]; if (!X) return; const [h, p, lenM, , pin] = X.H, ll = X.H[6] || X.H[5], st = v.on + v.putts, lname = X.L.lname || "";
+    done.forEach(([k, v], i) => { const seq = i + 1, X = HS[k]; if (!X) return; const [h, p, lenM, , pin] = X.H, ll = X.H[5], st = v.on + v.putts, lname = X.L.lname || "";
       if (!lays.includes(lname)) lays.push(lname); if (pin) pins.push([pin[0], pin[1]]);
       const ms = (v.shots || []).map(s => ({ club: s.club, s: s.drag ? [s.drag[0], s.drag[1]] : s.lat != null ? [s.lat, s.lon] : null, lie: s.lie || null, pen: s.pen || 0, est: s.est }));
       const ppt = v.pp && v.pp.lat != null ? [v.pp.lat, v.pp.lon] : null;
@@ -93,10 +87,11 @@ const MYR = (() => {
         Sr.push([seq, j + 1, m.club, stype, LIE[m.lie] || "Unknown", el, m.dist, m.dist != null ? pround(m.dist * YD) : null, m.ps, m.pe, "site", null, m.haz]); });
       /* 擊球路線（球洞圖上的座標）：rounds.round_gps 只有網站紀錄的那一段 */
       if (ll) { const px = q => q ? [pround(ll[2] * (q[1] - ll[1]) + ll[3] * (q[0] - ll[0]) + ll[4]), pround(ll[5] * (q[1] - ll[1]) + ll[6] * (q[0] - ll[0]) + ll[7])] : null, pinp = px(pin), cur = { n: seq, h, cid: X.L.cid, par: p, pin: pinp, shots: [] }; gps.push(cur);
-        const pts = ms.map(m => px(m.s)), fwys = ((geo[X.L.cid] || {})[String(h)] || {}).fairway || [];
+        const pts = ms.map(m => px(m.s));
         ms.forEach((m, j) => { const sp = pts[j], ep = j + 1 < ms.length ? pts[j + 1] : pinp; if (!sp || !ep) return; const club = m.club || "", cat = club === cc.driver ? "d" : roles[club] === "chip" ? "c" : woods.includes(club) || club.includes("木") ? "w" : "i", yd = m.dist != null ? pround(m.dist * YD) : 0;
           cur.shots.push([m.club, cat, sp[0], sp[1], ep[0], ep[1], yd, j + 1 === ms.length ? "Green" : "", "site", m.haz || ""]);
-          if (cat === "d" && j === 0 && m.dist && !m.haz) { const fo = fwOffset(sp, ep, m.dist, fwys); drive.push({ hole: seq, yd, width: fo ? fo[0] : null, off: fo ? fo[1] : null, fw: ms.length > 1 && ms[1].lie ? ms[1].lie === "F" : !!(fo && fo[0] && Math.abs(fo[1]) <= fo[0] / 2) }); } }); } });
+          /* 上不上球道：這裡只看使用者記的第二桿球位；沒記的寫 null，「開球」畫圖時照球場檔的球道判斷（roundmap.js 的 onFairway） */
+          if (cat === "d" && j === 0 && m.dist && !m.haz) drive.push({ hole: seq, yd, fw: ms.length > 1 && ms[1].lie ? ms[1].lie === "F" : null }); }); } });
     if (!Hr.length) return null;
     const k = Hr.length, cat = (cc.short_courses || []).includes(C.name) ? "short_course" : k === 18 ? "full_18" : k === 9 ? "nine" : "partial", [rating, slope, approx] = cat === "full_18" ? rateOf(cc, fname, lays) : [null, null, 0];
     const diff = rating ? pround(113 / slope * (adj - rating), 1) : null;

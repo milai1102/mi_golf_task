@@ -84,6 +84,8 @@ shape dogleg=R turn=230 water=L:180-220 sand=R:240-260,GF | web mid | 球場官�
 | `aerial_auto` | 空拍自動辨識 | low |
 | `inferred` | 程式推論（直線路線、預設大小的果嶺…） | low |
 
+**成績頁「開球」用球道判斷上不上球道**（`src/web/roundmap/roundmap.js` 的 `onFairway`，只在使用者和手錶都沒記球位時）：只相信描過的球道——`garmin`（邊上放寬 5 碼，描的系統性偏窄）、`osm`、`manual`、`web`、`aerial`、`gps`；`aerial_auto` 常常整片草地都是「球道」、照預設推的帶子沒有來源，都當成「沒有判斷」。補描一座球場的球道、來源寫對，那座球場就開始有判斷，不用改程式。
+
 可信度：`high`／`mid`／`low`。畫圖時 `low` 和 `inferred` 的東西畫虛線框，一眼看得出哪裡是猜的。
 
 ## 手打一洞的例子

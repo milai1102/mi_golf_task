@@ -22,6 +22,7 @@
 | `data/club_roles.csv` | 每支桿的用途：`full` 全揮桿、`chip` 切球、`recovery` 救球、`practice` 練習中（決定球桿距離圖怎麼分組） |
 | `data/raw/course_names.csv` | Garmin 英文球場名 → 中文全名、簡稱 |
 | `data/layout_names.csv` | 球場分區的名稱（例如把 Garmin 的 `East` 改成「東區」） |
+| `data/garmin_layouts.csv` | 球場代碼 → Garmin 的分區名稱（借球場難度、認分區用）；匯入手錶資料遇到新球場自動補，不用手改 |
 | `src/report/pages.py` | **每一頁放哪些圖**（`MAIN` 場次頁、`DATA` 統計頁）、導覽列的簡稱（`NAV_SHORT`） |
 | `src/report/stats.py` | 統計圖：每個 `section_xxx(con)` 是一張圖；目標值 `TARGET_*`、「最近幾場」`RECENT_N`、打壞的門檻 `MISHIT_RATIO` |
 | `src/report/common.py` | 共用設定與工具：成功的門檻 `SUCCESS`、樣本太少不畫的門檻 `MIN_N` |

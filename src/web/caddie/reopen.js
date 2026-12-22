@@ -19,7 +19,7 @@ const REOPEN = (() => {
   const HZ = { "下水": "W", "OB": "O1" }, HZP = { W: 1, O1: 1, O2: 2 };
   const kept = () => { const a = J(K.keep, []); return Array.isArray(a) ? a : []; };
   const CC = () => (typeof REPORT !== "undefined" && REPORT.cc) || null;
-  const ccHole = (cid, h, g) => { const cc = CC(); if (!cc) return null; for (const c of cc.courses) for (const L of c.layouts) if (String(L.cid) === String(cid)) { const H = L.holes.find(x => String(x[0]) === String(h)); return H ? (g && H[6]) || H[5] : null; } return null; };
+  const ccHole = (cid, h) => { const cc = CC(); if (!cc) return null; for (const c of cc.courses) for (const L of c.layouts) if (String(L.cid) === String(cid)) { const H = L.holes.find(x => String(x[0]) === String(h)); return H ? H[5] : null; } return null; };
   const frSig = ll => ll.slice(2).map(q => Math.floor(q + 0.5)).join(":");
   const hasShort = (o, short) => !!(o && o.holes && Object.keys(o.holes).some(k => k.split("|")[0] === short));
   const layoutOf = (E, cid) => E.layouts.findIndex(L => String(L.cid) === String(cid));
@@ -57,7 +57,7 @@ const REOPEN = (() => {
       const [seq, h, lname, , strokes, , putts, , , pen, , , , , stg, steps] = row; if (strokes == null) return;
       let j = -1; const Lc = C && areaLayout(C, lname, seq, parts); if (Lc) j = layoutOf(E, Lc.cid);
       if (j < 0 && E.layouts.length === 1) j = 0; if (j < 0) { miss++; return; }
-      const G = gps.find(g => g.n === seq), ll = G && ccHole(G.cid, G.h, 1), s = [], rw = (R.s || []).filter(z => z[0] === seq && z[3] !== "PUTT").sort((a, b) => a[1] - b[1]);
+      const G = gps.find(g => g.n === seq), ll = G && ccHole(G.cid, G.h), s = [], rw = (R.s || []).filter(z => z[0] === seq && z[3] !== "PUTT").sort((a, b) => a[1] - b[1]);
       if (G && ll) G.shots.forEach((x, i) => { const [club, , sx, sy, , , , , , haz] = x; if (sx == null) return; const q = pxToLl(ll, sx, sy), o = { c: club || null, t: base + (seq * 12 + i) * 60000, p: [0, 0], f: [r6(q[0]), r6(q[1]), 5, 1] }; if (rw.length === G.shots.length && rw[i][7] != null) { o.dy = rw[i][7]; o.tp = rw[i][8]; } if (HZ[haz]) { o.hz = HZ[haz]; o.pen = HZP[o.hz]; } s.push(o); });
       out[`${short}|${j}|${h}`] = { s, pen: 0, putts, on: stg != null ? stg : strokes - (putts || 0), steps: steps != null ? steps : null }; });
     return { holes: out, miss }; };
