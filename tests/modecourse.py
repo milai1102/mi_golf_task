@@ -21,9 +21,9 @@ async def main():
         await pg.goto(BASE + "caddie.html#course=第一"); await pg.reload(); await pg.wait_for_selector(".cad-course"); await pg.wait_for_timeout(4000)
         c0 = await pg.evaluate(CRS); m0 = (await __import__("cadlib").mode(pg)).strip()
         check("在揚昇有定位：上場記錄、揚昇", m0 == "上場記錄" and "揚昇" in c0, (m0, c0))
-        # 第一列左邊只有一顆球場名（＋▾），點了開面板；上場記錄時地圖左上角是定位燈，點它不開面板
+        # 第一列最左邊模式鍵（點了開面板）、中間球場名（只是顯示）；上場記錄時地圖左上角是定位燈，點它不開面板
         one = await pg.evaluate("()=>[document.querySelectorAll('.cad-top .cad-mode').length,document.querySelector('.cad-course').textContent,document.querySelector('.cad-here').dataset.m]")
-        check("第一列左邊一顆「揚昇」、地圖左上角是定位燈", one == [1, "揚昇", "live"], one)
+        check("第一列一顆模式鍵、球場名「揚昇」、地圖左上角是定位燈", one == [1, "揚昇", "live"], one)
         await pg.click(".cad-here"); await pg.wait_for_timeout(200); check("上場記錄點定位燈：不開面板", await pg.evaluate("()=>document.querySelector('.cad-sheet').hidden"))
         # 面板：上場記錄「① 球場」
         await pg.click(".cad-mode"); await pg.wait_for_timeout(300)
@@ -66,7 +66,7 @@ async def main():
         await pg.click(".cad-sheet .finbar .ok"); await pg.wait_for_timeout(800)
         c2 = await pg.evaluate(CRS); m2 = (await __import__("cadlib").mode(pg)).split(); sc = await pg.evaluate("()=>JSON.parse(localStorage.getItem('mi-caddie-sched')||'[]').map(e=>[e.c,e.d])")
         md = lambda d: f"{int(d[5:7])}/{int(d[8:])}"
-        check("確認：第一、地圖左上角「規劃 M/D」、行事曆加一筆", "第一" in c2 and m2 == ["規劃", md(dsel)] and sc == [["第一", dsel]], (c2, m2, sc))
+        check("確認：第一、「規劃 M/D」、行事曆加一筆", "第一" in c2 and m2 == ["規劃", md(dsel)] and sc == [["第一", dsel]], (c2, m2, sc))
         await pg.screenshot(path=O + "top.png", clip={"x": 0, "y": 0, "width": W, "height": 260})
         # 再開：規劃預選、藍點在那一天；切到上場記錄 → 列上預選 GPS 的揚昇；切回規劃 → 第一
         await pg.click(".cad-mode"); await pg.wait_for_timeout(300)
@@ -93,9 +93,9 @@ async def main():
         await pg.fill(".cpk-q", "揚昇"); await pg.wait_for_timeout(400); await pg.locator(".cpk-list .cpk-row", has_text="揚昇").first.click(); await pg.wait_for_timeout(600)
         await pg.click(".cad-sheet .finbar .ok"); await pg.wait_for_timeout(3000)
         m3 = (await __import__("cadlib").mode(pg)).strip(); c3 = await pg.evaluate(CRS)
-        check("補登確認：地圖左上角「補登 M/D」、揚昇", m3 == "補登 " + md(y1) and "揚昇" in c3, (m3, c3))
+        check("補登確認：「補登 M/D」、揚昇", m3 == "補登 " + md(y1) and "揚昇" in c3, (m3, c3))
         await pg.click(".cad-here"); await pg.wait_for_timeout(300)
-        check("補登時點地圖左上角「補登 M/D」：開同一個面板、預選補登", await pg.evaluate("()=>{const o=document.querySelector('.cad-sheet:not([hidden]) .md-pick.on');return !!o&&o.dataset.k==='add'}"))
+        check("補登時點「補登 M/D」：開同一個面板、預選補登", await pg.evaluate("()=>{const o=document.querySelector('.cad-sheet:not([hidden]) .md-pick.on');return !!o&&o.dataset.k==='add'}"))
         await pg.click(".cad-sheet .finbar .cxl"); await pg.wait_for_timeout(200)
         check("沒有 JS 錯誤", not errs, errs)
         await ctx.close(); await b.close()

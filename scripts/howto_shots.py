@@ -120,7 +120,7 @@ async def main(base, theme):
         m = await pg.locator(".cad-map").bounding_box()
         await pg.mouse.move(m["x"] + m["width"] * 0.42, m["y"] + m["height"] * 0.5); await pg.mouse.down(); await pg.wait_for_timeout(700); await pg.mouse.up(); await pg.wait_for_timeout(900)
         await shot(pg, "preview" + sfx + ".jpg", m["y"] + m["height"] - H)
-        # 補登一場：點球場名開「這一場要做什麼？」選「補登一場」→ 球場、月曆
+        # 補登一場：點模式鍵開「這一場要做什麼？」選「補登一場」→ 球場、月曆
         await pg.click(".cad-mode"); await pg.wait_for_timeout(500); await pg.click(".cad-sheet .md-pick[data-k=add]"); await pg.wait_for_timeout(500)
         await shot(pg, "fix" + sfx + ".jpg", await pg.evaluate(ytop(".cad-sheet .md-pick[data-k=add]")) - 8)
         await b.close()

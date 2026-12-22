@@ -1,6 +1,6 @@
 # 打球行事曆（使用者 2026-12-21，src/web/caddie/sched.js）：
 # 成績 → 場次最上面「即將上場・N」（有日期的照日期、不排日期的排後面；今天那一筆綠框「上場 ›」）、「打過的・M」；
-# 日期過了：那天那座球場打過 → 拿掉，沒打 → 改成不排日期；點卡片 → 桿弟那座球場（規劃：地圖左上角「規劃 M/D」；今天：上場記錄），右下角有返回；
+# 日期過了：那天那座球場打過 → 拿掉，沒打 → 改成不排日期；點卡片 → 桿弟那座球場（規劃：「規劃 M/D」；今天：上場記錄），右下角有返回；
 # 桿弟「這一場要做什麼？」選上場前規劃 →「① 去哪一座？」「② 哪一天？」月曆＋不排日期，加進名單、「從行事曆拿掉」（先問）。
 # 用法：SCHED_URL=http://127.0.0.1:埠/reports/ python3 tests/sched.py [dark|light] [寬度]　截圖在 /tmp/golf_tests/sched_*
 import asyncio, datetime, json, os, sys
@@ -57,7 +57,7 @@ async def main():
         # 點有日期的那一張 → 桿弟：揚昇、規劃 M/D、右下角返回
         await pg.click("#rounds .rs-card >> nth=1"); await pg.wait_for_selector(".cad-course"); await pg.wait_for_timeout(2500)
         m = (await __import__("cadlib").mode(pg)).split(); crs = (await pg.inner_text(".cad-course")).strip()
-        check("點卡片 → 桿弟揚昇、地圖左上角「規劃 M/D」", m == ["規劃", md(d9)] and "揚昇" in crs, (m, crs))
+        check("點卡片 → 桿弟揚昇、「規劃 M/D」", m == ["規劃", md(d9)] and "揚昇" in crs, (m, crs))
         bk = await pg.evaluate("()=>{const a=document.querySelector('body>.bksq');return a&&a.getAttribute('href')}")
         check("右下角返回 → 成績", bool(bk) and bk.split("#")[0] == "index.html", bk)
         await pg.screenshot(path=O + "cad.png")
@@ -85,13 +85,13 @@ async def main():
         # 不排日期 → 確認＝加一筆不排日期的
         await pg.click(".cad-sheet .rs-pick .md-d >> nth=0"); await pg.click(".cad-sheet .finbar .ok"); await pg.wait_for_timeout(500)
         s = await pg.evaluate(SNAP); m = (await __import__("cadlib").mode(pg)).strip()
-        check("選「不排日期」確認：加進名單（不排日期），地圖左上角「規劃」", ["揚昇", None] in s and m == "規劃", (s, m))
+        check("選「不排日期」確認：加進名單（不排日期），「規劃」", ["揚昇", None] in s and m == "規劃", (s, m))
         # 再開：預選不排日期；改成週末第一天 → 那一筆改日期（還是一筆）
         await pg.click(".cad-mode"); await pg.wait_for_selector(".cad-sheet .rs-pick"); await pg.wait_for_timeout(200)
         check("再開：預選「不排日期」", (await pg.inner_text(".cad-sheet .rs-pick .md-d.on")).strip() == "不指定日期")
         await calpick(pg, wk[0]); await pg.click(".cad-sheet .finbar .ok"); await pg.wait_for_timeout(500)
         s = await pg.evaluate(SNAP); m = (await __import__("cadlib").mode(pg)).split()
-        check("改成週末：同一筆改日期、地圖左上角「規劃 M/D」", [e for e in s if e[0] == "揚昇"] == [["揚昇", wk[0]]] and m == ["規劃", md(wk[0])], (s, m))
+        check("改成週末：同一筆改日期、「規劃 M/D」", [e for e in s if e[0] == "揚昇"] == [["揚昇", wk[0]]] and m == ["規劃", md(wk[0])], (s, m))
         # 月曆換到下個月選一天
         await pg.click(".cad-mode"); await pg.wait_for_selector(".cad-sheet .rs-pick"); await pg.wait_for_timeout(200)
         d20 = fut(40); await calpick(pg, d20)
