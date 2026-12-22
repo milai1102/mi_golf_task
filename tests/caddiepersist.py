@@ -16,7 +16,7 @@ D = __import__("cadlib").fill(D)   # 桿弟用球場簡圖時，球場資料從 
 D = __import__("cadlib").author_model(D)   # 公開網站的桿弟頁沒有作者的球桿樣本（PR #360）：照原本的算法算回來，瀏覽器用「看作者的高爾夫球資料」
 sec = [x for x in D['sections'] if x.get('kind') == 'caddie'][0]; DATA = sec['data']
 IDX = lambda sh: [k for k, C in enumerate(DATA) if C['short'] == sh]
-ST = "()=>({c:document.querySelector('.cad-course').textContent.replace('▾',''),h:document.querySelector('.cad-hole .hn b').textContent,m:(b=>{const e=document.querySelector('.cad-here'),d=e.hidden?'':[...e.querySelector('span').childNodes].filter(x=>x.nodeType===3).map(x=>x.data).join('');return b.dataset.m==='live'?'上場記錄':(b.querySelector('.nm').textContent+' '+d).trim()})(document.querySelector('.cad-mode')),seg:[...document.querySelectorAll('.cad-seg button.on')].map(b=>b.textContent.replace('▾','')).join(','),ph:localStorage.getItem('mi-caddie-photo'),ref:(window.__cadRef()||{}).use,sv:JSON.parse(localStorage.getItem('mi-caddie')||'null')})"
+ST = "()=>({c:document.querySelector('.cad-course b').textContent,h:document.querySelector('.cad-hole .hn b').textContent,m:(b=>{const e=document.querySelector('.cad-here'),d=b.dataset.m!=='view'?document.querySelector('.cad-course .dt').dataset.d:e.hidden?'':[...e.querySelector('span').childNodes].filter(x=>x.nodeType===3).map(x=>x.data).join('');return b.dataset.m==='live'?'上場記錄':(b.querySelector('.nm').textContent+' '+d).trim()})(document.querySelector('.cad-mode')),seg:[...document.querySelectorAll('.cad-seg button.on')].map(b=>b.textContent.replace('▾','')).join(','),ph:localStorage.getItem('mi-caddie-photo'),ref:(window.__cadRef()||{}).use,sv:JSON.parse(localStorage.getItem('mi-caddie')||'null')})"
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()

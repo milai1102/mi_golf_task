@@ -267,8 +267,11 @@ html body .ptabs a,html body .rsub a{font-size:16px;font-weight:700}html body .p
 .rc-d.on .rc-dot{background:#fff}
 .mdbox .md-sub .md-days{margin-top:8px}
 .cad-sheet .mdbox .md-st,.cad-sheet .mdbox .md-post>b.md-st{font-size:16px;font-weight:800}
-/* 上場前規劃「② 哪一天？」：「不指定日期」放在月曆上面（使用者 2026-12-21：放在月曆下面要捲才看得到）；「不指定日期｜指定日期」一樣寬（2026-12-22） */
-.cad-sheet .rs-pick .rs-nd{display:grid;grid-template-columns:1fr 1fr;margin:6px 0 8px}.cad-sheet .rs-pick .rs-nd .md-d{font-size:16px;height:48px;padding:0 4px}
+/* 上場前規劃「② 加進行事曆？」（sched.js 的 chips）：不加｜日期未定｜選日期，一樣寬；全形括號只有半個字有筆畫，空的那一半收掉，320 寬「12/25（五）」才放得下 */
+.cad-sheet .rs-pick .rs-nd{display:grid;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);margin:6px 0 8px}.cad-sheet .rs-pick .rs-nd .md-d{font-size:16px;height:48px;padding:0;white-space:nowrap;font-variant-numeric:tabular-nums}
+.rs-nd .rs-po{margin-left:-.5em}.rs-nd .rs-pc{margin-right:-.5em}
+.cad-sheet .rs-pick .rc.shake{animation:needs .45s}
+@media(max-width:340px){.mdbox .md-list>:not(.md-opt){padding-left:14px!important}}
 /* 前九後九（nines.js）：「前九／後九打哪一區？」「打哪一座 18 洞？」「看哪一區？」面板裡的選項 */
 .nine-g{display:grid;grid-template-columns:repeat(var(--nc,3),minmax(0,1fr));gap:var(--gap-row)}
 .nine-g button{font:inherit;font-size:16px;font-weight:700;min-width:0;height:48px;padding:0 4px;overflow:hidden;text-overflow:ellipsis;border:1px solid var(--axis);border-radius:var(--r);background:var(--surface);color:var(--ink);cursor:pointer;white-space:nowrap}
@@ -291,11 +294,16 @@ html body .cad-top button{font-family:inherit;cursor:pointer;white-space:nowrap}
 html body .cad-top .dd{font-style:normal;font-size:12px;line-height:1;flex:none;margin-left:3px;opacity:.8}
 /* 模式鍵：固定寬，換模式不會跳 */
 html body .cad-top .cad-mode{order:0;flex:none;box-sizing:border-box;width:72px;display:flex;align-items:center;justify-content:center;margin:0;padding:0;border:1px solid var(--axis);border-radius:var(--r);background:var(--surface);color:var(--ink);font-size:16px;font-weight:800}
-/* 球場名：小果嶺圖＋名字靠左，只是顯示（沒有框、點了沒事），拿走剩下的寬度；放不下時先縮小圖、再不畫圖（.noic）、名字最後才「…」 */
+/* 球場名：小果嶺圖＋名字靠左，只是顯示（沒有框、點了沒事），拿走剩下的寬度；放不下時先縮小圖、再不畫圖（.noic）、日期到第二行（.two）、名字最後才「…」 */
 html body .cad-top .cad-course{order:0;flex:1 1 0;min-width:0;height:auto;display:flex;align-items:center;justify-content:flex-start;gap:8px;margin:0;padding:0;border:0;border-radius:0;background:none;color:var(--ink);cursor:default}
 html body .cad-top .cad-course .ci{flex:0 1000 30px;width:30px;min-width:16px;height:32px;max-width:none}
 html body .cad-top .cad-course.noic .ci{display:none}
-html body .cad-top .cad-course b{flex:0 1 auto;min-width:0;font-size:20px;font-weight:800;line-height:1.2;overflow:hidden;text-overflow:ellipsis}
+html body .cad-top .cad-course .cn{flex:0 1 auto;min-width:0;display:flex;align-items:baseline;gap:3px;white-space:nowrap}
+html body .cad-top .cad-course b{flex:0 1 auto;min-width:0;max-width:100%;font-size:20px;font-weight:800;line-height:1.2;overflow:hidden;text-overflow:ellipsis}
+/* 這一場是哪一天：名字後面小字「（12/22）」；放不下就到名字下面一行、不寫括號（.two）。全形括號空的那半個字收掉 */
+html body .cad-top .cad-course .dt{flex:none;font-size:15px;font-weight:600;line-height:1.2;color:var(--ink2);font-variant-numeric:tabular-nums}
+html body .cad-top .cad-course .dt:empty{display:none}html body .cad-top .cad-course .dt i{font-style:normal;font-size:inherit;opacity:1}html body .cad-top .cad-course .dt .po{margin-left:-.5em}html body .cad-top .cad-course .dt .pc{margin-right:-.5em}
+html body .cad-top .cad-course.two .cn{flex-direction:column;align-items:flex-start;gap:0}html body .cad-top .cad-course.two .dt{font-size:14px;line-height:1.15}html body .cad-top .cad-course.two .dt i{display:none}
 /* 哪一座 18 洞（上場記錄、補登、過去；只有好幾座 18 洞的地方） */
 html body .cad-top .cad-g18{order:1;flex:none;display:flex;align-items:center;justify-content:center;min-width:64px;margin:0;padding:0 8px;border:1px solid var(--axis);border-radius:var(--r);background:var(--surface);color:var(--ink);font-size:16px;font-weight:700}
 html body .cad-top .cad-g18[hidden],html body .cad-top .cad-seg[hidden]{display:none}

@@ -1,5 +1,5 @@
 # 球場在「這一場要做什麼？」裡選（使用者 2026-12-21：「全部都在第一個選單裡面選，外面只是顯示」，docs/2026-12/2026-12-21_打球行事曆.md）：
-# 第一列左邊一顆球場名，點了開面板（2026-12-22）；選到的選項下面「① 球場」「① 去哪一座？」＋「② 哪一天？」（月曆）；
+# 第一列左邊一顆球場名，點了開面板（2026-12-22）；選到的選項下面「① 球場」「① 去哪一座？」＋「② 加進行事曆？」（月曆）；
 # 「換球場 ›」直接開選球場（點一座、或右下角返回，都回到面板；前九後九見 tests/nines.py）；面板「取消」整個還原；上場記錄預選 GPS 所在的球場，自己換過就不動。
 # 用法：CAD_BASE=http://localhost:埠 python3 tests/modecourse.py [light|dark] [寬度]
 import asyncio, datetime, os, sys
@@ -22,7 +22,7 @@ async def main():
         c0 = await pg.evaluate(CRS); m0 = (await __import__("cadlib").mode(pg)).strip()
         check("在揚昇有定位：上場記錄、揚昇", m0 == "上場記錄" and "揚昇" in c0, (m0, c0))
         # 第一列最左邊模式鍵（點了開面板）、中間球場名（只是顯示）；上場記錄時地圖左上角是定位燈，點它不開面板
-        one = await pg.evaluate("()=>[document.querySelectorAll('.cad-top .cad-mode').length,document.querySelector('.cad-course').textContent,document.querySelector('.cad-here').dataset.m]")
+        one = await pg.evaluate("()=>[document.querySelectorAll('.cad-top .cad-mode').length,document.querySelector('.cad-course b').textContent,document.querySelector('.cad-here').dataset.m]")
         check("第一列一顆模式鍵、球場名「揚昇」、地圖左上角是定位燈", one == [1, "揚昇", "live"], one)
         await pg.click(".cad-here"); await pg.wait_for_timeout(200); check("上場記錄點定位燈：不開面板", await pg.evaluate("()=>document.querySelector('.cad-sheet').hidden"))
         # 面板：上場記錄「① 球場」
@@ -30,11 +30,11 @@ async def main():
         st = await pg.evaluate("()=>{const s=document.querySelector('.cad-sheet .md-sub:not([hidden])');return [document.querySelector('.cad-sheet .md-pick.on').dataset.k,s&&s.querySelector('.md-st').textContent,s&&!!s.querySelector('.md-crow')]}")
         check("面板：上場記錄下面「① 球場」＋換球場", st == ["live", "① 球場", True], st)
         await pg.screenshot(path=O + "live.png")
-        # 上場前規劃：「① 去哪一座？」「② 哪一天？」月曆
+        # 上場前規劃：「① 去哪一座？」「② 加進行事曆？」月曆
         await pg.click(".cad-sheet .md-pick[data-k=view]"); await pg.wait_for_timeout(200); await pg.click(".cad-sheet .rs-pick .rs-dd"); await pg.wait_for_timeout(100); 
         st = await pg.evaluate("()=>{const s=document.querySelector('.cad-sheet .md-sub:not([hidden])');return [...s.querySelectorAll('.md-st')].map(e=>e.textContent).concat([s.querySelectorAll('.rc-d').length>27,!s.querySelector('input'),s.querySelector('.rc-d.td')&&s.querySelector('.rc-d.td').dataset.d])}")
         today = datetime.date.today().isoformat()
-        check("上場前規劃：① 去哪一座？② 哪一天？月曆、沒有日期輸入、今天有框", st[:2] == ["① 去哪一座？", "② 哪一天？"] and st[2] and st[3] and st[4] == today, st)
+        check("上場前規劃：① 去哪一座？② 加進行事曆？月曆、沒有日期輸入、今天有框", st[:2] == ["① 去哪一座？", "② 加進行事曆？"] and st[2] and st[3] and st[4] == today, st)
         dis = await pg.evaluate("t=>[...document.querySelectorAll('.cad-sheet .md-sub:not([hidden]) .rc-d')].filter(b=>b.disabled).every(b=>b.dataset.d<t)", today)
         check("規劃：今天以前不能選", dis)
         # 換球場 → 第一 → 確認 → 回到面板（還是上場前規劃，列上寫第一）
@@ -94,8 +94,8 @@ async def main():
         await pg.click(".cad-sheet .finbar .ok"); await pg.wait_for_timeout(3000)
         m3 = (await __import__("cadlib").mode(pg)).strip(); c3 = await pg.evaluate(CRS)
         check("補登確認：「補登 M/D」、揚昇", m3 == "補登 " + md(y1) and "揚昇" in c3, (m3, c3))
-        await pg.click(".cad-here"); await pg.wait_for_timeout(300)
-        check("補登時點「補登 M/D」：開同一個面板、預選補登", await pg.evaluate("()=>{const o=document.querySelector('.cad-sheet:not([hidden]) .md-pick.on');return !!o&&o.dataset.k==='add'}"))
+        await pg.click(".cad-mode"); await pg.wait_for_timeout(300)
+        check("補登時點模式鍵：開同一個面板、預選補登", await pg.evaluate("()=>{const o=document.querySelector('.cad-sheet:not([hidden]) .md-pick.on');return !!o&&o.dataset.k==='add'}"))
         await pg.click(".cad-sheet .finbar .cxl"); await pg.wait_for_timeout(200)
         check("沒有 JS 錯誤", not errs, errs)
         await ctx.close(); await b.close()

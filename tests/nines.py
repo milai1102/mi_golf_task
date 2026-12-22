@@ -76,7 +76,7 @@ async def newctx(b, g):
     await pg.goto(BASE + "caddie.html"); await pg.evaluate("()=>{localStorage.clear();localStorage.__cad_noask=1}")
     await pg.reload(); await pg.wait_for_selector(".cad-course"); await wait(pg, 3500)
     if g and g[0] != 25.03:   # 在球場：等定位＋球場資料讀到、自動切成上場記錄（機器忙的時候會超過 3.5 秒）
-        try: await pg.wait_for_function("()=>(b=>{const e=document.querySelector('.cad-here'),d=e.hidden?'':[...e.querySelector('span').childNodes].filter(x=>x.nodeType===3).map(x=>x.data).join('');return b.dataset.m==='live'?'上場記錄':(b.querySelector('.nm').textContent+' '+d).trim()})(document.querySelector('.cad-mode')).startsWith('上場記錄')&&document.querySelectorAll('.cad-seg button').length===2", timeout=30000); await wait(pg, 800)
+        try: await pg.wait_for_function("()=>(b=>{const e=document.querySelector('.cad-here'),d=b.dataset.m!=='view'?document.querySelector('.cad-course .dt').dataset.d:e.hidden?'':[...e.querySelector('span').childNodes].filter(x=>x.nodeType===3).map(x=>x.data).join('');return b.dataset.m==='live'?'上場記錄':(b.querySelector('.nm').textContent+' '+d).trim()})(document.querySelector('.cad-mode')).startsWith('上場記錄')&&document.querySelectorAll('.cad-seg button').length===2", timeout=30000); await wait(pg, 800)
         except Exception: pass
     return ctx, pg, errs
 async def panel(pg, k=None):
@@ -266,7 +266,7 @@ async def run_DE(b):
     await pg.locator(".cad-sheet .md-plist .md-prow").filter(has_text=md).first.click(); await wait(pg, 300)
     await pg.click(".cad-sheet .mdbox .finbar .ok"); await wait(pg, 3500)
     m = (await __import__("cadlib").mode(pg)).strip()
-    check("E 過去的比賽：模式鍵「過去」、地圖左上角 M/D、右上角正好「西▾｜東▾」", m == "過去 " + md and await pg.evaluate(SEG) == ["*西▾", "東▾"], (m, await pg.evaluate(SEG)))
+    check("E 過去的比賽：「過去」、球場名後面 M/D、右上角正好「西▾｜東▾」", m == "過去 " + md and await pg.evaluate(SEG) == ["*西▾", "東▾"], (m, await pg.evaluate(SEG)))
     await ask_slot(pg, 0); t = await pg.evaluate(SH); await choose(pg, "南"); q = await pg.evaluate(SH)
     check("E 改前九：同一個面板、問「已經記的 9 洞也搬到 南 嗎？」", t == "前九打哪一區？" and q == "已經記的 9 洞也搬到 南 嗎？", (t, q))
     await pg.click(".cad-sheet .nine-mv"); await wait(pg, 700)
@@ -321,7 +321,7 @@ async def run_F(b):
     await pg.click(".cad-sheet .mdbox .finbar .ok"); await wait(pg, 900)
     check("F 確認：「第一」「阿諾▾」「OUT▾｜IN▾」、第 1 洞", await crsn() == "第一" and await pg.evaluate(G18) == "阿諾▾" and await pg.evaluate(SEG) == ["*OUT▾", "IN▾"] and await pg.evaluate(HN) == "1", (await crsn(), await pg.evaluate(SEG), await pg.evaluate(HN)))
     await panel(pg, "live")
-    for k, want in (("view", ["① 去哪一座？", "② 哪一天？"]), ("add", ["① 球場", "② 哪一天？"])):
+    for k, want in (("view", ["① 去哪一座？", "② 加進行事曆？"]), ("add", ["① 球場", "② 哪一天？"])):
         await pg.click(f".cad-sheet .md-pick[data-k={k}]"); await wait(pg, 300); st = await pg.evaluate(STEPS)
         check(f"F {k}：步驟 {'、'.join(want)}", st == want, st)
     await pg.click(".cad-sheet .md-pick[data-k=live]"); await wait(pg, 300); await pg.click(".cad-sheet .finbar .cxl"); await wait(pg, 400)

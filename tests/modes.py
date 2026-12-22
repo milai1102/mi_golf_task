@@ -34,7 +34,7 @@ async def main():
           localStorage.setItem('mi-caddie-sim',JSON.stringify({day:y1,holes:{'楊梅|0|2':{s:[{p:tee,c:'H',t:1,l:'T'}],pen:0,putts:2,on:3}}}));
           localStorage.setItem('mi-caddie-days',JSON.stringify({[y1]:{day:y1,holes:{'楊梅|0|1':{s:[{p:tee,c:'一號木桿',t:1,l:'T'}],pen:0,putts:2,on:3}}}}))}""", [CI, day, y1, H1['tee']])
         await pg.reload(); await pg.wait_for_timeout(2500)
-        st = await pg.evaluate("()=>({mode:(b=>{const e=document.querySelector('.cad-here'),d=e.hidden?'':[...e.querySelector('span').childNodes].filter(x=>x.nodeType===3).map(x=>x.data).join('');return b.dataset.m==='live'?'上場記錄':(b.querySelector('.nm').textContent+' '+d).trim()})(document.querySelector('.cad-mode')), post:JSON.parse(localStorage.getItem('mi-caddie-post')||'{}'), sim:localStorage.getItem('mi-caddie-sim'), msg:document.querySelector('.cad-msg').textContent, cls:document.querySelector('.cad-here').className, host:document.querySelector('.cad-sim,.cad-view')?document.querySelector('.cad-view')?'view':'sim':''})")
+        st = await pg.evaluate("()=>({mode:(b=>{const e=document.querySelector('.cad-here'),d=b.dataset.m!=='view'?document.querySelector('.cad-course .dt').dataset.d:e.hidden?'':[...e.querySelector('span').childNodes].filter(x=>x.nodeType===3).map(x=>x.data).join('');return b.dataset.m==='live'?'上場記錄':(b.querySelector('.nm').textContent+' '+d).trim()})(document.querySelector('.cad-mode')), post:JSON.parse(localStorage.getItem('mi-caddie-post')||'{}'), sim:localStorage.getItem('mi-caddie-sim'), msg:document.querySelector('.cad-msg').textContent, cls:document.querySelector('.cad-here').className, host:document.querySelector('.cad-sim,.cad-view')?document.querySelector('.cad-view')?'view':'sim':''})")
         check("舊模擬資料搬到補登（標 sim）", st['post'].get(y1, {}).get('from') == 'sim' and st['sim'] is None)
         check("離開球場、今天沒紀錄 → 自動規劃，不跳訊息", st['mode'].startswith('規劃') and st['msg'] == '', st)
         await pg.screenshot(path=O + "1view.png")
@@ -56,13 +56,13 @@ async def main():
         await pg.reload(); await pg.wait_for_timeout(1500)
         n = await pg.evaluate("()=>Object.keys(JSON.parse(localStorage.getItem('mi-caddie-view')||'{}').holes||{}).length")
         check("預覽紀錄重新整理後還在", n == 1, n)
-        exp = await pg.evaluate("()=>{return (b=>{const e=document.querySelector('.cad-here'),d=e.hidden?'':[...e.querySelector('span').childNodes].filter(x=>x.nodeType===3).map(x=>x.data).join('');return b.dataset.m==='live'?'上場記錄':(b.querySelector('.nm').textContent+' '+d).trim()})(document.querySelector('.cad-mode'))}")
+        exp = await pg.evaluate("()=>{return (b=>{const e=document.querySelector('.cad-here'),d=b.dataset.m!=='view'?document.querySelector('.cad-course .dt').dataset.d:e.hidden?'':[...e.querySelector('span').childNodes].filter(x=>x.nodeType===3).map(x=>x.data).join('');return b.dataset.m==='live'?'上場記錄':(b.querySelector('.nm').textContent+' '+d).trim()})(document.querySelector('.cad-mode'))}")
         # 模式選單
         await __import__("cadlib").open_course(pg); await pg.screenshot(path=O + "2sheet.png")   # 2026-12-21 起球場在「這一場要做什麼？」的「換球場 ›」
         txt = await pg.inner_text(".cad-sheet")
         check("換球場：直接開選球場，沒有球桿距離、日期、預覽／正式／補登", "選球場" in txt and "球桿距離" not in txt and not any(k in txt for k in ["日期", "預覽", "正式", "補登"]), txt.replace("\n", " ")[:200])
         await pg.click(".cad-sheet .bksq"); await pg.wait_for_timeout(200); await pg.click(".cad-sheet .mdbox .finbar .cxl"); await to_day(pg, y2)
-        md = await __import__("cadlib").mode(pg); check("過去的比賽（兩天前）：模式鍵「過去」、地圖左上角「M/D」", md.startswith("過去 ") and "/" in md, md)
+        md = await __import__("cadlib").mode(pg); check("過去的比賽（兩天前）：「過去」、球場名後面「M/D」", md.startswith("過去 ") and "/" in md, md)
         await pg.screenshot(path=O + "3post.png")
         # 補登：第一桿在發球台、第二桿沿路線估
         await add("1W"); await add("H")
@@ -82,7 +82,7 @@ async def main():
         # 過去的正式
         await to_day(pg, y1)
         md = await __import__("cadlib").mode(pg); cls = await pg.get_attribute(".cad-here", "data-m")
-        check("過去的一天（有正式紀錄）：模式鍵「過去」、地圖左上角「M/D」", md.startswith("過去 ") and "/" in md and "past" in cls, (md, cls))
+        check("過去的一天（有正式紀錄）：「過去」、球場名後面「M/D」", md.startswith("過去 ") and "/" in md and "past" in cls, (md, cls))
         await pg.screenshot(path=O + "5past.png")
         await pg.click(".cad-card"); await pg.wait_for_timeout(300); hd = await pg.inner_text(".cad-sheet"); await pg.screenshot(path=O + "6round.png")
         check("過去那天的成績表", "的正式紀錄" in hd, hd.replace("\n", " ")[:120]); await pg.click(".cad-sheet .hd .x")
