@@ -108,4 +108,4 @@
 
 ## 圖資來源
 
-球場資料部分取自 OpenStreetMap（© OpenStreetMap contributors，[ODbL 1.0](https://www.openstreetmap.org/copyright)）；空拍影像與由空拍推導的形狀：內政部國土測繪中心正射影像。
+球場資料部分取自 OpenStreetMap（© OpenStreetMap contributors，[ODbL 1.0](https://www.openstreetmap.org/copyright)）；空拍影像與由空拍推導的形狀：內政部國土測繪中心正射影像。其他參考維基百科和網路資料。

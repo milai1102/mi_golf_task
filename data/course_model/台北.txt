@@ -5,7 +5,7 @@ region 桃園市
 source osm | © OpenStreetMap contributors | ODbL 1.0（https://www.openstreetmap.org/copyright）；改作的資料庫要用同樣授權並標示出處
 source web | 球場官網（或公開的球場介紹頁）的計分卡與球道圖：標準桿、各色發球台碼數、洞序 | 事實資料（洞數、標準桿、碼數）；不存官網的圖
 source aerial | 看空拍照片（國土測繪中心正射影像）手動點的發球台、旗桿位置 | 只存點出來的座標，空拍圖本身不散布
-source aerial_auto | 國土測繪中心正射影像（NLSC PHOTO2）自動辨識 | 只供本機推導，原圖不散布；公開前要問國土測繪中心
+source aerial_auto | 國土測繪中心正射影像（NLSC PHOTO2）自動辨識 | 原圖不散布
 source inferred | 程式推論（直線路線、預設大小的果嶺…）
 nine A holes=9
 nine B holes=9

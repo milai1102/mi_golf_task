@@ -1,5 +1,7 @@
 # 示意洞（2026-12-19，使用者：缺資料的洞退化到最簡單的狀態，只有碼數也能規劃、上場能記）
-# (a) 沒有任何資料的球場（皇家）：每一洞畫得出示意洞、有建議、寫「示意圖」，Par 3／4／5 各一
+# 全台每座球場現在都有位置（2026-12-20），所以測試自己做一座沒有位置的：拿皇家的球場檔，只留球場層級的行和計分卡（hole 行），
+# 索引用正式的 course_index() 重算，網頁要球場檔、索引時由測試回答；data/ 和 reports/ 不動。
+# (a) 沒有任何位置的球場：每一洞畫得出示意洞、有建議、寫「示意圖」，Par 3／4／5 各一
 # (b) 正式模式假 GPS 走一洞：第一桿錨定、朝向、之後的桿畫在示意圖上、GPS 原值沒變、重新整理後錨定還在、燈號不是「不在此洞」
 # (c) 補登、預覽：照樣記桿、記成績
 # 用法：schemhole.py [dark|light] [寬度]（網頁伺服器埠用環境變數 MI_PORT，預設 8765）
@@ -7,9 +9,24 @@ import asyncio, json, sys, os, math
 from playwright.async_api import async_playwright
 R0 = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + '/'; PORT = os.environ.get('MI_PORT', '8765')
 rep = open(R0 + 'reports/caddie.html', encoding='utf-8').read(); D = json.JSONDecoder().raw_decode(rep[rep.index('const REPORT = ') + 15:])[0]
-D = __import__("cadlib").fill(D)
-sec = [x for x in D['sections'] if x.get('kind') == 'caddie'][0]; CI = [i for i, c in enumerate(sec['data']) if c['short'] == '皇家'][0]
-C0 = sec['data'][CI]; HS = C0['layouts'][0]['holes']; T0 = C0['ll']
+sys.path.insert(0, R0 + 'src'); from report import coursedata as CDX
+def nopos():
+    """皇家只剩計分卡：回傳（球場檔文字, 索引那一筆, 整頁 HTML）"""
+    import tempfile
+    L, inh = [], False
+    for l in open(R0 + 'data/course_model/皇家.txt', encoding='utf-8').read().splitlines():
+        if l.startswith('hole '): inh = True; L += ['', l]
+        elif not inh: L.append(l)
+    txt = '\n'.join(L).rstrip() + '\n'
+    with tempfile.TemporaryDirectory() as T:
+        open(os.path.join(T, '皇家.txt'), 'w', encoding='utf-8').write(txt); CDX.MODEL_DIR = T; ix = CDX.course_index([])[0]
+    assert all(h[3] == 0 for x in ix['L'] for h in x['h']), '索引應該每一洞都沒有位置'
+    i0 = rep.index('const REPORT = ') + 15; R, n = json.JSONDecoder().raw_decode(rep[i0:]); k = [i for i, x in enumerate(R['cm']) if x['s'] == '皇家'][0]
+    R['cm'][k] = ix; return txt, k, ix, rep[:i0] + json.dumps(R, ensure_ascii=False).replace('</', '<\\/') + rep[i0 + n:]
+TXT, CI, IX, HTML = nopos(); HS = [{'par': h[1], 'yd': h[2]} for h in IX['L'][0]['h']]; T0 = IX['c']
+async def fake(ctx):
+    await ctx.route('**/reports/caddie.html*', lambda r: r.fulfill(body=HTML, content_type='text/html; charset=utf-8'))
+    await ctx.route(lambda u: 'course_model/' in u and '皇家' in __import__('urllib.parse').parse.unquote(u), lambda r: r.fulfill(body=TXT, content_type='text/plain; charset=utf-8'))
 SCH = sys.argv[1] if len(sys.argv) > 1 else 'dark'; W = int(sys.argv[2]) if len(sys.argv) > 2 else 393
 O = os.environ.get('MI_OUT', '/tmp/golf_tests/') + f"schem_{SCH}{W}_"; ok = []; bad = []
 def check(name, cond, extra=""):
@@ -19,7 +36,7 @@ def mv(q, de, dn): return [q[0] + dn / 111320, q[1] + de / (111320 * math.cos(ma
 def dist(a, b): return math.hypot((a[0] - b[0]) * 111320, (a[1] - b[1]) * 111320 * math.cos(math.radians(a[0])))
 SETUP = "([ci,mode,i0])=>{localStorage.clear();const d=new Date().toLocaleDateString('sv');localStorage.__cad_noask=1;localStorage.setItem('mi-caddie',JSON.stringify([ci,0,'皇家',i0,d]));localStorage.setItem('mi-caddie-mode',JSON.stringify({day:d,mode:mode,d,man:true}))}"
 async def newpg(b, geo=None):
-    ctx = await b.new_context(viewport={"width": W, "height": 760}, device_scale_factor=2, color_scheme=SCH, timezone_id="Asia/Taipei", permissions=["geolocation"] if geo else [], geolocation={"latitude": geo[0], "longitude": geo[1], "accuracy": 5} if geo else None)
+    ctx = await b.new_context(viewport={"width": W, "height": 760}, device_scale_factor=2, color_scheme=SCH, timezone_id="Asia/Taipei", permissions=["geolocation"] if geo else [], geolocation={"latitude": geo[0], "longitude": geo[1], "accuracy": 5} if geo else None); await fake(ctx)
     pg = await ctx.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e))); pg.on("console", lambda m: errs.append(m.text[:200]) if m.type == "error" else None)
     return ctx, pg, errs
 async def start(pg, mode, hole=0):
