@@ -231,6 +231,7 @@ async def main():
             ps = [x[0] for x in PG]; labs = set(x[1] for x in PG); steps = set(x[2].split("・")[0].split(" ")[0] for x in PG if x[2]); lt = X["lt"] or {}
             check("＋軌跡 合成（%.1f 秒）：進度只往上（%s）、寫第 1／2、第 2／2 段和第幾桿、步驟（%s）、製作中看得到畫面、有中間的截圖" % (dt, "→".join(str(v) for v in sorted(set(ps))[:14]), "、".join(sorted(steps))), len(ps) >= 5 and all(b >= a for a, b in zip(ps, ps[1:])) and any("第 1／2 段" in l for l in labs) and any("第 2／2 段" in l for l in labs) and {"算軌跡", "錄製", "寫進檔案"} <= steps and any("第 2／2 桿" in x[2] for x in PG) and any(x[3] for x in PG), (PG[:6], PG[-4:], labs, steps))
             P1 = probe(await nw[0].path()) if len(nw) == 1 else {}
+            SEGS = await pg.evaluate("async()=>{const L=window.__swing.lib,a=(await L.list()).sort((x,y)=>x.t-y.t),r=[];for(const m of a){const M=await L.meta(m.id),W=M.sw||[];r.push(W.reduce((s,w,i)=>{const p=(M.tj||[]).find(p=>p.tj&&Math.abs(p.hit-w.hit)<0.35),S={t0:w.t0,t1:w.t1,chip:w.chip,keys:{hit:w.hit,fin:w.fin},tj:p&&p.tj,t1Max:Math.max(w.t1,Math.min(w.hit+(w.chip?4:7),M.secs,W[i+1]?W[i+1].t0:1e9))};SWING.tjEnd(S);return s+S.t1-S.t0},0))}return r}")   # 有落地的到落地後 1 秒（2026-12-22）
             exp = sum(SEGS) + (lt.get("tbl") or 0)
             check("＋軌跡 合成：一個檔「…_2桿_軌跡」、解得開、有影像和聲音、長度 %.1f 秒≈每一桿的片段 %.1f＋片尾總表 %.1f、畫了軌跡和資訊列、第二段的軌跡現算了、兩段都已存、影片元件都放掉了" % (P1.get("dur", 0), sum(SEGS), lt.get("tbl") or 0), len(nw) == 1 and "_2桿_軌跡" in nw[0].suggested_filename and P1["ok"] and "video" in P1["types"] and "audio" in P1["types"] and abs(P1["dur"] - exp) < 1.2 and (lt.get("tbl") or 0) >= 3 and lt.get("ball", 0) > 0 and lt.get("num", 0) > 0 and lt.get("adopt") == 1 and lt.get("calc") == 1 and lt.get("w") == 720 and lt.get("h") == 1280 and await pg.locator(".sw-lcard em").all_inner_texts() == ["已存", "已存"] and X["v1"] == X["v0"], ([d.suggested_filename for d in nw], P1, lt, X["v0"], X["v1"]))
             if len(nw) == 1:
@@ -282,7 +283,7 @@ async def real():
     sim = arg("--sim", ""); cpu = float(arg("--cpu", "1")); cache = arg("--tjcache"); out = arg("--out", "/tmp/swing_libtj"); os.makedirs(out, exist_ok=True)
     tag = (sim or "plain").replace(",", "+") + ("_cpu%g" % cpu if cpu > 1 else ""); inbox = os.environ.get("SWING_INBOX", spec["dir"])
     clips = spec["clips"]; [c.update(url=os.path.relpath(os.path.join(inbox, c["file"]))) for c in clips]; tjc = json.load(open(cache)) if cache and os.path.exists(cache) else {}
-    shots = [[{"n": i + 1, "t0": round(x["hit"] - 1.8, 3), "t1": round(min(c["dur"] - 0.05, x["hit"] + 5), 3), "addr": round(x["hit"] - 1.3, 3), "top": round(x["hit"] - 0.35, 3), "hit": x["hit"], "fin": round(x["hit"] + 1.2, 3), "chip": False, "box": x["box"]} for i, x in enumerate(c["shots"])] for c in clips]
+    shots = [[{"n": i + 1, "t0": round(x["hit"] - 1.8, 3), "t1": round(min(c["dur"] - 0.05, x["hit"] + spec.get("end", 5)), 3), "addr": round(x["hit"] - 1.3, 3), "top": round(x["hit"] - 0.35, 3), "hit": x["hit"], "fin": round(x["hit"] + 1.2, 3), "chip": False, "box": x["box"]} for i, x in enumerate(c["shots"])] for c in clips]
     SEG = sum(x["t1"] - x["t0"] for L in shots for x in L)
     async with async_playwright() as p:
         b = await p.chromium.launch(channel="chrome", args=["--autoplay-policy=no-user-gesture-required"]); ctx = await b.new_context(viewport={"width": 393, "height": 800}, color_scheme="dark", accept_downloads=True)
@@ -303,7 +304,16 @@ async def real():
             if cpu > 1 and not thr and "錄製" in r[0]: await cdp.send("Emulation.setCPUThrottlingRate", {"rate": cpu}); thr = True; print("    CPU 放慢 %g 倍（錄製開始）" % cpu)
         if thr: await cdp.send("Emulation.setCPUThrottlingRate", {"rate": 1})
         await pg.wait_for_timeout(1500); dt = asyncio.get_event_loop().time() - t0
-        lt = await pg.evaluate("()=>window.__swing.lastLibTj") or {}; lg = await pg.evaluate("()=>(window.__swing.dbg||[]).filter(l=>/錄製每一桿|存檔的長度|片尾總表 |錄製換影片元件|暫存區＋軌跡|存檔停止錄影|錄影沒有資料|存檔完成|存檔輸出|存檔直接交檔/.test(l)).map(l=>l.slice(0,900))")
+        lt = await pg.evaluate("()=>window.__swing.lastLibTj") or {}; SEG0 = SEG
+        T = await pg.evaluate("""()=>{const f=(o,tj)=>{const S=Object.assign({t0:8.2,t1:12.5,keys:{hit:10,fin:11},tj},o);SWING.tjEnd(S);const a=+S.t1.toFixed(2);SWING.tjEnd(S);return [a,+S.t1.toFixed(2)]};const L=(land,trust)=>({done:true,land,trust:trust||'prior'});
+          const g=S=>{SWING.tjEnd(S);const a=S.t1;S.tj={why:'x'};SWING.tjEnd(S);return [a,S.t1]};
+          return {long:f({t1Max:17},L(14.2)),shrink:f({t1:15,t1Max:17},L(12.6)),next:f({t1Max:13.4},L(14.2)),none:f({t1Max:17},L(14.2,'none')),no:f({t1Max:17},{why:'x'}),chip:f({t1:11.8,t1Max:14,chip:true},L(10.9)),chipfin:f({t1:11.8,t1Max:14,chip:true,keys:{hit:10,fin:11.9}},L(10.5)),ind:f({t1:11.8,t1Max:14,chip:true},Object.assign(L(12.8),{ind:1})),off:g({t0:8.2,t1:12.5,t1Max:17,keys:{hit:10,fin:11},tj:L(14.2)})}}""")
+        check("片段結尾＝落地後 1 秒：延長、縮短、下一桿擋住、沒有軌跡照舊、切球、至少到收桿後、軌跡拿掉恢復", T == {"long": [15.2, 15.2], "shrink": [13.6, 13.6], "next": [13.4, 13.4], "none": [12.5, 12.5], "no": [12.5, 12.5], "chip": [11.9, 11.9], "chipfin": [12.2, 12.2], "ind": [12, 12], "off": [15.2, 12.5]}, T)
+        EX = await pg.evaluate("async()=>{const L=window.__swing.lib,r=[];for(const m of await L.list()){const M=await L.meta(m.id);const W=M.sw||[];W.forEach((w,i)=>{const p=(M.tj||[]).find(p=>Math.abs(p.hit-w.hit)<0.35&&p.tj&&p.tj.land>0&&p.tj.trust!=='none');r.push({hit:w.hit,t0:w.t0,t1:w.t1,lim:Math.min(w.hit+7,M.secs,W[i+1]?W[i+1].t0:1e9),land:p?p.tj.land:0,yd:p?p.tj.yd:0,ind:p&&p.tj.ind?1:0})})}return r}")
+        SEG = sum((min(max(e["land"] + 1, e["hit"] + 1.5), max(e["lim"], e["t1"])) if e["land"] else e["t1"]) - e["t0"] for e in EX)
+        print("  每一桿：", [(e["hit"], "擊球到落地 %.2f" % (e["land"] - e["hit"]) if e["land"] else "沒有落地", "%.1f 碼" % e["yd"], "室內" if e["ind"] else "") for e in EX])
+        if spec.get("end"): check("軌跡有算出落地、比原本的結尾晚（%s）" % [(e["hit"], e["land"], e["yd"]) for e in EX], len(EX) == sum(len(c["shots"]) for c in clips) and all(e["land"] for e in EX) and SEG > SEG0 + 1, (EX, SEG0, SEG))
+        lg = await pg.evaluate("()=>(window.__swing.dbg||[]).filter(l=>/錄製每一桿|軌跡 \\{|存檔的長度|片尾總表 |錄製換影片元件|暫存區＋軌跡|存檔停止錄影|錄影沒有資料|存檔完成|存檔輸出|存檔直接交檔/.test(l)).map(l=>l.slice(0,900))")
         print("  用了 %.0f 秒" % dt); [print("   ", l) for l in lg]
         if cache and not tjc and sum(len(v) for v in (await pg.evaluate("async()=>{const L=window.__swing.lib,o={};for(const m of await L.list()){const M=await L.meta(m.id);o[M.name]=M.tj||[]}return o}")).values()):
             T = await pg.evaluate("async()=>{const L=window.__swing.lib,o={};for(const m of await L.list()){const M=await L.meta(m.id);o[M.name]=M.tj||[]}return o}"); src = {}
@@ -320,7 +330,7 @@ async def real():
             st = [float(x) for x in re.findall(r"freeze_start: ([\d.]+)", fz)]; en = [float(x) for x in re.findall(r"freeze_end: ([\d.]+)", fz)] + [dur] * 9; tb = lt.get("tbl") or 0
             frz = [(round(s0, 2), round(e0 - s0, 2)) for s0, e0 in zip(st, en) if s0 < dur - tb - 0.5]
             subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", f, "-vf", "fps=2,scale=144:-2,tile=12x%d" % (int(dur * 2) // 12 + 1), "-frames:v", "1", os.path.join(out, "sheet_%s.jpg" % tag)])
-            segs = lt.get("segs") or []; bad = [L for L in segs if L.get("why")]; short = [L for L in segs if (L.get("end") or 0) < 6.4]
+            segs = lt.get("segs") or []; bad = [L for L in segs if L.get("why")]; short = [L for L in segs if (L.get("end") or 0) < (min([(min(max(e["land"] + 1, e["hit"] + 1.5), max(e["lim"], e["t1"])) if e["land"] else e["t1"]) - e["t0"] for e in EX] or [6.8]) - 0.4)]
             print("  輸出 %s：%.1f 秒（揮桿 %.1f＋總表 %.1f），停住的畫面 %s，總覽圖 %s" % (f, dur, SEG, tb, frz, os.path.join(out, "sheet_%s.jpg" % tag)))
             check("[%s] 每一桿都做完（%d 桿，失敗 %d、沒播到結尾 %d）" % (tag, len(segs), len(bad), len(short)), len(segs) == len(shots[0]) * 0 + sum(map(len, shots)) and not bad and not short and not lt.get("fails"), segs)
             check("[%s] 沒有停住超過 1.2 秒的畫面（片尾總表除外）" % tag, not frz, frz)
