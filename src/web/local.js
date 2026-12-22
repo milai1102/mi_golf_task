@@ -183,7 +183,7 @@ const LOCAL = (() => {
     return { id: "score-par", title: "各洞型每洞平均超出標準桿幾桿", note, kind: "pair", data: { groups, mode: "over", step: 0.5, target: TGT().over != null ? TGT().over : null, targetLabel: TGT().over != null ? "目標：每洞超出 " + TGT().over + " 桿" : "", foot: [["每場有", 38], ["每場合計丟", 55]] },
       table: { head: ["洞型", "過去洞數", "近期洞數", "過去每洞", "近期每洞", "每場幾洞", "過去每場合計", "近期每場合計"], rows: trows } }; };
 
-  /* 各頁有哪些圖、每一張至少要幾場才畫得出來（不夠就寫「再記 N 場就會出現」）。need(D) 回傳還差幾場，0＝夠了 */
+  /* 各頁有哪些圖、每一張至少要幾場才畫得出來（不夠就不出現，local_ui.js）。need(D) 回傳還差幾場，0＝夠了 */
   const nRounds = (D, f) => cnt(D.R, f || (r => r.category !== "short_course"));
   const SECTIONS = {
     rounds: { f: section_roundlist, need: D => Math.max(0, 1 - D.R.length) },
