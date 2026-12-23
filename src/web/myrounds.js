@@ -55,7 +55,7 @@ const MYR = (() => {
     try {
       const A = J(AK, {}) || {}, S = stores(), HI = holeIdx(cc), before = JSON.stringify(A);
       Object.entries(S).forEach(([date, d]) => { const shs = new Set(Object.keys(d.holes).map(k => k.split("|")[0])); Object.keys(A).forEach(k => { const q = k.split("|"); if (q[0] === date && shs.has(q[1])) delete A[k]; });
-        Object.entries(toRaw(cc, HI, date, d.holes, d.pk)).forEach(([short, r]) => { if (Object.values(r.holes).some(x => x.on != null && x.putts != null)) A[date + "|" + short] = r; }); });
+        Object.entries(toRaw(cc, HI, date, d.holes, d.pk)).forEach(([short, r]) => { if (Object.values(r.holes).some(x => (x.on != null && x.putts != null) || (x.shots || []).length)) A[date + "|" + short] = r; }); });
       const s = JSON.stringify(A); if (s !== before) localStorage.setItem(AK, s);
     } catch (e) { console.error("MYR.sync", e); }
   };
@@ -106,7 +106,11 @@ const MYR = (() => {
   /* 這一場最後一次改的時間（毫秒）：每一洞的 ed（caddie.js 改了才蓋）、記成績的 st、每一桿按下去的 t 取最晚的；舊紀錄沒有 ed 就是記錄的時間 */
   const edOf = R => { let m = 0; Object.values((R && R.holes) || {}).forEach(v => { if (!v) return; m = Math.max(m, +v.ed || 0, +v.st || 0); (v.shots || []).forEach(z => { m = Math.max(m, z && +z.t || 0); }); }); return m; };
   /* 「成績」用的場次：每一洞都記好的一律自動列進來、之後改了也自動更新（使用者 2026-12-20：不要「儲存這一場」鍵；存檔裡的留著，不會因為桿弟只留 14 天就不見）。all 參數不再有用，留著不影響呼叫 */
-  const rowsAll = all => { const cc = CC(); if (!cc) return []; sync(); const A = J(AK, {}) || {}, HI = holeIdx(cc); return Object.keys(A).filter(k => complete(cc, HI, A[k])).map(k => { const R = rowsOf(cc, A[k]); if (R) R.saved = true; return R; }).filter(Boolean); };
+  /* 每一場都有一個家（使用者 2026-12-23）：隔天就進打過的，不管有沒有打完；今天的在「進行中」那張卡片，全部記完才先進統計 */
+  const dayStr = () => { const d = new Date(), z = v => String(v).padStart(2, "0"); return d.getFullYear() + "-" + z(d.getMonth() + 1) + "-" + z(d.getDate()); };
+  /* 只記了桿、一洞成績都沒有的（算不出總桿，不進統計）：場次列表照日期列一行，點了到桿弟補 */
+  const bare = () => { const cc = CC(); if (!cc) return []; sync(); const A = J(AK, {}) || {}, td = dayStr(); return Object.keys(A).filter(k => k.split("|")[0] < td && !Object.values(A[k].holes || {}).some(x => x && x.on != null && x.putts != null)).map(k => { const q = k.split("|"); return { date: q[0], short: q[1], shots: Object.values(A[k].holes || {}).reduce((t, x) => t + ((x && x.shots) || []).length, 0) }; }); };
+  const rowsAll = all => { const cc = CC(); if (!cc) return []; sync(); const A = J(AK, {}) || {}, HI = holeIdx(cc); const td = dayStr(); return Object.keys(A).filter(k => k.split("|")[0] < td || complete(cc, HI, A[k])).map(k => { const R = rowsOf(cc, A[k]); if (R) R.saved = true; return R; }).filter(Boolean); };
   /* 測試用：桿弟的原始紀錄 → 場次卡片（和 Python 的 section_roundlist 比） */
   const build = (cc, raws) => typeof LOCAL === "undefined" ? [] : LOCAL.SECTIONS.rounds.f(LOCAL.makeDb(raws.map(r => rowsOf(cc, r)).filter(Boolean))).data;
   const has = () => rowsAll().length > 0;
@@ -120,5 +124,5 @@ const MYR = (() => {
     return G.filter(g => g.every(ok)).length >= Math.min(2, G.length); };
   const ready = (date, short) => { const cc = CC(); if (!cc) return false; sync(); const R = (J(AK, {}) || {})[date + "|" + short]; return !!R && complete(cc, holeIdx(cc), R); };
   const save = (date, short) => { if (!ready(date, short)) return false; const o = savedAll(); o[date + "|" + short] = new Date().toISOString(); try { localStorage.setItem(VK2, JSON.stringify(o)); } catch (e) {} return true; };
-  return { sync, rowsAll, rowsOf, edOf, save, saved, ready, build, toRaw, stores, holeIdx, has, AK };
+  return { sync, rowsAll, bare, rowsOf, edOf, save, saved, ready, build, toRaw, stores, holeIdx, has, AK };
 })();

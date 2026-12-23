@@ -4,7 +4,7 @@ async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch(); ctx=await b.new_context(viewport={"width":393,"height":760},device_scale_factor=2,color_scheme="dark")
         pg=await ctx.new_page(); errs=[]; pg.on("pageerror",lambda e:errs.append(str(e)))
-        await pg.goto("http://localhost:8765/reports/caddie.html"); await pg.wait_for_timeout(1200)
+        await pg.goto(__import__("os").environ.get("CAD_URL", "http://localhost:8765/reports/caddie.html")); await pg.wait_for_timeout(1200)
         await pg.evaluate("()=>{localStorage.clear();localStorage.__cad_noask=1}"); await pg.reload(); await pg.wait_for_timeout(1200)
         shots=[]
         await __import__("cadlib").open_course(pg); await pg.wait_for_timeout(300); await pg.screenshot(path="/tmp/golf_tests/cs_main.png")

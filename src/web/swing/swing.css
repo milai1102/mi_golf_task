@@ -636,11 +636,11 @@
 /* 回看：影片上緣那一條寫錄影的時間・長度、「✎ 備註」；揮桿清單最前面一顆「全段」 */
 .sw-shotbar .sw-swhen{color:#fff;font-size:13px;font-weight:700;white-space:nowrap;text-shadow:0 1px 2px rgba(0,0,0,.6);font-variant-numeric:tabular-nums}
 .sw-shotbar b{white-space:nowrap}
-.sw-snote{pointer-events:auto;margin-left:auto;min-width:0;flex:0 1 auto;font:inherit;font-size:13px;font-weight:700;height:30px;padding:0 10px 0 8px;display:inline-flex;align-items:center;gap:4px;border-radius:var(--r);border:1px solid rgba(255,255,255,.6);background:rgba(0,0,0,.18);color:#fff;cursor:pointer}
+.sw-snote{pointer-events:auto;min-width:0;flex:0 1 auto;font:inherit;font-size:13px;font-weight:700;height:30px;padding:0 10px 0 8px;display:inline-flex;align-items:center;gap:4px;border-radius:var(--r);border:1px solid rgba(255,255,255,.6);background:rgba(0,0,0,.18);color:#fff;cursor:pointer}
 .sw-stage .sw-shotbar .sw-snote svg{position:static;width:15px;height:15px;max-width:15px;flex:none;display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
 .sw-snote span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .sw-snote.has{background:rgba(0,0,0,.42);border-color:#fde68a;color:#fde68a}
-.sw-shotbar .sw-sdel{flex:none}
+.sw-shotbar .sw-sdel{flex:none}.sw-shotbar .sw-sno{margin-left:auto;flex:none;padding-left:16px}
 @media (max-width:400px){.sw-shotbar .sw-slen{display:none}}
 .sw-row .sw-lwhole{flex:0 0 58px;height:46px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:0}
 .sw-row .sw-lwhole b{font-size:16px;line-height:1}

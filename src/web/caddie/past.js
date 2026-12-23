@@ -4,11 +4,11 @@
 const RPAST = (() => {
   const h = (t, c, p, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; if (p) p.appendChild(e); return e; };
   const rows = today => { if (typeof LOCAL === "undefined") return []; let all = []; try { all = LOCAL.allRounds(); } catch (e) { return []; } const C = LOCAL.COLS.r, ix = k => C.indexOf(k);
-    return all.map(R => { const r = R.r || [], o = { date: r[ix("date")], short: r[ix("course_short")], strokes: r[ix("strokes")] }; let a = ""; try { a = LOCAL.areaOf({ course_short: o.short, layouts: r[ix("layouts")] || "" }); } catch (e) {} o.area = a; return o; })
-      .filter(o => /^\d{4}-\d\d-\d\d$/.test(o.date || "") && o.short && o.date < today).sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : a.short < b.short ? -1 : 1); };
+    return all.map(R => { const r = R.r || [], o = { date: r[ix("date")], short: r[ix("course_short")], strokes: r[ix("strokes")] }; let a = ""; try { a = LOCAL.areaOf({ course_short: o.short, layouts: r[ix("layouts")] || "" }); } catch (e) {} o.area = a; const n = r[ix("holes_played")]; if (n && n !== 18) o.area = [a, n + " 洞"].filter(Boolean).join("・"); return o; })
+      .concat((() => { try { return typeof AV !== "undefined" && AV.on() ? [] : MYR.bare().map(b => ({ date: b.date, short: b.short, strokes: null, area: "" })); } catch (e) { return []; } })()).filter(o => /^\d{4}-\d\d-\d\d$/.test(o.date || "") && o.short && o.date < today).sort((a, b) => a.date < b.date ? 1 : a.date > b.date ? -1 : a.short < b.short ? -1 : 1); };
   const md = (d, today) => (d.slice(0, 4) !== today.slice(0, 4) ? d.slice(2, 4) + "/" : "") + (+d.slice(5, 7)) + "/" + (+d.slice(8));
   const list = (par, today, sel0, onPick) => {
-    const pb = h("div", "md-past", par); h("b", "", pb, "選一場"); const R = rows(today);
+    const pb = h("div", "md-past", par); const R = rows(today);
     if (!R.length) { h("span", "md-pnone", pb, "還沒有打過的場次"); return pb; }
     const ls = h("div", "md-plist", pb); let on = null;
     R.forEach(o => { const b = h("button", "md-prow", ls); b.type = "button"; h("span", "pd", b, md(o.date, today)); const nm = h("span", "pn", b, o.short); if (o.area) h("span", "pa", nm, " " + o.area); h("b", "pt", b, o.strokes != null ? String(o.strokes) : "");

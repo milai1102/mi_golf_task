@@ -29,7 +29,7 @@ async def main():
         ctx = await b.new_context(viewport={"width": W, "height": 760}, device_scale_factor=2, color_scheme=SCH, timezone_id="Asia/Taipei")
         await __import__("cadlib").author(ctx)
         pg = await ctx.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e))); pg.on("console", lambda m: errs.append(m.text[:200]) if m.type == "error" and "Failed to load resource" not in m.text else None)
-        await pg.goto("http://localhost:8765/reports/caddie.html"); await pg.wait_for_timeout(300)
+        await pg.goto(os.environ.get("CAD_URL", "http://localhost:8765/reports/caddie.html")); await pg.wait_for_timeout(300)
         n = 4; st = holes_with(n)
         for mode in ("view", "post"):
             await pg.evaluate("([ci,st,mode])=>{localStorage.clear();const d=new Date().toLocaleDateString('sv');localStorage.__cad_noask=1;localStorage.setItem('mi-caddie',JSON.stringify([ci,0,'揚昇',0,d]));localStorage.setItem('mi-caddie-mode',JSON.stringify({day:d,mode,d,man:true}));const o={day:d,holes:st};if(mode==='view')localStorage.setItem('mi-caddie-view',JSON.stringify(o));else{const A={};A[d]=o;localStorage.setItem('mi-caddie-post',JSON.stringify(A));}}", [CI, st, mode])

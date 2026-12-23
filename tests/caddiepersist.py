@@ -25,24 +25,19 @@ async def main():
         pg = await ctx.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
         st = lambda: pg.evaluate(ST)
         async def reload(): await pg.reload(); await pg.wait_for_timeout(1500)
-        async def pick(sh, nine=None):
-            await __import__("cadlib").open_course(pg); await pg.wait_for_timeout(200)   # 2026-12-21 起球場在「這一場要做什麼？」的「換球場 ›」
-            await pg.locator(".cad-sheet .cr .n", has_text=sh).first.click(); await pg.wait_for_timeout(300)
-            if nine is not None: await pg.click(".cad-sheet .md-pick[data-k=live]"); await pg.wait_for_timeout(300)
+        G = __import__("cadlib"); NINE = [None]
+        async def pick(sh, nine=None):   # 規劃那一座；要選前九的＝上場記錄（四顆大鍵，2026-12-23）
+            if nine is None: await G.plan(pg, sh)
+            else: await G.live(pg, sh)
             NINE[0] = nine
-        NINE = [None]
-        async def ok_():   # 確認 → 前九在右上角第一格的 ▾ 選（2026-12-21 晚上起面板不問）
-            await pg.click(".cad-sheet .finbar .ok"); await pg.wait_for_timeout(300)
-            if await pg.locator(".cad-sheet .mdbox").count(): await pg.click(".cad-sheet .mdbox .finbar .ok")
-            await pg.wait_for_timeout(500)
+        async def ok_():   # 前九在右上角第一格的 ▾ 選（面板不問）
+            await pg.wait_for_timeout(300)
             if NINE[0] is not None:
                 await pg.locator(".cad-seg button").nth(0).locator(".dd").click(); await pg.wait_for_timeout(300)
                 bs = pg.locator(".cad-sheet .nine-g button"); nine = NINE[0]
                 if isinstance(nine, int): await bs.nth(nine if nine >= 0 else await bs.count() + nine).click()
                 else: await bs.filter(has_text=nine).first.click()
                 await pg.click(".cad-sheet .finbar .ok"); await pg.wait_for_timeout(500); NINE[0] = None
-        async def live():   # 不在球場重新載入＝回到規劃（一座 18 洞沒有 OUT／IN）；切回上場記錄看前九還在不在
-            await pg.click(".cad-mode"); await pg.wait_for_timeout(250); await pg.click(".cad-sheet .md-pick[data-k=live]"); await pg.wait_for_timeout(250); await pg.click(".cad-sheet .mdbox .finbar .ok"); await pg.wait_for_timeout(600)
         await pg.goto(URL); await pg.evaluate("()=>{localStorage.clear();localStorage.__cad_noask=1}"); await reload()
         # ① 18 洞球場
         await pick("揚昇"); await ok_(); await pg.click(".cad-nb.nx"); await pg.wait_for_timeout(300); await pg.click(".cad-nb.nx"); await pg.wait_for_timeout(300)
@@ -53,8 +48,9 @@ async def main():
         # 前後九：楊梅 IN 開打
         await pick("楊梅", "IN"); await ok_()
         a = await st(); await reload(); r = await st()
-        check("楊梅從 IN 開打（第 10 洞），重新載入：不在球場＝規劃，還是楊梅第 10 洞", a['seg'] == 'IN' and r['c'] == '楊梅' and r['h'] == '10' and r['m'] == '規劃' and r['seg'] == '', (a, r))
-        await live(); r = await st(); check("切回上場記錄：楊梅 IN 第 10 洞還在", r['c'] == '楊梅' and r['h'] == '10' and r['seg'] == 'IN' and r['m'] == '上場記錄', r)
+        check("楊梅從 IN 開打（第 10 洞），重新載入：還是上場記錄、楊梅 IN 第 10 洞（不在球場也一樣）", a['seg'] == 'IN' and r['c'] == '楊梅' and r['h'] == '10' and r['m'] == '上場記錄' and r['seg'] == 'IN', (a, r))
+        await pick("揚昇"); await reload(); r = await st(); check("切去看揚昇的規劃，重新載入停在規劃", r['c'] == '揚昇' and r['m'] == '規劃', r)
+        await G.live(pg); r = await st(); check("左上角 → 上場記錄：回到楊梅 IN 第 10 洞", r['c'] == '楊梅' and r['h'] == '10' and r['seg'] == 'IN' and r['m'] == '上場記錄', r)
         # 九洞一區的組合
         nine = next((C for C in DATA if len(C['layouts']) > 2 and all(len(L['holes']) <= 9 for L in C['layouts'])), None)
         if nine:
@@ -70,13 +66,12 @@ async def main():
         ph = await pg.evaluate("()=>{const b=[...document.querySelectorAll('.cad-map button')].find(x=>/^(照片|線圖)$/.test(x.textContent));if(b)b.click();return localStorage.getItem('mi-caddie-photo')}")
         await pg.wait_for_timeout(5500); a = await st(); await reload(); await pg.wait_for_timeout(5500); r = await st()
         check("規劃、我設定的距離、底圖照片開關，重新載入都在", r['m'].startswith('規劃') and r['ref'] == 'set' and r['ph'] == a['ph'] and (ph is not None or D.get('cm')) and r['c'] == '楊梅', (a, r))
-        await pg.evaluate("()=>{const d=new Date();d.setDate(d.getDate()-1);const p=v=>String(v).padStart(2,'0');const k=d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());const sv=JSON.parse(localStorage.getItem('mi-caddie'));localStorage.setItem('mi-caddie-mode',JSON.stringify({day:new Date().toLocaleDateString('sv'),mode:'post',d:k,man:true,onc:false}));sessionStorage.setItem('mi-cad-past',k);setTimeout(()=>location.reload(),0)}"); await pg.wait_for_timeout(2500)
+        await pg.evaluate("()=>{const d=new Date();d.setDate(d.getDate()-1);const p=v=>String(v).padStart(2,'0');const k=d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());const sv=JSON.parse(localStorage.getItem('mi-caddie'));localStorage.setItem('mi-caddie-mode',JSON.stringify({day:new Date().toLocaleDateString('sv'),mode:'post',d:k,man:true,onc:false,k:'add'}));setTimeout(()=>location.reload(),0)}"); await pg.wait_for_timeout(2500)
         a = await st(); await reload(); r = await st()
-        check("補登（過去的一天），同一次開著重新載入還是那一天", __import__('re').match(r'(補登|過去) \d+/\d+$', r['m']) and r['m'] == a['m'], (a, r))
-        await pg.click(".cad-mode"); await pg.click(".cad-sheet .md-pick[data-k=view]"); await pg.click(".cad-sheet .finbar .ok"); await pg.wait_for_timeout(400)
+        check("補登（過去的一天），重新載入還是那一天", __import__('re').match(r'補登 \d+/\d+$', r['m']) and r['m'] == a['m'], (a, r))
         # ③ 隔天
         await pick("楊梅", "IN"); await ok_(); await pg.click(".cad-nb.nx"); await pg.wait_for_timeout(300)
-        await pg.evaluate("()=>{const y='2026-01-01';for(const k of ['mi-caddie-start','mi-caddie-combo']){const o=JSON.parse(localStorage.getItem(k)||'null');if(o){o.day=y;localStorage.setItem(k,JSON.stringify(o));}}const a=JSON.parse(localStorage.getItem('mi-caddie'));a[4]=y;localStorage.setItem('mi-caddie',JSON.stringify(a));}")
+        await pg.evaluate("()=>{const y='2026-01-01';for(const k of ['mi-caddie-start','mi-caddie-combo','mi-caddie-nine','mi-caddie-mode','mi-caddie-last']){const o=JSON.parse(localStorage.getItem(k)||'null');if(o){o.day=y;localStorage.setItem(k,JSON.stringify(o));}}const T=JSON.parse(localStorage.getItem('mi-caddie-today'));T.d=y;localStorage.setItem('mi-caddie-today',JSON.stringify(T));const a=JSON.parse(localStorage.getItem('mi-caddie'));a[4]=y;localStorage.setItem('mi-caddie',JSON.stringify(a));}")
         await reload(); r = await st()
         check("隔天打開：球場照舊，洞回到上次開打的第 10 洞、不在球場＝規劃", r['c'] == '楊梅' and r['h'] == '10' and r['m'] == '規劃', r)
         # ④ 球場順序變了、同簡稱兩筆

@@ -55,7 +55,7 @@ const RSCHED = (() => {
     h("span", "rs-sub", mid, [now ? "今天" : days != null ? (days === 1 ? "明天" : `還有 ${days} 天`) : "", pl].filter(Boolean).join("・"));
     h("span", "rs-go", c, now ? "上場 ›" : "規劃 ›");
     c.addEventListener("click", () => go(e, t)); c.addEventListener("keydown", ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); go(e, t); } }); return c; };
-  const section = (host, nPlayed) => { try { if (typeof AV !== "undefined" && AV.on()) return null; } catch (e) {} const L = list(); if (!L.length) return null; const t = todayS(), box = h("div", "rs-sec", host);
+  /* skip：今天已經開始打的球場（today.js 的「進行中」那張卡片），同一場不出現兩張 */ const section = (host, nPlayed, skip) => { try { if (typeof AV !== "undefined" && AV.on()) return null; } catch (e) {} const t = todayS(), L = list().filter(e => !(e.d === t && (skip || []).includes(e.c))); if (!L.length) { if (nPlayed && (skip || []).length) h("div", "rs-hd rs-hd2", host, `打過的・${nPlayed}`); return null; } const box = h("div", "rs-sec", host);
     h("div", "rs-hd", box, `即將上場・${L.length}`); L.forEach(e => card(box, e, t)); if (nPlayed != null) h("div", "rs-hd rs-hd2", host, `打過的・${nPlayed}`); return box; };
   return { K, list, put, drop, label, chips, section, hrefOf, weekend, played, pref, setPref };
 })();
