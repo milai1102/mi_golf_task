@@ -130,7 +130,7 @@
     const x = new Array(n); for (let r = n - 1; r >= 0; r--) { let s = M[r][n]; for (let k = r + 1; k < n; k++) s -= M[r][k] * x[k]; x[r] = s / M[r][r]; } return x.every(isFinite) ? x : null;
   };
   const lstsq = (rows, y, n, ridge) => { const A = Array.from({ length: n }, () => new Array(n).fill(0)), b = new Array(n).fill(0); for (let i = 0; i < rows.length; i++) { const r = rows[i]; for (let p = 0; p < n; p++) { b[p] += r[p] * y[i]; for (let q = 0; q < n; q++) A[p][q] += r[p] * r[q]; } } for (let p = 0; p < n; p++) A[p][p] += ridge || 0; return solveN(A, b, n); };
-  TJ.lstsq = lstsq;
+  TJ.lstsq = lstsq; TJ.solveN = solveN;
   const solve = (pts, kap, dt) => { const rows = [], y = []; for (const q of pts) { const t = Math.max(q[0] - dt, 1e-4), ta = tau(t, kap); rows.push([ta, 0, -q[1] * ta, 0]); y.push(q[1]); rows.push([0, ta, -q[2] * ta, t * t]); y.push(q[2]); } const s = lstsq(rows, y, 4, 1e-12); return s && [s[0], s[1], s[2], s[3]]; };
   const solve2 = (p1, p2, dt, ef) => {
     const go = kap => { const t1 = Math.max(p1[0] - dt, 1e-4), t2 = Math.max(p2[0] - dt, 1e-4), a1 = tau(t1, kap), a2 = tau(t2, kap); return lstsq([[a1, 0, -p1[1] * a1], [a2, 0, -p2[1] * a2], [0, a1, -p1[2] * a1], [0, a2, -p2[2] * a2]], [p1[1], p2[1], p1[2] - ef * t1 * t1, p2[2] - ef * t2 * t2], 3, 1e-9); };
