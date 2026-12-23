@@ -74,7 +74,7 @@ async def main(base, theme):
     days = {d: fake_round(CC, d, c, r) for d, c, r in PLAYED}; saved = {f"{d}|{c}": "x" for d, c, _ in PLAYED}
     sched = [{"c": "大溪", "d": T.isoformat(), "t": 1}, {"c": "林口", "d": (T + datetime.timedelta(days=9)).isoformat(), "t": 1}]
     seed = "([d,s,c])=>{localStorage.clear();localStorage.setItem('mi-caddie-days',JSON.stringify(d));localStorage.setItem('mi-caddie-saved',JSON.stringify(s));localStorage.setItem('mi-caddie-sched',JSON.stringify(c))}"
-    cadth = "()=>{localStorage.__cad_noask=1;localStorage.setItem('mi-theme-cad','%s')}" % theme      # 桿弟預設淺色，深色那一套要另外指定
+    cadth = "()=>{localStorage.setItem('mi-theme-cad','%s')}" % theme      # 桿弟預設淺色，深色那一套要另外指定
     top = "()=>{const t=document.getElementById('ptabs');const s=document.querySelector('.rsub');return (s||t).getBoundingClientRect().bottom+scrollY}"
     ytop = lambda sel: "()=>document.querySelector('%s').getBoundingClientRect().top+scrollY" % sel
     async with async_playwright() as p:

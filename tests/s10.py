@@ -7,7 +7,7 @@ async def main():
         for sch,W in [("dark",393),("light",360)]:
             ctx=await b.new_context(viewport={"width":W,"height":780},device_scale_factor=2,color_scheme=sch,timezone_id="Asia/Taipei")
             pg=await ctx.new_page(); errs=[]; pg.on("pageerror",lambda e:errs.append(str(e)))
-            await pg.goto("http://localhost:8765/reports/caddie.html"); await pg.wait_for_timeout(1500)
+            await pg.goto(__import__("os").environ.get("CAD_URL", "http://localhost:8765/reports/caddie.html")); await pg.wait_for_timeout(1500)
             ci=await pg.evaluate("()=>REPORT.sections.find(s=>s.kind==='caddie').data.findIndex(c=>c.short==='南寶')")
             await pg.evaluate("""(ci)=>{const day=new Date().toLocaleDateString('sv');localStorage.clear();localStorage.setItem('mi-caddie-mode',JSON.stringify({day,mode:'post',d:day,man:true}));localStorage.setItem('mi-caddie',JSON.stringify([ci,0,'南寶',0,day]));localStorage.__cad_noask=1}""",ci)
             await pg.reload(); await pg.wait_for_timeout(1800)

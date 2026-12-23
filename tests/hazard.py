@@ -8,7 +8,7 @@ rep = open(R0 + 'reports/caddie.html', encoding='utf-8').read(); D = json.JSONDe
 D = __import__("cadlib").fill(D)   # 桿弟用球場簡圖時，球場資料從 data/course_model 轉（tests/cadlib.py）
 sec = [x for x in D['sections'] if x.get('kind') == 'caddie'][0]; GEO = D['geo']
 SCH = sys.argv[1] if len(sys.argv) > 1 else 'dark'; W = int(sys.argv[2]) if len(sys.argv) > 2 else 393; SETM = 'set' in sys.argv[3:]
-REFC = {n: [d, 0, on] for n, _, d, on in sec['model']['ref']['cat']}
+REFC = {n: [d, 0, on] for n, _, d, on, *_ in sec['model']['ref']['cat']}
 os.makedirs("/tmp/golf_tests", exist_ok=True); O = f"/tmp/golf_tests/hazard_{'set_' if SETM else ''}{SCH}{W}_"; ok = []
 def check(name, cond, extra=""):
     ok.append(bool(cond)); print(("OK  " if cond else "BAD ") + name, "" if cond else extra)
@@ -23,7 +23,7 @@ async def main():
         b = await p.chromium.launch()
         pg = await (await b.new_context(viewport={"width": W, "height": 760}, device_scale_factor=2, color_scheme=SCH, timezone_id="Asia/Taipei")).new_page()
         errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
-        await pg.goto("http://localhost:8765/reports/caddie.html"); bad = []; part = []; n = 0
+        await pg.goto(os.environ.get("CAD_URL", "http://localhost:8765/reports/caddie.html")); bad = []; part = []; n = 0
         for ci, C in enumerate(sec['data']):
             if C['short'] not in ('揚昇', '楊梅', '南寶', '第一'): continue
             for li, L in enumerate(C['layouts']):

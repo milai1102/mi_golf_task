@@ -9,7 +9,7 @@ async def main():
         b=await p.chromium.launch()
         ctx=await b.new_context(viewport={"width":393,"height":760},device_scale_factor=2,color_scheme=sch,permissions=["geolocation"],geolocation={"latitude":TEE[0],"longitude":TEE[1],"accuracy":5})
         pg=await ctx.new_page(); await pg.add_init_script("localStorage.setItem('__cad_autohole','1')"); await pg.add_init_script("(()=>{const d=new Date(),p=v=>String(v).padStart(2,'0');if(!localStorage.getItem('mi-caddie-mode'))localStorage.setItem('mi-caddie-mode',JSON.stringify({day:d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate()),m:'play',man:true}))})()"); errs=[]; pg.on("pageerror",lambda e:errs.append(str(e)))
-        await pg.goto("http://localhost:8765/reports/caddie.html"); await pg.wait_for_timeout(2500)
+        await pg.goto(__import__("os").environ.get("CAD_URL", "http://localhost:8765/reports/caddie.html")); await pg.wait_for_timeout(2500)
         async def shot(n): await pg.screenshot(path=f"/tmp/golf_tests/s2_{sch}_{n}.png")
         await pg.click(".cad-add"); await pg.wait_for_timeout(300)
         await pg.click('.cad-sheet .clubs3 button[data-c="1W"]'); await pg.evaluate("()=>{const b=document.querySelector('.cad-sheet .finbar .ok');if(b&&document.querySelector('.cad-sheet .clubs3'))b.click()}"); await pg.wait_for_timeout(500)

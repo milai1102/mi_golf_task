@@ -1,4 +1,4 @@
-# 模式（好幾組 18 洞的球場在這裡選哪一座）、後九打哪一區：沒有 ✕，最下面「確認」（綠）「取消」；點外面不關；取消＝還原成打開前；確認才生效（模式）
+# 規劃球場面板（四顆大鍵 → 規劃球場，2026-12-23）、後九打哪一區：沒有 ✕，最下面「確認」（綠）「取消」；點外面不關；取消＝還原成打開前；確認才生效
 # 用法：sheets.py [dark|light] [寬度]
 import asyncio, json, sys, os
 from playwright.async_api import async_playwright
@@ -20,20 +20,18 @@ async def main():
         await pg.reload(); await pg.wait_for_timeout(3000)
         top = lambda: pg.evaluate("()=>[document.querySelector('.cad-course b').textContent+' '+[...document.querySelectorAll('.cad-seg button.on')].map(b=>b.textContent).join(''), (b=>{const e=document.querySelector('.cad-here'),d=b.dataset.m!=='view'?document.querySelector('.cad-course .dt').dataset.d:e.hidden?'':[...e.querySelector('span').childNodes].filter(x=>x.nodeType===3).map(x=>x.data).join('');return b.dataset.m==='live'?'上場記錄':(b.querySelector('.nm').textContent+' '+d).trim()})(document.querySelector('.cad-mode'))]")
         t0 = await top(); check("第一列「阿諾｜帕瑪」選到阿諾", '阿諾' in t0[0], t0)
-        # 模式
-        await pg.click(".cad-mode"); await pg.wait_for_timeout(400)
-        check("模式：沒有 ✕", await pg.locator(".cad-sheet .hd .x").count() == 0)
-        check("模式：有確認、取消", await pg.locator(".cad-sheet .finbar .ok").count() == 1 and await pg.locator(".cad-sheet .finbar .cxl").count() == 1)
+        # 規劃球場面板
+        G = __import__("cadlib"); await G.plan(pg, "揚昇", ok=False)
+        check("規劃球場面板：沒有 ✕", await pg.locator(".cad-sheet .hd .x").count() == 0)
+        check("規劃球場面板：有確認、取消", await pg.locator(".cad-sheet .finbar .ok").count() == 1 and await pg.locator(".cad-sheet .finbar .cxl").count() == 1)
         await pg.screenshot(path=O + "mode.png")
         await pg.mouse.click(W // 2, 120); await pg.wait_for_timeout(300)
-        check("模式：點外面不關", await pg.locator(".cad-sheet .finbar").count() == 1)
-        await __import__("cadlib").sheet_cxl(pg); await pg.wait_for_timeout(400)
-        check("模式：取消＝不變", ('規劃' in (await top())[1] or '上場記錄' in (await top())[1]) and await pg.locator(".cad-sheet .finbar").count() == 0, await top())
-        # 上場記錄：第一有兩組 18 洞，在第一列兩格左邊那顆「阿諾▾」選（2026-12-22）；兩格是那一組的 OUT／IN，後九預設同一組的另一半
-        await pg.click(".cad-mode"); await pg.wait_for_timeout(300); await pg.click(".cad-sheet .md-pick[data-k=live]"); await pg.wait_for_timeout(300)
-        await pg.screenshot(path=O + "live.png")
-        check("上場記錄的面板只有「① 球場」", await pg.evaluate("()=>[...document.querySelectorAll('.cad-sheet .md-sub:not([hidden]) .md-st')].map(e=>e.textContent)") == ["① 球場"])
-        await pg.click(".cad-sheet .mdbox .finbar .ok"); await pg.wait_for_timeout(600)
+        check("規劃球場面板：點外面不關", await pg.locator(".cad-sheet .finbar").count() == 1)
+        await G.sheet_cxl(pg); await pg.wait_for_timeout(400); t1 = await top()
+        check("規劃球場面板：取消＝還原（第一 阿諾、規劃），回到四顆大鍵", t1[0].startswith("第一 ") and '阿諾' in t1[0] and t1[1] == "規劃" and await pg.locator(".cad-sheet .finbar").count() == 0 and await G.at_home(pg), t1)
+        # 上場記錄：第一有兩組 18 洞，在第一列兩格左邊那顆「阿諾▾」選（2026-12-22）；兩格是那一組的 OUT／IN，後九預設同一組的另一半；不在球場 → 選第一，直接進地圖、什麼都不問
+        await G.live(pg, "第一"); await pg.screenshot(path=O + "live.png")
+        check("上場記錄：選好球場直接進地圖、不問哪一座 18 洞", await pg.locator(".cad-sheet .box").count() == 0 and not await G.at_home(pg) and (await top())[1] == "上場記錄", await top())
         g18 = lambda: pg.evaluate("()=>{const e=document.querySelector('.cad-g18');return e.hidden?null:e.textContent}")
         seg = lambda: pg.evaluate("()=>[...document.querySelectorAll('.cad-seg button')].map(b=>b.textContent)")
         nine = lambda: pg.evaluate("()=>JSON.parse(localStorage.getItem('mi-caddie-nine')||'null')")

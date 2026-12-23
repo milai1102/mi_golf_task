@@ -1,7 +1,7 @@
 # 桿弟第一列最左邊的模式鍵（使用者 2026-12-22：「模式要列出來、兩個字、按那裡換模式；按球場換模式很怪」，docs/2026-12/2026-12-21_桿弟第一列球場名.md）：
-# 上場／規劃／補登／過去四種的字、寬度不變、點了開「這一場要做什麼？」；球場名只是顯示（不是按鍵、點了沒事）；球場名後面小字寫這一場的日期（上場＝今天、補登和過去＝那一天、不是今年多寫年、規劃不寫），放不下先不畫小圖、再到第二行；
+# 上場／規劃／補登／過去四種的字、寬度不變、點了回到四顆大鍵（2026-12-23，tests/caddiehome.py）；球場名只是顯示（不是按鍵、點了沒事）；球場名後面小字寫這一場的日期（上場＝今天、補登和過去＝那一天、不是今年多寫年、規劃不寫），放不下先不畫小圖、再到第二行；
 # 地圖左上角那一格：上場＝定位燈，規劃只寫排的日期、「不算成績」，其他不出現、離旗桿的大字靠回左邊；
-# 打開時不會先閃出別的模式；看作者的資料沒有補登；全部球場 × 規劃、上場 × 320／360／393／1280 放得下（360 以上球場名都不截斷）。
+# 打開時不會先閃出別的模式；看作者的資料四顆大鍵沒有補登；全部球場 × 規劃、上場 × 320／360／393／1280 放得下（360 以上球場名都不截斷）。
 # 用法：CAD_BASE=http://127.0.0.1:埠 [MI_OUT=資料夾] python3 tests/modebtn.py [light|dark] [all＝全部球場都量，約 5 分鐘]
 import asyncio, datetime, os, sys
 from playwright.async_api import async_playwright
@@ -29,8 +29,10 @@ async def newpg(b, w, geo=None, av=False, h=800):
     await ctx.add_init_script("(" + WATCH + ")()"); await ctx.add_init_script("try{localStorage.setItem('mi-theme-cad','%s')}catch(e){}" % SCH)
     pg = await ctx.new_page(); pg.errs = []; pg.on("pageerror", lambda e: pg.errs.append(str(e))); return ctx, pg
 async def go(pg, h="", ms=1500):
-    await pg.goto("about:blank"); await pg.goto(BASE + "caddie.html" + h); await pg.wait_for_selector(".cad-course b"); await pg.wait_for_timeout(ms)
-async def panel_on(pg): return await pg.evaluate("()=>{const s=document.querySelector('.cad-sheet');return !s||s.hidden?null:(s.querySelector('.hd b')||{}).textContent+'|'+(s.querySelector('.md-pick.on')||{dataset:{}}).dataset.k}")
+    await pg.goto("about:blank"); await pg.goto(BASE + "caddie.html" + h); await pg.wait_for_selector(".cad-course b", state="attached"); await pg.wait_for_timeout(ms)
+# 開著的面板（標題｜哪一種），四顆大鍵＝「四顆大鍵」
+async def panel_on(pg): return await pg.evaluate("()=>{const s=document.querySelector('.cad-sheet'),x=s&&!s.hidden?(s.querySelector('.hd b')||{}).textContent+'|'+((s.querySelector('.mdbox')||{dataset:{}}).dataset.fn||''):null;return x||(document.querySelector('.cad-home')?'四顆大鍵':null)}")
+BIG = "()=>[...document.querySelectorAll('.cad-home .lbig')].map(e=>e.dataset.k)"
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(); W0 = {}
@@ -42,20 +44,19 @@ async def main():
             check(f"模式鍵「{want}」{'（' + chip + '）' if chip else ''}：兩個字、48 高、寫得下", r["m"] == want and r["h"] == 48 and not r["bcut"] and not r["over"] and not r["cut"] and r["cy"] < 1.5, r)
             check(f"「{want}」打開時沒有閃出別的模式", ms == [want], ms)
             if chip == "燈": check("上場：地圖左上角是定位燈、不寫模式", c["vis"] and c["t"][0] in ("定位", "沒有GPS", "不在此洞", "不在球場") and c["al"] is None, c)
-            elif chip and k == "view": check(f"「{want}」：地圖左上角只寫「{chip}」", c["vis"] and c["t"] == [chip] and c["al"] == chip + "，換模式", c)
+            elif chip and k == "view": check(f"「{want}」：地圖左上角只寫「{chip}」", c["vis"] and c["t"] == [chip] and c["al"] == chip + "，行事曆", c)
             else: check(f"「{want}」{'沒排日期' if k == 'view' else ''}：地圖左上角那一格不出現", not c["vis"] and c["hidden"], c)
             wd = "" if k == "view" else f"（{md(iso(0) if k == 'live' else dp)}）"; check(f"「{want}」：球場名後面{'寫' + wd if wd else '不寫日期'}、小字、同一行", r["dt"] == wd and r["dok"] and not r["two"] and 14 <= r["fs"] <= 15, r)
             await pg.screenshot(path=O + f"393_{k}{'_d' if chip and k == 'view' else ''}.png")
             await pg.click(".cad-course b"); await pg.wait_for_timeout(200); check(f"「{want}」點球場名：沒事", await panel_on(pg) is None, await panel_on(pg))
-            await pg.click(".cad-mode"); await pg.wait_for_timeout(250); check(f"「{want}」點模式鍵：開「這一場要做什麼？」、預選這一種", await panel_on(pg) == "這一場要做什麼？|" + k, await panel_on(pg))
-            await pg.click(".cad-sheet .finbar .cxl"); await pg.wait_for_timeout(200)
-            if chip and k == "view": await pg.click(".cad-here"); await pg.wait_for_timeout(250); check(f"「{want}」點地圖左上角的日期：開同一個面板", await panel_on(pg) == "這一場要做什麼？|" + k); await pg.click(".cad-sheet .finbar .cxl"); await pg.wait_for_timeout(200)
+            if chip and k == "view": await pg.click(".cad-here"); await pg.wait_for_timeout(250); check(f"「{want}」點地圖左上角的日期：直接開「規劃球場」面板", await panel_on(pg) == "規劃球場|view", await panel_on(pg)); await pg.click(".cad-sheet .finbar .cxl"); await pg.wait_for_timeout(200); check("取消：回到原本的地圖", await panel_on(pg) is None, await panel_on(pg))
+            await pg.click(".cad-mode"); await pg.wait_for_timeout(250); check(f"「{want}」點模式鍵：回到四顆大鍵、沒有面板", await panel_on(pg) == "四顆大鍵" and await pg.evaluate(BIG) == ["live", "view", "add", "past"], await panel_on(pg))
         check("四種模式的模式鍵一樣寬", len(W0[393]) == 1, W0)
         a = await pg.evaluate("()=>{const c=document.querySelector('.cad-course'),s=getComputedStyle(c),m=document.querySelector('.cad-mode');return [c.tagName,c.tabIndex,c.getAttribute('role'),s.cursor,s.borderTopWidth,m.tagName,m.getAttribute('aria-label'),m.getAttribute('aria-haspopup'),!!m.querySelector('.dd')]}")
-        check("球場名不是按鍵（div、不能 focus、沒有框、游標照舊）；模式鍵有說明和 ▾", a == ["DIV", -1, None, "default", "0px", "BUTTON", "上場記錄，換模式", "dialog", True], a)
-        # 換球場只在面板裡：換了照舊、取消還原
-        await go(pg, "#plan=|南寶", 2000); await pg.click(".cad-mode"); await pg.wait_for_timeout(250); await pg.click(".cad-sheet .md-sub:not([hidden]) .md-crow"); await pg.wait_for_selector(".cpk-list .cpk-row"); await pg.fill(".cpk-q", "揚昇"); await pg.wait_for_timeout(400); await pg.click('.cpk-list .cpk-row[data-s="揚昇"]'); await pg.wait_for_timeout(400); await pg.click(".cad-sheet .finbar .cxl"); await pg.wait_for_timeout(400)
-        r = await pg.evaluate(ROW); check("面板換球場再取消：還是南寶、規劃", (r["name"], r["m"]) == ("南寶", "規劃"), r)
+        check("球場名不是按鍵（div、不能 focus、沒有框、游標照舊）；模式鍵有說明和 ▾", a == ["DIV", -1, None, "default", "0px", "BUTTON", "上場記錄，回到四顆大鍵", None, True], a)
+        # 換球場：四顆大鍵 → 規劃球場 → 其他球場；選好還沒確認就取消＝還原
+        await go(pg, "#plan=|南寶", 2000); await cadlib.plan(pg, "揚昇", ok=False); r = await pg.evaluate("()=>document.querySelector('.cad-sheet .md-crow .md-cn').textContent"); check("規劃球場選好揚昇：面板寫揚昇", r == "揚昇", r); await pg.click(".cad-sheet .finbar .cxl"); await pg.wait_for_timeout(400)
+        r = await pg.evaluate(ROW); check("面板換球場再取消：還是南寶、規劃，回到四顆大鍵", (r["name"], r["m"]) == ("南寶", "規劃") and await panel_on(pg) == "四顆大鍵", (r, await panel_on(pg)))
         await pg.evaluate("()=>localStorage.removeItem('mi-caddie-sched')"); await go(pg, "#plan=|南寶", 2000)
         # 長按放球 → 左上有離旗桿的大字：那一格不出現時靠回左邊
         m = await pg.locator(".cad-map").bounding_box(); await pg.mouse.move(m["x"] + m["width"] * .4, m["y"] + m["height"] * .5); await pg.mouse.down(); await pg.wait_for_timeout(700); await pg.mouse.up(); await pg.wait_for_timeout(600)
@@ -66,21 +67,21 @@ async def main():
         # ---- 不是今年的一場：多寫年；隔天打開：日期跟著變；上場時和紀錄存在哪一天同一個日期 ----
         ctx, pg = await newpg(b, 393, (25.03, 121.56)); y = TODAY.year - 1; await go(pg, f"#open={y}-12-18|揚昇", 2500); r = await pg.evaluate(ROW)
         check("去年的一場：「（YY/12/18）」、放得下", r["m"] == "過去" and r["dt"] == f"（{y % 100:02d}/12/18）" and not r["cut"] and r["dok"], r); await pg.screenshot(path=O + "393_lastyear.png")
-        await pg.click(".cad-mode"); await pg.wait_for_timeout(200); await pg.click(".cad-sheet .md-pick[data-k=view]"); await pg.click(".cad-sheet .finbar .ok"); await pg.wait_for_timeout(500); r = await pg.evaluate(ROW); check("切到規劃：日期馬上拿掉", r["m"] == "規劃" and r["dt"] == "", r)
-        await pg.click(".cad-mode"); await pg.wait_for_timeout(200); await pg.click(".cad-sheet .md-pick[data-k=live]"); await pg.wait_for_timeout(200); await pg.click(".cad-sheet .finbar .ok"); await pg.wait_for_timeout(700); r = await pg.evaluate(ROW); check("切到上場：馬上寫今天", r["m"] == "上場" and r["dt"] == f"（{md(iso(0))}）", r); await ctx.close()
+        await cadlib.go_mode(pg, "view"); r = await pg.evaluate(ROW); check("切到規劃：日期馬上拿掉", r["m"] == "規劃" and r["dt"] == "", r)
+        await cadlib.go_mode(pg, "live"); r = await pg.evaluate(ROW); check("切到上場：馬上寫今天", r["m"] == "上場" and r["dt"] == f"（{md(iso(0))}）", r); await ctx.close()
         ctx, pg = await newpg(b, 393, (25.03, 121.56)); await ctx.add_init_script("(()=>{const D=Date,o=864e5;class X extends D{constructor(...a){a.length?super(...a):super(D.now()+o)}static now(){return D.now()+o}}window.Date=X})()")
         await go(pg, "#live=揚昇", 2000); await pg.click(".cad-add"); await pg.wait_for_timeout(400); await pg.click(".cad-sheet .finbar .ok"); await pg.wait_for_timeout(500); r = await pg.evaluate(ROW); dy = await pg.evaluate("()=>JSON.parse(localStorage.getItem('mi-caddie-shots')).day")
         check("隔天打開：寫隔天的日期、和紀錄存的那一天一樣", r["dt"] == f"（{md(iso(1))}）" and dy == iso(1), (r["dt"], dy)); await ctx.close()
         # ---- 找不到球場的訊息 ----
-        ctx, pg = await newpg(b, 393, (25.03, 121.56)); await go(pg, "#plan=|沒有這座", 300); t = await pg.inner_text(".cad-msg"); await pg.wait_for_timeout(700)
-        check("找不到球場：叫人點左上角、自己打開面板", "請點左上角換球場" in t and (await panel_on(pg) or "").startswith("這一場要做什麼"), (t, await panel_on(pg))); await ctx.close()
+        ctx, pg = await newpg(b, 393, (25.03, 121.56)); await go(pg, "#plan=|沒有這座", 300); await pg.wait_for_timeout(700)
+        t = await pg.inner_text(".cad-home .ch-note") if await pg.locator(".cad-home .ch-note").count() else ""; check("找不到球場：四顆大鍵上面寫找不到", "找不到" in t and await panel_on(pg) == "四顆大鍵", (t, await panel_on(pg))); await ctx.close()
         # ---- 人在球場卻是規劃 ----
-        ctx, pg = await newpg(b, 393, YS); await go(pg, "", 3000); await ctx.set_geolocation({"latitude": YS[0] + 0.00001, "longitude": YS[1], "accuracy": 8}); await pg.wait_for_timeout(1500); r = await pg.evaluate(ROW); ms = await pg.evaluate("()=>window.__modes"); check("在揚昇打開：上場（決定之前寫規劃）", r["m"] == "上場" and ms in (["規劃", "上場"], ["上場"]), (r, ms))
-        await pg.click(".cad-mode"); await pg.wait_for_timeout(200); await pg.click(".cad-sheet .md-pick[data-k=view]"); await pg.click(".cad-sheet .finbar .ok"); await pg.wait_for_timeout(900)
+        ctx, pg = await newpg(b, 393, YS); await go(pg, "", 3000); await ctx.set_geolocation({"latitude": YS[0] + 0.00001, "longitude": YS[1], "accuracy": 8}); await pg.wait_for_timeout(1500); check("在揚昇第一次打開：也是四顆大鍵", await panel_on(pg) == "四顆大鍵", await panel_on(pg)); await pg.click(".cad-home .ch-live"); await pg.wait_for_timeout(900); r = await pg.evaluate(ROW); ms = await pg.evaluate("()=>window.__modes"); check("按上場記錄：直接是揚昇的上場（決定之前寫規劃）", r["m"] == "上場" and r["name"] == "揚昇" and ms in (["規劃", "上場"], ["上場"]) and await panel_on(pg) is None, (r, ms))
+        await cadlib.go_mode(pg, "view"); await pg.wait_for_timeout(900)
         r = await pg.evaluate(ROW); c = await pg.evaluate(CHIP); check("在球場選規劃：模式鍵「規劃」、左上角只寫「不算成績」", r["m"] == "規劃" and c["vis"] and c["t"] == ["不算成績"], (r, c)); await pg.screenshot(path=O + "393_nocount.png"); await ctx.close()
         # ---- 看作者的資料：沒有補登 ----
-        ctx, pg = await newpg(b, 393, (25.03, 121.56), av=True); await go(pg, "", 2500); await pg.click(".cad-mode"); await pg.wait_for_timeout(300)
-        ks = await pg.evaluate("()=>[...document.querySelectorAll('.cad-sheet .md-pick')].map(e=>e.dataset.k)"); check("看作者的資料：面板沒有補登", ks == ["live", "view", "past"], ks); await ctx.close()
+        ctx, pg = await newpg(b, 393, (25.03, 121.56), av=True); await go(pg, "", 2500)
+        ks = await pg.evaluate(BIG); check("看作者的資料：四顆大鍵沒有補登", ks == ["live", "view", "past"], ks); await ctx.close()
         # ---- 放得下 ----
         ctx, pg = await newpg(b, 393, (25.03, 121.56)); await go(pg); IDX = await pg.evaluate("()=>CD.IDX.filter(c=>c.L.length).map(c=>[c.s,c.L.length,c.L.reduce((a,l)=>a+l.h.length,0)])"); await ctx.close(); names = [x[0] for x in IDX]
         lens = sorted(names, key=lambda s: -len(s.encode("utf-8")))[:4]; pick = names if ALL else list(dict.fromkeys(["揚昇", "礁溪", "南寶", "斑芝花", "第一", "南一", "大崗山", "台北", "美麗華", "林口"] + lens))

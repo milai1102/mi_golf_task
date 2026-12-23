@@ -22,7 +22,7 @@ python3 tests/s10.py                                       # 跑單一個測試
 |---|---|
 | 任何訊息、對話框、面板、提示的字（斷行：不准一行一個字、標點開頭、數字和單位分開、括號中間斷開） | `UI_BASE=http://127.0.0.1:埠/reports/ uitext.py light 360`、`… dark 393`、`… light 1280`；WebKit（iPhone 的引擎）`/usr/bin/python3 tests/uitext_wk.py 360` |
 | 桿弟：記桿、補桿、修改一桿、拖圈 | `insert.py`、`r5.py`、`r6.py`、`states2.py`、`del.py`、`liesave.py` |
-| 桿弟第一列（模式鍵、球場名、哪一座 18 洞、哪幾區）、地圖左上角那一格、「這一場要做什麼？」面板 | `CAD_BASE=http://127.0.0.1:埠 modebtn.py light`、`… dark`（模式鍵四種的字和寬度、球場名不能點、球場名後面的日期、地圖左上角那一格、320／360／393／1280 放得下；加 `all`＝全部球場都量）、`CAD_BASE=http://127.0.0.1:埠 nines.py light 360`、`… dark 393`（整場的情境，每個字母一個，約 10 分鐘，可以只跑 `J A S P`）、`modecourse.py`、`sheets.py`；測試讀「現在是哪一種」一律用 `cadlib.mode()` |
+| 桿弟第一列（模式鍵、球場名、哪一座 18 洞、哪幾區）、地圖左上角那一格、四顆大鍵、上場／規劃／補登／過去各自的面板和清單 | `CAD_BASE=http://127.0.0.1:埠 caddiehome.py light 393`（四顆大鍵、今天的卡片、過去的比賽只能看、刪除先問，照情境從頭走一遍）、`CAD_BASE=http://127.0.0.1:埠 modebtn.py light`、`… dark`（模式鍵四種的字和寬度、球場名不能點、球場名後面的日期、地圖左上角那一格、320／360／393／1280 放得下；加 `all`＝全部球場都量）、`CAD_BASE=http://127.0.0.1:埠 nines.py light 360`、`… dark 393`（整場的情境，每個字母一個，約 10 分鐘，可以只跑 `J A S P`）、`modecourse.py`、`sheets.py`、`flow.py`、`sched.py`、`delround.py`；測試讀「現在是哪一種」一律用 `cadlib.mode()`，換模式、換球場用 `cadlib.plan()`（規劃）、`live()`（上場記錄）、`pick()`（選球場的畫面）、`edit()`（過去的比賽按「修改」）、`at_home()` |
 | 桿弟：換洞、前九後九、設定球場 | `s10.py`、`combo.py`、`combo3.py`、`seg2.py`、`lay.py`、`r6b.py` |
 | 桿弟：正式上場的即時互動（按＋立刻記、面板沒有 ✕、刪掉這一桿、走路時上一桿碼數與離旗桿即時變、藍點／紅點、定位燈、正式不估） | `playlive.py dark 393`、`playlive.py light 360` |
 | 桿弟：漏了不擋只提示（沒記成績換洞、步數沒點、補一桿／修改一桿的確認取消、設成預設） | `confirm5.py dark 393`、`confirm5.py light 360` |
@@ -49,7 +49,7 @@ python3 tests/s10.py                                       # 跑單一個測試
 | 桿弟：果嶺前緣、後緣（遠的只寫旗桿、打得到果嶺改寫前後、越走越近、果嶺上不寫） | `greenfb.py dark 393`、`greenfb.py light 360` |
 | 桿弟：整場重演（12/1 楊梅 18 洞真實 GPS 與球桿，照「打完按＋→坐車→重新規劃→走到球邊再規劃→記成績」做，最後匯出匯入逐洞比對，約 10 分鐘，先告訴使用者） | `fullround.py dark 393`、`fullround.py light 360` |
 | 桿弟：一洞完整走一遍給人看（發球台按＋、選桿提示、坐球車往前距離跟著變、記成績提示下一步、取消），每一步截圖在 `/tmp/golf_tests/walk_*` | `walkthrough.py dark 393`、`walkthrough.py light 360` |
-| 桿弟：情境與規劃（沒有正式／預覽／補登可選、規劃＝這座球場每一洞一份跟著球場不帶日期、換日期還在、記錄模式還沒打的洞照規劃畫＋打了第一桿收起、清掉一洞、從成績打開過去的一場後換球場回到今天、舊預設路線搬進規劃） | `CAD_BASE=http://localhost:埠 plan.py light 393`、`plan.py dark 360`（印出 OK／BAD，最後一行要是「全部通過」） |
+| 桿弟：情境與規劃（沒有正式／預覽／補登可選、規劃＝這座球場每一洞一份跟著球場不帶日期、換日期還在、記錄模式還沒打的洞照規劃畫＋打了第一桿收起、清掉一洞、從成績打開過去的一場、重開停在那一場、去規劃別的球場回到今天、舊預設路線搬進規劃） | `CAD_BASE=http://localhost:埠 plan.py light 393`、`plan.py dark 360`（印出 OK／BAD，最後一行要是「全部通過」） |
 | 桿弟：上場最精簡的用法（手動換洞、發球台按＋、走路只動藍點、記成績自動補桿、拖圈） | `manualhole.py dark 393`、`manualhole.py light 360` |
 | 桿弟：今天（記錄）／規劃自動切換、補記的日期、補記估位置、記錄不估 | `modes.py dark 393`、`modes.py light 360`（印出 OK／BAD，最後一行要是「全部通過」） |
 | 桿弟：定位、鎖定 | `flow2.py`、`lock.py`、`manual.py`（定位全錯也要記得下成績） |

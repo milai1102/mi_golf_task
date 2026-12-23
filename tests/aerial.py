@@ -29,10 +29,10 @@ async def main():
         await pg.evaluate(SETUP, [CI, SH]); await pg.reload(); await pg.wait_for_timeout(3500)
         await pg.evaluate(f"()=>CD.aerDel('{SH}')"); await pg.reload(); await pg.wait_for_timeout(3500)
         s = await pg.evaluate(ST); check("沒下載：鍵一直在（寫空拍）", s['btn'] == ['空拍'] and s['img'] == 0, s)
-        await __import__("cadlib").open_course(pg); await pg.wait_for_timeout(500)
-        check("球場面板裡沒有空拍圖一列", not await pg.locator('.cd-aer').count())
+        G = __import__("cadlib"); await G.open_course(pg); n = await pg.locator('.cd-aer').count(); await pg.click(".cad-sheet .bksq"); await pg.wait_for_timeout(200); await G.plan(pg, SH, ok=False); n += await pg.locator('.cd-aer').count()
+        check("選球場、規劃球場面板裡沒有空拍圖一列", not n)
         if os.environ.get('MI_SHOTS'): await pg.screenshot(path=OUT + f"aer_{SH}_{SCH}{W}_panel.png")
-        await pg.evaluate("()=>{const k=document.querySelector('.cad-sheet .bksq');if(k)k.click();const o=document.querySelector('.cad-sheet .mdbox .finbar .ok');if(o)o.click()}"); await pg.wait_for_timeout(500)
+        await pg.click(".cad-sheet .finbar .ok"); await pg.wait_for_timeout(500)
         if SH == os.environ.get('MI_NOPOS', '-'):
             await pg.click(".cad-ph"); await pg.wait_for_timeout(400)
             t = await pg.evaluate("()=>[...document.querySelectorAll('.cad-phtip')].map(e=>e.textContent).join('')"); check("示意洞按了：冒小字、不下載", '沒有位置' in t and not await pg.evaluate(f"()=>CD.aerRun.s||CD.hasAer('{SH}')"), t)

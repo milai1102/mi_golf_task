@@ -57,3 +57,4 @@
 .cad-sheet .box.ro .simrow button,.cad-sheet .box.ro .acts,.cad-sheet .box.ro .owe button,.cad-sheet .box.ro .shots .ed{display:none}
 
 .ch-note{font-size:16px;font-weight:700;color:var(--ink);padding:2px 2px 0}
+.cad-sheet .mdbox[data-fn=past] .md-past{border:0;padding:0;margin:0;background:none}.cad-sheet .mdbox[data-fn=past] .md-plist{max-height:min(56vh,480px)}
