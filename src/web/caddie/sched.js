@@ -45,14 +45,12 @@ const RSCHED = (() => {
     const need = () => { if (!op || isDay(sel)) return false; const m = el.querySelector(".rc"); if (m) { m.classList.remove("shake"); void m.offsetWidth; m.classList.add("shake"); m.scrollIntoView({ block: "nearest" }); } return true; };
     return { el, commit, st: () => tch ? sel : undefined, need }; };
   /* ② 成績 → 場次最上面的「即將上場」 */
-  const holesOf = c => { let n = 18; try { const z = (REPORT.cm || []).find(x => x.s === c); if (z) n = Math.min(18, (z.L || []).reduce((a, L) => a + ((L.h || []).length), 0)) || 18; } catch (e) {} return n; };
-  const planned = c => { const o = J("mi-caddie-view", {}) || {}, H = o.holes || {}; return Object.keys(H).filter(k => k.split("|")[0] === c && H[k] && Array.isArray(H[k].s) && H[k].s.length).length; };
   const hrefOf = (e, t) => e.d === t ? "caddie.html#live=" + encodeURIComponent(e.c) : "caddie.html#plan=" + encodeURIComponent((e.d || "") + "|" + e.c);
   const go = (e, t) => { try { const pg = location.pathname.split("/").pop() || "index.html", hs = /^#r=/.test(location.hash) ? location.hash : ""; sessionStorage.setItem("mi-back-from", pg + hs); } catch (x) {} if (e.d !== t) setPref(e.c, e.d); location.href = hrefOf(e, t); };
   const card = (par, e, t) => { const now = e.d === t, c = h("div", "rs-card" + (now ? " now" : ""), par); c.tabIndex = 0; c.setAttribute("role", "link");
     const tl = h("div", "rs-tile" + (e.d ? "" : " nod"), c); h("span", "rs-band", tl, now ? "今天" : e.d ? (+e.d.slice(5, 7)) + "月" : ""); if (e.d) { h("b", "rs-day", tl, String(+e.d.slice(8))); h("span", "rs-wd", tl, "週" + wd(e.d)); } else h("b", "rs-und", tl, "未定");
-    const mid = h("div", "rs-mid", c); h("b", "rs-nm", mid, e.c); const n = planned(e.c), tot = holesOf(e.c), pl = n ? `已規劃 ${Math.min(n, tot)}/${tot} 洞` : "還沒規劃", days = e.d ? Math.round((dOf(e.d) - dOf(t)) / 864e5) : null;
-    h("span", "rs-sub", mid, [now ? "今天" : days != null ? (days === 1 ? "明天" : `還有 ${days} 天`) : "", pl].filter(Boolean).join("・"));
+    const mid = h("div", "rs-mid", c); h("b", "rs-nm", mid, e.c); const days = e.d ? Math.round((dOf(e.d) - dOf(t)) / 864e5) : null;
+    /* 不寫「已規劃 N 洞／還沒規劃」（2026-12-23：路線系統排好了，沒有要他做的事） */ const sub = now ? "今天" : days != null ? (days === 1 ? "明天" : `還有 ${days} 天`) : ""; if (sub) h("span", "rs-sub", mid, sub);
     h("span", "rs-go", c, now ? "上場 ›" : "規劃 ›");
     c.addEventListener("click", () => go(e, t)); c.addEventListener("keydown", ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); go(e, t); } }); return c; };
   /* skip：今天已經開始打的球場（today.js 的「進行中」那張卡片），同一場不出現兩張 */ const section = (host, nPlayed, skip) => { try { if (typeof AV !== "undefined" && AV.on()) return null; } catch (e) {} const t = todayS(), L = list().filter(e => !(e.d === t && (skip || []).includes(e.c))); if (!L.length) { if (nPlayed && (skip || []).length) h("div", "rs-hd rs-hd2", host, `打過的・${nPlayed}`); return null; } const box = h("div", "rs-sec", host);

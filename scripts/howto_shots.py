@@ -115,13 +115,15 @@ async def main(base, theme):
         await pg.click(".cad-add"); await pg.wait_for_timeout(900)
         y = await pg.evaluate("()=>{const b=document.querySelector('.cad-sheet .box');return b.getBoundingClientRect().bottom+scrollY}")
         await shot(pg, "caddie" + sfx + ".jpg", y - H)                                     # 下半：球桿已選好建議的那支＋「確認」
-        # 上場前規劃（不在球場）：長按地圖把球放到球道中間，看右下的建議
+        # 上場前規劃（不在球場）：拖第一桿的落點，看右下跟著變
         pg = await new(AWAY)
         await pg.goto(base + "caddie.html"); await pg.evaluate("()=>localStorage.clear()"); await pg.evaluate(cadth); await pg.reload(); await pg.wait_for_timeout(3000)
         await pg.goto("about:blank"); await pg.goto(base + "caddie.html#course=揚昇"); await pg.wait_for_timeout(3000)
-        m = await pg.locator(".cad-map").bounding_box()
-        await pg.mouse.move(m["x"] + m["width"] * 0.42, m["y"] + m["height"] * 0.5); await pg.mouse.down(); await pg.wait_for_timeout(700); await pg.mouse.up(); await pg.wait_for_timeout(900)
+        m = await pg.locator(".cad-map").bounding_box(); await pg.evaluate("()=>localStorage.setItem('mi-caddie-hint','1')")
+        hd = await pg.locator(".cad-hd").first.bounding_box(); x, y = hd["x"] + hd["width"] / 2, hd["y"] + hd["height"] / 2      # 落點拖到一半：把手、球桿和剩幾碼跟著變
+        await pg.mouse.move(x, y); await pg.mouse.down(); await pg.wait_for_timeout(450); await pg.mouse.move(x + 6, y + 30, steps=6); await pg.mouse.move(x + 8, y + 62, steps=6); await pg.wait_for_timeout(500)
         await shot(pg, "preview" + sfx + ".jpg", m["y"] + m["height"] - H)
+        await pg.mouse.up(); await pg.wait_for_timeout(300)
         # 補登成績：左上角的鍵回到四顆大鍵 →「補登成績」→ 球場、月曆
         await pg.click(".cad-mode"); await pg.wait_for_timeout(500); await pg.click(".cad-home .ch-add"); await pg.wait_for_timeout(600)
         await shot(pg, "fix" + sfx + ".jpg", await pg.evaluate(ytop(".cad-sheet .mdbox")))
