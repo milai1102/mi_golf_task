@@ -97,7 +97,7 @@ const MYR = (() => {
     const diff = rating ? pround(113 / slope * (adj - rating), 1) : null;
     /* rounds.round_parts：每一洞屬於哪一區（照分區名稱分組，18 洞的組合卡後九用第二個區名） */
     const bySeq = {}; Hr.forEach(x => { (bySeq[x[2]] = bySeq[x[2]] || []).push(x[0]); }), lab = {};
-    Object.entries(bySeq).forEach(([ln, ss]) => { const L = (C.layouts.find(z => z.lname === ln) || {}).pl || []; ss.sort((a, b) => a - b).forEach((q, j) => { lab[q] = L.length ? (L.length === 2 && ss.length > 9 && j >= 9 ? L[1] : L[0]) : ""; }); });
+    Object.entries(bySeq).forEach(([ln, ss]) => { const L = (C.layouts.find(z => z.lname === ln) || {}).pl || []; ss.sort((a, b) => a - b).forEach((q, j) => { lab[q] = L.length ? (L.length === 2 && (ss.length === 18 ? j >= 9 : Hr[q - 1] && Hr[q - 1][1] > 9) ? L[1] : L[0]) : ""; }); });
     const per = Object.keys(lab).map(Number).sort((a, b) => a - b).map(q => lab[q]), groups = per.filter((x, j) => j === 0 || x !== per[j - 1]), parts = groups.length >= 2 && groups.every(Boolean) ? per : null;
     gps.sort((a, b) => a.n - b.n); drive.sort((a, b) => a.hole - b.hole);
     return { key: R.date + "|" + R.course_short, r: [fname, R.date, C.name, lays.join(" / "), cat, k, tot, par, tot - par, nsh, 1, rating, slope, approx, rating ? adj : null, diff, R.course_short], h: Hr, s: Sr,

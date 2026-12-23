@@ -1,6 +1,11 @@
 DRAW.roundlist = (sec0, host) => {
   const sec = sec0;
   const WIDE = innerWidth >= 900, nineLab = (a, b) => a === 1 && b === 9 ? "OUT" : a === 10 && b === 18 ? "IN" : `${a}–${b}`;
+  /* 這一場分成哪幾個九洞（2026-12-23：漏記第 5 洞的場次，後九第一洞補進前九，兩個九洞的桿數都錯）：看每一洞自己屬於哪一區、前九還是後九，不是數到第九個就換。
+     回傳 [{ ix: 這九洞在 r.holes 的索引、cells: 九格（漏記的是 -1）、name }] */
+  const ninesOf = r => { const G = {}; ((r.gps || {}).holes || []).forEach(x => { G[x.n] = x.cid; }); const out = []; let cur = null, last = 0; const both = {}, keyOf = i => (r.parts && r.parts[i]) || G[i + 1] || ""; r.holes.forEach((x, i) => { const k = keyOf(i); both[k] = (both[k] || 0) | (x[0] > 9 ? 2 : 1); });
+    r.holes.forEach((x, i) => { const k = keyOf(i), half = x[0] > 9 ? 1 : 0; if (!cur || cur.k !== k || cur.half !== half || x[0] <= last) { cur = { k, half, ix: [], cells: new Array(9).fill(-1) }; out.push(cur); } cur.ix.push(i); cur.cells[(x[0] - 1) % 9] = i; last = x[0]; });
+    out.forEach(o => { const a = r.holes[o.ix[0]][0], b = r.holes[o.ix[o.ix.length - 1]][0]; o.name = r.parts && r.parts[o.ix[0]] ? r.parts[o.ix[0]] : both[o.k] === 3 ? (o.half ? "IN" : "OUT") : nineLab(a, b); }); return out; };
   /* 一場的內容：一排膠囊鍵「回顧｜明細｜開球」＋內容，「桿弟 ›」在最右邊（獨立一顆：去另一頁，不是切換內容）。手機是插在被點的卡片正下面（卡片不動，使用者 2026-12-20：翻場次時前後連得起來），電腦是右欄；兩邊同一個函式 */
   const TABS = ["回顧", "明細", "開球"], DEF = () => "回顧";
   const detail = (r, tab0, onTab) => { const row = h("div", "rsegrow"), seg = h("div", "rseg", row), go = h("a", "rgo", row, "桿弟 ›"), panel = h("div", "panel"), bs = {}; let cur = null;
@@ -12,14 +17,14 @@ DRAW.roundlist = (sec0, host) => {
   const shotsTable = r => { const box = document.createElement("div"), tb = h("table", "rt", box), hh = h("tr", "", tb);
     ["洞", "Par", "碼", "擊球", "ON", "推", "桿", "±"].forEach(x => h("th", "", hh, x));
     const AB = REPORT.abbr || {}, ab = c => AB[c] || String(c).replace(/^(\d)鐵$/, "$1i").replace(/^(\d\d)度$/, "$1°");
-    r.holes.forEach(([hole, par, yd, shots, putts, est, st, pen, on, miss], i) => { const tr = h("tr", "", tb);
+    const NN = ninesOf(r); r.holes.forEach(([hole, par, yd, shots, putts, est, st, pen, on, miss], i) => { const tr = h("tr", "", tb);
       h("td", "", tr, hole); h("td", "", tr, par); h("td", "", tr, yd || ""); const td = h("td", "shots", tr);
       shots.forEach(([c, dd, sr, wc, hz, bad]) => { const b = h("span", "chip" + (bad ? " bad" : ""), td); h("b", "", b, ab(c)); if (hz) h("i", "hz" + (hz === "OB" ? " ob" : ""), b, hz); b.title = c; });
       if (pen && !shots.some(x => x[4])) { const b = h("span", "chip pen", td); h("b", "", b, "罰"); h("span", "", b, " " + pen); }
       for (let k = 0; k < (miss || 0); k++) { const b = h("span", "chip miss", td); h("b", "", b, "?"); b.title = "手錶沒記到"; }
       const dv = st - par; if (dv >= 3) tr.className = "blowrow"; h("td", "", tr, on == null ? "" : on); h("td", putts >= 3 ? "bad" : "", tr, putts == null ? "" : putts); h("span", "m mk " + (SCM.mark(dv) || "par"), h("td", "", tr), st);
       h("td", dv >= 3 ? "bad" : dv === 2 ? "dbl2" : dv <= 0 ? "good" : "", tr, dv > 0 ? "+" + dv : dv === 0 ? "E" : dv);
-      if (r.holes.length > 9 && (i % 9 === 8 || i === r.holes.length - 1)) { const k = i - i % 9, part = r.holes.slice(k, i + 1), t2 = h("tr", "tot nine", tb), nm = h("td", "", t2, r.parts && r.parts[k] ? r.parts[k] : part[0] ? nineLab(part[0][0], part[part.length - 1][0]) : ""); nm.colSpan = 3; nm.style.textAlign = "left"; { const m = mistOf(part), mc = h("td", "shots", t2); if (m.n && r.site) h("b", "mist", mc, m.txt); }
+      const N9 = NN.length > 1 && NN.find(o => o.ix[o.ix.length - 1] === i); if (N9) { const part = N9.ix.map(q => r.holes[q]), t2 = h("tr", "tot nine", tb), nm = h("td", "", t2, N9.name); nm.colSpan = 3; nm.style.textAlign = "left"; { const m = mistOf(part), mc = h("td", "shots", t2); if (m.n && r.site) h("b", "mist", mc, m.txt); }
         h("td", "", t2, part.every(x => x[8] != null) ? part.reduce((a, x) => a + x[8], 0) : ""); h("td", "", t2, part.every(x => x[4] != null) ? part.reduce((a, x) => a + x[4], 0) : ""); h("td", "", t2, part.reduce((a, x) => a + x[6], 0)); h("td", "", t2, ""); } });
     return box; };
   const T = sec.targets || {}, full = r => r.cat === "full";
@@ -32,10 +37,9 @@ DRAW.roundlist = (sec0, host) => {
     const R = h("div", "rtot", top); const dir = full(r) && AVG5 != null && Math.abs(r.strokes - AVG5) > FLAT ? (r.strokes < AVG5 ? "dn" : "up") : "";
     h("b", dir, R, r.strokes); h("i", dir, R, dir ? (dir === "dn" ? "▼" : "▲") : "");
     /* 一列九洞（使用者 2026-12-16：球友多半有點年紀，字要大；前九一列、後九一列，左邊寫是哪九洞、右邊是這九洞的桿數） */
-    const nineOf = i => { const part = r.holes.slice(i, i + 9); return r.parts && r.parts[i] ? r.parts[i] : (part[0] ? nineLab(part[0][0], part[part.length - 1][0]) : ""); };
-    for (let i0 = 0; i0 < r.holes.length; i0 += 9) { const part = r.holes.slice(i0, i0 + 9), many = r.holes.length > 9; if (many) h("div", "rnl", c, nineOf(i0)); const sc = h("div", "rsc rsc9", c);
-      part.forEach(x => SCM.cell(sc, x[1], x[6], x[4]));
-      for (let k = part.length; k < 9; k++) h("div", "c", sc); const tt = h("div", "tt", sc); h("u", "", tt, "\u00a0"); h("b", "", tt, many ? part.reduce((a, x) => a + x[6], 0) : ""); }
+    const NN = ninesOf(r), many = NN.length > 1; NN.forEach(o => { if (many) h("div", "rnl", c, o.name); const sc = h("div", "rsc rsc9", c), end = Math.max(...o.cells.map((q, k) => q >= 0 ? k : -1));
+      o.cells.forEach((q, k) => { if (q >= 0) { const x = r.holes[q]; SCM.cell(sc, x[1], x[6], x[4]); } else { const e = h("div", "c", sc); if (k < end) { h("u", "", e, "\u00a0"); h("span", "m na", e, "–"); } } });
+      const tt = h("div", "tt", sc); h("u", "", tt, "\u00a0"); h("b", "", tt, many ? o.ix.reduce((a, q) => a + r.holes[q][6], 0) : ""); });
     const ft = h("div", "rsum", c), two = false, sub = () => {};
     h("span", "rs", ft);
     const mid = h("span", "mid", ft); { const nb = r.holes.filter(x => x[6] < x[1]).length; if (nb) { const d = h("div", "", mid); h("b", "bd", d, "★"); h("b", "", d, " " + nb); } } stat(mid, "Par", r.holes.filter(x => x[6] === x[1]).length, false, "pd"); stat(mid, "爆桿", blowOf(r), full(r) && blowOf(r) <= T.blow, "sq"); if (r.site) stat(mid, "失誤", mistOf(r.holes).n, false, "mx"); if (r.putts != null) stat(mid, "推桿", r.putts, full(r) && r.putts <= T.putts);
