@@ -47,7 +47,8 @@
   SWING.hitPost = async (D, jg, o) => {
     o = o || {}; const CF = SWING.CFG, out = [], eLog = [], moved = [], H = new Map(), J = async S => { if (!H.has(S)) H.set(S, await jg(S)); return H.get(S); };
     const row = (S, r, x) => Object.assign({ hit: +S.keys.hit.toFixed(2), ok: r && r.ok, why: r && r.why, td: r && r.td, c: r && r.c, ms: r && r.ms, msD: r && r.msD, dec: r && r.dec, ext: r && r.ext, n: r && r.n, g: r ? [r.gx, r.gy, r.hb] : null, gn: r && r.gn, box: r && r.box, addr: r && r.addr, at: r && r.at, tsr: r && r.ts, tries: ((r && r.tries) || []).map(q => [q.x, q.y, q.c, q.td || 0, q.why || "ok", q.to || null, q.s]) }, x || {});
-    const isEmpty = r => r && r.ok === false && (r.why === "找不到像球的" || (r.stay && r.c >= (CF.emptyCfg && CF.emptyCfg.cStay || 50)));
+    /* 「一直在」的亮點要多亮才當成真的球（2026-12-23，50 → 62，和 cSure 同一個）：測試集真的打到、只是認錯亮點的最高 55.8，真的空揮最低 69；50 的時候手機上一桿 51.7 的 7 號鐵被當成空揮拿掉 */
+    const isEmpty = r => r && r.ok === false && (r.why === "找不到像球的" || (r.stay && r.c >= (CF.emptyCfg && CF.emptyCfg.cStay || 62)));
     /* 不會動的亮點不是球（2026-12-22，1658 第 1 桿：墊子上幾個亮點比球還亮，球明明被打走，卻照「最亮的一直在」當成空揮）：後面那一桿 b 確定把球打走之後，
        畫面同一個位置（差不到 1.5 個球的半徑）、差不多亮的那一點還在，它就是地上的記號、別的球，不是 a 這一桿的球。拿掉這些再看一次：剩下的裡面有一顆在擊球那一刻不見（okRel 照舊）＝打到了。
        真的空揮不受影響：腳前那顆球一直在、後面那一桿才不見，不會被當成記號；手拿著拍、畫面移了位置對不上，照舊 */

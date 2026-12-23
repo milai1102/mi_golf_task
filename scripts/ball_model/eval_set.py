@@ -42,7 +42,7 @@ async def one(b, f):
     if "--cpu" in sys.argv:  # 模擬比較慢的手機：CPU 慢 N 倍（Chrome DevTools 的節流）
         cdp = await pg.context.new_cdp_session(pg)
         await cdp.send("Emulation.setCPUThrottlingRate", {"rate": float(sys.argv[sys.argv.index("--cpu") + 1])})
-    await pg.goto(os.environ.get("SWING_URL", "http://localhost:8765/reports/swing.html"))  # 另一份網站（例如改版前、改版後同時跑）
+    await pg.goto(os.environ.get("SWING_URL", "http://localhost:%s/reports/swing.html" % __import__("os").environ.get("SWING_PORT", "8765")))  # 另一份網站（例如改版前、改版後同時跑）
     await pg.evaluate("()=>{localStorage.setItem('__swing_delegate','CPU');localStorage.setItem('__swing_autobg','1')}")
     if "--nonear" in sys.argv:  # 不用「近距離的球」（ball_near.js），和原本的比
         await pg.evaluate("()=>{localStorage.setItem('__swing_nonear','1')}")

@@ -1,16 +1,16 @@
 """測試用的本機網頁伺服器：程式開始時在 repo 根目錄開 http://localhost:8765，結束時自己關掉。
 不用另外在背景開 `python3 -m http.server`，跑完也不會留下沒人管的程式（使用者 2026-12-14）。
-8765 已經有人開著（例如另一份網站）就直接用那一個，不另外開。
+8765 已經有人開著、而且是同一份程式就直接用；是別的版本就停下來。環境變數 SWING_PORT 可以換埠。
 
 用法：
     from local_server import serve
     with serve():
         ...  # 用 http://localhost:8765/reports/swing.html
 """
-import contextlib, functools, http.server, os, shutil, socket, threading
+import contextlib, functools, http.server, os, shutil, socket, sys, threading, urllib.request
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
-PORT = 8765
+PORT = int(os.environ.get("SWING_PORT", "8765"))
 
 
 class _Quiet(http.server.SimpleHTTPRequestHandler):
@@ -28,6 +28,10 @@ def serve(port=PORT, root=ROOT):
     with socket.socket() as s:
         busy = s.connect_ex(("127.0.0.1", port)) == 0
     if busy:
+        # 已經開著的那一個不一定是這一份（2026-12-23：在 worktree 裡跑整組，用到的是主要那一份的舊程式，結果 113 段「完全一樣」）：影片頁不一樣就停下來
+        try: same = urllib.request.urlopen(f"http://127.0.0.1:{port}/reports/swing.html", timeout=10).read() == open(os.path.join(root, "reports/swing.html"), "rb").read()
+        except OSError: same = False
+        if not same: sys.exit(f"{port} 開著的網站不是這一份程式（{root}）：設環境變數 SWING_PORT 換一個沒人用的埠再跑")
         yield
         return
     srv = _Server(("127.0.0.1", port), functools.partial(_Quiet, directory=root))
