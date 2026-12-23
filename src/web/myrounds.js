@@ -28,7 +28,7 @@ const MYR = (() => {
     });
     return out;
   };
-  const bestFix = s => { const c = [s.g, s.f].filter(v => v && v[0] != null); if (!c.length) return null; let v = c[0]; c.forEach(x => { const e = q => q.length > 2 && q[2] != null ? q[2] : 999; if (e(x) < e(v)) v = x; }); return [v[0], v[1]]; };
+  const bestFix = s => { /* 連續定位停住時 f 是很久以前的位置（第 4 格＝幾秒前）：超過 30 秒就不用，和 ingest_caddie.py 一樣 */ const old = s.f && s.f.length > 3 && (s.f[3] || 0) > 30 && s.g && s.g[0] != null, c = [s.g, old ? null : s.f].filter(v => v && v[0] != null); if (!c.length) return null; let v = c[0]; c.forEach(x => { const e = q => q.length > 2 && q[2] != null ? q[2] : 999; if (e(x) < e(v)) v = x; }); return [v[0], v[1]]; };
   /* 一天的紀錄 → {簡稱: data/raw/caddie 的格式}（ingest_caddie.one；分球場存） */
   const toRaw = (cc, HI, date, holes, pk) => {
     const out = {};
