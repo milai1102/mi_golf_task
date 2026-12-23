@@ -71,7 +71,7 @@ async def main():
         await pg.evaluate("()=>{const c=document.querySelector('svg .cad-pp circle');c.dispatchEvent(new MouseEvent('click',{bubbles:true}))}")
         box = await pg.locator("svg .cad-pp circle").bounding_box()
         await pg.mouse.click(box['x'] + box['width'] / 2, box['y'] + box['height'] / 2); await pg.wait_for_timeout(800)
-        asked = "移除嗎" in (await pg.locator(".cad-msg").inner_text())
+        asked = "移除開始推桿的點" in (await pg.locator(".cad-msg").inner_text())
         check("點記號：問要不要移除", asked)
         if asked:
             await pg.locator(".cad-msg .askb.ok").click(); await pg.wait_for_timeout(400)
