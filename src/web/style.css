@@ -345,3 +345,7 @@ html body .cad-map .hud.tl{left:calc(var(--chipw,78px) + 14px)}
 /* 只記了桿、還沒有成績的一場 */
 .rbare{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 14px;margin-bottom:var(--gap-sec);border:1px solid var(--border);border-radius:var(--r-card);background:var(--page);color:var(--ink);text-decoration:none}
 .rbare .rname{font-size:17px;font-weight:700}.rbare .rtag{color:var(--ink2);font-size:14px;min-width:0}.rbare .rgo2{margin-left:auto;color:var(--acc-txt);font-size:18px}
+/* 打完的卡片右下角「桿弟 ›」（2026-12-23）：和展開後那一排的膠囊鍵同一種；看得到 36 高、按得到 44 */
+.rsum{align-items:center;gap:10px}.rsum .rs:first-child{display:none}.rsum .rs:last-child{flex:1 0 auto}.rsum .mid{align-items:baseline}
+.rcgo{position:relative;display:inline-flex;align-items:center;height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--axis);background:var(--surface);color:var(--acc-txt);font-size:15px;font-weight:800;text-decoration:none;box-sizing:border-box}.rcgo::after{content:"";position:absolute;inset:-6px}
+@media(max-width:380px){.rsum{gap:6px}.rsum .mid{gap:9px}.rcgo{padding:0 10px}}

@@ -67,6 +67,18 @@ async def main():
         await g.evaluate(LAST, [3.5, None]); await g.evaluate(VIS); await g.wait_for_timeout(500); s = await g.evaluate(SEE); check("桿弟開著、3.5 小時後回來：四顆大鍵", s["home"], s); s = await tap(g, ".ch-live", 1800); check("再按回去：同一洞、紀錄沒動", s["hole"] == h0 and await g.evaluate(REC) == r0, s)
         await tap(g, ".cad-add"); await g.evaluate(LAST, [3.5, None]); await g.evaluate(VIS); await g.wait_for_timeout(500); check("＋的面板開著：不打斷", await g.locator(".cad-sheet .finbar .ok").count() == 1 and not (await g.evaluate(SEE))["home"]); await g.locator(".cad-sheet .finbar button:not(.ok)").first.click(); await g.wait_for_timeout(400)
         await g.goto(B + "index.html"); await g.evaluate(LAST, [5, None]); await g.locator(".td-card").click(); await g.wait_for_timeout(2200); s = await g.evaluate(SEE); check("放很久，從成績今天的卡片進來：直接到那一洞，不繞四顆大鍵", not s["home"] and s["hole"] == h0, s)
+        # 返回鍵（使用者 2026-12-23）：上場沒有、規劃有，按了回四顆大鍵；從成績進來的只有一顆、回成績
+        BK = "()=>[...document.querySelectorAll('body>.bksq')].filter(e=>e.getClientRects().length).map(e=>e.getAttribute('aria-label'))"
+        s = await go(g, "caddie.html", 2500); check("上場記錄：右下角沒有返回", s["mode"] == "上場" and await g.evaluate(BK) == [], (s, await g.evaluate(BK)))
+        await tap(g, ".cad-mode"); check("四顆大鍵：沒有返回", await g.evaluate(BK) == []); await tap(g, ".ch-view", 900); r = g.locator(".cad-sheet .lv-ls .md-crow")
+        if await r.count(): await r.first.click()
+        else: await g.locator(".cad-sheet .bksq").click()
+        await g.wait_for_timeout(1500); s = await g.evaluate(SEE)
+        if s["mode"] == "規劃" and not s["home"]:
+            ov = await g.evaluate("()=>{const b=document.querySelector('body>.bksq').getBoundingClientRect();return [...document.querySelectorAll('.cad-map>.hud.br,.cad-map>.cad-finb,.cad-map .cad-add')].filter(e=>e.getClientRects().length).filter(e=>{const r=e.getBoundingClientRect();return r.right>b.left&&r.left<b.right&&r.bottom>b.top&&r.top<b.bottom}).map(e=>e.className)}")
+            check("規劃：右下角一顆返回、沒有蓋到建議框和按鍵", await g.evaluate(BK) == ["返回四顆大鍵"] and ov == [], (await g.evaluate(BK), ov)); await shot(g, "Cbk"); s = await tap(g, "body>.bksq"); check("按返回：四顆大鍵、返回不見", s["home"] and await g.evaluate(BK) == [], s)
+        s = await tap(g, ".ch-live", 1500); check("再按上場記錄：沒有返回、回到同一洞", s["mode"] == "上場" and s["hole"] == h0 and await g.evaluate(BK) == [], (s, await g.evaluate(BK)))
+        await g.goto(B + "index.html"); await g.locator(".td-card").click(); await g.wait_for_timeout(2200); bk = await g.evaluate(BK); check("從成績的卡片進來：返回最多一顆、是回成績的", len(bk) <= 1 and "返回四顆大鍵" not in bk, bk)
         print("— D 隔天"); ls = await g.evaluate("()=>JSON.stringify(localStorage)"); await c.close()
         c, g = await ctx(); await go(g, "index.html", 500)
         await g.evaluate("""([s,t,y])=>{const o=JSON.parse(s);localStorage.clear();Object.keys(o).forEach(k=>localStorage.setItem(k,o[k].split(t).join(y)));const d=JSON.parse(localStorage['mi-caddie-days']||'{}');localStorage.removeItem('mi-caddie-rounds')}""", [ls, DAY(0), DAY(-1)])

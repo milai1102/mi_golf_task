@@ -185,7 +185,7 @@ class Round:
         check(f"成績頁今天的卡片：進行中、{CS}、記了 {nh} 洞", "進行中" in t and CS in t and (f"記了 {nh} 洞" in t if nh else "還沒記" in t) and f"第 {self.holes[self.n]['h']} 洞" in t and await self.pg.locator(".td-card").count() == 1, t, quiet=True)
         await self.pg.locator(".td-card").first.click(); await self.pg.wait_for_url("**/caddie.html*"); await self.pg.wait_for_selector(".cad-add"); await self.wait(1500)
     async def old_round(self):   # 成績 → 舊的一場 → 桿弟 › → 看一洞 → 返回 → 今天的卡片
-        await self.tab("index.html"); await self.pg.locator(".rcard", has_text=self.OLD).first.click(); await self.wait(600); await self.pg.locator(".rgo").first.click(); await self.pg.wait_for_url("**/caddie.html*"); await self.wait(1800); s = await self.see()
+        await self.tab("index.html"); await self.pg.locator(".rcard", has_text=self.OLD).first.click(); await self.wait(600); await self.pg.locator(".rcard.on .rcgo,.rgo").first.click(); await self.pg.wait_for_url("**/caddie.html*"); await self.wait(1800); s = await self.see()
         check(f"看之前的 {self.OLD}：過去、只能看", s["mode"] == "過去" and s["course"].startswith(self.OLD) and s["add"] == "✎修改", s); await self.shot("old"); await self.pg.locator(".cad-nb.nx").first.click(); await self.wait(400); await self.verify("看過去的一場", False)
         await self.pg.locator(".bksq").first.click(); await self.pg.wait_for_url("**/index.html*"); await self.wait(1000); await self.card()
     async def other_plan(self):   # 上場中去看別座的規劃、在那裡按一次＋（規劃的桿），再回上場
