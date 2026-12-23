@@ -108,9 +108,8 @@ async def main():
         n2 = len((await store("揚昇|0|4"))['s'])
         mem = await pg.evaluate("()=>document.querySelectorAll('.cad-map svg circle[data-i]').length")
         check("D. 第二個分頁記的桿：第一個分頁也看得到", n2 == nb + 2 and mem >= n2, (n2, mem))
-        await pg.click(".cad-map svg circle[data-i='0']", force=True); await pg.wait_for_timeout(300)
-        await pg.locator(".cad-sheet .finbar .ok").click(); await pg.wait_for_timeout(600)
-        check("D. 第一個分頁改了一桿、寫回去：第二個分頁那一桿還在", len((await store("揚昇|0|4"))['s']) == n2, len((await store("揚昇|0|4"))['s']))
+        await plus(); await pg.wait_for_timeout(600)   # 第一個分頁再寫一次（原本是點地圖上第一桿的圈：取景會放大，那個圈常在畫面外）
+        check("D. 第一個分頁再記一桿、寫回去：第二個分頁那一桿還在", len((await store("揚昇|0|4"))['s']) == n2 + 1, (n2, len((await store("揚昇|0|4"))['s'])))
         await pg2.close()
         # E. 第 4 洞：只按了發球台的＋、記完成績補了估計的桿
         await pg.evaluate("()=>{const o=JSON.parse(localStorage.getItem('mi-caddie-shots'));delete o.holes['揚昇|0|4'];localStorage.setItem('mi-caddie-shots',JSON.stringify(o))}")
