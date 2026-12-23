@@ -60,7 +60,7 @@ async def main():
         check("面板裡換到揚昇再取消：還是第一、規劃、在地圖", r.startswith("揚昇") and "第一" in await pg.evaluate(CRS) and (await cadlib.mode(pg)).split() == ["規劃", md(dsel)] and not await pg.evaluate(home) and await pg.evaluate(closed), r)
         # 規劃過、排了的在清單最上面，點了直接進去
         await pg.click(".cad-mode"); await pg.wait_for_timeout(300); await pg.click(".cad-home .ch-view"); await pg.wait_for_timeout(300); L = [t.split("\n") for t in await pg.locator(".cad-sheet .lv-ls .md-crow").all_inner_texts()]
-        check("規劃哪一座？：排好的第一（日期）、其他球場", L[0][:2] == ["第一", md(dsel)] and L[-1][0] == "其他球場" and len(L) == 2, L); await pg.locator(".cad-sheet .lv-ls .md-crow").first.click(); await pg.wait_for_timeout(500)
+        check("規劃哪一座？：排好的第一（預定日期）、＋ 新增一場", L[0][:2] == ["第一", "預定 " + md(dsel)] and L[-1][0] == "＋ 新增一場" and len(L) == 2, L); await pg.locator(".cad-sheet .lv-ls .md-crow").first.click(); await pg.wait_for_timeout(500)
         check("點排好的那一場：直接進規劃", not await pg.evaluate(home) and await pg.evaluate(closed) and "第一" in await pg.evaluate(CRS) and (await cadlib.mode(pg)).split() == ["規劃", md(dsel)])
         # 上場記錄：回到今天的揚昇；換球場 → 你在這裡／其他球場 → 第一（直接進地圖）；切走再回來留著第一，不被 GPS 蓋掉
         await cadlib.go_mode(pg, "live"); check("上場記錄：回到今天那一場（揚昇），不是規劃的第一", "揚昇" in await pg.evaluate(CRS) and (await cadlib.mode(pg)) == "上場記錄", await pg.evaluate(CRS))
