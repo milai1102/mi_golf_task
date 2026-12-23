@@ -38,7 +38,7 @@ async def main():
             check(f"{tag} 樹林 {d['d']} 碼：判斷成壞球位（tree）", d.get('bad') == 'tree', d)
             check(f"{tag} 樹林：第一桿不是長桿硬幹（{s0['club']}{'・推回' if s0.get('punch') else ''}）", not LONG(s0['club']), d)
             if s0.get('punch'):
-                txt = await pg.evaluate("()=>document.querySelector('.hud.br .r.plan em.pb')?.textContent||''")
+                txt = await pg.evaluate("()=>[...document.querySelectorAll('.hud.br .r.plan em.pb')].pop()?.textContent||''")
                 check(f"{tag} 樹林：右下寫「推回球道」", txt == '推回球道', txt)
                 check(f"{tag} 樹林：推回之後離旗桿比現在近、不超過鐵桿的推回距離", s0['left'] < d['d'] and s0['adv'] <= 140, s0)
                 await pg.screenshot(path=O + f"{tag}_tree.png")

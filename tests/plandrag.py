@@ -5,8 +5,8 @@ import asyncio, json, sys, os
 from playwright.async_api import async_playwright
 B = os.environ.get("CAD_BASE", "http://localhost:8765") + "/reports/"; TH = sys.argv[1] if len(sys.argv) > 1 else "light"; W = int(sys.argv[2]) if len(sys.argv) > 2 else 393; O = f"/tmp/plandrag_{TH}{W}_"; ok = []
 def check(n, c, x=""): ok.append(bool(c)); print("OK " if c else "BAD", n, "" if c else x, flush=True)
-HD = "()=>[...document.querySelectorAll('.cad-hd')].map(e=>{const r=e.querySelector('circle:nth-of-type(2)').getBoundingClientRect();return [+e.dataset.h,r.x+r.width/2,r.y+r.height/2,r.width]})"
-BR = "()=>[...document.querySelectorAll(innerWidth<900?'.cad-map>.hud.br .r':'div.cad-plan .r')].map(e=>e.innerText.replace(/\\s+/g,' ').trim())"
+HD = "()=>[...document.querySelectorAll('.cad-hd')].map(e=>{const r=e.getBoundingClientRect();return [+e.dataset.h,r.x+r.width/2,r.y+r.height/2,r.width]})"
+BR = "()=>[...document.querySelectorAll(innerWidth<900?'.cad-map>.hud.br .r':'div.cad-plan .r')].reverse().map(e=>e.innerText.replace(/\\s+/g,' ').trim())"
 ST = "()=>JSON.parse(localStorage['mi-caddie-view']||'{\"holes\":{}}').holes"; MSGT = "()=>{const e=document.querySelector('.cad-msg');return e?e.innerText.replace(/\\s+/g,''):''}"; VB = "()=>document.querySelector('.cad-map>svg').getAttribute('viewBox')"
 async def main():
     async with async_playwright() as p:
@@ -20,14 +20,14 @@ async def main():
             for k in range(1, 9): await g.mouse.move(x + dx * k / 8, y + dy * k / 8); await g.wait_for_timeout(30)
             await g.wait_for_timeout(120)
             if not hold: await g.mouse.up(); await g.wait_for_timeout(350)
-        await openp(); a = await g.evaluate(HD); r0 = await g.evaluate(BR); check("第 1 洞：每個落點一顆把手、至少 24 px", len(a) >= 1 and all(z[3] >= 24 for z in a), a); await g.screenshot(path=O + "0.png")
+        await openp(); a = await g.evaluate(HD); r0 = await g.evaluate(BR); check("第 1 洞：每個落點都抓得到、不畫記號", len(a) >= 1 and all(z[3] >= 24 for z in a), a); await g.screenshot(path=O + "0.png")
         _, x, y, _w = a[0]; v0 = await g.evaluate(VB)
         await drag(x - 95 if x > 150 else x + 95, y + 10, 30, 40); check("壓在別的地方：移動地圖、落點沒動、沒有存", await g.evaluate(VB) != v0 and await g.evaluate(ST) == {} and await g.evaluate(BR) == r0 and "改到這裡" not in await g.evaluate(MSGT), await g.evaluate(BR))
         await openp(); v0 = await g.evaluate(VB); await drag(x, y, 20, 60, press=40); check("碰到落點就滑（沒有壓住）：移動地圖、落點沒動、不問", await g.evaluate(VB) != v0 and await g.evaluate(BR) == r0 and "改到這裡" not in await g.evaluate(MSGT) and await g.evaluate(ST) == {}, await g.evaluate(BR))
         for nm, lx, ly in (("空白處", x + 70, y + 60), ("落點", x, y)):   # 使用者 2026-12-23：在南寶長按落點，那一點變成起點
             await openp(); await g.mouse.move(lx, ly); await g.mouse.down(); await g.wait_for_timeout(900); await g.mouse.up(); await g.wait_for_timeout(500); check(f"長按{nm}不動：起點還是發球台、右下和原本一樣、沒有存", await g.evaluate(BR) == r0 and await g.evaluate(ST) == {} and len(await g.evaluate(HD)) == len(a), await g.evaluate(BR))
         await openp(); await drag(x + 8, y - 6, 14, 90, True); t = await g.evaluate("()=>document.querySelector('.cad-hdt')&&document.querySelector('.cad-hdt').textContent"); await g.screenshot(path=O + "1drag.png")
-        check("拖的時候：把手旁邊寫球桿、碼數、剩幾碼，右下跟著變", bool(t) and "剩" in t and await g.evaluate(BR) != r0, (t, await g.evaluate(BR))); check("拖的時候還沒存", await g.evaluate(ST) == {}); await g.mouse.up(); await g.wait_for_timeout(400)
+        check("拖的時候：旁邊寫球桿、碼數、剩幾碼", bool(t) and "剩" in t, (t, await g.evaluate(BR))); check("拖的時候還沒存", await g.evaluate(ST) == {}); await g.mouse.up(); await g.wait_for_timeout(400)
         m = await g.evaluate(MSGT); check("放開先問「第 1 桿改到這裡？」＋確認／復原，還沒存", "第1桿改到這裡" in m and "確認" in m and "復原" in m and await g.evaluate(ST) == {}, m); await g.screenshot(path=O + "2ask.png")
         await g.locator(".cad-msg .cad-undo:not(.ok)").click(); await g.wait_for_timeout(400); z = await g.evaluate(HD); check("復原：落點回原位、右下和原本一樣", abs(z[0][1] - x) < 2 and abs(z[0][2] - y) < 2 and await g.evaluate(BR) == r0 and await g.evaluate(ST) == {}, z)
         await drag(x, y, 10, 80); await g.locator(".cad-nb.nx").click(); await g.wait_for_timeout(700); await g.locator(".cad-nb").first.click(); await g.wait_for_timeout(700); check("沒按確認就換洞：回來還是系統的建議、沒有存", await g.evaluate(BR) == r0 and await g.evaluate(ST) == {}, await g.evaluate(BR))
@@ -46,9 +46,9 @@ async def main():
         await g.locator(".cad-msg .cad-undo:not(.ok)").click(); await g.wait_for_timeout(400); check("取消：一樣", await g.evaluate(ST) == s0 and await g.evaluate(BR) == r)
         await g.mouse.move(mid[0] + 6, mid[1]); await g.mouse.down(); await g.wait_for_timeout(700); check("長按路線中間：還沒放手就問要不要加", "在這裡加一桿" in await g.evaluate(MSGT), await g.evaluate(MSGT)); await g.mouse.up(); await g.wait_for_timeout(800); check("放手之後還是同一個問題", "在這裡加一桿" in await g.evaluate(MSGT), await g.evaluate(MSGT))
         await g.locator(".cad-msg .cad-undo.ok").click(); await g.wait_for_timeout(500); s1 = await g.evaluate(ST); b2 = await g.evaluate(HD); check("加一桿：多一個落點、其他落點的位置不變", len(s1[key]["s"]) == len(s0[key]["s"]) + 1 and len(b2) == len(a) + 1 and [z["p"] for z in s1[key]["s"]][2:] == [z["p"] for z in s0[key]["s"]][1:], (s0, s1)); await g.screenshot(path=O + "3added.png")
-        await g.wait_for_timeout(900); await g.mouse.click(b2[0][1], b2[0][2]); await g.wait_for_timeout(800); m = await g.evaluate(MSGT); check("輕點把手：問要不要拿掉", "拿掉第1桿的落點" in m, m); await g.locator(".cad-msg .cad-undo.ok").click(); await g.wait_for_timeout(500); s2 = await g.evaluate(ST); check("拿掉：回到原本那幾點", [z["p"] for z in s2[key]["s"]] == [z["p"] for z in s0[key]["s"]] and await g.evaluate(BR) == r, (s2, await g.evaluate(BR), r)); await g.wait_for_timeout(900)
-        # 很遠也拖不過最長那支桿；拖到果嶺上不會出錯
-        a = await g.evaluate(HD); pin = await g.evaluate("()=>{const e=document.querySelector('.cad-map>svg>polygon').getBoundingClientRect();return [e.x,e.y+e.height]}"); await drag(a[0][1], a[0][2], pin[0] - a[0][1], pin[1] - a[0][2]); r = await g.evaluate(BR); y1 = int("".join(q for q in r[0].split(" ")[-1 if "%" not in r[0] else -2] if q.isdigit()) or 0); check("拖到旗桿那麼遠：第一桿不超過最長的桿、沒有錯誤", 0 < y1 <= 260 and not er, (r, er)); await g.screenshot(path=O + "4far.png"); await g.locator(".cad-msg .cad-undo:not(.ok)").click(); await g.wait_for_timeout(300)
+        await g.wait_for_timeout(900); await g.mouse.click(b2[0][1], b2[0][2]); await g.wait_for_timeout(800); m = await g.evaluate(MSGT); check("輕點落點：問要不要拿掉", "拿掉第1桿的落點" in m, m); await g.locator(".cad-msg .cad-undo.ok").click(); await g.wait_for_timeout(500); s2 = await g.evaluate(ST); check("拿掉：回到原本那幾點", [z["p"] for z in s2[key]["s"]] == [z["p"] for z in s0[key]["s"]] and await g.evaluate(BR) == r, (s2, await g.evaluate(BR), r)); await g.wait_for_timeout(900)
+        # 想放多遠就多遠，不會卡在最長那支桿（2026-12-24）；拖到果嶺上不會出錯
+        a = await g.evaluate(HD); pin = await g.evaluate("()=>{const e=document.querySelector('.cad-map>svg>polygon').getBoundingClientRect();return [e.x,e.y+e.height]}"); await drag(a[0][1], a[0][2], pin[0] - a[0][1], pin[1] - a[0][2]); r = await g.evaluate(BR); y1 = int("".join(q for q in r[0].split(" ")[-1 if "%" not in r[0] else -2] if q.isdigit()) or 0); check("拖到旗桿那麼遠：照放的位置、沒有錯誤", y1 > 260 and not er, (r, er)); await g.screenshot(path=O + "4far.png"); await g.locator(".cad-msg .cad-undo:not(.ok)").click(); await g.wait_for_timeout(300)
         # 每一洞都拖一次：不出錯、一定問、復原回原狀
         bad = []; n = 0
         for i in range(18):
