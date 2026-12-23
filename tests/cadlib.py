@@ -66,7 +66,7 @@ async def author(ctx):
 
 async def mode(pg):
     """現在是哪一種（第一列最左邊的模式鍵，2026-12-22）：上場回「上場記錄」；其他回模式鍵的兩個字＋日期（規劃在地圖左上角那一格、補登和過去在球場名後面）（「規劃」「規劃 12/25」「補登 12/18」「過去 12/18」）"""
-    return await pg.evaluate("()=>(b=>{const e=document.querySelector('.cad-here'),d=b.dataset.m!=='view'?document.querySelector('.cad-course .dt').dataset.d:e.hidden?'':[...e.querySelector('span').childNodes].filter(x=>x.nodeType===3).map(x=>x.data).join('');return b.dataset.m==='live'?'上場記錄':(b.querySelector('.nm').textContent+' '+d).trim()})(document.querySelector('.cad-mode'))")
+    return await pg.evaluate("()=>(b=>{const e=document.querySelector('.cad-here'),d=b.dataset.m!=='view'?document.querySelector('.cad-course .dt').dataset.d:e.hidden?'':[...e.querySelector('span').childNodes].filter(x=>x.nodeType===3).map(x=>x.data).join('').replace(/^預計 /,'');return b.dataset.m==='live'?'上場記錄':(b.querySelector('.nm').textContent+' '+d).trim()})(document.querySelector('.cad-mode'))")
 
 async def open_course(pg):
     """選球場的畫面（2026-12-23 起：左上角 → 四顆大鍵；上場記錄中＝「換球場」→「其他球場」，其他＝「規劃球場」→「其他球場」；沒有可以列的就直接是選球場）。

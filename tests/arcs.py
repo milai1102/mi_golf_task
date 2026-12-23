@@ -30,7 +30,7 @@ def courseHole(short):
     n = max(range(len(hs)), key=lambda i: hs[i]['yd'] or 0); return ci, n, hs[n]
 def frac_for(H, yd_left):
     L = H['yd'] or 300; return max(0, min(1, 1 - yd_left / L))
-SETUP = "([ci,short,hi,mode,geo])=>{localStorage.clear();const d=new Date().toLocaleDateString('sv');localStorage.__cad_noask=1;localStorage.setItem('mi-theme-cad','__T__');localStorage.setItem('mi-caddie',JSON.stringify([ci,0,short,hi,d]));localStorage.setItem('mi-caddie-mode',JSON.stringify({day:d,mode:mode,d,man:true}));if(geo){localStorage.setItem('mi-gps-ok','1')}}"
+SETUP = "([ci,short,hi,mode,geo])=>{localStorage.clear();const d=new Date().toLocaleDateString('sv');localStorage.__cad_noask=1;localStorage.__cad_planadd='1';localStorage.setItem('mi-theme-cad','__T__');localStorage.setItem('mi-caddie',JSON.stringify([ci,0,short,hi,d]));localStorage.setItem('mi-caddie-mode',JSON.stringify({day:d,mode:mode,d,man:true}));if(geo){localStorage.setItem('mi-gps-ok','1')}}"
 GEO = """(() => { const G = window.__geo = { lat: %f, lon: %f };
   const mk = () => ({ coords: { latitude: G.lat, longitude: G.lon, accuracy: 4, altitude: null, speed: null, heading: null, altitudeAccuracy: null }, timestamp: Date.now() });
   const geo = { watchPosition(f) { const id = setInterval(() => f(mk()), 1000); setTimeout(() => f(mk()), 30); return id; }, clearWatch(id) { clearInterval(id); }, getCurrentPosition(f) { setTimeout(() => f(mk()), 20); } };

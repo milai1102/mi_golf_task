@@ -19,7 +19,7 @@ ABR = {"一號木桿": "1W", "鐵木桿": "H", "6鐵": "6i", "7鐵": "7i", "8鐵
 m2 = json.loads(json.dumps(m)); m2['clubs'] = {}; m2['bag'] = []; m2['lat'] = {}; m2['today'] = {}; m2['cov'] = {}
 D2 = json.loads(json.dumps(D)); [x for x in D2['sections'] if x.get('kind') == 'caddie'][0]['model'] = m2
 NODATA = rep[:i] + json.dumps(D2, ensure_ascii=False) + rep[i + j:]
-SET = "([ci,hi,rc])=>{localStorage.clear();const d=new Date().toLocaleDateString('sv');localStorage.__cad_noask=1;localStorage.setItem('mi-caddie',JSON.stringify([ci,0,'楊梅',hi,d]));localStorage.setItem('mi-caddie-mode',JSON.stringify({day:d,mode:'view',d,man:true}));if(rc)localStorage.setItem('mi-caddie-ref',JSON.stringify({use:'set',ed:1,c:rc}))}"
+SET = "([ci,hi,rc])=>{localStorage.clear();const d=new Date().toLocaleDateString('sv');localStorage.__cad_noask=1;localStorage.__cad_planadd='1';localStorage.setItem('mi-caddie',JSON.stringify([ci,0,'楊梅',hi,d]));localStorage.setItem('mi-caddie-mode',JSON.stringify({day:d,mode:'view',d,man:true}));if(rc)localStorage.setItem('mi-caddie-ref',JSON.stringify({use:'set',ed:1,c:rc}))}"
 TREE = (5, [292, 400]); EDGE = (5, [331, 416]); FAR = (3, [294, 478]); FW = (1, [274, 498])        # 楊梅：第 5 洞樹林 238 碼（多邊形裡面 7 碼）、第 5 洞球道外 1.3 碼（從球洞圖描的偏窄，算球道，v499）、第 3 洞離球道 15 碼以上的長草 247 碼、第 1 洞球道 276 碼
 async def main():
     ci = [k for k, C in enumerate(sec['data']) if C['short'] == '楊梅'][0]

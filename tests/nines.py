@@ -419,7 +419,7 @@ async def run_P(b):
     for i in range(9): await nxt(pg)
     hn = await pg.evaluate(HN)
     check("P 揚昇規劃：第 9 洞下一洞＝第 10 洞（不問、不跳面板）", hn == "10" and await pg.evaluate(SH) is None, (hn, await pg.evaluate(SH)))
-    await pg.click(".cad-add"); await wait(pg, 400); await pg.locator(".cad-sheet .finbar .ok").click(); await wait(pg, 500)
+    q = await pg.evaluate("()=>{const r=document.querySelector('.cad-hd').getBoundingClientRect();return [r.x+r.width/2,r.y+r.height/2]}"); await pg.mouse.move(*q); await pg.mouse.down(); await wait(pg, 450); await pg.mouse.move(q[0] + 4, q[1] + 40, steps=8); await wait(pg, 150); await pg.mouse.up(); await wait(pg, 400); await pg.click(".cad-msg .cad-planq"); await wait(pg, 500)   # 規劃沒有「＋」，拖落點、按確認（2026-12-23）
     v = await pg.evaluate("()=>Object.keys((JSON.parse(localStorage.getItem('mi-caddie-view')||'{}').holes)||{}).filter(k=>k.startsWith('揚昇|'))")
     check("P 揚昇規劃第 10 洞：key 照舊「揚昇|0|10」", v == ["揚昇|0|10"], v)
     for i in range(8):

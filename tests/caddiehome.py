@@ -20,7 +20,7 @@ async def main():
         print("— A 在家：第一次用"); c, g = await ctx()
         s = await go(g, "caddie.html", 2500); check("第一次點桿弟：四顆大鍵", s["home"] and await g.locator(".cad-home .lbig b").all_inner_texts() == ["上場記錄", "規劃球場", "補登成績", "過去比賽"], s); await shot(g, "A1")
         s = await go(g, "caddie.html"); check("什麼都沒選、重新整理：還是四顆大鍵", s["home"], s)
-        await tap(g, ".ch-view"); await pick(g, "揚昇"); await shot(g, "A2"); s = await tap(g, ".mdbox .finbar .ok", 1500); check("規劃球場 → 選揚昇 → 規劃", s["mode"] == "規劃" and s["course"] == "揚昇" and "第1桿" in s["add"] and not s["fin"], s)
+        await tap(g, ".ch-view"); await pick(g, "揚昇"); await shot(g, "A2"); s = await tap(g, ".mdbox .finbar .ok", 1500); check("規劃球場 → 選揚昇 → 規劃", s["mode"] == "規劃" and s["course"] == "揚昇" and s["add"] == "" and not s["fin"], s)
         await tap(g, "button:has-text('下一洞')", 900); s = await go(g, "about.html"); s = await go(g, "caddie.html"); check("規劃到一半去關於再回來：還在剛剛那一洞", s["mode"] == "規劃" and s["hole"] == "第2洞", s)
         check("規劃不會變成今天的卡片", not await g.evaluate("()=>localStorage['mi-caddie-today']"))
         s = await tap(g, ".cad-mode"); check("左上角 → 四顆大鍵", s["home"], s)
@@ -76,6 +76,8 @@ async def main():
         await g.wait_for_timeout(1500); s = await g.evaluate(SEE)
         if s["mode"] == "規劃" and not s["home"]:
             ov = await g.evaluate("()=>{const b=document.querySelector('body>.bksq').getBoundingClientRect();return [...document.querySelectorAll('.cad-map>.hud.br,.cad-map>.cad-finb,.cad-map .cad-add')].filter(e=>e.getClientRects().length).filter(e=>{const r=e.getBoundingClientRect();return r.right>b.left&&r.left<b.right&&r.bottom>b.top&&r.top<b.bottom}).map(e=>e.className)}")
+            m = await g.locator(".cad-map").bounding_box(); await g.mouse.click(m["x"] + m["width"] * .35, m["y"] + m["height"] * .62); await g.wait_for_timeout(600)
+            check("規劃只看：沒有「＋」、點空白不問要不要補一桿（使用者 2026-12-23）", not await g.locator(".cad-add").is_visible() and "補一桿" not in await g.locator(".cad-msg").inner_text() and "規劃" == (await g.evaluate(SEE))["mode"])
             check("規劃：右下角一顆返回、沒有蓋到建議框和按鍵", await g.evaluate(BK) == ["返回四顆大鍵"] and ov == [], (await g.evaluate(BK), ov)); await shot(g, "Cbk"); s = await tap(g, "body>.bksq"); check("按返回：四顆大鍵、返回不見", s["home"] and await g.evaluate(BK) == [], s)
         s = await tap(g, ".ch-live", 1500); check("再按上場記錄：沒有返回、回到同一洞", s["mode"] == "上場" and s["hole"] == h0 and await g.evaluate(BK) == [], (s, await g.evaluate(BK)))
         await g.goto(B + "index.html"); await g.locator(".td-card").click(); await g.wait_for_timeout(2200); bk = await g.evaluate(BK); check("從成績的卡片進來：返回最多一顆、是回成績的", len(bk) <= 1 and "返回四顆大鍵" not in bk, bk)

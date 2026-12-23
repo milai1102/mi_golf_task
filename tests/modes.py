@@ -18,7 +18,7 @@ def check(name, cond, extra=""):
     ok.append(bool(cond)); print(("OK  " if cond else "BAD ") + name, extra)
 async def to_day(pg, d, kind="past"):
     """過去的日子：成績「＋ 補記一場」走 #open（tests/flow.py 驗）；這裡的測試在「看作者的資料」下跑，#open 會改用預覽，所以直接寫 reopen.js 打開補記／正式那一天會寫的模式（kind：add＝補登、past＝過去的比賽）"""
-    await pg.evaluate("([d,kind])=>{const o=JSON.parse(localStorage.getItem('mi-caddie-days')||'{}');const t=new Date().toLocaleDateString('sv');localStorage.setItem('mi-caddie-mode',JSON.stringify({day:t,mode:o[d]&&o[d].holes&&Object.keys(o[d].holes).length?'live':'post',d:d,man:true,onc:false,k:kind}));localStorage.setItem('mi-caddie-last',JSON.stringify({day:t,at:'map'}));setTimeout(()=>location.reload(),0)}", [d, kind]); await pg.wait_for_timeout(2000)
+    await pg.evaluate("([d,kind])=>{const o=JSON.parse(localStorage.getItem('mi-caddie-days')||'{}');const t=new Date().toLocaleDateString('sv');localStorage.setItem('mi-caddie-mode',JSON.stringify({day:t,mode:o[d]&&o[d].holes&&Object.keys(o[d].holes).length?'live':'post',d:d,man:true,onc:false,k:kind}));localStorage.setItem('mi-caddie-last',JSON.stringify({day:t,at:'map',t:Date.now(),v:String(REPORT.ver||'')}));setTimeout(()=>location.reload(),0)}", [d, kind]); await pg.wait_for_timeout(2000)
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()
@@ -30,7 +30,7 @@ async def main():
         y1 = await pg.evaluate("()=>{const d=new Date();d.setDate(d.getDate()-1);return d.toLocaleDateString('sv')}")
         y2 = await pg.evaluate("()=>{const d=new Date();d.setDate(d.getDate()-2);return d.toLocaleDateString('sv')}")
         # 以前模擬的紀錄（昨天）＋昨天的正式紀錄
-        await pg.evaluate("""([ci,day,y1,tee])=>{localStorage.clear();localStorage.setItem('mi-caddie',JSON.stringify([ci,0,'楊梅',0,day]));localStorage.__cad_noask=1;
+        await pg.evaluate("""([ci,day,y1,tee])=>{localStorage.clear();localStorage.setItem('mi-caddie',JSON.stringify([ci,0,'楊梅',0,day]));localStorage.__cad_noask=1;localStorage.__cad_planadd='1';
           localStorage.setItem('mi-caddie-sim',JSON.stringify({day:y1,holes:{'楊梅|0|2':{s:[{p:tee,c:'H',t:1,l:'T'}],pen:0,putts:2,on:3}}}));
           localStorage.setItem('mi-caddie-days',JSON.stringify({[y1]:{day:y1,holes:{'楊梅|0|1':{s:[{p:tee,c:'一號木桿',t:1,l:'T'}],pen:0,putts:2,on:3}}}}))}""", [CI, day, y1, H1['tee']])
         await pg.reload(); await pg.wait_for_timeout(2500)

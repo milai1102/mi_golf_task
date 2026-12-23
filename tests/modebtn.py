@@ -44,7 +44,7 @@ async def main():
             check(f"模式鍵「{want}」{'（' + chip + '）' if chip else ''}：兩個字、48 高、寫得下", r["m"] == want and r["h"] == 48 and not r["bcut"] and not r["over"] and not r["cut"] and r["cy"] < 1.5, r)
             check(f"「{want}」打開時沒有閃出別的模式", ms == [want], ms)
             if chip == "燈": check("上場：地圖左上角是定位燈、不寫模式", c["vis"] and c["t"][0] in ("定位", "沒有GPS", "不在此洞", "不在球場") and c["al"] is None, c)
-            elif chip and k == "view": check(f"「{want}」：地圖左上角只寫「{chip}」", c["vis"] and c["t"] == [chip] and c["al"] == chip + "，行事曆", c)
+            elif chip and k == "view": check(f"「{want}」：地圖左上角只寫「預計 {chip}」", c["vis"] and c["t"] == ["預計 " + chip] and c["al"] == "預計 " + chip + "，行事曆", c)
             else: check(f"「{want}」{'沒排日期' if k == 'view' else ''}：地圖左上角那一格不出現", not c["vis"] and c["hidden"], c)
             wd = "" if k == "view" else f"（{md(iso(0) if k == 'live' else dp)}）"; check(f"「{want}」：球場名後面{'寫' + wd if wd else '不寫日期'}、小字、同一行", r["dt"] == wd and r["dok"] and not r["two"] and 14 <= r["fs"] <= 15, r)
             await pg.screenshot(path=O + f"393_{k}{'_d' if chip and k == 'view' else ''}.png")

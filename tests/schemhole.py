@@ -34,7 +34,7 @@ def check(name, cond, extra=""):
     if not cond: bad.append(name)
 def mv(q, de, dn): return [q[0] + dn / 111320, q[1] + de / (111320 * math.cos(math.radians(q[0])))]
 def dist(a, b): return math.hypot((a[0] - b[0]) * 111320, (a[1] - b[1]) * 111320 * math.cos(math.radians(a[0])))
-SETUP = "([ci,mode,i0])=>{localStorage.clear();const d=new Date().toLocaleDateString('sv');localStorage.__cad_noask=1;localStorage.setItem('mi-caddie',JSON.stringify([ci,0,'皇家',i0,d]));localStorage.setItem('mi-caddie-mode',JSON.stringify({day:d,mode:mode,d,man:true}))}"
+SETUP = "([ci,mode,i0])=>{localStorage.clear();const d=new Date().toLocaleDateString('sv');localStorage.__cad_noask=1;localStorage.__cad_planadd='1';localStorage.setItem('mi-caddie',JSON.stringify([ci,0,'皇家',i0,d]));localStorage.setItem('mi-caddie-mode',JSON.stringify({day:d,mode:mode,d,man:true}))}"
 async def newpg(b, geo=None):
     ctx = await b.new_context(viewport={"width": W, "height": 760}, device_scale_factor=2, color_scheme=SCH, timezone_id="Asia/Taipei", permissions=["geolocation"] if geo else [], geolocation={"latitude": geo[0], "longitude": geo[1], "accuracy": 5} if geo else None); await fake(ctx)
     pg = await ctx.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e))); pg.on("console", lambda m: errs.append(m.text[:200]) if m.type == "error" else None)

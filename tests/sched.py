@@ -49,9 +49,9 @@ async def main():
         check("今天那一筆：綠框、「今天」、「上場 ›」", c0[0] and c0[1] == "今天" and c0[2] == "上場 ›" and c0[3] == "2px", c0)
         c1 = await pg.evaluate("()=>{const c=document.querySelectorAll('#rounds .rs-card')[1];return [c.querySelector('.rs-band').textContent,c.querySelector('.rs-day').textContent,c.querySelector('.rs-wd').textContent,c.querySelector('.rs-sub').textContent,c.querySelector('.rs-go').textContent]}")
         wd = "日一二三四五六"[(datetime.date.fromisoformat(d9).weekday() + 1) % 7]
-        check("有日期的：月、日、週幾、「還有 9 天・已規劃 2/18 洞」、「規劃 ›」", c1 == [f"{int(d9[5:7])}月", str(int(d9[8:])), "週" + wd, "還有 9 天・已規劃 2/18 洞", "規劃 ›"], c1)
-        c2 = await pg.evaluate("()=>{const c=document.querySelectorAll('#rounds .rs-card')[2];return [c.querySelector('.rs-und')&&c.querySelector('.rs-und').textContent,c.querySelector('.rs-sub').textContent]}")
-        check("不排日期的：「未定」、「還沒規劃」", c2 == ["未定", "還沒規劃"], c2)
+        check("有日期的：月、日、週幾、「還有 9 天」、「規劃 ›」", c1 == [f"{int(d9[5:7])}月", str(int(d9[8:])), "週" + wd, "還有 9 天", "規劃 ›"], c1)
+        c2 = await pg.evaluate("()=>{const c=document.querySelectorAll('#rounds .rs-card')[2];return [c.querySelector('.rs-und')&&c.querySelector('.rs-und').textContent,!!c.querySelector('.rs-sub')]}")
+        check("不排日期的：「未定」、下面沒有字", c2 == ["未定", False], c2)
         ov = await pg.evaluate("()=>[...document.querySelectorAll('#rounds .rs-card')].map(c=>{const r=c.getBoundingClientRect();return [...c.querySelectorAll('.rs-tile,.rs-mid,.rs-go')].every(e=>{const q=e.getBoundingClientRect();return q.left>=r.left-1&&q.right<=r.right+1})&&c.scrollWidth<=c.clientWidth+1})")
         check("卡片裡沒有超出、截斷", all(ov), ov)
         check("成績頁沒有刪除", await pg.locator("#rounds .rs-sec button").count() == 0)
