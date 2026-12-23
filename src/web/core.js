@@ -124,4 +124,5 @@ const DRAW = {
     boxLegend(host);
   },
 };
-
+/* iPhone Safari：頁面上有 touchstart 的監聽，按著的樣式（:active）才會出現 */
+try { document.addEventListener("touchstart", () => {}, { passive: true }); } catch (e) {}
