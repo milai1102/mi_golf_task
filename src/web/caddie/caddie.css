@@ -59,4 +59,6 @@
 .ch-note{font-size:16px;font-weight:700;color:var(--ink);padding:2px 2px 0}
 .cad-sheet .mdbox[data-fn=past] .md-past{border:0;padding:0;margin:0;background:none}.cad-sheet .mdbox[data-fn=past] .md-plist{max-height:min(56vh,480px)}
 /* 規劃的落點把手（2026-12-23）：壓到就變大 */
-.cad-map .cad-msg.ask,.cad-msg.ask{z-index:40}.cad-hd{cursor:grab}.cad-hd.press>g{transform:scale(1.45)}.cad-hd.press circle:nth-of-type(2){fill:#ffe24a}.cad-hd.on{cursor:grabbing}
+.cad-map .cad-msg.ask,.cad-msg.ask{z-index:40}.cad-hd{cursor:grab}.cad-hd.press>g{transform:scale(1.45)}.cad-hd.press circle:nth-of-type(2){fill:#ffe24a;fill-opacity:.6}.cad-hd.on{cursor:grabbing}
+/* 打過的桿壓住抓起來了：變大變黃 */
+circle.cad-held{transform-box:fill-box;transform-origin:center;transform:scale(1.6);fill:#ffe24a}
