@@ -349,3 +349,9 @@ html body .cad-map .hud.tl{left:calc(var(--chipw,78px) + 14px)}
 .rsum{align-items:center;gap:10px}.rsum .rs:first-child{display:none}.rsum .rs:last-child{flex:1 0 auto}.rsum .mid{align-items:baseline}
 .rcgo{position:relative;display:inline-flex;align-items:center;height:36px;padding:0 12px;border-radius:999px;border:1px solid var(--axis);background:var(--surface);color:var(--acc-txt);font-size:15px;font-weight:800;text-decoration:none;box-sizing:border-box}.rcgo::after{content:"";position:absolute;inset:-6px}
 @media(max-width:380px){.rsum{gap:6px}.rsum .mid{gap:9px}.rcgo{padding:0 10px}}
+/* 按下去要馬上看得出來（使用者 2026-12-23：「按下去之後好像沒有任何的變化」）：全站的按鍵按著變淡，大鍵另外變色、縮一下。iPhone 要有 touchstart 的監聽 :active 才會動（core.js） */
+button:not(:disabled):active,a.bksq:active,a.rcgo:active,a.rgo:active,.ptabs a:active,.rsub a:active{opacity:.6}
+a.lbig,button.lbig,.sw-start button{transition:transform .08s,background-color .08s;-webkit-tap-highlight-color:transparent}
+a.lbig:active,button.lbig:not(:disabled):active,.sw-start button:not(:disabled):active{opacity:1;transform:scale(.97);background-color:color-mix(in srgb,var(--acc) 28%,var(--surface));border-color:var(--acc)}
+a.lbig.go:active,button.lbig.go:not(:disabled):active,.sw-start button.sw-pcam:not(:disabled):active{background-color:#0f5c2c}
+@media(prefers-reduced-motion:reduce){a.lbig:active,button.lbig:not(:disabled):active,.sw-start button:not(:disabled):active{transform:none}}
