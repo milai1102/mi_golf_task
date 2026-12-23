@@ -110,6 +110,7 @@ async def main(base, theme):
         # 桿弟・上場記錄：站在揚昇第 1 洞發球台 → 動作按鈕長按打開的畫面，再按「＋」跳出的面板（球位、結果、球桿都先選好）
         pg = await new(TEE1)
         await pg.goto(base + "caddie.html"); await pg.evaluate("()=>localStorage.clear()"); await pg.evaluate(cadth); await pg.reload(); await pg.wait_for_timeout(3500)
+        await pg.click(".cad-home .ch-live"); await pg.wait_for_timeout(1500)
         await shot(pg, "action" + sfx + ".jpg", await pg.evaluate(top) + 4)
         await pg.click(".cad-add"); await pg.wait_for_timeout(900)
         y = await pg.evaluate("()=>{const b=document.querySelector('.cad-sheet .box');return b.getBoundingClientRect().bottom+scrollY}")
@@ -117,12 +118,13 @@ async def main(base, theme):
         # 上場前規劃（不在球場）：長按地圖把球放到球道中間，看右下的建議
         pg = await new(AWAY)
         await pg.goto(base + "caddie.html"); await pg.evaluate("()=>localStorage.clear()"); await pg.evaluate(cadth); await pg.reload(); await pg.wait_for_timeout(3000)
+        await pg.goto("about:blank"); await pg.goto(base + "caddie.html#course=揚昇"); await pg.wait_for_timeout(3000)
         m = await pg.locator(".cad-map").bounding_box()
         await pg.mouse.move(m["x"] + m["width"] * 0.42, m["y"] + m["height"] * 0.5); await pg.mouse.down(); await pg.wait_for_timeout(700); await pg.mouse.up(); await pg.wait_for_timeout(900)
         await shot(pg, "preview" + sfx + ".jpg", m["y"] + m["height"] - H)
-        # 補登一場：點模式鍵開「這一場要做什麼？」選「補登一場」→ 球場、月曆
-        await pg.click(".cad-mode"); await pg.wait_for_timeout(500); await pg.click(".cad-sheet .md-pick[data-k=add]"); await pg.wait_for_timeout(500)
-        await shot(pg, "fix" + sfx + ".jpg", await pg.evaluate(ytop(".cad-sheet .md-pick[data-k=add]")) - 8)
+        # 補登成績：左上角的鍵回到四顆大鍵 →「補登成績」→ 球場、月曆
+        await pg.click(".cad-mode"); await pg.wait_for_timeout(500); await pg.click(".cad-home .ch-add"); await pg.wait_for_timeout(600)
+        await shot(pg, "fix" + sfx + ".jpg", await pg.evaluate(ytop(".cad-sheet .mdbox")))
         await b.close()
         if errs: print("網頁錯誤：", errs[:5])
 

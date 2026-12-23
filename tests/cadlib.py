@@ -69,17 +69,24 @@ async def mode(pg):
     return await pg.evaluate("()=>(b=>{const e=document.querySelector('.cad-here'),d=b.dataset.m!=='view'?document.querySelector('.cad-course .dt').dataset.d:e.hidden?'':[...e.querySelector('span').childNodes].filter(x=>x.nodeType===3).map(x=>x.data).join('');return b.dataset.m==='live'?'上場記錄':(b.querySelector('.nm').textContent+' '+d).trim()})(document.querySelector('.cad-mode'))")
 
 async def open_course(pg):
-    """選球場（從「這一場要做什麼？」的「換球場 ›」打開；面板＝點第一列最左邊的模式鍵；點一座就回到面板，哪一座 18 洞、前九後九都在第一列右邊選）：
-    開模式面板 → 選到的那一項的「換球場 ›」（過去的比賽沒有，先換到上場記錄）"""
-    await pg.click(".cad-mode"); await pg.wait_for_timeout(250)
-    if await pg.locator(".cad-sheet .md-sub:not([hidden]) .md-crow").count() == 0:
-        await pg.click(".cad-sheet .md-pick[data-k=live]"); await pg.wait_for_timeout(250)
-    await pg.click(".cad-sheet .md-sub:not([hidden]) .md-crow"); await pg.wait_for_timeout(300)
+    """選球場的畫面（2026-12-23 起：左上角 → 四顆大鍵；上場記錄中＝「換球場」→「其他球場」，其他＝「規劃球場」→「其他球場」；沒有可以列的就直接是選球場）。
+    上場的選好直接進地圖；規劃的選好還有一頁「② 加進行事曆？」要按確認（sheet_ok）"""
+    m = await pg.evaluate("()=>document.querySelector('.cad-mode').dataset.m"); await pg.click(".cad-mode"); await pg.wait_for_timeout(250)
+    if m == "live" and await pg.locator(".cad-home .ch-tr .ch-no").count(): await pg.locator(".cad-home .ch-tr .ch-no").first.click()
+    else: await pg.click(".cad-home .ch-" + ("live" if m == "live" else "view"))
+    await pg.wait_for_timeout(350)
+    if await pg.locator(".cad-sheet .lv-oth").count(): await pg.click(".cad-sheet .lv-oth"); await pg.wait_for_timeout(300)
 
 async def sheet_ok(pg, sel=".cad-sheet .finbar .ok"):
-    """按面板的確認；回到「這一場要做什麼？」的話再確認一次（2026-12-21）"""
-    await pg.click(sel); await pg.wait_for_timeout(250)
-    if await pg.locator(".cad-sheet .mdbox .finbar .ok").count(): await pg.click(".cad-sheet .mdbox .finbar .ok"); await pg.wait_for_timeout(250)
+    """按面板的確認（上場記錄換球場選好就直接進地圖，沒有這一頁）"""
+    if await pg.locator(sel).count(): await pg.click(sel); await pg.wait_for_timeout(250)
+
+async def go_mode(pg, k):
+    """左上角 → 四顆大鍵 → 上場（live）／規劃現在這一座（view）"""
+    await pg.click(".cad-mode"); await pg.wait_for_timeout(250)
+    if k == "live":
+        await pg.click(".cad-home .ch-live"); await pg.wait_for_timeout(400)
+        if await pg.locator(".cad-sheet .lv-ls .md-crow").count(): await pg.locator(".cad-sheet .lv-ls .md-crow").first.click(); await pg.wait_for_timeout(600)
 
 async def sheet_cxl(pg, sel=".cad-sheet .finbar .cxl"):
     """按面板的取消；設定球場取消後回到「這一場要做什麼？」，再取消一次（2026-12-21）"""

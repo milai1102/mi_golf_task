@@ -80,7 +80,7 @@ const REOPEN = (() => {
   const avOn = () => { try { return typeof AV !== "undefined" && AV.on() && !!AV.hist(); } catch (e) { return false; } };
   const open = (list, date, short, lname, hole, kind, nn) => {
     const E = list.find(c => c.short === short), ci = list.indexOf(E);
-    if (!E) return { ok: 0, msg: `找不到球場「${short}」\n請點左上角換球場` };
+    if (!E) return { ok: 0, msg: `找不到球場「${short}」` };
     const av = avOn(); let mode = av ? null : storeOf(date, short), miss = 0;
     if (av) {
       /* 看作者的高爾夫球資料時：用預覽打開，放進預覽的紀錄（mi-caddie-avview，另外存、不算成績），不寫進自己的正式、補登，也不記 keep；回到我的資料之後自己的成績不會多出作者的場次 */
@@ -117,7 +117,8 @@ const REOPEN = (() => {
   const courses = sec => typeof CD !== "undefined" && CD.IDX && CD.IDX.length ? CD.IDX.map(CD.holder).filter(c => c.layouts.length) : (sec && sec.data) || [];
   /* 成績 → 球場收集的小卡「在桿弟規劃 ›」帶 #course=簡稱：選好那座球場（第一個分區、第 1 洞），模式切到預覽（規劃）。不碰任何紀錄 */
   const planCourse = (sec, short, md) => { const list = courses(sec), E = list.find(c => c.short === short), ci = list.indexOf(E);
-    if (!E) return { ok: 0, msg: `找不到球場「${short}」\n請點左上角換球場` };
+    if (!E) return { ok: 0, msg: `找不到球場「${short}」` };
+    let T = null; if (md === "live") try { T = RTODAY.list().find(e => e.c === short) ? (J("mi-caddie-today", {}).s || {})[short] || null : null; } catch (e) {} const tj = T && T.li != null && E.layouts[T.li] ? T.li : 0, tn = T && T.h != null ? E.layouts[tj].holes.findIndex(x => String(x.h) === String(T.h)) : -1; if (tn >= 0) { const Lt = E.layouts[tj]; put(K.sel, [ci, tj, short, tn, todayStr(), Lt.cid, Lt.holes[tn].h]); put(K.mode, { day: todayStr(), mode: "live", man: true, onc: false }); return { ok: 0, msg: "", plan: short, keep: 1 }; }
     const L = E.layouts[0], tod = todayStr();
     put(K.sel, [ci, 0, short, 0, tod, L.cid, L.holes[0] ? L.holes[0].h : null]); put(K.start, { day: tod, sh: short, j: 0, s: 1 }); put(K.combo, { day: tod, sh: short, f: 0, b: null }); put(K.mode, { day: tod, mode: md === "live" ? "live" : "view", man: true, onc: false });
     return { ok: 0, msg: "", plan: short }; };

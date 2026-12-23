@@ -31,3 +31,29 @@
 .csc2 .nm9{writing-mode:vertical-rl;display:block;align-self:center;font-size:14px;font-weight:800;letter-spacing:1px;margin:0 3px 0 0;line-height:1;color:var(--ink)}
 .csc2 .nm9.rng{writing-mode:horizontal-tb;display:flex;font-size:11px;letter-spacing:0}
 /* 空拍圖磚還沒載好：先看底下的插畫（caddie.js 的 phC） */.cad-map svg.ph-wait .cad-photo,.cad-map svg.ph-wait .cad-photo-v{visibility:hidden}
+/* 桿弟的入口：四顆大鍵（home.js） */
+.cad-home{position:absolute;inset:0;z-index:30;background:var(--page);display:flex;flex-direction:column;gap:var(--gap-sec);overflow:auto}
+.ch-col{display:flex;flex-direction:column;gap:12px;width:100%;max-width:640px}
+.ch-col .lbtx b{font-size:20px}
+.ch-td{display:flex;flex-direction:column;gap:8px;max-width:640px;padding-top:4px}
+.ch-tr{display:flex;align-items:center;gap:8px;min-height:44px}
+.ch-tn{font-size:16px;font-weight:700;color:var(--ink2);margin-right:auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ch-tr button{flex:none;font:inherit;font-size:15px;font-weight:700;min-height:44px;padding:0 14px;border-radius:var(--r);border:1px solid var(--axis);background:var(--surface);color:var(--ink);cursor:pointer}
+.ch-tr .ch-del{color:#dc2626}.ch-tr .ch-yes{background:#dc2626;border-color:#dc2626;color:#fff}
+.ch-tr.ask{flex-wrap:wrap;border:1px solid var(--border);border-radius:var(--r-card);padding:12px;background:var(--surface)}
+.ch-q{flex:1 1 100%;display:flex;flex-direction:column;gap:4px;font-size:15px}.ch-q b{font-size:17px}
+.ch-tr.ask button{flex:1 1 0}
+.cad-athome body>.bksq,.cad-athome body>.bksq-pad{display:none}
+.cad-athome .cad-wrap .cad-bar,.cad-athome .cad-bar{visibility:hidden}
+/* 選球場的清單（上場定位不到、規劃） */
+.mdbox .lv-ls{display:flex;flex-direction:column;gap:8px}.mdbox .lv-ls .md-cn{display:flex;align-items:baseline;gap:8px;min-width:0}.mdbox .lv-st{font-size:15px;color:var(--ink2);font-weight:600}
+.mdbox .lv-oth{background:none}
+/* 刪除整場 */
+.dlr .dlt{font-size:19px}.dlr .dls{font-size:15px;color:var(--ink2)}.cad-sheet .dlr .finbar .dly{background:#dc2626;border-color:#dc2626;color:#fff}
+.cad-map .cad-here.chip.del{color:#fecaca}
+/* 刪一桿先問 */
+.cad-sheet .acts3.ask{align-items:center}.cad-sheet .acts3.ask .dq{flex:1 1 auto;font-size:16px}.cad-sheet .acts3 .dl.sure{background:#dc2626;border-color:#dc2626;color:#fff}
+/* 過去的比賽只能看 */
+.cad-sheet .box.ro .simrow button,.cad-sheet .box.ro .acts,.cad-sheet .box.ro .owe button,.cad-sheet .box.ro .shots .ed{display:none}
+
+.ch-note{font-size:16px;font-weight:700;color:var(--ink);padding:2px 2px 0}
