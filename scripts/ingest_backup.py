@@ -97,6 +97,17 @@ def merge(fn, P, prefer_phone):
     M["exported"] = max(E.get("exported") or "", P.get("exported") or "") if took else E.get("exported")
     return M, "update", took, conf
 
+def drop_reopened(P):
+    """這裡已經有場次檔、卻沒有桿弟紀錄的場次：手機上那一份是「從成績打開來看」時轉出來的副本（reopen.js），沒有球位、推桿變成像實際記的，
+    整場收進來會蓋掉原本比較完整的（2026-12-23）。所以不收；手機上改過的洞（ed）列出來，球桿的修正寫進 data/shot_fixes.csv。"""
+    for fn in sorted(P):
+        if os.path.exists(os.path.join(RAW, fn)): continue
+        date, short = fn[:-5].split("_", 1); fname, _ = fixes_for(date, short)
+        if not os.path.exists(os.path.join(ROOT, "data/rounds", fname)): continue
+        ed = {k: v for k, v in P[fn]["holes"].items() if v.get("ed")}; del P[fn]
+        print(f"  不收　{fn[:-5]}：手機上只是打開看過的副本" + (f"，改過 {len(ed)} 洞（球桿寫進 data/shot_fixes.csv）：" if ed else ""))
+        for k, v in ed.items(): print(f"    {k}：{v.get('on')} ON {v.get('putts')} 推、" + "、".join(x.get("club") or "—" for x in v.get("shots") or []))
+
 def summ(r):
     hs = [v for v in r["holes"].values() if scored(v)]
     return len(hs), sum(v["on"] + v["putts"] for v in hs), sum(v["putts"] for v in hs), sum(len(v.get("shots", [])) for v in hs)
@@ -137,6 +148,7 @@ def main(argv):
     B = read_backup(argv[0])
     print(f"備份檔：{os.path.basename(argv[0])}（{B.get('exported')}，{B.get('ver') or '?'}，{B.get('ua') or ''}）")
     with tempfile.TemporaryDirectory() as tmp: P = phone_rounds(B, tmp)
+    drop_reopened(P)
     if not P: print("備份檔裡沒有任何一場桿弟記的正式／補登成績")
     plan = []
     for fn in sorted(P):
