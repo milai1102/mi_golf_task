@@ -119,9 +119,9 @@ async def main(base, theme):
         pg = await new(AWAY)
         await pg.goto(base + "caddie.html"); await pg.evaluate("()=>localStorage.clear()"); await pg.evaluate(cadth); await pg.reload(); await pg.wait_for_timeout(3000)
         await pg.goto("about:blank"); await pg.goto(base + "caddie.html#course=揚昇"); await pg.wait_for_timeout(3000)
-        m = await pg.locator(".cad-map").bounding_box(); await pg.evaluate("()=>localStorage.setItem('mi-caddie-hint','1')")
-        hd = await pg.locator(".cad-hd").first.bounding_box(); x, y = hd["x"] + hd["width"] / 2, hd["y"] + hd["height"] / 2      # 落點拖到一半：把手、球桿和剩幾碼跟著變
-        await pg.mouse.move(x, y); await pg.mouse.down(); await pg.wait_for_timeout(450); await pg.mouse.move(x + 6, y + 30, steps=6); await pg.mouse.move(x + 8, y + 62, steps=6); await pg.wait_for_timeout(500)
+        m = await pg.locator(".cad-map").bounding_box()
+        hd = await pg.locator(".cad-hd").first.bounding_box(); x, y = hd["x"] + hd["width"] / 2, hd["y"] + hd["height"] / 2      # 落點拖到一半：圈、球桿和剩幾碼跟著手指
+        await pg.mouse.move(x, y); await pg.mouse.down(); await pg.wait_for_timeout(450); await pg.mouse.move(x + 6, y + 30, steps=6); await pg.mouse.move(x + 8, y + 88, steps=6); await pg.wait_for_timeout(500)
         await shot(pg, "preview" + sfx + ".jpg", m["y"] + m["height"] - H)
         await pg.mouse.up(); await pg.wait_for_timeout(300)
         # 補登成績：左上角的鍵回到四顆大鍵 →「補登成績」→ 球場、月曆

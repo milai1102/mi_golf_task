@@ -288,7 +288,7 @@ class Round:
     async def h6(self, H, P, pin):
         await self.plus(club="H"); await self.verify("第 1 桿自己選球桿"); await self.walk(P[1], 2.5); await self.plus(confirm=False); await self.pg.click(".cad-sheet .finbar .cxl"); await self.wait(400); self.M[self.key()]["s"].pop(); await self.verify("按＋又取消"); await self.reload(); await self.verify("取消之後重新整理")
         for i, q in enumerate(P[1:]): await self.walk(q, 2.5); await self.plus(); await self.verify(f"第 {i + 2} 桿")
-        await self.pg.locator(".hud.br .r.done").first.click(); await self.wait(300); self.M[self.key()]["s"][0]["c"] = await self.pg.evaluate("()=>document.querySelector('.cad-sheet .clubs3 button[data-c=\"1W\"]').dataset.k"); await self.pg.locator('.cad-sheet .clubs3 button[data-c="1W"]').click(); await self.wait(150); await self.pg.click(".cad-sheet .finbar .ok"); await self.wait(300); await self.verify("改第 1 桿的球桿")
+        await self.pg.locator(".hud.br .r.done[data-n='1']").click(); await self.wait(300); self.M[self.key()]["s"][0]["c"] = await self.pg.evaluate("()=>document.querySelector('.cad-sheet .clubs3 button[data-c=\"1W\"]').dataset.k"); await self.pg.locator('.cad-sheet .clubs3 button[data-c="1W"]').click(); await self.wait(150); await self.pg.click(".cad-sheet .finbar .ok"); await self.wait(300); await self.verify("改第 1 桿的球桿")
         await self.walk(pin, 2); await self.score(self.on(), 2, 3); await self.verify("記成績"); await self.go_next()
     # 7：打到一半去看別座的規劃
     async def h7(self, H, P, pin):
@@ -325,7 +325,7 @@ class Round:
     # 11：多按一次＋記到、刪掉（先問）
     async def h11(self, H, P, pin):
         await self.plus(); await self.walk(P[1], 2.5); await self.plus(); await self.verify("第 2 桿"); await self.walk(off_m(P[1], 14, 10), .5); await self.plus(); await self.verify("多按的第 3 桿")
-        await self.pg.locator(".hud.br .r.done").nth(2).click(); await self.wait(300); await self.pg.locator(".acts3 .dl").click(); await self.wait(200); t = await self.pg.locator(".acts3").inner_text(); check("刪一桿先問", "刪除第 3 桿？" in t.replace("\n", ""), t); await self.verify("還沒確認刪", False); await self.shot("del")
+        await self.pg.locator(".hud.br .r.done[data-n='3']").click(); await self.wait(300); await self.pg.locator(".acts3 .dl").click(); await self.wait(200); t = await self.pg.locator(".acts3").inner_text(); check("刪一桿先問", "刪除第 3 桿？" in t.replace("\n", ""), t); await self.verify("還沒確認刪", False); await self.shot("del")
         await self.pg.locator(".acts3 .dl.sure").click(); await self.wait(400); self.M[self.key()]["s"].pop(2); await self.verify("刪掉第 3 桿"); await self.swing(); await self.verify("刪掉之後切走再回來")
         for i, q in enumerate(P[2:]): await self.walk(q, 2.5); await self.plus(); await self.verify(f"第 {i + 3} 桿")
         await self.walk(pin, 2); await self.score(self.on(), 2, 6); await self.verify("記成績"); await self.go_next()
