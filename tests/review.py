@@ -50,7 +50,7 @@ async def main():
         await pg.evaluate("()=>{const c=[...document.querySelectorAll('.rcard')].find(c=>c.getBoundingClientRect().top>150)||document.querySelector('.rcard');c.click()}"); await pg.wait_for_timeout(500)
         tabs = await pg.evaluate("()=>[...document.querySelectorAll('.rseg button')].map(x=>x.textContent.trim())")
         want = ["回顧", "明細"]
-        check("頁籤：" + "、".join(want) + "、開球（桿弟 › 在同一排最右邊、不在頁籤裡）", tabs[:len(want)] == want and "桿弟" not in "".join(tabs) and await pg.locator(".rsegrow a.rgo").count() == 1 and await pg.locator(".rseg a").count() == 0, tabs)
+        check("頁籤：" + "、".join(want) + "、開球（桿弟 ›：手機在卡片右下角、電腦在同一排，不在頁籤裡）", tabs[:len(want)] == want and "桿弟" not in "".join(tabs) and await pg.locator(".rcard.on .rcgo").count() == 1 and await pg.locator(".rsegrow a.rgo").count() == (0 if W < 900 else 1) and await pg.locator(".rseg a").count() == 0, tabs)
         d = await pg.evaluate("()=>({scg:document.querySelectorAll('.scg,.sclg,.rdh,.rdet,.dtabs').length,on:[...document.querySelectorAll('.rseg .on')].map(x=>x.textContent.trim()),rv:!!document.querySelector('.rv'),card:!!document.querySelector('.rpc .rsc9')})")
         check("點開：切換列、內容；預設選「回顧」", d["scg"] == 0 and d["on"] == ["回顧"] and d["rv"], d)
         pt = await pg.evaluate("()=>{const c=document.querySelector('.rcard.on');const ds=[...c.querySelectorAll('.rsum .mid > div')].map(x=>x.textContent.trim());return ds}")

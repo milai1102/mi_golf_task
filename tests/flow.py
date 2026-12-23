@@ -98,13 +98,14 @@ async def main():
             await pg.goto(BASE + "index.html"); await pg.evaluate("([d,days])=>{localStorage.clear();localStorage.setItem('mi-caddie-days',JSON.stringify({[d]:days}));localStorage.setItem('mi-caddie-saved',JSON.stringify({[d+'|楊梅']:'x'}))}", [d5, to_phone(r)]); await pg.reload()
             await pg.wait_for_selector('#rounds .rlist .rcard'); await pg.wait_for_timeout(300)
             if w < 900: await pg.click('#rounds .rlist .rcard'); await pg.wait_for_timeout(400)
-            a = await pg.evaluate("()=>{const q=s=>{const e=document.querySelector(s);return e&&e.getBoundingClientRect()};const g=q('.rgo'),sg=q('.rseg');const t=document.querySelector('.rpt');return {cb:document.querySelectorAll('.rcb').length,on:document.querySelector('.rseg .on')?.textContent,first:document.querySelector('.rseg button')?.textContent,prev:document.querySelector('.rcard.on+.rinl')&&document.querySelector('.rinl').firstElementChild.className,go:g&&[g.left,g.right,g.top,g.height],seg:sg&&[sg.left,sg.right,sg.top,sg.height],vw:innerWidth,title:t?t.textContent.replace(/\\s+/g,''):null,old:!!document.querySelector('.rpt a')}}")
-            ok1 = a["go"] and a["seg"] and a["seg"][1] <= a["go"][0] and abs(a["go"][2] - a["seg"][2]) < 1 and abs(a["go"][3] - a["seg"][3]) < 1 and a["go"][1] <= a["vw"] + 0.5
-            check(f"(a) {w}：「桿弟 ›」在分段切換同一排最右邊、同高", ok1, a)
+            a = await pg.evaluate("()=>{const q=s=>{const e=document.querySelector(s);return e&&e.getBoundingClientRect()};const g=q(innerWidth<900?'.rcard.on .rcgo':'.rgo'),sg=q('.rseg');const t=document.querySelector('.rpt');return {cb:document.querySelectorAll('.rcb').length,on:document.querySelector('.rseg .on')?.textContent,first:document.querySelector('.rseg button')?.textContent,prev:document.querySelector('.rcard.on+.rinl')&&document.querySelector('.rinl').firstElementChild.className,go:g&&[g.left,g.right,g.top,g.height],seg:sg&&[sg.left,sg.right,sg.top,sg.height],vw:innerWidth,title:t?t.textContent.replace(/\\s+/g,''):null,old:!!document.querySelector('.rpt a')}}")
+            if w < 900: ok1 = a["go"] and a["seg"] and a["go"][3] >= 0 and a["go"][2] < a["seg"][2] and a["go"][1] <= a["vw"] - 20 and await pg.locator(".rsegrow .rgo").count() == 0
+            else: ok1 = a["go"] and a["seg"] and a["seg"][1] <= a["go"][0] and abs(a["go"][2] - a["seg"][2]) < 1 and abs(a["go"][3] - a["seg"][3]) < 1 and a["go"][1] <= a["vw"] + 0.5
+            check(f"(a) {w}：「桿弟 ›」手機在卡片右下角（下面那一排不再放）、電腦在分段切換同一排最右邊", ok1, a)
             if w < 900: check(f"(a) {w}：沒有標題列、沒有「‹」；切換列緊接在卡片下面，第一個「回顧」、預設選它", a["title"] is None and a["cb"] == 0 and a["first"] == "回顧" and a["on"] == "回顧" and a["prev"] == "rsegrow", a)
             else: check(f"(a) {w}：右欄保留日期球場標題", a["title"] and "楊梅" in a["title"], a)
             await pg.screenshot(path=O + f"round_{w}.png")
-            href = await pg.get_attribute(".rgo", "href"); check(f"(a) {w}：桿弟鍵連到 #open", "caddie.html#open=" in href, href)
+            href = await pg.get_attribute(".rcgo", "href"); check(f"(a) {w}：桿弟鍵連到 #open", "caddie.html#open=" in href, href)
             errs_all += errs; await ctx.close()
         # 看作者資料：沒有「補登成績」
         ctx, pg, errs = await ctx_pg(b)

@@ -43,7 +43,7 @@ DRAW.roundlist = (sec0, host) => {
     const ft = h("div", "rsum", c), two = false, sub = () => {};
     h("span", "rs", ft);
     const mid = h("span", "mid", ft); { const nb = r.holes.filter(x => x[6] < x[1]).length; if (nb) { const d = h("div", "", mid); h("b", "bd", d, "★"); h("b", "", d, " " + nb); } } stat(mid, "Par", r.holes.filter(x => x[6] === x[1]).length, false, "pd"); stat(mid, "爆桿", blowOf(r), full(r) && blowOf(r) <= T.blow, "sq"); if (r.site) stat(mid, "失誤", mistOf(r.holes).n, false, "mx"); if (r.putts != null) stat(mid, "推桿", r.putts, full(r) && r.putts <= T.putts);
-    if (two) sub(9); else h("span", "rs", ft);
+    /* 直接進桿弟那一場（使用者 2026-12-23，和即將上場的「規劃 ›」同一個位置）；展開後那一排就不再放一顆 */ if (two) sub(9); else { const e = h("span", "rs", ft), go = h("a", "rcgo", e, "桿弟 ›"); go.href = RVW.hrefOf(r, null, null); go.addEventListener("click", ev => ev.stopPropagation()); go.addEventListener("keydown", ev => ev.stopPropagation()); }
     return c; };
   let sel = null, tabNow = "回顧", xEl = null, xR = null;
   const head = h("div", "rhd", host), bar2 = h("div", "filters", host), fbar = h("div", "rfilt", host), wrap = h("div", WIDE ? "r2" : "r1", host), list = h("div", "rlist", wrap), pane = WIDE ? h("div", "rpane", wrap) : null;
@@ -55,7 +55,7 @@ DRAW.roundlist = (sec0, host) => {
   /* 今天正在打的那一場在最上面「進行中」（today.js），不在打過的裡面重複；隔天自動收進來 */ let live = []; const TD = typeof RTODAY !== "undefined" ? RTODAY.today() : "", rowsNow = () => (filt ? sec.data.filter(r => r.short === filt) : sec.data).filter(r => !(r.date === TD && live.includes(r.short)));
   const cardOf = r => [...list.querySelectorAll(".rcard")][rowsNow().indexOf(r)];
   const closeX = () => { if (xEl) { xEl.__c.classList.remove("on"); xEl.remove(); } xEl = null; xR = null; };
-  const openX = (r, c, tab) => { closeX(); xR = r; c.classList.add("on"); const x = xEl = h("div", "rinl"); x.__c = c; const d = detail(r, tab, t => { history.replaceState(null, "", keyOf(r, t)); }); x.__d = d; x.append(d.row, d.panel); c.after(x); history.replaceState(null, "", keyOf(r, tab)); };
+  const openX = (r, c, tab) => { closeX(); xR = r; c.classList.add("on"); const x = xEl = h("div", "rinl"); x.__c = c; const d = detail(r, tab, t => { history.replaceState(null, "", keyOf(r, t)); }); if (c.querySelector(".rcgo")) d.row.querySelector(".rgo").remove(); x.__d = d; x.append(d.row, d.panel); c.after(x); history.replaceState(null, "", keyOf(r, tab)); };
   const titleBar = r => { const top = h("div", "rpt rpt2"), ti = h("div", "rpti", top); h("span", "d", ti, r.date.slice(5).replace("-", "/")); { const nm = h("span", "n", ti, r.short); if (r.area) h("span", "rarea", nm, " " + r.area); } return top; };
   const draw = () => { list.replaceChildren(); if (pane) pane.replaceChildren(); fbar.replaceChildren(); fbar.hidden = !filt;
     if (filt) { h("span", "", fbar, "只看 " + filt); const x = h("button", "", fbar, "✕"); x.type = "button"; x.setAttribute("aria-label", "取消只看這座球場"); x.addEventListener("click", () => { filt = null; if (/^#c=/.test(location.hash)) history.replaceState(null, "", location.pathname + location.search); draw(); }); if (!rowsNow().length) h("div", "lneed", list, "這座球場還沒有場次"); }
