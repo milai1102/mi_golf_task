@@ -42,6 +42,7 @@ const SWING = (() => {
     visMin: 0.6,     /* 關節的信心低於這個值就當作看不清楚，不拿來量角度 */
     riseChip: 0.3,   /* 切球：上桿、送桿至少比站姿／擊球高出多少（軀幹長） */
     riseBack: 0.15,  /* 切球（2c）的上桿只要比站姿高出這麼多（2026-12-21 練習場 10 碼的小切上桿只抬 0.19–0.25；送桿照舊要 riseChip。多抓到的試揮、晃桿由 hitchk.js 看球有沒有被打走擋掉） */
+    thruTop: 1.0, thruBack: 0.5,   /* 送桿式（2d）：送桿最高點的上限（原本用全揮桿的 top 0.8，室內 60 度一桿送到 0.81 就整桿不見）；「放回來」＝手降到站姿到最高點的一半以下（原本 0.35：最後一桿打完就站直走過來，手停得比站姿高）。2026-12-23 整組 113 段只多 4 個候選，由 hitchk.js 看球有沒有被打走 */
     thruK: 0.25, thruLvl: 0.5,   /* 送桿式（2d）：開始送桿時手離站姿的高度上限（先空揮再打時手停在比站姿高一點的地方），「停住」＝手留在站姿到最高點一半以上的高度 holdThru 秒（2026-12-21：送桿衝到最高點又回到一半的高度停住） */
     holdChip: 0.4,   /* 切球：送桿最高點之後這麼久，手還要留在上面（晃桿會馬上掉回來） */
     dipChip: 0.05, dipFrac: 0.15, bodyChip: 0.5,   /* 切球：頂點到擊球至少掉多少（2026-12-21 0.1 → 0.05：10 碼的小切手幾乎不往下掉） */
@@ -177,7 +178,7 @@ const SWING = (() => {
         if (!(Math.abs(h[k] - base) <= (C.thruK || 0.1) && h[k + 1] === h[k + 1] && h[k + 1] > h[k])) continue;
         let pk = -1; for (let i = k + 1; i <= Math.min(n - 1, k + upN); i++) if (h[i] === h[i] && (pk < 0 || h[i] > h[pk])) pk = i; if (pk < 0 || !(h[pk] - base >= rise)) continue; for (let i = pk + 1; i <= Math.min(n - 1, pk + upN); i++) { if (!(h[i] === h[i])) continue; if (h[i] < h[pk] - 0.03) break; if (h[i] > h[pk]) pk = i; } if (h[pk] >= (C.thruTop || C.top)) continue;
         let a0 = pk, a1 = pk; const lvl = h[pk] - (C.thruLvl || 0.15) * (h[pk] - base); while (a0 - 1 > k && h[a0 - 1] === h[a0 - 1] && h[a0 - 1] >= lvl) a0--; while (a1 + 1 < n && (!(h[a1 + 1] === h[a1 + 1]) || h[a1 + 1] >= lvl)) a1++; if (a1 - a0 + 1 < hold) { cw(pk, "送桿式：沒有停住"); continue; }
-        let back = -1; for (let i = a1 + 1; i <= Math.min(n - 1, a1 + Math.round(2 * hzr)); i++) if (h[i] === h[i] && h[i] - base <= 0.35 * (h[pk] - base)) { back = i; break; } if (back < 0) { cw(pk, "送桿式：沒有放回來"); continue; }
+        let back = -1; for (let i = a1 + 1; i <= Math.min(n - 1, a1 + Math.round(2 * hzr)); i++) if (h[i] === h[i] && h[i] - base <= (C.thruBack || 0.35) * (h[pk] - base)) { back = i; break; } if (back < 0) { cw(pk, "送桿式：沒有放回來"); continue; }
         let take = -1, cnt = 0; for (let i = k; i >= Math.max(0, k - Math.round(C.backMax * hzr)); i--) { const still = h[i] === h[i] && Math.abs(h[i] - base) <= 0.12 && v[i] === v[i] && v[i] < C.stillV && !(G.bv[i] > C.stillB); if (still) { cnt++; if (cnt >= need) { take = i + cnt - 1; break; } } else cnt = 0; } if (take < 0 || take < k - Math.round(1.0 * hzr)) { cw(pk, "送桿式：沒有站姿"); continue; } /* 站好要緊接在送桿前面；晃桿一下接一下，中間沒有站好 */
         { let lo = 1e9, hb = -1e9, tr = 0, nt = 0; for (let i = Math.max(0, k - Math.round(0.5 * hzr)); i <= back; i++) { const b = G.b[i]; if (b === b) { lo = Math.min(lo, b); hb = Math.max(hb, b); } if (G.tr[i] > 0) { tr += G.tr[i]; nt++; } } if (nt && hb - lo > (C.bodyChip || 0.5) * tr / nt) { cw(pk, "送桿式：身體在移動"); continue; } }
         let kk = k; for (let i = k + 1; i < a0; i++) if (h[i] === h[i] && h[i] - base <= 0.1) kk = i; /* 擊球＝開始往上送桿前，最後一次在站姿高度 */

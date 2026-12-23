@@ -9,7 +9,7 @@ async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(channel=browser_channel(), args=["--autoplay-policy=no-user-gesture-required"])
         pg = await (await b.new_context(viewport={"width": 393, "height": 760})).new_page()
-        await pg.goto("http://localhost:8765/reports/swing.html"); await pg.evaluate("()=>{localStorage.setItem('__swing_delegate','CPU');localStorage.setItem('__swing_autobg','1')}"); await pg.reload(); await pg.wait_for_timeout(300)
+        await pg.goto("http://localhost:%s/reports/swing.html" % __import__("os").environ.get("SWING_PORT", "8765")); await pg.evaluate("()=>{localStorage.setItem('__swing_delegate','CPU');localStorage.setItem('__swing_autobg','1')}"); await pg.reload(); await pg.wait_for_timeout(300)
         await pg.set_input_files(".sw-wrap input[type=file]", f); await pg.locator(".sw-cf .sw-save").wait_for(timeout=30000); await pg.locator(".sw-cf .sw-save").click()
         for i in range(1500):
             await pg.wait_for_timeout(1000)
