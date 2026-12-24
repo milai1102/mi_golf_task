@@ -62,10 +62,8 @@ async def main():
         await pg.locator(".sw-tbar .sw-play").click(); await pg.mouse.move(2, 2); await pg.locator(".sw-stage.sw-pl").wait_for(timeout=5000); await pg.wait_for_timeout(500)
         op = await pg.evaluate("()=>{const e=document.querySelector('.sw-step.prev'),c=getComputedStyle(e);return {op:+c.opacity,pe:c.pointerEvents,paused:window.__swing.video.paused}}"); await pg.screenshot(path=O + "playing.png")
         check("播放中 ‹ › 一直看得到、按得到", op["op"] > 0.9 and op["pe"] != "none" and not op["paused"], op)
-        sk = pg.locator(".sw-tgl button", has_text="骨架")
-        if not await sk.is_disabled():
-            await sk.click(); await pg.wait_for_timeout(300); a1 = await pg.evaluate("()=>({on:[...document.querySelectorAll('.sw-tgl button')].find(b=>b.textContent==='骨架').classList.contains('on'),paused:window.__swing.video.paused})")
-            check("播放中按「骨架」：一下就打開，影片照樣在播（不會被當成點影片）", a1["on"] and not a1["paused"], a1); await sk.click(); await pg.wait_for_timeout(200)
+        sk = pg.locator(".sw-tgl button", has_text="軌跡"); TJ = "()=>({on:[...document.querySelectorAll('.sw-tgl button')].find(b=>b.textContent==='軌跡').classList.contains('on'),paused:window.__swing.video.paused})"
+        await sk.click(); await pg.wait_for_timeout(300); a1 = await pg.evaluate(TJ); check("播放中按「軌跡」：一下就關掉，影片照樣在播（不會被當成點影片）", not a1["on"] and not a1["paused"], a1); await sk.click(); await pg.wait_for_timeout(200)
         await pg.locator(".sw-step.prev").click()
         for i in range(120):
             await pg.wait_for_timeout(250); s = await st()
@@ -80,7 +78,7 @@ async def main():
         await pg.wait_for_timeout(1800)
         # 開「姿勢」：左下的小卡不壓到 ‹ ›、右下的開關、播放列
         await pg.locator(".sw-acts button", has_text="姿勢").click(); await pg.wait_for_timeout(700)
-        PO = "()=>{const v=e=>e&&!e.hidden&&getComputedStyle(e).display!=='none',c=document.querySelector('.sw-po');if(!v(c))return {on:0};const a=c.getBoundingClientRect(),g=document.querySelector('.sw-stage').getBoundingClientRect(),hit=[...document.querySelectorAll('.sw-step,.sw-tgl button,.sw-jog,.sw-tbar')].filter(v).filter(e=>{const b=e.getBoundingClientRect();return !(a.right<=b.left||a.left>=b.right||a.bottom<=b.top||a.top>=b.bottom)}).map(e=>e.className||e.textContent);return {on:1,hit,in:a.left>=g.left&&a.right<=g.right&&a.top>=g.top&&a.bottom<=g.bottom,cut:c.scrollWidth>c.clientWidth+1,t:c.innerText}}"
+        PO = "()=>{const v=e=>e&&!e.hidden&&getComputedStyle(e).display!=='none',c=document.querySelector('.sw-po');if(!v(c))return {on:0};const a=c.getBoundingClientRect(),g=document.querySelector('.sw-stage').getBoundingClientRect(),hit=[...document.querySelectorAll('.sw-step,.sw-tgl button,.sw-jog,.sw-tbar,.sw-stage>.sw-msg')].filter(v).filter(e=>{const b=e.getBoundingClientRect();return !(a.right<=b.left||a.left>=b.right||a.bottom<=b.top||a.top>=b.bottom)}).map(e=>e.className||e.textContent);return {on:1,hit,in:a.left>=g.left&&a.right<=g.right&&a.top>=g.top&&a.bottom<=g.bottom,cut:c.scrollWidth>c.clientWidth+1,t:c.innerText}}"
         ov = await pg.evaluate(PO); check("開「姿勢」：小卡在影片裡、不壓到 ‹ ›、開關、播放列", ov["on"] and not ov["hit"] and ov["in"] and not ov["cut"], ov)
         # 每一句都放進去量（最長的那一句也不能截斷、不能壓到別的鍵）
         for k, w in (("臀部往前約 12 公分", "練習：臀部貼著椅背揮"), ("頭升高約 12 公分", "練習：前傾留到擊球後"), ("這一桿沒有起身", ""), ("鏡頭在動，沒有判斷", ""), ("切球只畫線，不判斷", ""), ("這一桿看不清楚", "")):

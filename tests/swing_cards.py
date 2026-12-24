@@ -37,6 +37,9 @@ async def main():
             await pg.wait_for_timeout(100)
         await pg.wait_for_timeout(900); a = await L(); fs = await ls()
         check("加進來：%d 支都在、標 alb、算已存、檔在 alb_、找好揮桿" % len(V), len(a) == len(V) and all(m["alb"] and m["saved"] and m["opfs"].startswith("alb_") and m["opfs"] in fs for m in a), (a, fs)); check("進度寫過「找揮桿 N%」", "找揮桿 N%" in seen, seen); check("檔名 _z70 的倍率 0.7", any(abs(m["zoom"] - 0.7) < 0.01 for m in a), a); print("   ", [(m["n"], m["secs"]) for m in a])
+        # 剪過的影片（檔案前面留著一小段、用編輯清單跳過）：加進來之後第一格在 0 秒、長度包含那一小段；不然揮桿的時間和畫面會差半秒（2026-12-24）
+        p0 = await pg.evaluate("async()=>{const o=[];for(const m of await window.__swing.lib.list()){const f=await window.__swing.lib.file(m.id),L=[];let p=0;while(p<f.size){const h=new DataView(await f.slice(p,p+16).arrayBuffer());let n=h.getUint32(0);if(n===1)n=Number(h.getBigUint64(8));if(h.getUint32(4)===0x6d6f6f76){const u=new Uint8Array(await f.slice(p,p+n).arrayBuffer()),d=new DataView(u.buffer);for(let i=0;i+30<u.length;i++)if(u[i]===101&&u[i+1]===108&&u[i+2]===115&&u[i+3]===116&&d.getUint32(i+4)===0&&d.getUint32(i+8)<5)L.push(d.getInt32(i+16));break}p+=n||f.size}const g=await new Promise(r=>{const v=document.createElement('video');v.onloadedmetadata=()=>r(v.duration);v.onerror=()=>r(0);v.src=URL.createObjectURL(f)});o.push({mt:L,secs:m.secs,dur:g})}return o}")
+        check("剪過的影片：找揮桿用的長度和播放的檔一樣長（同一把尺）", all(abs(x["secs"] - x["dur"]) < 0.06 for x in p0), p0)
         em = await pg.evaluate("()=>[...document.querySelectorAll('.sw-lcard em')].map(e=>e.textContent)"); check("卡片左上標「相簿」", em == ["相簿"] * len(V), em)
         h1 = await pg.evaluate(hd); check("標題有段數大小時也不重疊", min(h1["gap"]) >= 0 and h1["in"], h1); await sh("D1_list")
         await pg.set_input_files(".sw-impin", V[:1]); await pg.wait_for_timeout(1500); check("同一支再加：不重複，寫「已經在暫存區」", len(await L()) == len(V), await L())
