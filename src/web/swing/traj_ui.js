@@ -5,7 +5,7 @@
   /* 片段的結尾＝球落地後 landPad（1）秒（使用者 2026-12-22：「做到球落地就可以結束，或者落地之後再多一秒；真的都找不到的時候才用固定的」）：軌跡算得出落地的，太短的延長、太長的縮短，至少到收桿後 0.3 秒，最多 S.t1Max（擊球後 postHitMax／postChipMax、不超過下一桿的開頭和影片結尾）；
      室內的切球（tj.ind）打到牆、網子，落地一定是推算的、不是看到的（使用者 2026-12-22），所以再加一道上限 indoorMax（擊球後 2 秒）；
      沒有軌跡、只畫量到那一段（trust none）的照姿勢／固定的長度（S.t1Fix） */
-  /* 軌跡算法的版本：存在影片庫的先算好的軌跡帶著它，不一樣就重算（改了 traj*.js 的算法、會讓結果不同時改成那個 PR 的編號） */ SWING.TJV = 529;
+  /* 軌跡算法的版本：存在影片庫的先算好的軌跡帶著它，不一樣就重算（改了 traj*.js 的算法、會讓結果不同時改成那個 PR 的編號） */ SWING.TJV = 530;
   SWING.tjEnd = S => { if (!S) return; const t = S.tj, k = S.keys || {}; if (S.t1Fix == null) S.t1Fix = S.t1; if (!t || !(t.land > 0) || t.trust === "none") { S.t1 = S.t1Fix; return; } const e = Math.min(Math.max(t.land + SWING.CFG.landPad, k.fin != null ? k.fin + 0.3 : 0), Math.max(S.t1Max || 0, S.t1Fix), t.ind && k.hit != null ? k.hit + SWING.CFG.indoorMax : 1e9); if (Math.abs(e - S.t1) > 0.01) { S.t1 = +e.toFixed(3); S.endBy = "落地"; } };
   const TRAJ = (() => {
     /* 讀畫格（使用者 2026-12-15：要快）。原本每一格畫到畫布再讀回來、轉灰階，一格 20–40 ms，HDR 的影片（iPhone 的 HLG）要先轉色、一格 100 ms 以上。
