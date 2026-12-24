@@ -44,7 +44,7 @@ async def main():
         geo = await pg.evaluate("()=>{const g=document.querySelector('.sw-stage').getBoundingClientRect(),r=e=>e&&e.getBoundingClientRect(),n=r(document.querySelector('.sw-step.next'));return {in:n.right<=g.right+0.5&&n.left>=g.left,mid:Math.abs((n.top+n.bottom)/2-(g.top+g.bottom)/2)<4,sz:Math.round(n.width)}}")
         check("› 在影片右邊、上下置中、約 60 px", geo["in"] and geo["mid"] and 56 <= geo["sz"] <= 64, geo)
         r = await pg.evaluate(GEO); print("     開關：", r)
-        check("開關疊在影片右下角：軌跡、骨架、分析、頻閃（軌跡開著），約 64×36，不壓到 ›、播放鍵、1×；下面沒有工具列", r["txt"] == ["軌跡", "骨架", "分析", "頻閃"] and r["on"][0] and r["inStage"] and r["right"] and 60 <= r["w"] <= 68 and 24 <= r["h"] <= 37 and not r["hitNx"] and not r["hitRt"] and not r["hitPl"] and r["bottomTools"] == 0 and r["rowOk"], r)
+        check("開關疊在影片右下角：軌跡、姿勢（軌跡開著），約 64×36，不壓到 ›、播放鍵、1×；下面沒有工具列", r["txt"] == ["軌跡", "姿勢"] and r["on"][0] and r["inStage"] and r["right"] and 60 <= r["w"] <= 68 and 24 <= r["h"] <= 37 and not r["hitNx"] and not r["hitRt"] and not r["hitPl"] and r["bottomTools"] == 0 and r["rowOk"], r)
         bk = await pg.evaluate("()=>{const b=document.querySelector('.sw-nback');if(!b)return null;const a=b.getBoundingClientRect(),cs=getComputedStyle(b),hit=e=>{if(!e||!e.offsetParent&&getComputedStyle(e).position!=='fixed')return false;const r=e.getBoundingClientRect();return r.width>0&&r.left<a.right&&r.right>a.left&&r.top<a.bottom&&r.bottom>a.top},sel=['.sw-rsave','.sw-nall','.sw-list button','.sw-tbar .sw-play','.sw-tbar .sw-rt','.sw-step','.sw-tgl button'];return {fixed:cs.position==='fixed',sq:Math.round(a.width)===88&&Math.round(a.height)===88,corner:Math.abs(innerWidth-a.right)<=14&&Math.abs(innerHeight-a.bottom)<=14,label:b.textContent,over:sel.filter(q=>[...document.querySelectorAll(q)].some(hit)),top:!!document.querySelector('.sw-nav')}}")
         check("返回是最下面工具列最右邊那一格（2026-12-20），在右下角，不蓋到存檔、清單、播放、倍率、‹ ›、開關膠囊（上面沒有導覽列）", bk and bk["corner"] and bk["label"] == "‹返回" and not bk["over"] and not bk["top"], bk)
         if s["n"] > 1:
@@ -78,12 +78,15 @@ async def main():
             await pg.wait_for_timeout(250); s = await st()
             if s["cur"] == new and not s["busy"]: break
         await pg.wait_for_timeout(1800)
-        # 開「分析」：‹ 不和左邊那一排關鍵畫面鍵重疊
-        await pg.locator(".sw-acts button", has_text="分析").click(); await pg.wait_for_timeout(700)
-        ov = await pg.evaluate("()=>{const k=document.querySelector('.sw-keys'),p=document.querySelector('.sw-step.prev'),c=document.querySelector('.sw-ctl'),g=document.querySelector('.sw-stage').getBoundingClientRect();if(!p||p.hidden)return {skip:1};const a=p.getBoundingClientRect(),hit=e=>{if(!e||getComputedStyle(e).display==='none')return false;const b=e.getBoundingClientRect();return !(a.right<=b.left||a.left>=b.right||a.bottom<=b.top||a.top>=b.bottom)};return {keys:hit(k),ctl:hit(c),in:a.top>=g.top&&a.bottom<=g.bottom,kon:document.querySelector('.sw-stage').classList.contains('kon')}}")
-        check("開「分析」：‹ 不壓到關鍵畫面鍵、也不壓到下面的播放列", ov.get("skip") or (ov["kon"] and not ov["keys"] and not ov["ctl"] and ov["in"]), ov)
-        r = await pg.evaluate(GEO); check("開「分析」：右下的開關（分析是綠的）不壓到 ‹ ›、關鍵畫面鍵、播放列", r["on"][2] and not r["hitNx"] and not r["hitPv"] and not r["hitKs"] and not r["hitRt"] and not r["hitPl"], r); await pg.screenshot(path=O + "analysis.png")
-        await pg.locator(".sw-acts button", has_text="分析").click(); await pg.wait_for_timeout(300)
+        # 開「姿勢」：左下的小卡不壓到 ‹ ›、右下的開關、播放列
+        await pg.locator(".sw-acts button", has_text="姿勢").click(); await pg.wait_for_timeout(700)
+        PO = "()=>{const v=e=>e&&!e.hidden&&getComputedStyle(e).display!=='none',c=document.querySelector('.sw-po');if(!v(c))return {on:0};const a=c.getBoundingClientRect(),g=document.querySelector('.sw-stage').getBoundingClientRect(),hit=[...document.querySelectorAll('.sw-step,.sw-tgl button,.sw-jog,.sw-tbar')].filter(v).filter(e=>{const b=e.getBoundingClientRect();return !(a.right<=b.left||a.left>=b.right||a.bottom<=b.top||a.top>=b.bottom)}).map(e=>e.className||e.textContent);return {on:1,hit,in:a.left>=g.left&&a.right<=g.right&&a.top>=g.top&&a.bottom<=g.bottom,cut:c.scrollWidth>c.clientWidth+1,t:c.innerText}}"
+        ov = await pg.evaluate(PO); check("開「姿勢」：小卡在影片裡、不壓到 ‹ ›、開關、播放列", ov["on"] and not ov["hit"] and ov["in"] and not ov["cut"], ov)
+        # 每一句都放進去量（最長的那一句也不能截斷、不能壓到別的鍵）
+        for k, w in (("臀部往前約 12 公分", "練習：臀部貼著椅背揮"), ("頭升高約 12 公分", "練習：前傾留到擊球後"), ("這一桿沒有起身", ""), ("鏡頭在動，沒有判斷", ""), ("切球只畫線，不判斷", ""), ("這一桿看不清楚", "")):
+            ov = await pg.evaluate("([a,b])=>{const c=document.querySelector('.sw-po');c.children[0].textContent=a;c.children[1].textContent=b;c.children[1].style.display=b?'':'none';return (%s)()}" % PO, [k, w]); check("小卡放「%s」：不截斷、不壓到別的鍵" % k, ov["on"] and not ov["hit"] and ov["in"] and not ov["cut"], ov)
+        r = await pg.evaluate(GEO); check("開「姿勢」：右下的開關（姿勢是綠的）不壓到 ‹ ›、播放列", r["on"][1] and not r["hitNx"] and not r["hitPv"] and not r["hitRt"] and not r["hitPl"], r); await pg.screenshot(path=O + "pose.png")
+        await pg.locator(".sw-acts button", has_text="姿勢").click(); await pg.wait_for_timeout(300)
         await pg.locator(".sw-nback").click(); await pg.locator(".sw-lcard").first.wait_for(timeout=8000); await pg.wait_for_timeout(300)
         check("換過段的回看按「返回」：回到暫存區", await pg.locator(".sw-lcard").count() == 2 and await pg.evaluate("()=>window.__swing.libCur==null"))
         # 選影片進來的：只在這一段裡換，不跨到影片庫

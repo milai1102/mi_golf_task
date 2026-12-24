@@ -1,6 +1,6 @@
 /* 姿勢（src/web/swing/pose.js）純計算的部分用合成資料測：
    POSE.edge：人形遮罩 → 臀部最後面的點、頭頂；POSE.shift：鏡頭動了多少（背景平移、背景沒紋路、背景亂動）；
-   POSE.path：雙手的路徑下桿比上桿靠外多少；POSE.pick／words：一桿只講最該看的一件事、沒有就說沒有、上一桿的數字並排。
+   POSE.path：雙手的路徑下桿比上桿靠外多少；POSE.pick／words：一桿只講最該看的一件事、沒有就說沒有。
    用法（repo 根目錄）：node tests/pose_node.js */
 const fs = require("fs"), path = require("path");
 const SWING = { CFG: {} }, ST = { items: [] }, dlog = () => {}, HUSH = { job: () => {} }, make = () => Promise.reject(new Error("no")), decodeEach = async () => false;
@@ -34,6 +34,6 @@ let bad = 0; const ok = (name, pass, got) => { if (!pass) bad++; console.log((pa
   const f = POSE.pick({ ee: 0.06, up: 0.02, ott: 0.2 }, Object.assign({}, c, { ott: 0.09 })); ok("pick：雙手那一項打開時，只講超過最多的一項", f && f.k === "ott" && f.cm === 26, f); const f0 = POSE.pick({ ee: 0.06, up: 0.02, ott: 0.2 }, c); ok("pick：雙手那一項預設關著", f0 && f0.k === "ee", f0);
   const f2 = POSE.pick({ ee: 0.08, up: 0.02, ott: null }, c); ok("pick：起身 0.08 → 10 公分", f2 && f2.k === "ee" && f2.cm === 10, f2);
   ok("words：還沒算", POSE.words({})[0] === POSE.TXT.busy[0]); ok("words：鏡頭在動", POSE.words({ po: { ok: false, why: "cam" } })[0] === POSE.TXT.cam[0]);
-  const w = POSE.words({ po: { ok: true, ee: 0.08, find: f2 } }, { po: { ok: true, ee: 0.1 } }); ok("words：上一桿的數字並排", /^臀部往前 10 公分，上一桿 13$/.test(w[0]) && w[1].indexOf("練習") === 0, w);
+  const w = POSE.words({ po: { ok: true, ee: 0.08, find: f2 } }); ok("words：一句結論＋怎麼練", /^臀部往前約 10 公分$/.test(w[0]) && w[1].indexOf("練習") === 0, w);
   ok("words：切球只畫線", POSE.words({ po: { ok: true, chip: 1, ee: 0.09, find: null } })[0] === POSE.TXT.chip[0]); ok("words：沒有問題", POSE.words({ po: { ok: true, ee: 0.01, find: null } })[0] === POSE.TXT.ok[0]); }
 console.log(bad ? bad + " 項沒過" : "全部通過"); process.exit(bad ? 1 : 0);
