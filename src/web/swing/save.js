@@ -74,7 +74,7 @@
     if (over) return;
     ST.lastCutFile = file; dlog("存檔", { log: r && r.head && SWING.mp4Log(r.head) ? 1 : 0, raw: !!raw, n: its.length, ok: !!file, why, size: file ? file.size : 0, src: V.file ? V.file.size : 0, segs: r && r.info ? r.info.segs.length : 0, ms: Math.round(performance.now() - t0) });
     ST.lastCut = file ? { name: file.name, size: file.size, type: file.type, info: r && r.info, why } : { why };
-    if (!file) { O.txt.textContent = `不能剪接（${why}），請改存「原始影片」`; O.cx.textContent = "關閉"; return; }
+    if (!file) { O.txt.textContent = "剪不了，請存原始影片"; O.cx.textContent = "關閉"; return; }
     ST.crumb("開始存檔", Math.round(file.size / 1048576)); const MB = file.size / 1048576, out = await toOut(file, (p, t) => { O.txt.textContent = `${t} ${(MB * p).toFixed(0)}／${MB.toFixed(0)} MB…`; }, () => over, "回看"); if (over) { dropDisk(out.disk); return; } file = out.file; ST.lastOut = { how: out.how, size: file.size, name: file.name }; ST.crumb(out.how === "mem" ? "讀進記憶體" : "寫進檔案"); if (file.size > bigMB() * 1048576) O.txt.textContent = "準備中…"; dt = await diet(file.size, "回看"); if (over) { undiet(dt); dt = null; dropDisk(out.disk); return; }
     if (over) return;
     O.txt.textContent = `做好了（${(file.size / 1048576).toFixed(1)} MB）`; O.ov.classList.add("done", "cut");

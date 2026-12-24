@@ -145,8 +145,6 @@
 .sw-hback{font:inherit;font-size:16px;font-weight:700;height:46px;padding:0 18px;margin:0 0 22px;border-radius:var(--r);border:1px solid var(--border);background:var(--surface);color:var(--ink);cursor:pointer}
 .sw-delv{position:absolute;right:6px;top:44px;z-index:2;font:inherit;font-size:13px;font-weight:700;height:32px;padding:0 10px;border-radius:var(--r);border:1px solid rgba(255,120,120,.8);background:rgba(0,0,0,.5);color:#ffd5d5;cursor:pointer;touch-action:manipulation}
 .sw-stage.cmp .sw-delv,.sw-stage.x-menu .sw-delv,.sw-stage.x-full .sw-delv,.sw-stage.x-ov .sw-delv{display:none}
-.sw-ov.sw-dq{grid-template-columns:1fr auto;padding-top:56px}
-.sw-dq .sw-txt{grid-column:1/3}
 .sw-save.sw-dyes{background:#dc2626}
 .sw-menu.sw-modal{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.72);justify-content:center;align-items:center;gap:16px;padding:24px}
 .sw-menu.sw-modal>b{font-size:20px;font-weight:800;color:#fff}
@@ -445,8 +443,6 @@
 .sw-lbar button{flex:1;height:50px;border-radius:var(--r);border:0;font:inherit;font-size:16px;font-weight:800;cursor:pointer}
 .sw-lbar button:disabled{opacity:.4}
 
-.sw-ldl{background:transparent;color:#dc2626;border:1.5px solid #dc2626 !important}
-.sw-ldl.sure{background:#dc2626;color:#fff}
 .sw-ltoast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:70;max-width:86vw;padding:10px 16px;border-radius:var(--r-card);background:rgba(0,0,0,.86);color:#fff;font-size:15px;font-weight:700;text-align:center}
 .sw-lmodal{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(0,0,0,.62)}
 .sw-lmodal>div{display:flex;flex-direction:column;gap:12px;width:100%;max-width:340px;padding:22px 18px 16px;border-radius:var(--r-card);background:var(--surface);color:var(--ink);text-align:center}
@@ -505,7 +501,6 @@
 .sw-lbar{justify-content:center;padding-left:max(14px,calc((100% - 736px) / 2));padding-right:max(14px,calc((100% - 736px) / 2))}
 .sw-lbar .sw-lsel{flex:1;height:50px;border-radius:var(--r);border:1.5px solid var(--border);background:var(--surface);color:var(--ink)}
 .sw-lib.sel .sw-lbar .sw-lsel{flex:0 0 auto;padding:0 12px}
-.sw-lbar .sw-ldl{padding:0 6px;white-space:nowrap}
 @media (max-width:380px){.sw-lbar{gap:7px}.sw-lbar button{font-size:15px}.sw-lib.sel .sw-lbar .sw-lsel{padding:0 9px}}
 .sw-stage .sw-tgl{position:absolute;right:10px;bottom:62px;top:auto;left:auto;z-index:2;display:flex;flex-direction:column;gap:var(--tgg,6px);grid-template-columns:none}
 .sw-stage .sw-tgl button{width:64px;height:var(--tgh,36px);padding:0;border-radius:var(--r);border:1.5px solid rgba(255,255,255,.4);background:rgba(20,20,20,.6);color:#fff;font:inherit;font-size:14px;font-weight:800;letter-spacing:0;cursor:pointer;touch-action:manipulation;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);box-shadow:0 1px 3px rgba(0,0,0,.3)}
@@ -515,8 +510,6 @@
 .sw-rnav .sw-rsave{padding:0 14px}
 @media (max-width:380px){.sw-rnav .sw-rsave{padding:0 10px}}
 @media(max-width:640px){.sw-wrap .sw-stage{height:max(200px,min(177.8vw,calc(var(--swvh,100dvh) - var(--tabh,52px) - 140px)))}}
-.sw-menu.sw-modal .sw-mdelseg{width:100%;max-width:340px;height:48px;margin-top:14px;display:inline-flex;align-items:center;justify-content:center;gap:6px;background:transparent;border:1.5px solid rgba(248,113,113,.75);color:#fca5a5;font-size:16px;font-weight:700}
-.sw-menu.sw-modal .sw-mdelseg svg{position:static;inset:auto;width:17px;height:17px;flex:none;display:block;margin:0}
 /* 返回＝全站共用的右下角方鍵 .bksq（使用者 2026-12-20）：浮在回看、暫存區上面；下面的列在右邊讓出位置，不蓋到存檔、選取、刪除 */
 .sw-rnav button.bksq,.sw-lbar button.bksq{width:88px;height:88px;flex:none;padding:0;gap:2px;border:1.5px solid var(--border);border-radius:var(--r);background:var(--surface);color:var(--ink);font:inherit;display:flex;flex-direction:column;align-items:center;justify-content:center;white-space:nowrap}
 .bksq[hidden]{display:none}
@@ -528,26 +521,24 @@
 /* 下面的按鍵和返回同一種方鍵（使用者 2026-12-20：返回放右下角之後，左邊那些鍵要重新設計）：回看＝揮桿清單自己一排，下面一排「存檔」「暫存區」在左、返回在右，都是 88 px 方鍵、上面圖示下面字，底對齊；暫存區最下面一條也是同一種高度 */
 .sw-row{padding-right:0}
 .sw-dock{display:flex;gap:10px;align-items:flex-end;margin-top:var(--gap-row,8px)}
-.sw-rnav.sw-dock button.sw-dsq,.sw-lbar button.sw-lsel,.sw-lbar button.sw-ldl{height:88px;padding:0 6px;flex-direction:column;display:flex;align-items:center;justify-content:center;gap:4px;border:1.5px solid var(--border);border-radius:var(--r);background:var(--surface);color:var(--ink);font-size:16px;font-weight:700;white-space:nowrap}
+.sw-rnav.sw-dock button.sw-dsq,.sw-lbar button.sw-lsel{height:88px;padding:0 6px;flex-direction:column;display:flex;align-items:center;justify-content:center;gap:4px;border:1.5px solid var(--border);border-radius:var(--r);background:var(--surface);color:var(--ink);font-size:16px;font-weight:700;white-space:nowrap}
 .sw-rnav.sw-dock button.sw-dsq{width:88px;flex:none}
-.sw-dsq svg,.sw-lbar .sw-lsel svg,.sw-lbar .sw-ldl svg{width:30px;height:30px;flex:none;display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sw-dsq svg,.sw-lbar .sw-lsel svg{width:30px;height:30px;flex:none;display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .sw-lbar{align-items:flex-end;padding-top:12px;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px));border-top:0;background:linear-gradient(to bottom,transparent,var(--bg,var(--surface)) 22px)}
 .sw-lbar button.sw-lsel{flex:0 0 88px;width:88px}
 .sw-lib.sel .sw-lbar button.sw-lsel{flex:1;width:auto;padding:0 6px}
-.sw-lbar button.sw-ldl{flex:1}
-.sw-lbar button.sw-ldl.sure{border-color:#dc2626;background:#dc2626;color:#fff}
 .sw-lbar{justify-content:flex-start}
-@media (max-width:380px){.sw-lbar button.sw-lsel,.sw-lbar button.sw-ldl{font-size:16px}}
+@media (max-width:380px){.sw-lbar button.sw-lsel{font-size:16px}}
 @media(max-width:640px){.sw-dock{position:fixed;left:max(12px,env(safe-area-inset-left));right:calc(112px + env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom));z-index:55;margin:0}.sw-wrap .sw-stage{height:max(200px,min(177.8vw,calc(var(--swvh,100dvh) - var(--tabh,52px) - 220px)))}}
-.sw-rnav.sw-dock button.sw-dsq svg,.sw-lbar button.sw-lsel svg,.sw-lbar button.sw-ldl svg{position:static;inset:auto;width:26px;height:26px;margin:0}
-.sw-rnav.sw-dock button.sw-dsq,.sw-lbar button.sw-lsel,.sw-lbar button.sw-ldl{box-shadow:0 1px 4px rgba(0,0,0,.14)}
-.sw-lbar button.sw-lsel[hidden],.sw-lbar button.sw-ldl[hidden]{display:none}
+.sw-rnav.sw-dock button.sw-dsq svg,.sw-lbar button.sw-lsel svg{position:static;inset:auto;width:26px;height:26px;margin:0}
+.sw-rnav.sw-dock button.sw-dsq,.sw-lbar button.sw-lsel{box-shadow:0 1px 4px rgba(0,0,0,.14)}
+.sw-lbar button.sw-lsel[hidden]{display:none}
 @media(max-width:640px){.sw-wrap .sw-stage{height:max(200px,min(177.8vw,calc(var(--swvh,100dvh) - var(--tabh,52px) - 200px)))}}
 /* 最下面一條工具列（使用者 2026-12-20，照 iPhone 相簿：「你這個就比較有水準了」）：存檔、暫存區、正中間綠色圓的播放、速度、返回，五格平分；除了播放都不加框，只有圖示＋一行小字。手機固定在畫面最下面，電腦在右欄清單下面。暫存區最下面一條同一種樣子 */
 .sw-ctl .sw-jog{grid-column:1/-1}
 .sw-stage .sw-ctl{grid-template-columns:1fr;padding:18px 12px 8px}
 .sw-tbar{display:grid;grid-template-columns:1fr 1fr 84px 1fr 1fr;align-items:center;gap:0;margin-top:var(--gap-row,8px);padding:8px 4px calc(10px + env(safe-area-inset-bottom,0px));background:var(--surface);border-top:1px solid var(--border)}
-.sw-rnav.sw-tbar button.sw-dsq,.sw-rnav.sw-tbar button.bksq,.sw-tbar .sw-trt button.sw-rt,.sw-lbar button.bksq,.sw-lbar button.sw-lsel,.sw-lbar button.sw-ldl{position:static;flex:none;width:auto;min-width:0;height:64px;padding:0 4px;margin:0;border:0;border-radius:var(--r);background:transparent;box-shadow:none;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font:inherit;font-size:13px;font-weight:700;line-height:1.1;white-space:nowrap;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.sw-rnav.sw-tbar button.sw-dsq,.sw-rnav.sw-tbar button.bksq,.sw-tbar .sw-trt button.sw-rt,.sw-lbar button.bksq,.sw-lbar button.sw-lsel{position:static;flex:none;width:auto;min-width:0;height:64px;padding:0 4px;margin:0;border:0;border-radius:var(--r);background:transparent;box-shadow:none;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font:inherit;font-size:13px;font-weight:700;line-height:1.1;white-space:nowrap;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .sw-rnav.sw-tbar button.sw-dsq span,.sw-rnav.sw-tbar button.bksq span,.sw-tbar .sw-rt span,.sw-lbar button span{font-size:13px;font-weight:700;line-height:1.1}
 .sw-rnav.sw-tbar button svg,.sw-lbar button svg{position:static;inset:auto;width:26px;height:26px;margin:0;flex:none;display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .sw-rnav.sw-tbar button.bksq b,.sw-lbar button.bksq b{font-size:34px;font-weight:400;height:26px;line-height:24px}
@@ -567,20 +558,14 @@
 .sw-lbar{display:flex;justify-content:space-between;align-items:center;gap:0;padding:6px max(10px,calc((100% - 736px) / 2)) calc(10px + env(safe-area-inset-bottom,0px));background:var(--surface);border-top:1px solid var(--border)}
 .sw-lbar button.bksq,.sw-lbar button.sw-lsel{width:96px}
 .sw-lbar button.bksq{order:9}
-.sw-lib.sel .sw-lbar button.sw-lsel,.sw-lbar button.sw-ldl{flex:1;width:auto}
-.sw-lbar button.sw-ldl{color:#dc2626;border:0!important}
-.sw-lbar button.sw-ldl:disabled{opacity:.4}
-.sw-lbar button.sw-ldl.sure{background:#dc2626;color:#fff}
+.sw-lib.sel .sw-lbar button.sw-lsel{flex:1;width:auto}
 .sw-lbar button[hidden]{display:none!important}
 .sw-lib{padding-bottom:100px}
 /* 暫存區：卡片會捲，「選取」「返回」浮在卡片上面、不佔一整條（使用者 2026-12-20）：和全站浮動的返回同一種 88 px 方鍵，左下「選取」、右下返回；選取時左下「取消選取」、右下「刪除（N）」 */
 .sw-lbar{background:transparent;border-top:0;pointer-events:none;padding:0 max(12px,env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left))}
-.sw-lbar button.bksq,.sw-lbar button.sw-lsel,.sw-lbar button.sw-ldl{pointer-events:auto;width:88px;height:88px;flex:none;gap:4px;background:var(--surface);border:1.5px solid var(--border)!important;box-shadow:0 2px 10px rgba(0,0,0,.22);font-size:15px}
+.sw-lbar button.bksq,.sw-lbar button.sw-lsel{pointer-events:auto;width:88px;height:88px;flex:none;gap:4px;background:var(--surface);border:1.5px solid var(--border)!important;box-shadow:0 2px 10px rgba(0,0,0,.22);font-size:15px}
 .sw-lbar button span{font-size:15px}
 .sw-lib.sel .sw-lbar button.sw-lsel{flex:none;width:88px}
-.sw-lbar button.sw-ldl{width:auto;min-width:88px;padding:0 14px}
-.sw-lbar button.sw-ldl:disabled{opacity:1;color:var(--muted)}
-.sw-lbar button.sw-ldl.sure{background:#dc2626;color:#fff;border-color:#dc2626!important}
 .sw-lib{padding-bottom:120px}
 /* 「選取」在最上面標題那一列的右邊，小的外框鍵（使用者 2026-12-20：左下、右下各一顆看起來很奇怪，暫存區那一排一直都在）；選取時變「取消」，右下角的返回換成「刪除（N）」，畫面底下永遠只有一顆浮動鍵 */
 .sw-lhd{display:grid;grid-template-columns:1fr auto 1fr;align-items:center}
@@ -588,44 +573,16 @@
 .sw-lhd .sw-lsel{grid-column:3;justify-self:end;height:36px;padding:0 14px;border-radius:var(--r);border:1.5px solid var(--border);background:var(--surface);color:var(--ink);font:inherit;font-size:15px;font-weight:700;cursor:pointer;touch-action:manipulation}
 .sw-lhd .sw-lsel:disabled{opacity:.4}
 .sw-lib.sel .sw-lhd .sw-lsel{border-color:var(--acc);color:var(--acc-txt)}
-.sw-lbar button.sw-ldl{margin-left:auto}
 .sw-lbar button.bksq{margin-left:auto}
 /* 選取時「刪除（N）」也在標題那一列（左邊），返回一律留在右下角（使用者 2026-12-20：返回一定都在右下角） */
-.sw-lhd .sw-ldl{grid-column:1;grid-row:1;justify-self:start;height:36px;padding:0 12px;margin:0;border-radius:var(--r);border:1.5px solid #dc2626!important;background:transparent;color:#dc2626;font:inherit;font-size:15px;font-weight:700;white-space:nowrap;cursor:pointer;box-shadow:none}
-.sw-lhd .sw-ldl:disabled{opacity:.4}
-.sw-lhd .sw-ldl.sure{background:#dc2626;color:#fff}
-.sw-lhd .sw-ldl[hidden]{display:none}
 .sw-lhd>b{grid-row:1}.sw-lhd .sw-lsel{grid-row:1}
 /* 選取時「刪除（N）」浮在下方正中間（使用者 2026-12-20：要刪除就浮動在下方），返回照舊在右下角 */
-.sw-lbar button.sw-ldl{position:absolute;left:50%;bottom:calc(12px + env(safe-area-inset-bottom,0px) + 16px);transform:translateX(-50%);margin:0;flex-direction:row;gap:6px;width:auto;min-width:0;height:56px;padding:0 20px;border-radius:var(--r);border:1.5px solid #dc2626!important;background:var(--surface);color:#dc2626;font-size:16px;font-weight:800;box-shadow:0 2px 10px rgba(0,0,0,.22)}
-.sw-lbar button.sw-ldl span{font-size:16px;font-weight:800}
-.sw-lbar button.sw-ldl svg{width:22px;height:22px}
-.sw-lbar button.sw-ldl:disabled{opacity:1;color:var(--muted);border-color:var(--border)!important}
-.sw-lbar button.sw-ldl.sure{background:#dc2626;color:#fff}
-@media (max-width:380px){.sw-lbar button.sw-ldl{left:calc(50% - 30px);padding:0 14px}}
 /* 刪除改成實心紅底白字，和返回同高、底對齊，撐滿返回左邊（使用者 2026-12-20：大小很奇怪，刪除要用醒目的紅色） */
-.sw-lbar button.sw-ldl{left:max(12px,env(safe-area-inset-left));right:calc(max(12px,env(safe-area-inset-right)) + 98px);bottom:calc(12px + env(safe-area-inset-bottom,0px));transform:none;height:88px;padding:0 12px;gap:8px;border:0!important;background:#dc2626;color:#fff;font-size:18px;box-shadow:0 2px 10px rgba(0,0,0,.25)}
-.sw-lbar button.sw-ldl span{font-size:18px;font-weight:800}
-.sw-lbar button.sw-ldl svg{width:26px;height:26px}
-.sw-lbar button.sw-ldl:disabled{opacity:.45;color:#fff;background:#dc2626}
-.sw-lbar button.sw-ldl.sure{background:#991b1b;color:#fff}
-@media (max-width:380px){.sw-lbar button.sw-ldl{left:max(12px,env(safe-area-inset-left));padding:0 10px}}
-@media (min-width:760px){.sw-lbar button.sw-ldl{left:50%;right:auto;transform:translateX(-50%);width:320px}}
 /* 刪除＝和返回一模一樣大小的方鍵、紅底白字，緊貼在返回左邊（使用者 2026-12-20：整條紅色太顯眼） */
 
-.sw-lbar button.sw-ldl{left:auto;right:calc(max(12px,env(safe-area-inset-right)) + 98px);width:88px;height:88px;padding:0;flex-direction:column;gap:4px;border-radius:var(--r);font-size:15px;transform:none}
-.sw-lbar button.sw-ldl span{font-size:15px;font-weight:800}
-.sw-lbar button.sw-ldl svg{width:26px;height:26px}
-.sw-lbar button.sw-ldl.sure span{font-size:13px;white-space:normal;text-align:center;line-height:1.15}
-@media (min-width:760px){.sw-lbar button.sw-ldl{left:auto;width:88px;transform:none}}
 /* 暫存區的返回、刪除（使用者 2026-12-21）：返回反色實心（同 style.css .bksq）；刪除一律實心紅、不變淡，沒選就按冒一行「先點選要刪的影片」 */
 .sw-lbar button.bksq{background:var(--bk-bg);color:var(--bk-ink);border:0!important;border-radius:22px;box-shadow:var(--bk-sh)}
-.sw-lbar button.sw-ldl,.sw-lbar button.sw-ldl:disabled,.sw-lbar button.sw-ldl.none{opacity:1;background:#dc2626;color:#fff;border-radius:22px;box-shadow:var(--bk-sh)}
-.sw-lbar button.sw-ldl.sure{background:#991b1b}
 /* 暫存區的存檔（2026-12-21）：選取時刪除左邊一顆一樣大的綠底「存檔 N」；「要存哪一種？」、一段一段存的進度框 */
-.sw-lbar button.sw-lsv{position:absolute;left:auto;right:calc(max(12px,env(safe-area-inset-right)) + 196px);bottom:calc(12px + env(safe-area-inset-bottom,0px));transform:none;pointer-events:auto;width:88px;height:88px;padding:0;margin:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:0!important;border-radius:22px;background:var(--acc);color:#fff;box-shadow:var(--bk-sh);font:inherit;font-size:15px;font-weight:800;cursor:pointer}
-.sw-lbar button.sw-lsv span{font-size:15px;font-weight:800}
-.sw-lbar button.sw-lsv svg{width:26px;height:26px}
 .sw-lmodal .sw-lopt{border:1.5px solid var(--acc);background:var(--surface);color:var(--acc-txt)}
 .sw-lmodal button[hidden]{display:none}
 .sw-lmodal .sw-lok:disabled{opacity:.5}
@@ -648,7 +605,6 @@
 .sw-row .sw-lwhole.on{background:var(--sel-bg);color:var(--sel-ink);border-color:var(--sel-bd);font-weight:800}
 .sw-row .sw-lwhole.on small{color:var(--sel-ink);opacity:.75}
 .sw-stage.allseg .sw-acts,.sw-stage.allseg .sw-keys,.sw-stage.allseg .sw-tjno{display:none}
-@media (min-width:760px){.sw-lbar button.sw-ldl{right:calc(max(12px,(100% - 736px) / 2) + 98px)}.sw-lbar button.sw-lsv{right:calc(max(12px,(100% - 736px) / 2) + 196px)}}
 /* 回看的狀態訊息（算軌跡中…、載入骨架…）疊在影片左下、滾輪上面，不佔下面的版面（2026-12-21：原本在清單上面，把「全段／1」推到工具列底下） */
 .sw-stage>.sw-msg{position:absolute;left:8px;bottom:56px;z-index:4;max-width:calc(100% - 100px);padding:6px 10px;border-radius:var(--r);background:rgba(21,128,61,.92);color:#fff;font-size:13px;font-weight:700;line-height:1.35;pointer-events:none;box-shadow:0 1px 4px rgba(0,0,0,.3)}
 .sw-stage.x-menu>.sw-msg,.sw-stage.x-full>.sw-msg{display:none!important}
@@ -660,12 +616,6 @@
 .sw-stage .sw-abar i{display:block;height:100%;width:0;background:var(--acc)}
 .sw-stage.x-full .sw-abar,.sw-stage.x-menu .sw-abar,.sw-stage.x-ov .sw-abar{display:none!important}
 /* 範例影片（2026-12-21）：主畫面一行小連結＋播放頁 */
-.sw-empty .sw-demo-a{display:flex;align-items:center;justify-content:center;gap:8px;margin:10px auto 0;min-height:44px;padding:0 16px;border:0;background:none;color:var(--acc-txt);font:inherit;font-size:16px;font-weight:700;cursor:pointer;border-radius:var(--r);-webkit-tap-highlight-color:transparent}
-.sw-demo-a span{font-size:13px}
-.sw-demo{grid-column:1/3;width:100%;max-width:520px;margin:0 auto;box-sizing:border-box;padding:var(--gap-top,12px) 12px calc(110px + env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:center}
-.sw-demo .sw-dhd{align-self:stretch;font-size:20px;font-weight:800}
-.sw-demo .sw-dsub{align-self:stretch;margin:2px 0 var(--gap-sec,12px);color:var(--muted);font-size:14px}
-.sw-demo .sw-dvid{display:block;aspect-ratio:9/16;height:calc(var(--swvh,100dvh) - var(--tabh,52px) - 88px - env(safe-area-inset-bottom,0px));max-height:1100px;min-height:320px;max-width:100%;background:#000;border-radius:var(--r-card);object-fit:contain}
 /* 暫存區標題正下面的 3 天規則（使用者 2026-12-21）：紅字，--down 淺色 #d03b3b、深色 #f06a6a，對比都在 4.5 以上 */
 .sw-lhd .sw-lrule{grid-column:1/-1;grid-row:2;margin:2px 0 0;text-align:center;font-size:14px;font-weight:700;line-height:1.4;color:var(--down);white-space:nowrap}
 .sw-linfo{text-align:center}
@@ -696,3 +646,40 @@
 .sw-camrec .sw-camov .sw-cnote{display:none}
 .sw-keep button.sw-kno{flex:0 0 96px}
 .sw-lthumb.wait img,.sw-lthumb.wait i{opacity:.45}
+/* ---- 影片頁減法（使用者 2026-12-24，docs/2026-12/2026-12-24_影片頁減法.md） ---- */
+/* 對話框一律同一種白卡片：縮圖＋標題＋按鍵（圖示和字一起置中）；綠＝主要、紅＝刪除、取消只有字 */
+.sw-lmodal{background:rgba(0,0,0,.55);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.sw-lmodal>div{gap:10px;max-width:320px;padding:22px 18px 10px;box-sizing:border-box;box-shadow:0 18px 50px rgba(0,0,0,.38);animation:swCard .16s ease-out}
+@keyframes swCard{from{opacity:0;transform:translateY(10px) scale(.98)}}
+@media (prefers-reduced-motion:reduce){.sw-lmodal>div{animation:none}}
+.sw-lmodal b,.sw-lmodal.sw-lpress b{font-size:20px;margin:0 0 8px;font-variant-numeric:tabular-nums}
+.sw-lmodal b+small{margin:-8px 0 8px;font-size:15px;font-weight:700;color:var(--down)}
+.sw-lmodal.sw-lsvp b+small{font-weight:400;color:var(--ink2)}
+.sw-lmodal button{height:54px;padding:0 12px;display:flex;align-items:center;justify-content:center;gap:9px;box-sizing:border-box;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.sw-lmodal button svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.sw-lmodal .sw-lred{border:0;background:color-mix(in srgb,var(--down) 13%,var(--surface));color:var(--down)}
+.sw-lmodal .sw-lno{height:48px;border:0;color:var(--ink2);font-weight:700}
+.sw-lths{display:flex;justify-content:center;height:112px;margin:2px 0 6px}
+.sw-lths img{width:84px;height:112px;object-fit:cover;border-radius:var(--r);box-shadow:0 3px 12px rgba(0,0,0,.3)}
+.sw-lths.n2 img,.sw-lths.n3 img{border:2px solid var(--surface);box-sizing:border-box}
+.sw-lths.n2 img:nth-child(1),.sw-lths.n3 img:nth-child(1){transform:rotate(-6deg);margin-right:-26px}
+.sw-lths.n2 img:nth-child(2){transform:rotate(5deg)}
+.sw-lths.n3 img:nth-child(2){z-index:1}
+.sw-lths.n3 img:nth-child(3){transform:rotate(6deg);margin-left:-26px}
+/* 暫存區：左上「＋ 相簿」和右上「選取」對稱；選取時返回左邊一顆綠色長條 */
+.sw-lhd .sw-ladd{grid-column:1;grid-row:1;justify-self:start;height:36px;padding:0 12px;border-radius:var(--r);border:1.5px solid var(--border);background:var(--surface);color:var(--ink);font:inherit;font-size:15px;font-weight:700;white-space:nowrap;cursor:pointer;touch-action:manipulation}
+.sw-lhd .sw-ladd[hidden]{display:none}
+.sw-lbar button.sw-lact{pointer-events:auto;flex:1;height:64px;margin-right:12px;padding:0 10px;border:0;border-radius:22px;background:var(--acc);color:#fff;box-shadow:var(--bk-sh);font:inherit;font-size:18px;font-weight:800;white-space:nowrap;cursor:pointer;touch-action:manipulation}
+.sw-lbar button.sw-lact:active{background:var(--acc)}
+.sw-lbar button.sw-lact+button,.sw-lib.sel .sw-lbar button.bksq{margin-left:auto}
+@media (min-width:760px){.sw-lbar button.sw-lact{flex:0 0 320px;margin-left:auto}.sw-lib.sel .sw-lbar button.sw-lact:not([hidden])~button.bksq{margin-left:0}}
+.sw-lcard em.alb{background:rgba(110,116,124,.92);color:#fff}
+.sw-limp{cursor:default}
+@media (max-width:380px){.sw-lhd{gap:4px}.sw-lhd .sw-ladd,.sw-lhd .sw-lsel{padding:0 9px}.sw-lhd>b{font-size:17px}.sw-lhd .sw-lcnt{font-size:12.5px;margin-left:0}}
+/* 範例影片滿版：和相機畫面一樣黑底蓋住整個螢幕 */
+.sw-demo{position:fixed;inset:0;z-index:80;display:flex;flex-direction:column;background:#000;padding-top:env(safe-area-inset-top,0px)}
+.sw-demo .sw-dvid{flex:1;min-height:0;width:100%;object-fit:contain;background:#000}
+.sw-dbar{flex:none;display:flex;justify-content:flex-end;height:60px;padding:0 max(14px,env(safe-area-inset-right)) env(safe-area-inset-bottom,0px)}
+.sw-dbar .sw-dbk{height:60px;padding:0 10px;border:0;background:none;color:#fff;font:inherit;font-size:18px;font-weight:700;cursor:pointer;touch-action:manipulation}
+/* 分析的建議在左邊六顆鍵和右邊開關中間，不被蓋住 */
+.sw-stage.tgl.kon .sw-tip{left:calc(50% - 12px);max-width:calc(100% - 158px);box-sizing:border-box}

@@ -23,7 +23,7 @@ async def main():
         await pg.goto(URL); await pg.evaluate("()=>{localStorage.setItem('__swing_delegate','CPU');localStorage.setItem('mi-theme','%s');return new Promise(r=>{const q=indexedDB.deleteDatabase('mi-swing-lib');q.onsuccess=q.onerror=q.onblocked=()=>r()})}" % TH); await pg.reload(); await pg.wait_for_timeout(500)
         gum = lambda: pg.evaluate("()=>navigator.mediaDevices.__n")
         cam = lambda: pg.evaluate("()=>window.__swing.cam")
-        check("主畫面四顆：開相機錄、選影片、暫存區、範例影片", await pg.locator(".sw-pcam").count() == 1 and await pg.locator(".sw-pick.need").count() == 3 and await pg.locator(".sw-plib").count() == 1 and await pg.locator(".sw-pdemo").count() == 1); await pg.screenshot(path=O + "home.png")
+        check("主畫面三顆：開相機錄、暫存區、範例影片", await pg.locator(".sw-pcam").count() == 1 and await pg.locator(".sw-pick.need").count() == 2 and await pg.locator(".sw-plib").count() == 1 and await pg.locator(".sw-pdemo").count() == 1); await pg.screenshot(path=O + "home.png")
         await pg.locator(".sw-pcam").click(); await pg.locator(".sw-rec:not([disabled])").wait_for(timeout=20000); await pg.wait_for_timeout(1500)
         check("還沒錄過：左下角沒有縮圖", not await pg.locator(".sw-lthumb").is_visible())
         g0 = await gum()
@@ -75,21 +75,21 @@ async def main():
         # 瀏覽（相機的「全部影片」）
         await pg.wait_for_timeout(1500); await pg.locator(".sw-lthumb").click(no_wait_after=True); await pg.locator(".sw-nall").wait_for(timeout=120000); await pg.locator(".sw-nall").click(); await pg.locator(".sw-lcard").first.wait_for(timeout=8000); await pg.wait_for_timeout(400); await pg.screenshot(path=O + "lib_ask.png")
         check("進瀏覽頁面：不跳詢問框（使用者 2026-12-16）", await pg.locator(".sw-lmodal").count() == 0)
-        lb = await pg.evaluate("()=>{const v=e=>!!e&&!e.hidden&&getComputedStyle(e).display!=='none',bar=document.querySelector('.sw-lbar'),r=bar.getBoundingClientRect();return {hd:[...document.querySelectorAll('.sw-ltop button')].length,bar:v(bar),bot:Math.abs(r.bottom-innerHeight)<2,back:v(bar.querySelector('.sw-lback')),sel:v(bar.querySelector('.sw-lsel')),sv:[...bar.querySelectorAll('button')].some(b=>/存到相簿/.test(b.textContent)),all:!!document.querySelector('.sw-lall')||v(bar.querySelector('.sw-lsv'))}}")
-        check("暫存區（使用者 2026-12-20）：上面標題「暫存區」右邊一顆「選取」和容量；右下角浮動的返回；沒有「全部存到相簿」", (await pg.locator(".sw-lhd b").text_content()).startswith("暫存區") and lb["hd"] == 1 and lb["bar"] and lb["bot"] and lb["back"] and not lb["sel"] and not lb["sv"] and not lb["all"], lb); await pg.screenshot(path=O + "lib_all.png")
-        await pg.locator(".sw-lsel").click(); await pg.wait_for_timeout(150); sm = await pg.evaluate("()=>({vis:[...document.querySelectorAll('.sw-lbar button')].filter(b=>!b.hidden&&getComputedStyle(b).display!=='none').map(b=>b.textContent),dl:!document.querySelector('.sw-ldl').hidden,back:document.querySelector('.sw-lback').hidden,sel:document.querySelector('.sw-lsel').textContent})"); await pg.locator(".sw-lsel").click(); await pg.wait_for_timeout(150)
-        check("選取模式：上面「選取」變「取消」、下方浮「刪除（N）」「存檔（N）」（2026-12-21），返回照舊在右下角，沒有「存到相簿」", sm["dl"] and not sm["back"] and sm["sel"] == "取消" and len(sm["vis"]) == 3 and any(t.startswith("存檔") for t in sm["vis"]) and not any("存到相簿" in t for t in sm["vis"]), sm)
+        lb = await pg.evaluate("()=>{const v=e=>!!e&&!e.hidden&&getComputedStyle(e).display!=='none',bar=document.querySelector('.sw-lbar'),r=bar.getBoundingClientRect();return {hd:[...document.querySelectorAll('.sw-ltop button')].length,bar:v(bar),bot:Math.abs(r.bottom-innerHeight)<2,back:v(bar.querySelector('.sw-lback')),sel:v(bar.querySelector('.sw-lsel')),sv:[...bar.querySelectorAll('button')].some(b=>/存到相簿/.test(b.textContent)),all:!!document.querySelector('.sw-lall')||v(bar.querySelector('.sw-lact'))}}")
+        check("暫存區（使用者 2026-12-20）：上面標題「暫存區」右邊一顆「選取」和容量；右下角浮動的返回；沒有「全部存到相簿」", (await pg.locator(".sw-lhd b").text_content()).startswith("暫存區") and lb["hd"] == 2 and lb["bar"] and lb["bot"] and lb["back"] and not lb["sel"] and not lb["sv"] and not lb["all"], lb); await pg.screenshot(path=O + "lib_all.png")
+        await pg.locator(".sw-lsel").click(); await pg.wait_for_timeout(150); sm = await pg.evaluate("()=>({vis:[...document.querySelectorAll('.sw-lbar button')].filter(b=>!b.hidden&&getComputedStyle(b).display!=='none').map(b=>b.textContent),dl:!document.querySelector('.sw-lact').hidden,back:document.querySelector('.sw-lback').hidden,sel:document.querySelector('.sw-lsel').textContent})"); await pg.locator(".sw-lsel").click(); await pg.wait_for_timeout(150)
+        check("選取模式：上面「選取」變「取消」、還沒選就沒有別的鍵（2026-12-24），返回照舊在右下角", not sm["dl"] and not sm["back"] and sm["sel"] == "取消" and len(sm["vis"]) == 1 and not any("存到相簿" in t for t in sm["vis"]), sm)
         cards = await pg.evaluate("()=>[...document.querySelectorAll('.sw-lcard')].map(c=>{const r=c.getBoundingClientRect();return {img:!!c.querySelector('img'),tag:c.querySelector('em').textContent,tx:c.querySelector('.sw-ltx').textContent,fit:r.left>=0&&r.right<=innerWidth+1&&c.querySelector('.sw-ltx').scrollWidth<=c.clientWidth+1}})")
         check("兩張卡片：縮圖、時間、幾桿、「未存」，沒有超出畫面", len(cards) == 2 and all(x["img"] and x["tag"] == "未存" and re.search(r"\d\d:\d\d", x["tx"]) and "桿" in x["tx"] and x["fit"] for x in cards), cards)
         info = await pg.locator(".sw-lhd>b").text_content(); rule = await pg.locator(".sw-lib .sw-lfoot").text_content(); top = await pg.locator(".sw-lhd .sw-lrule").is_visible(); low = await pg.evaluate("()=>{const f=document.querySelector('.sw-lfoot').getBoundingClientRect(),c=[...document.querySelectorAll('.sw-lcard')].pop().getBoundingClientRect();return f.top>=c.bottom}"); bk = await pg.locator(".sw-lback").get_attribute("aria-label"); one = await pg.evaluate("()=>{const b=document.querySelector('.sw-lhd>b').getBoundingClientRect(),s=document.querySelector('.sw-lhd .sw-lsel').getBoundingClientRect();return b.height<40&&b.right<=s.left+0.5}")
-        check("最上面：標題「暫存區（2 段・N MB）」一行、不壓到「選取」；紅字「存到相簿的 7 天後刪除」在卡片最下面、上面沒有紅字；返回寫「相機」", info.startswith("暫存區（2 段・") and "MB" in info and rule == "存到相簿的 7 天後刪除" and low and not top and one and not await pg.locator(".sw-linfo").count() and bk == "回相機", (info, rule, low, top, one, bk)); await pg.screenshot(path=O + "lib.png")
+        check("最上面：標題「暫存區（2 段・N MB）」一行、不壓到「選取」；紅字「存過的 7 天後刪除」在卡片最下面、上面沒有紅字；返回寫「相機」", info.startswith("暫存區（2 段・") and "MB" in info and rule == "存過的 7 天後刪除" and low and not top and one and not await pg.locator(".sw-linfo").count() and bk == "回相機", (info, rule, low, top, one, bk)); await pg.screenshot(path=O + "lib.png")
         # 點卡片 → 回看
         await pg.locator(".sw-lcard").last.click(); await pg.locator(".sw-acts").wait_for(timeout=120000); await pg.wait_for_timeout(800)
         rv = await pg.evaluate("()=>({n:window.__swing.items.filter(x=>!x.whole).length,nav:[...document.querySelectorAll('.sw-rnav button')].filter(b=>b.style.display!=='none').map(b=>b.textContent),acts:[...document.querySelectorAll('.sw-acts button')].filter(b=>b.style.display!=='none').map(b=>b.textContent),lib:window.__swing.libCur!=null,log:window.__swing.log||[]})")
         check("點卡片：進原本的回看，用錄影中算好的姿勢（不重掃），清單那一排右邊只有「存檔」「‹ 回暫存區」", rv["lib"] and rv["nav"] == ["檔案", "", "1×速度", "‹返回"] and await pg.locator(".sw-nav").count() == 0 and not any(t in rv["acts"] for t in ("返回", "主畫面", "暫存區")) and "用錄影中算好的姿勢" in rv["log"], rv); await pg.screenshot(path=O + "review.png")
         if rv["n"]:
-            await pg.locator(".sw-rsave").click(); await pg.wait_for_timeout(300); mb = await pg.locator(".sw-menu button").all_inner_texts(); await pg.screenshot(path=O + "savemenu.png"); fitm = await pg.evaluate("()=>[...document.querySelectorAll('.sw-menu button')].every(b=>{const r=b.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&r.bottom<=innerHeight&&b.scrollWidth<=b.clientWidth+1})")
-            check("回看的存檔：這一桿／全部 N 桿／原始影片，最下面「刪除這段影片」（使用者 2026-12-18），都在畫面內、字沒被截斷", "原始影片" in mb and "這一桿" in mb and any(t.startswith("刪除這段影片") for t in mb) and mb.index("原始影片") < [i for i, t in enumerate(mb) if t.startswith("刪除這段影片")][0] and fitm, mb); await pg.locator(".sw-menu button", has_text="取消").click(); await pg.wait_for_timeout(200)
+            await pg.locator(".sw-rsave").click(); await pg.wait_for_timeout(300); mc = await pg.locator(".sw-lmodal button").all_inner_texts(); await pg.locator(".sw-lpress .sw-lok").click(); await pg.wait_for_timeout(300); mb = await pg.locator(".sw-lmodal button").all_inner_texts(); await pg.screenshot(path=O + "savemenu.png"); fitm = await pg.evaluate("()=>[...document.querySelectorAll('.sw-lmodal button')].every(b=>{const r=b.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&r.bottom<=innerHeight&&b.scrollWidth<=b.clientWidth+1})")
+            check("回看的「檔案」：存檔／刪除／取消 → 揮桿＋軌跡／只有揮桿／原始影片，都在畫面內、字沒被截斷", mc == ["存檔", "刪除", "取消"] and "揮桿＋軌跡" in mb and "只有揮桿" in mb and "原始影片" in mb and fitm, (mc, mb)); await pg.locator(".sw-lmodal button", has_text="取消").click(); await pg.wait_for_timeout(200)
         print("     這一段在回看找到", rv["n"], "桿")
         await pg.locator(".sw-nback").click(); await pg.locator(".sw-lcard").first.wait_for(timeout=8000); await pg.wait_for_timeout(300)
         check("回看按「返回」：回到暫存區，沒有詢問框", await pg.locator(".sw-lmodal").count() == 0 and await pg.locator(".sw-lcard").count() == 2)
@@ -112,7 +112,7 @@ async def main():
         await pg.locator(".sw-plib").click(); await pg.locator(".sw-lcard").first.wait_for(timeout=8000); await pg.wait_for_timeout(300)
         # 存到相簿只在回看：存檔 → 原始影片（暫存區的「存到相簿」2026-12-18 拿掉）
         dls = []; pg.on("download", lambda d: dls.append(d)); await pg.locator(".sw-lcard").first.click(); await pg.locator(".sw-acts").wait_for(timeout=120000); await pg.wait_for_timeout(600)
-        await pg.locator(".sw-rsave").click(); await pg.wait_for_timeout(300); await pg.locator(".sw-menu button", has_text="原始影片").click()
+        await pg.locator(".sw-rsave").click(); await pg.wait_for_timeout(300); await pg.locator(".sw-lpress .sw-lok").click(); await pg.wait_for_timeout(300); await pg.locator(".sw-lmodal button", has_text="原始影片").click()
         for i in range(40):
             await pg.wait_for_timeout(300)
             if len(dls) >= 1: break
@@ -121,13 +121,13 @@ async def main():
         await pg.locator(".sw-nback").click(); await pg.locator(".sw-lcard").first.wait_for(timeout=8000); await pg.wait_for_timeout(400)
         tags = await pg.locator(".sw-lcard em").all_inner_texts(); names = [d.suggested_filename for d in dls]
         check("回看 → 存檔 → 原始影片：存整段（電腦＝下載），那一張卡片變「已存」", len(dls) == 1 and tags == ["已存", "未存"] and all(re.match(r"swing_\d{8}_\d{4}_原始.*\.mp4$", n) for n in names), (names, tags)); await pg.screenshot(path=O + "lib_saved.png")
-        check("暫存區最下面那一條：「‹ 返回」「選取」，沒有存到相簿", await pg.evaluate("()=>!document.querySelector('.sw-lback').hidden&&document.querySelector('.sw-lsel').textContent==='選取'&&!document.querySelector('.sw-lall')&&document.querySelector('.sw-lsv').hidden"))
+        check("暫存區最下面那一條：「‹ 返回」「選取」，沒有存到相簿", await pg.evaluate("()=>!document.querySelector('.sw-lback').hidden&&document.querySelector('.sw-lsel').textContent==='選取'&&!document.querySelector('.sw-lall')&&document.querySelector('.sw-lact').hidden"))
         if dls:
             path = await dls[0].path(); head = open(path, "rb").read(); check("交出去的原始影片：不分段（沒有 moof）、檔案裡寫了 MIsw（raw）", b"moof" not in head[:200000] and b"MIsw" in head and b'"raw":true' in head, len(head))
-        # 選取 → 刪除（按兩下）
+        # 選取 → 存檔或刪除 → 刪除 → 確認
         await pg.locator(".sw-lsel").click(); await pg.locator(".sw-lcard").first.click(); await pg.wait_for_timeout(200); await pg.screenshot(path=O + "lib_sel.png")
-        await pg.locator(".sw-ldl").click(); await pg.wait_for_timeout(200); sure = await pg.locator(".sw-ldl").text_content(); await pg.locator(".sw-ldl").click(); await pg.wait_for_timeout(600)
-        check("選取後刪除要按兩下；刪掉一段剩一張", "確定刪除" in sure and await pg.locator(".sw-lcard").count() == 1, sure)
+        await pg.locator(".sw-lact").click(); await pg.wait_for_timeout(300); await pg.locator(".sw-lpress .sw-lred").click(); await pg.wait_for_timeout(300); sure = await pg.locator(".sw-ldel b").text_content(); await pg.locator(".sw-ldel .sw-lok").click(); await pg.wait_for_timeout(600)
+        check("選取後刪除先問；刪掉一段剩一張", "刪除這段影片？" in sure and await pg.locator(".sw-lcard").count() == 1, sure)
         # 存過相簿、超過 7 天的自動清掉（6 天的還在）；沒存過的不清
         keep = await pg.evaluate("async()=>{const L=window.__swing.lib,a=await L.list();await L.patch(a[0].id,{saved:Date.now()-6*864e5});return (await L.list()).some(x=>x.id===a[0].id)}"); check("存到相簿 6 天：還在", keep)
         await pg.evaluate("async()=>{const L=window.__swing.lib,a=await L.list();await L.patch(a[0].id,{saved:Date.now()-8*864e5})}"); await pg.locator(".sw-lback").click(); await pg.wait_for_timeout(300); await pg.locator(".sw-plib").click(); await pg.wait_for_timeout(800)

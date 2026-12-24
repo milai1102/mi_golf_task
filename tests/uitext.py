@@ -105,15 +105,15 @@ async def main():
         await go("swing.html"); await pg.locator(".sw-plib").click(); await pg.wait_for_timeout(600); await see("暫存區空的", ".sw-lib")
         await pg.evaluate("""async()=>{for(const [ago,n,note] of [[3,5,'木桿兩次'],[40,4,''],[90,0,'']]){const f=new File([new Uint8Array(6e6)],'a.mp4',{type:'video/mp4'}),t=Date.now()-ago*6e4;await window.__swing.lib.add({file:f,when:t,secs:65,live:null,cuts:[]});await window.__swing.lib.patch(t,{n,note})}}""")
         await go("swing.html"); await see("影片主畫面有影片", ".sw-empty"); await pg.locator(".sw-plib").click(); await pg.locator(".sw-lcard").first.wait_for(); await pg.wait_for_timeout(500); await see("暫存區", ".sw-lib")
-        await pg.locator(".sw-lcard").first.click(button="right"); await pg.wait_for_timeout(300); await see("長按一段", ".sw-lmodal"); await pg.locator(".sw-lred").click(); await pg.wait_for_timeout(200); await see("確定刪除這段影片", ".sw-lmodal"); await pg.locator(".sw-ldel .sw-lno").click()
-        await pg.locator(".sw-lsel").click(); await pg.locator(".sw-ldl").click(); await pg.wait_for_timeout(200); await see("沒選就按刪除", ".sw-lib"); await pg.wait_for_timeout(1300)
-        await pg.locator(".sw-lcard").nth(0).click(); await pg.locator(".sw-lcard").nth(1).click(); await pg.locator(".sw-lsv").click(); await pg.wait_for_timeout(300); await see("要存哪一種", ".sw-lmodal"); await pg.locator(".sw-lopt", has_text="原始影片").click(); await pg.wait_for_timeout(200); await see("原始影片暫時不支援合成", ".sw-lmodal"); await pg.locator(".sw-lmodal .sw-lok").click()
+        await pg.locator(".sw-lcard").first.click(button="right"); await pg.wait_for_timeout(300); await see("長按一段", ".sw-lmodal"); await pg.locator(".sw-lred").click(); await pg.wait_for_timeout(200); await see("刪除這段影片", ".sw-lmodal"); await pg.locator(".sw-ldel .sw-lno").click()
+        await pg.locator(".sw-lsel").click(); await pg.wait_for_timeout(200)
+        await pg.locator(".sw-lcard").nth(0).click(); await pg.locator(".sw-lcard").nth(1).click(); await see("選好兩段", ".sw-lib"); await pg.locator(".sw-lact").click(); await pg.wait_for_timeout(300); await see("已選兩段", ".sw-lmodal"); await pg.locator(".sw-lred").click(); await pg.wait_for_timeout(200); await see("刪除兩段", ".sw-lmodal"); await pg.locator(".sw-ldel .sw-lno").click(); await pg.locator(".sw-lact").click(); await pg.wait_for_timeout(200); await pg.locator(".sw-lpress .sw-lok").click(); await pg.wait_for_timeout(300); await see("存哪一種", ".sw-lmodal"); await pg.locator(".sw-lmodal .sw-lno").click()
         await pg.evaluate("()=>{const n=document.createElement('div');document.querySelector('.sw-lib').__t=1}")
         # 主畫面的錯誤訊息（照原始碼裡的字）
-        for i, m in enumerate(["沒有相機的權限。設定 → App → Safari → 網站設定 → 相機／麥克風 → 允許", "相機被關掉了。關掉這個分頁再開一次", "這段太長。先存出一桿再來比", "分析時出了問題。請再選一次影片（TypeError: null；停在 找揮桿）", "這個瀏覽器不能錄影。請改用「選影片」", "辨識程式載入失敗。確認網路再試"]):
+        for i, m in enumerate(["沒有相機的權限。設定 → App → Safari → 網站設定 → 相機／麥克風 → 允許", "相機被關掉了。關掉這個分頁再開一次", "這段太長。先存出一桿再來比", "分析失敗。請再選一次", "這個瀏覽器不能錄影。請從相簿加影片", "辨識程式載入失敗。確認網路再試"]):
             await pg.evaluate("m=>window.__swing.empty(m)", m); await pg.wait_for_timeout(120); await see(f"主畫面訊息{i + 1}", ".sw-notice", i in (0, 3))
         # ② 桿弟
-        await pg.evaluate("()=>localStorage.removeItem('mi-swing-lib')"); await go("caddie.html", 3000); await pg.evaluate("()=>{localStorage.setItem('mi-caddie-log','[]')}")
+        await pg.evaluate("()=>localStorage.removeItem('mi-swing-lib')"); await pg.evaluate("()=>localStorage.setItem('__cad_planadd','1')"); await go("caddie.html", 3000); await pg.evaluate("()=>{localStorage.setItem('mi-caddie-log','[]')}")
         # 四顆大鍵、每一顆打開的面板、今天那一列和刪除的問句（2026-12-23）
         G = __import__("cadlib"); cxl = ".cad-sheet .finbar .cxl"
         if not await G.at_home(pg): await pg.locator(".cad-mode").click(); await pg.wait_for_timeout(300)
