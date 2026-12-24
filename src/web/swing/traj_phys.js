@@ -259,11 +259,39 @@
        比到遠處格子的那一次門檻比較嚴（CH.slowS）：球桿剛好從那裡掃過時，桿頭上的亮點也會連成一串（1217 170517 第 2 桿） */
     const z0 = scan(false), z1 = scan(true); if (z1.keep.length > z0.keep.length) { const z = take(z1, 1); if (z !== q) return z; } return take(z0, 0);
   };
+  /* 沿線疊加（2026-12-25）：TJ.chase 之後還沒追到落地時，從最後一點起一段一段（14 格）用 TJ.stackWin 找；找到的點加進去重配，要一樣貼才收（和 TJ.chase 同一套門檻）。
+     找的中心＝曲線＋最近幾點離曲線多遠（直線外推）；找不到就往後挪半段、範圍放大，空了 0.8 秒就停。背景用的 4 格看球在畫面上走多快：要離開 3 像素以上（最高點附近球幾乎不動，要隔十幾格）。
+     開關：swing_cfg.tjStack: false。除錯紀錄「軌跡」的 stack（加了幾點、從第幾秒到第幾秒、試了幾段） */
+  const SK = { n: 14, min: 8, gap: 0.8, r0: 6, rGap: 14, rSpan: 13.3, rMax: 26, mv: 3, far: 15, nMin: 5, vMax: 25, rounds: 3 };
+  TJ.stack = (f, q, env, phys) => {
+    if (!f || !f.Gc || !q || !q.found || q.launch || !q.curve) return q; const S = f.S || 1, s = S / 1.5, c = f.crop, W = c.w, Hc = c.h, ts = env.ts, nT = ts.length, t00 = Date.now(); let wins = 0, tot = 0, from = null;
+    for (let round = 0; round < SK.rounds; round++) {
+      const C = q.curve, at = t => { const u = (t - q.t0) / 0.01, i = Math.floor(u); if (i < 0 || i >= C.length - 1) return null; const w = u - i; return [C[i][1] + (C[i + 1][1] - C[i][1]) * w, C[i][2] + (C[i + 1][2] - C[i][2]) * w]; };
+      const base = q.pts.filter((p, i) => q.inl[i]); if (base.length < 5) break; const kOf = t => { for (let k = 0; k < nT; k++) if (Math.abs(ts[k] - t) < 0.004) return k; return -1; }, m0 = k => { const m = at(ts[k]); return m && TJ.shaken(env.shk, k, m[0], m[1]); };
+      const hist = []; base.slice(-8).forEach(p => { const k = kOf(p[0]), m = k >= 0 && m0(k); if (m) hist.push([p[0], p[1] - m[0], p[2] - m[1]]); }); if (hist.length < 3) break; const tl0 = base[base.length - 1][0]; let ke = kOf(tl0), tl = tl0; if (ke < 0) break; if (from == null) from = tl0; const add = [];
+      for (let guard = 0; guard < 40; guard++) {
+        const ks = []; for (let k = ke + 1; k < nT && ks.length < SK.n; k++) { if (!f.Gc[k]) continue; if (!at(ts[k])) break; ks.push(k); } if (ks.length < SK.min) break;
+        /* 最近幾點離曲線多遠：夠多就配直線往後推 */ const A = hist.slice(-10), n3 = A.slice(-3); let o0 = [n3.reduce((u, v) => u + v[1], 0) / n3.length, n3.reduce((u, v) => u + v[2], 0) / n3.length], vo = [0, 0];
+        if (A.length >= 5 && A[A.length - 1][0] - A[0][0] > 0.15) { let st = 0, sx = 0, sy = 0; A.forEach(v => { st += v[0]; sx += v[1]; sy += v[2]; }); st /= A.length; sx /= A.length; sy /= A.length; let tt = 0, tx = 0, ty = 0; A.forEach(v => { tt += (v[0] - st) * (v[0] - st); tx += (v[0] - st) * (v[1] - sx); ty += (v[0] - st) * (v[2] - sy); }); vo = [Math.max(-SK.vMax * s, Math.min(SK.vMax * s, tx / tt)), Math.max(-SK.vMax * s, Math.min(SK.vMax * s, ty / tt))]; const te = A[A.length - 1][0]; o0 = [sx + vo[0] * (te - st), sy + vo[1] * (te - st)]; }
+        const tE = ts[ks[ks.length - 1]], fr = ks.map(k => { const m = m0(k), g = ts[k] - tl; return { k, x: m[0] + o0[0] + vo[0] * g - c.x0, y: m[1] + o0[1] + vo[1] * g - c.y0, u: g / (tE - tl) }; });
+        fr.forEach((a, i) => { const b = fr[i + 1] || fr[i - 1], o = fr[i + 1] ? a : fr[i - 1], dk = Math.max(1, Math.abs((fr[i + 1] ? b.k : a.k) - o.k)), v = Math.hypot(b.x - a.x, b.y - a.y) / dk, lag = Math.max(2, Math.min(SK.far, Math.ceil(SK.mv * s / Math.max(v, 0.05)))); a.refs = []; a.sh = [];
+          [-(2 * lag + 1), -lag, lag, 2 * lag + 1].forEach(d => { let j = Math.max(0, Math.min(nT - 1, a.k + d)); while (j > 0 && j < nT - 1 && !f.Gc[j]) j += d > 0 ? -1 : 1; if (!f.Gc[j] || j === a.k) return; const X = a.x + c.x0, Y = a.y + c.y0, p0 = TJ.shaken(env.shk, a.k, X, Y), p1 = TJ.shaken(env.shk, j, X, Y); a.refs.push(j); a.sh.push([Math.round(p1[0] - p0[0]), Math.round(p1[1] - p0[1])]); }); if (new Set(a.refs).size < 3) a.refs = []; });
+        const gap = ts[ks[0]] - tl, R = Math.min(SK.rMax, Math.round(SK.r0 + SK.rGap * gap + SK.rSpan * (tE - ts[ks[0]]))) * s, pre = TJ.stackWin(f.Gc, W, Hc, fr, R, s, 1), o = pre && pre.pre ? TJ.stackWin(f.Gc, W, Hc, fr, R, s) : null; wins++;
+        if (!o || !o.ok || !o.pts.length) { ke += SK.n >> 1; if (ke >= nT - 1 || ts[ke] - tl > SK.gap) break; continue; }
+        o.pts.forEach(p => { const k = ks[p[0]], m = m0(k), P = [ts[k], p[1] + c.x0, p[2] + c.y0, p[3], 4]; add.push(P); hist.push([ts[k], P[1] - m[0], P[2] - m[1]]); ke = k; tl = ts[k]; }); }
+      if (add.length < SK.nMin) break;
+      const many = add.length >= CH.many && add[add.length - 1][0] - add[0][0] >= 0.3, f2 = Object.assign({}, f, { sure: 1, pts: f.pts.filter(p => p[0] <= tl0 + 1e-4).concat(add).sort((u, v) => u[0] - v[0]) }), q2 = phys(f2);
+      if (!(q2 && !q2.err && q2.found && q2.nin >= q.nin + 3 && q2.frac >= (many ? 0.9 : 0.75) && q2.rms <= Math.max((many ? CH.manyS : CH.rmsS) * S, CH.rms * q.rms))) { q.stack = { no: q2 && !q2.err ? [add.length, q2.nin, +q2.rms.toFixed(2), +q2.frac.toFixed(2)] : "err", wins, ms: Date.now() - t00 }; return q; }
+      const C2 = q2.curve, at2 = t => { const u = (t - q2.t0) / 0.01, i = Math.floor(u); if (i < 0 || i >= C2.length - 1) return null; const w = u - i; return [C2[i][1] + (C2[i + 1][1] - C2[i][1]) * w, C2[i][2] + (C2[i + 1][2] - C2[i][2]) * w]; }, ts2 = new Set(add.map(p => Math.round(p[0] * 1000))), dd = []; q2.pts.forEach((p, i) => { if (ts2.has(Math.round(p[0] * 1000))) { const m = at2(p[0]); dd.push(m && q2.inl[i] ? Math.hypot(p[1] - m[0], p[2] - m[1]) : 99); } }); dd.sort((u, v) => u - v);
+      const dm = dd.length ? dd[dd.length >> 1] : 99; if (dm > (many ? CH.manyS : CH.dAdd) * S) { q.stack = { no: ["d", add.length, +dm.toFixed(2)], wins, ms: Date.now() - t00 }; return q; }
+      q2.fol = q.fol; q2.chase = q.chase; f.pts = f2.pts; tot += add.length; q = q2; if (tl > ts[nT - 1] - 0.3) { f.more = 1; break; } }
+    q.stack = Object.assign(q.stack && q.stack.no ? { no: q.stack.no } : {}, { n: tot, wins, ms: Date.now() - t00 }, tot ? { from: +(from - q.t0).toFixed(2), to: +q.tlast.toFixed(2) } : {}); return q; };
   /* 剛出去那幾點常常是桿頭、手臂或壓縮留下的殘影：整條只有一部分配得上時，拿掉最前面一到三點再配，配得上的反而更多、誤差少四分之一以上才換（真的球等一下由 TJ.follow 照新的曲線往前找回來） */
   const trimFront = (f, q, ph) => { if (f.sure || !(q.frac < 0.85) || f.pts.length < 9) return q; let b = q, bp = null; for (let k = 1; k <= 3; k++) { const pts = f.pts.slice(k), z = ph(Object.assign({}, f, { pts })); if (z && !z.err && z.nin >= Math.max(8, b.nin) && z.rms <= 0.75 * q.rms && (b === q || z.nin > b.nin || z.rms < 0.75 * b.rms)) { b = z; bp = pts; } } if (bp) { f.pts = bp; b.trim = q.npts - b.npts; } return b; };
   const farPhys = TJ.farPhys = (f, env) => { const ph = g => TJ.physOf("far", g, env); let q = ph(f); if (q && !q.err) q = trimFront(f, q, ph); if (!q || q.err || !q.found) return q; let q1 = q;
     try { TJ.widen(f, env.G, env.ts, env.W, q); q1 = TJ.follow(f, q, env, ph); if (q1 !== q && TJ.widen(f, env.G, env.ts, env.W, q1)) q1 = TJ.follow(f, q1, env, ph); } catch (e) {}
     if (!TJ.noChase) try { q1 = TJ.chase(f, q1, env, ph); } catch (e) { q1.chase = { err: String(e && e.message || e).slice(0, 80) }; }
+    if (!TJ.noStack && TJ.stackWin) try { q1 = TJ.stack(f, q1, env, ph); } catch (e) { q1.stack = { err: String(e && e.message || e).slice(0, 80) }; }
     /* 照曲線追到第一段畫格的最後面、球還看得到：請外面把後面的畫格也解出來接著追 */ for (let i = q1.pts.length - 1; i >= 0; i--) if (q1.inl[i]) { if (q1.pts[i][0] > env.ts[env.ts.length - 1] - 0.3) f.more = 1; break; } return q1; };
   /* 不出離譜的數字（使用者 2026-12-15：能不能給別人用，關鍵是會不會出現太離譜的錯；差一兩成沒關係） */
   TJ.trust = (q, prior, S) => {
@@ -321,7 +349,7 @@
   /* 一桿的第一段（畫格到擊球後 1.5 秒）：找球座上的球和它離開的那一格 → 追球、配飛行模型。a 另外要 guess（骨架推的球位）、chip、aR（站姿那一格相對擊球的秒）。
      切球：姿勢抓的擊球時間會差到 1 秒，所以畫格多帶前面 2 秒，找到球離開的時間之後，ts 整個改成以那一刻為準（shift），太早的畫格丟掉。
      回傳 { r, go（要不要接著解後面的畫格）, shift, bad } */
-  TJ.shot1 = a => { TJ.noChase = !!a.noChase; TJ.noSeek = !!a.noSeek;
+  TJ.shot1 = a => { TJ.noChase = !!a.noChase; TJ.noSeek = !!a.noSeek; TJ.noStack = !!a.noStack;
     const G = a.G, ts = a.ts, t0 = Date.now(), out = { shift: 0 }; let tf = null;
     /* 切球：球可能比姿勢抓的擊球時間早 1 秒就打出去了（那時「站姿那一格」球已經不在），打完 1 秒多又撥下一顆過來。
        所以「之前」用最前面的畫格，「之後」從早到晚試幾個時間，第一個確認得到（那裡的對比真的消失）的就用 */
