@@ -187,7 +187,27 @@
     }
     return q;
   };
-  const farPhys = TJ.farPhys = (f, env) => { const ph = g => TJ.physOf("far", g, env), q = ph(f); if (!q || q.err || !q.found) return q; try { return TJ.follow(f, q, env, ph); } catch (e) { return q; } };
+  /* 沿曲線再往後追（2026-12-24）：TJ.follow 追到的最後一格之後，用 TJ.spot 一格一格找；球離開曲線也跟得上（找的中心＝曲線＋最近幾個點離曲線多遠，慢慢變），被東西擋住之後再出現也接得回來。
+     只收「連得起來」的：每一點前後 0.14 秒內要有兩個點和它離曲線差不多遠；最後面零星的幾點不要。加進去重配之後要更貼（rms 不能變大、加的點自己離新的線一兩個像素以內）才收，不然原封不動。 */
+  const CH = { z: 4.5, r: 6, rMax: 12, jump: 3, jumpV: 25, nb: 2, nbD: 2, nbV: 12, nMin: 5, rms: 1.3, rmsS: 1.2, dAdd: 1.5 };
+  TJ.chase = (f, q, env, phys) => {
+    if (!f || !f.Gc || !q || !q.found || q.launch || !q.curve) return q; const S = f.S || 1, s = S / 1.5, c = f.crop, W = c.w, Hc = c.h, C = q.curve, at = t => { const u = (t - q.t0) / 0.01, i = Math.floor(u); if (i < 0 || i >= C.length - 1) return null; const w = u - i; return [C[i][1] + (C[i + 1][1] - C[i][1]) * w, C[i][2] + (C[i + 1][2] - C[i][2]) * w]; };
+    const base = q.pts.filter((p, i) => q.inl[i]); if (base.length < 5) return q; const tl = base[base.length - 1][0], /* 背景只比前後第 2、3 格：比到更遠的格子（2–9 格、挑鏡頭沒動的）試過，追到的反而少——腳架上的畫面隔遠一點也有一點點位移 */ near = [-3, -2, 2, 3];
+    let off = [0, 0], vo = [0, 0], tp = null, miss = 0, hist = []; const out = [];
+    for (let k = 0; k < env.ts.length; k++) { const t = env.ts[k]; if (t <= tl + 1e-4 || !f.Gc[k]) continue; const m = at(t); if (!m) break; if (miss > 10) { off = [0, 0]; vo = [0, 0]; hist = []; } const dt = tp == null || hist.length < 2 ? 0 : t - tp, o = TJ.shaken(env.shk, k, m[0] + off[0] + vo[0] * dt, m[1] + off[1] + vo[1] * dt), m0 = TJ.shaken(env.shk, k, m[0], m[1]);
+      const e = TJ.spot(f.Gc, W, Hc, k, o[0] - c.x0, o[1] - c.y0, Math.min(CH.rMax, CH.r + miss) * s, near, s, CH.z); if (!e) { miss++; continue; } const cur = [e[0] + c.x0 - m0[0], e[1] + c.y0 - m0[1]];
+      if (hist.length) { const h = hist[hist.length - 1], g = t - h[0]; if (Math.hypot(cur[0] - h[1] - vo[0] * g, cur[1] - h[2] - vo[1] * g) > (CH.jump + CH.jumpV * g) * s) { miss++; continue; } }
+      hist.push([t, cur[0], cur[1]]); if (hist.length > 6) hist.shift(); miss = 0; tp = t; const n3 = hist.slice(-3); off = [n3.reduce((u, v) => u + v[1], 0) / n3.length, n3.reduce((u, v) => u + v[2], 0) / n3.length];
+      if (hist.length >= 4 && hist[hist.length - 1][0] - hist[0][0] > 0.08) { const A = hist.slice(0, 2), B = hist.slice(-2), g = (B[0][0] + B[1][0] - A[0][0] - A[1][0]) / 2; vo = [(B[0][1] + B[1][1] - A[0][1] - A[1][1]) / 2 / g, (B[0][2] + B[1][2] - A[0][2] - A[1][2]) / 2 / g]; }
+      out.push([t, e[0] + c.x0, e[1] + c.y0, e[2], 4, cur[0], cur[1]]); }
+    let keep = out.filter((p, i) => { let n = 0; for (let j = Math.max(0, i - 3); j <= Math.min(out.length - 1, i + 3); j++) { const u = out[j], g = Math.abs(u[0] - p[0]); if (j !== i && g < 0.14 && Math.hypot(u[5] - p[5], u[6] - p[6]) < (CH.nbD + CH.nbV * g) * s) n++; } return n >= CH.nb; });
+    for (;;) { let j = keep.length - 1; while (j > 0 && keep[j][0] - keep[j - 1][0] < 0.3) j--; if (j > 0 && keep.length - j < 4) keep = keep.slice(0, j); else break; }
+    q.chase = { tried: out.length, kept: keep.length }; /* 第一段畫格的最後面才又看到球（連得起來的三點以上）：請外面把後面的畫格也解出來再追一次 */ if (keep.length >= 3 && keep[keep.length - 1][0] > env.ts[env.ts.length - 1] - 0.3) f.more = 1; if (keep.length < CH.nMin) return q;
+    const add = keep.map(p => p.slice(0, 5)), f2 = Object.assign({}, f, { sure: 1, pts: f.pts.filter(p => p[0] <= tl + 1e-4).concat(add).sort((u, v) => u[0] - v[0]) }), q2 = phys(f2); if (!(q2 && !q2.err && q2.found && q2.nin >= q.nin + 3 && q2.frac >= 0.75 && q2.rms <= Math.max(CH.rmsS * S, CH.rms * q.rms))) { q.chase.no = q2 && !q2.err ? [q2.nin, +q2.rms.toFixed(2), +q2.frac.toFixed(2)] : "err"; return q; }
+    /* 加的點自己離新的線多遠（沒有晃動的座標比） */ const C2 = q2.curve, at2 = t => { const u = (t - q2.t0) / 0.01, i = Math.floor(u); if (i < 0 || i >= C2.length - 1) return null; const w = u - i; return [C2[i][1] + (C2[i + 1][1] - C2[i][1]) * w, C2[i][2] + (C2[i + 1][2] - C2[i][2]) * w]; }, ts2 = new Set(add.map(p => Math.round(p[0] * 1000))), dd = []; q2.pts.forEach((p, i) => { if (ts2.has(Math.round(p[0] * 1000))) { const m = at2(p[0]); dd.push(m && q2.inl[i] ? Math.hypot(p[1] - m[0], p[2] - m[1]) : 99); } }); dd.sort((u, v) => u - v);
+    const dm = dd.length ? dd[dd.length >> 1] : 99; q2.chase = { tried: out.length, kept: keep.length, d: +dm.toFixed(2), from: +(tl - q.t0).toFixed(2) }; if (dm > CH.dAdd * S) { q.chase.no = ["d", +dm.toFixed(2)]; return q; } q2.fol = q.fol; f.pts = f2.pts; return q2;
+  };
+  const farPhys = TJ.farPhys = (f, env) => { const ph = g => TJ.physOf("far", g, env), q = ph(f); if (!q || q.err || !q.found) return q; let q1 = q; try { q1 = TJ.follow(f, q, env, ph); } catch (e) {} if (TJ.noChase || f.sure) return q1; try { return TJ.chase(f, q1, env, ph); } catch (e) { q1.chase = { err: String(e && e.message || e).slice(0, 80) }; return q1; } };
   /* 不出離譜的數字（使用者 2026-12-15：能不能給別人用，關鍵是會不會出現太離譜的錯；差一兩成沒關係） */
   TJ.trust = (q, prior, S) => {
     q.trust = !q.vfix && q.sdV <= 0.1 * q.speed ? "meas" : "prior";
@@ -224,7 +244,7 @@
   /* 一桿的第一段（畫格到擊球後 1.5 秒）：找球座上的球和它離開的那一格 → 追球、配飛行模型。a 另外要 guess（骨架推的球位）、chip、aR（站姿那一格相對擊球的秒）。
      切球：姿勢抓的擊球時間會差到 1 秒，所以畫格多帶前面 2 秒，找到球離開的時間之後，ts 整個改成以那一刻為準（shift），太早的畫格丟掉。
      回傳 { r, go（要不要接著解後面的畫格）, shift, bad } */
-  TJ.shot1 = a => {
+  TJ.shot1 = a => { TJ.noChase = !!a.noChase;
     const G = a.G, ts = a.ts, t0 = Date.now(), out = { shift: 0 }; let tf = null;
     /* 切球：球可能比姿勢抓的擊球時間早 1 秒就打出去了（那時「站姿那一格」球已經不在），打完 1 秒多又撥下一顆過來。
        所以「之前」用最前面的畫格，「之後」從早到晚試幾個時間，第一個確認得到（那裡的對比真的消失）的就用 */
@@ -240,7 +260,7 @@
     else tf = TJ.teeFind(G, ts, a.W, a.H, a.guess, a.h, null, null); out.msTee = Date.now() - t0; if (!tf) { out.bad = "找不到球座上的球"; return out; }
     if (a.chip && tf.q) { const sh = ts[Math.max(0, tf.q.i0 - 1)]; if (Math.abs(sh) > 0.03) { for (let i = 0; i < ts.length; i++) ts[i] -= sh; (a.pose || []).forEach(q => { q.t -= sh; }); let k0 = 0; while (k0 < ts.length - 20 && ts[k0] < -0.62) k0++; if (k0) { G.splice(0, k0); ts.splice(0, k0); tf.q.i0 -= k0; } out.shift += sh; } }
     const r = out.r = TJ.run(Object.assign({}, a, { ball: tf.ball, teeQ: tf.q })); r.tee = tf; r.zoom = a.zoom;
-    out.go = !!(r.far && r.far.found && r.far.t1 > ts[ts.length - 1] - 0.3 && (!r.phys || r.phys.method === "far")); return out;
+    out.go = !!(r.far && r.far.found && (r.far.t1 > ts[ts.length - 1] - 0.3 || r.far.more) && (!r.phys || r.phys.method === "far")); return out;
   };
   /* 第二段：後面的畫格解出來之後，遠的那條接著追、重新配 */
   TJ.shot2 = (r, G, ts, W, H) => { if (!(r.far && r.far.found) || (r.phys && r.phys.hunt)) return r; const f = TJ.farFinish(r.far, G, ts, W, H), q = f.found && farPhys(f, { G, ts, W, H, zoom: r.zoom, ball: r.ball, geo: r.geo, sky: r.sky, hzK: r.hz && r.hz.k, prior: r.prior, pri: r.pri, shk0: r.shk }); if (q && !q.err && q.found) { TJ.trust(q, r.prior, f.S); const od = TJ.oddLine(q, r.prior); if (od) { r.odd = od; if (r.phys && !r.phys.launch) r.phys = null; r.cand = q; } else { r.phys = q; r.odd = ""; } } return r; };

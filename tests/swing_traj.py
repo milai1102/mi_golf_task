@@ -1,5 +1,5 @@
 """錄影頁「軌跡」的測試：開一段影片 → 進回看 → 每一桿按「軌跡」→ 印出結果、每一步花多久，截圖。
-用法：python3 tests/swing_traj.py 影片.mp4 [輸出資料夾] [--tilt auto|仰角,左右傾] [--cpu N] [--w 393] [--max 桿數] [--dark] [--auto] [--nowk] [--dbg] [--json 結果檔]（預設關掉背景先算、一桿一桿按；--auto：讓背景先算完再按；--nowk：不用 Worker；--dbg：結果檔多帶每一桿的輸入，給 scripts/traj/dump_web.py 倒成 node 可以重跑的畫格）
+用法：python3 tests/swing_traj.py 影片.mp4 [輸出資料夾] [--tilt auto|仰角,左右傾] [--cpu N] [--w 393] [--max 桿數] [--dark] [--auto] [--nowk] [--cfg JSON] [--dbg] [--json 結果檔]（預設關掉背景先算、一桿一桿按；--auto：讓背景先算完再按；--nowk：不用 Worker；--dbg：結果檔多帶每一桿的輸入，給 scripts/traj/dump_web.py 倒成 node 可以重跑的畫格）
 要先在 repo 根目錄開 python3 -m http.server 8765。影片用 data/swing/.acc/ 裡轉好的（headless Chromium 解不了 HEVC）。"""
 import asyncio, json, os, sys, time
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../scripts/ball_model"))
@@ -25,6 +25,7 @@ async def main():
         if "--cpu" in a: cdp = await pg.context.new_cdp_session(pg); await cdp.send("Emulation.setCPUThrottlingRate", {"rate": float(a[a.index("--cpu") + 1])})
         await pg.goto("http://localhost:%s/reports/swing.html" % os.environ.get("SWING_PORT", "8765")); await pg.evaluate("d=>{localStorage.setItem('__swing_delegate','CPU'); if(d[0]) localStorage.setItem('__tj_dbg','1'); if(d[1]) localStorage.setItem('__tj_noauto','1'); if(d[2]) localStorage.setItem('__tj_nowk','1')}", ["--dbg" in a, "--auto" not in a, "--nowk" in a]); tl = tilt_of(f, a[a.index("--tilt") + 1]) if "--tilt" in a else None
         if tl: await pg.evaluate("t=>localStorage.setItem('__swing_tilt',JSON.stringify(t))", tl); print("仰角", tl, flush=True)
+        if "--cfg" in a: await pg.evaluate("c=>localStorage.setItem('__swing_cfg',c)", a[a.index("--cfg") + 1])
         await pg.reload(); await pg.wait_for_timeout(300)
         await pg.set_input_files(".sw-wrap input[type=file]", f); await pg.locator(".sw-cf .sw-save").wait_for(timeout=60000); await pg.locator(".sw-cf .sw-save").click()
         for i in range(600):

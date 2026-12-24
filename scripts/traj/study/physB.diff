@@ -1,0 +1,63 @@
+diff --git a/src/web/swing/traj_phys.js b/src/web/swing/traj_phys.js
+index c5061cf..19cb44b 100644
+--- a/src/web/swing/traj_phys.js
++++ b/src/web/swing/traj_phys.js
+@@ -3,7 +3,7 @@
+    每一桿回傳初速、起飛角、方向、飛行距離、曲線，和「這個數字能不能信」（trust：meas 量到的／prior 靠球桿常態／none 不給距離）。 */
+ /* 包成一個函式放進 SWING.tjMods：網頁把這幾段的原始碼丟進 Worker 執行（算的時候畫面不會停住），node 測試照舊直接執行 */
+ (SWING.tjMods = SWING.tjMods || []).push(function () {
+-  const TJ = SWING.traj, G_ = 9.81, KL0 = 0.0045, kdOf = kl => 0.004 + 0.33 * kl, rad = d => d * Math.PI / 180, deg = r => r * 180 / Math.PI;
++  const TJ = SWING.traj, G_ = 9.81, KA = 0.0191, AER = [0.229, 0.3117, 0.5056, 0.4097, 0.0942], KL0 = 0.0055, rad = d => d * Math.PI / 180, deg = r => r * 180 / Math.PI;
+   /* 畫面裡的地平線：天空（亮、顏色淡，或偏藍）從上面往下到哪一列為止；取各欄裡偏低的（第 80 百分位）。找不到天空回傳 null。bg 是 RGBA */
+   TJ.skyline = (bg, W, H) => {
+     const k = 4, w = (W / k) | 0, h = (H / k) | 0, sky = new Uint8Array(w * h);
+@@ -35,14 +35,16 @@
+   TJ.outdoor = (H, hz, sky, gr) => { if (!hz || hz.how !== "tilt") return sky != null || gr != null; return (sky != null && hz.y - sky <= 0.12 * H && hz.y - sky >= -0.05 * H) || (gr != null && Math.abs(hz.y - gr) <= 0.05 * H); };
+   /* 相機：球在畫面上的位置（r.tee）、那裡一公尺幾像素（站姿高度 ÷1.55，再乘 exp(ks)：ks 由球自己的大小來，見 TJ.ballPx）、地平線在哪一列（r.sky，可以上下挪 dyh×畫面高） */
+   const cam = (r, dyh, ks) => { const H = r.H, W = r.W, f = 0.79 * H * (r.zoom && r.zoom < 1 ? 0.7 : 1), pxm = r.g.h / 1.55 * Math.exp(ks || 0), bx = r.tee[0], by = r.tee[1]; let yh = r.sky || H / 2; let ch = r.camHfix || Math.min(r.sky ? 2.0 : 1.6, Math.max(r.sky ? 0.4 : 0.7, (by - yh) / pxm)); yh = by - ch * pxm; yh += (dyh || 0) * H; ch = (by - yh) / pxm; return { f, pxm, Z0: f / pxm, cx: W / 2, yh, camH: ch, bx, by, X0: (bx - W / 2) / pxm, W, H }; };
+-  /* 飛行：回傳每 dt 一點的 t、x（右）、y（上）、z（前）；落地就停。kl＝升力係數（公尺⁻¹），阻力跟著它走（轉得越快阻力越大）：kd＝0.004＋0.33kl。
+-     2026-12-23 起 kl 0.0045、kd 0.0055（原本 0.003、0.0045）：照公開的 TrackMan 平均值（七號鐵 53.6 m/s、16.3° 飛 172 碼、最高 32 碼；挖起桿 45.6、24.2° 飛 136 碼）對過，
+-     距離幾乎一樣，但最高點原本只有一半多，畫出來的線在最高點附近一定偏掉。
+-     side＝旋轉軸往旁邊倒的角度（弧度，正＝往右彎）：同一個升力分成往上和往旁邊兩份，所以彎多少有物理上的限度；彎得多就飛得比較低、比較近（右曲球；原本是固定的橫向加速度） */
++  /* 飛行：回傳每 dt 一點的 t、x（右）、y（上）、z（前）；落地就停。
++     2026-12-24 起阻力、升力照「旋轉比」算（docs/2026-12/2026-12-24_軌跡再研究.md）：旋轉比 S＝球面的速度 ÷ 球速（rω/v），阻力係數 Cd＝0.229＋0.3117 S、升力係數 Cl＝0.5056 S^0.4097，
++     加速度＝KA×係數×v²（KA＝空氣密度×截面積÷2÷球重＝0.0191 公尺⁻¹），旋轉每秒慢 9%。五個數字是拿公開的 TrackMan 平均值（男、女職業各球桿 23 列的球速、起飛角、轉速 → 飛行距離、最高點、落地角）配的：
++     距離平均差 1.8%、最高點 5%、落地角 3.7°；原本的（阻力、升力只跟著一個係數走、和球速無關）距離 5%、最高點 16%、落地角 10°，鐵桿和挖起桿偏遠 8% 上下、落下來太平。
++     kl 這個參數現在是轉速：kl＝ω（弧度／秒）×10⁻⁵（0.0031＝每分鐘約 3000 轉、0.0068＝6500 轉）；名字留著是因為配的參數、除錯紀錄都叫它。
++     side＝旋轉軸往旁邊倒的角度（弧度，正＝往右彎）：同一個升力分成往上和往旁邊兩份，所以彎多少有物理上的限度；彎得多就飛得比較低、比較近（右曲球） */
+   const sim = (s, th, ph, kl, tmax, ground, side) => {
+-    const dt = 0.01, kd = kdOf(kl), cs = Math.cos(side || 0), sn = Math.sin(side || 0), n = Math.ceil(tmax / dt) + 3, T = new Float64Array(n), X = new Float64Array(n), Y = new Float64Array(n), Z = new Float64Array(n); let vx = s * Math.cos(th) * Math.sin(ph), vy = s * Math.sin(th), vz = s * Math.cos(th) * Math.cos(ph), x = 0, y = 0, z = 0, t = 0, m = 1;
++    const dt = 0.01, dc = Math.exp(-AER[4] * dt / 2), cs = Math.cos(side || 0), sn = Math.sin(side || 0), n = Math.ceil(tmax / dt) + 3, T = new Float64Array(n), X = new Float64Array(n), Y = new Float64Array(n), Z = new Float64Array(n); let vx = s * Math.cos(th) * Math.sin(ph), vy = s * Math.sin(th), vz = s * Math.cos(th) * Math.cos(ph), x = 0, y = 0, z = 0, t = 0, m = 1, rw = 2135 * kl;
+     while (t < tmax && m < n) {
+-      for (let q = 0; q < 2; q++) { const h = dt / 2, v = Math.sqrt(vx * vx + vy * vy + vz * vz) + 1e-9, hz = Math.sqrt(vx * vx + vz * vz) + 1e-9, up = kl * v * cs, sd = kl * v * v * sn / hz, ax = -kd * v * vx - up * vy * vx / hz + sd * vz, ay = -G_ - kd * v * vy + up * hz, az = -kd * v * vz - up * vy * vz / hz - sd * vx; vx += ax * h; vy += ay * h; vz += az * h; x += vx * h; y += vy * h; z += vz * h; }
++      for (let q = 0; q < 2; q++) { const h = dt / 2, v = Math.sqrt(vx * vx + vy * vy + vz * vz) + 1e-9, hz = Math.sqrt(vx * vx + vz * vz) + 1e-9, sr = Math.min(1.2, rw / v), kd = KA * (AER[0] + AER[1] * sr), kL = KA * AER[2] * Math.pow(sr, AER[3]), up = kL * v * cs, sd = kL * v * v * sn / hz, ax = -kd * v * vx - up * vy * vx / hz + sd * vz, ay = -G_ - kd * v * vy + up * hz, az = -kd * v * vz - up * vy * vz / hz - sd * vx; vx += ax * h; vy += ay * h; vz += az * h; x += vx * h; y += vy * h; z += vz * h; rw *= dc; }
+       t += dt; T[m] = t; X[m] = x; Y[m] = y; Z[m] = z; m++; if (ground && y < 0 && t > 0.05) break;
+     }
+     return { n: m, T, X, Y, Z };
+@@ -51,7 +53,7 @@
+   const projAt = (C, S, i) => { const Z = C.Z0 + S.Z[i]; return [C.cx + C.f * (C.X0 + S.X[i]) / Z, C.yh - C.f * (S.Y[i] - C.camH) / Z]; };
+   /* 球離兩腳中間多遠 ÷ 站姿高度 → 這種站姿通常的初速、起飛角（平均、標準差）。不是量到的 */
+   const interp = (x, xs, ys) => { if (x <= xs[0]) return ys[0]; for (let i = 1; i < xs.length; i++) if (x <= xs[i]) return ys[i - 1] + (ys[i] - ys[i - 1]) * (x - xs[i - 1]) / (xs[i] - xs[i - 1]); return ys[ys.length - 1]; };
+-  TJ.priorOf = (rho, P) => { P = P || { rho: [0.37, 0.42, 0.49, 0.61, 0.70], v: [38, 46, 54, 62, 64], th: [26, 20, 15, 12, 12], sv: 6, sth: 4.5 }; return rho < P.rho[0] ? { s: [11, 6], th: [22, 14], kind: "chip" } : { s: [interp(rho, P.rho, P.v), P.sv], th: [interp(rho, P.rho, P.th), P.sth], kl: interp(rho, [0.5, 0.61], [0.0048, 0.0038]) /* 鐵桿轉得快、一號木轉得慢 */, kind: "full" }; };
++  TJ.priorOf = (rho, P) => { P = P || { rho: [0.37, 0.42, 0.49, 0.61, 0.70], v: [38, 46, 54, 62, 64], th: [26, 20, 15, 12, 12], sv: 6, sth: 4.5 }; return rho < P.rho[0] ? { s: [11, 6], th: [22, 14], kind: "chip" } : { s: [interp(rho, P.rho, P.v), P.sv], th: [interp(rho, P.rho, P.th), P.sth], kl: interp(rho, [0.42, 0.49, 0.61], [0.0068, 0.0047, 0.0031]) /* 轉速（見 sim）：鐵桿每分鐘約 6500 轉、鐵木桿 4500、一號木 3000 */, kind: "full" }; };
+   /* 手持的相機會晃：用地平線附近那一條和擊球前的畫面比，算那一格整張畫面移了、轉了多少（縮小後由粗到細對位）。
+      打球的人就在那一條的中間、擊球後一直往目標轉：原本每個像素一樣重，人的動作被當成鏡頭在動，腳架上的影片也「修正」了 20–40 像素，
+      球的路線整條被扭歪（2026-12-23，這才是每一桿的線都差 5–20 像素的主因）。所以對位要認背景：亮度對不上的像素（人、球桿）自己失去份量，而且從「沒有動」開始試 */
+@@ -104,7 +106,7 @@
+      每一項都有「平常是多少、差多少算正常」，資料說得清楚的照資料，說不清楚的照平常的。資料的誤差用 log(1+r²)，跟丟、認錯的點自己會失去份量。
+      解法是 Levenberg–Marquardt（微分用差分），先用寬的容許誤差挑出配得上的點，再照實際的誤差（腳架上一兩個像素）收緊。
+      o：t0＝[平常, 標準差]（球哪一格離開是看得到的）、prior（球桿常態）、ks＝[平常, 標準差]（球的大小量的）、kl（升力的平常值） */
+-  /* 參數的順序：0 初速、1 起飛角、2 方向、3 離開的時間、4 側旋的傾角、5 升力、6 ks、7 地平線 */ const DX = [0.3, 0.004, 0.003, 0.002, 0.02, 0.0001, 0.01, 0.002], LO = [1.5, 0.02, -0.7, -9, -1.2, 0.0015, -0.6, -0.2], HI = [90, 1.25, 0.7, 9, 1.2, 0.009, 0.4, 0.2];
++  /* 參數的順序：0 初速、1 起飛角、2 方向、3 離開的時間、4 側旋的傾角、5 轉速（kl，見 sim）、6 ks、7 地平線 */ const DX = [0.3, 0.004, 0.003, 0.002, 0.02, 0.0001, 0.01, 0.002], LO = [1.5, 0.02, -0.7, -9, -1.2, 0.001, -0.6, -0.2], HI = [90, 1.25, 0.7, 9, 1.2, 0.013, 0.4, 0.2];
+   TJ.fitPhys = (r, pts, o) => {
+     const q = fit1(r, pts, o), p = o.prior; if (q.nin >= 0.85 * q.npts || o.t0[1] < 0.005) return q; let b = q;
+     /* 有一截配不上：可能是真的跟丟，也可能是先入為主的東西錯了——離開的時間（手拿著晃時會看錯）、球桿常態（手舉過肩的切球）。各放開一次再配，解釋得了多三成以上的點才換 */
+@@ -112,7 +114,7 @@
+     for (const z of L) { const w = fit1(r, pts, z); if (w.nin >= 1.3 * q.nin && w.nin > b.nin && w.rms <= Math.max(1.5 * q.rms, 3 * (r.S || 1))) { w.wide = 1; b = w; } } return b; };
+   const fit1 = (r, pts, o) => {
+     const S = r.S || 1, C = cam(r, 0, o.ks[0]), P = pts.map(p => [p[0], p[1], p[2]]), full = o.prior && o.prior.kind === "full";
+-    const mu = [o.prior ? o.prior.s[0] : 25, o.prior ? rad(o.prior.th[0]) : 0.4, 0, o.t0[0], 0, o.kl || (full ? KL0 : 0.0055) /* 慢的切球轉得相對快，升力大、每一桿差很多 */, o.ks[0], 0], sd = [o.prior ? o.prior.s[1] : 25, o.prior ? rad(o.prior.th[1]) : 0.4, 0.25, o.t0[1], full ? 0.45 : 0.3, full ? 0.0007 : 0.0013, o.ks[1], o.hz || 0.02], w0 = sd.map(v => 1 / (v * v)),
++    const mu = [o.prior ? o.prior.s[0] : 25, o.prior ? rad(o.prior.th[0]) : 0.4, 0, o.t0[0], 0, o.kl || (full ? KL0 : 0.0055) /* 慢的切球轉得相對快，升力大、每一桿差很多 */, o.ks[0], 0], sd = [o.prior ? o.prior.s[1] : 25, o.prior ? rad(o.prior.th[1]) : 0.4, 0.25, o.t0[1], full ? 0.45 : 0.3, 0.3 * (o.kl || (full ? KL0 : 0.0055)) /* 轉速每一桿差三成算平常 */, o.ks[1], o.hz || 0.02], w0 = sd.map(v => 1 / (v * v)),
+       /* 初速、起飛角的常態用厚尾的（t 分布，自由度 4）：手舉過肩的切球、打薄的球離常態四五個標準差，資料說得清楚就要讓它過去（2026-12-21 1406 兩桿 30–45 碼的切球） */ hv = j => j < 2 && !(o.prior && o.prior.tight), pen = (x, j) => { const z = w0[j] * (x[j] - mu[j]) * (x[j] - mu[j]); return hv(j) ? 4 * Math.log1p(z / 4) : z; }, pw = (x, j) => (hv(j) ? w0[j] / (1 + w0[j] * (x[j] - mu[j]) * (x[j] - mu[j]) / 4) : w0[j]);
+     const model = (x, Q) => { const Cc = cam(r, x[7], x[6]), t0 = x[3]; let tm = -1e9; for (const p of Q) if (p[0] > tm) tm = p[0]; const T = sim(x[0], x[1], x[2], x[5], Math.max(0.05, tm - t0 + 0.03), false, x[4]), out = new Float64Array(2 * Q.length); for (let k = 0; k < Q.length; k++) { const t = Math.max(0, Q[k][0] - t0) / 0.01, i = Math.min(T.n - 2, Math.floor(t)), u = Math.min(1, t - i), a = projAt(Cc, T, i), b = projAt(Cc, T, i + 1); out[2 * k] = a[0] + (b[0] - a[0]) * u; out[2 * k + 1] = a[1] + (b[1] - a[1]) * u; } return out; };
+     const cost = (x, Q, sg, m) => { m = m || model(x, Q); let s = 0; for (let k = 0; k < Q.length; k++) { const a = (m[2 * k] - Q[k][1]) / sg[k], b = (m[2 * k + 1] - Q[k][2]) / sg[k]; s += Math.log1p(a * a + b * b); } for (let j = 0; j < 8; j++) s += pen(x, j); return s; };

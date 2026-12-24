@@ -220,6 +220,22 @@
     if (xs.length >= 6) { const n = xs.length, mx = xs.reduce((s, v) => s + v, 0) / n, my = ys.reduce((s, v) => s + v, 0) / n; let cxx = 0, cyy = 0, cxy = 0; for (let i = 0; i < n; i++) { cxx += (xs[i] - mx) * (xs[i] - mx); cyy += (ys[i] - my) * (ys[i] - my); cxy += (xs[i] - mx) * (ys[i] - my); } cxx = cxx / (n - 1) + 0.08; cyy = cyy / (n - 1) + 0.08; cxy /= n - 1; const tr = cxx + cyy, dd = Math.sqrt(Math.max(0, (cxx - cyy) * (cxx - cyy) / 4 + cxy * cxy)); elong = Math.sqrt((tr / 2 + dd) / Math.max(1e-9, tr / 2 - dd)); }
     return [cx, cy, pk / noise, pk, big, ratio, elong];
   };
+  /* ── 沿曲線再往後追用的「這一格的球」（2026-12-24，docs/2026-12/2026-12-24_軌跡再研究.md）：(x,y) 附近 R 像素內，只有這一格才有的一小團 ──
+     背景＝前後最近十幾格（near＝離這一格幾格）每個像素的中位數；差值做帶通（小模糊減大模糊：樹在搖、雲在飄的一大片會被減掉）；雜訊＝這一塊的中位絕對差；
+     要夠明顯（zMin 倍雜訊）、是一小團（不是一條線、一大片）、四周一圈乾淨。回傳 [x, y, 幾倍雜訊]，沒有就 null。s＝畫面大小的倍數（1080×1920＝1） */
+  const SPK = {}, spotKer = s => SPK[s] || (SPK[s] = [gker(Math.max(0.6, s)), gker(3 * s)]);
+  TJ.spot = (G, W, H, k, x, y, R, near, s, zMin) => {
+    const M = Math.ceil(R + 8 * s), xi = Math.round(x), yi = Math.round(y); if (xi < M || yi < M || xi >= W - M || yi >= H - M) return null; const refs = refsOf(G, k, near), nr = refs.length; if (nr < 4) return null;
+    const w = 2 * M + 1, d0 = new Float32Array(w * w), tmp = new Float32Array(nr), f = G[k]; for (let yy = 0; yy < w; yy++) for (let xx = 0; xx < w; xx++) { const p = (yi - M + yy) * W + xi - M + xx; for (let q = 0; q < nr; q++) tmp[q] = refs[q][p]; d0[yy * w + xx] = f[p] - medSmall(tmp, nr); }
+    const ks = spotKer(s), a = blur(d0, w, w, ks[0]), b = blur(d0, w, w, ks[1]), d = new Float32Array(w * w); for (let i = 0; i < d.length; i++) d[i] = Math.abs(a[i] - b[i]);
+    /* 雜訊：帶通之後（還沒取絕對值）的中位絕對差 */ const sg = new Float32Array(w * w); for (let i = 0; i < sg.length; i++) sg[i] = a[i] - b[i]; const m0 = medArr(sg); for (let i = 0; i < sg.length; i++) sg[i] = Math.abs(sg[i] - m0); const sd = 1.4826 * medArr(sg) + 0.35;
+    let pk = 0, px = -1, py = -1; const R2 = R * R; for (let yy = 0; yy < w; yy++) for (let xx = 0; xx < w; xx++) { const dx = xx - M, dy = yy - M; if (dx * dx + dy * dy <= R2 && d[yy * w + xx] > pk) { pk = d[yy * w + xx]; px = xx; py = yy; } } if (px < 0 || pk < zMin * sd) return null;
+    /* 形狀：超過一半高的像素有幾個、拉得多長 */ const hw = Math.max(3, Math.round(5 * s)); let n = 0, sx = 0, sy = 0, sxx = 0, syy = 0, sxy = 0; for (let yy = Math.max(0, py - hw); yy <= Math.min(w - 1, py + hw); yy++) for (let xx = Math.max(0, px - hw); xx <= Math.min(w - 1, px + hw); xx++) if (d[yy * w + xx] > 0.5 * pk) { n++; sx += xx; sy += yy; sxx += xx * xx; syy += yy * yy; sxy += xx * yy; }
+    if (n > 22 * s * s) return null; if (n >= 5) { const mx = sx / n, my = sy / n, cxx = (sxx - n * mx * mx) / (n - 1) + 0.08, cyy = (syy - n * my * my) / (n - 1) + 0.08, cxy = (sxy - n * mx * my) / (n - 1), tr = cxx + cyy, dd = Math.sqrt(Math.max(0, (cxx - cyy) * (cxx - cyy) / 4 + cxy * cxy)); if (Math.sqrt((tr / 2 + dd) / Math.max(1e-9, tr / 2 - dd)) > 3.2) return null; }
+    /* 四周一圈（離 7–10 像素）不能也一樣亮：線、邊、一堆雜點 */ const ring = [], r0 = 49 * s * s, r1 = 100 * s * s; for (let yy = 0; yy < w; yy++) for (let xx = 0; xx < w; xx++) { const rr = (xx - px) * (xx - px) + (yy - py) * (yy - py); if (rr >= r0 && rr <= r1) ring.push(d[yy * w + xx]); } if (ring.length && pct(ring, 97) > 0.6 * pk) return null;
+    let sw = 0, cx = 0, cy = 0; for (let yy = Math.max(0, py - 2); yy <= Math.min(w - 1, py + 2); yy++) for (let xx = Math.max(0, px - 2); xx <= Math.min(w - 1, px + 2); xx++) { const v = Math.max(0, d[yy * w + xx] - 0.3 * pk); sw += v; cx += v * xx; cy += v * yy; }
+    return [xi - M + cx / sw, yi - M + cy / sw, pk / sd];
+  };
   /* 球相對背景有時亮有時暗（上升時被太陽照亮、下降時背光），兩種都看，取明顯的 */
   const patch = (G, pre, W, H, k, x, y, R, db) => { const a = patch1(G, pre, W, H, k, x, y, R, 1, db), b = patch1(G, pre, W, H, k, x, y, R, -1, db); return a && (!b || a[2] >= b[2]) ? a : b; };
   TJ.patch = patch;
