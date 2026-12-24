@@ -33,6 +33,7 @@ if __name__ == "__main__":
         r = find(path); print("==", path)
         if only != "log":
             mi = json.loads(r["MIsw"]) if "MIsw" in r else None
+            if mi and (mi.get("club") or mi.get("cnt")): print("球桿、次數：", mi.get("club"), mi.get("cnt"))
             if mi and mi.get("note"): print("備註：", mi["note"])   # 使用者在回看寫的（2026-12-21）
             print("MIsw:", json.dumps(mi, ensure_ascii=False, indent=1) if mi is not None else "沒有")
         if only != "json":

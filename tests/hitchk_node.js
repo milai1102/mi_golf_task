@@ -7,7 +7,7 @@ const SWING = { CFG: {} };
 eval(fs.readFileSync(path.join(__dirname, "../src/web/swing/hitchk.js"), "utf8"));
 const W = 200, H = 200, hb = 500, gx = 100, gy = 110;
 const frame = balls => { const g = new Uint8Array(W * H); for (let i = 0; i < g.length; i++) g[i] = 90 + ((i * 7919) % 11); for (const [bx, by] of balls) for (let y = by - 6; y <= by + 6; y++) for (let x = bx - 6; x <= bx + 6; x++) if (Math.hypot(x - bx, y - by) <= 5.5) g[y * W + x] = 230; return g; };
-const run = fn => { const F = [], ts = []; for (let t = 9.9; t <= 11.9; t += 1 / 15) { F.push(frame(fn(t))); ts.push(t); } return SWING.hitJudge(F, ts, W, H, gx, gy, hb, { addr: 10, feet: [30, 170], last: true }); };
+const run = fn => { const F = [], ts = []; for (let t = 9.9; t <= 11.9; t += 1 / 15) { F.push(frame(fn(t))); ts.push(t); } return SWING.hitJudge(F, ts, W, H, gx, gy, hb, { addr: 10, feet: [-40, 170], last: true }); };
 let bad = 0; const ok = (name, got, want) => { const pass = got === want; if (!pass) bad++; console.log((pass ? "OK  " : "NG  ") + name + "：" + got); };
 ok("打走", run(t => (t < 10.6 ? [[105, 112]] : [])).ok, true);
 ok("一直在（晃桿）", run(() => [[105, 112]]).ok, false);
@@ -16,13 +16,17 @@ ok("被擋一下又出現", run(t => (t > 10.6 && t < 10.9 ? [] : [[105, 112]]))
 ok("沒有球", run(() => []).ok, false);
 ok("站姿一開始就不見（站姿 0.03 秒）", run(t => (t < 10.03 ? [[105, 112]] : [])).ok, false);
 { const F = [], ts = []; for (let t = 9.9; t <= 11.9; t += 1 / 15) { const g = frame([[105, 112], [150, 112]]); if (t < 10.6) for (let y = 128; y <= 132; y++) for (let x = 118; x <= 122; x++) g[y * W + x] = 140; F.push(g); ts.push(t); }
-  ok("切球：暗的小點不見、亮的球都在 → 不算", SWING.hitJudge(F, ts, W, H, gx, gy, hb, { addr: 10, feet: [30, 170], last: true }).ok, false); }
+  ok("切球：暗的小點不見、亮的球都在 → 不算", SWING.hitJudge(F, ts, W, H, gx, gy, hb, { addr: 10, feet: [-40, 170], last: true }).ok, false); }
 { const F = [], ts = []; for (let t = 9.9; t <= 11.9; t += 1 / 15) { F.push(frame(t < 10.6 ? [[105, 112], [150, 120]] : [[150, 120]])); ts.push(t); }
   const rF = SWING.hitJudge(F, ts, W, H, gx, gy, hb, { addr: 10, feet: [30, 900], last: true, full: true, hit: 10.6 }); ok("全揮桿：球堆最亮的一直在，但腳前的球在擊球時不見 → 打到", rF.ok, true); }
 { const F = [], ts = []; for (let t = 9.9; t <= 11.9; t += 1 / 15) { F.push(frame([[105, 112]])); ts.push(t); } const r = SWING.hitJudge(F, ts, W, H, gx, gy, hb, { addr: 10, feet: [30, 900], last: true, full: true, hit: 10.6 }); ok("全揮桿：腳前很亮的球一直在 → 確定空揮（sure）", r.sure, 1); }
 { const F = [], ts = []; for (let t = 9.9; t <= 11.9; t += 1 / 15) { const g = frame([[105, 112]]); if (t < 10.6) for (let y = 126; y <= 134; y++) for (let x = 116; x <= 124; x++) g[y * W + x] = 140; F.push(g); ts.push(t); } const r = SWING.hitJudge(F, ts, W, H, gx, gy, hb, { addr: 10, feet: [30, 900], last: true, full: true, hit: 10.6 }); ok("全揮桿：亮的一直在、暗的在擊球時不見 → 不確定", !!r.sure, false); }
 { const F = [], ts = []; for (let t = 9.9; t <= 12.5; t += 1 / 15) { F.push(frame(t < 11.5 ? [[105, 112]] : [])); ts.push(t); } const r = SWING.hitJudge(F, ts, W, H, gx, gy, hb, { addr: 10, feet: [30, 900], last: true, full: true, hit: 10.6 }); ok("全揮桿：擊球 0.9 秒後才不見（走過去擋住）→ 確定空揮", r.sure, 1); }
-ok("切球：擊球 1 秒以後才不見（撥球）", SWING.hitJudge(...(() => { const F = [], ts = []; for (let t = 9.9; t <= 12.5; t += 1 / 15) { F.push(frame(t < 11.4 ? [[105, 112]] : [])); ts.push(t); } return [F, ts]; })(), W, H, gx, gy, hb, { addr: 10, feet: [30, 170], last: true, hit: 10.2 }).ok, false);
+ok("切球：擊球 1 秒以後才不見（撥球）", SWING.hitJudge(...(() => { const F = [], ts = []; for (let t = 9.9; t <= 12.5; t += 1 / 15) { F.push(frame(t < 11.4 ? [[105, 112]] : [])); ts.push(t); } return [F, ts]; })(), W, H, gx, gy, hb, { addr: 10, feet: [-40, 170], last: true, hit: 10.2 }).ok, false);
+/* 白鞋頭（2026-12-24 17:53）：球被桿頭擋住，站姿時只看到兩腳旁邊的白鞋，抬腳就「不見」→ 不算；真的球離兩腳中間至少 0.3 個站姿高度 */
+ok("切球：兩腳旁邊的白鞋頭動了 → 不算", (() => { const F = [], ts = []; for (let t = 9.9; t <= 11.9; t += 1 / 15) { F.push(frame(t < 10.6 ? [[90, 112]] : [])); ts.push(t); } return SWING.hitJudge(F, ts, W, H, gx, gy, hb, { addr: 10, feet: [30, 140], last: true }).ok; })(), false);
+/* 橘色的球：切球的灰階紅色也算，和草地差得比較多；全揮桿照舊只看亮度 */
+{ const px = [240, 90, 60, 100, 120, 70], a = SWING.ballGray(px, 2, 3, 1), b = SWING.ballGray(px, 2, 3, 0); ok("橘球：切球看紅色差很多", a[0] - a[1] > 100, true); ok("橘球：全揮桿照舊看亮度", b[0] - b[1] < 30, true); }
 /* 先空揮再打：兩桿切球（空揮 10.0、真的 10.6），兩桿看到的都是 10.6 球不見 → 只留一桿、擊球在 10.6 */
 (async () => { const mk = (hit, top) => ({ chip: true, t0: hit - 1.8, t1: hit + 1.8, keys: { addr: hit - 0.7, take: hit - 0.5, top, hit, fin: hit + 0.4 } }), A = mk(10.0, 9.8), B = mk(10.62, 10.4), D = { swings: [A, B], rejected: [] };
   const P = await SWING.hitPost(D, S => ({ ok: true, td: 10.6 }), { dur: 30 });
@@ -33,7 +37,7 @@ ok("切球：擊球 1 秒以後才不見（撥球）", SWING.hitJudge(...(() => 
   const D4 = { swings: [mf(7), mf(14), mf(21)], rejected: [] }; await SWING.hitPost(D4, S => S.keys.hit === 14 ? { ok: true, td: 14, at } : { ok: false, why: "一直在", stay: 1, sure: S.keys.hit === 7 ? 1 : 0, c: S.keys.hit === 7 ? 72 : 45, at }, { dur: 25 }); ok("確定空揮拿掉、打到的留著、後面沒有確認的不確定那一桿留著", D4.swings.map(S => S.keys.hit).join(","), "14,21");
   const D5 = { swings: [mf(7), mf(50)], rejected: [] }; await SWING.hitPost(D5, S => ({ ok: false, why: "一直在", stay: 1, sure: 0, c: 50, at }), { dur: 60 }); ok("不確定的空揮、後面沒有打到的 → 都留著", D5.swings.length, 2);
   /* 墊子上不會動的亮點（2026-12-22，1658 第 1 桿）：亮點 a（51）、球 b（33，擊球時不見）；後面那一桿打到球之後亮點還在 → 第 1 桿是打到、留著。亮點換成腳前真的球（後面那一桿它才不見）→ 還是空揮 */
-  const T6 = (x, y, c, why) => ({ x, y, c, why, s: [] }), box = [100, 100, 400, 400], e6 = second => ({ D: { swings: [mf(20), mf(45)], rejected: [] }, jg: S => S.keys.hit === 20 ? { ok: false, why: "一直在", stay: 1, sure: 0, c: 51, hb: 700, box, at, tries: [T6(288, 236, 51, "一直在"), T6(350, 279, 33, "ok")] } : { ok: true, td: 45, c: 44, hb: 700, box: [103, 100, 400, 400], at, tries: second } });
+  const T6 = (x, y, c, why) => ({ x, y, c, why, s: [] }), box = [100, 100, 400, 400], e6 = second => ({ D: { swings: [mf(20), mf(45)], rejected: [] }, jg: S => S.keys.hit === 20 ? { ok: false, why: "一直在", stay: 1, sure: 0, c: 66, hb: 700, box, at, tries: [T6(288, 236, 66, "一直在"), T6(350, 279, 33, "ok")] } : { ok: true, td: 45, c: 44, hb: 700, box: [103, 100, 400, 400], at, tries: second } });
   const D6 = e6([T6(285, 237, 50, "一直在"), T6(340, 280, 44, "ok")]); await SWING.hitPost(D6.D, D6.jg, { dur: 60 }); ok("墊子上的亮點比球亮、打完還在 → 第 1 桿留著", D6.D.swings.length, 2);
   const D7 = e6([T6(285, 237, 50, "ok")]); await SWING.hitPost(D7.D, D7.jg, { dur: 60 }); ok("亮的那一顆後面那一桿才被打走（真的空揮）→ 拿掉", D7.D.swings.length, 1);
   const D8 = e6([T6(320, 300, 50, "一直在"), T6(340, 280, 44, "ok")]); await SWING.hitPost(D8.D, D8.jg, { dur: 60 }); ok("後面那一桿的亮點不在同一個位置 → 照舊拿掉", D8.D.swings.length, 1);
