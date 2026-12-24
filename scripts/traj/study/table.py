@@ -3,7 +3,7 @@
 離譜＝寫了距離（trust 不是 none）而且明顯不可能：切球超過 60 碼、鐵桿超過 180 碼、一號木不到 100 碼、鐵木桿不到 90 碼。
 桿數照答案 data/swing/truth/counts.json（沒切出來的桿也算在分母裡；切多了的不算）。"""
 import json, sys, os, glob, re, collections
-a = [x for x in sys.argv[1:] if not x.startswith("--")]; md = "--md" in sys.argv
+WEB = sys.argv[sys.argv.index("--web") + 1] if "--web" in sys.argv else None; a = [x for x in sys.argv[1:] if not x.startswith("--") and x != WEB]; md = "--md" in sys.argv
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "data", "swing")
 CL = ["室內切球", "練習場切球", "鐵桿", "一號木", "鐵木桿", "空揮"]
 def klass(c, n):
@@ -43,8 +43,8 @@ if len(a) > 1:
         if not x or not y: print("  只有一邊", n); continue
         if x["line"] != y["line"]: print("  %s %s：%s → %s" % (x["k"], n[-24:], ("%.0f 碼 %s" % (x["yd"], x["trust"])) if x["line"] else "沒有線(" + str(x["why"]) + ")", ("%.0f 碼 %s n%d %.2f秒 %s" % (y["yd"], y["trust"], y["n"], y["seen"], y["method"])) if y["line"] else "沒有線(" + str(y["why"]) + ")"))
         elif x["line"] and abs(y["yd"] / max(1, x["yd"]) - 1) > 0.1: print("  %s %s：%.0f → %.0f 碼（%s→%s，n %d→%d，看得到 %.2f→%.2f 秒）" % (x["k"], n[-24:], x["yd"], y["yd"], x["trust"], y["trust"], x["n"], y["n"], x["seen"], y["seen"]))
-if "--web" in sys.argv:
-    wd = sys.argv[sys.argv.index("--web") + 1]; same = diff = 0; print("\n離線和網頁比：")
+if WEB:
+    wd = WEB; same = diff = 0; print("\n離線和網頁比：")
     for f in sorted(glob.glob(os.path.join(wd, "*.json"))):
         j = json.load(open(f)); base = os.path.basename(j["file"])[:-4]
         for i, s in enumerate(j.get("shots", [])):
