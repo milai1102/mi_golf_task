@@ -21,7 +21,7 @@ def bbox(samples, k):
 byv = {}
 for s in K:
     if s["kept"]: byv.setdefault((s["club"], s["video"]), []).append(s)
-vids = sorted(byv)[part::parts]
+vids = [v for v in sorted(byv) if os.environ.get("ONLY", "") in v[1]][part::parts]
 for club, video in vids:
     src = rawp(club, video); ev = json.load(open(f"{EV}/{club}__{os.path.splitext(video)[0]}.json")); cap = cv2.VideoCapture(src)
     for s in byv[(club, video)]:

@@ -9,7 +9,9 @@ M = vision.PoseLandmarker.create_from_options(vision.PoseLandmarkerOptions(base_
 for f in pk.files(sys.argv[1])[part::parts]:
     o = f"{OUT}/{os.path.basename(f)}"
     if os.path.exists(o): continue
-    D = pk.load(f); K = pk.refine(D); name = D["f"][:-4]; club, rest = name.split("__", 1); video = rest.rsplit("__", 1)[0]; cap = cv2.VideoCapture(rawp(club, video)); bx = np.load(f)["box"]; res = {}
+    try: D = pk.load(f)
+    except Exception: continue
+    K = pk.refine(D); name = D["f"][:-4]; club, rest = name.split("__", 1); video = rest.rsplit("__", 1)[0]; cap = cv2.VideoCapture(rawp(club, video)); bx = np.load(f)["box"]; res = {}
     for nm, tt in (("addr", K["take"] - 0.3), ("top", K["top"]), ("mid", (K["top"] + K["hit"]) / 2), ("hit", K["hit"])):
         i = pk.ix(D, tt); fr = frame(cap, D["t"][i])
         if fr is None: continue

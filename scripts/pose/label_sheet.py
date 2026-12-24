@@ -8,12 +8,18 @@ R = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 def rawp(club, video):
     d = f"{R}/data/swing/{club}/raw"; m = [x for x in os.listdir(d) if os.path.splitext(x)[0].lower() == os.path.splitext(video)[0].lower()]; return f"{d}/{m[0]}" if m else None
 def frame(cap, t):
-    cap.set(cv2.CAP_PROP_POS_MSEC, t * 1000 - 1); ok, f = cap.read(); return f if ok else None
+    """要哪一格就拿到哪一格：OpenCV 跳格會早一兩格，所以跳到前面一點、往後一格一格讀到那個時間"""
+    cap.set(cv2.CAP_PROP_POS_MSEC, max(0, t - 0.2) * 1000)
+    for _ in range(40):
+        rep = cap.get(cv2.CAP_PROP_POS_MSEC); ok, f = cap.read()
+        if not ok: return None
+        if rep >= t * 1000 - 8: return f
+    return None
 BONES = [(11, 12), (11, 13), (13, 15), (12, 14), (14, 16), (11, 23), (12, 24), (23, 24), (23, 25), (25, 27), (24, 26), (26, 28), (27, 31), (28, 32)]
 if __name__ == "__main__":
-    FS = pk.files(sys.argv[1]); OUT = sys.argv[2]; N = int(sys.argv[3]); random.seed(int(sys.argv[4]) if len(sys.argv) > 4 else 7); os.makedirs(OUT, exist_ok=True); pick = []
+    FS = pk.files(sys.argv[1]); OUT = sys.argv[2]; EXC = [l.strip() for l in open(os.environ["EXCLUDE"]) if l.strip()] if os.environ.get("EXCLUDE") else [];   N = int(sys.argv[3]); random.seed(int(sys.argv[4]) if len(sys.argv) > 4 else 7); os.makedirs(OUT, exist_ok=True); pick = []
     for club in ("driver", "hybrid", "iron", "chip"):
-        A = [f for f in FS if os.path.basename(f).startswith(club + "__")]; random.shuffle(A); seen = set()
+        A = [f for f in FS if os.path.basename(f).startswith(club + "__") and not any(x in f for x in EXC)]; random.shuffle(A); seen = set()
         for f in A:
             v = os.path.basename(f).rsplit("__", 1)[0]
             if v in seen: continue

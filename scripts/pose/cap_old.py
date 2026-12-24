@@ -8,7 +8,7 @@ async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(channel="chrome", args=["--autoplay-policy=no-user-gesture-required"]); ctx = await b.new_context(viewport={"width": W, "height": H}, device_scale_factor=3 if W < 700 else 1.5, color_scheme=TH)
         pg = await ctx.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)[:300])); sh = lambda n: pg.screenshot(path=f"{O}/{n}.png")
-        await pg.goto(BASE + "swing.html"); await pg.evaluate("t=>{localStorage.setItem('__swing_delegate','CPU');localStorage.setItem('mi-theme',t);localStorage.setItem('mi-lab-pose','1')}", TH); await pg.reload(); await pg.wait_for_timeout(900)
+        await pg.goto(BASE + "swing.html"); await pg.evaluate("t=>{localStorage.setItem('__swing_delegate','CPU');localStorage.setItem('mi-theme',t);localStorage.setItem('mi-lab-pose','1');localStorage.setItem('__swing_oldpose','1')}", TH); await pg.reload(); await pg.wait_for_timeout(900)
         await pg.locator(".sw-plib").click(); await pg.wait_for_timeout(500); await pg.set_input_files(".sw-impin", [V]); await pg.locator(".sw-lcard:not(.sw-limp)").wait_for(timeout=180000)
         for i in range(900):
             L = await pg.evaluate("async()=>(await window.__swing.lib.list()).map(m=>m.chk)")
