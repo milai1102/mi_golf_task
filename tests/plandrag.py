@@ -68,7 +68,7 @@ async def main():
             pv = g.locator(".cad-nb").first
             if await pv.is_disabled(): break
             await pv.click(); await g.wait_for_timeout(250)
-        await g.wait_for_timeout(500); check("第 1 洞還是自己拖的", await g.evaluate(BR) == r1, await g.evaluate(BR)); await g.click(".cad-add"); await g.wait_for_timeout(300); check("「回到建議」先問", "回到系統的建議" in await g.evaluate(MSGT) and len(await g.evaluate(ST)) == 1); await g.locator(".cad-msg .cad-undo:not(.ok)").click(); await g.wait_for_timeout(300); check("取消：還在", len(await g.evaluate(ST)) == 1)
+        await g.wait_for_timeout(500); check("第 1 洞還是自己拖的", await g.evaluate(BR) == r1, await g.evaluate(BR)); await g.click(".cad-add"); await g.wait_for_timeout(300); check("「回到建議」先問", "回到系統的建議" in (await g.inner_text(".ask-card")).replace("\u200b", "") and len(await g.evaluate(ST)) == 1); await g.locator(".ask-no").click(); await g.wait_for_timeout(300); check("取消：還在", len(await g.evaluate(ST)) == 1)
         # 上場記錄：第一桿之前看到自己拖的
         tee = await g.evaluate("()=>null"); keep = await g.evaluate("()=>localStorage['mi-caddie-view']")
         await g.click(".cad-mode"); await g.wait_for_timeout(500); await g.click(".ch-live"); await g.wait_for_timeout(900)

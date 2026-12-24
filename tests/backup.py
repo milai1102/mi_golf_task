@@ -2,7 +2,7 @@
 # ①匯出：關於頁「匯出備份」得到一個 JSON 檔，包了該包的鍵、沒包不該包的；記下上次備份；②清空後匯入：每一個鍵都和原本一樣；
 # ③合併：手機上有第 3 場、檔案有第 1、2 場 → 三場都在；同一場兩邊都有，新的為準；④壞檔、別的檔：寫原因、什麼都不動；
 # ⑤提醒：超過 7 天而且有新紀錄才在成績、關於頁跳；「之後再說」隔 3 天；備份後沒有新紀錄不跳；桿弟頁不跳；
-# ⑥桿弟：記完這一場最後一洞的成績問一次「要備份今天的紀錄嗎？」，其他洞、預覽不問。
+# ⑥桿弟：記完這一場最後一洞的成績問一次「備份今天的紀錄？」，其他洞、預覽不問。
 # 用法：BK_URL=http://127.0.0.1:PORT/reports tests/backup.py [dark|light] [寬度]　截圖在 /tmp/golf_tests/bk_*
 import asyncio, json, sys, os, datetime
 from playwright.async_api import async_playwright
@@ -143,13 +143,13 @@ async def main():
             for row, v in ((0, "4"), (1, "2"), (2, "3")):
                 await pg.locator(".cad-sheet .nums").nth(row).locator("button", has_text=v).first.click(); await pg.wait_for_timeout(150)
             await pg.locator(".cad-sheet .finbar .ok").click(); await pg.wait_for_timeout(3500)
-            return await pg.evaluate("()=>[...document.querySelectorAll('.cad-msg')].some(e=>/要備份(今天|這一場)的紀錄嗎/.test(e.textContent))")
+            return await pg.evaluate("()=>[...document.querySelectorAll('.ask-card')].some(e=>/備份(今天|這一場)的紀錄/.test(e.textContent.replace(/\\u200b/g,'')))")
         print("   楊梅", nh, "洞，區數", nl)
         check("桿弟：記完第 1 洞不問", not await score(0, "post"))
         asked = await score(nh - 1, "post"); await pg.screenshot(path=O + "05caddie_ask.png")
         check(f"桿弟補登：記完最後一洞（第 {nh} 洞）問要不要備份", asked)
         if asked:
-            async with pg.expect_download() as dl: await pg.locator(".cad-msg button.askb.ok").click()
+            async with pg.expect_download() as dl: await pg.locator(".ask-ok").click()
             F2 = json.loads(open(await (await dl.value).path(), encoding="utf-8").read())
             check("桿弟：按「備份」存出檔案（reason＝caddie）", F2.get("reason") == "caddie" and "mi-caddie-post" in F2["keys"], F2.get("reason"))
         await pg.evaluate("()=>localStorage.clear()"); await pg.goto(BASE + "/index.html"); await pg.goto(BASE + "/caddie.html"); await pg.wait_for_timeout(1500)

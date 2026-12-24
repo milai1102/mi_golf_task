@@ -58,7 +58,7 @@ FAKE = r"""(() => { if (window.__fk) return; window.__fk = 1; const R = Date, LS
     getCurrentPosition(f, er, o) { const q = R.now(), t = () => { const g = mk(); if (g) f(g); else if (R.now() - q > ((o && o.timeout) || 1e9)) er && er(TO); else setTimeout(t, 200); }; setTimeout(t, 150); } };
   Object.defineProperty(navigator, 'geolocation', { value: geo, configurable: true }); })();"""
 SEE = """()=>{const vis=e=>e&&e.getClientRects().length&&!e.hidden,t=s=>{const e=document.querySelector(s);return vis(e)?e.innerText.replace(/\\s+/g,''):''};let sel=null,td=null;try{sel=JSON.parse(localStorage['mi-caddie']);td=JSON.parse(localStorage['mi-caddie-today']||'null')}catch(e){}
-  return {home:!!document.querySelector('.cad-home'),mode:t('.cad-mode').replace('▾',''),course:t('.cad-course'),hole:t('.cad-hole .hn b'),add:t('.cad-add'),fin:t('.cad-finb'),gps:t('.cad-here'),msg:t('.cad-msg'),sheet:!!document.querySelector('.cad-sheet:not([hidden]) .box'),seg:[...document.querySelectorAll('.cad-seg button')].map(b=>(b.classList.contains('on')?'*':'')+b.textContent),sel,td}}"""
+  return {home:!!document.querySelector('.cad-home'),mode:t('.cad-mode').replace('▾',''),course:t('.cad-course'),hole:t('.cad-hole .hn b'),add:t('.cad-add'),fin:t('.cad-finb'),gps:t('.cad-here'),msg:t('.ask-card')||t('.cad-msg'),sheet:!!document.querySelector('.cad-sheet:not([hidden]) .box'),seg:[...document.querySelectorAll('.cad-seg button')].map(b=>(b.classList.contains('on')?'*':'')+b.textContent),sel,td}}"""
 
 class Round:
     def __init__(self, b): self.b = b; self.pg = None; self.er = []; self.M = {}; self.D0 = None; self.size = []; self.j = 0; self.hi = 0; self.li = 0; self.other = {}; self.taps = 0
@@ -160,11 +160,11 @@ class Round:
             s = (await self.store())["holes"][k]["s"]; new = [z for z in s if z["t"] not in [q["t"] for q in m["s"]]]
             check(f"幾 ON 比記的桿多 {est}：補上 {est} 桿估計的", len(new) == est and all(z.get("est") for z in new), new)
             old = {q["t"]: q for q in m["s"]}; m["s"] = [old.get(z["t"]) or {"t": z["t"], "c": z["c"], "k": "est", "ll": None} for z in s]
-        if (await self.see())["msg"].startswith("要備份今天的紀錄嗎"): self.other["bk"] = self.n; await self.pg.locator(".cad-msg .askb:not(.ok)").click()
+        if (await self.see())["msg"].startswith("備份今天的紀錄"): self.other["bk"] = self.n; await self.pg.locator(".ask-no").click()
     async def nxt(self, ask=None):
         await self.pg.locator(".cad-nb.nx").first.click(); await self.wait(350); s = await self.see()
         if ask:
-            check("沒記成績就按下一洞：先問", "成績還沒記" in s["msg"], s); await self.shot(f"h{self.n + 1}_ask"); await self.pg.locator(".cad-msg .askb", has_text=ask).click(); await self.wait(400)
+            check("沒記成績就按下一洞：先問", "成績還沒記" in s["msg"], s); await self.shot(f"h{self.n + 1}_ask"); await self.pg.locator(".ask-card button", has_text=ask).click(); await self.wait(400)
         else: check("按下一洞：沒有多問", "成績還沒記" not in s["msg"], s, quiet=True)
         self.n += 1; self.li = self.lis[self.n]
     # ---- 離開桿弟再回來 ----
@@ -325,8 +325,8 @@ class Round:
     # 11：多按一次＋記到、刪掉（先問）
     async def h11(self, H, P, pin):
         await self.plus(); await self.walk(P[1], 2.5); await self.plus(); await self.verify("第 2 桿"); await self.walk(off_m(P[1], 14, 10), .5); await self.plus(); await self.verify("多按的第 3 桿")
-        await self.pg.locator(".hud.br .r.done[data-n='3']").click(); await self.wait(300); await self.pg.locator(".acts3 .dl").click(); await self.wait(200); t = await self.pg.locator(".acts3").inner_text(); check("刪一桿先問", "刪除第 3 桿？" in t.replace("\n", ""), t); await self.verify("還沒確認刪", False); await self.shot("del")
-        await self.pg.locator(".acts3 .dl.sure").click(); await self.wait(400); self.M[self.key()]["s"].pop(2); await self.verify("刪掉第 3 桿"); await self.swing(); await self.verify("刪掉之後切走再回來")
+        await self.pg.locator(".hud.br .r.done[data-n='3']").click(); await self.wait(300); await self.pg.locator(".acts3 .dl").click(); await self.wait(200); t = await self.pg.locator(".ask-card").inner_text(); check("刪一桿先問", "刪除第 3 桿？" in t.replace("\n", ""), t); await self.verify("還沒確認刪", False); await self.shot("del")
+        await self.pg.locator(".ask-ok.del").click(); await self.wait(400); self.M[self.key()]["s"].pop(2); await self.verify("刪掉第 3 桿"); await self.swing(); await self.verify("刪掉之後切走再回來")
         for i, q in enumerate(P[2:]): await self.walk(q, 2.5); await self.plus(); await self.verify(f"第 {i + 3} 桿")
         await self.walk(pin, 2); await self.score(self.on(), 2, 6); await self.verify("記成績"); await self.go_next()
     # 12：第 2 桿定位偏了 80 公尺（照手機給的記，別的桿不能動）
@@ -367,7 +367,7 @@ class Round:
         await self.plus(hz="O1"); await self.verify("第 1 桿 OB"); await self.walk(off_m(P[0], 8, 6), .5); await self.plus(); await self.verify("重打"); await self.swing(); await self.verify("OB 之後切走再回來")
         for i, q in enumerate(P[1:]): await self.walk(q, 2.5); await self.plus(); await self.verify(f"第 {i + 3} 桿")
         await self.walk(pin, 2); await self.score(self.on(), 2, 6); await self.verify("記成績"); await self.wait(2800); s = await self.see(); check("最後一洞記完：問要不要備份", self.other.get("bk") == 17 or "備份" in s["msg"], s); await self.shot("last")
-        if "備份" in (await self.see())["msg"]: await self.pg.locator(".cad-msg .askb:not(.ok)").click()
+        if "備份" in (await self.see())["msg"]: await self.pg.locator(".ask-no").click()
         await self.verify("整場打完")
     async def finish(self):
         global WHERE

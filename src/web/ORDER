@@ -11,6 +11,7 @@ caddie/picker.css
 style_tail.css
 page_body.html
 core.js
+ask.js
 bagcore.js
 boxh.js
 scorecard.js

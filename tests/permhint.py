@@ -3,7 +3,7 @@
 # B. 影片：相機被拒絕 → 主畫面寫「設定 → App → Safari → 網站設定 → 相機／麥克風 → 允許」
 # C. 桿弟：正式模式、定位被拒絕 → 訊息寫「設定 → App → Safari → 網站設定 → 位置 → 允許」，同一頁只說一次
 # 用法：[SWING_PORT=8765] python3 tests/permhint.py [dark|light] [寬度]　約 1 分鐘
-import asyncio, sys, os
+import asyncio, sys, os, re
 from playwright.async_api import async_playwright
 TH = sys.argv[1] if len(sys.argv) > 1 else "dark"; W = int(sys.argv[2]) if len(sys.argv) > 2 else 393
 BASE = "http://localhost:%s/reports/" % os.environ.get("SWING_PORT", "8765"); O = f"/tmp/permhint_{TH}{W}_"; ok = []
@@ -41,9 +41,9 @@ async def main():
         await pg.goto(BASE + "caddie.html"); await pg.wait_for_timeout(300)
         await pg.evaluate("()=>{localStorage.clear();const d=new Date().toLocaleDateString('sv');localStorage.__cad_noask=1;localStorage.setItem('mi-theme-cad','%s');localStorage.setItem('mi-caddie',JSON.stringify([0,0,'楊梅',0,d]));localStorage.setItem('mi-caddie-mode',JSON.stringify({day:d,mode:'live',man:true}))}" % TH)
         await pg.reload(); await pg.wait_for_timeout(1500)
-        m = await pg.evaluate("()=>(document.querySelector('.cad-msg')||{}).innerText||''")
-        check("C 桿弟正式模式、定位被拒絕：寫怎麼打開（… 網站設定 → 位置 → 允許）", "網站設定→位置→允許" in m.replace("\n", ""), m)
-        await pg.screenshot(path=O + "caddie_deny.png")
+        m = await pg.evaluate("()=>(document.querySelector('.ask-card')||{}).innerText||''")
+        check("C 桿弟正式模式、定位被拒絕：寫怎麼打開（… 網站設定 → 位置 → 允許）", "網站設定→位置→允許" in re.sub(r"[\s\u200b]", "", m), m)
+        await pg.screenshot(path=O + "caddie_deny.png"); await pg.locator(".ask-ok").click(); await pg.wait_for_timeout(200)
         cnt = await pg.evaluate("()=>JSON.parse(localStorage.getItem('mi-caddie-log')||'[]').filter(x=>x.k==='gpsdeny'||x.t==='gpsdeny'||JSON.stringify(x).includes('gpsdeny')).length")
         await pg.locator(".cad-gps").click() if await pg.locator(".cad-gps").count() else None; await pg.wait_for_timeout(600)
         check("C 同一頁只說一次（紀錄 gpsdeny 一筆）", cnt <= 1, cnt)

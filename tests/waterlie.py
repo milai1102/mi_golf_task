@@ -46,7 +46,7 @@ async def main():
                     nb = g.locator(".cad-nb.nx").first
                     if not await nb.is_enabled(): break
                     await nb.click(); await g.wait_for_timeout(250)
-                    if await g.locator(".cad-msg .askb:not(.ok)").count(): await g.locator(".cad-msg .askb:not(.ok)").first.click(); await g.wait_for_timeout(200)
+                    if await g.locator(".ask-no").count(): await g.locator(".ask-no").first.click(); await g.wait_for_timeout(200)
                 await at(w["tee"]); await g.wait_for_timeout(900); await g.click(".cad-add"); await g.wait_for_timeout(300); await g.click(".cad-sheet .finbar .ok"); await g.wait_for_timeout(500)
                 await at(w["q"]); await g.wait_for_timeout(1500); await g.click(".cad-add"); await g.wait_for_timeout(300)
                 if conf: await g.click(".cad-sheet .finbar .ok")
