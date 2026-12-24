@@ -132,6 +132,8 @@ python3 tests/s10.py                                       # 跑單一個測試
 
 - `node tests/traj_indoor_node.js`：室內切球的合成測試，不用影片、約 1 秒（2026-12-22）：有手機仰角時天花板、草皮墊的邊不影響地平線；球離開的那一格不被起桿時移走的桿頭騙；球碰到牆彈回來之後的點不用。
 - `node tests/traj_curve_node.js`：彎的球的合成測試，不用影片、約 3 秒（2026-12-23）：左右曲的側旋、初速配得回來；直球和只看到幾格的不能憑雜訊長出側旋；人在畫面中間轉身不能當成鏡頭在動、真的晃（移動＋轉）要量得到；球的直徑量得準。改了 `traj_phys.js` 要跑。
+- `node tests/traj_spot_node.js`：「沿曲線再往後追」找球的那一步（`TJ.spot`）的合成測試，不用影片、不到 1 秒（2026-12-24）：亮的、暗的小球找得到、差半個像素以內；只有雜訊、只有這一格才有的一條線、一大片變亮、一直都在的亮點、貼著畫面邊都不算；同樣的輸入每次一樣。整段的效果要用 `scripts/traj/study/run_set.sh` 整組跑、`cmp.py` 逐桿比。
+- `node tests/traj_wedge_node.js`：短切被當成鐵桿的合成測試，不用影片、約 3 秒（2026-12-24）：鐵桿的站姿、只看到 0.6 秒的 50 碼小揮不能寫成一百多碼，全揮的鐵桿照樣配得回來，資料定不出初速就不寫距離；曲線飛出「球附近那一塊」會加寬、座標跟著改。改了初速的常態、`fitPhys`、`TJ.widen` 要跑；真的影片用 `node scripts/traj/study/early.js all.json`（只重配、幾秒鐘）看「只看前 0.6 秒猜得準不準」。
 - `node tests/traj_launch_node.js`：「出手的那幾格」（`traj_launch.js`）的合成測試，不用影片、約 5 秒：淡淡的拖影只露出 5 格要找得到、方向差 1° 以內；只有會動的身體和球桿時不能找到東西。
 - `node tests/traj_node.js 資料夾… [--auto] [--json 檔]`：純計算的 `SWING.traj`（`src/web/swing/traj*.js`）對 `scripts/traj/dump_bin.py` 倒出來的一桿（原解析度灰階畫格）跑，印每一步花多久、追到幾點、初速、起飛角、距離；`--auto` 不給答案的球位，讓程式自己找。改了算法、拿掉或加上任何一步，都要整組跑過、和上一次比。
 - `python3 tests/swing_traj.py 影片.mp4 [截圖資料夾] [--max N] [--cpu N] [--json 檔]`：在瀏覽器開一段影片、每一桿按「軌跡」，印結果和每一步的時間、截圖（要先開 `python3 -m http.server 8765`；影片用 `data/swing/.acc/` 轉好的）。一段 1–3 分鐘。

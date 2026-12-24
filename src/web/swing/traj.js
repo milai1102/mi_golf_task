@@ -118,7 +118,8 @@
   };
   /* 候選點可以分段找（先找擊球後 0.45 秒，不夠再往後）。每列 t、x、y、面積、z、長、寬、正負、0、對比、E1、E2、D1。
      離線版另外有「擊球前就會閃的地方不要」那一步，拿掉之後 63 桿的結果一樣（2026-12-15），所以不做 */
-  TJ.detectInit = (G, ts, W, H, ball, y1, S0) => { let pi = []; ts.forEach((t, i) => { if (t < -0.25 && G[i]) pi.push(i); }); if (pi.length < 4) pi = ts.map((t, i) => i).filter(i => G[i]).slice(0, 6); pi = pi.slice(-14).filter((v, i, A) => A.length < 10 || i % 2 === A.length % 2); const bg = TJ.background(G, pi, W, y1); return { cand: [], pre: bg.pre, N: bg.N, y1, next: 0, S0, H }; };
+  const preIdx = (ts, G) => { let pi = []; ts.forEach((t, i) => { if (t < -0.25 && G[i]) pi.push(i); }); if (pi.length < 4) pi = ts.map((t, i) => i).filter(i => G[i]).slice(0, 6); return pi.slice(-14).filter((v, i, A) => A.length < 10 || i % 2 === A.length % 2); };
+  TJ.detectInit = (G, ts, W, H, ball, y1, S0) => { const pi = preIdx(ts, G), bg = TJ.background(G, pi, W, y1); return { cand: [], pre: bg.pre, N: bg.N, y1, next: 0, S0, H }; };
   TJ.detectMore = (D, G, ts, W, ball, T1) => { let i = D.next; for (; i < G.length; i++) { if (!G[i]) continue; if (ts[i] > T1) break; if (ts[i] < -0.02) continue; TJ.frameCands(G, i, D.pre, D.N, W, D.y1, D.H, ball, 150, D.S0).forEach(c => D.cand.push([ts[i], c[0], c[1], c[2], c[3], c[4], c[5], c[6], 0, c[7], c[8], c[9], c[10]])); } D.next = i; return D; };
   TJ.detect = (G, ts, W, H, ball, o) => TJ.detectMore(TJ.detectInit(G, ts, W, H, ball, Math.floor(Math.min(H, ball[1] + 0.02 * H))), G, ts, W, ball, (o && o.T1) || 1.2);
   /* ── 串成一條（fit.py）：相對起點 U、Y（往下為正）  U(1+cτ)=aτ  Y(1+cτ)=bτ+et²  τ=ln(1+κt)/κ ── */
@@ -220,6 +221,22 @@
     if (xs.length >= 6) { const n = xs.length, mx = xs.reduce((s, v) => s + v, 0) / n, my = ys.reduce((s, v) => s + v, 0) / n; let cxx = 0, cyy = 0, cxy = 0; for (let i = 0; i < n; i++) { cxx += (xs[i] - mx) * (xs[i] - mx); cyy += (ys[i] - my) * (ys[i] - my); cxy += (xs[i] - mx) * (ys[i] - my); } cxx = cxx / (n - 1) + 0.08; cyy = cyy / (n - 1) + 0.08; cxy /= n - 1; const tr = cxx + cyy, dd = Math.sqrt(Math.max(0, (cxx - cyy) * (cxx - cyy) / 4 + cxy * cxy)); elong = Math.sqrt((tr / 2 + dd) / Math.max(1e-9, tr / 2 - dd)); }
     return [cx, cy, pk / noise, pk, big, ratio, elong];
   };
+  /* ── 沿曲線再往後追用的「這一格的球」（2026-12-24，docs/2026-12/2026-12-24_軌跡再研究.md）：(x,y) 附近 R 像素內，只有這一格才有的一小團 ──
+     背景＝前後最近十幾格（near＝離這一格幾格）每個像素的中位數；差值做帶通（小模糊減大模糊：樹在搖、雲在飄的一大片會被減掉）；雜訊＝這一塊的中位絕對差；
+     要夠明顯（zMin 倍雜訊）、是一小團（不是一條線、一大片）、四周一圈乾淨。回傳 [x, y, 幾倍雜訊]，沒有就 null。s＝畫面大小的倍數（1080×1920＝1） */
+  const SPK = {}, spotKer = s => SPK[s] || (SPK[s] = [gker(Math.max(0.6, s)), gker(3 * s)]);
+  TJ.spot = (G, W, H, k, x, y, R, near, s, zMin) => {
+    const M = Math.ceil(R + 8 * s), xi = Math.round(x), yi = Math.round(y); if (xi < M || yi < M || xi >= W - M || yi >= H - M) return null; const refs = refsOf(G, k, near), nr = refs.length; if (nr < 4) return null;
+    const w = 2 * M + 1, d0 = new Float32Array(w * w), tmp = new Float32Array(nr), f = G[k]; for (let yy = 0; yy < w; yy++) for (let xx = 0; xx < w; xx++) { const p = (yi - M + yy) * W + xi - M + xx; for (let q = 0; q < nr; q++) tmp[q] = refs[q][p]; d0[yy * w + xx] = f[p] - medSmall(tmp, nr); }
+    const ks = spotKer(s), a = blur(d0, w, w, ks[0]), b = blur(d0, w, w, ks[1]), d = new Float32Array(w * w); for (let i = 0; i < d.length; i++) d[i] = Math.abs(a[i] - b[i]);
+    /* 雜訊：帶通之後（還沒取絕對值）的中位絕對差 */ const sg = new Float32Array(w * w); for (let i = 0; i < sg.length; i++) sg[i] = a[i] - b[i]; const m0 = medArr(sg); for (let i = 0; i < sg.length; i++) sg[i] = Math.abs(sg[i] - m0); const sd = 1.4826 * medArr(sg) + 0.35;
+    let pk = 0, px = -1, py = -1; const R2 = R * R; for (let yy = 0; yy < w; yy++) for (let xx = 0; xx < w; xx++) { const dx = xx - M, dy = yy - M; if (dx * dx + dy * dy <= R2 && d[yy * w + xx] > pk) { pk = d[yy * w + xx]; px = xx; py = yy; } } if (px < 0 || pk < zMin * sd) return null;
+    /* 形狀：超過一半高的像素有幾個、拉得多長 */ const hw = Math.max(3, Math.round(5 * s)); let n = 0, sx = 0, sy = 0, sxx = 0, syy = 0, sxy = 0; for (let yy = Math.max(0, py - hw); yy <= Math.min(w - 1, py + hw); yy++) for (let xx = Math.max(0, px - hw); xx <= Math.min(w - 1, px + hw); xx++) if (d[yy * w + xx] > 0.5 * pk) { n++; sx += xx; sy += yy; sxx += xx * xx; syy += yy * yy; sxy += xx * yy; }
+    if (n > 22 * s * s) return null; if (n >= 5) { const mx = sx / n, my = sy / n, cxx = (sxx - n * mx * mx) / (n - 1) + 0.08, cyy = (syy - n * my * my) / (n - 1) + 0.08, cxy = (sxy - n * mx * my) / (n - 1), tr = cxx + cyy, dd = Math.sqrt(Math.max(0, (cxx - cyy) * (cxx - cyy) / 4 + cxy * cxy)); if (Math.sqrt((tr / 2 + dd) / Math.max(1e-9, tr / 2 - dd)) > 3.2) return null; }
+    /* 四周一圈（離 7–10 像素）不能也一樣亮：線、邊、一堆雜點 */ const ring = [], r0 = 49 * s * s, r1 = 100 * s * s; for (let yy = 0; yy < w; yy++) for (let xx = 0; xx < w; xx++) { const rr = (xx - px) * (xx - px) + (yy - py) * (yy - py); if (rr >= r0 && rr <= r1) ring.push(d[yy * w + xx]); } if (ring.length && pct(ring, 97) > 0.6 * pk) return null;
+    let sw = 0, cx = 0, cy = 0; for (let yy = Math.max(0, py - 2); yy <= Math.min(w - 1, py + 2); yy++) for (let xx = Math.max(0, px - 2); xx <= Math.min(w - 1, px + 2); xx++) { const v = Math.max(0, d[yy * w + xx] - 0.3 * pk); sw += v; cx += v * xx; cy += v * yy; }
+    return [xi - M + cx / sw, yi - M + cy / sw, pk / sd];
+  };
   /* 球相對背景有時亮有時暗（上升時被太陽照亮、下降時背光），兩種都看，取明顯的 */
   const patch = (G, pre, W, H, k, x, y, R, db) => { const a = patch1(G, pre, W, H, k, x, y, R, 1, db), b = patch1(G, pre, W, H, k, x, y, R, -1, db); return a && (!b || a[2] >= b[2]) ? a : b; };
   TJ.patch = patch;
@@ -278,9 +295,16 @@
       for (const c of by.get(Math.round(t * 1000)) || []) { const d = Math.hypot(c[1] - px, c[2] - py), mv = Math.hypot(c[1] - a[1], c[2] - a[2]), fw = (c[1] - a[1]) * vx + (c[2] - a[2]) * vy; if (d < bd && fw > 0 && mv > 0.8 * step && mv < 2.4 * step + 3 * S) { bd = d; best = c; } }
       if (!best) { miss++; continue; } if (Math.hypot(best[1] - ball[0], best[2] - ball[1]) < 0.05 * h) break; vx = (best[1] - a[1]) / dt; vy = (best[2] - a[2]) / dt; b = a; a = [t, best[1], best[2], best[3], 3]; pts.unshift(a); n++; miss = 0; }
     return n; };
+  /* 球往旁邊飛得遠（右曲、打偏）會從「球附近那一塊」的左右邊出去，沿線追就停在邊上（2026-12-24：1659 第 1 桿往右 25°，0.8 秒就到邊）：
+     配好的曲線在解出來的畫格裡會走出去時，把那一塊往那一邊加寬、背景重算，其他座標跟著改。回傳有沒有加寬 */
+  TJ.widen = (r, G, ts, W, q) => {
+    const c = r.crop, C = q && q.curve, tE = Math.min(ts[ts.length - 1] - q.t0, C[C.length - 1][0]); if (!c || !C) return false; let lo = c.x0, hi = c.x0 + c.w; const m = Math.ceil(24 * (r.S || 1)); for (const p of C) { if (p[0] > tE) break; if (!(p[2] > c.y0 && p[2] < c.y0 + c.h)) continue; lo = Math.min(lo, p[1] - m); hi = Math.max(hi, p[1] + m); }
+    const x0 = Math.max(0, Math.floor(lo)), x1 = Math.min(W, Math.ceil(hi)), dx = c.x0 - x0; if (x0 >= c.x0 && x1 <= c.x0 + c.w) return false; const c2 = { x0, y0: c.y0, w: x1 - x0, h: c.h }; r.crop = c2; r.Gc = G.map(g => g ? cropTo(g, W, c2) : null); r.pre = TJ.background(r.Gc, preIdx(ts, r.Gc), c2.w, r.y1).pre;
+    if (dx) { const mv = L => L && L.map(p => { const z = p.slice(); z[1] += dx; return z; }); r.ptsC = mv(r.ptsC); r.candC = mv(r.candC); if (r.ballc) r.ballc = [r.ballc[0] + dx, r.ballc[1]]; } return true; };
   /* 沿線追（可以在多解了後面的畫格之後再叫一次，從第一段的點重新追）。在裁過的那一塊裡做，回傳的點換回整張畫面的座標 */
+  TJ.addGc = (r, G, W) => { for (let i = r.Gc.length; i < G.length; i++) r.Gc.push(G[i] ? cropTo(G[i], W, r.crop) : null); return r; };
   TJ.farFinish = (r, G, ts, W, H, o) => {
-    const c = r.crop; for (let i = r.Gc.length; i < G.length; i++) r.Gc.push(G[i] ? cropTo(G[i], W, c) : null); if (!r.ptsC) r.ptsC = r.pts;
+    TJ.addGc(r, G, W); const c = r.crop; if (!r.ptsC) r.ptsC = r.pts;
     const pc0 = TJ.refine(Object.assign({}, r, { pts: r.ptsC }), r.Gc, ts, c.w, c.h, r.ballc, r.pre, c.h, o || {}), nb = (o && o.noBack) || !r.candC ? 0 : TJ.backFill(pc0, r.candC, ts, r.Gc, r.ballc, r.S || 1, r.g.h); r.back = nb;
     const pts = pc0.map(q => [q[0], q[1] + c.x0, q[2] + c.y0, q[3], q[4]]); r.pts0 = r.ptsC.map(q => [q[0], q[1] + c.x0, q[2] + c.y0]); r.pts = pts; r.n2 = pts.length; if (pts.length < 3) { r.found = false; r.grade = "-"; return r; }
     let span = 0, it = 0; pts.forEach((q, i) => { span = Math.max(span, Math.hypot(q[1] - pts[0][1], q[2] - pts[0][2]) / r.g.h); if (q[2] < pts[it][2]) it = i; }); r.span = span; r.t0 = pts[0][0]; r.t1 = pts[pts.length - 1][0]; r.dur = r.t1 - r.t0;
