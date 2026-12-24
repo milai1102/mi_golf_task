@@ -622,7 +622,6 @@
 .sw-linfo:empty{display:none}
 .sw-linfo.warn{color:var(--down)}
 /* 長按一段的選單：綠＝存、紅框＝刪、外框＝取消 */
-.sw-lmodal .sw-lred{border:1.5px solid var(--down);background:transparent;color:var(--down)}
 .sw-lmodal.sw-lpress b{margin-bottom:0}
 /* 暫存區存檔的進度（使用者 2026-12-21）：和回看存檔同一條綠色進度條（.sw-bar），放在面板裡；大的百分比、正在做的那一段、哪一步 */
 .sw-lmodal .sw-lpct{font-size:40px;font-weight:800;line-height:1.1;color:var(--acc-txt);font-variant-numeric:tabular-nums}
@@ -644,7 +643,7 @@
 .sw-camov .sw-cnote span:last-child{padding-right:6px}
 .sw-camov .sw-cnote button{flex:none;font:inherit;font-size:15px;font-weight:800;height:40px;padding:0 12px;border:0;border-radius:var(--r-in);background:var(--acc);color:#fff;white-space:nowrap;cursor:pointer}
 .sw-camrec .sw-camov .sw-cnote{display:none}
-.sw-keep button.sw-kno{flex:0 0 96px}
+.sw-keep button.sw-kno{margin-left:auto}
 .sw-lthumb.wait img,.sw-lthumb.wait i{opacity:.45}
 /* ---- 影片頁減法（使用者 2026-12-24，docs/2026-12/2026-12-24_影片頁減法.md） ---- */
 /* 對話框一律同一種白卡片：縮圖＋標題＋按鍵（圖示和字一起置中）；綠＝主要、紅＝刪除、取消只有字 */
@@ -657,7 +656,6 @@
 .sw-lmodal.sw-lsvp b+small{font-weight:400;color:var(--ink2)}
 .sw-lmodal button{height:54px;padding:0 12px;display:flex;align-items:center;justify-content:center;gap:9px;box-sizing:border-box;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .sw-lmodal button svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
-.sw-lmodal .sw-lred{border:0;background:color-mix(in srgb,var(--down) 13%,var(--surface));color:var(--down)}
 .sw-lmodal .sw-lno{height:48px;border:0;color:var(--ink2);font-weight:700}
 .sw-lths{display:flex;justify-content:center;height:112px;margin:2px 0 6px}
 .sw-lths img{width:84px;height:112px;object-fit:cover;border-radius:var(--r);box-shadow:0 3px 12px rgba(0,0,0,.3)}
@@ -690,3 +688,10 @@
 .sw-stage .sw-po.bad{border-left-color:#ff4d4d}
 .sw-stage .sw-po.wait{border-left-color:rgba(255,255,255,.5)}
 .sw-stage.cmp .sw-po,.sw-stage.x-full .sw-po,.sw-stage.x-menu .sw-po,.sw-stage.x-ov .sw-po{display:none!important}
+/* 存檔卡片的「刪除」：右上角小小的垃圾桶，離存檔的大鍵遠一點，要按的範圍還是 44 px 高 */
+.sw-lmodal>div{position:relative}
+.sw-lmodal .sw-ldx{position:absolute;top:12px;right:12px}
+.sw-lmodal .sw-ldx+b{margin-top:22px}
+.sw-lmodal.sw-lsvq b+small{color:var(--ink2);font-weight:600}
+.sw-lmodal .sw-ldx svg{width:21px;height:21px;stroke-width:1.8}
+.sw-keep .sw-kno svg{width:20px;height:20px}
