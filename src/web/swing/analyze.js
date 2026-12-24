@@ -145,7 +145,7 @@
     if (!S.loose) {
       /* 起桿：雙手剛起動時幾乎不動，粗掃會晚一點。往前細看，找雙手最後一次還停在站姿位置的那一格 */
       const w0 = Math.max(S.lim || 0, Math.min(K.take, K.top - 0.6) - 0.9), st2 = Math.max(1, Math.round(1 / 15 / fd)) * fd, tk = [];
-      if (tkPre) tk.push(...tkPre); else { const gt = [], e2 = K.top - 0.1; await playGrab(video, mid(w0), e2, st2, t => { if (gt.length < 45) { gt.push(t); const f = poseStill(video, t, S.box); if (f) tk.push(f); } }, tok); if (tok.x) return; for (const t of holes(gt, mid(w0), e2, st2, 45)) { if (tok.x) return; if (late(tk.length) || performance.now() - tR0 > 28000) break; await seekTo(video, t); await frameReady(video); const f = poseStill(video, t, S.box); if (f) tk.push(f); } tk.sort((p, q) => p.t - q.t); } mk("take"); TM.nt = tk.length;
+      if (tkPre) tk.push(...tkPre); else { const gt = [], e2 = K.top - 0.1; await playGrab(video, mid(w0), e2, st2, t => { if (gt.length < 45) { gt.push(t); const f = poseStill(video, t, S.box); if (f) tk.push(f); } }, tok); if (tok.x) return; for (const t of holes(gt, mid(w0), e2, st2, 45)) { if (tok.x) return; if (late(tk.length) || performance.now() - tR0 > 28000) break; await seekTo(video, t); await frameReady(video); const f = poseStill(video, t, S.box); if (f) tk.push(f); } tk.sort((p, q) => p.t - q.t); } mk("take"); TM.nt = tk.length; S.trk0 = tk;
       const bs = tk.filter(p => p.t <= w0 + 0.45);
       if (bs.length >= 3) { const med = A2 => A2.slice().sort((p, q) => p - q)[Math.floor(A2.length / 2)], rh = med(bs.map(p => p.h)), rx = med(bs.map(p => p.x)), dist = p => Math.hypot(p.h - rh, p.x - rx);
         const j = tk.findIndex((p, i) => dist(p) > 0.18 && tk.slice(i).every(q => dist(q) > 0.12));
@@ -163,7 +163,7 @@
         if (hit.t - top.t >= 0.08 && hit.t - top.t <= SWING.CFG.downMax) { K.top = top.t; K.hit = hit.t; if (K.fin <= K.hit) K.fin = Math.min(S.t1, K.hit + 0.3); S.pose.top = top.j; S.pose.hit = hit.j; S.fine = true; } }
     }
     if (!S.pose.top) await grab("top", K.top); if (!S.pose.hit) await grab("hit", K.hit);
-    await grab("fin", K.fin); mk("keys");
+    await grab("fin", K.fin); mk("keys"); /* 姿勢（pose.js）要看雙手的路徑：起桿到擊球每一格的關節留著 */ S.trk = (S.trk0 || []).concat(pts).filter(p => p && p.j).map(p => ({ t: p.t, j: p.j })); delete S.trk0;
   };
 
   const saveRaw = async f => { try { if (navigator.canShare && navigator.canShare({ files: [f] })) { await navigator.share({ files: [f] }); return; } } catch (e) { if (e && e.name === "AbortError") return; } const a = document.createElement("a"), u = URL.createObjectURL(f); a.href = u; a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); };

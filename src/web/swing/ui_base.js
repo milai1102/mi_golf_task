@@ -19,7 +19,7 @@ DRAW.swing = (sec, host) => {
   /* 上次錄到一半網頁被關掉（帳本 MIREC 還在）：寫一行、另外留一份給複製除錯紀錄（2026-12-22）；檔案由 recKeep 放回暫存區 */
   if (!window.__swCut) { window.__swCut = 1; try { for (const x of MIREC.all()) { if (x.cut) continue; MIREC.step(x.t, { cut: 1, at: x.at }); if (/^(寫好了|停止)$/.test(x.k || "")) continue; MIREC.cut(x); dlog("上次錄影沒做完", MIREC.cutText(x)); } } catch (e) {} setTimeout(() => MIDIAG.refresh(), 4000); }
   const dbgText = () => MILOG.report();
-  /* 關於頁「實驗室」的開關：揮桿姿勢分析（骨架、分析、頻閃），預設關 */ const LABPOSE = () => { try { return localStorage.getItem("mi-lab-pose") === "1"; } catch (e) { return false; } };
+  /* 關於頁「實驗室」的開關：揮桿姿勢分析（回看的「姿勢」，pose.js），預設關 */ const LABPOSE = () => { try { return localStorage.getItem("mi-lab-pose") === "1"; } catch (e) { return false; } };
   const dbgOn = () => { try { return localStorage.getItem("mi-swing-debug") !== "0"; } catch (e) { return false; } };
   /* 除錯模式下，存檔時跟著處理好的影片一起存出去的檔案：原始錄影（開相機錄的才有；從相簿選的原始檔本來就在使用者手機裡）和除錯紀錄（文字檔） */
   const dbgFiles = () => []; /* 存檔不再帶除錯紀錄的文字檔（使用者 2026-12-14 02:00：存到哪裡找不到；用「複製除錯紀錄」就好） */
