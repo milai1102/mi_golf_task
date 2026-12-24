@@ -330,7 +330,7 @@ class Round:
     # 11：多按一次＋記到、刪掉（先問）
     async def h11(self, H, P, pin):
         await self.plus(); await self.walk(P[1], 2.5); await self.plus(); await self.verify("第 2 桿"); await self.walk(off_m(P[1], 14, 10), .5); await self.plus(); await self.verify("多按的第 3 桿")
-        await self.pg.locator(".hud.br .r.done[data-n='3']").click(); await self.wait(300); await self.pg.locator(".acts3 .dl").click(); await self.wait(200); t = await self.pg.locator(".ask-card").inner_text(); check("刪一桿先問", "刪除第 3 桿？" in t.replace("\n", ""), t); await self.verify("還沒確認刪", False); await self.shot("del")
+        await self.pg.locator(".hud.br .r.done[data-n='3']").click(); await self.wait(300); await self.pg.locator(".hd .dl").click(); await self.wait(200); t = await self.pg.locator(".ask-card").inner_text(); check("刪一桿先問", "刪除第 3 桿？" in t.replace("\n", ""), t); await self.verify("還沒確認刪", False); await self.shot("del")
         await self.pg.locator(".ask-ok.del").click(); await self.wait(400); self.M[self.key()]["s"].pop(2); await self.verify("刪掉第 3 桿"); await self.swing(); await self.verify("刪掉之後切走再回來")
         for i, q in enumerate(P[2:]): await self.walk(q, 2.5); await self.plus(); await self.verify(f"第 {i + 3} 桿")
         await self.walk(pin, 2); await self.score(self.on(), 2, 6); await self.verify("記成績"); await self.go_next()

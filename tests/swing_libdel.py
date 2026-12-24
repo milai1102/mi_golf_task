@@ -36,18 +36,18 @@ async def main():
         # 長按 0.5 秒：這一段的選單（存檔／刪除這段影片／取消，使用者 2026-12-21），放開不會點開那一段
         await pg.mouse.move(cx, cy); await pg.mouse.down(); await pg.wait_for_timeout(700); shown = await pg.locator(".sw-lmodal.sw-lpress").count(); await pg.mouse.up(); await pg.wait_for_timeout(500)
         tp = await pg.locator(".sw-lmodal").inner_text() if await pg.locator(".sw-lmodal").count() else ""
-        bt = await pg.evaluate("()=>[...document.querySelectorAll('.sw-lpress button')].map(b=>[b.className,b.textContent])")
-        check("長按卡片：選單「存檔」（綠）／「刪除」（紅）／「取消」，上面寫日期時間", shown == 1 and bt == [["sw-lok", "存檔"], ["sw-lred", "刪除"], ["sw-lno", "取消"]] and re.search(r"\d+/\d+ \d\d:\d\d", tp), (tp, bt)); await pg.screenshot(path=O + "press.png")
+        bt = await pg.evaluate("()=>[...document.querySelectorAll('.sw-lpress button')].map(b=>[b.className,b.textContent||b.getAttribute('aria-label')])")
+        check("長按卡片：右上角垃圾桶、第一種存法是綠的、最下面「取消」，上面寫日期時間", shown == 1 and bt[0] == ["sw-ldx delx ic", "刪除"] and bt[1] == ["sw-lnp", "備註"] and bt[2][0] == "sw-lok" and bt[-1] == ["sw-lno", "取消"] and re.search(r"\d+/\d+ \d\d:\d\d", tp), (tp, bt)); await pg.screenshot(path=O + "press.png")
         fit0 = await pg.evaluate("()=>{const c=document.querySelector('.sw-lmodal>div').getBoundingClientRect();return c.left>=0&&c.right<=innerWidth&&c.top>=0&&c.bottom<=innerHeight&&[...document.querySelectorAll('.sw-lmodal>div>*')].every(e=>e.scrollWidth<=e.clientWidth+1)}")
         check("長按選單在畫面內、字沒有被截斷", fit0); await pg.locator(".sw-lmodal .sw-lno").click(); await pg.wait_for_timeout(200); check("選單按「取消」：關掉、沒刪", await pg.locator(".sw-lmodal").count() == 0 and await cards() == 3)
-        await pg.mouse.move(cx, cy); await pg.mouse.down(); await pg.wait_for_timeout(700); await pg.mouse.up(); await pg.wait_for_timeout(300); await pg.locator(".sw-lpress .sw-lred").click(); await pg.wait_for_timeout(300); shown = await pg.locator(".sw-lmodal.sw-ldel").count()
+        await pg.mouse.move(cx, cy); await pg.mouse.down(); await pg.wait_for_timeout(700); await pg.mouse.up(); await pg.wait_for_timeout(300); await pg.locator(".sw-lpress .sw-ldx").click(); await pg.wait_for_timeout(300); shown = await pg.locator(".sw-lmodal.sw-ldel").count()
         tx = await pg.locator(".sw-lmodal").inner_text() if await pg.locator(".sw-lmodal").count() else ""
         check("長按 →「刪除這段影片」：再問「刪除這段影片？」，還沒存的多一行提醒，「刪除／取消」", shown == 1 and "刪除這段影片？" in tx and "還沒存，刪了就沒有了" in tx and "刪除" in tx and "取消" in tx, tx); await pg.screenshot(path=O + "ask.png")
         fit = await pg.evaluate("()=>{const c=document.querySelector('.sw-lmodal>div').getBoundingClientRect();return c.left>=0&&c.right<=innerWidth&&c.top>=0&&c.bottom<=innerHeight&&[...document.querySelectorAll('.sw-lmodal>div>*')].every(e=>e.scrollWidth<=e.clientWidth+1)}")
         check("確認框在畫面內、字沒有被截斷", fit); check("長按放開：沒有點開那一段（還在瀏覽頁）", await pg.locator(".sw-lib").count() == 1 and await pg.evaluate("()=>window.__swing.libCur==null"))
         await pg.locator(".sw-lmodal .sw-lno").click(); await pg.wait_for_timeout(200); check("按「取消」：沒刪", await cards() == 3 and await nlib() == 3)
         # 右鍵（電腦）→ 刪除這段影片 → 刪除
-        await pg.locator(".sw-lcard").first.click(button="right"); await pg.wait_for_timeout(300); await pg.locator(".sw-lpress .sw-lred").click(); await pg.wait_for_timeout(300); await pg.locator(".sw-lmodal .sw-lok").click(); await pg.wait_for_timeout(700)
+        await pg.locator(".sw-lcard").first.click(button="right"); await pg.wait_for_timeout(300); await pg.locator(".sw-lpress .sw-ldx").click(); await pg.wait_for_timeout(300); await pg.locator(".sw-lmodal .sw-lok").click(); await pg.wait_for_timeout(700)
         t = await pg.locator(".sw-ltoast").text_content() if await pg.locator(".sw-ltoast").count() else ""; check("右鍵 → 刪除：清單少一張，寫「刪了 1 段」", await cards() == 2 and await nlib() == 2 and "刪了 1 段" in t, (await cards(), t))
         # 選取模式裡長按不作用
         await pg.locator(".sw-lsel").click(); box = await pg.locator(".sw-lcard").first.bounding_box(); await pg.mouse.move(box["x"] + 30, box["y"] + 30); await pg.mouse.down(); await pg.wait_for_timeout(700); await pg.mouse.up(); await pg.wait_for_timeout(200)
@@ -55,7 +55,7 @@ async def main():
         # 存過相簿的：沒有那一行提醒
         await pg.evaluate("async()=>{const L=window.__swing.lib,a=await L.list();await L.patch(a[0].id,{saved:Date.now()})}"); await pg.locator(".sw-lback").click(); await pg.locator(".sw-rec:not([disabled])").wait_for(timeout=15000); await pg.wait_for_timeout(600); await pg.locator(".sw-lthumb").click(); await pg.locator(".sw-nall").wait_for(timeout=120000); await pg.locator(".sw-nall").click(); await pg.locator(".sw-lcard").first.wait_for(timeout=8000); await pg.wait_for_timeout(300)
         if await pg.locator(".sw-lmodal").count(): await pg.locator(".sw-lmodal .sw-lno").click()
-        await pg.locator(".sw-lcard.saved").first.click(button="right"); await pg.wait_for_timeout(300); tp = await pg.locator(".sw-lmodal").inner_text(); await pg.locator(".sw-lpress .sw-lred").click(); await pg.wait_for_timeout(300); tx = await pg.locator(".sw-lmodal").inner_text(); check("已經存到相簿的：不寫「刪了就沒有了」", "刪除這段影片？" in tx and "刪了就沒有了" not in tx, tx); await pg.locator(".sw-lmodal .sw-lno").click()
+        await pg.locator(".sw-lcard.saved").first.click(button="right"); await pg.wait_for_timeout(300); tp = await pg.locator(".sw-lmodal").inner_text(); await pg.locator(".sw-lpress .sw-ldx").click(); await pg.wait_for_timeout(300); tx = await pg.locator(".sw-lmodal").inner_text(); check("已經存到相簿的：不寫「刪了就沒有了」", "刪除這段影片？" in tx and "刪了就沒有了" not in tx, tx); await pg.locator(".sw-lmodal .sw-lno").click()
         # 回看的「刪除這段影片」（使用者 2026-12-18）：在「存檔」選單最下面；刪完換到下一段（比較晚的，沒有就比較早的）
         ids = await pg.evaluate("async()=>(await window.__swing.lib.list()).map(m=>m.id)")
         await pg.locator(".sw-lcard").last.click(); await pg.locator(".sw-acts").wait_for(timeout=120000); await pg.wait_for_timeout(800)
@@ -64,17 +64,17 @@ async def main():
         nv = await pg.evaluate("()=>[...document.querySelectorAll('.sw-rnav button,.sw-shotbar button')].map(b=>b.textContent)")
         check("清單那一排、影片上緣都沒有刪整段（整段在「存檔」選單裡）", not any("這段" in t for t in nv), nv)
         await pg.locator(".sw-rsave").click(); await pg.wait_for_timeout(300); await pg.screenshot(path=O + "savemenu.png")
-        await pg.locator(".sw-lpress .sw-lred").click(); await pg.wait_for_timeout(300); tx = await pg.locator(".sw-lmodal").inner_text() if await pg.locator(".sw-lmodal").count() else ""
+        await pg.locator(".sw-lpress .sw-ldx").click(); await pg.wait_for_timeout(300); tx = await pg.locator(".sw-lmodal").inner_text() if await pg.locator(".sw-lmodal").count() else ""
         check("回看 → 存檔 → 刪除這段影片：先問「刪除這段影片？」，還沒存的多一行提醒", "刪除這段影片？" in tx and "刪了就沒有了" in tx, tx); await pg.screenshot(path=O + "review_ask.png")
         await pg.locator(".sw-lmodal .sw-lno").click(); await pg.wait_for_timeout(200); check("按「取消」：沒刪、還在同一段", await nlib() == 2 and await pg.evaluate("id=>window.__swing.libCur===id", ids[-1]))
-        await pg.locator(".sw-rsave").click(); await pg.wait_for_timeout(300); await pg.locator(".sw-lpress .sw-lred").click(); await pg.wait_for_timeout(300); await pg.locator(".sw-lmodal .sw-lok").click()
+        await pg.locator(".sw-rsave").click(); await pg.wait_for_timeout(300); await pg.locator(".sw-lpress .sw-ldx").click(); await pg.wait_for_timeout(300); await pg.locator(".sw-lmodal .sw-lok").click()
         for i in range(60):
             await pg.wait_for_timeout(300)
             if await pg.evaluate("id=>window.__swing.libCur===id&&!!document.querySelector('.sw-acts')", ids[0]): break
         await pg.wait_for_timeout(300); t = await pg.locator(".sw-ltoast").text_content() if await pg.locator(".sw-ltoast").count() else ""
         st = await pg.evaluate("()=>({cur:window.__swing.libCur,back:(document.querySelector('.sw-nback')||{}).ariaLabel,nx:!!document.querySelector('.sw-step.next:not([hidden])'),pv:!!document.querySelector('.sw-step.prev:not([hidden])')})")
         check("刪了 → 換到下一段（比較晚的那一段），寫「刪了 1 段」，返回照舊回暫存區", await nlib() == 1 and st["cur"] == ids[0] and "刪了 1 段" in t and st["back"] == "回暫存區" and not st["nx"] and not st["pv"], (st, t)); await pg.screenshot(path=O + "review_next.png")
-        await pg.locator(".sw-rsave").click(); await pg.wait_for_timeout(300); tx2 = await pg.locator(".sw-lpress").inner_text(); await pg.locator(".sw-lpress .sw-lred").click(); await pg.wait_for_timeout(300)
+        await pg.locator(".sw-rsave").click(); await pg.wait_for_timeout(300); tx2 = await pg.locator(".sw-lpress").inner_text(); await pg.locator(".sw-lpress .sw-ldx").click(); await pg.wait_for_timeout(300)
         nosv = "刪了就沒有了" not in await pg.locator(".sw-lmodal").inner_text(); await pg.locator(".sw-lmodal .sw-lok").click(); await pg.locator(".sw-lib").wait_for(timeout=8000); await pg.wait_for_timeout(400)
         t = await pg.locator(".sw-ltoast").text_content() if await pg.locator(".sw-ltoast").count() else ""; await pg.screenshot(path=O + "after.png")
         check("最後一段（已存）：不寫「刪了就沒有了」；刪了 → 沒有別段，回到暫存區（清單進來的），寫「刪了 1 段」", nosv and await nlib() == 0 and await cards() == 0 and "刪了 1 段" in t and await pg.locator(".sw-lmodal").count() == 0, (tx2, t))
@@ -82,7 +82,7 @@ async def main():
         check("相機留著：返回相機不用再要權限", live and await pg.evaluate("()=>navigator.mediaDevices.__n") == g0, (live, g0))
         # 相機縮圖直接打開、只有這一段：刪了回相機
         await rec(4, 5); await pg.wait_for_timeout(1500); await pg.locator(".sw-lthumb").click(); await pg.locator(".sw-acts").wait_for(timeout=120000); await pg.wait_for_timeout(600)
-        await pg.locator(".sw-rsave").click(); await pg.wait_for_timeout(300); await pg.locator(".sw-lpress .sw-lred").click(); await pg.wait_for_timeout(300); await pg.locator(".sw-lmodal .sw-lok").click(); await pg.locator(".sw-rec:not([disabled])").wait_for(timeout=15000); await pg.wait_for_timeout(300)
+        await pg.locator(".sw-rsave").click(); await pg.wait_for_timeout(300); await pg.locator(".sw-lpress .sw-ldx").click(); await pg.wait_for_timeout(300); await pg.locator(".sw-lmodal .sw-lok").click(); await pg.locator(".sw-rec:not([disabled])").wait_for(timeout=15000); await pg.wait_for_timeout(300)
         t = await pg.locator(".sw-ltoast").text_content() if await pg.locator(".sw-ltoast").count() else ""; await pg.screenshot(path=O + "cam_after.png")
         check("相機縮圖進來的回看刪掉唯一一段：回到相機、寫「刪了 1 段」、沒有重新要權限", await nlib() == 0 and "刪了 1 段" in t and await pg.evaluate("()=>navigator.mediaDevices.__n") == g0, (t, await nlib()))
         await pg.wait_for_timeout(1500); check("沒有程式錯誤", not errs, errs); print("全部通過" if not fails else f"失敗 {len(fails)} 項：{fails}"); await b.close()

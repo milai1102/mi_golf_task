@@ -39,7 +39,6 @@
 .ch-tr{display:flex;align-items:center;gap:8px;min-height:44px}
 .ch-tn{font-size:16px;font-weight:700;color:var(--ink2);margin-right:auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ch-tr button{flex:none;font:inherit;font-size:15px;font-weight:700;min-height:44px;padding:0 14px;border-radius:var(--r);border:1px solid var(--axis);background:var(--surface);color:var(--ink);cursor:pointer}
-.ch-tr .ch-del{color:#dc2626}
 .cad-athome body>.bksq,.cad-athome body>.bksq-pad{display:none}
 .cad-athome .cad-wrap .cad-bar,.cad-athome .cad-bar{visibility:hidden}
 /* 選球場的清單（上場定位不到、規劃） */
@@ -47,7 +46,6 @@
 .mdbox .lv-oth{background:none}
 /* 刪除整場 */
 
-.cad-map .cad-here.chip.del{color:#fecaca}
 /* 刪一桿先問 */
 
 /* 過去的比賽只能看 */

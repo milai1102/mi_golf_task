@@ -12,19 +12,19 @@
      分享選單會把整個檔再讀一份（WebKit 在網頁程序裡讀成一整塊再交出去），這一份躲不掉，所以網頁自己要先空出來：停掉背景的軌跡（ST.tjHold，算到一半的那一桿最多等 8 秒收尾）再放掉它的 Worker、
      停掉背景分析、放掉單張模式的姿勢模型、放掉畫面上影片的解碼（存完放回去）。Worker 和模型都在網頁程序裡，一個幾百 MB。
      小檔（swing_cfg.saveBigMB 以下，預設 150 MB；成功過的 180–330 MB 和當掉的 278 MB 混在一起，門檻取在它們下面）照舊：只放掉軌跡的 Worker、讀完直接交分享選單。
-     大檔讀完不自動交，出現「存到手機」讓使用者按：放掉的東西要等回收，按的那一兩秒就是回收的時間；也不會因為等收尾超過「跟在點按後面」的時間被拒絕 */
+     大檔讀完不自動交，出現「存入相簿」讓使用者按：放掉的東西要等回收，按的那一兩秒就是回收的時間；也不會因為等收尾超過「跟在點按後面」的時間被拒絕 */
   const bigMB = () => (+SWING.CFG.saveBigMB > 0 ? +SWING.CFG.saveBigMB : 150);
   const diet = async (size, where) => { if (!(size > bigMB() * 1048576)) { freeMem(); return null; } const t0 = performance.now(), o = { where, mb: Math.round(size / 1048576), big: bigMB(), bg: 0, vid: 0 }; ST.tjHold = true;
     (ST.vids || []).forEach(V => { if (V.bg && !V.bg.x) { V.bg.x = true; o.bg++; } });
     try { await within(TRAJ.release(), 8000); o.tj = Math.round(performance.now() - t0); } catch (e) { o.tj = "逾時"; }
     o.pi = ST.pi ? 1 : 0; try { dropImg("存大檔"); STAND.free(); } catch (e) {}
     (ST.vids || []).forEach(V => { const el = V.el; if (!el || !V.url || !el.getAttribute("src")) return; try { el.pause(); el.removeAttribute("src"); el.load(); V.unl = 1; o.vid++; } catch (e) {} });
-    o.cam = ST.camKeep ? 1 : 0; o.ms = Math.round(performance.now() - t0); dlog("存大檔先騰記憶體", o); ST.crumb("騰記憶體", o.ms); return o; };
+    /* 很大的檔（2 分鐘約 411 MB）連相機也先關：相機開著時交出去，網頁被系統關掉（2026-12-24 17:03），重開後相機沒開、同一個檔就存得成；返回相機時再開（ST.camOff） */ o.cam = ST.camKeep ? 1 : 0; if (o.cam && size > (+SWING.CFG.saveCamMB > 0 ? +SWING.CFG.saveCamMB : 250) * 1048576) { o.cam = "關"; ST.camRelease("存大檔"); ST.camOff = true; await sleep(800); } o.ms = Math.round(performance.now() - t0); dlog("存大檔先騰記憶體", o); ST.crumb("騰記憶體", o.ms); return o; };
   const undiet = d => { if (!d) return; ST.tjHold = false; (ST.vids || []).forEach(V => { if (!V.unl) return; V.unl = 0; try { V.el.src = V.url; } catch (e) {} }); };
   /* 每讀一塊就馬上變成一個 Blob、放掉那塊陣列（2026-12-16：原本先把全部陣列留著、最後再合成一個檔，那一刻記憶體是檔案的兩倍，258 MB 的影片存相簿網頁被關掉） */ const toMem = async (f, prog) => { const CH = 16 * 1048576, parts = []; for (let o = 0; o < f.size; o += CH) { let u = new Uint8Array(await f.slice(o, o + CH).arrayBuffer()); parts.push(new Blob([u])); u = null; if (prog) prog(Math.min(1, (o + CH) / f.size)); } return new File(parts, f.name, { type: f.type || "video/mp4", lastModified: f.lastModified || Date.now() }); };
   const cutName = (V, n, raw, qt) => { const d = new Date(V.when || Date.now()), z = x => String(x).padStart(2, "0"), zm = V.zoom && V.zoom < 0.99 ? "_z" + Math.round(V.zoom * 100) : ""; return `swing_${d.getFullYear()}${z(d.getMonth() + 1)}${z(d.getDate())}_${z(d.getHours())}${z(d.getMinutes())}_${raw ? "原始" : n + "桿"}${zm}.${qt ? "mov" : "mp4"}`; };
   const cutMeta = (V, its, raw) => map => { const m = t => (t == null || !(t === t) ? null : map(t)), ver = ((document.querySelector(".pmeta") || {}).textContent || "").match(/^v\d+/);
-    return { app: "mi_golf_task", ver: ver ? ver[0] : "", src: V.name || "", srcWhen: V.when || null, fd: V.fd || null, zoom: V.zoom || 1, aim: V.aim || null, tilt: V.tilt ? { pitch: V.tilt.pitch, roll: V.tilt.roll, n: V.tilt.n, sd: V.tilt.sd, sg: V.tilt.sg, ang: V.tilt.ang, raw: V.tilt.raw } : null, raw: !!raw, note: V.cnote || null,
+    return { app: "mi_golf_task", ver: ver ? ver[0] : "", src: V.name || "", srcWhen: V.when || null, fd: V.fd || null, zoom: V.zoom || 1, aim: V.aim || null, tilt: V.tilt ? { pitch: V.tilt.pitch, roll: V.tilt.roll, n: V.tilt.n, sd: V.tilt.sd, sg: V.tilt.sg, ang: V.tilt.ang, raw: V.tilt.raw } : null, raw: !!raw, note: V.cnote || null, club: (V.ctag && V.ctag.club) || null, cnt: (V.ctag && V.ctag.cnt) || null,
       shots: its.map(it => { const S = it.s, k = S.keys || {}, b = S.box; return { tilt: TILT.at(V.tilt, k.hit), n: shotNo(it), t0: m(S.t0), t1: m(S.t1), addr: m(k.addr), top: m(k.top), hit: m(k.hit), fin: m(k.fin), srcHit: k.hit != null ? +k.hit.toFixed(3) : null, chip: !!S.chip, box: b ? b.map(v => +(+v).toFixed(3)) : null }; }) }; };
   /* ---- 存出去的檔一律先串流成磁碟上一個真的檔（使用者 2026-12-21：讀進記憶體再寫出去是錯的設計）----
      toOut：用 toDisk 照順序抄進 OPFS 的一個新檔（記憶體只多一塊 4 MB），交分享選單、下載的都是磁碟上那一個連續的檔。
@@ -46,8 +46,10 @@
   /* prog(0–1, "寫進檔案"／"讀進記憶體")；回傳 { file, disk（磁碟上的檔名）, how: disk｜mem｜slice } */
   const toOut = async (f, prog, stopped, where) => { const t0 = performance.now(), mb = Math.round(f.size / 1048576);
     const W = await toDisk(f, p => prog && prog(p, "寫進檔案"), stopped); if (W.file) { dlog("存檔輸出", { where, how: "disk", mb, ms: W.ms, sane: W.sane }); return { file: W.file, disk: W.disk, how: "disk" }; } if (stopped && stopped()) return { file: f, how: "stop" };
+    /* 檔案本身讀不到（不是寫不進去）：不能把壞的交出去、還標成「已存」（2026-12-24 17:48） */ try { await f.slice(0, 4096).arrayBuffer(); } catch (e) { dlog("存檔輸出", { where, how: "bad", mb, why: W.why }); return { file: null, how: "bad", why: "讀不到" }; }
     if (f.size <= memMax() * 1048576) { const m = await toMem(f, p => prog && prog(p, "讀進記憶體")); dlog("存檔輸出", { where, how: "mem", mb, why: W.why, ms: Math.round(performance.now() - t0) }); return { file: m, how: "mem" }; }
     dlog("存檔輸出", { where, how: "slice", mb, why: W.why }); return { file: f, how: "slice", why: W.why }; };
+  ST.toOut = toOut;
   /* 交檔：磁碟上的檔直接交分享選單（WebKit 的分享本來就會把整個檔讀進記憶體一次，不再自己多讀一份）；分享選單交不出去（閃一下就關、出錯）才換「存到檔案」（<a download>，網路程序 512 KB 一塊串流），記在除錯紀錄 */
   /* 交分享選單（不是記憶體裡的檔要看結果）：iPhone 2026-12-16 交好幾塊拼起來的檔（IndexedDB），分享選單閃一下就關（AbortError）；OPFS 上一個連續的檔可能不一樣，這裡測不了。
      不到 1 秒就回來、畫面被蓋住不到 0.5 秒、或出錯（不是取消、不是「要跟在點按後面」），當成交不出去（flash），改給「存到檔案」。結果寫在除錯紀錄「存檔直接交檔」 */
@@ -56,14 +58,14 @@
     document.removeEventListener("visibilitychange", vis); if (hAt) hid += performance.now() - hAt; const ms = Math.round(performance.now() - t0), fl = !!watch && (r === "fail" || ((r === "ok" || r === "cancel") && ms < 1000 && hid < 500));
     dlog("存檔直接交檔", { where, method: "share", mb: Math.round(f.size / 1048576), r, ms, hid: Math.round(hid), flash: fl ? 1 : 0, watch: watch ? 1 : 0 }); return fl ? "flash" : r; };
   const dlFile = f => { const a = document.createElement("a"), u = URL.createObjectURL(f); a.href = u; a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); };
-  /* 交出檔案（回看）：電腦直接下載；手機叫分享選單（被擋就留一顆「存到手機」）；分享選單交不出去（flash）就換「存到檔案」（<a download> 指到同一個檔，不讀進記憶體） */
+  /* 交出檔案（回看）：電腦直接下載；手機叫分享選單（被擋就留一顆「存入相簿」）；分享選單交不出去（flash）就換「存到檔案」（<a download> 指到同一個檔，不讀進記憶體） */
   const deliver = async (O, file, fin, ok, noAuto, out) => { out = out || {}; const okd = () => { if (ok) { try { ok(); } catch (e) {} ok = null; } }, watch = out.how && out.how !== "mem", mb = Math.round(file.size / 1048576), done = () => { if (out.disk) { dropDisk(out.disk, 180000); out.disk = null; } fin(); };
     if (window.matchMedia && matchMedia("(hover: hover) and (pointer: fine)").matches) { dlFile(file); okd(); O.txt.textContent += "・在「下載」資料夾"; O.cx.remove(); const again = h("button", "sw-save", O.ov, "再下載一次"), cl = h("button", "sw-cxl", O.ov, "關閉"); again.type = cl.type = "button"; again.addEventListener("click", () => dlFile(file)); cl.addEventListener("click", done); return; }
     const toFiles = () => { O.ov.querySelectorAll(".sw-save,.sw-cxl").forEach(e => e.remove()); O.txt.textContent = "分享選單沒有打開\n先存到「檔案」，再從那裡存到相簿"; const b = h("button", "sw-save need", O.ov, "存到檔案"), cl = h("button", "sw-cxl", O.ov, "關閉"); b.type = cl.type = "button"; cl.addEventListener("click", done);
       b.addEventListener("click", () => { const t0 = performance.now(); try { dlFile(file); dlog("存檔直接交檔", { where: "回看", method: "a-download", mb, ms: Math.round(performance.now() - t0) }); } catch (e) { dlog("存檔直接交檔", { where: "回看", method: "a-download", mb, err: String(e && e.name || e).slice(0, 40) }); } okd(); done(); }); };
     const go = async () => { const r = await shareTry(file, watch, "回看"); if (r === "ok") { okd(); done(); return 1; } if (r === "flash") { toFiles(); return 1; } if (r === "dl") { dlFile(file); okd(); done(); return 1; } return r; };
-    if (noAuto) dlog("直接分享", "大檔等按「存到手機」"); else if ((await go()) === 1) return;
-    O.cx.remove(); const sv = h("button", "sw-save need", O.ov, "存到手機"), cl = h("button", "sw-cxl", O.ov, "關閉"); sv.type = cl.type = "button"; cl.addEventListener("click", done);
+    if (noAuto) dlog("直接分享", "大檔等按「存入相簿」"); else if ((await go()) === 1) return;
+    O.cx.remove(); const sv = h("button", "sw-save need", O.ov, "存入相簿"), cl = h("button", "sw-cxl", O.ov, "關閉"); sv.type = cl.type = "button"; cl.addEventListener("click", done);
     sv.addEventListener("click", async () => { const r = await go(); if (r === "fail") { dlFile(file); okd(); done(); } }); };
   /* 剪好的檔（不讀進記憶體）：回看的存檔和暫存區的「存檔」共用（2026-12-21）。原始影片剪不了就交原檔 */
   /* 原始影片也可以帶 its（暫存區合成原始影片，2026-12-21）：只寫進 MIsw 的 shots，剪的還是整段；回看存原始影片照舊傳空的 */ const cutFile = async (V, its, raw) => { let file = null, why = "", r = null;
@@ -75,7 +77,7 @@
     ST.lastCutFile = file; dlog("存檔", { log: r && r.head && SWING.mp4Log(r.head) ? 1 : 0, raw: !!raw, n: its.length, ok: !!file, why, size: file ? file.size : 0, src: V.file ? V.file.size : 0, segs: r && r.info ? r.info.segs.length : 0, ms: Math.round(performance.now() - t0) });
     ST.lastCut = file ? { name: file.name, size: file.size, type: file.type, info: r && r.info, why } : { why };
     if (!file) { O.txt.textContent = "剪不了，請存原始影片"; O.cx.textContent = "關閉"; return; }
-    ST.crumb("開始存檔", Math.round(file.size / 1048576)); const MB = file.size / 1048576, out = await toOut(file, (p, t) => { O.txt.textContent = `${t} ${(MB * p).toFixed(0)}／${MB.toFixed(0)} MB…`; }, () => over, "回看"); if (over) { dropDisk(out.disk); return; } file = out.file; ST.lastOut = { how: out.how, size: file.size, name: file.name }; ST.crumb(out.how === "mem" ? "讀進記憶體" : "寫進檔案"); if (file.size > bigMB() * 1048576) O.txt.textContent = "準備中…"; dt = await diet(file.size, "回看"); if (over) { undiet(dt); dt = null; dropDisk(out.disk); return; }
+    ST.crumb("開始存檔", Math.round(file.size / 1048576)); const MB = file.size / 1048576, out = await toOut(file, (p, t) => { O.txt.textContent = `${t} ${(MB * p).toFixed(0)}／${MB.toFixed(0)} MB…`; }, () => over, "回看"); if (over) { dropDisk(out.disk); return; } if (!out.file) { MSG(O.txt, "沒有存\n返回再打開一次"); O.cx.textContent = "關閉"; return; } file = out.file; ST.lastOut = { how: out.how, size: file.size, name: file.name }; ST.crumb(out.how === "mem" ? "讀進記憶體" : "寫進檔案"); if (file.size > bigMB() * 1048576) O.txt.textContent = "準備中…"; dt = await diet(file.size, "回看"); if (over) { undiet(dt); dt = null; dropDisk(out.disk); return; }
     if (over) return;
     O.txt.textContent = `做好了（${(file.size / 1048576).toFixed(1)} MB）`; O.ov.classList.add("done", "cut");
     await deliver(O, file, fin, ok, !!dt, out); };

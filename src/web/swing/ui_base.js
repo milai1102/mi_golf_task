@@ -113,7 +113,7 @@ DRAW.swing = (sec, host) => {
   const base = new URL("vendor/mediapipe/", location.href).href;
   /* 手機上影片的高度要照「現在真的看得到的高度」算（使用者 2026-12-08 23:55：存檔回來之後影片變得太高，下面的按鍵被擠到畫面外、按不到）。
      iPhone 從分享選單回來時，CSS 的 100dvh 有時會變成整個螢幕的高度；改成自己量（視窗、可視範圍、文件三個取最小），每次畫面變動、回到網頁、重畫時都重量一次 */
-  const fitVh = () => { try { const vv = window.visualViewport, hs = [window.innerHeight, vv && vv.height, document.documentElement.clientHeight].filter(x => x > 200), hgt = hs.length ? Math.min(...hs) : 0; if (hgt) root.style.setProperty("--swvh", Math.round(hgt) + "px"); } catch (e) {} };
+  const fitVh = () => { /* 寫備註時鍵盤打開，畫面不跟著縮（關掉再量） */ if (document.querySelector(".sw-lnote")) return; try { const vv = window.visualViewport, hs = [window.innerHeight, vv && vv.height, document.documentElement.clientHeight].filter(x => x > 200), hgt = hs.length ? Math.min(...hs) : 0; if (hgt) root.style.setProperty("--swvh", Math.round(hgt) + "px"); } catch (e) {} };
   fitVh(); ["resize", "orientationchange", "pageshow", "focus"].forEach(ev => window.addEventListener(ev, () => setTimeout(fitVh, 60))); document.addEventListener("visibilitychange", () => setTimeout(fitVh, 120)); try { window.visualViewport && window.visualViewport.addEventListener("resize", fitVh); } catch (e) {} ST.fitVh = fitVh;
   const picker = h("input", "", root); picker.type = "file"; picker.accept = "video/*"; picker.style.display = "none";
   /* 選完影片到網頁拿到檔案之間，iPhone 要先把影片從相簿準備好（從 iCloud 下載、轉檔），影片越長越久，這段時間網頁什麼都不知道，畫面還停在主畫面，看起來可以再選別的（使用者 2026-12-09 11:54）。

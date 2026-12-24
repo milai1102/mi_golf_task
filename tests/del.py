@@ -14,7 +14,7 @@ async def main():
             await pg.locator('.hud.br .r.done[data-n]').first.click(); await pg.wait_for_timeout(300)
             await pg.screenshot(path=f"/tmp/golf_tests/del_{sch}{W}.png")
             ov=await pg.evaluate("[...document.querySelectorAll('.cad-sheet .acts3 button')].map(b=>[b.textContent,b.scrollWidth>b.clientWidth])")
-            await pg.click('.cad-sheet .acts3 .dl'); await pg.wait_for_timeout(300); await pg.click('.ask-ok'); await pg.wait_for_timeout(400)
+            await pg.click('.cad-sheet .hd .dl'); await pg.wait_for_timeout(300); await pg.click('.ask-ok'); await pg.wait_for_timeout(400)
             print(sch,W,ov,'after del:',await pg.locator('.cad-msg').inner_text(),errs)
         await b.close()
 asyncio.run(main())
