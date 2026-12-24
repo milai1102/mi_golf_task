@@ -37,6 +37,9 @@ async def main():
             await pg.wait_for_timeout(100)
         await pg.wait_for_timeout(900); a = await L(); fs = await ls()
         check("加進來：%d 支都在、標 alb、算已存、檔在 alb_、找好揮桿" % len(V), len(a) == len(V) and all(m["alb"] and m["saved"] and m["opfs"].startswith("alb_") and m["opfs"] in fs for m in a), (a, fs)); check("進度寫過「找揮桿 N%」", "找揮桿 N%" in seen, seen); check("檔名 _z70 的倍率 0.7", any(abs(m["zoom"] - 0.7) < 0.01 for m in a), a); print("   ", [(m["n"], m["secs"]) for m in a])
+        # 剪過的影片（檔案前面留著一小段、用編輯清單跳過）：加進來之後第一格在 0 秒、長度包含那一小段；不然揮桿的時間和畫面會差半秒（2026-12-24）
+        p0 = await pg.evaluate("async()=>{const o=[];for(const m of await window.__swing.lib.list()){const f=await window.__swing.lib.file(m.id),L=[];let p=0;while(p<f.size){const h=new DataView(await f.slice(p,p+16).arrayBuffer());let n=h.getUint32(0);if(n===1)n=Number(h.getBigUint64(8));if(h.getUint32(4)===0x6d6f6f76){const u=new Uint8Array(await f.slice(p,p+n).arrayBuffer()),d=new DataView(u.buffer);for(let i=0;i+30<u.length;i++)if(u[i]===101&&u[i+1]===108&&u[i+2]===115&&u[i+3]===116&&d.getUint32(i+4)===0&&d.getUint32(i+8)<5)L.push(d.getInt32(i+16));break}p+=n||f.size}const g=await new Promise(r=>{const v=document.createElement('video');v.onloadedmetadata=()=>r(v.duration);v.onerror=()=>r(0);v.src=URL.createObjectURL(f)});o.push({mt:L,secs:m.secs,dur:g})}return o}")
+        check("剪過的影片：找揮桿用的長度和播放的檔一樣長（同一把尺）", all(abs(x["secs"] - x["dur"]) < 0.06 for x in p0), p0)
         em = await pg.evaluate("()=>[...document.querySelectorAll('.sw-lcard em')].map(e=>e.textContent)"); check("卡片左上標「相簿」", em == ["相簿"] * len(V), em)
         h1 = await pg.evaluate(hd); check("標題有段數大小時也不重疊", min(h1["gap"]) >= 0 and h1["in"], h1); await sh("D1_list")
         await pg.set_input_files(".sw-impin", V[:1]); await pg.wait_for_timeout(1500); check("同一支再加：不重複，寫「已經在暫存區」", len(await L()) == len(V), await L())
@@ -84,18 +87,20 @@ async def main():
         for i in range(400):
             if (await L())[0]["chk"] == 1: break
             await pg.wait_for_timeout(200)
-        await pg.wait_for_timeout(700); await pg.locator(".sw-lcard").first.click(); await pg.locator(".sw-tgl").wait_for(timeout=120000); await pg.wait_for_timeout(700); x = await pg.evaluate(ac); check("實驗室開著：軌跡、骨架、分析、頻閃", x == ["軌跡", "骨架", "分析", "頻閃"], x)
+        await pg.wait_for_timeout(700); await pg.locator(".sw-lcard").first.click(); await pg.locator(".sw-tgl").wait_for(timeout=120000); await pg.wait_for_timeout(700); x = await pg.evaluate(ac); check("實驗室開著：軌跡、姿勢", x == ["軌跡", "姿勢"], x)
         for i in range(240):
             if await pg.evaluate("()=>window.__swing.items.filter(x=>!x.whole).every(x=>x.s.tj)"): break
             await pg.wait_for_timeout(500)
-        await pg.locator(".sw-tgl button", has_text="分析").click(); await pg.wait_for_timeout(400)
-        for i in range(240):
-            if not await pg.evaluate("()=>window.__swing.bgBusy()"): break
-            await pg.wait_for_timeout(500)
-        await pg.locator(".sw-keys button", has_text="站姿").click(); await pg.wait_for_timeout(1200)
-        q = await pg.evaluate("()=>{const t=[...document.querySelectorAll('.sw-tip')].find(e=>getComputedStyle(e).display!=='none');if(!t)return null;const r=t.getBoundingClientRect(),h=[...document.querySelectorAll('.sw-tgl button,.sw-keys button')].filter(e=>getComputedStyle(e).display!=='none').map(e=>e.getBoundingClientRect());return {t:t.textContent,hit:h.filter(b=>!(b.right<=r.left||b.left>=r.right||b.bottom<=r.top||b.top>=r.bottom)).length}}"); check("分析的建議不被左右的鍵蓋住", q is None or q["hit"] == 0, q); await sh("F2_pose")
-        if W < 900: await pg.locator(".sw-keys .more").click(); await pg.wait_for_timeout(400)
-        tx = await pg.evaluate("()=>[...document.querySelectorAll('.sw-ac')].map(e=>e.textContent).join('|')"); bl = await pg.evaluate("()=>!!window.__swing.items[window.__swing.k].s.tjBall"); check("詳細：有軌跡就不寫「沒有追蹤球」", not (bl and "沒有追蹤球" in tx), tx); await sh("F3_detail")
+        # 姿勢（2026-12-24）：一顆開關，左下一張小卡、影片上兩條線；小卡不蓋到右邊的鍵和滾輪，關掉就都不見
+        await pg.locator(".sw-tgl button", has_text="姿勢").click(); await pg.wait_for_timeout(300); check("姿勢：先寫分析中", "分析中" in await pg.locator(".sw-po").inner_text(), await pg.locator(".sw-po").inner_text())
+        for i in range(600):
+            if await pg.evaluate("()=>{const S=window.__swing;return !!S.items[S.k].s.po}"): break
+            await pg.wait_for_timeout(300)
+        await pg.wait_for_timeout(900); q = await pg.evaluate("()=>{const S=window.__swing,o=S.items[S.k].s.po,c=document.querySelector('.sw-po'),r=c.getBoundingClientRect(),h=[...document.querySelectorAll('.sw-tgl button,.sw-jog,.sw-shotbar,.sw-ibar')].filter(e=>getComputedStyle(e).display!=='none'&&e.offsetParent).map(e=>e.getBoundingClientRect()),cv=document.querySelector('.sw-in canvas:nth-of-type(3)');let ink=0;if(cv){const d=cv.getContext('2d').getImageData(0,0,cv.width,cv.height).data;for(let i=3;i<d.length;i+=4)ink+=d[i]>0}return {t:c.innerText,ok:o.ok,why:o.why||'',ee:o.ee,up:o.up,ott:o.ott,hit:h.filter(b=>!(b.right<=r.left||b.left>=r.right||b.bottom<=r.top||b.top>=r.bottom)).length,in:r.left>=0&&r.right<=innerWidth,ink,paused:document.querySelector('.sw-stage video').paused,dt:Math.abs(document.querySelector('.sw-stage video').currentTime-S.items[S.k].s.keys.hit)}}")
+        check("姿勢：算得出來", q["ok"] and q["ee"] is not None and abs(q["ee"]) < 0.3, q); check("姿勢：小卡有一句結論、不蓋到別的鍵", len(q["t"].strip()) >= 4 and q["hit"] == 0 and q["in"], q); check("姿勢：影片上畫了站姿的線", q["ink"] > 200, q["ink"]); check("姿勢：停在擊球那一格", q["paused"] and q["dt"] < 0.08, q); await sh("F2_pose")
+        await pg.locator(".sw-list button").last.click(); await pg.wait_for_timeout(1200); check("姿勢：換一桿照樣開著", await pg.evaluate("()=>getComputedStyle(document.querySelector('.sw-po')).display!=='none'&&document.querySelector('.sw-tgl button.on')!=null"))
+        await pg.locator(".sw-tgl button", has_text="姿勢").click(); await pg.wait_for_timeout(500); q = await pg.evaluate("()=>{const c=document.querySelector('.sw-po'),cv=document.querySelector('.sw-in canvas:nth-of-type(3)');let ink=0;const d=cv.getContext('2d').getImageData(0,0,cv.width,cv.height).data;for(let i=3;i<d.length;i+=4)ink+=d[i]>0;return {card:getComputedStyle(c).display,ink}}"); check("姿勢：關掉小卡和線都不見", q["card"] == "none" and q["ink"] == 0, q)
+        x = await pg.evaluate("()=>[...document.querySelectorAll('.sw-keys button')].filter(b=>b.offsetParent).length"); check("姿勢：左邊沒有那一排關鍵畫面鍵", x == 0, x)
         await pg.evaluate("async()=>{for(const m of await window.__swing.lib.list())await window.__swing.lib.del(m.id);localStorage.removeItem('mi-lab-pose')}"); check("沒有 JS 錯誤", not errs, errs); await b.close()
     print("全部通過" if not fails else f"{len(fails)} 項沒過：{fails}")
 asyncio.run(main())
