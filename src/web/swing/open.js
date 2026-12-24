@@ -20,35 +20,35 @@ const open = async (file, direct) => { HUSH.level(1); if (!ST.libOpening) ST.lib
     const ans = direct ? "go" : await new Promise(res => { const ov = MSG.box(h("div", "sw-ov sw-cf", stage)); h("div", "sw-txt", ov, `影片長 ${fmt(vDur())}，要分析嗎？`); const ok = h("button", "sw-save", ov, "開始分析"), re = h("button", "sw-cxl", ov, "重選"), cx = h("button", "sw-cxl", ov, "取消"); ok.type = re.type = cx.type = "button";
       ok.addEventListener("click", () => res("go")); re.addEventListener("click", () => { res("re"); pick(); }); cx.addEventListener("click", () => res("no")); });
     stage.querySelectorAll(".sw-ov").forEach(e => e.remove()); if (tok.x) return; if (ans !== "go") return back();
-    const O = overlay(() => back()); ST.log = []; let stepN = "", stepT = performance.now(); const step = n => { stepN = n; stepT = performance.now(); ST.log.push(n); O.dg.textContent = ""; }, tick = setInterval(() => { if (tok.x || !O.ov.isConnected) return clearInterval(tick); const w = (performance.now() - stepT) / 1000; if (w > 8) O.dg.textContent = `停在「${stepN}」${Math.round(w)} 秒，太久就按取消重選`; }, 1000);
+    const O = overlay(() => back()); ST.log = []; let stepN = "", stepT = performance.now(); const step = n => { stepN = n; stepT = performance.now(); ST.log.push(n); O.dg.textContent = ""; }, tick = setInterval(() => { if (tok.x || !O.ov.isConnected) return clearInterval(tick); const w = (performance.now() - stepT) / 1000; if (w > 8) { if (!O.dg.textContent) dlog("找揮桿停住", { at: stepN, s: Math.round(w) }); O.dg.textContent = "太久可以取消"; } }, 1000);
     step("準備"); try { lock = navigator.wakeLock && await navigator.wakeLock.request("screen"); } catch (e) {}
     try { await ready(video); } catch (e) { return back("影片打不開。請選手機錄的影片"); }
     if (tok.x) return;
     if (!(vDur() > 0.5) || !isFinite(vDur()) || !video.videoWidth) return back("讀不到畫面。換一段試試");
-    try { O.txt.textContent = "載入姿勢辨識…"; await loadPose(); } catch (e) { console.error(e); return back("辨識程式載入失敗。確認網路再試"); }
+    try { O.txt.textContent = "找揮桿…"; await loadPose(); } catch (e) { console.error(e); return back("辨識程式載入失敗。確認網路再試"); }
     if (tok.x) return;
     /* 第一次辨識要花幾秒準備，先對第一格跑一次暖機；順便量這台裝置算一格要多久，用顯示晶片反而很慢的就改用處理器算 */
     await seekTo(video, 0); await frameReady(video); step("暖機"); poseAt(video, 0);
     const bench = () => { const t1 = performance.now(); for (let i = 0; i < 3; i++) poseAt(video, 0); return (performance.now() - t1) / 3; };
     let ms = bench();
-    if (ms > 120 && ST.delegate === "GPU" && !ST.tried) { ST.tried = true; const old = ST.pl, oldMs = ms; try { O.txt.textContent = "調整辨識方式…"; await sleep(30); ST.pl = await make("VIDEO", "CPU"); ST.delegate = "CPU"; poseAt(video, 0); ms = bench(); if (ms > oldMs) { ST.pl.close && ST.pl.close(); ST.pl = old; ST.delegate = "GPU"; ms = oldMs; } else { old.close && old.close(); if (ST.pi && ST.piDel === "GPU") { try { ST.pi.close && ST.pi.close(); } catch (e) {} ST.pi = null; } } } catch (e) { ST.pl = old; ST.delegate = "GPU"; } }
+    if (ms > 120 && ST.delegate === "GPU" && !ST.tried) { ST.tried = true; const old = ST.pl, oldMs = ms; try { await sleep(30); ST.pl = await make("VIDEO", "CPU"); ST.delegate = "CPU"; poseAt(video, 0); ms = bench(); if (ms > oldMs) { ST.pl.close && ST.pl.close(); ST.pl = old; ST.delegate = "GPU"; ms = oldMs; } else { old.close && old.close(); if (ST.pi && ST.piDel === "GPU") { try { ST.pi.close && ST.pi.close(); } catch (e) {} ST.pi = null; } } } catch (e) { ST.pl = old; ST.delegate = "GPU"; } }
     ST.dms = ms; if (tok.x) return;
     const t0 = performance.now(); let found = 0, lastDet = 0; step("找揮桿");
     const prog = (p, samples) => { stepT = performance.now(); O.fill.style.width = Math.round(p * 100) + "%";
       if (performance.now() - lastDet > 1500) { lastDet = performance.now(); found = SWING.detect(samples, vDur()).swings.length; }
-      O.txt.textContent = `找揮桿 ${Math.round(p * 100)}%` + (found ? `・已找到 ${found} 桿` : ""); };
+      O.txt.textContent = `找揮桿 ${Math.round(p * 100)}%`; };
     /* 先試自己解碼（decode.js：每次取到同樣的畫格），不支援才邊播邊取 */ /* 邊錄邊算的姿勢已經有了（live.js）就直接用，不再掃 */ let liveR = direct ? ST.liveRes : null; ST.liveRes = null; if (liveR) { liveR.fd = 1 / ((ST.cam && (ST.cam.fpsReal || ST.cam.fps)) || 30); step("用錄影中算好的姿勢"); if (liveR.gaps.length) { const tG = performance.now(), rg = SWING.CFG.decode !== false ? await scanDecode(file, tok, () => {}, liveR.gaps) : null; dlog("補算沒算到的", { gaps: liveR.gaps.length, ok: !!rg, n: rg ? rg.samples.length : 0, ms: Math.round(performance.now() - tG) }); if (tok.x) return; if (rg) { const all = liveR.samples.concat(rg.samples), g = all.filter(Boolean).sort((p, q) => p.t - q.t); liveR.samples = g.concat(all.filter(z => !z)); liveR.fd = rg.fd || liveR.fd; } else liveR = null; } } let res = liveR || (SWING.CFG.decode !== false ? await scanDecode(file, tok, prog) : null) || (tok.x ? null : await scan(video, tok, prog)); if (!res) return;
-    if (tok.x) return; step("整理"); O.txt.textContent = "整理中…"; await sleep(0);
+    if (tok.x) return; step("整理"); await sleep(0);
     /* 邊播邊取的畫格太稀（裝置太慢、播放被系統暫停）就改成一格一格跳著重掃，寧可慢也不要漏掉揮桿 */
-    /* 沒有動作的地方本來就取得疏（使用者 2026-12-09 21:02），要照兩種取樣該有的格數算，不然會誤以為太稀、又整段一格一格重掃 */ if (!res.decoded && !res.live && !res.stuck && res.frames < (res.need || vDur() * SWING.CFG.hz) * 0.55) { step("仔細找揮桿"); res = await scan(video, tok, p => { stepT = performance.now(); O.fill.style.width = Math.round(p * 100) + "%"; O.txt.textContent = `仔細找揮桿 ${Math.round(p * 100)}%`; }, true); }
+    /* 沒有動作的地方本來就取得疏（使用者 2026-12-09 21:02），要照兩種取樣該有的格數算，不然會誤以為太稀、又整段一格一格重掃 */ if (!res.decoded && !res.live && !res.stuck && res.frames < (res.need || vDur() * SWING.CFG.hz) * 0.55) { step("仔細找揮桿"); res = await scan(video, tok, p => { stepT = performance.now(); O.fill.style.width = Math.round(p * 100) + "%"; O.txt.textContent = `找揮桿 ${Math.round(p * 100)}%`; }, true); }
     if (tok.x) return;
-    if (SWING.CFG.rescan) { const tR = performance.now(); step("補掃"); const rr = await rescan(video, tok, res.samples, vDur(), p => { stepT = performance.now(); O.fill.style.width = Math.round(p * 100) + "%"; O.txt.textContent = `再確認一次 ${Math.round(p * 100)}%`; }); if (tok.x) return; if (rr.n) res.samples = rr.samples; dlog("補掃", { win: rr.win, n: rr.n, cut: rr.cut || 0, ms: Math.round(performance.now() - tR) }); }
+    if (SWING.CFG.rescan) { const tR = performance.now(); step("補掃"); const rr = await rescan(video, tok, res.samples, vDur(), p => { stepT = performance.now(); O.fill.style.width = Math.round(p * 100) + "%"; O.txt.textContent = `找揮桿 ${Math.round(p * 100)}%`; }); if (tok.x) return; if (rr.n) res.samples = rr.samples; dlog("補掃", { win: rr.win, n: rr.n, cut: rr.cut || 0, ms: Math.round(performance.now() - tR) }); }
     ST.lastSamples = res.samples; /* 測試集用：找揮桿的輸入留一份，離線可以重跑 SWING.detect */
     /* 相機錄的：擊球後留多久照錄影前設的目標距離（SWING.postFor） */ const PF = (direct && SWING.CFG.aimUi === true && ST.camAim && SWING.postFor(ST.camAim.d)) || null; if (PF) dlog("片段長度", Object.assign({ d: ST.camAim.d }, PF));
     let D = SWING.detect(res.samples, vDur(), PF);
     if (!D.swings.length) { const D2 = SWING.detect(res.samples, vDur(), Object.assign({ relax: true }, PF)); if (D2.swings.length) D = D2; }
-    /* 站姿那一格要有人、切球要真的打到球才算（hitchk.js，使用者 2026-12-16；2026-12-17 沒人的假揮桿） */ if (D.swings.length) { step("切球有沒有打到球"); O.txt.textContent = D.swings.some(S => S.chip) ? "確認切球…" : "確認揮桿…"; await HITCHK.run(file, D, res.samples, vDur(), direct ? "open-cam" : "open"); if (tok.x) return; }
-    /* 用擊球聲補找姿勢漏掉的揮桿（sound.js，使用者 2026-12-13 20:40：室內短切一桿都沒抓到）。聲音只當錨點（使用者 22:16：練習場的聲音四面八方），一定要看到人站著、球在那一刻離開地上才補。比較用的短片不做 */ if (!ST.cmpWith && file && SWING.CFG.snd !== false) { step("擊球聲"); O.txt.textContent = "聽擊球聲…"; await soundHits(file, res.samples, D, vDur(), ballGoneAt(video, res.fd)); if (tok.x) return; }
+    /* 站姿那一格要有人、切球要真的打到球才算（hitchk.js，使用者 2026-12-16；2026-12-17 沒人的假揮桿） */ if (D.swings.length) { step("切球有沒有打到球"); await HITCHK.run(file, D, res.samples, vDur(), direct ? "open-cam" : "open"); if (tok.x) return; }
+    /* 用擊球聲補找姿勢漏掉的揮桿（sound.js，使用者 2026-12-13 20:40：室內短切一桿都沒抓到）。聲音只當錨點（使用者 22:16：練習場的聲音四面八方），一定要看到人站著、球在那一刻離開地上才補。比較用的短片不做 */ if (!ST.cmpWith && file && SWING.CFG.snd !== false) { step("擊球聲"); await soundHits(file, res.samples, D, vDur(), ballGoneAt(video, res.fd)); if (tok.x) return; }
     /* 掃完就先給看（使用者 2026-12-09：不要讓人乾等）：每一桿的關鍵畫面校正、找球改到背景一桿一桿做（bgStart）。
        比較用的另一段（從這裡存出去的一桿，很短）照舊全部做完才顯示 */
     let noPrg = ""; try { noPrg = localStorage.getItem("__swing_noprog") || ""; } catch (e) {} const useProg = !ST.cmpWith && !noPrg && D.swings.length <= 40;

@@ -21,7 +21,7 @@ async def main():
         if "--noexp" in sys.argv or not info:
             print(json.dumps(await pg.evaluate("()=>({rej:(window.__swing.vids[0]||{}).rejected, log:window.__swing.milog.lines().filter(l=>/揮桿|空揮|切球|分析|掃描|找/.test(l)).slice(-40)})"), ensure_ascii=False)[:6000]); await b.close(); return
         await pg.locator(".sw-rsave").click(); await pg.wait_for_timeout(300)
-        await pg.locator(".sw-menu.sw-modal button", has_text="全部").click(); t0 = time.time()
+        await pg.locator(".sw-lmodal button", has_text="揮桿＋軌跡").click(); t0 = time.time()
         for i in range(1200):
             await pg.wait_for_timeout(500)
             if await pg.locator(".sw-ov .sw-save").count() or await pg.evaluate("()=>!!window.__swing.lastFile"): break

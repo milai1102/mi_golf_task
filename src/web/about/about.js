@@ -1,6 +1,6 @@
 /* 「關於」頁的順序（使用者 2026-12-20）：使用說明 › → 我的球袋 › → 資料與備份（最下面一列「換成作者的資料（範例）」）→ 關於作者（只有自我介紹）→ 除錯模式（預設開）。一整疊同一種卡片，間距 --gap-sec */
 DRAW.about = (sec, host) => {
-  const d = sec.data || {}, st = h("div", "ab-stack", host); howCard(st); bagCard(st); MIBK.card(st); avRow(st.lastElementChild); if (d.name || d.intro) authorCard(st, d); dbgCard(st, d); mapCredit(host); };
+  const d = sec.data || {}, st = h("div", "ab-stack", host); howCard(st); bagCard(st); MIBK.card(st); avRow(st.lastElementChild); if (d.name || d.intro) authorCard(st, d); labCard(st); dbgCard(st, d); mapCredit(host); };
 /* 地圖資料的出處（OpenStreetMap 的授權 ODbL 規定要寫；每一個架起來的網站都要有，不看 data/about.json） */
 function mapCredit(host) { const p = h("div", "ab-map", host), a1 = h("span", "", p, "球場資料部分取自 "), a = h("a", "", a1, "© OpenStreetMap contributors"); a.href = "https://www.openstreetmap.org/copyright"; a.target = "_blank"; a.rel = "noopener"; a1.append("（ODbL）"); h("span", "", p, "空拍：內政部國土測繪中心"); }
 /* 作者的 email：網頁原始碼裡不放明文，用的時候才解開（src/report/about.py 編碼）；沒有 about.json、裡面沒寫 email 就是空字串 */
@@ -31,6 +31,10 @@ function avRow(box) { if (!box || typeof AV === "undefined") return; const r = h
 const ABIG = { how: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H12v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M20 5.5A2.5 2.5 0 0 0 17.5 3H12v16h5.5a2.5 2.5 0 0 1 2.5 2.5z"/>', bag: '<path d="M7.5 9h9l-1 12h-7z"/><path d="M6.5 9h11M9.5 9V3.5M12 9V2.5M14.5 9V4.5M8 3.5h1.5M12 2.5h2M9 14.5h6"/>' };
 function bigCard(host, k, href, t, s, go) { const a = h("a", "lbig ab-how ab-" + k + (go ? " go" : " go2"), host); a.href = href; const i = h("span", "lbico", a); i.innerHTML = '<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ABIG[k] + "</svg>"; const x = h("span", "lbtx", a); h("b", "", x, t); h("small", "", x, s); return a; }
 function bagCard(host) { bigCard(host, "bag", "bag.html", "我的球袋", "分類、距離、在不在袋子裡"); }
+/* 「實驗室」（使用者 2026-12-24）：還沒成熟的功能收在這裡，一個開關、預設關；開了回看影片時右下角多「骨架、分析、頻閃」。和除錯模式同一種卡片，排在它上面 */
+function labCard(host) { const K = "mi-lab-pose", on = () => { try { return localStorage.getItem(K) === "1"; } catch (e) { return false; } };
+  const box = h("div", "ab-dbg ab-lab", host); h("h3", "bk-h", box, "實驗室"); const hd = h("div", "ab-dh", box); h("span", "ab-ln", hd, "揮桿姿勢分析"); const sw = h("button", "ab-sw", hd); sw.type = "button"; sw.setAttribute("role", "switch"); sw.setAttribute("aria-label", "揮桿姿勢分析"); h("i", "", sw);
+  const paint = () => { sw.classList.toggle("on", on()); sw.setAttribute("aria-checked", on() ? "true" : "false"); }; sw.addEventListener("click", () => { try { if (on()) localStorage.removeItem(K); else localStorage.setItem(K, "1"); } catch (e) {} paint(); }); paint(); }
 /* 「關於」頁的順序（使用者 2026-12-16）：資料與備份 → 除錯模式 → 自我介紹。除錯模式預設打開（mi-swing-debug 不是 "0" 就是開），關掉才存 "0"；紀錄本身在錄影頁記（MILOG） */
 function dbgCard(host, d) { const on = () => { try { return localStorage.getItem("mi-swing-debug") !== "0"; } catch (e) { return true; } };
   const box = h("div", "ab-dbg", host), hd = h("div", "ab-dh", box), t = h("div", "ab-dt", hd); h("h3", "bk-h", t, "除錯模式"); h("span", "ab-dv", t, "版本 v" + (REPORT.ver || "")); const sw = h("button", "ab-sw", hd); sw.type = "button"; sw.setAttribute("role", "switch"); sw.setAttribute("aria-label", "除錯模式"); h("i", "", sw);

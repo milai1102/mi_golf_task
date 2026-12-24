@@ -29,7 +29,7 @@ async def main():
         async def openvid():
             await pg.set_input_files(".sw-wrap input[type=file]", vid); await pg.locator(".sw-cf .sw-save").click(); await pg.locator(".sw-rsave").wait_for(timeout=180000)
         async def save():
-            await pg.locator(".sw-rsave").click(); await pg.wait_for_timeout(300); await pg.locator(".sw-menu button", has_text="原始影片").click(); await pg.wait_for_function("()=>window.__swing.lastCutFile", timeout=30000)
+            await pg.locator(".sw-rsave").click(); await pg.wait_for_timeout(300); await pg.locator(".sw-lmodal button", has_text="原始影片").click(); await pg.wait_for_function("()=>window.__swing.lastCutFile", timeout=30000)
             return await pg.evaluate("async()=>{const f=window.__swing.lastCutFile,u=new Uint8Array(await f.arrayBuffer());return {log:SWING.mp4Log(u),info:!!SWING.mp4Info(u),size:f.size}}")
         # ① 關著（預設是開的，使用者 2026-12-16；關掉＝存 "0"）
         ABOUT = URL.split('?')[0].replace('swing.html', 'about.html')
@@ -37,7 +37,7 @@ async def main():
         check("關著：不記（0 行）、IndexedDB 是空的", st["n"] == 0 and not st["on"] and n0 == 0, (st, n0)); check("關著：存出去的檔案沒有 MIlg、MIsw 照舊", r["log"] is None and r["info"], r)
         await pg.goto(URL + "?a=1"); await pg.wait_for_timeout(500); check("關著：主畫面沒有「複製紀錄」", await pg.evaluate("()=>{const k=document.querySelector('.sw-dcard .sw-dkc');return !k||k.hidden}"))
         # ② 打開
-        await pg.goto(ABOUT); await pg.wait_for_timeout(500); await pg.locator(".ab-sw").click(); await pg.wait_for_timeout(200); st = await pg.evaluate("()=>({lines:MILOG.lines(),btn:document.querySelector('.ab-cp').textContent,vis:!document.querySelector('.ab-cp').hidden})"); await pg.goto(URL); await pg.wait_for_timeout(500)
+        await pg.goto(ABOUT); await pg.wait_for_timeout(500); await pg.locator(".ab-dbg:not(.ab-lab) .ab-sw").click(); await pg.wait_for_timeout(200); st = await pg.evaluate("()=>({lines:MILOG.lines(),btn:document.querySelector('.ab-cp').textContent,vis:!document.querySelector('.ab-cp').hidden})"); await pg.goto(URL); await pg.wait_for_timeout(500)
         check("打開：寫一行分隔（時間、版本、瀏覽器）、出現「複製・N 行」", len(st["lines"]) == 1 and "====" in st["lines"][0] and " v" in st["lines"][0] and "Mozilla" in st["lines"][0] and st["vis"] and "1 行" in st["btn"], st)
         # ③ 一萬多行、重新整理
         ms = await pg.evaluate("()=>{const t=performance.now();for(let i=0;i<12000;i++)MILOG.add('軌跡',{i,v:'abcdefghijklmnopqrstuvwxyz'});MILOG.add('站位偵測',{last:1});return performance.now()-t}"); await pg.evaluate("()=>MILOG.flush()"); n1 = await pg.evaluate(IDBN)
