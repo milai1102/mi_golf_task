@@ -299,7 +299,7 @@
   TJ.trust = (q, prior, S) => {
     q.trust = !q.vfix && q.sdV <= 0.1 * q.speed ? "meas" : "prior";
     /* 從出手那幾格接著追到的、看得不夠久，別的初速也差不多配得上：照實標「線索少」 */ if ((q.on || q.sk) && q.tlast < 0.8 && q.amb && Math.min(q.amb[1], q.amb[2]) < 10) q.trust = "prior";
-    if (prior && prior.kind === "full") { const typ = TJ.typYd(prior), ra = q.carry_yd / typ; q.typ_yd = typ; if ((typ >= 170 && ra < 0.35 && !(q.trust === "meas" && q.tlast >= 0.8)) || ra > 1.35 || (ra < 0.6 && q.trust === "prior" && q.tlast < 0.8)) q.trust = "none"; }
+    if (prior && prior.kind === "full") { const typ = TJ.typYd(prior), ra = q.carry_yd / typ; q.typ_yd = typ; /* 打很遠的人（2026-12-25，使用者：可能會錄到 300 碼的）：一號木常態約 175 碼，1.35 倍是 240 碼，再遠的追得再清楚也不寫碼數。看了 0.8 秒以上、資料自己定得出初速的照量到的寫；只看到一下子的照舊擋（快又低的錯解都在這裡） */ const long = q.trust === "meas" && q.tlast >= 0.8 && !(prior.lo > 9); if ((typ >= 170 && ra < 0.35 && !(q.trust === "meas" && q.tlast >= 0.8)) || ra > (long ? 2 : 1.35) || (ra < 0.6 && q.trust === "prior" && q.tlast < 0.8)) q.trust = "none"; }
     /* 只看到不到 0.8 秒、又有一截配不上或誤差兩個像素左右的：飛行模型解釋不了這顆球，初速不能信 */
     if (q.method === "far" && !q.launch && q.trust === "meas" && q.tlast < 0.8 && (q.nin < 0.85 * q.npts || q.rms > 1.2 * (S || 1))) q.trust = "none";
     /* 離球近的站姿（prior.lo 放寬的）：全揮、50 碼的小揮都是這個站姿，常態猜不出來（2026-12-24：50 碼的 A 桿寫成 138 碼）。資料定不出初速（標準差超過 15%），或只看到不到 0.6 秒而且別的初速也差不多配得上（amb）的，只畫量到的那一段、不寫距離 */
