@@ -106,6 +106,23 @@
 
 依自己的球桿距離和球洞輪廓，建議每一洞怎麼打。設計文件：[docs/guide/ai_caddie.md](docs/guide/ai_caddie.md)；網頁：<https://milai1102.github.io/mi_golf_task/reports/caddie.html>。
 
+## 授權
+
+程式碼和文件採 **MIT 授權**（[LICENSE](LICENSE)）：可以自由使用、修改、再散布，也可以商用，只要保留著作權聲明。
+
+作者自己的打球紀錄（`data/rounds/`、`data/raw/`、`reports/author_data.json`）也開放，用同樣的條件。
+
+下面這些不在 MIT 範圍內，照它們原本的授權：
+
+| 內容 | 授權 |
+|---|---|
+| 球場資料裡來自 OpenStreetMap 的部分（`data/course_model/`，檔案裡有 `source osm` 那一行；`_osm/` 是原始資料） | [ODbL 1.0](https://www.openstreetmap.org/copyright)：要標示「© OpenStreetMap contributors」，改作的資料庫要用同樣的授權。細節在 [docs/guide/course_model.md](docs/guide/course_model.md) 的「授權與公開」 |
+| 空拍照片（`data/photos/`、`data/areas/`） | 內政部國土測繪中心正射影像，照該中心的規定使用並標示來源 |
+| 姿勢辨識程式庫和模型（`reports/vendor/mediapipe/`） | Apache-2.0，見該資料夾的 [LICENSE](reports/vendor/mediapipe/LICENSE) |
+| 樹的小圖（`reports/vendor/trees/tree_cc0.png`） | CC0 1.0，見該資料夾的 [LICENSE.md](reports/vendor/trees/LICENSE.md) |
+| 台灣縣市界（`data/geo/ne_tw_admin1.geojson`） | Natural Earth，公有領域 |
+| 作者的照片和揮桿影片（`reports/about/`、`reports/demo/`） | 保留權利；架自己的網站時請換成你自己的 |
+
 ## 圖資來源
 
 球場資料部分取自 OpenStreetMap（© OpenStreetMap contributors，[ODbL 1.0](https://www.openstreetmap.org/copyright)）；空拍影像與由空拍推導的形狀：內政部國土測繪中心正射影像。其他參考維基百科和網路資料。
