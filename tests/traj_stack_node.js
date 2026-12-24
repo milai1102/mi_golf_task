@@ -22,4 +22,10 @@ check("只有球桿", { shaft: 1 }, false);
 check("一直都在的亮點", { still: 1 }, false);
 check("一大片變亮", { flash: 1 }, false);
 const t0 = Date.now(), G = make({ ball: 9, path: truePath }); for (let i = 0; i < 5; i++) { TJ.stackWin(G, W, H, frames(), 12, 1, 1); } const tq = (Date.now() - t0) / 5, t1 = Date.now(); for (let i = 0; i < 5; i++) TJ.stackWin(G, W, H, frames(), 12, 1); console.log("一段 14 格：先看 " + tq.toFixed(0) + " ms、完整 " + ((Date.now() - t1) / 5).toFixed(0) + " ms");
+/* 鏡頭在動（env.shk）：q.pts、曲線是扣掉晃動的座標，畫格裡的球跟著鏡頭偏了十幾個像素；TJ.stack 要照畫格上的位置找（2026-12-25：原本把兩種座標混在一起比，手拿著錄的整段找錯地方） */
+{ eval(fs.readFileSync(path.join(process.env.TJ_SRC || path.join(__dirname, "../src/web/swing"), "traj_phys.js"), "utf8")); const sp = k => [160 + 0.4 * (k - 20), 250 - 2.2 * (k - 20)], cam = k => [-0.45 * k, 0.1 * k], ts = [], shk = new Map(); shk.c = [160, 160]; for (let k = 0; k < NF; k++) { ts.push(k / 30); shk.set(k, [cam(k)[0], cam(k)[1], 0]); }
+  const G = make({ ball: 9, path: k => [sp(k)[0] + cam(k)[0], sp(k)[1] + cam(k)[1]] }), curve = []; for (let i = 0; i <= 200; i++) { const p = sp(i * 0.3); curve.push([i * 0.01, p[0], p[1]]); }
+  const mk = P => ({ found: true, curve, t0: 0, pts: P, inl: P.map(() => 1), nin: P.length, npts: P.length, frac: 1, rms: 0.3, tlast: P[P.length - 1][0] }), P0 = []; for (let k = 8; k <= 22; k++) P0.push([ts[k], sp(k)[0], sp(k)[1], 9, 4]);
+  const f = { Gc: G, S: 1.5, crop: { x0: 0, y0: 0, w: W, h: H }, pts: P0.map(p => { const k = Math.round(p[0] * 30); return [p[0], p[1] + cam(k)[0], p[2] + cam(k)[1], 9, 4]; }) }, env = { ts, shk }, phys = g => mk(g.pts.map(p => { const k = Math.round(p[0] * 30); return [p[0], p[1] - cam(k)[0], p[2] - cam(k)[1], p[3], p[4]]; }));
+  const q = TJ.stack(f, mk(P0), env, phys), n = q.stack && q.stack.n || 0; let dev = 0; q.pts.forEach(p => { const k = Math.round(p[0] * 30), t = sp(k); dev = Math.max(dev, Math.hypot(p[1] - t[0], p[2] - t[1])); }); const pass = n >= 8 && dev < 2; if (!pass) bad++; console.log(pass ? "ok  " : "FAIL", "鏡頭在動（偏 10 像素以上）也找得到", JSON.stringify(q.stack), "dev " + dev.toFixed(2)); }
 if (bad) { console.log(bad + " 項不過"); process.exit(1); } console.log("全部通過");
