@@ -37,7 +37,7 @@ const RSCHED = (() => {
       if (!e0) cell("no", "不加", sel === "no" && !wait, set("no")); cell("none", "日期未定", sel === "none" && !wait, set("none"));
       const db = cell("day", isDay(sel) ? "" : "選日期", isDay(sel) || wait, () => { op = !op; draw(); }); db.classList.add("rs-dd"); db.setAttribute("aria-expanded", op); if (isDay(sel)) { db.dataset.d = sel; h("span", "", db, md(sel)); h("span", "rs-po", db, "（"); h("span", "", db, wd(sel)); h("span", "rs-pc", db, "）"); }
       if (op) RCAL.make(el, { min: todayS(), sel: isDay(sel) ? sel : null, dot: d => days.has(d), onPick: d => { set(d)(); } });
-      if (!e0) return; const rm = MSG.box(h("div", "rs-rm", el)), nm = c + (e0.d ? " " + md(e0.d) : ""), link = h("button", "rs-rml", rm, "從行事曆拿掉"); link.type = "button";
+      if (!e0) return; const rm = MSG.box(h("div", "rs-rm", el)), nm = c + (e0.d ? " " + md(e0.d) : ""), link = DELB(h("button", "rs-rml delx", rm), "從行事曆拿掉"); link.type = "button";
       link.addEventListener("click", () => ASK(`從行事曆拿掉 ${nm}？`, { ok: "拿掉", del: 1, go: () => { drop(c, e0.d); e0 = null; sel = "no"; tch = false; op = false; draw(); if (onChange) onChange(`已從行事曆拿掉 ${nm}`); } })); };
     draw();
     const commit = () => { if (sel === "no") return false; const d = sel === "none" ? null : sel; if (e0 && e0.d === d) { setPref(c, d); return false; } put(c, d, e0 ? e0.d : undefined); e0 = entryOf(c); return true; };
