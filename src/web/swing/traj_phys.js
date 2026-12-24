@@ -351,7 +351,7 @@
   /* 一桿的第一段（畫格到擊球後 1.5 秒）：找球座上的球和它離開的那一格 → 追球、配飛行模型。a 另外要 guess（骨架推的球位）、chip、aR（站姿那一格相對擊球的秒）。
      切球：姿勢抓的擊球時間會差到 1 秒，所以畫格多帶前面 2 秒，找到球離開的時間之後，ts 整個改成以那一刻為準（shift），太早的畫格丟掉。
      回傳 { r, go（要不要接著解後面的畫格）, shift, bad } */
-  TJ.shot1 = a => { TJ.tmP = {}; TJ.noHunt = !!a.noHunt; TJ.noFar2 = !!a.noFar2; TJ.noChase = !!a.noChase; TJ.noSeek = !!a.noSeek; TJ.noStack = !!a.noStack;
+  TJ.shot1 = a => { TJ.tmP = {}; TJ.noHunt = !!a.noHunt; TJ.noFar2 = !!a.noFar2; TJ.nearSlow = !!a.nearSlow; TJ.noChase = !!a.noChase; TJ.noSeek = !!a.noSeek; TJ.noStack = !!a.noStack;
     const G = a.G, ts = a.ts, t0 = Date.now(), out = { shift: 0 }; let tf = null;
     /* 切球：球可能比姿勢抓的擊球時間早 1 秒就打出去了（那時「站姿那一格」球已經不在），打完 1 秒多又撥下一顆過來。
        所以「之前」用最前面的畫格，「之後」從早到晚試幾個時間，第一個確認得到（那裡的對比真的消失）的就用 */
