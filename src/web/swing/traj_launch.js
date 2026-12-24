@@ -64,11 +64,11 @@
   TJ.launch = (a, env) => {
     const q = a.teeQ, r = { ok: false }; if (!env.prior || env.prior.kind !== "full") { r.why = "不是全揮桿"; return r; } if (!q || !(q.i0 > 3)) { r.why = "不知道球哪一格離開"; return r; } /* 球離開的那一格常常判得晚一兩格（桿頭、球座在晃），所以往前 LC.tLo 格開始試 */ const b = TJ.launchFind(TJ.launchMap(a.G, a.ts, a.W, a.H, a.ball, a.h, q.i0, a.pose), q.i0, a.ts, a.h); if (!b) { r.why = "沒有"; return r; }
     r.s = +b.s.toFixed(1); r.n = b.n; r.phi = b.phi; r.c = +b.c.toFixed(1); r.R = +(b.R / a.h).toFixed(2); r.t0 = +b.t0.toFixed(3); r.z = b.z; r.b0 = b.t0; r.pts = TJ.launchPts(b, a.G, a.W, a.H, a.ball); if (b.n < LC.nMin || b.s < LC.sMin) { r.why = "不夠明顯"; return r; }
-    r.ok = true; const p = TJ.launchPhys(r, a, env, 1); if (!p) { r.why = "配不上"; return r; } r.phys = p; return r;
+    r.ok = true; let p = TJ.launchPhys(r, a, env, 1); /* 貼得不緊時放開起飛角的常態再配一次：貼得多就換；放開之後起飛角不到 3.5°（打到球的上緣、貼著地飛：1224 1800 第 1 桿）而且一樣貼的也換——原本的起飛角和距離是常態拉出來的，這種 TJ.trust 只畫看到的那一段、不寫距離 */ const S = Math.max(a.H, a.W) / 1280; if (!p || p.rms > 1.2 * S) { const p2 = TJ.launchPhys(r, a, env, 1, 15); if (p2 && p2.found && p2.nin >= r.pts.length - 1 && (!p || !p.found || p2.rms < 0.6 * p.rms || (p2.elev < 3.5 && p2.rms <= p.rms))) { p = p2; p.low = p2.elev < 3.5 && p2.nin >= 5; } } if (!p) { r.why = "配不上"; return r; } r.phys = p; return r;
   };
-  /* 出手那幾格配飛行模型；k＝初速用常態的幾倍 */
-  TJ.launchPhys = (r, a, env, k) => {
-    const g = { h: a.h, pxm: a.h / 1.55 }, S = Math.max(a.H, a.W) / 1280, t0 = r.b0, ts = a.ts.map(t => t - t0), p = TJ.physOf("far", { pts: r.pts.map(v => [v[0] - t0, v[1], v[2], v[3], v[4]]), g, S, tee: a.ball }, Object.assign({}, env, { ts, geo: env.geo && Object.assign({}, env.geo, { t0: [0, 0.03], late: 0 }), minN: 3, fewPts: 1, prior: Object.assign({}, env.prior, { s: [k * env.prior.s[0], 2.5], tight: 1 }) /* 只有幾格，初速定不出來：照這種球桿的常態，只讓一點點 */, noShake: 1 /* 出手那 0.2 秒人在畫面中間整個轉過去，量晃動會把人當成鏡頭在動（量到 18 像素、背景其實沒動），而且時間這麼短手拿著也晃不了多少 */ })); if (!p || p.err) return null;
+  /* 出手那幾格配飛行模型；k＝初速用常態的幾倍、sth＝起飛角放多寬（度） */
+  TJ.launchPhys = (r, a, env, k, sth) => {
+    const g = { h: a.h, pxm: a.h / 1.55 }, S = Math.max(a.H, a.W) / 1280, t0 = r.b0, ts = a.ts.map(t => t - t0), p = TJ.physOf("far", { pts: r.pts.map(v => [v[0] - t0, v[1], v[2], v[3], v[4]]), g, S, tee: a.ball }, Object.assign({}, env, { ts, geo: env.geo && Object.assign({}, env.geo, { t0: [0, 0.03], late: 0 }), minN: 3, fewPts: 1, prior: Object.assign({}, env.prior, { s: [k * env.prior.s[0], 2.5], tight: 1 }, sth ? { th: [env.prior.th[0], sth] } : {}) /* 只有幾格，初速定不出來：照這種球桿的常態，只讓一點點 */, noShake: 1 /* 出手那 0.2 秒人在畫面中間整個轉過去，量晃動會把人當成鏡頭在動（量到 18 像素、背景其實沒動），而且時間這麼短手拿著也晃不了多少 */ })); if (!p || p.err) return null;
     p.t0 += t0; p.pts.forEach(v => { v[0] += t0; }); p.launch = 1; return p;
   };
   /* 出手那幾格的線再往後追（2026-12-24）：球從頭、身體旁邊出來之後常常還看得到，只是太淡、或在天空裡和背景差一兩階，候選點（TJ.frameCands）的門檻收不到；

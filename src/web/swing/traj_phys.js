@@ -172,7 +172,7 @@
     const lim = P.map((p, i) => Math.min(2.5 * tol[i], Math.max(3 * sg, 4 * S))), ok = P.map((p, i) => i < cut && dd[i] < lim[i]), nin = ok.filter(Boolean).length; let tlast = 0, sq = 0; ok.forEach((v, i) => { if (v) { tlast = P[i][0] - x[3]; sq += dd[i] * dd[i]; } }); const carry = carryOf(T);
     return { amb, det: sdV, sdV, vfree, sg, side: x[4], speed: s, elev: deg(x[1]), azim: deg(x[2]), kl: x[5], t0: x[3], carry_m: carry, carry_yd: carry * 1.09361, apex_m: apex, tflight: T.T[T.n - 1], nin, npts: P.length, frac: nin / Math.max(1, cut), rms: nin ? Math.sqrt(sq / nin) : 99, med: nin ? dd.filter((v, i) => ok[i]).sort((a, b) => a - b)[nin >> 1] : 99, tlast, curve, inl: ok, pts: P, camH: Cc.camH, Z0: Cc.Z0, dyh: x[7], ks: x[6], yh: Cc.yh };
   };
-  const good = (q, nm) => q.nin >= (nm || 5) && q.frac >= 0.6 && q.speed > 2 && q.speed < 88 && q.elev > 3 && q.elev < 68 && Math.abs(q.azim) < 30;
+  const good = (q, nm, el) => q.nin >= (nm || 5) && q.frac >= 0.6 && q.speed > 2 && q.speed < 88 && q.elev > (el || 3) && q.elev < 68 && Math.abs(q.azim) < 30;
   /* 這種站姿的球桿通常打多遠（碼） */
   TJ.typYd = pr => { const T = sim(pr.s[0], rad(pr.th[0]), 0, pr.kl || KL0, 12, true, 0); return Math.hypot(T.X[T.n - 1], T.Z[T.n - 1]) * 1.09361; };
   /* 相機離球多遠、球什麼時候離開，畫面上都看得到，先量好給 fitPhys：
@@ -198,7 +198,7 @@
       else { if (ge.c) R.tee = ge.c; q = fit(ge.t0 || [-0.02, 0.05], pr, ge.ks || [0, 0.12]); } } catch (e) { return { err: String(e) }; }
     /* 初速主要是資料定的（標準差不到 10%）才算量到的；不然是球桿常態拉住的，標 vfix（trust 是 prior） */
     if (how === "far" && pr && pr.kind === "full" && (env.fewPts || q.sdV > 0.1 * q.speed)) q.vfix = pr.s[0];
-    /* 真的球配得到一兩個像素（測試集每一桿的中位數最差 1.7），差好幾個像素的是把不相干的點串起來（1221 1441 第 5 桿的草皮 2.8）。追了 25 格以上的不會是雜點，切球追兩秒多，模型本來就會差到兩個像素（1221 1423 第 2 桿），放寬 */ q.method = how; q.found = good(q, env.minN) && (how !== "far" || (env.fewPts ? q.med <= 2.5 * R.S : q.rms <= 2.7 * R.S && q.med <= (q.nin >= 25 ? 2.4 : 1.4) * R.S)); q.prior = env.prior || null; q.sky = env.sky; q.ms = Date.now() - t0; return q;
+    /* 真的球配得到一兩個像素（測試集每一桿的中位數最差 1.7），差好幾個像素的是把不相干的點串起來（1221 1441 第 5 桿的草皮 2.8）。追了 25 格以上的不會是雜點，切球追兩秒多，模型本來就會差到兩個像素（1221 1423 第 2 桿），放寬 */ q.method = how; q.found = good(q, env.minN, env.fewPts && 1) && (how !== "far" || (env.fewPts ? q.med <= 2.5 * R.S : q.rms <= 2.7 * R.S && q.med <= (q.nin >= 25 ? 2.4 : 1.4) * R.S)); q.prior = env.prior || null; q.sky = env.sky; q.ms = Date.now() - t0; return q;
   };
   /* 照配好的曲線（會往左右彎）往後、往前再追：第一輪沿線追只看最後七點的走向，球一彎、變淡就跟丟（2026-12-23 右曲球：看得到 1.1 秒，只收到 0.5 秒）；
      最高點附近才串起來的，前面那一段（剛從人旁邊出來）也一起補。曲線告訴我們球在那一格該在哪裡（差一兩個像素），所以門檻可以低一點、範圍可以小；
@@ -297,7 +297,7 @@
     /* 還是沒有：擊球前人站的地方換成擊球後的背景，再找一輪（TJ.far2，traj_launch.js） */
     if (!out.phys && !a.chip && prior && prior.kind === "full" && TJ.far2 && out.far) { const t1 = Date.now(), S0 = out.far.S; let f = null, q = null; try { f = TJ.far2(a, env, out.far, a.opt); } catch (e) { out.far2 = String(e && e.message || e).slice(0, 80); }
       if (f) { const w = out.far2 = { bg: f.bg2 }, use = (q, how) => { TJ.trust(q, prior, f.S || S0 || 1); /* 多找出來的線要更嚴：初速不到常態一半的是別的東西（草皮、別人的球）；初速靠常態的，要貼得很緊才要 */ if (q.trust === "none" || TJ.oddLine(q, prior) || q.speed < 0.5 * prior.s[0] || (q.trust !== "meas" && q.rms > 0.8 * (f.S || 1))) { w.no = [how, q.nin, +q.rms.toFixed(1), Math.round(q.carry_yd)]; return; } q.bg2 = 1; w.got = how; out.ms.bg2 = 1; out.phys = q; out.odd = ""; out.far = f; keepOn(q); w.h = a.h; tooShort(out, q); }; if (f.found) { q = farPhys(f, env); if (q && !q.err && q.found) use(q, "far"); } if (!out.phys) { if (!f.g) f.g = out.far.g; const h = { }; q = TJ.hunt(a, env, f, h); w.hunt = h.hunt; if (q) use(q, "hunt"); } } out.ms.far2 = Date.now() - t1; }
-    /* 出手那幾格 */ if (!out.phys && !a.chip && prior && prior.kind === "full" && TJ.launch) { const t1 = Date.now(), l = out.launch = TJ.launch(a, env); out.ms.launch = Date.now() - t1; if (l.phys && l.phys.found) { TJ.trust(l.phys, prior, Math.max(a.H, a.W) / 1280); const p = l.phys, slow = p.vfree < 0.5 * prior.s[0] && prior.s[0] - p.vfree > 2 * p.sdV; /* 這幾格自己想要的初速連常態一半都不到：是噴起來的草皮（1221 1441 第 5 桿） */ if (p.trust !== "none" && Math.abs(p.azim) <= 15 && !slow) out.phys = l.phys; else l.why = "不合理"; } else if (l.ok && !l.why) l.why = "配不上";
+    /* 出手那幾格 */ if (!out.phys && !a.chip && prior && prior.kind === "full" && TJ.launch) { const t1 = Date.now(), l = out.launch = TJ.launch(a, env); out.ms.launch = Date.now() - t1; if (l.phys && l.phys.found) { TJ.trust(l.phys, prior, Math.max(a.H, a.W) / 1280); const p = l.phys, slow = p.vfree < 0.5 * prior.s[0] && prior.s[0] - p.vfree > 2 * p.sdV; /* 這幾格自己想要的初速連常態一半都不到：是噴起來的草皮（1221 1441 第 5 桿） */ if ((p.trust !== "none" || p.low) && Math.abs(p.azim) <= 15 && !slow) out.phys = l.phys; else l.why = "不合理"; } else if (l.ok && !l.why) l.why = "配不上";
       /* 從那幾格的方向接著往後追（TJ.launchOn）：追到了就是真的球，初速由整條決定 */ if (TJ.launchOn && !TJ.noChase && out.far) { const t2 = Date.now(); let q = null; try { q = TJ.launchOn(l, a, env, out.far); } catch (e) { l.on = String(e && e.message || e).slice(0, 80); } out.ms.on = Date.now() - t2; if (q) { const S = out.far.S || Math.max(a.H, a.W) / 1280; TJ.trust(q, prior, S); const z = TJ.zPri(q, prior); l.z3 = +z.toFixed(1); if (z <= 3 && !TJ.oddLine(q, prior)) { out.phys = q; out.odd = ""; keepOn(q); } } } }
     out.shk = env.shk || null; out.ms.all = Date.now() - t0; return out;
   };
