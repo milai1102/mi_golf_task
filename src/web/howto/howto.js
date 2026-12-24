@@ -1,4 +1,4 @@
-/* 「使用說明」：一張卡片一個功能，左右滑（使用者 2026-12-16）。文字在 src/report/howto.py，截圖 scripts/howto_shots.py */
+/* 「使用說明」：五張卡片照一場球的先後，左右滑（使用者 2026-12-16、2026-12-25）。文字在 src/report/howto.py，截圖 scripts/howto_shots.py */
 DRAW.howto = (sec, host) => {
   const d = sec.data || {}, cards = d.cards || [], N = cards.length + 2;
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -15,6 +15,7 @@ DRAW.howto = (sec, host) => {
   h("p", "ht-line", c0, cv.line || "");
   const menu = h("div", "ht-menu", c0);
   cards.forEach((c, i) => { const b = h("button", "ht-mi k-" + c.key, menu); b.type = "button"; h("span", "ht-tag", b, c.tag); h("span", "ht-mh", b, c.head); h("span", "ht-go", b, "›"); b.addEventListener("click", () => go(i + 1)); });
+  { const b = h("button", "ht-mi faq", menu); b.type = "button"; h("span", "ht-tag", b, "其他"); h("span", "ht-mh", b, "常見問題"); h("span", "ht-go", b, "›"); b.addEventListener("click", () => go(N - 1)); }
   const pts = h("div", "ht-pts", c0); (cv.points || []).forEach(p => h("span", "", pts, p));
   const zoom = src => { const z = h("div", "ht-zoom", document.body), im = h("img", "", z); im.src = src; im.alt = ""; z.addEventListener("click", () => z.remove()); };
   cards.forEach(c => {

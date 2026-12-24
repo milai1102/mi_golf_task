@@ -1,4 +1,4 @@
-"""使用說明（howto.html）：沒有頂端一排、右下「‹ 返回」回關於、小圓點跳卡、「動作按鈕」卡；2026-12-21 起封面＋10 張＋常見問題＝12 張，每張的截圖都載得到、深色有自己的一套。
+"""使用說明（howto.html）：沒有頂端一排、右下「‹ 返回」回關於、小圓點跳卡、2026-12-25 起封面＋5 張＋常見問題＝7 張，每張的截圖都載得到、深色有自己的一套。
 用法：[MI_PORT=埠] python3 tests/howto.py   （自己開本機伺服器，沒給埠就隨機）；MI_SHEET=資料夾 會順便截圖"""
 import os, socket, subprocess, sys, time
 from playwright.sync_api import sync_playwright
@@ -18,9 +18,9 @@ try:
             pg = ctx.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
             pg.goto(base + "howto.html"); pg.wait_for_timeout(800)
             ok(pg.locator(".ht-top,.ht-cnt,.ht-next").count() == 0, name + " 沒有頂端一排和下一張鍵")
-            n = pg.locator(".ht-dots button").count(); ok(n == 12, name + f" 12 張（{n}）")
+            n = pg.locator(".ht-dots button").count(); ok(n == 7, name + f" 7 張（{n}）")
             keys = pg.evaluate("()=>[...document.querySelectorAll('.ht-card')].map(c=>[...c.classList].find(k=>k.startsWith('k-'))).filter(Boolean)")
-            ok(keys == ["k-swing", "k-caddie", "k-action", "k-preview", "k-sched", "k-fix", "k-rounds", "k-stats", "k-clubs", "k-backup"], name + " 卡片順序 " + str(keys))
+            ok(keys == ["k-clubs", "k-preview", "k-caddie", "k-swing", "k-rounds"], name + " 卡片順序 " + str(keys))
             bad = pg.evaluate("async()=>{const r=[];for(const im of document.querySelectorAll('.ht-phone img')){im.loading='eager';try{await im.decode()}catch(e){r.push(im.src)}if(!im.naturalWidth)r.push(im.src)}return r}")
             ok(not bad, name + " 截圖都載得到 " + str(bad[:2]))
             ok(th == "light" or pg.evaluate("()=>[...document.querySelectorAll('.ht-phone img')].every(i=>i.src.endsWith('_d.jpg'))"), name + " 深色用 *_d.jpg")
@@ -30,15 +30,17 @@ try:
             dots = pg.locator(".ht-dots").bounding_box(); ok(True, name + " 圓點")
             if out: pg.screenshot(path=f"{out}/{name}_0.png")
             pg.locator(".ht-dots button").nth(3).click(); pg.wait_for_timeout(900)
-            ok("k-action" in pg.locator(".ht-card[aria-hidden=false]").get_attribute("class"), name + " 圓點跳到動作按鈕卡")
+            ok("k-caddie" in pg.locator(".ht-card[aria-hidden=false]").get_attribute("class"), name + " 圓點跳到上場卡")
             if out: pg.screenshot(path=f"{out}/{name}_3.png")
-            pg.locator(".ht-dots button").nth(11).click(); pg.wait_for_timeout(900)
+            pg.locator(".ht-dots button").nth(6).click(); pg.wait_for_timeout(900)
             ok("ht-faq" in pg.locator(".ht-card[aria-hidden=false]").get_attribute("class"), name + " 跳到最後一張")
-            if out: pg.screenshot(path=f"{out}/{name}_11.png")
+            if out: pg.screenshot(path=f"{out}/{name}_6.png")
             if w < 500:
                 pg.locator(".ht-dots button").nth(0).click(); pg.wait_for_timeout(500)
                 pg.evaluate("()=>{const t=document.querySelector('.ht-track');t.scrollTo({left:t.clientWidth+14})}"); pg.wait_for_timeout(700)
-                ok("k-swing" in pg.locator(".ht-card[aria-hidden=false]").get_attribute("class"), name + " 滑動換卡")
+                ok("k-clubs" in pg.locator(".ht-card[aria-hidden=false]").get_attribute("class"), name + " 滑動換卡")
+                pg.locator(".ht-dots button").nth(0).click(); pg.wait_for_timeout(500); fq = pg.locator(".ht-mi.faq"); fb = fq.bounding_box(); ok(w < 390 or fb["y"] + fb["height"] <= h - 100, name + " 封面的清單一個畫面放得下 %s" % (fb["y"] + fb["height"])); fq.click(); pg.wait_for_timeout(900)
+                ok("ht-faq" in pg.locator(".ht-card[aria-hidden=false]").get_attribute("class"), name + " 封面點常見問題")
             pg.click(".bksq"); pg.wait_for_timeout(800)
             ok(pg.url.endswith("about.html"), name + " 返回到關於頁")
             ok(not errs, name + " 沒有網頁錯誤 " + str(errs[:2])); ctx.close()

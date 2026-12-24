@@ -2,8 +2,8 @@
 畫面改了之後：python3 src/build_report.py → python3 scripts/howto_shots.py → 重建一次網站，打開 howto.html 看過。
 自己在專案根目錄開一個本機網頁伺服器（隨機埠，結束時照 PID 關掉），無頭 Chromium、手機 390 寬、淺色和深色各一套（深色檔名加 _d），
 每張截一個 4:3 的區域（390×292），存成 780×585 的 JPEG（每張 < 150 KB）。
-成績、行事曆、球場制霸用編出來的三場（fake_round：揚昇、礁溪、台北各 18 洞，每洞的桿數照固定的樣子排，不是任何人的紀錄、沒有 GPS）和兩筆行事曆放進這個瀏覽器，才看得到成績卡。
-桿弟「上場記錄」那兩張用假定位站在揚昇第 1 洞發球台；「上場前規劃」「補登」用台北市區的假定位（不在球場）。
+成績用編出來的三場（fake_round：揚昇、礁溪、台北各 18 洞，每洞的桿數照固定的樣子排，不是任何人的紀錄、沒有 GPS）放進這個瀏覽器，才看得到成績卡。
+桿弟「上場記錄」用假定位站在揚昇第 1 洞發球台；「規劃球場」用台北市區的假定位（不在球場）。
 用法：[MI_PORT=埠] python3 scripts/howto_shots.py [輸出資料夾，預設 reports/howto]"""
 import asyncio, glob, io, json, os, re, socket, subprocess, sys, time
 from playwright.async_api import async_playwright
@@ -61,8 +61,8 @@ async def shot(pg, name, y):
     y = max(0, round(y)); await pg.wait_for_timeout(250)
     save(await pg.screenshot(full_page=True, clip={"x": 0, "y": y, "width": W, "height": H}), name)
 
-TEE1 = (24.8811689, 121.1569974)                 # 揚昇第 1 洞白色發球台（data/course_model/揚昇.txt）：桿弟「上場記錄」那兩張
-AWAY = (25.0339, 121.5645)                        # 不在任何球場（台北市區）：「上場前規劃」「補登」那兩張，有定位權限才不會跳「沒有定位權限」
+TEE1 = (24.8811689, 121.1569974)                 # 揚昇第 1 洞白色發球台（data/course_model/揚昇.txt）：桿弟「上場記錄」
+AWAY = (25.0339, 121.5645)                        # 不在任何球場（台北市區）：「規劃球場」那張，有定位權限才不會跳「沒有定位權限」
 
 async def main(base, theme):
     sfx = "_d" if theme == "dark" else ""
@@ -70,10 +70,9 @@ async def main(base, theme):
     rep = open(os.path.join(R0, "reports", "index.html"), encoding="utf-8").read()
     CC = json.loads(re.search(r"const REPORT = (\{.*?\});\n", rep, re.S).group(1))["cc"]
     import datetime; T = datetime.date.today(); ago = lambda n: (T - datetime.timedelta(days=n)).isoformat()
-    PLAYED = [(ago(2), "揚昇", 0), (ago(6), "礁溪", 5), (ago(11), "台北", 11)]       # 三場編出來的（三座球場：球場制霸才有東西看）
+    PLAYED = [(ago(2), "揚昇", 0), (ago(6), "礁溪", 5), (ago(11), "台北", 11)]       # 三場編出來的
     days = {d: fake_round(CC, d, c, r) for d, c, r in PLAYED}; saved = {f"{d}|{c}": "x" for d, c, _ in PLAYED}
-    sched = [{"c": "大溪", "d": T.isoformat(), "t": 1}, {"c": "林口", "d": (T + datetime.timedelta(days=9)).isoformat(), "t": 1}]
-    seed = "([d,s,c])=>{localStorage.clear();localStorage.setItem('mi-caddie-days',JSON.stringify(d));localStorage.setItem('mi-caddie-saved',JSON.stringify(s));localStorage.setItem('mi-caddie-sched',JSON.stringify(c))}"
+    seed = "([d,s])=>{localStorage.clear();localStorage.setItem('mi-caddie-days',JSON.stringify(d));localStorage.setItem('mi-caddie-saved',JSON.stringify(s))}"
     cadth = "()=>{localStorage.setItem('mi-theme-cad','%s')}" % theme      # 桿弟預設淺色，深色那一套要另外指定
     top = "()=>{const t=document.getElementById('ptabs');const s=document.querySelector('.rsub');return (s||t).getBoundingClientRect().bottom+scrollY}"
     ytop = lambda sel: "()=>document.querySelector('%s').getBoundingClientRect().top+scrollY" % sel
@@ -93,25 +92,15 @@ async def main(base, theme):
         await pg.evaluate("()=>{const r=[...document.querySelectorAll('.mb-wrap *')].find(e=>e.children.length===0&&e.textContent.trim()==='7i');r.click()}"); await pg.wait_for_timeout(600)
         y = await pg.evaluate("()=>{const r=[...document.querySelectorAll('.mb-wrap *')].find(e=>e.children.length===0&&e.textContent.trim()==='7i');return r.getBoundingClientRect().top+scrollY}")
         await shot(pg, "clubs" + sfx + ".jpg", y - 18)
-        # 成績：三場編出來的＋行事曆兩筆（今天、9 天後）
-        await pg.goto(base + "index.html"); await pg.evaluate(seed, [days, saved, sched]); await pg.reload(); await pg.wait_for_timeout(1400)
-        await shot(pg, "sched" + sfx + ".jpg", await pg.evaluate(ytop(".rsub")) - 10)                # 即將上場
+        # 成績：三場編出來的
+        await pg.goto(base + "index.html"); await pg.evaluate(seed, [days, saved]); await pg.reload(); await pg.wait_for_timeout(1400)
         await pg.locator(".rname").first.click(); await pg.wait_for_timeout(1500)                        # 點開最新那一場 → 回顧
         pills = await pg.evaluate("()=>{const b=[...document.querySelectorAll('button,a')].find(e=>e.textContent.trim()==='回顧');return b.getBoundingClientRect().top+scrollY}")
         await shot(pg, "rounds" + sfx + ".jpg", pills - 48)
-        # 統計：球場制霸（進度環、徽章）
-        await pg.goto(base + "courses.html"); await pg.wait_for_timeout(1500)
-        y = await pg.evaluate("()=>{const e=document.querySelector('.cl-badges');const r=e.getBoundingClientRect();return r.bottom+scrollY}")
-        await shot(pg, "stats" + sfx + ".jpg", y + 12 - H)
-        # 備份：關於頁的「資料與備份」
-        await pg.goto(base + "about.html"); await pg.evaluate("()=>localStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(1200)
-        await pg.evaluate("()=>document.querySelectorAll('.ab-dbg,.ab-box,.pmeta').forEach(e=>e.style.visibility='hidden')")   # 只留「資料與備份」：除錯模式（有版號）、自我介紹不入鏡
-        await shot(pg, "backup" + sfx + ".jpg", await pg.evaluate(ytop(".bk-box")) - 14)
-        # 桿弟・上場記錄：站在揚昇第 1 洞發球台 → 動作按鈕長按打開的畫面，再按「＋」跳出的面板（球位、結果、球桿都先選好）
+        # 桿弟・上場記錄：站在揚昇第 1 洞發球台 → 按「＋」跳出的面板（球位、結果、球桿都先選好）
         pg = await new(TEE1)
         await pg.goto(base + "caddie.html"); await pg.evaluate("()=>localStorage.clear()"); await pg.evaluate(cadth); await pg.reload(); await pg.wait_for_timeout(3500)
         await pg.click(".cad-home .ch-live"); await pg.wait_for_timeout(1500)
-        await shot(pg, "action" + sfx + ".jpg", await pg.evaluate(top) + 4)
         await pg.click(".cad-add"); await pg.wait_for_timeout(900)
         y = await pg.evaluate("()=>{const b=document.querySelector('.cad-sheet .box');return b.getBoundingClientRect().bottom+scrollY}")
         await shot(pg, "caddie" + sfx + ".jpg", y - H)                                     # 下半：球桿已選好建議的那支＋「確認」
@@ -124,9 +113,6 @@ async def main(base, theme):
         await pg.mouse.move(x, y); await pg.mouse.down(); await pg.wait_for_timeout(450); await pg.mouse.move(x + 6, y + 30, steps=6); await pg.mouse.move(x + 8, y + 88, steps=6); await pg.wait_for_timeout(500)
         await shot(pg, "preview" + sfx + ".jpg", m["y"] + m["height"] - H)
         await pg.mouse.up(); await pg.wait_for_timeout(300)
-        # 補登成績：左上角的鍵回到四顆大鍵 →「補登成績」→ 球場、月曆
-        await pg.click(".cad-mode"); await pg.wait_for_timeout(500); await pg.click(".cad-home .ch-add"); await pg.wait_for_timeout(600)
-        await shot(pg, "fix" + sfx + ".jpg", await pg.evaluate(ytop(".cad-sheet .mdbox")))
         await b.close()
         if errs: print("網頁錯誤：", errs[:5])
 
