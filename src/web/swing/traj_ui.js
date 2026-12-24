@@ -42,7 +42,7 @@
       const back = S.chip ? 2.0 : 0.6; let hit = S.keys.hit; const hit0 = hit, addr = S.keys.addr != null && S.keys.addr < hit - 0.2 ? S.keys.addr : hit - 0.8, poseT = [-0.3, 0.15, 0.4, 0.8, 1.3].map(d => hit + d); let W = 0, H = 0, lmA = null, bg = null; const G = [], ts = [], pose = [], near = (t, L) => L.some(q => Math.abs(q - t) < 0.5 / 60 + 1e-3);
       const frameT = t => { let b = null; for (const k of T.ord) { if (T.P[k] <= t + 1e-6) b = T.P[k]; else break; } return b == null ? t : b; }, pT = poseT.map(frameT), aT = frameT(addr), aAlt = [addr - 0.25, Math.min(addr + 0.25, hit - 0.3)].map(frameT).filter(t => Math.abs(t - aT) > 1e-4), lmAlt = [];
       const isAlt = t => aAlt.some(q => Math.abs(q - t) < 1e-4), isP = t => Math.abs(t - aT) < 1e-4 || isAlt(t) || pT.some(q => Math.abs(q - t) < 1e-4), gray = (g, w, h2, t) => { W = w; H = h2; if (t < hit - back - 0.02) return; G.push(g); ts.push(t - hit); };
-      const canvas = (c, t) => { if (isP(t)) { const lm = lmNow(c); if (lm) { if (Math.abs(t - aT) < 1e-4) lmA = lm; else if (isAlt(t)) lmAlt.push(lm); else pose.push({ t: t - hit, lm: lmPx(lm, W, H) }); } } if (!bg) bg = c.getContext("2d").getImageData(0, 0, W, H).data; };
+      const canvas = (c, t) => { if (isP(t)) { const lm = lmIn(c, S.box); if (lm) { if (Math.abs(t - aT) < 1e-4) lmA = lm; else if (isAlt(t)) lmAlt.push(lm); else pose.push({ t: t - hit, lm: lmPx(lm, W, H) }); } } if (!bg) bg = c.getContext("2d").getImageData(0, 0, W, H).data; };
       let r = null, bad = null, go = false, tP = 0, hPx = 0; const E = engine();
       /* 第一段（解到擊球後 1.5 秒就算）：找球座上的球和它離開的那一格 → 追球、配飛行模型。回傳要不要接著解後面的畫格。
          切球：姿勢抓的擊球時間會差到 1 秒，所以多解前面 2 秒，找到球離開的時間之後，全部改成以那一刻為準。

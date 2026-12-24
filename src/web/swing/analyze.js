@@ -29,6 +29,10 @@
     if (small.width !== w || small.height !== hh) { small.width = w; small.height = hh; } sctx.drawImage(video, x0, y0, sw, sh, 0, 0, w, hh); return { asp: vw / vh, map: p => ({ x: (x0 + p.x * sw) / vw, y: (y0 + p.y * sh) / vh, z: p.z, visibility: p.visibility }) }; };
   const poseStill = (video, t, bx) => { if (!ST.pi) return poseFull(video, t); let r, c; try { c = shrinkBox(video, bx); r = ST.pi.detect(small); } catch (e) { return null; } let lm = r && r.landmarks && r.landmarks[0]; if (lm && c.map) lm = lm.map(c.map); const f = lm ? SWING.feat(lm, t, c.asp) : null; if (f) f.j = SWING.joints(lm); return f; };
   const lmNow = video => { try { shrink(video); const r = ST.pi.detect(small); return (r && r.landmarks && r.landmarks[0]) || null; } catch (e) { return null; } };
+  /* 整張縮小後人只有兩百多像素高時，單張模式常常抓成一小團、上下顛倒（球場 1215 0818、0834：站姿高度 370 像素量成 89、161，球座、軌跡全部從錯的地方找起）。
+     抓到的不像站著的人（肩膀比臀部低、比這一桿人的範圍 bx 的一半還矮）才照 bx 裁出來放大再抓一次，還是不像就回傳原本的 */
+  const lmOk = (lm, bx) => { if (!lm) return false; const y = (a, b) => (lm[a].y + lm[b].y) / 2, foot = Math.max(lm[27].y, lm[28].y); return y(11, 12) < y(23, 24) && y(23, 24) < foot && (!bx || foot - y(11, 12) > 0.35 * (bx[3] - bx[2])); };
+  const lmIn = (video, bx) => { const lm = lmNow(video); if (!bx || lmOk(lm, bx)) return lm; let z = null; try { const c = shrinkBox(video, bx); if (c.map) { const r = ST.pi.detect(small), l = r && r.landmarks && r.landmarks[0]; z = l ? l.map(c.map) : null; } } catch (e) {} return lmOk(z, bx) ? z : lm; };
   const poseImg = async video => { if (!ST.pi) { try { await loadImg(); } catch (e) { return null; } } try { shrink(video); const r = ST.pi.detect(small); return (r && r.landmarks && r.landmarks[0]) || null; } catch (e) { return null; } };
 
   const seekTo = (video, t) => new Promise(res => {
