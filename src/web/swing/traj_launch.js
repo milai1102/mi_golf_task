@@ -81,10 +81,19 @@
     if (!best) return null; const g = best.g; delete best.g; let q = best; try { q = TJ.follow(g, q, env, ph); q = TJ.chase(g, q, env, ph); } catch (e) {} q.on = 1;
     /* 頭尾之間要有一半以上的格子看得到：零零星星的幾點可能是別的東西 */ const P = q.pts.filter((p, i) => q.inl[i]), nf = env.ts.filter(t => t >= P[0][0] - 1e-4 && t <= P[P.length - 1][0] + 1e-4).length; l.got = [q.nin, nf, +q.rms.toFixed(1), Math.round(q.carry_yd)]; if (q.nin < LO.dens * nf) return null; q.gf = g; return q;
   };
+  /* 擊球前人、桿子在那裡、之後走開的地方，背景換成擊球後的（2026-12-24，docs/2026-12/2026-12-24_手持先扶正.md）。只在全揮桿第一輪、照飛行模型找都沒有線時才做：
+     球常常從頭的旁邊、上面出來，那裡擊球前是人的頭，和它比，天空、樹全部都「變了」，球就算亮一百多階也被當成人的一部分丟掉。
+     換的條件：擊球後 0.6 秒以後每 0.1 秒一格的中位數和擊球前差 6 階以上、而且後來都停住（中間一半的差不到 12 階）。回傳換了幾成的像素、重新找過的一輪 */
+  TJ.far2 = (a, env, f, o) => {
+    if (!f || !f.Gc || !f.pre || !f.N) return null; const ts = env.ts, F = []; let lt = 0.5; ts.forEach((t, i) => { if (t > lt + 0.095 && f.Gc[i]) { F.push(f.Gc[i]); lt = t; } }); const n = F.length; if (n < 5) return null; const pre = f.pre.slice(), N = f.N.slice(), v = new Uint8Array(n), A = F[0], M = F[n >> 1], Z = F[n - 1]; let c = 0;
+    for (let p = 0; p < pre.length; p++) { const b = pre[p]; if ((Math.abs(A[p] - b) > 6) + (Math.abs(M[p] - b) > 6) + (Math.abs(Z[p] - b) > 6) < 2) continue; for (let q = 0; q < n; q++) { const x = F[q][p]; let j = q - 1; while (j >= 0 && v[j] > x) { v[j + 1] = v[j]; j--; } v[j + 1] = x; } const m = v[n >> 1], sp = v[(n * 3) >> 2] - v[n >> 2]; if (Math.abs(m - b) > 6 && sp < 12) { pre[p] = m; N[p] = Math.min(N[p], sp / 2 + 0.5); c++; } }
+    const fr = +(100 * c / pre.length).toFixed(1); if (fr < 0.2) return null; const D = { cand: [], pre, N, y1: f.y1, next: 0, S0: f.S0, H: a.H }, k = f.crop, tsv = ts.filter((t, i) => env.G[i]), pc = (a.pose || []).map(q => ({ t: q.t, lm: q.lm.map(p => [p[0] - k.x0, p[1] - k.y0, p[2]]) }));
+    TJ.detectMore(D, f.Gc, ts, k.w, f.ballc, 1.2); const r = TJ.fit(D.cand, tsv, a.W, a.H, f.ballc, a.h, pc, o || {}); Object.assign(r, { candC: D.cand, T1: 1.2, ncand: D.cand.length, tm: f.tm, pre, N, S0: f.S0, y1: f.y1, crop: k, Gc: f.Gc, ballc: f.ballc, ball: f.ball, bg2: fr }); if (r.ok) TJ.farFinish(r, env.G, ts, a.W, a.H, o || {}); return r;
+  };
   /* 照飛行模型找球（2026-12-23）：第一輪（traj.js 的 TJ.fit）只用球座的位置串點，球只露出中間一小段（前面被人、後面被球桿擋住）、整段位移不大時就串不起來或不敢認。
      現在相機離球多遠、哪一格離開都量得到，模型和真的球只差一兩個像素，所以反過來找：拿一個候選點＋一種初速＋一種側旋，解出起飛角和方向，整條線就定了，看其他格在那條線上有沒有點。
      每一個對上的點有多少份量，看那附近平常有多少雜點（空的天空一點很有份量、人和球桿旁邊幾乎不算）。找到之後回原始畫面沿線追（TJ.follow），要追到 HU.n 格以上、連著看得到、配得很準才算 */
-  const HU = TJ.HU = { n: 9, sc: 12, dens: 0.5, span: 0.05, rms: 0.8 };
+  const HU = TJ.HU = { many: 1, n: 9, sc: 12, dens: 0.5, span: 0.05, rms: 0.8 };
   TJ.hunt = (a, env, f, out) => {
     const r = out.hunt = { why: "沒有" }, pr = env.prior, ge = env.geo; if (!f.candC || !f.Gc || !f.pre || !ge || !f.g) return null; const S = f.S || Math.max(a.W, a.H) / 1280, c0 = f.crop, sh = TJ.shkOf(env), D = Math.PI / 180, kl = pr.kl || 0.0045, t0 = ge.t0[0];
     const ki = new Map(); env.ts.forEach((t, i) => ki.set(Math.round(t * 1000), i)); const F = []; let cur = null;
@@ -102,7 +111,7 @@
     best.sort((x, y) => y.s - x.s); if (!best.length) return null; r.s = +best[0].s.toFixed(1); r.n = best[0].n; const seen = []; let ans = null;
     for (const h of best) { if (seen.length >= 6) break; const key = h.m[h.m.length >> 1], kx = key[1][0], ky = key[1][1], kt = F[key[0]].t; if (seen.some(v => v.some(q => Math.abs(q[0] - kt) < 1e-4 && Math.hypot(q[1] - kx, q[2] - ky) < 2))) continue; const pts = h.m.map(q => [F[q[0]].t].concat(TJ.shaken(sh, ki.get(Math.round(F[q[0]].t * 1000)), q[1][0], q[1][1]), [q[1][2], 5])); seen.push(pts);
       const g = Object.assign({}, f, { pts, S, sure: 1 }), q = TJ.farPhys(g, env); if (!q || q.err || !q.found) continue; const P = q.pts.filter((p, i) => q.inl[i]), tA = P[0][0], tB = P[P.length - 1][0], nf = F.filter(v => v.t >= tA - 1e-4 && v.t <= tB + 1e-4).length; let len = 0; for (let i = 1; i < P.length; i++) len += Math.hypot(P[i][1] - P[i - 1][1], P[i][2] - P[i - 1][2]);
-      const z = TJ.zPri(q, pr); const L = len / a.h, R = q.rms / S; /* 看得又長又多的（15 格、0.3 個站姿高度以上）容許一兩格認偏 */ if (!((R <= HU.rms || (R <= 1.5 * HU.rms && L >= 0.3 && q.nin >= 15)) && z <= 3 && q.nin >= HU.dens * nf && ((L >= HU.span && q.nin >= HU.n) || (R <= HU.rms / 2 && ((L >= 0.04 && q.nin >= 12) || (L >= 0.1 && q.nin >= 8)))))) { (r.rej = r.rej || []).push([q.nin, nf, +(len / a.h).toFixed(2), +q.rms.toFixed(1), +z.toFixed(1)]); continue; } if (!ans || q.nin > ans.nin) { ans = q; ans.gf = g; r.got = [+h.s.toFixed(1), h.n, q.nin, nf, +(len / a.h).toFixed(2), +q.rms.toFixed(1), +z.toFixed(1)]; } }
+      const z = TJ.zPri(q, pr); const L = len / a.h, R = q.rms / S; /* 看得又長又多的（15 格、0.3 個站姿高度以上）容許一兩格認偏 */ if (!((R <= HU.rms || (R <= 1.5 * HU.rms && L >= 0.3 && q.nin >= 15)) && z <= 3 && q.nin >= HU.dens * nf && ((L >= HU.span && q.nin >= HU.n) || (R <= HU.rms / 2 && ((L >= 0.04 && q.nin >= 12) || (L >= 0.1 && q.nin >= 8))) || (q.nin >= 15 && q.rms <= HU.many && q.nin >= 0.8 * nf && L >= 0.03 && z <= 2.5) /* 往正前方飛的球在畫面上只走一點點，可是十五格以上都貼著飛行模型、幾乎每一格都看得到 */))) { (r.rej = r.rej || []).push([q.nin, nf, +(len / a.h).toFixed(2), +q.rms.toFixed(1), +z.toFixed(1)]); continue; } if (!ans || q.nin > ans.nin) { ans = q; ans.gf = g; r.got = [+h.s.toFixed(1), h.n, q.nin, nf, +(len / a.h).toFixed(2), +q.rms.toFixed(1), +z.toFixed(1)]; } }
     if (ans) { ans.hunt = 1; r.why = ""; } return ans;
   };
 });

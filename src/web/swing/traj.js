@@ -279,7 +279,7 @@
     const Gc = G.map(g => g ? cropTo(g, W, c) : null), bc = [ball[0] - c.x0, ball[1] - c.y0], pc = (pose || []).map(q => ({ t: q.t, lm: q.lm.map(p => [p[0] - c.x0, p[1] - c.y0, p[2]]) })), S0 = W < c.h + c.y0 ? Math.max(c.h + c.y0, W) / 1280 : W / 720, tsv = ts.filter((t, i) => G[i]); tm.crop = Date.now() - t0;
     const D = TJ.detectInit(Gc, ts, c.w, H, bc, c.h, S0); tm.bg = Date.now() - t0 - tm.crop; let r = null; tm.detect = 0; tm.fit = 0; tm.refine = 0;
     for (const T1 of (o.T1 ? [o.T1] : [0.45, 1.2])) {
-      let t1 = Date.now(); TJ.detectMore(D, Gc, ts, c.w, bc, T1); tm.detect += Date.now() - t1; t1 = Date.now(); r = TJ.fit(D.cand, tsv, W, H, bc, hStand, pc, o); tm.fit += Date.now() - t1; r.candC = D.cand; r.T1 = T1; r.ncand = D.cand.length; r.tm = tm; r.pre = D.pre; r.y1 = c.h; r.crop = c; r.Gc = Gc; r.ballc = bc; r.ball = ball;
+      let t1 = Date.now(); TJ.detectMore(D, Gc, ts, c.w, bc, T1); tm.detect += Date.now() - t1; t1 = Date.now(); r = TJ.fit(D.cand, tsv, W, H, bc, hStand, pc, o); tm.fit += Date.now() - t1; r.candC = D.cand; r.T1 = T1; r.ncand = D.cand.length; r.tm = tm; r.pre = D.pre; r.N = D.N; r.S0 = S0; r.y1 = c.h; r.crop = c; r.Gc = Gc; r.ballc = bc; r.ball = ball;
       if (!r.ok) continue; t1 = Date.now(); TJ.farFinish(r, G, ts, W, H, o); tm.refine += Date.now() - t1; if (r.found && r.n >= 6 && r.n2 >= 8 && r.t1 >= T1 - 0.05) break;
     }
     tm.all = Date.now() - t0; return r;
