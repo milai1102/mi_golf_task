@@ -186,16 +186,27 @@
     /* 兩種量法平常差不到一成；差得多時（草蓋住半顆球、地不平）取中間、放寬 */ const kb = b ? Math.log(b.k) : null; if (kb != null && gr != null) g.ks = Math.abs(kb - gr) > 0.14 ? [(kb + gr) / 2, 0.1] : [0.65 * kb + 0.35 * gr, 0.05]; else if (kb != null) g.ks = [kb, 0.06]; else if (gr != null) g.ks = [gr, 0.08];
     return g;
   };
+  /* 相機擺正：to 畫面上的點 → 擺正後的點，back 反過來，scale 那個高度的東西「一公尺幾像素」變多少（ln），sky 擺正後的地平線。不用擺正就回傳 null。
+     cam() 是相機水平、把地平線往下挪，只有球在地平線附近才對；切球飛得高、掉下來又近，仰 8° 就差到二十像素（1216 164334 第 4 桿掉下來那一段線離球 19 像素）。
+     所以切球照仰角整個轉正（測試集追得到落地的 65 桿：誤差 1.36 → 1.04 像素、53 桿變好 2 桿變差；前半段猜後半段差 10.6 → 5.5 像素）。全揮桿不轉：飛得遠、貼近地平線，誤差沒有差，
+     離球近的站姿小揮只看得到前半段時反而偏近 6%。左右歪只有錄影時記了而且三度以上才轉（畫面的「往下」不是真的往下，慢的球像一直往旁邊偏：1221 1406 歪 4.9°，五桿都配出 20–65° 的假側旋） */
+  TJ.levelOf = env => { const ro = env.roll || 0, pit = !!(env.sky && env.prior && env.prior.kind === "chip"); if (!ro && !pit) return null; const f = 0.79 * env.H * (env.zoom && env.zoom < 1 ? 0.7 : 1), cx = env.W / 2, cy = env.H / 2, th = pit ? Math.atan((env.sky - cy) / f) : 0, c = Math.cos(th), s = Math.sin(th), cr = Math.cos(ro), sr = Math.sin(ro);
+    return { sky: pit ? cy : env.sky, to: (x, y) => { const a = x - cx, b = y - cy, u = a * cr - b * sr, v = a * sr + b * cr, z = v * s + f * c; return [cx + f * u / z, cy + f * (v * c - f * s) / z]; }, back: (x, y) => { const a = x - cx, b = y - cy, z = f * c - b * s, u = f * a / z, v = f * (b * c + f * s) / z; return [cx + u * cr + v * sr, cy - u * sr + v * cr]; }, scale: y => -Math.log(((y - cy) * s + f * c) / f) }; };
+  /* 找球時（TJ.hunt、TJ.seek）用的相機：擺正之後的，畫面上的點要先 to、算出來的位置要再 back */
+  TJ.camLv = (a, env, g, tee, ks) => { const lv = TJ.levelOf(env) || { to: (x, y) => [x, y], back: (x, y) => [x, y], scale: () => 0, sky: env.sky }; return { lv, C: cam({ H: a.H, W: a.W, zoom: a.zoom, sky: lv.sky, g, tee: lv.to(tee[0], tee[1]) }, 0, ks + lv.scale(tee[1])) }; };
   /* 一條追到的線 → 物理曲線。how："far"（遠的小點，出手時間一起找、扣掉相機的晃動）或 "near"（近的大球，出手時間量得到） */
   TJ.physOf = (how, r, env) => {
     const t0 = Date.now(), R = { W: env.W, H: env.H, zoom: env.zoom, camHfix: env.camHfix, g: r.g, S: r.S || 1, tee: r.tee || env.ball, sky: env.sky, hzK: env.hzK }; let pts = r.pts.map(p => p.slice());
     /* 扣掉鏡頭的晃動：整段量一次就記著（env.shk），往後、往前追的時候也要用 */
     if (how === "far" && !env.noShake) { TJ.shkOf(env); if (env.shk.size) pts = pts.map(p => { let b = -1, bd = 1e9; env.ts.forEach((t, i) => { if (env.G[i] && Math.abs(t - p[0]) < bd) { bd = Math.abs(t - p[0]); b = i; } }); return [p[0]].concat(TJ.steady(env.shk, b, p[1], p[2])); }); }
     /* 沿著曲線追到的不用再篩：最高點附近的球本來就幾乎停在畫面上 */ if (how === "far" && !r.sure) { const k = moving(pts, R.S); pts = pts.filter((p, i) => k[i]); }
+    /* 相機仰著、歪著：先把點換成「同一個地方、相機擺正」會拍到的位置，在那裡配，配完換回來（TJ.levelOf） */
+    const lv = TJ.levelOf(env); if (lv) pts = pts.map(p => [p[0]].concat(lv.to(p[1], p[2]), p.slice(3)));
     /* 相機、離開的時間都先量好（TJ.geoOf）；球心用量球的大小時找到的那一點 */
-    const ge = env.geo || {}, pr = env.prior, hz = env.hzK || (env.sky ? 0.02 : 0.05), fit = (t0, prior, ks) => TJ.fitPhys(R, pts, { t0, prior, ks, kl: pr && pr.kl, hz, late: ge.late, multi: how === "far" }); if (pts.length < 4) return null; let q;
-    try { if (how === "near") { q = fit([r.tl, 0.002], null, [0, 0.02]); /* 每秒 30 格時球離開的時間只知道到半格，固定住會配出很怪的解：配不好就讓時間自己動、用切球的常態拉住 */ if (r.fd > 0.025 && (!good(q) || q.frac < 0.8 || q.speed < 4)) { const q2 = fit([r.dep - 0.03, 0.03], pr, [0, 0.02]); if (good(q2) && (!good(q) || q2.nin > q.nin || q.speed < 4)) q = q2; } }
-      else { if (ge.c) R.tee = ge.c; q = fit(ge.t0 || [-0.02, 0.05], pr, ge.ks || [0, 0.12]); } } catch (e) { return { err: String(e) }; }
+    const ge = env.geo || {}, pr = env.prior, hz = env.hzK || (env.sky ? 0.02 : 0.05), fit = (t0, prior, ks) => TJ.fitPhys(R, pts, { t0, prior, ks, kl: pr && pr.kl, hz, late: ge.late, multi: how === "far" }); if (pts.length < 4) return null; let q, kz = 0; /* 球座上那一點離鏡頭多遠，擺正之後也跟著變一點 */ const setTee = () => { if (lv) { kz = lv.scale(R.tee[1]); R.tee = lv.to(R.tee[0], R.tee[1]); R.sky = lv.sky; } }, ksL = k => [k[0] + kz, k[1]];
+    try { if (how === "near") { setTee(); q = fit([r.tl, 0.002], null, ksL([0, 0.02])); /* 每秒 30 格時球離開的時間只知道到半格，固定住會配出很怪的解：配不好就讓時間自己動、用切球的常態拉住 */ if (r.fd > 0.025 && (!good(q) || q.frac < 0.8 || q.speed < 4)) { const q2 = fit([r.dep - 0.03, 0.03], pr, ksL([0, 0.02])); if (good(q2) && (!good(q) || q2.nin > q.nin || q.speed < 4)) q = q2; } }
+      else { if (ge.c) R.tee = ge.c; setTee(); q = fit(ge.t0 || [-0.02, 0.05], pr, ksL(ge.ks || [0, 0.12])); } } catch (e) { return { err: String(e) }; }
+    if (lv) { q.curve.forEach(p => { const z = lv.back(p[1], p[2]); p[1] = z[0]; p[2] = z[1]; }); q.pts = q.pts.map(p => [p[0]].concat(lv.back(p[1], p[2]))); q.yh = env.sky || q.yh; }
     /* 初速主要是資料定的（標準差不到 10%）才算量到的；不然是球桿常態拉住的，標 vfix（trust 是 prior） */
     if (how === "far" && pr && pr.kind === "full" && (env.fewPts || q.sdV > 0.1 * q.speed)) q.vfix = pr.s[0];
     /* 真的球配得到一兩個像素（測試集每一桿的中位數最差 1.7），差好幾個像素的是把不相干的點串起來（1221 1441 第 5 桿的草皮 2.8）。追了 25 格以上的不會是雜點，切球追兩秒多，模型本來就會差到兩個像素（1221 1423 第 2 桿），放寬 */ q.method = how; q.found = good(q, env.minN, env.fewPts && 1) && (how !== "far" || (env.fewPts ? q.med <= 2.5 * R.S : q.rms <= 2.7 * R.S && q.med <= (q.nin >= 25 ? 2.4 : 1.4) * R.S)); q.prior = env.prior || null; q.sky = env.sky; q.ms = Date.now() - t0; return q;
@@ -278,7 +289,7 @@
     const sky0 = a.bg ? TJ.skyline(a.bg, a.W, a.H) : null, gr = a.bg ? TJ.grass(a.bg, a.W, a.H) : null, hz = out.hz = TJ.horizon(a, sky0, gr), sky = hz ? hz.y : null; let prior = null; if (a.h && a.feet) { const fx = typeof a.feet[0] === "number" ? a.feet[0] : a.feet.reduce((s, v) => s + v[0], 0) / a.feet.length; out.rho = Math.abs(a.ball[0] - fx) / a.h; prior = TJ.priorOf(out.rho, a.pri); }
     /* 找揮桿時已經知道這一桿是切球（雙手沒過肩）：不管站多遠，都照切球的常態（球速放寬到 50 碼的切球） */
     if (a.chip && (!prior || prior.kind !== "chip")) prior = { s: [16, 9], th: [28, 14], kind: "chip", wide: 1 };
-    const geo = out.geo = a.h ? TJ.geoOf(a, a.teeQ, sky) : null, env = { geo, G: a.G, ts: a.ts, W: a.W, H: a.H, zoom: a.zoom, camHfix: a.camHfix, ball: a.ball, sky, hzK: hz && hz.k, prior, pri: a.pri }, cands = []; out.sky = sky; out.prior = prior; out.pri = a.pri;
+    const geo = out.geo = a.h ? TJ.geoOf(a, a.teeQ, sky) : null, env = { geo, G: a.G, ts: a.ts, W: a.W, H: a.H, zoom: a.zoom, camHfix: a.camHfix, ball: a.ball, sky, hzK: hz && hz.k, prior, pri: a.pri, roll: out.roll = a.tilt && Math.abs(a.tilt[1] || 0) >= 3 && Math.abs(a.tilt[1]) <= 8 ? rad(a.tilt[1]) : 0 }, cands = []; out.sky = sky; out.prior = prior; out.pri = a.pri;
     /* 已經扶正過的（下面 TJ.steadyAll 之後再進來一次）：當成鏡頭沒動 */ if (a.steady) env.shk = a.steady.zero;
     /* 切球的站姿（球離腳近）才試「近的大球」；兩條路都試，挑配得上、點多的 */
     if (TJ.near && a.near !== false && (!prior || prior.kind === "chip" || a.near === true)) { const t1 = Date.now(), n = out.near = TJ.near(Object.assign({ strict: !!(hz && hz.how === "tilt" && !TJ.outdoor(a.H, hz, sky0, gr)) }, a)); out.ms.near = Date.now() - t1; if (n && n.found && n.w >= 12) { const q = TJ.physOf("near", n, env); if (q && !q.err) cands.push(q); } }
