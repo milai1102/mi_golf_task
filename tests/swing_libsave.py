@@ -54,7 +54,7 @@ async def main():
         await pg.locator(".sw-snote").click(); await pg.locator(".sw-lnote input").wait_for(timeout=3000); ph = await pg.locator(".sw-lnote input").get_attribute("placeholder"); await pg.screenshot(path=O + "note_ask.png")
         await pg.locator(".sw-lnote input").fill("木桿兩次"); await pg.locator(".sw-lnote .sw-lok").click(); await pg.wait_for_timeout(500)
         nm = await pg.evaluate("async id=>(await window.__swing.lib.meta(id)).note", L[0]["id"]); nt = await pg.locator(".sw-snote").text_content()
-        check("備註：例字「例：小明 一號木」、確認後上緣寫備註、存進影片庫", ph == "例：小明 一號木" and "木桿兩次" in nt and nm == "木桿兩次", (ph, nt, nm)); await pg.screenshot(path=O + "note.png")
+        check("備註：例字「唸一句：7 鐵兩次 大右曲」、確認後上緣寫備註、存進影片庫", ph == "唸一句：7 鐵兩次 大右曲" and "木桿兩次" in nt and nm == "木桿兩次", (ph, nt, nm)); await pg.screenshot(path=O + "note.png")
         logtxt = await pg.evaluate("async()=>{try{return MILOG.text()}catch(e){return ''}}")
         if logtxt: check("除錯紀錄不寫備註的字", "木桿兩次" not in logtxt and "備註" in logtxt, logtxt[-300:])
         # 全段
