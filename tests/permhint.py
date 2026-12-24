@@ -40,7 +40,7 @@ async def main():
         pg = await ctx.new_page(); pg.on("pageerror", lambda e: errs.append(str(e)[:300]))
         await pg.goto(BASE + "caddie.html"); await pg.wait_for_timeout(300)
         await pg.evaluate("()=>{localStorage.clear();const d=new Date().toLocaleDateString('sv');localStorage.__cad_noask=1;localStorage.setItem('mi-theme-cad','%s');localStorage.setItem('mi-caddie',JSON.stringify([0,0,'楊梅',0,d]));localStorage.setItem('mi-caddie-mode',JSON.stringify({day:d,mode:'live',man:true}))}" % TH)
-        await pg.reload(); await pg.wait_for_timeout(1500)
+        await pg.evaluate("()=>sessionStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(1500)
         m = await pg.evaluate("()=>(document.querySelector('.ask-card')||{}).innerText||''")
         check("C 桿弟正式模式、定位被拒絕：寫怎麼打開（… 網站設定 → 位置 → 允許）", "網站設定→位置→允許" in re.sub(r"[\s\u200b]", "", m), m)
         await pg.screenshot(path=O + "caddie_deny.png"); await pg.locator(".ask-ok").click(); await pg.wait_for_timeout(200)

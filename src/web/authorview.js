@@ -23,13 +23,12 @@ const AV = (() => {
     try { localStorage.setItem(K, JSON.stringify({ on: 1, n: ds.length, first: ds[0] || "", last: ds[ds.length - 1] || "", at: o.exported || "" })); } catch (e) { throw new Error("這台裝置存不下"); }
     H = undefined; return ds.length; };
   const start = async (btn, go) => { const lab = btn && (btn.querySelector("b") || btn), was = lab && lab.textContent; if (btn) { btn.disabled = true; lab.textContent = "下載中…"; }
-    try { await load(); location.href = go || "index.html"; } catch (e) { if (btn) { btn.disabled = false; lab.textContent = was; } alert("下載不了（" + e.message + "）\n確認有網路再試一次"); } };
+    try { await load(); location.href = go || "index.html"; } catch (e) { if (btn) { btn.disabled = false; lab.textContent = was; } ASK("下載不了", { sub: "確認有網路再試一次", ok: "知道了", info: 1 }); } };
   const stop = () => { try { localStorage.removeItem(K); localStorage.removeItem(KD); } catch (e) {} try { sessionStorage.removeItem(KD); } catch (e) {} H = null; location.reload(); };
   /* 按鍵：用作者的資料當範例（成績空白頁、關於頁「資料與備份」裡各一個） */
   const button = (host, cls, go, label) => { const b = h("button", cls || "av-go", host, label || LABEL); b.type = "button"; b.addEventListener("click", () => start(b, go)); return b; };
   /* 頁首的「範例」小鍵（版號鍵旁邊，只在開著時有，不佔版面）：點了開小面板，說明正在看作者的資料＋「回到我的資料」 */
-  const sheet = () => { if (document.querySelector(".av-sheet")) return; const bg = h("div", "av-sheet upd-bg", document.body), bx = MSG.box(h("div", "upd-box", bg)); h("b", "", bx, "你正在看作者的真實資料"); const ex = extent(); h("p", "", bx, (ex ? ex + "\n" : "") + "你自己的資料都還在");
-    const ok = h("button", "", bx, "回到我的資料"); ok.type = "button"; ok.addEventListener("click", stop); const no = h("button", "av-no", bx, "取消"); no.type = "button"; no.addEventListener("click", () => bg.remove()); bg.addEventListener("click", e => { if (e.target === bg) bg.remove(); }); };
+  const sheet = () => { const ex = extent(); ASK("正在看作者的資料", { sub: (ex ? ex + "\n" : "") + "你自己的資料都還在", ok: "回到我的資料", go: stop }); };
   const pill = () => { if (!on()) return; const t1 = document.getElementById("h1"); if (!t1 || t1.querySelector(".av-pill")) return; const b = h("button", "av-pill", t1, "範例"); b.type = "button"; b.title = "正在用作者的資料當範例"; b.addEventListener("click", sheet); };
   /* 開關開著、可是暫存的檔不見了（例如只放在分頁裡、分頁關掉了）：在背景重新下載一次再重新整理，下載不了就關掉開關 */
   const heal = () => { if (on() && !raw()) load().then(() => location.reload(), () => { try { localStorage.removeItem(K); } catch (e) {} }); };

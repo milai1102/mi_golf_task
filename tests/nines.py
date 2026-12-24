@@ -77,7 +77,9 @@ async def newctx(b, g):
     await pg.reload(); await pg.wait_for_selector(".cad-course"); await wait(pg, 3500)
     if g and g[0] != 25.03:   # 在球場：等定位＋球場資料讀到、自動切成上場記錄（機器忙的時候會超過 3.5 秒）
         try: await pg.wait_for_function("()=>(b=>{const e=document.querySelector('.cad-here'),d=b.dataset.m!=='view'?document.querySelector('.cad-course .dt').dataset.d:e.hidden?'':[...e.querySelector('span').childNodes].filter(x=>x.nodeType===3).map(x=>x.data).join('');return b.dataset.m==='live'?'上場記錄':(b.querySelector('.nm').textContent+' '+d).trim()})(document.querySelector('.cad-mode')).startsWith('上場記錄')&&document.querySelectorAll('.cad-seg button').length===2", timeout=30000); await wait(pg, 800)
-        except Exception: pass
+        except Exception:   # 沒有自己切（機器忙）：照使用者的走法，按「上場記錄」
+            if not await cadlib.at_home(pg): await pg.click(".cad-mode"); await wait(pg, 400)
+            await pg.click(".cad-home .ch-live"); await wait(pg, 1800)
     return ctx, pg, errs
 async def panel(pg, k=None):   # 左上角 → 四顆大鍵（→ 其中一顆）
     if not await cadlib.at_home(pg): await pg.click(".cad-mode"); await wait(pg, 350)

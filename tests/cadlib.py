@@ -84,6 +84,7 @@ async def sheet_ok(pg, sel=".cad-sheet .finbar .ok"):
 
 async def at_home(pg):
     """現在看的是不是四顆大鍵"""
+    if await pg.locator(".ask-card", has_text="知道了").count(): await pg.click(".ask-ok"); await pg.wait_for_timeout(150)   # 沒有定位權限的說明
     return await pg.locator(".cad-home").is_visible()
 
 async def pick(pg, name):

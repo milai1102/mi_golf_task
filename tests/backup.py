@@ -57,12 +57,12 @@ async def main():
         await pg.evaluate("()=>localStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(400)
         async with pg.expect_file_chooser() as fc: await pg.locator(".bk-box .bk-b:not(.go)").click()
         await (await fc.value).set_files(fp); await pg.wait_for_timeout(400)
-        items = await pg.evaluate("()=>[...document.querySelectorAll('.bk-list li')].map(e=>e.textContent)")
-        print("   檔案裡有", items, await pg.locator(".bk-ct").text_content())
+        items = await pg.evaluate("()=>document.querySelector('.ask-card small').textContent.replace(/\\u200b/g,'').split('\\n').slice(1)")
+        print("   檔案裡有", items, await pg.locator(".ask-card small").text_content())
         check("匯入前列出內容（各桿距離、2 場成績、2 場桿弟紀錄、錄影設定）", "各桿距離" in items and "2 場成績" in items and "2 場桿弟紀錄" in items and "錄影設定" in items, items)
         await pg.screenshot(path=O + "02confirm.png")
         check("按「放回來」之前什麼都沒動", await pg.evaluate("()=>localStorage.getItem('mi-caddie-ref')") is None)
-        await pg.locator(".bk-conf .bk-b.go").click(); await pg.wait_for_timeout(1500)
+        await pg.locator(".ask-ok").click(); await pg.wait_for_timeout(1500)
         L = await pg.evaluate(DUMP)
         check("放回來後每一個鍵都和原本一樣", all(L.get(k) == v for k, v in SEED.items()), [k for k, v in SEED.items() if L.get(k) != v])
         # ③ 合併：手機有第 3 場（正式，昨天），檔案有第 1、2 場；第 2 場手機上也有但比較舊
@@ -70,7 +70,7 @@ async def main():
         await pg.evaluate(SETLS, {"mi-caddie-days": json.dumps({D(1): R3}), "mi-caddie-post": json.dumps({D(3): R2old}), "mi-caddie-shots": json.dumps({"day": TODAY.isoformat(), "holes": {}}), "mi-caddie-log": json.dumps([{"t": "2026-12-12T01:00:00.000Z", "ev": "vis"}]), "mi-caddie-rounds": json.dumps({f"{D(1)}|楊梅": {"date": D(1), "course_short": "楊梅", "holes": {"1": {"st": T(1)}}}, f"{D(3)}|楊梅": {"date": D(3), "course_short": "楊梅", "holes": {"1": {"st": T(3) - 3600000}}}}), "mi-caddie-saved": json.dumps({f"{D(1)}|楊梅": "2026-12-15T10:00:00.000Z"})})
         await pg.reload(); await pg.wait_for_timeout(400)
         async with pg.expect_file_chooser() as fc: await pg.locator(".bk-box .bk-b:not(.go)").click()
-        await (await fc.value).set_files(fp); await pg.wait_for_timeout(400); await pg.locator(".bk-conf .bk-b.go").click(); await pg.wait_for_timeout(1500)
+        await (await fc.value).set_files(fp); await pg.wait_for_timeout(400); await pg.locator(".ask-ok").click(); await pg.wait_for_timeout(1500)
         L = await pg.evaluate(DUMP); dy = json.loads(L["mi-caddie-days"]); ps = json.loads(L["mi-caddie-post"])
         check("合併：三場都在（第 1、3 場正式、第 2 場補登）", D(5) in dy and D(1) in dy and D(3) in ps and dy[D(1)] == R3 and dy[D(5)] == R1, (list(dy), list(ps)))
         check("合併：同一場兩邊都有，留新的（檔案的 3 洞）", ps[D(3)] == R2, len(ps[D(3)]["holes"]))
@@ -82,13 +82,13 @@ async def main():
         R2new = rnd(D(3), T(3) + 7200000, 5)
         await pg.evaluate(SETLS, {"mi-caddie-post": json.dumps({D(3): R2new})}); await pg.reload(); await pg.wait_for_timeout(400)
         async with pg.expect_file_chooser() as fc: await pg.locator(".bk-box .bk-b:not(.go)").click()
-        await (await fc.value).set_files(fp); await pg.wait_for_timeout(400); await pg.locator(".bk-conf .bk-b.go").click(); await pg.wait_for_timeout(1500)
+        await (await fc.value).set_files(fp); await pg.wait_for_timeout(400); await pg.locator(".ask-ok").click(); await pg.wait_for_timeout(1500)
         L = await pg.evaluate(DUMP); check("合併：手機上那一場比較新就留手機的", json.loads(L["mi-caddie-post"])[D(3)] == R2new)
         # 記錄的時間一樣、手機上事後改過（改的時間 ed，2026-12-18）：留手機的；只看按下去的時間會被檔案蓋掉
         R2ed = json.loads(json.dumps(R2)); R2ed["holes"]["楊梅|0|1"]["s"][0]["c"] = "鐵木桿"; R2ed["holes"]["楊梅|0|1"]["ed"] = T(0, 9)
         await pg.evaluate(SETLS, {"mi-caddie-post": json.dumps({D(3): R2ed})}); await pg.reload(); await pg.wait_for_timeout(400)
         async with pg.expect_file_chooser() as fc: await pg.locator(".bk-box .bk-b:not(.go)").click()
-        await (await fc.value).set_files(fp); await pg.wait_for_timeout(400); await pg.locator(".bk-conf .bk-b.go").click(); await pg.wait_for_timeout(1500)
+        await (await fc.value).set_files(fp); await pg.wait_for_timeout(400); await pg.locator(".ask-ok").click(); await pg.wait_for_timeout(1500)
         L = await pg.evaluate(DUMP); check("合併：手機上事後改過（ed 比較新）就留手機的", json.loads(L["mi-caddie-post"])[D(3)] == R2ed)
         # ④ 壞檔、別的檔
         bad = {"notjson": "這不是 JSON {", "other": json.dumps({"app": "something", "keys": {}}), "cadlog": json.dumps({"app": "mi-caddie-log", "ver": 1, "log": []}), "newer": json.dumps({"app": "mi-golf-backup", "fmt": 99, "keys": {"mi-theme": "dark"}}), "empty": json.dumps({"app": "mi-golf-backup", "fmt": 1, "keys": {}})}
@@ -98,7 +98,7 @@ async def main():
             async with pg.expect_file_chooser() as fc: await pg.locator(".bk-box .bk-b:not(.go)").click()
             await (await fc.value).set_files(bp); await pg.wait_for_timeout(400)
             m = await pg.locator(".bk-msg").text_content(); after = await pg.evaluate(DUMP)
-            check(f"壞檔（{name}）：寫原因「{m}」、什麼都沒動、沒有「放回來」", m.strip() and after == before and await pg.locator(".bk-conf:not([hidden]) .bk-b.go").count() == 0, (m, set(after.items()) ^ set(before.items())))
+            check(f"壞檔（{name}）：寫原因「{m}」、什麼都沒動、沒有「放回來」", m.strip() and after == before and await pg.locator(".ask-ok").count() == 0, (m, set(after.items()) ^ set(before.items())))
             if name == "cadlog": await pg.screenshot(path=O + "03bad.png")
         # ⑤ 提醒
         NAG = "()=>!!document.querySelector('.bk-nag')"
@@ -108,7 +108,7 @@ async def main():
         st = lambda **k: json.dumps(k)
         check("提醒：上次備份 8 天前、之後有新紀錄 → 成績頁跳", await at("index.html", {**SEED, "mi-backup-last": iso(8), "mi-backup-state": st(sig="old")}))
         await pg.screenshot(path=O + "04nag.png")
-        check("提醒：小卡不蓋住整個畫面（沒有遮罩）", await pg.evaluate("()=>{const r=document.querySelector('.bk-nag').getBoundingClientRect();return r.height<innerHeight*0.4&&!document.querySelector('.upd-bg')}"))
+        check("提醒：小卡不蓋住整個畫面（沒有遮罩）", await pg.evaluate("()=>{const r=document.querySelector('.bk-nag').getBoundingClientRect();return r.height<innerHeight*0.4&&!document.querySelector('.ask-bg')}"))
         await pg.locator(".bk-nag .bk-b:not(.go)").click(); await pg.wait_for_timeout(200)
         check("「之後再說」：小卡收起來", not await pg.evaluate(NAG))
         await pg.reload(); await pg.wait_for_timeout(1800); check("「之後再說」之後重新打開：不跳", not await pg.evaluate(NAG))
