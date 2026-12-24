@@ -11,8 +11,9 @@
   const dec = s => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }, now = () => performance.now();
   let info = { k: "js", why: "還沒設定" }; const st = { n: 0, ms: 0, nn: 0, nms: 0, chk: 0 };
   const off = why => { TJ.fc = null; info = { k: "js", why: String(why).slice(0, 60) }; };
-  /* FNV-1a：比對用，不求快 */
+  /* FNV-1a：比對用。大的陣列一次吃四個位元組（2026-12-25：每一桿第一格的比對要掃 30 MB，一個一個位元組算要 0.1 秒以上；一樣是每個位元都算進去，差一個位元指紋就不同） */
   const fnv = (h, u) => { for (let i = 0; i < u.length; i++) { h ^= u[i]; h = Math.imul(h, 16777619); } return h; }, bytes = a => new Uint8Array(a.buffer, a.byteOffset, a.byteLength);
+  const fnv4 = (h, a) => { const n = a.byteLength, n4 = n >> 2; if (a.byteOffset & 3 || n4 < 64) return fnv(h, bytes(a)); const w = new Int32Array(a.buffer, a.byteOffset, n4); for (let i = 0; i < n4; i++) { h ^= w[i]; h = Math.imul(h, 16777619); } return n & 3 ? fnv(h, new Uint8Array(a.buffer, a.byteOffset + 4 * n4, n & 3)) : h; };
   const make = (inst, kind) => {
     const X = inst.exports, mem = X.memory, base = (X.__heap_base ? X.__heap_base.value : 65536) + 1024; let top = base, L = null; const self = { gen: 1, kind, chk: 0 }, seen = {};
     const need = n => { const pages = Math.ceil((top + n + 65536 - mem.buffer.byteLength) / 65536); if (pages > 0) { mem.grow(pages); self.gen++; } }, al = (n, a) => { a = a || 16; top = (top + a - 1) & ~(a - 1); const p = top; top += n; return p; };
@@ -29,13 +30,13 @@
         fn(pf, L.pre, p0, p1, p2, p3, p4, p5, p6, p7, L.N, L.dv, L.sgv, L.mv, L.l1, L.l2, L.sat, L.tb, L.zb, L.zm, L.l3, W, y1, H, bx, by, K[3], K[2], K[1], K[0], L.cnt); st.n++; st.ms += now() - t0; return L.cntV;
       } catch (e) { off("出錯：" + (e && e.message || e)); return null; } };
     /* 第一格的比對：整份輸出的指紋 */
-    self.sum = (WS, nMv, nCh, nZ) => { let h = fnv(2166136261, [nMv & 255, nMv >> 8, nCh & 255, nCh >> 8, nZ & 255, nZ >> 8]); h = fnv(h, bytes(WS.dv)); h = fnv(h, bytes(WS.sgv)); h = fnv(h, bytes(WS.tb)); h = fnv(h, bytes(WS.zb)); h = fnv(h, WS.zm); h = fnv(h, WS.mv); h = fnv(h, bytes(WS.sat)); h = fnv(h, bytes(WS.l1.subarray(0, nMv))); h = fnv(h, bytes(WS.l2.subarray(0, nCh))); return fnv(h, bytes(WS.l3.subarray(0, nZ))); };
+    self.sum = (WS, nMv, nCh, nZ) => { let h = fnv(2166136261, [nMv & 255, nMv >> 8, nCh & 255, nCh >> 8, nZ & 255, nZ >> 8]); h = fnv4(h, WS.dv); h = fnv4(h, WS.sgv); h = fnv4(h, WS.tb); h = fnv4(h, WS.zb); h = fnv4(h, WS.zm); h = fnv4(h, WS.mv); h = fnv4(h, WS.sat); h = fnv4(h, WS.l1.subarray(0, nMv)); h = fnv4(h, WS.l2.subarray(0, nCh)); return fnv4(h, WS.l3.subarray(0, nZ)); };
     self.same = ok => { if (ok) { self.chk = 0; st.chk++; if (L) seen[L.n + "/" + L.W] = 1; } else off("第一格和 JS 的結果不同"); };
     /* 近的大球：只把球附近那一塊（w×hh）抄進來；6 張參考畫面抄一次，之後每一格抄一張、算差分。排在 frameCands 用的那一塊後面 */
     self.nearInit = kind !== "simd" ? null : (G, W, x0, y0, w, hh, refs) => { try { const n = w * hh, ns = (n + 63) & ~63, p0 = (top + 63) & ~63; need(p0 - top + ns * 17 + 4096); const b = mem.buffer, u8 = new Uint8Array(b), at = k => p0 + k * ns, put = (g, dst) => { for (let y = 0; y < hh; y++) { const o = (y + y0) * W + x0; u8.set(g.subarray(o, o + w), dst + y * w); } };
         refs.forEach((g, k) => put(g, at(k))); const cur = at(6), dpP = at(7), dnP = at(8), hpP = at(9), hnP = at(13), cP = (p0 + ns * 17 + 64) & ~3, cV = new Int32Array(b, cP, 2), dp = new Uint8Array(b, dpP, n), dn = new Uint8Array(b, dnP, n), hp = new Int32Array(b, hpP, n), hn = new Int32Array(b, hnP, n), nb = { dp, dn, chk: 1, live: true };
         nb.diff = g => { try { const t0 = now(); put(g, cur); X.nearDiff(cur, at(0), at(1), at(2), at(3), at(4), at(5), n, dpP, dnP, hpP, hnP, cP); st.nn++; st.nms += now() - t0; return [hp.subarray(0, cV[0]), hn.subarray(0, cV[1])]; } catch (e) { nb.live = false; off("近球出錯：" + (e && e.message || e)); return null; } };
-        nb.snap = hs => fnv(fnv(fnv(fnv(fnv(2166136261, [hs[0].length & 255, hs[0].length >> 8, hs[1].length & 255, hs[1].length >> 8]), dp), dn), bytes(hs[0])), bytes(hs[1]));
+        nb.snap = hs => fnv4(fnv4(fnv4(fnv4(fnv(2166136261, [hs[0].length & 255, hs[0].length >> 8, hs[1].length & 255, hs[1].length >> 8]), dp), dn), hs[0]), hs[1]);
         nb.same = (h0, hotP, hotN) => { nb.chk = 0; if (h0 === nb.snap([Int32Array.from(hotP), Int32Array.from(hotN)])) st.chk++; else { nb.live = false; off("近球第一格和 JS 的結果不同"); } }; return nb;
       } catch (e) { return null; } };
     return self;

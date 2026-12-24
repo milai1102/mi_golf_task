@@ -93,7 +93,9 @@
     const zc = comps(zm, zl, nZ, 2); if (!zc.length) return [];
     /* 動了一大塊的地方（人、球桿）：候選點落在它附近不要 */
     const bigC = comps(mv, mvL, nMv, 1).filter(c => c.a > 350 * S * S), kd = (Math.floor(13 * S) | 1) >> 1; let hasBig = bigC.length > 0;
-    if (hasBig) { lab.fill(0); for (const c of bigC) for (const p of c.px) lab[p] = 1; for (let x = 0; x <= W; x++) sat2[x] = 0; for (let y = 0; y < y1; y++) { let run = 0; sat2[(y + 1) * W1] = 0; for (let x = 0; x < W; x++) { run += lab[y * W + x]; sat2[(y + 1) * W1 + x + 1] = sat2[y * W1 + x + 1] + run; } } }
+    /* 原本每一格把整塊加總一次（八十幾萬點）再查；候選點只有幾十到幾百個，直接看它周圍那一小塊有沒有大塊的點，結果一樣（2026-12-25）；swing_cfg.tjFastCand: false 回到原本的寫法 */ const slow = !!TJ.slowBig, bigM = WS.bm && WS.bm.length === n ? WS.bm : (WS.bm = new Uint8Array(n)), bigL = hasBig && !slow ? [] : null; if (bigL) for (const c of bigC) for (const p of c.px) { bigM[p] = 1; bigL.push(p); }
+    if (hasBig && slow) { lab.fill(0); for (const c of bigC) for (const p of c.px) lab[p] = 1; for (let x = 0; x <= W; x++) sat2[x] = 0; for (let y = 0; y < y1; y++) { let run = 0; sat2[(y + 1) * W1] = 0; for (let x = 0; x < W; x++) { run += lab[y * W + x]; sat2[(y + 1) * W1 + x + 1] = sat2[y * W1 + x + 1] + run; } } }
+    const nearBig = (ix, iy) => { const xa = Math.max(0, ix - kd), xb = Math.min(W - 1, ix + kd), ya = Math.max(0, iy - kd), yb = Math.min(y1 - 1, iy + kd); for (let y = ya; y <= yb; y++) { const o = y * W; for (let x = xa; x <= xb; x++) if (bigM[o + x]) return true; } return false; };
     const boxSum = (T, x0, y0, x1, y1_) => { x0 = Math.max(0, x0); y0 = Math.max(0, y0); x1 = Math.min(W - 1, x1); y1_ = Math.min(y1 - 1, y1_); return T[(y1_ + 1) * W1 + x1 + 1] - T[y0 * W1 + x1 + 1] - T[(y1_ + 1) * W1 + x0] + T[y0 * W1 + x0]; };
     const boxMean = (x, y, k) => { const h = k >> 1; if (x - h >= 0 && y - h >= 0 && x + h < W && y + h < y1) return boxSum(sat, x - h, y - h, x + h, y + h) / (k * k); let s = 0; for (let yy = y - h; yy <= y + h; yy++) { const ry = r101(yy, y1); for (let xx = x - h; xx <= x + h; xx++) { const rx = r101(xx, W); s += boxSum(sat, rx, ry, rx, ry); } } return s / (k * k); };
     /* 和擊球前比變了一大塊的地方（人換了位置）：先把碎片接起來（5×5 閉合），夠大的才算 */
@@ -110,10 +112,11 @@
     const k1 = Math.floor(41 * S) | 1, k2 = Math.floor(101 * S) | 1, out = [];
     for (const c of zc) {
       const w = c.x1 - c.x0 + 1, h = c.y1 - c.y0 + 1; if (c.a < 2 || c.a > 300 * S * S || Math.max(w, h) > 70 * S) continue;
-      const cx = c.sx / c.a, cy = c.sy / c.a, ix = cx | 0, iy = cy | 0; if (hasBig && boxSum(sat2, ix - kd, iy - kd, ix + kd, iy + kd) > 0) continue;
+      const cx = c.sx / c.a, cy = c.sy / c.a, ix = cx | 0, iy = cy | 0; if (hasBig && (slow ? boxSum(sat2, ix - kd, iy - kd, ix + kd, iy + kd) > 0 : nearBig(ix, iy))) continue;
       let zmx = -1e9, dmx = -1e9; for (const p of c.px) { const z = zb[p] / (1.5 + 1.5 * N[p]); if (z > zmx) zmx = z; if (zb[p] > dmx) dmx = zb[p]; }
       out.push([cx, cy, c.a, zmx, Math.max(w, h), Math.min(w, h), sgv[iy * W + ix], dmx, boxMean(ix, iy, k1), boxMean(ix, iy, k2), distBig(ix, iy) / S]);
     }
+    if (bigL) for (let i = 0; i < bigL.length; i++) bigM[bigL[i]] = 0;
     out.sort((p, q) => q[3] - p[3]); return out.slice(0, K || 150);
   };
   /* 候選點可以分段找（先找擊球後 0.45 秒，不夠再往後）。每列 t、x、y、面積、z、長、寬、正負、0、對比、E1、E2、D1。
