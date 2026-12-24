@@ -7,7 +7,7 @@
 # (A) 新手機在長庚（三個九洞）停車場打開：自動上場記錄、前九＝第一個九洞、後九「？▾」→ 前九改第二個 → 記前九（第 5 洞重新整理）→
 #     第 9 洞按下一洞不跳面板、只在「？」下面冒小字（照樣能記、重新整理也不問）→ 自己點「？」→ 定位在第三個的發球台預選它（取消、再點） → 後九（轉場後重新整理）→ 最後一洞下一洞不能按 →
 #     成績頁兩區、總桿 72 → 匯出備份裡有這一場。
-# (C) 前九選錯：林口站在東的發球台、記了 3 洞 → 點東▾ 改西 →「已經記的 3 洞也搬到 西 嗎？」搬過去 → 紀錄、成績頁都是西；
+# (C) 前九選錯：林口站在東的發球台、記了 3 洞 → 點東▾ 改西 →「記過的 3 洞搬到 西？」搬過去 → 紀錄、成績頁都是西；
 #     再改南選「不用」→ 西的 3 洞還在；南記 1 洞後改回西＋搬過去 → 第 1 洞兩邊都有、不動。
 # (D) 補登一場：① 球場 ② 哪一天 → 從第一區開始、後九「？▾」，在第一列改 → 18 洞成績 → 成績頁；另外舊網址 #open=…|add|f,b 照樣能用。
 # (E) 過去比賽打開 (D) 那一場：右上角正好那兩格；按「修改」之後改前九＝同一個面板＋搬過去。
@@ -18,7 +18,7 @@
 # (G) 沒有定位權限：一樣能開始上場記錄，前九＝第一區，可以改，記得到。
 # (P) 上場前規劃：分區的球場、好幾座 18 洞的地方全部攤開，點一下就換、不跳面板；一座 18 洞（礁溪、揚昇）沒有，1→18 一路下一洞（第 10 洞的 key 照舊）；「重置這座球場的規劃」在規劃球場的面板裡。
 # (H) 一直沒改對（礁溪實際打 IN、右上角一直是 OUT）：每一下＋都記下當下的 GPS、每洞記成績、下一洞都不卡 → 成績照樣有這一場、總桿對；
-#     事後點 OUT▾ 改 IN →「已經記的 18 洞也跟著對調嗎？」對調 → 每一洞的紀錄換到真的那一洞、GPS 原值不動。
+#     事後點 OUT▾ 改 IN →「記過的 18 洞也對調？」對調 → 每一洞的紀錄換到真的那一洞、GPS 原值不動。
 # (I) 定位離這一洞 400 碼（圖錯了、人不在圖上）：＋照記、GPS 原值不動、記成績、下一洞照常。另外跑 tests/wrongmap.py。
 # (K) mi-caddie-nine 是壞的、前九後九的程式丟例外：頁面照樣能＋、記成績、換洞，沒有頁面錯誤。
 # 用法：CAD_BASE=http://localhost:埠 python3 tests/nines.py [light|dark] [寬度] [情境字母…]（截圖 MI_OUT，預設 /tmp/golf_tests/）
@@ -56,7 +56,7 @@ def parking(short):   # 球場裡、離每一區第一洞的發球台最遠的�
 TODAY = datetime.date.today().isoformat(); Y1 = (datetime.date.today() - datetime.timedelta(days=1)).isoformat()
 SEG = "()=>[...document.querySelectorAll('.cad-seg button')].map(b=>(b.classList.contains('on')?'*':'')+b.textContent)"
 HN = "()=>document.querySelector('.cad-hole .hn b').textContent"
-SH = "()=>{const b=document.querySelector('.cad-sheet:not([hidden]) .hd b');return b?b.textContent:null}"
+SH = "()=>{const b=document.querySelector('.ask-card b')||document.querySelector('.cad-sheet:not([hidden]) .hd b');return b?b.textContent.replace(/\\u200b/g,''):null}"
 CHIPS = "()=>[...document.querySelectorAll('.cad-sheet:not([hidden]) .nine-g button')].filter(b=>!b.closest('[hidden]')).map(b=>(b.classList.contains('on')?'*':'')+b.textContent)"
 NK = "()=>JSON.parse(localStorage.getItem('mi-caddie-nine')||'null')"
 HOLES = "k=>Object.keys((JSON.parse(localStorage.getItem(k)||'{}').holes)||{})"
@@ -77,7 +77,9 @@ async def newctx(b, g):
     await pg.reload(); await pg.wait_for_selector(".cad-course"); await wait(pg, 3500)
     if g and g[0] != 25.03:   # 在球場：等定位＋球場資料讀到、自動切成上場記錄（機器忙的時候會超過 3.5 秒）
         try: await pg.wait_for_function("()=>(b=>{const e=document.querySelector('.cad-here'),d=b.dataset.m!=='view'?document.querySelector('.cad-course .dt').dataset.d:e.hidden?'':[...e.querySelector('span').childNodes].filter(x=>x.nodeType===3).map(x=>x.data).join('');return b.dataset.m==='live'?'上場記錄':(b.querySelector('.nm').textContent+' '+d).trim()})(document.querySelector('.cad-mode')).startsWith('上場記錄')&&document.querySelectorAll('.cad-seg button').length===2", timeout=30000); await wait(pg, 800)
-        except Exception: pass
+        except Exception:   # 沒有自己切（機器忙）：照使用者的走法，按「上場記錄」
+            if not await cadlib.at_home(pg): await pg.click(".cad-mode"); await wait(pg, 400)
+            await pg.click(".cad-home .ch-live"); await wait(pg, 1800)
     return ctx, pg, errs
 async def panel(pg, k=None):   # 左上角 → 四顆大鍵（→ 其中一顆）
     if not await cadlib.at_home(pg): await pg.click(".cad-mode"); await wait(pg, 350)
@@ -216,9 +218,9 @@ async def run_C(b):
     await ask_slot(pg, 0); t = await pg.evaluate(SH); ch = await pg.evaluate(CHIPS)
     check("C 點東▾：「前九打哪一區？」三區、預選東", t == "前九打哪一區？" and sorted(x.lstrip('*') for x in ch) == sorted(['東', '南', '西']) and '*東' in ch, (t, ch))
     await choose(pg, "西"); q = await pg.evaluate(SH)
-    check("C 選西：問「已經記的 3 洞也搬到 西 嗎？」", q == "已經記的 3 洞也搬到 西 嗎？", q)
+    check("C 選西：問「記過的 3 洞搬到 西？」", q == "記過的 3 洞搬到 西？", q)
     await shot_html(pg, "move_ask")
-    await pg.click(".cad-sheet .nine-mv"); await wait(pg, 700)
+    await pg.click(".ask-ok"); await wait(pg, 700)
     ks = await pg.evaluate(HOLES, "mi-caddie-shots"); g1 = await pg.evaluate("k=>{const r=JSON.parse(localStorage.getItem('mi-caddie-shots')).holes[k];return r&&r.s?r.s.map(z=>z.g||z.f):null}", f"{S}|{jW}|1")
     check("C 搬過去：「西▾｜？▾」、還在第 3 洞、西 1–3 有紀錄、東沒有", await pg.evaluate(SEG) == ["*西▾", "？▾"] and await pg.evaluate(HN) == "3" and all(f"{S}|{jW}|{n}" in ks for n in (1, 2, 3)) and not any(k.startswith(f"{S}|{jE}|") for k in ks), (await pg.evaluate(SEG), ks))
     check("C 搬過去：那一桿的 GPS 原值不動", g1 == g0 and g0, (g0, g1))
@@ -227,15 +229,15 @@ async def run_C(b):
     check("C 成績頁：西 1–3、沒有東", R and sorted(R['holes']) == sorted(f"{cW}_{n}" for n in (1, 2, 3)), R and R['holes'])
     await pg.goto(BASE + "caddie.html"); await pg.wait_for_selector(".cad-course"); await wait(pg, 3000)
     await ask_slot(pg, 0); await choose(pg, "南"); q = await pg.evaluate(SH)
-    check("C 改南：再問搬不搬（3 洞）", q == "已經記的 3 洞也搬到 南 嗎？", q)
-    await pg.click(".cad-sheet .nine-nomv"); await wait(pg, 600); ks = await pg.evaluate(HOLES, "mi-caddie-shots"); msg = await pg.evaluate(MSG)
+    check("C 改南：再問搬不搬（3 洞）", q == "記過的 3 洞搬到 南？", q)
+    await pg.click(".ask-no"); await wait(pg, 600); ks = await pg.evaluate(HOLES, "mi-caddie-shots"); msg = await pg.evaluate(MSG)
     check("C 不用：「南▾｜？▾」、西的 3 洞還在、訊息寫西記的還在", await pg.evaluate(SEG) == ["*南▾", "？▾"] and all(f"{S}|{jW}|{n}" in ks for n in (1, 2, 3)) and "西 記的還在" in msg, (await pg.evaluate(SEG), ks, msg))
     await pg.locator(".cad-nb.pv").first.click(); await wait(pg, 300); await pg.locator(".cad-nb.pv").first.click(); await wait(pg, 300)
     check("C 南第 1 洞", await pg.evaluate(HN) == "1")
     await score(pg, 2, 2, 3)
     await ask_slot(pg, 0); await choose(pg, "西"); q = await pg.evaluate(SH)
-    check("C 南記 1 洞後改回西：問搬 1 洞", q == "已經記的 1 洞也搬到 西 嗎？", q)
-    await pg.click(".cad-sheet .nine-mv"); await wait(pg, 600); ks = await pg.evaluate(HOLES, "mi-caddie-shots"); msg = await pg.evaluate(MSG)
+    check("C 南記 1 洞後改回西：問搬 1 洞", q == "記過的 1 洞搬到 西？", q)
+    await pg.click(".ask-ok"); await wait(pg, 600); ks = await pg.evaluate(HOLES, "mi-caddie-shots"); msg = await pg.evaluate(MSG)
     check("C 目標那一洞已經有東西：兩邊都不動、訊息寫出來", f"{S}|{jS}|1" in ks and f"{S}|{jW}|1" in ks and "第 1 洞兩邊都有" in msg and await pg.evaluate(SEG) == ["*西▾", "？▾"], (ks, msg))
     R, card = await round_of(pg, TODAY, S)
     check("C 「不用」不丟資料：成績頁西 1–3＋南 1", R and sorted(R['holes']) == sorted([f"{cW}_1", f"{cW}_2", f"{cW}_3", f"{cS}_1"]), R and R['holes'])
@@ -268,8 +270,8 @@ async def run_DE(b):
     m = await cadlib.mode(pg)
     check("E 過去的比賽：「過去」、球場名後面 M/D、右上角正好「西▾｜東▾」", m == "過去 " + md and await pg.evaluate(SEG) == ["*西▾", "東▾"], (m, await pg.evaluate(SEG)))
     await pg.click(".cad-add"); await wait(pg, 400); await ask_slot(pg, 0); t = await pg.evaluate(SH); await choose(pg, "南"); q = await pg.evaluate(SH)
-    check("E 按「修改」之後改前九：同一個面板、問「已經記的 9 洞也搬到 南 嗎？」", t == "前九打哪一區？" and q == "已經記的 9 洞也搬到 南 嗎？", (t, q))
-    await pg.click(".cad-sheet .nine-mv"); await wait(pg, 700)
+    check("E 按「修改」之後改前九：同一個面板、問「記過的 9 洞搬到 南？」", t == "前九打哪一區？" and q == "記過的 9 洞搬到 南？", (t, q))
+    await pg.click(".ask-ok"); await wait(pg, 700)
     post = await pg.evaluate("d=>Object.keys(((JSON.parse(localStorage.getItem('mi-caddie-post')||'{}')[d])||{}).holes||{})", Y1)
     check("E 搬過去：「南▾｜東▾」、紀錄南 9＋東 9", await pg.evaluate(SEG) == ["*南▾", "東▾"] and sum(k.startswith(f"{S}|{jS}|") for k in post) == 9 and sum(k.startswith(f"{S}|{jE}|") for k in post) == 9 and not any(k.startswith(f"{S}|{jW}|") for k in post), (await pg.evaluate(SEG), post))
     R, card = await round_of(pg, Y1, S); cS = crs(S)['layouts'][jS]['cid']
@@ -338,18 +340,18 @@ async def run_S(b):
         await cadlib.club(pg); await wait(pg, 300); await score(pg, 2, 2, 3); G[n + 1] = await pg.evaluate(GS, f"{S}|{jP}|{n + 1}")
     ks = await pg.evaluate(HOLES, "mi-caddie-shots"); check("S 記了帕瑪 1–3", sorted(ks) == sorted(f"{S}|{jP}|{n}" for n in (1, 2, 3)) and all(G[n] and near(G[n][0], tee(S, jP, n - 1)) for n in G), (ks, G))
     t, ch = await pick18(pg, "阿諾"); q = await pg.evaluate(SH)
-    check("S 再改阿諾：問「已經記的 3 洞也搬到 阿諾 嗎？」", q == "已經記的 3 洞也搬到 阿諾 嗎？", q); await shot_html(pg, "s_move_ask")
-    await pg.click(".cad-sheet .nine-mv"); await wait(pg, 700); ks = await pg.evaluate(HOLES, "mi-caddie-shots"); g1 = [await pg.evaluate(GS, f"{S}|{jA}|{n}") for n in (1, 2, 3)]
+    check("S 再改阿諾：問「記過的 3 洞搬到 阿諾？」", q == "記過的 3 洞搬到 阿諾？", q); await shot_html(pg, "s_move_ask")
+    await pg.click(".ask-ok"); await wait(pg, 700); ks = await pg.evaluate(HOLES, "mi-caddie-shots"); g1 = [await pg.evaluate(GS, f"{S}|{jA}|{n}") for n in (1, 2, 3)]
     check("S 搬過去：阿諾 1–3、帕瑪沒有、GPS 原值不動、還在第 3 洞", sorted(ks) == sorted(f"{S}|{jA}|{n}" for n in (1, 2, 3)) and g1 == [G[n] for n in (1, 2, 3)] and await pg.evaluate(HN) == "3" and await pg.evaluate(G18) == "阿諾▾", (ks, await pg.evaluate(HN)))
-    await pick18(pg, "帕瑪"); await pg.click(".cad-sheet .nine-nomv"); await wait(pg, 600); ks = await pg.evaluate(HOLES, "mi-caddie-shots"); msg = await pg.evaluate(MSG)
+    await pick18(pg, "帕瑪"); await pg.click(".ask-no"); await wait(pg, 600); ks = await pg.evaluate(HOLES, "mi-caddie-shots"); msg = await pg.evaluate(MSG)
     check("S 改帕瑪「不用」：阿諾 1–3 還在、訊息寫出來、計分卡下面照樣列阿諾", len(ks) == 3 and all(k.startswith(f"{S}|{jA}|") for k in ks) and "阿諾記的 3 洞還在" in msg.replace("\n", "") and await pg.evaluate(G18) == "帕瑪▾" and "阿諾" in await pg.inner_text(".cad-card"), (ks, msg, await pg.inner_text(".cad-card")))
     for _ in range(3):
         if await pg.evaluate(HN) != "1": await pg.locator(".cad-nb.pv").first.click(); await wait(pg, 300)
     await score(pg, 3, 2, 3)
     await pg.reload(); await pg.wait_for_selector(".cad-course"); await wait(pg, 3500); ks = await pg.evaluate(HOLES, "mi-caddie-shots")
     check("S 重新整理：帕瑪、4 洞都在", await pg.evaluate(G18) == "帕瑪▾" and len(ks) == 4 and f"{S}|{jP}|1" in ks, ks)
-    await pick18(pg, "阿諾"); q = await pg.evaluate(SH); await pg.click(".cad-sheet .nine-mv"); await wait(pg, 600); ks = await pg.evaluate(HOLES, "mi-caddie-shots"); msg = await pg.evaluate(MSG)
-    check("S 再改阿諾「搬過去」：第 1 洞兩邊都有、都不動，寫出來", q == "已經記的 1 洞也搬到 阿諾 嗎？" and len(ks) == 4 and "第 1 洞兩邊都有" in msg, (q, ks, msg))
+    await pick18(pg, "阿諾"); q = await pg.evaluate(SH); await pg.click(".ask-ok"); await wait(pg, 600); ks = await pg.evaluate(HOLES, "mi-caddie-shots"); msg = await pg.evaluate(MSG)
+    check("S 再改阿諾「搬過去」：第 1 洞兩邊都有、都不動，寫出來", q == "記過的 1 洞搬到 阿諾？" and len(ks) == 4 and "第 1 洞兩邊都有" in msg, (q, ks, msg))
     R, card = await round_of(pg, TODAY, S); check("S 成績頁：4 洞一洞不少", R and sorted(R['holes']) == sorted([f"{cA}_1", f"{cA}_2", f"{cA}_3", f"{cP}_1"]), R and R['holes'])
     check("S 沒有 JS 錯誤", not errs, errs); await ctx.close()
     # 大崗山：右 18 洞、左 14 洞
@@ -362,10 +364,10 @@ async def run_S(b):
         await score(pg, 2, 2, 3)
         if n < 6: await nxt(pg)
     k0 = await pg.evaluate(HOLES, "mi-caddie-shots"); await pg.click(".cad-g18"); await wait(pg, 400); nm14 = [x for x in await pg.evaluate(CHIPS) if not x.startswith('*')][0]; await choose(pg, nm14)
-    q = await pg.evaluate(SH); await pg.click(".cad-sheet .nine-mv"); await wait(pg, 700); ks = await pg.evaluate(HOLES, "mi-caddie-shots"); msg = await pg.evaluate(MSG)
-    check("S 大崗山 1、10–16 搬到 14 洞那一座：對得到的 1、10–14 搬、15、16 留在原本那一座", len(k0) == 8 and q == f"已經記的 8 洞也搬到 {nm14} 嗎？" and len(ks) == 8 and sum(k.startswith(f"{S}|{j14}|") for k in ks) == 6 and f"{n18}記的 2 洞還在" in msg.replace("\n", ""), (q, ks, msg))
+    q = await pg.evaluate(SH); await pg.click(".ask-ok"); await wait(pg, 700); ks = await pg.evaluate(HOLES, "mi-caddie-shots"); msg = await pg.evaluate(MSG)
+    check("S 大崗山 1、10–16 搬到 14 洞那一座：對得到的 1、10–14 搬、15、16 留在原本那一座", len(k0) == 8 and q == f"記過的 8 洞搬到 {nm14}？" and len(ks) == 8 and sum(k.startswith(f"{S}|{j14}|") for k in ks) == 6 and f"{n18}記的 2 洞還在" in msg.replace("\n", ""), (q, ks, msg))
     L = await top_fit(pg); check("S 大崗山 14 洞那一座：一排放得下", fit_ok(L), (L, await pg.evaluate(SEG)))
-    await pick18(pg, n18); await pg.click(".cad-sheet .nine-mv"); await wait(pg, 700); ks = await pg.evaluate(HOLES, "mi-caddie-shots")
+    await pick18(pg, n18); await pg.click(".ask-ok"); await wait(pg, 700); ks = await pg.evaluate(HOLES, "mi-caddie-shots")
     check("S 大崗山再搬回來：8 洞和原本一樣", sorted(ks) == sorted(k0), (k0, ks))
     check("S 大崗山沒有 JS 錯誤", not [e for e in errs if 'eolocation' not in e], errs)
     await ctx.close(); print(f"  (S) {time.time() - t0:.0f} 秒")
@@ -374,6 +376,7 @@ async def run_G(b):
     t0 = time.time(); S = '林口'
     ctx, pg, errs = await newctx(b, None)
     await cadlib.live(pg, S); await wait(pg, 800)
+    if await pg.locator(".ask-ok").count(): await pg.click(".ask-ok"); await wait(pg, 200)   # 沒有定位權限的說明
     sg = await pg.evaluate(SEG); m = await cadlib.mode(pg)
     await ask_slot(pg, 0); ALL = [x.lstrip('*') for x in await pg.evaluate(CHIPS)]
     check("G 沒有定位權限：上場記錄、林口、右上角兩格（前九＝第一區）、第 1 洞", m.startswith("上場記錄") and sg == [f"*{ALL[0]}▾", "？▾"] and await pg.evaluate(HN) == "1", (m, sg, ALL))
@@ -424,7 +427,7 @@ async def run_P(b):
     check("P 揚昇規劃第 10 洞：key 照舊「揚昇|0|10」", v == ["揚昇|0|10"], v)
     for i in range(8):
         await nxt(pg)
-        if i == 0 and await pg.locator(".cad-undo.askb", has_text="先跳過").count(): await pg.locator(".cad-undo.askb", has_text="先跳過").click(); await wait(pg, 400)   # 第 10 洞規劃了一桿、沒記成績：先問一次
+        if i == 0 and await pg.locator(".ask-card button", has_text="先跳過").count(): await pg.locator(".ask-card button", has_text="先跳過").click(); await wait(pg, 400)   # 第 10 洞規劃了一桿、沒記成績：先問一次
     hn = await pg.evaluate(HN); nd = await pg.evaluate("()=>document.querySelector('.cad-nb.nx').disabled")
     check("P 揚昇規劃：第 18 洞下一洞按不下去", hn == "18" and nd and await pg.evaluate(SEG) == [], (hn, nd))
     await cadlib.plan(pg, "揚昇", ok=False)
@@ -432,7 +435,7 @@ async def run_P(b):
     check("P 有規劃：規劃球場面板下面「重置這座球場的規劃（1 洞）」", rl == "重置這座球場的規劃（1 洞）", rl)
     await pg.click(".cad-sheet .md-sub:not([hidden]) .md-rst .rs-rml"); await wait(pg, 200)
     q = await pg.evaluate("()=>document.querySelector('.cad-sheet .md-rst').textContent")
-    await pg.click(".cad-sheet .md-sub:not([hidden]) .md-rst .rs-rmy"); await wait(pg, 600)
+    await pg.click(".ask-ok"); await wait(pg, 600)
     v = await pg.evaluate("()=>Object.keys((JSON.parse(localStorage.getItem('mi-caddie-view')||'{}').holes)||{}).filter(k=>k.startsWith('揚昇|'))")
     check("P 重置：先問再清、清完連結不見", "重置揚昇的 1 洞規劃？" in q and v == [] and await pg.locator(".cad-sheet .md-rst").count() == 0, (q, v))
     await pg.click(".cad-sheet .mdbox .finbar .cxl"); await wait(pg, 300)
@@ -466,9 +469,9 @@ async def run_H(b):
     check("H 成績頁照樣有這一場：今天的卡片、18 洞", R and len(R['holes']) == 18 and "記了 18 洞" in card, (R and len(R['holes']), card))
     await pg.goto(BASE + "caddie.html"); await pg.wait_for_selector(".cad-course"); await wait(pg, 3000)
     await ask_slot(pg, 0); await choose(pg, "IN"); q = await pg.evaluate(SH)
-    check("H 事後改前九 IN：問「已經記的 18 洞也跟著對調嗎？」", q == "已經記的 18 洞也跟著對調嗎？", q)
+    check("H 事後改前九 IN：問「記過的 18 洞也對調？」", q == "記過的 18 洞也對調？", q)
     await shot_html(pg, "swap_ask")
-    await pg.click(".cad-sheet .nine-mv"); await wait(pg, 800)
+    await pg.click(".ask-ok"); await wait(pg, 800)
     okg = True
     for hn, g in want.items():
         real = str((int(hn) + 8) % 18 + 1); gs = await pg.evaluate(GS, f"{S}|0|{real}"); okg = okg and bool(gs) and near(gs[0], g)

@@ -65,7 +65,7 @@ async def main():
         # 上場記錄：回到今天的揚昇；換球場 → 你在這裡／其他球場 → 第一（直接進地圖）；切走再回來留著第一，不被 GPS 蓋掉
         await cadlib.go_mode(pg, "live"); check("上場記錄：回到今天那一場（揚昇），不是規劃的第一", "揚昇" in await pg.evaluate(CRS) and (await cadlib.mode(pg)) == "上場記錄", await pg.evaluate(CRS))
         await pg.click(".cad-mode"); await pg.wait_for_timeout(300); await pg.click(".cad-home .ch-tr .ch-no"); await pg.wait_for_timeout(500); L = [t.split("\n") for t in await pg.locator(".cad-sheet .lv-ls .md-crow").all_inner_texts()]
-        check("換球場：先列 GPS 所在的揚昇「你在這裡」、最後是其他球場", L[0][:2] == ["揚昇", "你在這裡"] and L[-1][0] == "其他球場", L); await pg.screenshot(path=O + "change.png")
+        check("換球場：不列現在這一座，列最近的一座（公里）、最後是選球場", len(L) == 2 and L[0][0] != "揚昇" and "公里" in L[0][1] and L[-1][0] == "選球場", L); await pg.screenshot(path=O + "change.png")
         await pg.click(".cad-sheet .lv-oth"); await cadlib.pick(pg, "第一"); check("自己選第一：直接進地圖、上場記錄、沒有確認", "第一" in await pg.evaluate(CRS) and (await cadlib.mode(pg)) == "上場記錄" and await pg.evaluate(closed) and not await pg.evaluate(home))
         await cadlib.go_mode(pg, "view"); await cadlib.go_mode(pg, "live"); r3 = await pg.evaluate(CRS); check("自己換過：切走再按上場記錄還是第一", "第一" in r3 and (await cadlib.mode(pg)) == "上場記錄", r3)
         # 補登：「① 球場」「② 哪一天？」預選昨天、只能選今天以前；換到揚昇 → 確認＝#open=昨天|揚昇|||add

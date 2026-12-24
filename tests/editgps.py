@@ -52,7 +52,7 @@ async def main():
         check("修改面板開著", await pg.locator(".cad-sheet .clubs3").count() == 1)
         # 面板開著，人在移動：GPS 進來三筆
         for t in (0.53, 0.56, 0.6): await at(pt(H, t))
-        btns = await pg.evaluate("()=>[...document.querySelectorAll('.cad-sheet .clubs3 button')].map(b=>b.dataset.c)")
+        btns = await pg.evaluate("()=>[...document.querySelectorAll('.cad-sheet .clubs3 button')].map(b=>b.dataset.c).filter(c=>c!=='PT')")
         # 用最後一顆（和原本不同的球桿）
         idx = len(btns) - 1; await pg.locator(".cad-sheet .clubs3 button").nth(idx).click(); await pg.wait_for_timeout(300)
         s1 = await store(); check("GPS 一直進來時改球桿：第一次就存進去", s1[1][0] != s0[1][0] and s1[1][0], (s0, s1, btns[idx]))

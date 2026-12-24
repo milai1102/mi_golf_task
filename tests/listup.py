@@ -32,7 +32,7 @@ async def main():
             nx = g.locator("button:has-text('下一洞')").first
             if h == 17 or not await nx.is_enabled(): break
             await nx.click(); await g.wait_for_timeout(450)
-            if await g.locator(".cad-msg .askb:not(.ok)").count(): await g.locator(".cad-msg .askb:not(.ok)").first.click(); await g.wait_for_timeout(400)
+            if await g.locator(".ask-no").count(): await g.locator(".ask-no").first.click(); await g.wait_for_timeout(400)
         check(f"過去的比賽：{n} 洞都由下往上、總桿在最上面（最多 {mx} 行）", not bad and n >= 9, bad[:2])
         await c.close()
         # 上場：揚昇第 1 洞，一路按＋

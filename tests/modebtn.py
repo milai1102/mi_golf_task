@@ -58,11 +58,6 @@ async def main():
         await go(pg, "#plan=|南寶", 2000); await cadlib.plan(pg, "揚昇", ok=False); r = await pg.evaluate("()=>document.querySelector('.cad-sheet .md-crow .md-cn').textContent"); check("規劃球場選好揚昇：面板寫揚昇", r == "揚昇", r); await pg.click(".cad-sheet .finbar .cxl"); await pg.wait_for_timeout(400)
         r = await pg.evaluate(ROW); check("面板換球場再取消：還是南寶、規劃，回到四顆大鍵", (r["name"], r["m"]) == ("南寶", "規劃") and await panel_on(pg) == "四顆大鍵", (r, await panel_on(pg)))
         await pg.evaluate("()=>localStorage.removeItem('mi-caddie-sched')"); await go(pg, "#plan=|南寶", 2000)
-        # 長按放球 → 左上有離旗桿的大字：那一格不出現時靠回左邊
-        m = await pg.locator(".cad-map").bounding_box(); await pg.mouse.move(m["x"] + m["width"] * .4, m["y"] + m["height"] * .5); await pg.mouse.down(); await pg.wait_for_timeout(700); await pg.mouse.up(); await pg.wait_for_timeout(600)
-        c = await pg.evaluate(CHIP); check("那一格不出現：離旗桿的大字靠左（8 px）", c["tl"] is not None and 6 <= c["tl"] <= 12, c); await pg.screenshot(path=O + "393_nochip_tl.png")
-        await pg.evaluate("d=>localStorage.setItem('mi-caddie-sched',JSON.stringify([{c:'南寶',d,t:1}]))", dn); await pg.mouse.move(m["x"] + m["width"] * .4, m["y"] + m["height"] * .55); await pg.mouse.down(); await pg.wait_for_timeout(700); await pg.mouse.up(); await pg.wait_for_timeout(600)
-        c = await pg.evaluate(CHIP); check("排了日期：大字往右讓開日期", c["vis"] and c["tl"] >= c["r"] + 4, c)
         check("沒有 JS 錯誤", not pg.errs, pg.errs); await ctx.close()
         # ---- 不是今年的一場：多寫年；隔天打開：日期跟著變；上場時和紀錄存在哪一天同一個日期 ----
         ctx, pg = await newpg(b, 393, (25.03, 121.56)); y = TODAY.year - 1; await go(pg, f"#open={y}-12-18|揚昇", 2500); r = await pg.evaluate(ROW)

@@ -130,7 +130,7 @@ async def main():
         check("沒有寫進自己的正式、補登、keep、成績", st["post"] == before["post"] and st["days"] == before["days"] and st["keep"] == before["keep"] and st["rounds"] == before["rounds"], (st["post"], before["post"]))
         await pg.screenshot(path=f"{OUT}/rv_{SCH}{W}_caddie_preview.png")
         await pg.goto(URL + "index.html"); await pg.wait_for_timeout(1500)
-        await pg.locator("header .av-pill").click(); await pg.wait_for_timeout(300); await pg.locator(".av-sheet button:has-text('回到我的資料')").click(); await pg.wait_for_timeout(1500)
+        await pg.locator("header .av-pill").click(); await pg.wait_for_timeout(300); await pg.locator(".ask-ok").click(); await pg.wait_for_timeout(1500)
         n_cards = await pg.locator("#rounds .rcard, .rcard").count(); aft = await pg.evaluate("()=>({post:localStorage.getItem('mi-caddie-post'),rounds:localStorage.getItem('mi-caddie-rounds'),hist:localStorage.getItem('mi-hist')})")
         check("回到我的資料：成績頁沒有場次（自己沒有資料）、自己的資料沒多東西", n_cards == 0 and aft["post"] == before["post"] and aft["rounds"] == before["rounds"] and aft["hist"] == before["hist"], (n_cards, aft))
         check("沒有 JS 錯誤", not errs, errs[:3])

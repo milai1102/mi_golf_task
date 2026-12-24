@@ -73,7 +73,7 @@ CHECK = r"""
     ["桿弟問句", "caddie", (h, t) => { const m = document.querySelector(".cad-map"), e = MSG.box(h("span", "cad-msg ask lo", m)), s = h("span", "", e, t); h("button", "cad-undo askb ok", e, "確認"); h("button", "cad-undo askb", e, "取消"); return [e, s]; }],
     ["桿弟小提示", "caddie", (h, t) => { const e = MSG(h("div", "cad-ctip", document.body), t); e.style.left = "106px"; e.style.top = "80px"; return [e, e]; }],
     ["桿弟面板", "caddie", (h, t) => { const s = h("div", "cad-sheet", document.body), b = h("div", "box", s), e = MSG(h("div", "hint", b), t); return [s, e]; }],
-    ["更新面板", "about", (h, t) => { const g = h("div", "upd-bg", document.body), b = MSG.box(h("div", "upd-box", g)); return [g, h("p", "", b, t)]; }],
+    ["對話框", "about", (h, t) => { const g = h("div", "ask-bg", document.body), b = MSG.box(h("div", "ask-card", g)); return [g, h("small", "", b, t)]; }],
     ["備份訊息", "about", (h, t) => { const b = h("div", "bk-box", document.querySelector(".ab-stack")), e = MSG(h("div", "bk-msg", b), t); return [b, e]; }],
     ["提醒小卡", "about", (h, t) => { const b = h("div", "bk-nag", document.body), e = MSG(h("div", "bk-nt", b), t); return [b, e]; }]];
   window.UIT = { lines, judge, sweep: (page, S) => { const out = []; let n = 0; BOX.filter(b => b[1] === page).forEach(([nm, , mk]) => S.forEach(t => { const [root, e] = mk(h, t); n++; const L = lines(e); judge(L, e).forEach(w => out.push([nm, w, L.map(l => l.t).join("／")])); if (e.textContent !== t) out.push([nm, "字變了", e.textContent]); root.remove(); })); return { n, out }; },
@@ -115,28 +115,30 @@ async def main():
         # ② 桿弟
         await pg.evaluate("()=>localStorage.removeItem('mi-swing-lib')"); await pg.evaluate("()=>localStorage.setItem('__cad_planadd','1')"); await go("caddie.html", 3000); await pg.evaluate("()=>{localStorage.setItem('mi-caddie-log','[]')}")
         # 四顆大鍵、每一顆打開的面板、今天那一列和刪除的問句（2026-12-23）
-        G = __import__("cadlib"); cxl = ".cad-sheet .finbar .cxl"
+        async def noask():
+            if await pg.locator(".ask-ok").count(): await see("沒有定位權限", ".ask-bg"); await pg.click(".ask-ok")
+        await noask(); G = __import__("cadlib"); cxl = ".cad-sheet .finbar .cxl"
         if not await G.at_home(pg): await pg.locator(".cad-mode").click(); await pg.wait_for_timeout(300)
         await see("桿弟四顆大鍵", ".cad-home"); await pg.click(".cad-home .ch-live"); await pg.wait_for_timeout(500); await see("桿弟今天打哪一座", ".cad-sheet"); await pg.click(cxl)
         await pg.click(".cad-home .ch-add"); await pg.wait_for_timeout(300); await see("桿弟補登哪一場", ".cad-sheet"); await pg.click(cxl); await pg.click(".cad-home .ch-past"); await pg.wait_for_timeout(300); await see("桿弟看哪一場", ".cad-sheet"); await pg.click(cxl)
-        await G.live(pg, "第一"); await pg.locator(".cad-mode").click(); await pg.wait_for_timeout(300); await see("桿弟四顆大鍵有今天", ".cad-home"); await pg.click(".cad-home .ch-del"); await pg.wait_for_timeout(200); await see("桿弟刪除今天", ".cad-home"); await pg.click(".cad-home .ch-yes"); await pg.wait_for_timeout(300)
+        await G.live(pg, "第一"); await noask(); await pg.locator(".cad-mode").click(); await pg.wait_for_timeout(300); await see("桿弟四顆大鍵有今天", ".cad-home"); await pg.click(".cad-home .ch-del"); await pg.wait_for_timeout(200); await see("桿弟刪除今天", ".ask-bg"); await pg.click(".ask-ok"); await pg.wait_for_timeout(300)
         await G.plan(pg, "揚昇", ok=False); await see("桿弟規劃球場", ".cad-sheet"); await pg.click(".cad-sheet .finbar .ok"); await pg.wait_for_timeout(500); ck("規劃沒排日期：地圖左上角那一格不出現", not await pg.locator(".cad-here").is_visible())
         await pg.locator(".cad-add").click(); await pg.wait_for_timeout(500); await see("桿弟按加號的面板", ".cad-sheet"); await pg.locator(".cad-sheet .finbar .ok").click(); await pg.wait_for_timeout(400)
         box = await pg.locator(".cad-map svg").first.bounding_box(); await pg.mouse.click(box["x"] + box["width"] * 0.42, box["y"] + box["height"] * 0.55); await pg.wait_for_timeout(700); ck("桿弟問句出現", await pg.locator(".cad-msg.ask, .cad-msg .askb").count() > 0); await see("桿弟在這裡補一桿", ".cad-map")
-        await pg.locator(".cad-msg .askb:not(.ok)").first.click(); await pg.wait_for_timeout(300); await pg.locator(".cad-hole").click(); await pg.wait_for_timeout(300); await see("桿弟選哪一洞", ".cad-sheet"); await pg.locator(".cad-sheet .rs-rml").click(); await pg.wait_for_timeout(200); await see("桿弟清掉一洞的規劃", ".cad-sheet"); await pg.locator(".cad-sheet .hd .x").click()
+        await pg.locator(".cad-msg .askb:not(.ok)").first.click(); await pg.wait_for_timeout(300); await pg.locator(".cad-hole").click(); await pg.wait_for_timeout(300); await see("桿弟選哪一洞", ".cad-sheet"); await pg.locator(".cad-sheet .rs-rml").click(); await pg.wait_for_timeout(200); await see("桿弟清掉一洞的規劃", ".ask-bg"); await pg.locator(".ask-no").click(); await pg.locator(".cad-sheet .hd .x").click()
         # 上場記錄才有「記錄成績」（規劃沒有，使用者 2026-12-22）
         await pg.locator(".cad-mode").click(); await pg.wait_for_timeout(300); await pg.click(".cad-home .ch-view"); await pg.wait_for_timeout(300); await see("桿弟規劃哪一座", ".cad-sheet"); await pg.click(cxl); await G.live(pg, "揚昇"); await pg.locator(".cad-finb").click(); await pg.wait_for_timeout(300); await see("桿弟記成績", ".cad-sheet"); await pg.locator(".cad-sheet .finbar .cxl").click(); await pg.wait_for_timeout(200)
         # 刪一桿的問句（桿的面板）、過去的比賽刪除整場
-        await G.club(pg); await pg.locator(".hud.br .r.done[data-n='1']").click(); await pg.wait_for_timeout(300); await pg.click(".acts3 .dl"); await pg.wait_for_timeout(200); await see("桿弟刪一桿", ".cad-sheet"); await pg.click(".acts3 button:has-text('不刪')"); await pg.click(cxl)
+        await G.club(pg); await pg.locator(".hud.br .r.done[data-n='1']").click(); await pg.wait_for_timeout(300); await pg.click(".acts3 .dl"); await pg.wait_for_timeout(200); await see("桿弟刪一桿", ".ask-bg"); await pg.click(".ask-no"); await pg.click(cxl)
         await pg.evaluate("()=>{const p=v=>String(v).padStart(2,'0'),d=new Date();d.setDate(d.getDate()-1);const y=d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());localStorage.setItem('mi-caddie-days',JSON.stringify({[y]:{day:y,holes:{'楊梅|0|1':{s:[],on:3,putts:2,steps:3,pen:0}}}}));window.__y=y}"); y = await pg.evaluate("()=>window.__y"); await go("caddie.html#open=" + y + "|楊梅", 3000)
-        await G.edit(pg); await pg.click(".cad-here"); await pg.wait_for_timeout(300); await see("桿弟刪除一場", ".cad-sheet"); await pg.click(".cad-sheet .dlr .cxl"); await go("caddie.html#open=2020-01-01|沒有這座", 2500); await see("桿弟找不到球場", ".cad-home")
+        await G.edit(pg); await pg.click(".cad-here"); await pg.wait_for_timeout(300); await see("桿弟刪除一場", ".ask-bg"); await pg.click(".ask-no"); await go("caddie.html#open=2020-01-01|沒有這座", 2500); await see("桿弟找不到球場", ".cad-home")
         await pg.evaluate("()=>['mi-caddie-days','mi-caddie-rounds','mi-caddie-shots','mi-caddie-today'].forEach(k=>localStorage.removeItem(k))")
         # ② 成績、關於、球袋
         await go("index.html", 1200); await see("成績一場都沒有", "#main"); await go("bag.html"); await see("我的球袋", "#main")
         await go("about.html"); await see("關於", ".ab-stack")
         for nm, txt in (("不是備份檔", "abc"), ("空的備份檔", json.dumps({"app": "mi-golf", "keys": {}, "fmt": 1})), ("比較新的備份", json.dumps({"app": "mi-golf", "keys": {"mi-x": "1"}, "fmt": 99}))):
             await pg.locator(".bk-box input[type=file]").set_input_files({"name": "x.json", "mimeType": "application/json", "buffer": txt.encode()}); await pg.wait_for_timeout(250); await see("備份" + nm, ".bk-box", nm == "不是備份檔")
-        await pg.evaluate("()=>{sessionStorage.setItem('mi-upd','1')}"); await pg.reload(); await pg.wait_for_timeout(700); await pg.evaluate(CHECK); await see("已更新到", ".upd-box")
+        await pg.evaluate("()=>{sessionStorage.setItem('mi-upd','1')}"); await pg.reload(); await pg.wait_for_timeout(700); await pg.evaluate(CHECK); await see("已更新到", ".ask-bg")
         ck("沒有程式錯誤", not errs, errs); await b.close()
     print("全部通過" if not bad else "沒過：%d 項" % len(bad)); sys.exit(1 if bad else 0)
 if __name__ == "__main__": asyncio.run(main())

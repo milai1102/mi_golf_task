@@ -20,9 +20,9 @@ async def main():
         rec = lambda k: pg.evaluate(f"()=>{{const o=JSON.parse(localStorage.getItem('mi-caddie-post'));const d=Object.values(o)[0];return (d.holes||{{}})['楊梅|0|{k}']||{{}}}}")
         # 1 沒記成績按下一洞：先問（往下一洞有空檔，可以擋）
         await pg.click(".cad-nb.nx"); await pg.wait_for_timeout(500)
-        hn = await pg.evaluate("()=>document.querySelector('.cad-hole .hn b').textContent"); m = await pg.locator(".cad-msg").inner_text()
+        hn = await pg.evaluate("()=>document.querySelector('.cad-hole .hn b').textContent"); m = await pg.locator(".ask-card").inner_text()
         check("1 沒記成績按下一洞：先不換、問「第 1 洞的成績還沒記」", hn == "1" and "第 1 洞的成績還沒記" in m and "記成績" in m and "先跳過" in m, (hn, m.replace("\n", "/"))); await pg.screenshot(path=O + "1remind.png")
-        await pg.locator(".cad-msg .askb.ok").click(); await pg.wait_for_timeout(500)
+        await pg.locator(".ask-ok").click(); await pg.wait_for_timeout(500)
         check("1 按記成績：打開這一洞的記成績", await pg.locator(".cad-sheet .finbar").count() == 1)
         # 2 推桿點了、步數沒點：記成績可以卡住
         await pg.locator(".cad-sheet .nums").nth(1).locator('button:text-is("2")').click(); await pg.wait_for_timeout(200)
@@ -39,7 +39,7 @@ async def main():
         # 第 2 洞記一桿、不記成績，按下一洞 → 先跳過
         await pg.click(".cad-nb.nx"); await pg.wait_for_timeout(400)
         await pg.click(".cad-add"); await pg.wait_for_timeout(300); await pg.evaluate(OK); await pg.wait_for_timeout(300)
-        await pg.click(".cad-nb.nx"); await pg.wait_for_timeout(400); await pg.locator(".cad-msg .askb:not(.ok)").click(); await pg.wait_for_timeout(400)
+        await pg.click(".cad-nb.nx"); await pg.wait_for_timeout(400); await pg.locator(".ask-no").click(); await pg.wait_for_timeout(400)
         hn = await pg.evaluate("()=>document.querySelector('.cad-hole .hn b').textContent"); check("1 按先跳過：直接到第 3 洞", hn == "3", hn)
         await pg.click(".cad-nb.pv"); await pg.wait_for_timeout(300); await pg.click(".cad-nb.pv"); await pg.wait_for_timeout(300)
         # 1b 記了成績再換洞：不提醒

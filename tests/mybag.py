@@ -15,7 +15,7 @@ async def main():
         pg = await ctx.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
         await pg.goto(URL + "about.html"); await pg.evaluate("()=>localStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(600)
         order = await pg.evaluate("()=>[...document.querySelectorAll('.ab-stack>*')].map(e=>e.className.split(' ')[0]+':'+(e.querySelector('b,h3')||{}).textContent)")
-        check("關於的順序：能做什麼 → 我的球袋 → 資料與備份 → 關於作者 → 除錯模式", [o.split(':')[1] for o in order] == ['使用說明', '我的球袋', '資料與備份', '關於作者', '除錯模式'], order)
+        check("關於的順序：能做什麼 → 我的球袋 → 資料與備份 → 關於作者 → 實驗室 → 除錯模式", [o.split(':')[1] for o in order] == ['使用說明', '我的球袋', '資料與備份', '關於作者', '實驗室', '除錯模式'], order)
         check("關於作者裡沒有「看作者的高爾夫球資料」", '看作者的高爾夫球資料' not in await pg.inner_text("body"))
         check("資料與備份有「換成作者的資料（範例）」", await pg.locator(".bk-box .ab-av .ab-avb:has-text('換成作者的資料（範例）')").count() == 1)
         await pg.screenshot(path=O + "about.png", full_page=True)
@@ -69,7 +69,7 @@ async def main():
         # 統計頁分組：匯入作者的檔當自己的資料
         async with pg.expect_file_chooser() as fc: await pg.locator(".bk-box .bk-b:not(.go)").click()
         await (await fc.value).set_files(R0 + "reports/author_data.json"); await pg.wait_for_timeout(500)
-        await pg.locator(".bk-conf .bk-b.go").click(); await pg.wait_for_timeout(1500)
+        await pg.locator(".ask-ok").click(); await pg.wait_for_timeout(1500)
         await pg.evaluate("()=>localStorage.setItem('mi-caddie-ref',JSON.stringify({use:'set',ed:1,c:{'8鐵':[130,0,1,'chip']}}))")
         await pg.goto(URL + "data.html"); await pg.wait_for_timeout(1200); g = await pg.evaluate(GRP)
         check("統計頁：自己的資料，8 鐵歸「切球桿」、其他鐵桿全揮桿（讀我的球袋）", g and g.get('8鐵') == 'chip' and g.get('7鐵') == 'full', g)

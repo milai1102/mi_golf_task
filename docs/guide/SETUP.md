@@ -153,7 +153,7 @@ python3 src/check_setup.py
 1. 重做第 3 步（每次都下載全部沒關係，已經匯入的會自動略過）。
 2. `python3 src/ingest_export.py <新下載的檔案>` → `python3 src/update.py` → `python3 src/check_setup.py`
 3. 第 6 項變成 ❌（打了新球場）就做第 5 步。
-4. 使用者在球場上有用網站的「桿弟」頁記錄（選配）：請他在桿弟頁點下方的成績卡片 → 「複製紀錄」，貼給你；存成一個 `.json` 檔，執行 `python3 src/ingest_caddie.py <檔案>`，再執行 `python3 src/update.py`。這份紀錄含 GPS 軌跡，**原始檔不要放進 repository**；程式只會把整理過的結果存在 `data/raw/caddie/`。手錶沒記到的桿會用網站的紀錄補上；兩邊記的球桿不一樣時，`update.py` 的「問題」會列出來，請使用者確認後寫進 `data/shot_fixes.csv`（欄位 `file,seq,shot,club,note`）。
+4. 使用者在球場上有用網站的「桿弟」頁記錄（選配）：請他在「關於 → 匯出備份」存成檔案傳給你，先看會改什麼 `python3 scripts/ingest_backup.py <檔案> --dry-run`，沒問題再拿掉 `--dry-run`（會自己跑 `src/update.py`）。這份紀錄含 GPS 軌跡，**原始檔不要放進 repository**；程式只會把整理過的結果存在 `data/raw/caddie/`。手錶沒記到的桿會用網站的紀錄補上；兩邊記的球桿不一樣時，`update.py` 的「問題」會列出來，請使用者確認後寫進 `data/shot_fixes.csv`（欄位 `file,seq,shot,club,note`）。
 5. 有放上網站的話：`git add -A && git commit -m "new round" && git push`
 6. 向使用者回報：新增了哪一場、總桿多少。
 
