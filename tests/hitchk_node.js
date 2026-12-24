@@ -27,6 +27,9 @@ ok("切球：擊球 1 秒以後才不見（撥球）", SWING.hitJudge(...(() => 
 ok("切球：兩腳旁邊的白鞋頭動了 → 不算", (() => { const F = [], ts = []; for (let t = 9.9; t <= 11.9; t += 1 / 15) { F.push(frame(t < 10.6 ? [[90, 112]] : [])); ts.push(t); } return SWING.hitJudge(F, ts, W, H, gx, gy, hb, { addr: 10, feet: [30, 140], last: true }).ok; })(), false);
 /* 橘色的球：切球的灰階紅色也算，和草地差得比較多；全揮桿照舊只看亮度 */
 { const px = [240, 90, 60, 100, 120, 70], a = SWING.ballGray(px, 2, 3, 1), b = SWING.ballGray(px, 2, 3, 0); ok("橘球：切球看紅色差很多", a[0] - a[1] > 100, true); ok("橘球：全揮桿照舊看亮度", b[0] - b[1] < 30, true); }
+/* 全揮桿的桃紅球：亮度看不出來（草一直在＝空揮），紅比綠多的那一張看得到球在擊球時不見 → 救回來；球一直在 → 照舊空揮 */
+{ const go = away => { const F = [], FR = [], ts = []; for (let t = 9.9; t <= 11.9; t += 1 / 15) { F.push(frame([[105, 112]])); const g = new Uint8Array(W * H); if (!away || t < 10.6) for (let y = 114; y <= 126; y++) for (let x = 114; x <= 126; x++) if ((x - 120) ** 2 + (y - 120) ** 2 < 36) g[y * W + x] = 180; FR.push(g); ts.push(t); } const A = [ts, W, H, gx, gy, hb, { addr: 10, feet: [30, 900], last: true, full: true, hit: 10.6 }]; return SWING.hitRed(SWING.hitJudge(F, ...A), FR, ...A); };
+  const a = go(true), b = go(false); ok("全揮桿：桃紅球在擊球時不見 → 打到了", a.ok === true && a.col === 1 && Math.abs(a.td - 10.6) < 0.1, true); ok("全揮桿：桃紅球一直在 → 還是空揮", b.ok, false); }
 /* 先空揮再打：兩桿切球（空揮 10.0、真的 10.6），兩桿看到的都是 10.6 球不見 → 只留一桿、擊球在 10.6 */
 (async () => { const mk = (hit, top) => ({ chip: true, t0: hit - 1.8, t1: hit + 1.8, keys: { addr: hit - 0.7, take: hit - 0.5, top, hit, fin: hit + 0.4 } }), A = mk(10.0, 9.8), B = mk(10.62, 10.4), D = { swings: [A, B], rejected: [] };
   const P = await SWING.hitPost(D, S => ({ ok: true, td: 10.6 }), { dur: 30 });
