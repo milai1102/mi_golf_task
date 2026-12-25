@@ -106,3 +106,4 @@ html body .cad-map .hud.tl.fb{padding:4px 4px}.cad-map .hud.tl.fb .fbm{gap:9px}.
 .cad-map .hud.br.many button.r.hero,.cad-map .hud.br.tight button.r.hero{min-height:40px;font-size:18px;padding:0 0 2px}
 .cad-map .hud.br .rplan,.cad-map .hud.br.many .rplan,.cad-map .hud.br.tight .rplan{height:44px;margin:5px 0 1px;font-size:15px;font-weight:700;border:1.5px solid rgba(255,226,74,.6);background:transparent}
 @media(max-width:340px){.hud.br button.r.hero .hv em{font-size:28px}.hud.br button.r.hero b{font-size:21px}}
+@media(max-width:340px){.cad-map .hud.tl:not(.fb) b{font-size:26px;white-space:nowrap}.cad-map .hud.br{padding:6px 8px}.hud.br button.r.hero{gap:3px}.hud.br button.r.hero .hv em{font-size:26px}.hud.br button.r.hero b{font-size:19px}.hud.br button.r.hero .hv{font-size:14px}}
