@@ -1,6 +1,7 @@
 # 桿弟讀球場檔沒有回應（2026-12-25 上場：停在「讀取球場…」，只能把 App 滑掉；docs/2026-12/2026-12-25_桿弟卡在讀取球場.md）
 # A. 手機的存檔（IndexedDB mi-course）一直沒回應 → 幾秒內改從網路讀到　B. 網路第一次沒回應 → 自己放棄再抓　C. 網路第一次沒回應、切出去再回來 → 馬上重抓
 # D. 兩邊都沒回應時按＋兩桿、記「果嶺」→ 讀到之後每一點都在真的 GPS 位置上　E. 上一版已經記歪的果嶺（圖框是暫時的）→ 打開就自己修好；自己拖過的點也換回來
+# F. 打到一半手機轉橫再轉回來（整頁重畫）→ 球場還在、位置不動、接著記的桿也對
 # 用法：[CAD_URL=http://127.0.0.1:埠/reports/caddie.html] python3 tests/courseload.py　約 1 分鐘
 import asyncio, json, os, re, math, sys
 from playwright.async_api import async_playwright
@@ -61,6 +62,14 @@ async def main():
         X = await pg.evaluate(POS); P = [z['p'] for z in X['r']['s']] + [X['r']['pp']['p']]; D = [round(yd(geo(q), g), 1) for q, g in zip(P, G)]
         check("E. 已經記歪的果嶺、拖過的點自己修好（差幾碼）", max(D) < 6, D)
         if len(sys.argv) > 1: await pg.screenshot(path=sys.argv[1] + 'fixed.png')
+        # F. 打到一半手機轉橫、再轉回來（寬度變了整頁重畫）：球場不能變回還沒讀到
+        for i, (w, hh) in enumerate([(800, 393), (393, 800), (800, 393), (393, 800)]):
+            await pg.set_viewport_size({'width': w, 'height': hh}); await pg.wait_for_timeout(900)
+            st = await pg.evaluate(STUCK); check(f"F. 轉{'橫' if w > hh else '直'}：球場還在", not st)
+        X = await pg.evaluate(POS); P = [z['p'] for z in X['r']['s']] + [X['r']['pp']['p']]; D = [round(yd(geo(q), g), 1) for q, g in zip(P, G)]; check("F. 桿和果嶺沒有動（差幾碼）", max(D) < 6, D)
+        await pg.evaluate("([a,b])=>{__geo.lat=a;__geo.lon=b}", at(.8)); await pg.wait_for_timeout(1500); await pg.locator('button:visible', has_text='第 3 桿').first.click(); await pg.wait_for_timeout(500); await pg.locator('.cad-sheet button:visible', has_text='確認').last.click(); await pg.wait_for_timeout(400)
+        X = await pg.evaluate(POS); d3 = round(yd(geo(X['r']['s'][-1]['p']), at(.8)), 1); check("F. 轉回來之後記的桿位置對", len(X['r']['s']) == 3 and d3 < 3, d3)
+        if len(sys.argv) > 1: await pg.screenshot(path=sys.argv[1] + 'rot.png')
         check("沒有錯誤", not errs, errs[:3]); await b.close()
     print("ALL OK" if all(ok) else "FAILED"); sys.exit(0 if all(ok) else 1)
 asyncio.run(main())
