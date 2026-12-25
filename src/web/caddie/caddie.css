@@ -63,3 +63,39 @@ html body .cad-map .hud.tl.fb{padding:4px 4px}.cad-map .hud.tl.fb .fbm{gap:9px}.
 
 /* 「果嶺」時球桿自動選的「推桿」（使用者 2026-12-24）：兩個字，比桿號小一點 */
 .cad-sheet .clubs3 b.pt{font-size:19px}
+/* 上場記錄的手機版面（使用者 2026-12-25，docs/2026-12/2026-12-25_桿弟錄影鍵與成績收合.md）：左邊是錄影、右邊是成績。左上「定位」和正下方的「空拍」一樣寬；左下「錄影」；右下一小格成績，上面「記錄成績」，再上面建議框 */
+.cad-map .cad-ph{top:8px;bottom:auto;left:8px;right:auto;box-sizing:border-box;width:var(--chipw,78px);min-width:78px;padding:0 4px;white-space:pre-line;line-height:1.15;font-size:15px;border:0;background:rgba(0,0,0,.66)}
+.cad-map .cad-here:not([hidden])~.cad-ph{top:60px}
+.cad-map .cad-cam,.cad-map .cad-sc{position:absolute;bottom:8px;z-index:4;box-sizing:border-box;margin:0;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font:inherit;background:var(--surface);color:var(--ink);border:2px solid var(--axis);border-radius:var(--r);box-shadow:0 2px 8px rgba(0,0,0,.35);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.cad-map .cad-cam{left:8px;width:80px;height:86px;gap:3px;font-size:17px;font-weight:800;line-height:1.1}
+.cad-map .cad-cam svg{width:32px;height:32px;color:var(--down);cursor:pointer;flex:none}
+.cad-map .cad-sc{right:8px;width:86px;height:56px;gap:1px}
+.cad-map .cad-sc small{font-size:14px;line-height:17px;font-weight:700;color:var(--ink2)}
+.cad-map .cad-sc b{font-size:21px;line-height:23px;font-weight:900;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cad-map .cad-sc b i{font-style:normal;font-size:12px;margin-left:3px;vertical-align:2px}
+.cad-map .cad-sc.miss{background:#ffd23f;border-color:#b38a00;color:#111}.cad-map .cad-sc.miss small{color:#3a3000}.cad-map .cad-sc.miss b{font-size:18px}
+.cad-map.filling .cad-cam,.cad-map.filling .cad-sc{display:none}
+.cad-map .cad-rs,.cad-map .hud.bl:not([hidden])~.cad-rs{left:8px}
+.cad-map .hud.bl{bottom:60px}.cad-map.lv .hud.bl{bottom:102px}
+@media(max-width:640px){.cad-map.lv>.cad-finb{bottom:72px}.cad-map.lv .hud.br{bottom:72px}.cad-map.lv.hasfin .hud.br{bottom:166px}}
+/* 右下那張表：標題留著、清單放不下才捲；放不下先縮行高 */
+.cad-foot.lv0{margin-top:0}
+.cad-map .hud.br.tight{background:rgba(24,26,22,.93)}.cad-map .hud.br.tight .hd.on1{position:sticky;top:-4px;z-index:1;margin:-4px -10px 1px;padding:4px 10px 1px;background:#181a16}
+.cad-map .hud.br.tight button.r.done{min-height:24px;font-size:17px;padding:0 2px;line-height:1.2}.cad-map .hud.br.tight .r.plan{font-size:16px;line-height:1.2;padding:0}.cad-map .hud.br.tight .r.fsum{min-height:26px;font-size:18px;padding:1px 2px}.cad-map .hud.br.tight .r.fsum span{font-size:18px}.cad-map .hud.br.tight .rplan{height:36px;margin:1px 0 3px;font-size:17px}.cad-map .hud.br.tight{padding-top:4px;padding-bottom:4px}
+.hud.br .r.fput{border-bottom:0}.hud.br .r.fsum{border-bottom:0;border-top:1px solid rgba(255,255,255,.3)}
+/* 成績表（quick.js 的 card）：顏色都在這裡 */
+.cad-sheet .scp{--s0:color-mix(in srgb,var(--up) 14%,var(--surface));--s0t:var(--acc-txt);--s1:color-mix(in srgb,var(--ink) 7%,var(--surface));--s2:color-mix(in srgb,var(--down) 22%,var(--surface));--s2t:color-mix(in srgb,var(--down) 78%,var(--ink));--s3:#c62828;--sm:#ffd23f;background:var(--surface);padding:6px 14px calc(14px + env(safe-area-inset-bottom))}
+.scp-n{border-bottom:1px solid var(--axis);padding:0 0 14px}.scp-n.end{border-bottom:3px solid var(--ink)}.scp-n+.scp-n{padding-top:4px}
+.scp-h{display:flex;align-items:center;gap:8px;min-height:44px}.scp-h>b{font-size:19px;font-weight:800}.scp-h>span{font-size:16px;color:var(--ink2)}
+.cad-sheet .scp-h .x{margin:0 0 0 auto;width:44px;height:44px;border-radius:50%;border:1.5px solid var(--axis);background:color-mix(in srgb,var(--surface) 80%,var(--ink) 20%);color:var(--ink);font:inherit;font-size:22px;font-weight:800;line-height:1;padding:0;cursor:pointer;flex:none}
+.scp-r{display:flex;align-items:center;gap:8px}.scp-g{flex:1;min-width:0;display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:3px}
+.scp-g button{font:inherit;border:0;background:none;color:var(--ink);padding:0;min-width:0;cursor:pointer;display:flex;flex-direction:column;align-items:stretch;gap:3px;-webkit-tap-highlight-color:transparent}
+.scp-g u{text-decoration:none;font-size:13px;line-height:16px;color:var(--ink2);text-align:center;font-variant-numeric:tabular-nums}
+.scp-g span{display:flex;align-items:center;justify-content:center;height:40px;box-sizing:border-box;border-radius:var(--r-in);font-size:16px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.4px}
+.scp-g .d0 span{background:var(--s0);color:var(--s0t)}.scp-g .d1 span{background:var(--s1)}.scp-g .d2 span{background:var(--s2);color:var(--s2t)}.scp-g .d3 span{background:var(--s3);color:#fff}.scp-g .miss span{background:var(--sm);color:#111}.scp-g .no span{border:1.5px dashed var(--axis)}
+.scp-g .cur span{outline:3px solid #f0b400;outline-offset:0}.scp-g .cur u{font-weight:800;color:var(--ink)}
+.scp-s{flex:0 0 58px;text-align:right;font-size:34px;font-weight:900;line-height:40px;align-self:flex-end;font-variant-numeric:tabular-nums}
+.scp-a{display:flex;align-items:center;justify-content:space-between;padding-top:10px}.scp-a b{font-size:22px;font-weight:800}.scp-a .scp-t{font-size:46px;font-weight:900;line-height:52px;font-variant-numeric:tabular-nums}
+@media(max-width:350px){.scp-s{flex-basis:46px;font-size:28px}.scp-r{gap:4px}.scp-g{gap:2px}.scp-g span{font-size:14px}}
+@media(max-width:350px){.cad-nav .cad-nb{font-size:14px;gap:1px}.cad-nav .cad-nb b{font-size:11px}.cad-nav .cad-hole{padding:0 8px!important;gap:8px!important}}
+@media(max-width:340px){.cad-map .hud.tl.fb .fbm{gap:4px}.cad-map .hud.tl.fb .fbm>b{font-size:30px!important}.cad-map .hud.tl.fb .fbs .fbr{font-size:20px}}

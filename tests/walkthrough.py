@@ -31,8 +31,8 @@ async def main():
         await pg.locator(".cad-sheet .finbar .ok").click(); await pg.wait_for_timeout(500)
         s = (await rec())['s']; check("4 按確認：面板關掉、記成 1W", s[0]['c'] == '一號木桿' and not s[0].get('tc') and await pg.locator(".cad-sheet .clubs3").count() == 0); await shot("04after1W")
         T, S, B, PL = [], [], [], []
-        brt = lambda: pg.evaluate("()=>[...document.querySelectorAll('.hud.br .r.done')].reverse().map(e=>e.innerText.replace(/\\s+/g,' '))")
-        plan = lambda: pg.evaluate("()=>[...document.querySelectorAll('.hud.br .r.plan')].reverse().map(e=>e.innerText.replace(/\\s+/g,' ')).join(' / ')")
+        brt = lambda: pg.evaluate("()=>[...document.querySelectorAll('.hud.br .r.done')].map(e=>e.innerText.replace(/\\s+/g,' '))")
+        plan = lambda: pg.evaluate("()=>[...document.querySelectorAll('.hud.br .r.plan')].map(e=>e.innerText.replace(/\\s+/g,' ')).join(' / ')")
         ovl = lambda: pg.evaluate("""()=>{const t=document.querySelector('.hud.tl');if(!t)return 'no tl';const a=t.getBoundingClientRect(),b=document.querySelector('.cad-here').getBoundingClientRect(),g=document.querySelector('.cad-gps .cad-add')||document.querySelector('.cad-add');const c=g.getBoundingClientRect();const bad=[];if(a.left<b.right)bad.push('壓到定位');if(a.right>c.left&&a.top<c.bottom)bad.push('壓到＋');[...document.querySelectorAll('.cad-map svg text, .cad-map svg polygon')].forEach(e=>{const r=e.getBoundingClientRect();if(r.width&&r.left<a.right&&r.right>a.left&&r.top<a.bottom&&r.bottom>a.top)bad.push(e.tagName+':'+(e.textContent||'').slice(0,8))});return bad.join(',')}""")
         P0 = await plan(); print('    打完 1W 還在發球台：', await brt(), '| 接下來', P0)
         check("5 打完還沒走：① 1W 還沒有碼數、沒有重新規劃鈕", (await brt())[0].endswith('…') and await pg.locator('.hud.br .rplan').count() == 0)

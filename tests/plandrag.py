@@ -6,7 +6,7 @@ from playwright.async_api import async_playwright
 B = os.environ.get("CAD_BASE", "http://localhost:8765") + "/reports/"; TH = sys.argv[1] if len(sys.argv) > 1 else "light"; W = int(sys.argv[2]) if len(sys.argv) > 2 else 393; O = f"/tmp/plandrag_{TH}{W}_"; ok = []
 def check(n, c, x=""): ok.append(bool(c)); print("OK " if c else "BAD", n, "" if c else x, flush=True)
 HD = "()=>[...document.querySelectorAll('.cad-hd')].map(e=>{const r=e.getBoundingClientRect();return [+e.dataset.h,r.x+r.width/2,r.y+r.height/2,r.width]})"
-BR = "()=>[...document.querySelectorAll(innerWidth<900?'.cad-map>.hud.br .r':'div.cad-plan .r')].reverse().map(e=>e.innerText.replace(/\\s+/g,' ').trim())"
+BR = "()=>[...document.querySelectorAll(innerWidth<900?'.cad-map>.hud.br .r':'div.cad-plan .r')].map(e=>e.innerText.replace(/\\s+/g,' ').trim())"
 ST = "()=>JSON.parse(localStorage['mi-caddie-view']||'{\"holes\":{}}').holes"; MSGT = "()=>{const e=document.querySelector('.cad-msg');return e?e.innerText.replace(/\\s+/g,''):''}"; VB = "()=>document.querySelector('.cad-map>svg').getAttribute('viewBox')"
 async def main():
     async with async_playwright() as p:

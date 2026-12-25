@@ -15,7 +15,7 @@ async def main():
         await add("1W")
         await ctx.set_geolocation({"latitude":S2[0],"longitude":S2[1],"accuracy":6}); await pg.wait_for_timeout(4000)
         await add("H","W")
-        await pg.locator('.hud.br .r.done[data-n]').first.click(); await pg.wait_for_timeout(300)
+        await pg.locator('.hud.br .r.done[data-n]').last.click(); await pg.wait_for_timeout(300)
         await pg.click('.cad-sheet .lies button[data-l="O1"]'); await pg.wait_for_timeout(300)
         on=await pg.evaluate("[...document.querySelectorAll('.cad-sheet .lies button.on')].map(b=>b.dataset.l)")
         await pg.evaluate("()=>{const n=document.querySelectorAll('.cad-sheet .nums');if(n.length>=3&&!n[2].querySelector('button.on')){const b=[...n[2].querySelectorAll('button')].find(x=>x.textContent==='3');if(b)b.click()}}"); await pg.click('.cad-sheet .finbar .ok'); await pg.reload(); await pg.wait_for_timeout(2000)
