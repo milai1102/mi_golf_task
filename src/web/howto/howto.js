@@ -13,10 +13,11 @@ DRAW.howto = (sec, host) => {
   const ic = h("img", "ht-icon", c0); ic.src = "app/icon-192.png"; ic.alt = ""; ic.width = 88; ic.height = 88;
   h("h2", "ht-ttl", c0, cv.title || "");
   h("p", "ht-line", c0, cv.line || "");
-  /* 使用說明的影片（使用者 2026-12-25：有教學的價值）：data/config.json 的 intro_videos，和電腦版同一份；點了才下載、黑底滿版，和影片頁的範例影片同一種 */
-  const play = v => { const z = h("div", "ht-play", document.body), m = h("video", "", z); m.controls = true; m.playsInline = true; m.setAttribute("playsinline", ""); m.preload = "none"; m.poster = v.poster || ""; m.src = v.src; const off = () => { try { m.pause(); m.removeAttribute("src"); m.load(); } catch (e) {} z.remove(); removeEventListener("keydown", esc, true); }, esc = e => { e.stopPropagation(); if (e.key === "Escape") off(); };
-    addEventListener("keydown", esc, true); const bk = h("button", "", h("div", "ht-pbar", z), "返回"); bk.type = "button"; bk.addEventListener("click", off); try { m.play().catch(() => {}); } catch (e) {} };
-  if ((d.vids || []).length) { const vs = h("div", "ht-vs", c0); d.vids.forEach(v => { const b = h("button", "ht-v", vs); b.type = "button"; const p = h("span", "ht-vp", b), im = h("img", "", p); im.src = v.poster; im.alt = ""; h("i", "", p); h("b", "", b, v.title); h("small", "", b, v.len || ""); b.addEventListener("click", () => play(v)); }); }
+  /* 影片（使用者 2026-12-25：手機上放四個小縮圖，點哪一支就放大播哪一支）：data/config.json 的 intro_videos，和電腦版同一份、教學在前；點了才下載、黑底滿版 */
+  const play = v => { const z = h("div", "ht-play", document.body), m = h("video", "", z), bar = h("div", "ht-pbar", z); m.controls = true; m.playsInline = true; m.setAttribute("playsinline", ""); m.preload = "none"; m.poster = v.poster || ""; m.src = v.src;
+    const off = () => { try { m.pause(); m.removeAttribute("src"); m.load(); } catch (e) {} z.remove(); removeEventListener("keydown", esc, true); }, esc = e => { e.stopPropagation(); if (e.key === "Escape") off(); }; addEventListener("keydown", esc, true);
+    const bk = h("button", "", bar, "返回"); bk.type = "button"; bk.addEventListener("click", off); try { m.play().catch(() => {}); } catch (e) {} };
+  if ((d.vids || []).length) { const vs = h("div", "ht-vs", c0); d.vids.forEach(v => { const b = h("button", "ht-v", vs); b.type = "button"; b.setAttribute("aria-label", "播放：" + v.title); const p = h("span", "ht-vp", b), im = h("img", "", p); im.src = v.poster; im.alt = ""; h("i", "", p); h("b", "", b, v.short || v.title); b.addEventListener("click", () => play(v)); }); }
   const menu = h("div", "ht-menu", c0);
   cards.forEach((c, i) => { const b = h("button", "ht-mi k-" + c.key, menu); b.type = "button"; h("span", "ht-tag", b, c.tag); h("span", "ht-mh", b, c.head); h("span", "ht-go", b, "›"); b.addEventListener("click", () => go(i + 1)); });
   const pts = h("div", "ht-pts", c0); (cv.points || []).forEach(p => h("span", "", pts, p));

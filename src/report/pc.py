@@ -1,5 +1,5 @@
 """電腦版（reports/pc.html）：電腦打開網站只有這一頁介紹＋QR code，其他功能都在手機（使用者 2026-12-25：資料都在手機裡，電腦上沒什麼功能，不能用的東西放在那裡不如不要）。
-樣板在 src/web/pc/，誰會被帶到這一頁看 src/web/pc/gate.js（每一頁 <head> 的第一段）。介紹影片：data/config.json 的 intro_videos＝[{"src": "demo/檔名.mp4", "poster": "…", "title": "…", "len": "1 分 25 秒", "group": "介紹影片"｜"使用說明"}]，影片都是直的，每一組一個標題、組和組並排在最上面那一塊下面，沒有就整塊不出現。"""
+樣板在 src/web/pc/，誰會被帶到這一頁看 src/web/pc/gate.js（每一頁 <head> 的第一段）。介紹影片：data/config.json 的 intro_videos＝[{"src": "demo/檔名.mp4", "poster": "…", "short": "手機縮圖下面四個字", "title": "…", "len": "1 分 25 秒", "group": "介紹影片"｜"使用說明"}]，影片都是直的，每一組一個標題、組和組並排在最上面那一塊下面，沒有就整塊不出現。"""
 import html, os
 from .common import ROOT, CFG, SITE_TITLE
 from .about import section_about, ABOUT_ON

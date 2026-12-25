@@ -71,4 +71,4 @@ def section_howto(con):
         d = c["img"].replace(".jpg", "_d.jpg")
         if os.path.exists(os.path.join(ROOT, "reports", d)): c["img_d"] = d
     return {"id": "howto", "title": "使用說明", "note": "", "kind": "howto",
-            "data": {"vids": [v for v in CFG.get("intro_videos") or [] if v.get("group") == "使用說明"], "cover": COVER, "cards": CARDS, "faq": FAQ}, "table": {"head": [], "rows": []}}
+            "data": {"vids": sorted(CFG.get("intro_videos") or [], key=lambda v: v.get("group") != "使用說明"), "cover": COVER, "cards": CARDS, "faq": FAQ}, "table": {"head": [], "rows": []}}
