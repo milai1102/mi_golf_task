@@ -29,6 +29,13 @@ try:
             ok(w > 500 or bb["y"] + bb["height"] <= h, name + " 返回鍵在畫面內")
             dots = pg.locator(".ht-dots").bounding_box(); ok(True, name + " 圓點")
             if out: pg.screenshot(path=f"{out}/{name}_0.png")
+            ok(pg.locator(".ht-v").count() == 4 and pg.evaluate("()=>[...document.querySelectorAll('.ht-vp img')].every(i=>i.naturalWidth>0)&&[...document.querySelectorAll('.ht-v b')].every(b=>b.scrollWidth<=b.clientWidth)"), name + " 四個影片小縮圖、字放得下")
+            ss = []
+            for i in range(4):
+                pg.locator(".ht-v").nth(i).click(); pg.wait_for_timeout(400); vb = pg.locator(".ht-play video").bounding_box(); ss.append(pg.evaluate("()=>document.querySelector('.ht-play video').src.split('/').pop()") if vb["width"] == w and vb["height"] <= h - 60 else str(vb))
+                if out and not i: pg.screenshot(path=f"{out}/{name}_v.png")
+                pg.click(".ht-pbar button"); pg.wait_for_timeout(150)
+            ok(ss == ["guide_1.mp4", "guide_2.mp4", "promo_1.mp4", "promo_2.mp4"] and pg.locator(".ht-play").count() == 0, name + " 點哪一支就滿版播哪一支、返回回到封面 " + str(ss))
             pg.locator(".ht-dots button").nth(3).click(); pg.wait_for_timeout(900)
             ok("k-action" in pg.locator(".ht-card[aria-hidden=false]").get_attribute("class"), name + " 圓點跳到動作按鈕卡")
             if out: pg.screenshot(path=f"{out}/{name}_3.png")

@@ -3,7 +3,7 @@
 截圖在 reports/howto/（淺色 *.jpg、深色 *_d.jpg），畫面改了就跑 python3 scripts/howto_shots.py 重拍（檔名對得上 img）。
 寫的每一句都要是現在的程式做得到的；關掉的功能（目標距離、1×／0.7× 切換）不寫。"""
 import os
-from .common import SITE_TITLE, ROOT
+from .common import SITE_TITLE, ROOT, CFG
 
 COVER = {
     "title": SITE_TITLE,
@@ -71,4 +71,4 @@ def section_howto(con):
         d = c["img"].replace(".jpg", "_d.jpg")
         if os.path.exists(os.path.join(ROOT, "reports", d)): c["img_d"] = d
     return {"id": "howto", "title": "使用說明", "note": "", "kind": "howto",
-            "data": {"cover": COVER, "cards": CARDS, "faq": FAQ}, "table": {"head": [], "rows": []}}
+            "data": {"vids": sorted(CFG.get("intro_videos") or [], key=lambda v: v.get("group") != "使用說明"), "cover": COVER, "cards": CARDS, "faq": FAQ}, "table": {"head": [], "rows": []}}
