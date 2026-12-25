@@ -13,6 +13,7 @@ from report.swing import section_swing, SWING_ON
 from report.twmap import basemap as tw_basemap
 from report.about import section_about, ABOUT_ON
 from report.howto import section_howto
+from report import pc as PCPAGE        # 電腦打開只有這一頁介紹（使用者 2026-12-25）
 from report.about import section_bag
 from report.caddie import bag_report
 from report.coursedata import course_index, model_cad, mig_anchors, CADDIE_SRC   # 桿弟的球場改用球場簡圖（data/course_model/），caddie_src: "old" 照舊
@@ -26,7 +27,7 @@ _SHARE = {"twmap/": {"caddie.html", "courses.html"}, "roundmap/": {"index.html"}
 _ALSO = {"about.html": {"swing/diag.js", "swing/dbglog.js"}, "index.html": {"caddie/coursedata.js", "caddie/sched.js", "caddie/today.js"}}                                       # 關於頁的除錯模式卡片要讀錄影頁的除錯紀錄（使用者 2026-12-16）
 _page = lambda fname: "".join(_read(n) for n in _ORDER if n in _ALSO.get(fname, ()) or (not any(n.startswith(d) for f, d in _OWN.items() if f != fname) and all(fname in v for d, v in _SHARE.items() if n.startswith(d))))
 _page0 = _page
-_page = lambda fname: _page0(fname).replace("__GPSPRE__", _read("gps_pre.js"))   # 全站預先定位＋重開回到桿弟：放在 <head> 自己一個 <script>，比幾 MB 的主程式早跑（2026-12-18）
+_page = lambda fname: _page0(fname).replace("__GPSPRE__", _read("gps_pre.js")).replace("__PCGATE__", _read("pc/gate.js").strip())   # 全站預先定位＋重開回到桿弟：放在 <head> 自己一個 <script>，比幾 MB 的主程式早跑（2026-12-18）
 
 def main():
     PUB = LOCAL_ON and CADDIE_SRC == "model" and not PLAN_ON                                      # 公開網站：只用進版控的檔，不讀資料庫、不讀手錶的 GPS（data/raw/gps），在哪裡建都一樣（2026-12-22）
@@ -96,6 +97,7 @@ def main():
         path = os.path.join(os.path.dirname(OUT), fname)
         open(path, "w", encoding="utf-8").write(_page(fname).replace("__TITLE__", title).replace("__APPNAME__", APP_NAME).replace("__DATA__", json.dumps(report, ensure_ascii=False)))
         print("已產生", path, "|", len(sections), "個區塊")
+    open(os.path.join(os.path.dirname(OUT), "pc.html"), "w", encoding="utf-8").write(PCPAGE.build(WEB, ver)); print("已產生 pc.html（電腦版）")
     man = {"name": APP_NAME, "short_name": APP_NAME, "display": "standalone", "orientation": "portrait", "background_color": "#111111", "theme_color": "#111111",
            "icons": [{"src": "app/icon-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "app/icon-512.png", "sizes": "512x512", "type": "image/png"}]}
     open(os.path.join(os.path.dirname(OUT), "manifest.webmanifest"), "w", encoding="utf-8").write(json.dumps(man, ensure_ascii=False, indent=1))   # 加入主畫面時的名稱（data/config.json 的 app_name）

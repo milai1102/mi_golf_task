@@ -1,0 +1,1 @@
+(function(){try{var n=navigator,m=function(q){return matchMedia(q).matches};if(m("(hover: hover) and (pointer: fine)")&&screen.width>=900&&!/Android|iPhone|iPad|Mobile/.test(n.userAgent)&&!(/Mac/.test(n.platform)&&n.maxTouchPoints>1)&&(!n.webdriver||localStorage.getItem("__pc")==="1")){document.documentElement.style.display="none";location.replace("pc.html")}}catch(e){}})()

@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>__TITLE__</title><meta name="description" content="__LINE__"><link rel="icon" href="app/icon-192.png">
+<script>/* 手機、平板開到這一頁（別人從電腦傳的連結）：回到手機用的網站 */(function(){try{var n=navigator;if(!matchMedia("(hover: hover) and (pointer: fine)").matches||screen.width<900||/Android|iPhone|iPad|Mobile/.test(n.userAgent)||(/Mac/.test(n.platform)&&n.maxTouchPoints>1))location.replace("index.html")}catch(e){}})()</script>
+<style>
+:root{color-scheme:light dark;--page:#f4f3ef;--card:#fcfcfb;--ink:#0b0b0b;--ink2:#52514e;--mut:#73716b;--bd:rgba(11,11,11,.12);--acc:#15803d;--link:#15803d}
+@media (prefers-color-scheme:dark){:root{--page:#111110;--card:#1a1a19;--ink:#f0efec;--ink2:#c3c2b7;--mut:#a09e95;--bd:rgba(255,255,255,.14);--link:#4ade80}}
+*{box-sizing:border-box;margin:0}body{font:18px/1.6 system-ui,-apple-system,"PingFang TC","Microsoft JhengHei","Noto Sans TC","Noto Sans CJK TC",sans-serif;background:var(--page);color:var(--ink)}
+.w{max-width:1080px;margin:auto;padding:28px 24px 48px}.logo{display:flex;align-items:center;gap:12px;font-size:22px;font-weight:800}.logo img{width:40px;border-radius:12px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;overflow:hidden}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) 288px 272px;gap:24px;margin-top:28px;align-items:stretch}.say{display:flex;flex-direction:column;justify-content:center;gap:18px;padding-right:8px}
+h1{font-size:42px;line-height:1.35;letter-spacing:.01em}h1 span{display:block;white-space:nowrap}.pts{list-style:none;padding:0;color:var(--ink2);font-size:19px;display:grid;gap:4px}.pts li::before{content:"✓";color:var(--link);font-weight:800;margin-right:10px}
+.demo{background:#000;display:flex}.demo video{width:100%;aspect-ratio:9/16;display:block}
+.qr{padding:22px;text-align:center;display:flex;flex-direction:column;justify-content:center;gap:14px}.qr svg{width:100%;display:block;border-radius:8px}.qr b{font-size:21px;line-height:1.4}.qr span{color:var(--ink2);font-size:16px}
+h2{font-size:23px;margin:48px 0 14px}.vids{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(420px,1fr))}.vids video{width:100%;aspect-ratio:16/9;background:#000;display:block}.vids .t{padding:12px 18px;font-weight:700}
+.f{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}.f img{width:100%;aspect-ratio:780/584;object-fit:cover;display:block;border-bottom:1px solid var(--bd)}.f .card>div{padding:16px 20px 20px}.f b{font-size:21px}.f p{color:var(--ink2);font-size:17px}
+ol{list-style:none;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;counter-reset:s}ol li{counter-increment:s;padding:20px;display:flex;gap:14px}ol li::before{content:counter(s);flex:none;width:36px;height:36px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font-weight:800}ol b{display:block}ol span{color:var(--ink2);font-size:16px}
+.ab{display:flex;gap:20px;align-items:center;padding:20px 24px}.ab img{width:88px;height:88px;border-radius:50%;object-fit:cover}.ab b{font-size:20px}.ab p{color:var(--ink2);font-size:16px}.ab a{color:var(--link);margin-right:18px;font-weight:700}
+.ft{margin-top:22px;color:var(--mut);font-size:14px}@media (max-width:1000px){.hero{grid-template-columns:288px 1fr}.say{grid-column:1/-1}h1 span{display:inline}}
+</style></head><body><main class="w">
+<div class="logo"><img src="app/icon-192.png" alt="">__TITLE__</div>
+<section class="hero"><div class="say"><h1>__H1__</h1><ul class="pts">__POINTS__</ul></div>
+<div class="card demo"><video src="demo/swing_demo.mp4" poster="demo/swing_demo.jpg" controls muted loop playsinline preload="metadata" aria-label="範例影片：錄完存出來的樣子"></video></div>
+<div class="card qr"><div id="qr"></div><b>用手機掃，馬上能用</b><span>這個網站是給手機用的</span></div></section>
+__INTRO__<h2>可以做什麼</h2><section class="f">__FEATS__</section>
+<h2>怎麼開始</h2><ol>__STEPS__</ol>
+__HOWV____ABOUT__<p class="ft">v__VER__　地圖：© OpenStreetMap contributors（ODbL）、內政部國土測繪中心</p></main>
+<script>__QR__
+(() => { const here = new URL(location.href), u = /\/reports\/[^/]*$/.test(here.pathname) ? new URL("../", here) : new URL("index.html", here); u.hash = ""; u.search = ""; const q = document.getElementById("qr"); q.innerHTML = QR.svg(u.href); q.dataset.u = u.href;
+  const v = document.querySelector(".demo video"); if (!matchMedia("(prefers-reduced-motion: reduce)").matches) v.play().catch(() => {});
+  document.querySelectorAll("a[data-m]").forEach(a => { a.href = "mailto:" + atob(a.dataset.m).split("").reverse().join(""); }); })();
+</script></body></html>
