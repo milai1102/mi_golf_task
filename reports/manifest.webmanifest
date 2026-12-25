@@ -2,6 +2,7 @@
  "name": "MI Golf Lab",
  "short_name": "MI Golf Lab",
  "display": "standalone",
+ "orientation": "portrait",
  "background_color": "#111111",
  "theme_color": "#111111",
  "icons": [
