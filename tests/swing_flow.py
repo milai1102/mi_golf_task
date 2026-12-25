@@ -23,7 +23,7 @@ async def main():
         await pg.goto(URL); await pg.evaluate("()=>{localStorage.setItem('__swing_delegate','CPU');localStorage.setItem('mi-theme','%s');return new Promise(r=>{const q=indexedDB.deleteDatabase('mi-swing-lib');q.onsuccess=q.onerror=q.onblocked=()=>r()})}" % TH); await pg.reload(); await pg.wait_for_timeout(500)
         gum = lambda: pg.evaluate("()=>navigator.mediaDevices.__n")
         cam = lambda: pg.evaluate("()=>window.__swing.cam")
-        check("主畫面三顆：開相機錄、暫存區、範例影片", await pg.locator(".sw-pcam").count() == 1 and await pg.locator(".sw-pick.need").count() == 2 and await pg.locator(".sw-plib").count() == 1 and await pg.locator(".sw-pdemo").count() == 1); await pg.screenshot(path=O + "home.png")
+        check("主畫面兩顆大鍵：開相機錄、暫存區，下面小鍵看範例影片", await pg.locator(".sw-pcam").count() == 1 and await pg.locator(".sw-pick.need").count() == 1 and await pg.locator(".sw-plib").count() == 1 and await pg.locator(".sw-pdemo").count() == 1); await pg.screenshot(path=O + "home.png")
         await pg.locator(".sw-pcam").click(); await pg.locator(".sw-rec:not([disabled])").wait_for(timeout=20000); await pg.wait_for_timeout(1500)
         check("還沒錄過：左下角沒有縮圖", not await pg.locator(".sw-lthumb").is_visible())
         g0 = await gum()

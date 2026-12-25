@@ -40,7 +40,7 @@ async def main():
         L = await pg.evaluate("async()=>(await window.__swing.lib.list()).map(m=>({id:m.id,n:m.n,secs:m.secs,t:m.t}))"); print("  影片庫：", L)
         # 回看：上緣的時間・長度、第 N 桿、備註
         await pg.locator(".sw-lthumb").click(); await pg.locator(".sw-acts").wait_for(timeout=120000); await pg.wait_for_timeout(900)
-        top = await pg.evaluate("()=>{const sb=document.querySelector('.sw-shotbar');if(!sb)return null;const r=sb.getBoundingClientRect(),kids=[...sb.children].filter(e=>getComputedStyle(e).display!=='none').map(e=>e.getBoundingClientRect());let ov=false;for(let i=1;i<kids.length;i++)if(kids[i].left<kids[i-1].right-0.5)ov=true;return {t:sb.textContent,ov,in:kids.every(k=>k.left>=r.left-0.5&&k.right<=r.right+0.5),nt:!!sb.querySelector('.sw-snote')}}")
+        top = await pg.evaluate("()=>{const sb=document.querySelector('.sw-shotbar');if(!sb)return null;const r=sb.getBoundingClientRect(),kids=[...sb.children].filter(e=>getComputedStyle(e).display!=='none').map(e=>e.getBoundingClientRect());let ov=false;for(let i=1;i<kids.length;i++)if(kids[i].top<kids[i-1].bottom-0.5&&kids[i-1].top<kids[i].bottom-0.5&&kids[i].left<kids[i-1].right-0.5&&kids[i-1].left<kids[i].right-0.5)ov=true;return {t:sb.textContent,ov,in:kids.every(k=>k.left>=r.left-0.5&&k.right<=r.right+0.5),nt:!!sb.querySelector('.sw-snote')}}")
         L = await pg.evaluate("async()=>(await window.__swing.lib.list()).map(m=>({id:m.id,n:m.n,secs:m.secs,t:m.t}))"); nsw = L[0]["n"] or 0; print("  回看之後：", L)
         check("回看上緣：錄影的「月/日 時:分」＋第 N 桿（或整段影片）＋「備註」，不重疊、不出界", bool(top) and re.search(r"\d{1,2}/\d{1,2} \d\d:\d\d", top["t"]) and ("第 1 桿" in top["t"] if nsw else "整段影片" in top["t"]) and top["nt"] and not top["ov"] and top["in"], top)
         await pg.screenshot(path=O + "strip.png")
@@ -51,8 +51,8 @@ async def main():
                 for i in range(60):
                     if not (await pg.evaluate(FIT))["msg"]: break
                     await pg.wait_for_timeout(500)
-        await pg.locator(".sw-snote").click(); await pg.locator(".sw-lnote input").wait_for(timeout=3000); ph = await pg.locator(".sw-lnote input").get_attribute("placeholder"); await pg.screenshot(path=O + "note_ask.png")
-        await pg.locator(".sw-lnote input").fill("木桿兩次"); await pg.locator(".sw-lnote .sw-lok").click(); await pg.wait_for_timeout(500)
+        await pg.locator(".sw-snote").click(); await pg.locator(".sw-lnote textarea").wait_for(timeout=3000); ph = await pg.locator(".sw-lnote textarea").get_attribute("placeholder"); await pg.screenshot(path=O + "note_ask.png")
+        await pg.locator(".sw-lnote textarea").fill("木桿兩次"); await pg.locator(".sw-lnote .sw-lok").click(); await pg.wait_for_timeout(500)
         nm = await pg.evaluate("async id=>(await window.__swing.lib.meta(id)).note", L[0]["id"]); nt = await pg.locator(".sw-snote").text_content()
         check("備註：例字「唸一句：7 鐵兩次 大右曲」、確認後上緣寫備註、存進影片庫", ph == "唸一句：7 鐵兩次 大右曲" and "木桿兩次" in nt and nm == "木桿兩次", (ph, nt, nm)); await pg.screenshot(path=O + "note.png")
         logtxt = await pg.evaluate("async()=>{try{return MILOG.text()}catch(e){return ''}}")
