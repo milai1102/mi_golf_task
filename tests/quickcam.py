@@ -93,6 +93,10 @@ async def layout(b):
         await asyncio.gather(*[one(w, h, th, *s) for s in SC if not os.environ.get("QC_ONLY") or s[0] in os.environ["QC_ONLY"].split(",")])
         r = {k[3]: v for k, v in pr.items() if k[:3] == (w, h, th)}; f = {k: v[0] for k, v in r.items() if v[0]}; check(f"{w}×{h} {th}：{len(r)} 種狀況，鍵和字沒有重疊、路線沒有被蓋住", not f, "\n      " + "\n      ".join(f"{k}: {v}" for k, v in f.items()))
     check("沒有 JS 錯誤", not er, er[:3])
+# 空拍下載中：圖磚慢慢來，等到三成多
+import base64; PNG = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==")
+async def slow(r): await asyncio.sleep(.12); await r.fulfill(status=200, content_type="image/png", body=PNG)
+async def dling(g): await g.click(".cad-ph"); await g.wait_for_function("()=>+(/(\\d+)%/.exec(document.querySelector('.cad-ph').textContent)||[0,0])[1]>=30", timeout=60000)
 # 規劃、補登、過去比賽：照舊沒有錄影和那一小格；「空拍」在左上那一格正下方、一樣寬；沒有那一格就在最上面
 async def others(b):
     er = []; dn = (datetime.date.today() + datetime.timedelta(days=9)).isoformat()
@@ -103,6 +107,8 @@ async def others(b):
             if nm == "過去": await g.locator(".cad-nb.nx").click(); await g.wait_for_timeout(700); await g.locator(".cad-nb.nx").click(); await g.wait_for_timeout(700)
             z = await g.evaluate(SEE); k = await g.evaluate("()=>{const q=s=>{const e=document.querySelector('.cad-map>'+s);if(!e||e.hidden||!e.getClientRects().length)return null;const r=e.getBoundingClientRect(),m=document.querySelector('.cad-map').getBoundingClientRect();return [r.left-m.left,r.top-m.top,r.width,r.height].map(Math.round)};return [q('.cad-here'),q('.cad-ph'),q('.cad-cam'),q('.cad-sc')]}"); await g.screenshot(path=f"{O}{nm}_{w}{th}.png")
             good = k[1] and k[2] is None and k[3] is None and (k[1][:2] == [8, 60] and k[1][2] == k[0][2] if k[0] else k[1][:2] == [8, 8]); check(f"{w} {th} {nm}：空拍的位置對、沒有錄影、沒有重疊", good and bool(k[0]) == chip and not z["bad"] and not z["hid"] and "①②③④⑤⑥⑦⑧⑨⑩".startswith(z["rows"]), (k, z["bad"], z["hid"], z["rows"])); await c.close()
+    for w, h in ((320, 667), (393, 852)):
+        st, X = state("南寶", 2, 6, done=B9[:5], nine=([2, 0], None)); c = await ctx(b, w, h, "light", where(X, 0)); await c.unroute("**/PHOTO2/**"); await c.route("**/PHOTO2/**", slow); g = await openp(c, st, er); await dling(g); z = await g.evaluate(SEE); t = await g.locator(".cad-ph").inner_text(); await g.screenshot(path=f"{O}下載中_{w}.png"); check(f"{w} 空拍下載中：「{t.replace(chr(10), ' ')}」放得下、不擋別的", not z["bad"] and "下載中" in t, (t, z["bad"])); await c.close()
     check("沒有 JS 錯誤", not er, er[:3])
 # 成績表：點那一小格打開，每個九洞一段（標題、洞號、這一洞自己加幾、幾桿）、總桿；顏色；點一格換洞；✕ 和點外面都關
 PANEL = """()=>{const b=document.querySelector('.cad-sheet .scp');if(!b)return null;return {rows:[...b.querySelectorAll('.scp-n')].map(s=>({t:s.querySelector('.scp-h').innerText.replace(/✕/,'').replace(/\\s+/g,' ').trim(),h:[...s.querySelectorAll('u')].map(e=>e.textContent).join(','),c:[...s.querySelectorAll('.scp-g button')].map(e=>e.querySelector('span').textContent+(e.classList.contains('cur')?'*':'')),k:[...s.querySelectorAll('.scp-g button')].map(e=>e.className.split(' ')[0]),s:s.querySelector('.scp-s').textContent})),tot:b.querySelector('.scp-t').textContent,over:b.scrollWidth-b.clientWidth,clip:[...b.querySelectorAll('.scp-g span,.scp-s')].filter(e=>e.scrollWidth>e.clientWidth+1).length,sm:[...b.querySelectorAll('button')].filter(e=>e.getBoundingClientRect().height<44).length}}"""

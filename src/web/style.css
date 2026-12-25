@@ -362,7 +362,7 @@ a.lbig.go:active,button.lbig.go:not(:disabled):active,.sw-start button.sw-pcam:n
 .ask-card .ask-no{height:48px;background:transparent;color:var(--ink2);font-weight:700}
 @media (prefers-reduced-motion:reduce){.ask-card,.ask-card.shake{animation:none}}
 /* 地圖上的問句（拖一桿、補一桿、加一桿、拿掉落點）：要看得到那個點，用同一種樣子的小卡片，靠左、不蓋右邊的建議框 */
-.cad-map .cad-msg.ask{left:8px;right:auto!important;width:min(236px,calc(100% - 146px));min-height:0!important;padding:12px 12px 8px!important;gap:6px;justify-content:center;text-align:center;border:0;border-radius:var(--r-card);box-shadow:0 8px 26px rgba(0,0,0,.38)}
+.cad-map .cad-msg.ask{left:8px;right:auto!important;width:min(236px,calc(100% - max(146px,var(--msgR,8px) + 8px)));min-height:0!important;padding:12px 12px 8px!important;gap:6px;justify-content:center;text-align:center;border:0;border-radius:var(--r-card);box-shadow:0 8px 26px rgba(0,0,0,.38)}
 .cad-map .cad-msg.ask>span{font-size:18px;font-weight:800;line-height:1.35}
 .cad-map .cad-msg.ask .askb{flex:1 1 0;min-width:0;min-height:48px;padding:0 6px;border:0;font-size:17px;font-weight:700;color:var(--ink2);background:transparent}
 .cad-map .cad-msg.ask .askb.ok{background:var(--acc);color:#fff;font-weight:800}

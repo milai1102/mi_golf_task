@@ -343,8 +343,8 @@ async def run_S(b):
     check("S 再改阿諾：問「記過的 3 洞搬到 阿諾？」", q == "記過的 3 洞搬到 阿諾？", q); await shot_html(pg, "s_move_ask")
     await pg.click(".ask-ok"); await wait(pg, 700); ks = await pg.evaluate(HOLES, "mi-caddie-shots"); g1 = [await pg.evaluate(GS, f"{S}|{jA}|{n}") for n in (1, 2, 3)]
     check("S 搬過去：阿諾 1–3、帕瑪沒有、GPS 原值不動、還在第 3 洞", sorted(ks) == sorted(f"{S}|{jA}|{n}" for n in (1, 2, 3)) and g1 == [G[n] for n in (1, 2, 3)] and await pg.evaluate(HN) == "3" and await pg.evaluate(G18) == "阿諾▾", (ks, await pg.evaluate(HN)))
-    await pick18(pg, "帕瑪"); await pg.click(".ask-no"); await wait(pg, 600); ks = await pg.evaluate(HOLES, "mi-caddie-shots"); msg = await pg.evaluate(MSG)
-    check("S 改帕瑪「不用」：阿諾 1–3 還在、訊息寫出來、計分卡下面照樣列阿諾", len(ks) == 3 and all(k.startswith(f"{S}|{jA}|") for k in ks) and "阿諾記的 3 洞還在" in msg.replace("\n", "") and await pg.evaluate(G18) == "帕瑪▾" and "阿諾" in await pg.inner_text(".cad-card"), (ks, msg, await pg.inner_text(".cad-card")))
+    await pick18(pg, "帕瑪"); await pg.click(".ask-no"); await wait(pg, 600); ks = await pg.evaluate(HOLES, "mi-caddie-shots"); msg = await pg.evaluate(MSG); await pg.locator(".cad-sc").click(); await wait(pg, 300); card = await pg.inner_text(".cad-sheet .scp"); await pg.click(".cad-sheet .scp-h .x")
+    check("S 改帕瑪「不用」：阿諾 1–3 還在、訊息寫出來、成績表照樣列阿諾", len(ks) == 3 and all(k.startswith(f"{S}|{jA}|") for k in ks) and "阿諾記的 3 洞還在" in msg.replace("\n", "") and await pg.evaluate(G18) == "帕瑪▾" and "阿諾" in card, (ks, msg, card))
     for _ in range(3):
         if await pg.evaluate(HN) != "1": await pg.locator(".cad-nb.pv").first.click(); await wait(pg, 300)
     await score(pg, 3, 2, 3)
