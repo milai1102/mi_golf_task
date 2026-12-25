@@ -109,7 +109,8 @@ const REOPEN = (() => {
     put(K.sel, [ci, li, short, hi, tod, L.cid, L.holes[hi] ? L.holes[hi].h : null]);
     put(K.start, { day: tod, sh: short, j: js.length ? js[0] : li, s: s10 }); put(K.combo, { day: tod, sh: short, f: js.length ? js[0] : li, b: js.length > 1 ? js[1] : nb ? nb[0] : null });
     if (nf) { const o0 = J(K.nine, null) || {}, mem = Object.assign({}, o0.mem || {}); mem[short] = [q.f, nb ? q.b : null]; put(K.nine, { day: tod, d: date, sh: short, f: q.f, b: nb ? q.b : null, mem }); }
-    put(K.mode, { day: tod, mode, d: date, man: true, onc: false, k: kind === "add" ? "add" : "past" });
+    /* 今天剛打完的那一場：和過去的比賽一樣打開（只能看、按修改才能改；使用者 2026-12-25）；今天還沒打完的照舊是上場 */ let td = 0; try { td = date === tod && mode === "live" && MYR.ready(date, short) ? 1 : 0; } catch (e) {}
+    put(K.mode, Object.assign({ day: tod, mode, d: date, man: true, onc: false, k: kind === "add" ? "add" : "past" }, td ? { td: 1 } : {}));
     return { ok: 1, msg: miss ? `有 ${miss} 洞對不上分區，沒放進來` : "" }; };
 
   /* 桿弟頁一打開呼叫：網址有 #open=日期|簡稱 就處理，處理完把 # 拿掉 */
