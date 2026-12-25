@@ -43,10 +43,18 @@
     let sure = 0; if (o.full && !best && C.cSure) { const tp = tries.slice().sort((a, b) => b.c - a.c)[0]; if (tp && tp.c >= C.cSure && (tp.why === "一直在" || tp.why === "太晚不見") && !tries.some(t => t.why === "ok" || t.why === "又出現" || t.why === "移到旁邊" || t.why === "畫格不夠")) { sure = 1; if (!stay) stay = tp; } }
     const g = { gx: Math.round(gx), gy: Math.round(gy), hb: Math.round(hb), ts: ts.map(t => +t.toFixed(2)) }; return best ? Object.assign({ ok: true, x: best.x, y: best.y, c: best.c, td: best.td, tries }, g) : stay ? Object.assign({ ok: false, why: sure && stay.why === "太晚不見" ? "太晚不見" : "一直在", stay: 1, sure, x: stay.x, y: stay.y, c: stay.c, tries }, g) : tries.some(t => t.why === "畫格不夠") ? Object.assign({ ok: null, why: "畫格不夠", tries, more }, g) : Object.assign({ ok: false, why: top.length ? tries.map(t => t.why).join("、") : "找不到像球的", tries, more }, g);
   };
+  /* ---- 擊球聲（2026-12-25，docs/2026-12/2026-12-25_先揮兩下再打.md）：打到球有一聲又短又大的聲音，空揮沒有。
+     量法：5 毫秒一格的高頻能量（相鄰取樣的差），擊球前 0.4 秒到後 0.6 秒最大的一格 ÷ 前後 1.5 秒的中位數。每暫停一次，錄影的聲音會比畫面再晚約 0.1 秒，所以第幾段（seg）就往後多看幾個 0.1 秒。
+     球場、練習場 253 個真的全揮桿最低 18.6 倍；空揮 17 次裡 12 次在 9 倍以下（其他是桿子打到草、旁邊的人打球）。只用來說「沒打到」和幫站姿錄不到的那一桿作證；切球很輕，不用這個。
+     pcm＝一段聲音，t＝擊球在這一段裡的秒數。量不到（沒有聲音、整段都是 0）回 null ---- */
+  SWING.sndLevel = (pcm, rate, t, seg) => { const w = Math.max(1, Math.round(rate / 200)), n = Math.floor((pcm.length - 1) / w), at = x => Math.max(0, Math.min(n, Math.round(x * rate / w))), e = new Float32Array(Math.max(0, n)); for (let i = 0; i < n; i++) { let s = 0; for (let j = i * w + 1; j <= (i + 1) * w; j++) s += Math.abs(pcm[j] - pcm[j - 1]); e[i] = s / w; }
+    const a = at(t - 0.4), b = at(t + 0.6 + 0.1 * (seg || 0)), B = Array.from(e.subarray(at(t - 1.5), at(t + 1.5))).sort((p, q) => p - q), bg = B.length ? B[B.length >> 1] : 0; if (b - a < 100 || B.length < 200 || !(bg > 1e-7)) return null; let m = 0; for (let i = a; i < b; i++) m = Math.max(m, e[i]); return +(m / bg).toFixed(1); };
   /* ---- 判斷之後的取捨（純計算；hitchk.js 的 HITCHK.run 和離線的 scripts/ball_model/rehit.js 用同一份）：D＝SWING.detect 的結果（就地改），jg(S)＝這一桿的 hitJudge 結果（可以是 Promise），o.dur＝影片長度。
      1. 空揮不算一桿（使用者 2026-12-18：空揮不切才算對）。只在有把握時拿掉：全揮桿 A 站姿時腳前找不到球（hitJudge 一顆像球的都沒有、或找到的一直在＝沒打走），
         而且之後 gap 秒內、同一個位置（兩腳中間差不到 1 個站姿高度）有一桿確定打走了球（hitJudge ok）。看不清楚（解不了、畫格不夠、球移到旁邊）就留著；
         後面沒有確定打到的一桿就不拿。例外是 hitJudge 標了 sure（腳前很亮的球擊球之後還在，2026-12-21）：不用等後面那一桿，可以把整段拿光（只有空揮的影片）。只有一桿的影片不看（省時間）。
+        另外看擊球聲（o.snd(S)＝SWING.sndLevel，沒有就 null，2026-12-25：站上去先揮一兩下才打的人，後面那一桿不一定找得到球）：很安靜（不到 sndMin 倍）而且沒看到球走掉＝空揮，不用等後面那一桿（同一段影片別的桿聽得到擊球聲，就只看聲音）；聲音很大（sndHit 倍以上）就不照「後面有打到的一桿」拿掉。
+        站姿錄不到的（S.weak，剛開始錄就打）反過來：要看到球走掉、或有擊球聲（sndOk 倍以上）才留。
      2. 切球要真的打到球才算一桿（見上面 hitJudge）。
      3. 先空揮再打（使用者 2026-12-21 練習場：每一球都先在球旁邊空揮一次，0.4–0.7 秒後才真的打）：姿勢上兩下連在一起，找到的那一桿常常是空揮那一下，
         hitJudge 看到的「球不見」是後面真的那一下。所以切球以球不見的那一格（td）為擊球：差超過 shift 秒就把擊球移過去；
@@ -61,9 +69,14 @@
        真的空揮不受影響：腳前那顆球一直在、後面那一桿才不見，不會被當成記號；手拿著拍、畫面移了位置對不上，照舊 */
     const markHit = (a, b) => { if (!a || !b || !a.tries || !b.tries || !a.box || !b.box) return false; const tol = 1.5 * Math.max(3, 0.011 * (a.hb || 0)), M = b.tries.filter(q => q.why === "一直在").map(q => [q.x + b.box[0], q.y + b.box[1], q.c]), isM = q => M.some(m => Math.hypot(q.x + a.box[0] - m[0], q.y + a.box[1] - m[1]) <= tol && q.c < 1.6 * m[2] && m[2] < 1.6 * q.c), L = a.tries.filter(q => (q.why === "ok" || q.why === "一直在") && !isM(q)).sort((p, q) => q.c - p.c); if (L.length === a.tries.filter(q => q.why === "ok" || q.why === "一直在").length || !L.length) return false; const okR = (CF.hitCfg && CF.hitCfg.okRel) || 0.7; return L.some(q => q.why === "ok" && q.c >= okR * L[0].c); };
     let eDrop = 0;
-    if (CF.emptyChk !== false) { const C = Object.assign({ gap: 30, same: 1 }, CF.emptyCfg || {}), L = D.swings.filter(S => S.keys && S.keys.hit != null);
+    const SC = Object.assign({ sndMin: 10, sndOk: 18, sndHit: 60, sndRel: 0.1 }, CF.sndCfg || {}), sndOf = S => (o.snd ? o.snd(S) : null), cut = (S, r, why) => { D.swings.splice(D.swings.indexOf(S), 1); D.rejected.push({ t: S.keys.hit, why }); eDrop++; eLog.push({ hit: +S.keys.hit.toFixed(2), ok: r && r.ok, why: r && r.why, td: r && r.td, c: r && r.c, ms: r && r.ms, snd: sndOf(S), by: null, q: 1 }); out.push(row(S, r, { full: 1, empty: 1, snd: sndOf(S), by: null })); };
+    /* heard：這段影片裡有一桿聽得到擊球聲＝麥克風是好的，那時候「安靜」比「看到球不見」可靠（手拿著拍、鏡頭在移，會把還在地上的球看成不見，1338 的試揮） */ const heard = !!o.snd && D.swings.some(S => !S.chip && S.keys && S.keys.hit != null && sndOf(S) >= SC.sndOk);
+    for (const S of D.swings.slice()) { if (S.chip || !S.keys || S.keys.hit == null) continue; const s = sndOf(S);
+      if (S.weak) { if (s >= SC.sndOk) continue; const r = await J(S); if (!(r && r.ok === true) || (heard && s != null)) cut(S, r, "沒有站姿，也沒看到打到球"); continue; }
+      if (CF.emptyChk === false || s == null || s >= SC.sndMin) continue; const r = await J(S); if (r && (r.ok === false || (r.ok === true && heard))) cut(S, r, "空揮：沒有擊球聲"); }
+    if (CF.emptyChk !== false) { const C = Object.assign({ gap: 30, same: 1 }, CF.emptyCfg || {}), L = D.swings.filter(S => S.keys && S.keys.hit != null && !S.weak);
       if (L.length >= 2 && L.some(S => !S.chip)) { const drop = [], seen = new Set();
-        for (const A of L) { if (A.chip) continue; const nx = L.filter(B => B.keys.hit > A.keys.hit && B.keys.hit - A.keys.hit <= C.gap); if (!nx.length) continue; const a = await J(A); let by = null, mark = 0; if (isEmpty(a) && a.at) for (const B of nx) { const b = await J(B); if (b && b.ok === true && b.at && Math.hypot(b.at[0] - a.at[0], (b.at[1] - a.at[1])) <= C.same * Math.max(a.at[2], b.at[2])) { if (a.stay && markHit(a, b)) { mark = 1; break; } by = B; break; } }
+        for (const A of L) { if (A.chip) continue; const nx = L.filter(B => B.keys.hit > A.keys.hit && B.keys.hit - A.keys.hit <= C.gap); if (!nx.length) continue; const a = await J(A); let by = null, mark = 0; /* quiet：沒看到球走掉，而且聲音不到後面那一桿的 sndRel 倍（試揮擦到草也有一點聲音，2026-12-18 082553：37 倍，真的那兩桿 578、877 倍） */ const sA = sndOf(A), emp = isEmpty(a) && !(sA >= SC.sndHit), quiet = B => a && a.ok === false && sA != null && sA < SC.sndRel * (sndOf(B) || 0); if (a && a.at && (emp || nx.some(quiet))) for (const B of nx) { if (!emp && !quiet(B)) continue; const b = await J(B); if (b && b.ok === true && b.at && Math.hypot(b.at[0] - a.at[0], (b.at[1] - a.at[1])) <= C.same * Math.max(a.at[2], b.at[2])) { if (a.stay && markHit(a, b)) { mark = 1; break; } by = B; break; } }
           seen.add(A); eLog.push({ hit: +A.keys.hit.toFixed(2), ok: a && a.ok, why: a && a.why, td: a && a.td, c: a && a.c, ms: a && a.ms, by: by ? +by.keys.hit.toFixed(2) : null, mark: mark || undefined }); out.push(row(A, a, { full: 1, empty: by ? 1 : 0, by: by ? +by.keys.hit.toFixed(2) : null, mark })); if (by) drop.push([A, by]); }
         for (const B of L) if (!B.chip && H.has(B) && !seen.has(B)) { const b = H.get(B); eLog.push({ hit: +B.keys.hit.toFixed(2), ok: b.ok, why: b.why, td: b.td, c: b.c, ms: b.ms, by: null }); out.push(row(B, b, { full: 1, empty: 0, by: null })); }
         if (drop.length >= D.swings.length) drop.length = 0;
@@ -87,8 +100,14 @@
     /* 切球：球不見的那一格（dep，秒）和那顆球的位置（db，畫面比例）跟著這一桿走，算軌跡時照這個，不再自己猜一次球什麼時候離開（2026-12-22，traj_phys.js 的 TJ.shot1） */
     for (const S of D.swings) { const r = S.chip && H.get(S); if (!r || r.ok !== true || !(r.td > 0)) continue; S.keys.dep = r.td; if (r.box && r.WH && r.x != null) S.keys.db = [(r.x + r.box[0]) / r.WH[0], (r.y + r.box[1]) / r.WH[1]]; }
     return { out, eLog, eDrop, moved }; };
+  /* 找揮桿的附加設定：片段長度照目標距離（SWING.postFor，aimUi 開著才有）＋暫停過的錄影每一段的開始（cuts，camera.js 的 [{ t, club }]）。沒有就 null */
+  SWING.pfOf = (aim, cuts) => { const p = Object.assign({}, (aim && SWING.postFor(aim.d)) || {}); if (cuts && cuts.length > 1) p.cuts = cuts.map(c => +(+c.t).toFixed(3)); return Object.keys(p).length ? p : null; };
   const HITCHK = (() => {
-    const memo = new Map();
+    /* 算過的記著（同一段影片同一桿）。鍵另外帶站姿那一格的骨架數字：時間都在整數倍的格子上，兩段影片剛好同一個時間會拿錯（2026-12-25；不用檔名，同一段錄影在存檔檢查、算軌跡、回看時是不同的檔）。解不了、出錯的不記，下次再試 */
+    const memo = new Map(), skey = (Z, S) => { const a = +S.keys.addr || 0, z = (Z || []).find(q => q && q.t >= a); return [a.toFixed(3), (+S.keys.hit).toFixed(3), z ? z.t + "," + z.h + "," + z.x : ""].join("|"); };
+    /* 每一桿的擊球聲（SWING.sndLevel）：只讀那 3 秒的 AAC（ball.js 的 mp4Audio、adtsClip），用 OfflineAudioContext 解——不開 AudioContext，免得和相機的麥克風搶聲音。解不了就 null（只看畫面） */
+    const sndAt = async (file, S) => { const OAC = window.OfflineAudioContext || window.webkitOfflineAudioContext; if (!OAC) return null; if (file.__aac === undefined) { let A = null; try { const mv = await moovOf(file); A = mv ? SWING.mp4Audio(mv) : null; } catch (e) {} try { file.__aac = A; } catch (e) {} } const A = file.__aac; if (!A || A.err) return null;
+      const h = S.keys.hit, cl = await SWING.adtsClip(A, Math.max(0, h - 1.6), h + 1.8 + 0.1 * (S.seg || 0), async (a, z) => new Uint8Array(await file.slice(a, z).arrayBuffer())); if (!cl) return null; const buf = await MITMO(decodeBytes(new OAC(1, 1, A.rate), cl.bytes.buffer), 4000, "聲音解太久"); return SWING.sndLevel(buf.getChannelData(0), buf.sampleRate, h - cl.t0, S.seg); };
     /* 站姿那一格的球位：兩腳、雙手、骨架最高點 → stand.js 同一條推球位置的直線 */
     const guessOf = (samples, t, asp) => { let b = null; for (const s of samples) if (s && s.ft && Math.abs(s.t - t) < 0.45 && (!b || Math.abs(s.t - t) < Math.abs(b.t - t))) b = s; if (!b) return null;
       const fy = b.ft[1], hg = fy - b.tp, y0 = Math.max(0, b.tp - 0.07 * hg), p = { h: fy - y0, feet: b.ft, side: b.wd[0] >= b.ft[0] ? 1 : -1, hands: [b.wd[0] * asp, b.wd[1]] }; if (!(p.h > 0.08)) return null; const g = ST.stand.calc.predBall(p, asp); return { x: g[0], y: g[1], h: p.h, fx: b.ft[0], fy: b.ft[1] }; };
@@ -105,18 +124,20 @@
     /* D＝SWING.detect 的結果（就地改）；確定沒打到球的切球移到 D.rejected。同一段影片同一桿（站姿、擊球時間一樣）算過就用上次的結果 */
     /* 站姿那一格有沒有人（2026-12-17：練習場沒人的時候，連續模式的骨架把旁邊的球籃、看板認成人，切出兩桿假的）：站姿前後 0.25 秒三格用單張模式（每一格各算各的）找人，一格都找不到才不收 */
     const pmemo = new Map(), person = async (file, S, tok) => { const a = S.keys.addr != null ? S.keys.addr : S.keys.hit - 0.8, T = [a - 0.25, a, Math.min(a + 0.25, S.keys.hit - 0.3)].filter(t => t >= 0).map(t => +t.toFixed(4)); let seen = 0, n = 0; const hs = []; try { await loadImg(); } catch (e) { return null; } ST.piUse = (ST.piUse || 0) + 1; let ok; try { ok = await decodeEach(file, T, c => { n++; const lm = lmNow(c), p = lm && ST.stand.calc.pose(lm, c.width / c.height); hs.push(lm ? (p ? +p.h.toFixed(3) : -1) : null); if (p) seen++; }, tok); } finally { ST.piUse--; } S.whoH = hs; return ok && n >= 2 ? seen > 0 : null; };
-    const who = async (file, D, tag, tok) => { if (SWING.CFG.addrChk === false || !D.swings.length) return; const t0 = performance.now(), out = [];
-      for (const S of D.swings.slice()) { if (!S.keys || S.keys.hit == null) continue; const key = (+S.keys.addr || 0).toFixed(3) + "|" + (+S.keys.hit).toFixed(3); let r = pmemo.get(key); if (r === undefined) { try { r = await person(file, S, tok); } catch (e) { r = null; } if (tok && tok.x) return; pmemo.set(key, r); } out.push([+S.keys.hit.toFixed(2), r, S.whoH]); if (r === false) { D.swings.splice(D.swings.indexOf(S), 1); D.rejected.push({ t: S.keys.hit, why: "站姿那一格沒有人" }); } }
+    const who = async (file, D, samples, tag, tok) => { if (SWING.CFG.addrChk === false || !D.swings.length) return; const t0 = performance.now(), out = [];
+      for (const S of D.swings.slice()) { if (!S.keys || S.keys.hit == null) continue; const key = skey(samples, S); let r = pmemo.get(key); if (r === undefined) { try { r = await person(file, S, tok); } catch (e) { r = null; } if (tok && tok.x) return; if (r !== null) pmemo.set(key, r); } out.push([+S.keys.hit.toFixed(2), r, S.whoH]); if (r === false) { D.swings.splice(D.swings.indexOf(S), 1); D.rejected.push({ t: S.keys.hit, why: "站姿那一格沒有人" }); } }
       dlog("站姿有沒有人", { tag, n: out.length, drop: out.filter(q => q[1] === false).length, ms: Math.round(performance.now() - t0), each: out }); };
     /* tok.x＝開始錄影了，馬上停（算到一半的不記、D 只改到一半，呼叫的那一邊要整個重來） */ const run = async (file, D, samples, dur, tag, tok) => {
-      if (file && window.VideoDecoder && D) { try { await who(file, D, tag, tok); } catch (e) {} if (tok && tok.x) return; }
+      if (file && window.VideoDecoder && D) { try { await who(file, D, samples, tag, tok); } catch (e) {} if (tok && tok.x) return; }
       ST.hitLog = []; if (!file || !window.VideoDecoder || !D) return; const t0 = performance.now();
-      const jg = async S => { const key = [(+S.keys.addr || 0).toFixed(3), (+S.keys.hit).toFixed(3)].join("|"); let r = memo.get(key); const ta = performance.now();
-        if (!r) { try { r = await one(file, S, samples, dur, tok); } catch (e) { if (tok && tok.x) throw e; r = { ok: null, why: "出錯 " + String(e && e.message || e).slice(0, 60) }; } r.ms = Math.round(performance.now() - ta); memo.set(key, r); } return r; };
-      let P; try { P = await SWING.hitPost(D, jg, { dur }); } catch (e) { if (tok && tok.x) return; dlog("空揮", { tag, err: String(e && e.message || e).slice(0, 80) }); return; } ST.hitLog = P.out; const ms = Math.round(performance.now() - t0);
+      const jg = async S => { const key = skey(samples, S); let r = memo.get(key); const ta = performance.now();
+        if (!r) { try { r = await one(file, S, samples, dur, tok); } catch (e) { if (tok && tok.x) throw e; r = { ok: null, why: "出錯 " + String(e && e.message || e).slice(0, 60) }; } r.ms = Math.round(performance.now() - ta); if (r.why === "解不了" || /^出錯/.test(r.why || "")) io++; else memo.set(key, r); } return r; }; let io = 0;
+      const sm = new Map(), tS = performance.now(); let sErr = ""; if (SWING.CFG.sndChk !== false) for (const S of D.swings) { if (S.chip || !S.keys || S.keys.hit == null) continue; const key = "s" + skey(samples, S); let v = memo.get(key); if (v === undefined) { try { v = await sndAt(file, S); memo.set(key, v); } catch (e) { v = null; sErr = String(e && (e.name + " " + e.message) || e).slice(0, 60); } } if (tok && tok.x) return; sm.set(S, v); }
+      if (sm.size) dlog("擊球聲", { tag, ms: Math.round(performance.now() - tS), err: sErr || undefined, each: [...sm].map(([S, v]) => [+S.keys.hit.toFixed(2), v]) });
+      let P; try { P = await SWING.hitPost(D, jg, { dur, snd: S => { const v = sm.get(S); return v == null ? null : v; } }); } catch (e) { if (tok && tok.x) return; dlog("空揮", { tag, err: String(e && e.message || e).slice(0, 80) }); return; } ST.hitLog = P.out; const ms = Math.round(performance.now() - t0);
       if (P.eLog.length) dlog("空揮", { tag, n: P.eLog.length, drop: P.eDrop, ms, each: P.eLog });
       const oc = P.out.filter(q => !q.full); if (oc.length) dlog("切球有沒有打到球", { tag, n: oc.length, drop: oc.filter(q => q.ok === false).length, ms, each: oc.map(q => ({ hit: q.hit, ok: q.ok, why: q.why, td: q.td, c: q.c, ms: q.ms, msD: q.msD, dec: q.dec, ext: q.ext })) });
-      if (P.moved.length) dlog("切球以球不見的那一格為擊球", { tag, each: P.moved }); };
+      if (P.moved.length) dlog("切球以球不見的那一格為擊球", { tag, each: P.moved }); return { io }; };
     return { run };
   })();
   /* 切球的軌跡看得出來是錯的（traj_ui.js 用；使用者 2026-12-16：看得出來錯就不給答案，什麼都不畫、不寫數字）：q＝物理曲線（p0＝量到的第一個點 [秒, x, y]），ball＝球座上的球（像素），h＝站姿高度（像素）。回傳 null＝沒看出問題。
