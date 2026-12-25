@@ -96,7 +96,7 @@ def main():
         path = os.path.join(os.path.dirname(OUT), fname)
         open(path, "w", encoding="utf-8").write(_page(fname).replace("__TITLE__", title).replace("__APPNAME__", APP_NAME).replace("__DATA__", json.dumps(report, ensure_ascii=False)))
         print("已產生", path, "|", len(sections), "個區塊")
-    man = {"name": APP_NAME, "short_name": APP_NAME, "display": "standalone", "background_color": "#111111", "theme_color": "#111111",
+    man = {"name": APP_NAME, "short_name": APP_NAME, "display": "standalone", "orientation": "portrait", "background_color": "#111111", "theme_color": "#111111",
            "icons": [{"src": "app/icon-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "app/icon-512.png", "sizes": "512x512", "type": "image/png"}]}
     open(os.path.join(os.path.dirname(OUT), "manifest.webmanifest"), "w", encoding="utf-8").write(json.dumps(man, ensure_ascii=False, indent=1))   # 加入主畫面時的名稱（data/config.json 的 app_name）
     print(meta)
