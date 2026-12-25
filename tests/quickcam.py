@@ -180,6 +180,7 @@ async def temp(b):
             z = await g.evaluate(FL); q = v["pp"]; lat0, lon0, a, bb, cc, dd, e, f = X["ll"]; P = [a * (q["lon"] - lon0) + bb * (q["lat"] - lat0) + cc, dd * (q["lon"] - lon0) + e * (q["lat"] - lat0) + f]; away = dy(X, P, X["pin"]); await g.screenshot(path=O + f"temp{h}_{'a' if src[0] == '桿' else 'b'}.png")
             if h == 2: check(f"{src} 第 2 洞：平常的果嶺，旗桿在圖上的位置", dy(X, z["flag"], X["pin"]) < 8, (z, away))
             else: check(f"{src} 第 {h} 洞：旗桿在開始推桿的位置（離圖上 {away:.0f} 碼）、線量到那裡、不寫「推 {away:.0f} 碼」", away > 60 and dy(X, z["end"], P) < 4 and dy(X, z["flag"], P) < 12 and str(round(away)) + " 碼" not in z["txt"] and (z["txt"] == f"推 {v['steps']} 步" if src[0] == "桿" else True) and not z["pp"], (z, P, away))
+        if src[0] != "桿": m = await g.locator(".cad-mode").get_attribute("data-m"); check("匯入的歷史、就是今天那一場：也是過去的比賽、只能看", m == "past" and "修改" in await g.locator(".cad-add").inner_text(), m)
         await c.close()
     check("沒有 JS 錯誤", not er, er[:3])
 # 打完一場之後：再打開桿弟＝四顆大鍵；那一場在過去比賽最上面、只能看、按修改才能改；同一座再按上場先問；紀錄一筆都不少
