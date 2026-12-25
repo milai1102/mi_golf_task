@@ -59,7 +59,7 @@ const REOPEN = (() => {
       if (j < 0 && E.layouts.length === 1) j = 0; if (j < 0) { miss++; return; }
       const G = gps.find(g => g.n === seq), ll = G && ccHole(G.cid, G.h), s = [], rw = (R.s || []).filter(z => z[0] === seq && z[3] !== "PUTT").sort((a, b) => a[1] - b[1]);
       if (G && ll) G.shots.forEach((x, i) => { const [club, , sx, sy, , , , , , haz] = x; if (sx == null) return; const q = pxToLl(ll, sx, sy), o = { c: club || null, t: base + (seq * 12 + i) * 60000, p: [0, 0], f: [r6(q[0]), r6(q[1]), 5, 1] }; if (rw.length === G.shots.length && rw[i][7] != null) { o.dy = rw[i][7]; o.tp = rw[i][8]; } if (HZ[haz]) { o.hz = HZ[haz]; o.pen = HZP[o.hz]; } s.push(o); });
-      const hv = { s, pen: 0, putts, on: stg != null ? stg : strokes - (putts || 0), steps: steps != null ? steps : null }; /* 這一天的旗桿不在圖上的位置（臨時果嶺）：匯入的場次把那一天的旗桿寫在 pin */ if (G && ll && Array.isArray(G.pin)) { const q = pxToLl(ll, G.pin[0], G.pin[1]); hv.tp = [r6(q[0]), r6(q[1])]; } out[`${short}|${j}|${h}`] = hv; });
+      const hv = { s, pen: 0, putts, on: stg != null ? stg : strokes - (putts || 0), steps: steps != null ? steps : null, sq: seq }; /* sq＝這一場第幾洞：沒有每一桿的場次也知道先打哪一區 */ /* 這一天的旗桿不在圖上的位置（臨時果嶺）：匯入的場次把那一天的旗桿寫在 pin */ if (G && ll && Array.isArray(G.pin)) { const q = pxToLl(ll, G.pin[0], G.pin[1]); hv.tp = [r6(q[0]), r6(q[1])]; } out[`${short}|${j}|${h}`] = hv; });
     return { holes: out, miss }; };
 
   /* 這一場該用哪一份：和 local.js allRounds 一樣，桿弟存的（mi-caddie-rounds）比匯入的（mi-hist）新才用它 */
@@ -93,7 +93,7 @@ const REOPEN = (() => {
     if (!av) { const ks = kept(); if (!ks.includes(date)) { ks.push(date); put(K.keep, ks); } }
     /* 分區：照桿弟存的那一天裡這座球場的洞，最早記的那一個分區；從那一區的第 1 洞開始（使用者：一洞一洞切） */
     const S = mode === "view" ? J(K.av, { holes: {} }) : mode === "live" ? (() => { const lv = J(K.live, null); return lv && lv.day === date ? lv : (J(K.days, {}) || {})[date]; })() : (J(K.post, {}) || {})[date];
-    const first = {}, tOf = v => { const ts = ((v.s || []).map(x => x.t || 0)).concat(v.st || 0).filter(Boolean); return ts.length ? Math.min(...ts) : 9e15; };
+    const first = {}, tOf = v => { if (v.sq) return v.sq; const ts = ((v.s || []).map(x => x.t || 0)).concat(v.st || 0).filter(Boolean); return ts.length ? Math.min(...ts) : 9e15; };
     Object.entries(S.holes).forEach(([k, v]) => { const [sh, j, h] = k.split("|"); if (sh !== short || !v) return; const t = tOf(v); if (!first[j] || t < first[j].t) first[j] = { t, h }; });
     const js = Object.keys(first).map(Number).sort((a, b) => first[a].t - first[b].t); let li = js.length ? js[0] : 0, hi = 0;
     /* 從指定的洞開始（成績的「回顧」點一筆失誤）：分區用名字找、洞用洞號找，找不到就從第 1 洞 */

@@ -107,3 +107,9 @@ html body .cad-map .hud.tl.fb{padding:4px 4px}.cad-map .hud.tl.fb .fbm{gap:9px}.
 .cad-map .hud.br .rplan,.cad-map .hud.br.many .rplan,.cad-map .hud.br.tight .rplan{height:44px;margin:5px 0 1px;font-size:15px;font-weight:700;border:1.5px solid rgba(255,226,74,.6);background:transparent}
 @media(max-width:340px){.hud.br button.r.hero .hv em{font-size:28px}.hud.br button.r.hero b{font-size:21px}}
 @media(max-width:340px){.cad-map .hud.tl:not(.fb) b{font-size:26px;white-space:nowrap}.cad-map .hud.br{padding:6px 8px}.hud.br button.r.hero{gap:3px}.hud.br button.r.hero .hv em{font-size:26px}.hud.br button.r.hero b{font-size:19px}.hud.br button.r.hero .hv{font-size:14px}}
+/* 計分卡讓開右下角的「返回」：每一列都縮到返回鍵左邊，九洞合計寫在區名旁邊 */
+.cad-card.bkp,.cad-card.fin.bkp{display:block;padding-right:98px;text-align:left}
+.cad-card.bkp .rnl{display:flex;align-items:baseline;gap:8px;margin:0;font-size:16px;line-height:22px}.cad-card.bkp .rnl b{font-size:20px;font-weight:900;line-height:22px}.cad-card.bkp .rnl i{font-style:normal;font-size:16px;font-weight:700;color:var(--muted)}
+.cad-card.bkp .rsc9 .tt{display:none}.cad-card.bkp .rsc.rsc9{gap:1px}.cad-card.bkp .rsc9 .m{max-width:22px;font-size:15px}.cad-card.fin.bkp .fsum.top{right:98px}
+.cad-card.bkp .csc2 .c .m{max-width:24px}.cad-card.fin.bkp .fsum:not(.top){justify-content:flex-start}
+@media(max-width:380px){.cad-card.bkp .rsc9 .m{max-width:20px;font-size:14px}}
