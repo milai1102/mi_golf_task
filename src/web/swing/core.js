@@ -16,6 +16,8 @@ const SWING = (() => {
     top: 0.8,        /* 上桿頂點：雙手至少要舉到這個高度，半揮桿、晃桿到不了 */
     riseMin: 1.0,    /* 或者：頂點比站姿時的雙手高出這麼多（肩臀長度的倍數） */
     riseSoft: 0.8,   /* 補抓短桿時，頂點至少比站姿高出這麼多 */
+    riseLow: 0.7, riseFin: 1.25, dipLow: 0.3, riseBig: 0.6,   /* 上桿短、收桿高的全揮桿（2026-12-25，docs/2026-12/2026-12-25_先揮兩下再打.md）：收桿比站姿高出 riseFin 以上（手舉到肩膀上面）時，頂點只要高出 riseLow、中間降 dipLow。取樣剛好漏掉頂點、只看到高出 riseBig 的，照舊算切球，但標 big：有沒有打到球照全揮桿的看法（hitchk.js）。球場上同一位球友上桿雙手只高出 0.76–0.96，被當成切球，再被「切球要打到球」拿掉 */
+    startGap: 1.5,   /* 一段錄影開始後幾秒內就舉高雙手，可以沒有站姿（要有打到球的證據） */
     fin: 0.65,       /* 收桿：雙手至少要到這個高度 */
     dip: 0.4,        /* 頂點和收桿之間，雙手至少要下降這麼多（＝有揮下來） */
     low: 0.5,        /* 站姿時雙手的高度上限 */
@@ -99,9 +101,17 @@ const SWING = (() => {
      回傳 { swings: [{ t0, t1, keys: { addr, take, top, hit, fin } }], rejected: [...] }，時間是影片裡的秒數 */
   /* 擊球後的片段長度跟著目標距離（使用者 2026-12-14 14:15：長桿球飛得久、短切一下就落地，片段短一點、緊湊一點）：10 碼以內 1.5 秒、30 碼 2、70 碼 3、150 碼 4.5、200 碼以上 5.5，中間照比例；全揮桿至少 3.5 秒（直尺忘了調也看得到球飛出去） */
   const postFor = d => { const P = [[10, 1.5], [30, 2], [70, 3], [150, 4.5], [200, 5.5]]; let v = P[P.length - 1][1]; if (!(d > 0)) return null; if (d <= P[0][0]) v = P[0][1]; else for (let i = 1; i < P.length; i++) if (d <= P[i][0]) { const [a0, b0] = P[i - 1], [a1, b1] = P[i]; v = b0 + (b1 - b0) * (d - a0) / (a1 - a0); break; } v = Math.round(v * 10) / 10; return { postChip: v, postHit: Math.max(CFG.postFull || 3.5, v) }; };
+  /* 暫停再繼續的錄影（一段裡換了人，cfg.cuts＝每一段開始的秒數，camera.js 的 cuts）：每一段各自找，站姿、起桿、收桿都不會跨到前一個人（2026-12-25）。
+     「整段有沒有全揮桿」（決定要不要找送桿式、橫推的小切）還是看整支影片：任何一段有，其他段也照有的算 */
   const detect = (samples, dur, cfg) => {
+    const cs = ((cfg && cfg.cuts) || []).map(c => (c && c.t != null ? c.t : +c)).filter(t => t > 0.5 && (!dur || t < dur - 0.5)).sort((a, b) => a - b); if (!cs.length) return detect1(samples, dur, cfg);
+    const B = [0].concat(cs, [dur || 1e9]), one = (k, x) => detect1(samples.filter(s => s && s.t >= B[k] && s.t < B[k + 1]), dur && Math.min(dur, B[k + 1]), Object.assign({}, cfg, { segT0: B[k], durAll: dur }, x)), R = B.slice(1).map((_, k) => one(k)), full = r => r.swings.some(o => !o.chip && !o.weak && !(dur && o.keys.hit > dur - (CFG.edgeFull || 3)));
+    if (R.some(full)) R.forEach((r, k) => { if (!full(r) && r.swings.some(o => o.chip)) R[k] = one(k, { anyFull: true }); });
+    const swings = []; R.forEach((r, k) => r.swings.forEach(S => { S.seg = k; S.t0 = Math.max(S.t0, B[k]); S.t1 = Math.min(S.t1, B[k + 1]); swings.push(S); })); return { swings, rejected: [].concat(...R.map(r => r.rejected)), grid: grid(samples, Object.assign({}, CFG, cfg).hz, CFG.gapMax) }; };
+  const detect1 = (samples, dur, cfg) => {
     const C = Object.assign({}, CFG, cfg || {}), G = grid(samples, C.hz, C.gapMax), { h, v, n } = G, T = i => G.t0 + i / C.hz, out = [], rejected = [];
     if (n < C.hz) return { swings: out, rejected, grid: G };
+    const segT0 = C.segT0 || 0, durA = C.durAll || dur, hasFull = () => C.anyFull || out.some(o => !o.chip && !o.weak && !(durA && o.keys.hit > durA - (C.edgeFull || 3)));
     /* 1. 雙手舉高的區段（高於收桿門檻），區段中間如果有明顯的下降就切成兩段 */
     let runs = [], s = -1;
     for (let i = 0; i <= n; i++) { const hi = i < n && h[i] >= C.fin; if (hi && s < 0) s = i; if (!hi && s >= 0) { runs.push([s, i - 1]); s = -1; } }
@@ -114,12 +124,12 @@ const SWING = (() => {
     const usedA = new Set(), usedB = new Set();
     const pair = (A, B, soft) => { const pa = peak(A), pb = peak(B);
       /* 頂點夠高才算。短桿（劈起桿）上桿很快、很短，取樣常常只碰到頂點的邊，絕對高度差一點；改看「比站姿高出多少」：站姿的高度取頂點前 2 秒裡偏低的那一成多 */
-      if (soft || h[pa] < C.top) { const w = []; for (let i = Math.max(0, A[0] - Math.round(2 * C.hz)); i < A[0]; i++) if (h[i] === h[i]) w.push(h[i]); w.sort((p, q) => p - q); const base = w.length >= 5 ? w[Math.floor(w.length * 0.2)] : NaN; if (!(h[pa] - base >= (soft ? C.riseSoft : C.riseMin))) return false; }
+      let dip = C.dip; { const w = []; for (let i = Math.max(0, A[0] - Math.round(2 * C.hz)); i < A[0]; i++) if (h[i] === h[i]) w.push(h[i]); w.sort((p, q) => p - q); const base = w.length >= 5 ? w[Math.floor(w.length * 0.2)] : NaN; const big = h[pb] - base >= C.riseFin; if ((soft || h[pa] < C.top) && !(h[pa] - base >= (big ? C.riseLow : C.riseSoft))) return false; if (big) dip = C.dipLow; }
       let lo = A[1] + 1, gapNaN = false; for (let i = A[1] + 1; i < B[0]; i++) { if (h[i] !== h[i]) gapNaN = true; else if (h[lo] !== h[lo] || h[i] < h[lo]) lo = i; }
       if (B[0] - A[1] <= 1) lo = A[1] + 1 < B[0] ? A[1] + 1 : -1;
       const hitI = lo >= 0 && h[lo] === h[lo] ? lo : (A[1] + B[0]) / 2, low = lo >= 0 && h[lo] === h[lo] ? h[lo] : NaN;
       const why = x => rejected.push({ t: T(pa), why: x });
-      if (!(gapNaN || low !== low || Math.min(h[pa], h[pb]) - low >= C.dip)) { why("沒有揮下來"); return false; }
+      if (!(gapNaN || low !== low || Math.min(h[pa], h[pb]) - low >= dip)) { why("沒有揮下來"); return false; }
       if ((hitI - pa) / C.hz > C.downMax) { why("下桿太慢"); return false; }
       /* 收桿：擊球後第一次到達收桿高度（接近後一段的最高點） */
       let fi = pb; for (let i = B[0]; i <= pb; i++) if (h[i] >= h[pb] - 0.08 || (i > B[0] && v[i] === v[i] && v[i] < C.stillV * 1.25)) { fi = i; break; }
@@ -128,7 +138,9 @@ const SWING = (() => {
       const back = Math.max(0, A[0] - Math.round(C.backMax * C.hz)), need = Math.max(2, Math.round(C.stillMin * C.hz));
       let take = -1, cnt = 0;
       for (let i = A[0] - 1; i >= back; i--) { const still = h[i] === h[i] && h[i] <= C.low && v[i] === v[i] && v[i] < C.stillV && !(G.bv[i] > C.stillB); if (still) { cnt++; if (cnt >= need) { take = i + cnt - 1; break; } } else cnt = 0; }
-      let loose = false;
+      let loose = false, weak = false;
+      /* 剛按下錄影（或暫停後繼續）就打：站姿錄不到或太短（2026-12-25 12:38：1.7 秒就打到球，漏了一桿）。這一段開始後 startGap 秒內就舉高的先收，標 weak，要看到球走掉、或聽到擊球聲才算（hitchk.js） */
+      if (take < 0 && !C.relax && T(A[0]) - segT0 <= C.startGap) { loose = weak = true; take = A[0]; while (take > back && h[take - 1] === h[take - 1] && h[take - 1] < h[take]) take--; }
       if (take < 0) { if (!C.relax) { why("沒有站姿"); return false; }
         /* 寬鬆模式（已經剪好的短片，開頭就在揮了）：起桿＝雙手開始往上的地方，沒有就從影片開頭算 */
         loose = true; take = A[0]; while (take > back && h[take - 1] === h[take - 1] && h[take - 1] < h[take]) take--; }
@@ -146,19 +158,19 @@ const SWING = (() => {
       if (tTop - tTake < (soft ? 0.12 : 0.25) && !loose) { why("上桿太短"); return false; }
       if (tTake < prevEnd - 0.01) { why("和上一桿重疊"); return false; }
       let t1 = Math.max(tHit + C.postHit, tFin + C.post); if (dur) t1 = Math.min(t1, dur);
-      usedA.add(A[0]); usedB.add(B[0]); out.push({ t0, t1, lim: Math.max(0, prevEnd), loose, soft: !!soft, keys: { addr: Math.max(t0, tTake - 0.3), take: Math.min(tTake, tTop), top: tTop, hit: tHit, fin: tFin } });
+      usedA.add(A[0]); usedB.add(B[0]); out.push({ t0, t1, lim: Math.max(0, prevEnd), loose, weak, soft: !!soft, keys: { addr: Math.max(t0, tTake - 0.3), take: Math.min(tTake, tTop), top: tTop, hit: tHit, fin: tFin } });
       return true; };
     for (let r = 0; r + 1 < runs.length; r++) if (pair(runs[r], runs[r + 1], false)) r++;
     /* 2b. 短桿（劈起桿）上桿又快又短，頂點常常到不了「雙手舉高」的門檻，上面那一輪配不到。補一輪：從每一個還沒用到的收桿往回找——收桿前最低的那一點是擊球，再往前 downMax 秒裡最高的那一點當頂點，只要比站姿高出 riseSoft 就算 */
-    runs.forEach(B => { if (usedB.has(B[0]) || usedA.has(B[0])) return; let lo = -1; for (let i = Math.max(0, B[0] - C.hz); i < B[0]; i++) if (h[i] === h[i] && (lo < 0 || h[i] <= h[lo])) lo = i; if (lo < 1) return; let pa = -1; for (let i = Math.max(0, lo - Math.round(C.downMax * C.hz)); i < lo; i++) if (h[i] === h[i] && (pa < 0 || h[i] > h[pa])) pa = i; if (pa < 0 || h[pa] >= C.fin) return; pair([pa, pa], B, true); });
+    runs.forEach(B => { if (usedB.has(B[0]) || usedA.has(B[0])) return; let lo = -1; for (let i = B[0] - 1; i >= Math.max(0, B[0] - C.hz); i--) { if (h[i] !== h[i]) continue; if (lo < 0 || h[i] < h[lo]) lo = i; else if (h[i] - h[lo] >= C.dipLow) break; } if (lo < 1) return; let pa = -1; for (let i = Math.max(0, lo - Math.round(C.downMax * C.hz)); i < lo; i++) if (h[i] === h[i] && (pa < 0 || h[i] > h[pa])) pa = i; if (pa < 0 || h[pa] >= C.fin) return; pair([pa, pa], B, true); });
     /* 2c. 切球、小劈起桿（2026-12-08，issue #81）：雙手只上到腰或胸口，整個過程都到不了「雙手舉高」的門檻，上面兩輪一段都看不到。
        不看絕對高度，只看形狀：站好不動 → 手比站姿高出 riseChip（上桿）→ downChip 秒內掉回站姿附近（擊球）→ thruChip 秒內又升高 riseChip（送桿）。
        試揮和真的打姿勢分不出來，之後由 hitchk.js 看球有沒有被打走（沒有就不收） */
-    if (C.chip !== false) { const hzr = C.hz, W2 = Math.round(2 * hzr), dn = Math.max(2, Math.round(C.downChip * hzr)), th = Math.max(2, Math.round(C.thruChip * hzr)), need = Math.max(2, Math.round(C.stillMin * hzr)), cw = (i, x) => rejected.push({ t: T(i), why: x }), inOld = ti => out.some(o => ti >= o.keys.take - 0.3 && ti <= o.keys.fin + 0.3);
+    if (C.chip !== false) { const hzr = C.hz, W2 = Math.round(2 * hzr), dn = Math.max(2, Math.round(C.downChip * hzr)), th = Math.max(2, Math.round(C.thruChip * hzr)), need = Math.max(2, Math.round(C.stillMin * hzr)), cw = (i, x) => rejected.push({ t: T(i), why: x }), inOld = ti => out.some(o => !o.weak && ti >= o.keys.take - 0.3 && ti <= o.keys.fin + 0.3);
       for (let pa = 2; pa < n - 3; pa++) { if (!(h[pa] === h[pa]) || !(h[pa] >= h[pa - 1] && h[pa] >= h[pa + 1]) || h[pa] >= C.top) continue;
         const w = []; for (let i = Math.max(0, pa - W2); i < pa; i++) if (h[i] === h[i]) w.push(h[i]); if (w.length < 5) continue; w.sort((p, q) => p - q); const base = w[Math.floor(w.length * 0.2)]; if (!(h[pa] - base >= (C.riseBack != null ? C.riseBack : C.riseChip))) continue;
         let hi = -1; for (let i = pa + 1; i <= Math.min(n - 1, pa + dn); i++) { if (h[i] !== h[i]) continue; if (hi >= 0 && h[pa] - h[hi] >= C.dipChip && h[i] > h[hi] + 0.12) break; if (h[i] > h[pa] + 0.02) { hi = -2; break; } if (hi < 0 || h[i] < h[hi]) hi = i; } if (hi < 0 || !(h[pa] - h[hi] >= Math.max(C.dipChip, (C.dipFrac || 0.45) * (h[pa] - base)))) { cw(pa, "切：沒有掉回去 " + hi); continue; }
-        /* 送桿：手往上抬，或（從後面拍的短切）手往目標橫著離開站姿時的位置（使用者 2026-12-14 11:07 家裡短切漏一桿：送桿時手橫著走 0.3–0.4 個軀幹長、高度沒上來）。thruX＝橫向要乘多少才和往上一樣算，0＝只看往上。只在這段影片沒有全揮桿時用（和送桿式一樣：全揮桿的影片裡，走位、對準時手橫著移動的形狀一樣，測試集多切 12 桿） */ const GX = G.x, xw = []; for (let i = Math.max(0, pa - W2); i < pa; i++) if (GX[i] === GX[i]) xw.push(GX[i]); xw.sort((p, q) => p - q); const xb = xw.length ? xw[xw.length >> 1] : NaN, xOk = C.thruX && !out.some(o => !o.chip && !(dur && o.keys.hit > dur - (C.edgeFull || 3))); /* 先照原本只看往上；往上不成立（沒有送桿、送桿沒停住）才改看橫向，原本找得到的揮桿時間不變 */ let useX = false; const dm = i => useX ? (GX[i] === GX[i] ? C.thruX * Math.abs(GX[i] - xb) : -9) : h[i] - h[hi], pickB = () => { let p = -1; for (let i = hi + 1; i <= Math.min(n - 1, hi + th); i++) if (h[i] === h[i] && (p < 0 || dm(i) > dm(p))) p = i; return p; }, holdOk = p => { const q = Math.min(n - 1, p + Math.round(C.holdChip * hzr)); return h[q] === h[q] && dm(q) >= 0.5 * dm(p); }; let pb = pickB(); if ((pb < 0 || !(dm(pb) >= C.riseChip) || !holdOk(pb)) && xOk && xb === xb) { useX = true; const p2 = pickB(); if (p2 >= 0 && dm(p2) >= C.riseChip) pb = p2; else useX = false; } if (pb < 0 || !(dm(pb) >= C.riseChip)) { cw(pa, "切：沒有送桿"); continue; } /* 彎腰放球、站起來走開也是「手下去再上來」（測試集 2026-12-12：放寬切球的門檻後，夜間練習場放球的動作被當成切球）：揮桿的時候肩臀中點幾乎不動，放球、走路會整個移開 */ { let lo = 1e9, hb = -1e9, tr = 0, nt = 0; for (let i = Math.max(0, pa - Math.round(0.5 * hzr)); i <= pb; i++) { const b = G.b[i]; if (b === b) { lo = Math.min(lo, b); hb = Math.max(hb, b); } if (G.tr[i] > 0) { tr += G.tr[i]; nt++; } } if (nt && hb - lo > (C.bodyChip || 0.5) * tr / nt) { cw(pa, "切：身體在移動（放球、走路）"); continue; } }
+        /* 送桿：手往上抬，或（從後面拍的短切）手往目標橫著離開站姿時的位置（使用者 2026-12-14 11:07 家裡短切漏一桿：送桿時手橫著走 0.3–0.4 個軀幹長、高度沒上來）。thruX＝橫向要乘多少才和往上一樣算，0＝只看往上。只在這段影片沒有全揮桿時用（和送桿式一樣：全揮桿的影片裡，走位、對準時手橫著移動的形狀一樣，測試集多切 12 桿） */ const GX = G.x, xw = []; for (let i = Math.max(0, pa - W2); i < pa; i++) if (GX[i] === GX[i]) xw.push(GX[i]); xw.sort((p, q) => p - q); const xb = xw.length ? xw[xw.length >> 1] : NaN, xOk = C.thruX && !hasFull(); /* 先照原本只看往上；往上不成立（沒有送桿、送桿沒停住）才改看橫向，原本找得到的揮桿時間不變 */ let useX = false; const dm = i => useX ? (GX[i] === GX[i] ? C.thruX * Math.abs(GX[i] - xb) : -9) : h[i] - h[hi], pickB = () => { let p = -1; for (let i = hi + 1; i <= Math.min(n - 1, hi + th); i++) if (h[i] === h[i] && (p < 0 || dm(i) > dm(p))) p = i; return p; }, holdOk = p => { const q = Math.min(n - 1, p + Math.round(C.holdChip * hzr)); return h[q] === h[q] && dm(q) >= 0.5 * dm(p); }; let pb = pickB(); if ((pb < 0 || !(dm(pb) >= C.riseChip) || !holdOk(pb)) && xOk && xb === xb) { useX = true; const p2 = pickB(); if (p2 >= 0 && dm(p2) >= C.riseChip) pb = p2; else useX = false; } if (pb < 0 || !(dm(pb) >= C.riseChip)) { cw(pa, "切：沒有送桿"); continue; } /* 彎腰放球、站起來走開也是「手下去再上來」（測試集 2026-12-12：放寬切球的門檻後，夜間練習場放球的動作被當成切球）：揮桿的時候肩臀中點幾乎不動，放球、走路會整個移開 */ { let lo = 1e9, hb = -1e9, tr = 0, nt = 0; for (let i = Math.max(0, pa - Math.round(0.5 * hzr)); i <= pb; i++) { const b = G.b[i]; if (b === b) { lo = Math.min(lo, b); hb = Math.max(hb, b); } if (G.tr[i] > 0) { tr += G.tr[i]; nt++; } } if (nt && hb - lo > (C.bodyChip || 0.5) * tr / nt) { cw(pa, "切：身體在移動（放球、走路）"); continue; } }
         /* 晃桿也是小小地上去、下來、再上去，但是馬上又掉回來；真的打出去送桿會停一下 */
         if (!holdOk(pb)) { cw(pa, "切：送桿沒有停住（晃桿）"); continue; } let fi = pb; for (let i = hi + 1; i <= pb; i++) if (dm(i) >= dm(pb) - 0.08) { fi = i; break; }
         let take = -1, cnt = 0; const back = Math.max(0, pa - Math.round(C.backMax * hzr)); for (let i = pa - 1; i >= back; i--) { const still = h[i] === h[i] && Math.abs(h[i] - base) <= 0.12 && v[i] === v[i] && v[i] < C.stillV && !(G.bv[i] > C.stillB); if (still) { cnt++; if (cnt >= need) { take = i + cnt - 1; break; } } else cnt = 0; } if (take < 0) { cw(pa, "切：沒有站姿"); continue; }
@@ -167,12 +179,12 @@ const SWING = (() => {
         const tTake = T(take), tTop = T(pa), tHit = T(hi), tFin = T(fi); if (tTop - tTake < 0.12 || inOld(tTop) || inOld(tHit)) { cw(pa, "切：太短或重疊"); continue; }
         let prevEnd = 0; out.forEach(o => { if (o.keys.hit < tTop && o.t1 > prevEnd) prevEnd = o.t1; }); if (tTake < prevEnd - 0.01 && out.some(o => o.keys.hit < tTop && o.keys.fin + 0.3 > tTake)) continue;
         let t0 = Math.max(0, Math.min(tHit - C.preHit, tTake - C.pre)), t1 = Math.max(tHit + (C.postChip || C.postHit), tFin + C.post); if (dur) t1 = Math.min(t1, dur);
-        out.push({ t0, t1, lim: 0, loose: false, soft: true, chip: true, keys: { addr: Math.max(t0, tTake - 0.3), take: Math.min(tTake, tTop), top: tTop, hit: tHit, fin: tFin } }); pa = fi; } }
+        out.push({ t0, t1, lim: 0, loose: false, soft: true, chip: true, big: !useX && h[pa] - base >= C.riseBig && h[pb] - base >= C.riseFin, keys: { addr: Math.max(t0, tTake - 0.3), take: Math.min(tTake, tTop), top: tTop, hit: tHit, fin: tFin } }); pa = fi; } }
     /* 2d. 推桿式的短切（使用者 2026-12-13 12:40：室內切了五六球、練習場短切揮了很多次，都抓不到）：上桿幾乎沒有抬手（比站姿高不到 riseChip），
        擊球就在站姿的高度，看得到的只有送桿——站好不動 → 雙手往上 riseThru → 在上面停住 holdThru 秒 → 再放回來。
        沒停住的（晃桿）、身體在走的（放球、走路）不收；和上面已經找到的重疊也不收 */
     /* 只在這段影片沒有找到任何全揮桿時用（測試集：全揮桿的影片裡，擊球前的試揮上桿、對準時抬桿、走進打擊位，形狀都一樣，加進來多了 20 幾桿假的；姿勢分不出來，球有沒有被打走要看畫面，還沒做） */
-    if (C.chip !== false && C.thru !== false && !out.some(o => !o.chip && !(dur && o.keys.hit > dur - (C.edgeFull || 3)))) { const hzr = C.hz, W2 = Math.round(2 * hzr), need = Math.max(2, Math.round((C.stillThru || C.stillMin) * hzr)), upN = Math.max(2, Math.round((C.upThru || 0.6) * hzr)), hold = Math.max(2, Math.round((C.holdThru || 0.25) * hzr)), cw = (i, x) => rejected.push({ t: T(i), why: x }), inOld = ti => out.some(o => ti >= o.keys.take - 0.3 && ti <= o.keys.fin + 0.3), rise = C.riseThru || 0.22;
+    if (C.chip !== false && C.thru !== false && !hasFull()) { const hzr = C.hz, W2 = Math.round(2 * hzr), need = Math.max(2, Math.round((C.stillThru || C.stillMin) * hzr)), upN = Math.max(2, Math.round((C.upThru || 0.6) * hzr)), hold = Math.max(2, Math.round((C.holdThru || 0.25) * hzr)), cw = (i, x) => rejected.push({ t: T(i), why: x }), inOld = ti => out.some(o => !o.weak && ti >= o.keys.take - 0.3 && ti <= o.keys.fin + 0.3), rise = C.riseThru || 0.22;
       for (let k = 2; k < n - 3; k++) { if (!(h[k] === h[k])) continue;
         const w = []; for (let i = Math.max(0, k - W2); i < k; i++) if (h[i] === h[i]) w.push(h[i]); if (w.length < 5) continue; w.sort((p, q) => p - q); const base = w[Math.floor(w.length * 0.2)];
         if (!(Math.abs(h[k] - base) <= (C.thruK || 0.1) && h[k + 1] === h[k + 1] && h[k + 1] > h[k])) continue;
@@ -191,7 +203,7 @@ const SWING = (() => {
     /* 2e. 橫推的小切（使用者 2026-12-14 13:51、14:05：家裡 13:48 那段 6 球幾乎都沒抓到）：上桿手幾乎沒抬（比站姿高 0.1–0.2）、送桿是雙手往目標橫著推出去（相對臀部 0.25–0.45 個軀幹長）、停一下、再收回來。
        高度都沒過門檻，上面 2c、2d 都看不到；改看橫向：站好不動 → 雙手橫向離開站姿的位置 pushX 以上 → 停住 holdPush 秒（離最遠 15% 以內） → 2 秒內收回來（不到最遠的 35%）。
        和 2d 一樣只在沒有全揮桿的影片裡用；試揮的小動作（橫向不到 0.2）不收 */
-    if (C.chip !== false && C.push !== false && !out.some(o => !o.chip && !(dur && o.keys.hit > dur - (C.edgeFull || 3)))) { const hzr = C.hz, W2 = Math.round(2 * hzr), X = G.x, need = Math.max(2, Math.round((C.stillThru || C.stillMin) * hzr)), upN = Math.max(2, Math.round(1.0 * hzr)), hold = Math.max(2, Math.round((C.holdPush || 0.2) * hzr)), cw = (i, x) => rejected.push({ t: T(i), why: x }), inOld = ti => out.some(o => ti >= o.keys.take - 0.3 && ti <= o.keys.fin + 0.3) || out.some(o => !o.push && ti > o.keys.hit && ti < o.keys.hit + (C.pushGap || 4.5)), px = C.pushX || 0.22; /* 打完一桿之後幾秒，手收桿、拿球、走回來也會橫著動（測試集：打完 1.6–3 秒多切了 9 桿），所以已經找到的一桿之後 pushGap 秒內不收 */
+    if (C.chip !== false && C.push !== false && !hasFull()) { const hzr = C.hz, W2 = Math.round(2 * hzr), X = G.x, need = Math.max(2, Math.round((C.stillThru || C.stillMin) * hzr)), upN = Math.max(2, Math.round(1.0 * hzr)), hold = Math.max(2, Math.round((C.holdPush || 0.2) * hzr)), cw = (i, x) => rejected.push({ t: T(i), why: x }), inOld = ti => out.some(o => !o.weak && ti >= o.keys.take - 0.3 && ti <= o.keys.fin + 0.3) || out.some(o => !o.push && ti > o.keys.hit && ti < o.keys.hit + (C.pushGap || 4.5)), px = C.pushX || 0.22; /* 打完一桿之後幾秒，手收桿、拿球、走回來也會橫著動（測試集：打完 1.6–3 秒多切了 9 桿），所以已經找到的一桿之後 pushGap 秒內不收 */
       for (let k = 2; k < n - 3; k++) { if (!(h[k] === h[k]) || !(X[k] === X[k])) continue;
         const wh = [], wx = []; for (let i = Math.max(0, k - W2); i < k; i++) if (h[i] === h[i] && X[i] === X[i]) { wh.push(h[i]); wx.push(X[i]); } if (wx.length < 5) continue; wh.sort((p, q) => p - q); wx.sort((p, q) => p - q); const base = wh[wh.length >> 1], xb = wx[wx.length >> 1], dx = i => Math.abs(X[i] - xb);
         if (!(dx(k) <= 0.1 && Math.abs(h[k] - base) <= 0.12 && X[k + 1] === X[k + 1] && dx(k + 1) > dx(k))) continue;
