@@ -477,7 +477,7 @@
 .sw-stage .sw-tjno{left:auto;right:8px}
 .sw-stage.x-menu .sw-shotbar,.sw-stage.x-full .sw-shotbar,.sw-stage.x-ov .sw-shotbar{display:none}
 .sw-stage .sw-sdel svg{width:15px;height:15px;flex:none;display:block}.sw-sdel span{white-space:nowrap}
-.sw-stage.sbar .sw-ibar{top:46px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.sw-stage.sbar .sw-ibar{top:var(--sbh,46px);grid-template-columns:repeat(3,minmax(0,1fr))}
 .sw-stage.sbar .sw-ibar .c1{display:none}
 .sw-ibar.pre{visibility:hidden!important}
 .sw-stage .sw-step{position:absolute;top:50%;transform:translateY(-50%);z-index:3;width:60px;height:60px;padding:0;border-radius:50%;border:1px solid rgba(255,255,255,.4);background:rgba(0,0,0,.45);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;touch-action:manipulation;transition:opacity .2s;box-shadow:0 1px 4px rgba(0,0,0,.35)}
@@ -587,7 +587,7 @@
 .sw-lmodal button[hidden]{display:none}
 .sw-lmodal .sw-lok:disabled{opacity:.5}
 .sw-lsvp small{font-variant-numeric:tabular-nums}
-.sw-lnote .sw-lnin{display:block;height:100px;padding:9px 12px;line-height:1.4;resize:none;margin:0;border-radius:var(--r);border:1.5px solid var(--border);background:var(--bg,var(--surface));color:var(--ink);font:inherit;font-size:17px;box-sizing:border-box;width:100%}
+.sw-lnote .sw-lnin{display:block;height:100px;padding:9px 12px;resize:none;margin:0;border-radius:var(--r);border:1.5px solid var(--border);background:var(--bg,var(--surface));color:var(--ink);font:inherit;font-size:17px;box-sizing:border-box;width:100%;line-height:1.45}
 .sw-lnote .sw-lnin:focus{outline:2px solid var(--acc);outline-offset:0;border-color:var(--acc)}
 .sw-lcard .sw-ltx .sw-lnt{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-style:normal;font-size:12.5px;font-weight:700;color:#fde68a}
 /* 回看：影片上緣那一條寫錄影的時間・長度、「✎ 備註」；揮桿清單最前面一顆「全段」 */
@@ -597,6 +597,7 @@
 .sw-stage .sw-shotbar .sw-snote svg{position:static;width:15px;height:15px;max-width:15px;flex:none;display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
 .sw-snote span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .sw-snote.has{background:rgba(0,0,0,.42);border-color:#fde68a;color:#fde68a}
+.sw-shotbar.nl{flex-wrap:wrap;row-gap:0}.sw-shotbar.nl::after{content:"";order:1;flex:0 0 100%;height:0}.sw-shotbar.nl .sw-snote{order:2;max-width:100%;height:auto;min-height:34px;margin-top:5px;padding:5px 11px 5px 9px;gap:6px;box-sizing:border-box;font-size:15px;line-height:1.35;text-align:left}.sw-shotbar.nl .sw-snote span{white-space:normal;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere}
 .sw-shotbar .sw-sdel{flex:none}.sw-shotbar .sw-sno{margin-left:auto;flex:none;padding-left:16px}
 @media (max-width:400px){.sw-shotbar .sw-slen{display:none}}
 .sw-row .sw-lwhole{flex:0 0 58px;height:46px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:0}
@@ -674,6 +675,9 @@
 .sw-lcard em.alb{background:rgba(110,116,124,.92);color:#fff}
 .sw-limp{cursor:default}
 @media (max-width:380px){.sw-lhd{gap:4px}.sw-lhd .sw-ladd,.sw-lhd .sw-lsel{padding:0 9px}.sw-lhd>b{font-size:17px}.sw-lhd .sw-lcnt{font-size:12.5px;margin-left:0}}
+/* 主畫面最下面的小鍵「看範例影片」 */
+.sw-pdemo{display:flex;align-items:center;justify-content:center;gap:7px;width:max-content;height:44px;margin:14px auto 0;padding:0 16px;border:1px solid var(--border);border-radius:var(--r);background:none;color:var(--ink2);font:inherit;font-size:15px;font-weight:700;cursor:pointer;touch-action:manipulation}
+.sw-empty .sw-pdemo svg{width:20px;height:20px;max-width:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 /* 範例影片滿版：和相機畫面一樣黑底蓋住整個螢幕 */
 .sw-demo{position:fixed;inset:0;z-index:80;display:flex;flex-direction:column;background:#000;padding-top:env(safe-area-inset-top,0px)}
 .sw-demo .sw-dvid{flex:1;min-height:0;width:100%;object-fit:contain;background:#000}
@@ -688,12 +692,12 @@
 .sw-stage .sw-po.bad{border-left-color:#ff4d4d}
 .sw-stage .sw-po.wait{border-left-color:rgba(255,255,255,.5)}
 .sw-stage.cmp .sw-po,.sw-stage.x-full .sw-po,.sw-stage.x-menu .sw-po,.sw-stage.x-ov .sw-po{display:none!important}
-/* 存檔卡片的「刪除」：右上角小小的垃圾桶，離存檔的大鍵遠一點，要按的範圍還是 44 px 高 */
+/* 存檔卡片的「刪除」：右上角的垃圾桶，離存檔的大鍵遠一點；線條紅色、放大（使用者 2026-12-26：灰色小小的看不出是刪除），底不塗紅 */
 .sw-lmodal>div{position:relative}
-.sw-lmodal .sw-ldx{position:absolute;top:12px;right:12px}
+.sw-lmodal button.sw-ldx.delx.ic{position:absolute;top:10px;right:10px;width:50px;height:50px;min-width:50px;color:color-mix(in srgb,#e02424 86%,var(--ink))}
 .sw-lmodal .sw-ldx+b{margin-top:22px}
 .sw-lmodal.sw-lsvq b+small{color:var(--ink2);font-weight:600}
-.sw-lmodal .sw-ldx svg{width:21px;height:21px;stroke-width:1.8}
+.sw-lmodal .sw-ldx.delx svg{width:29px;height:29px;stroke-width:2}
 .sw-keep .sw-kno svg{width:20px;height:20px}
 /* 備註（note.js）的卡片：回看上緣、暫存區長按那一張打開 */
 .sw-lmodal.sw-lnote{align-items:flex-start;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 14px}
