@@ -168,14 +168,14 @@ const CD = (() => {
 
   /* 還沒讀到球場時暫時的圖框（整座球場一個） */
   const holdLL = short => { const x = BY[short], fr = x && courseFrame(x.bb, x.c); return fr ? fr.ll : null; };
-  let SEC = null; const done = {}, busy = {};
+  let SEC = null; const done = {}, busy = {}, FULL = {};
   const apply = (short, M) => {
     const C = SEC && SEC.data.find(c => c.short === short); if (!C) return;
     const { course, geo } = toCaddie(M, BY[short]);
     /* 分區和洞的順序和索引一樣（同一個檔產生的），mi-caddie、紀錄的鍵（簡稱|分區|洞號）不會跑掉 */
     Object.assign(C, course, { layouts: course.layouts.length ? course.layouts : C.layouts });
     Object.keys(geo).forEach(cid => { REPORT.geo[cid] = geo[cid]; });
-    done[short] = 1; window.dispatchEvent(new CustomEvent("cd-loaded", { detail: short }));
+    FULL[short] = C; done[short] = 1; window.dispatchEvent(new CustomEvent("cd-loaded", { detail: short }));
   };
   /* 上網抓：LIM.net 沒抓完就放棄；第一次可以用瀏覽器快取裡的同一版（網址帶內容的雜湊），之後一定重抓 */
   const nets = new Set(), net = async (short, hs, n) => {
@@ -264,7 +264,7 @@ const CD = (() => {
   /* 啟動：先把全台的球場排好（還沒讀的先放索引），讀上次選的那一座再畫 */
   /* 先同步排好（還沒讀的球場畫「讀取球場…」），讀到之後發 cd-loaded，桿弟重畫那一洞：畫面不等讀檔，localStorage 的選擇也不會被晚到的畫面蓋掉 */
   const boot = sec => {
-    SEC = sec; sec.data = IDX.map(holder).filter(c => c.layouts.length);
+    SEC = sec; /* 手機轉橫、寬度變了會整頁重畫、再進來一次：讀好的球場要留著，不能換回還沒讀的（2026-12-25：打到一半變回「讀取球場…」，load 以為讀過了、不會再讀） */ sec.data = IDX.map(x => FULL[x.s] || holder(x)).filter(c => c.layouts.length);
     let want = null; try { const v = JSON.parse(localStorage.getItem("mi-caddie") || "null"); if (Array.isArray(v) && v[2]) want = v[2]; } catch (e) {}
     if (!want || !BY[want]) want = sec.data[0] && sec.data[0].short;
     aerInit().then(() => { if (want && done[want] && hasAer(want)) window.dispatchEvent(new CustomEvent("cd-loaded", { detail: want })); });
