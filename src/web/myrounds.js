@@ -44,7 +44,8 @@ const MYR = (() => {
         if (s.l) o.lie = s.l; if (s.pen) o.pen = s.pen; if (drag) o.drag = drag; if (s.ins) o.ins = 1; if (s.auto) o.auto = 1; if (s.est) o.est = 1;
         Object.keys(o).forEach(k => o[k] == null && delete o[k]); return o; });
       let pp = null; if (v.pp && Array.isArray(v.pp.p)) { let fx = bestFix(v.pp), pos = fx ? "gps" : null; if (!fx && ll) { fx = pxToLl(ll, v.pp.p[0], v.pp.p[1]); pos = "map"; } if (fx) { pp = { lat: r6(fx[0]), lon: r6(fx[1]), pos }; if (v.pp.t) pp.t = v.pp.t; if (v.pp.est) pp.est = 1; } }
-      const o = { on: v.on, putts: v.putts, steps: v.steps, st: v.st, post: pk.has(key) ? 1 : null, ed: v.ed, pp, shots }; Object.keys(o).forEach(k => o[k] == null && delete o[k]);
+      const tp = Array.isArray(v.tp) && v.tp[0] != null && v.tp[1] != null ? { lat: r6(v.tp[0]), lon: r6(v.tp[1]) } : null; /* 臨時果嶺：這一天旗桿真正的位置 */
+      const o = { on: v.on, putts: v.putts, steps: v.steps, st: v.st, post: pk.has(key) ? 1 : null, ed: v.ed, pp, tp, shots }; Object.keys(o).forEach(k => o[k] == null && delete o[k]);
       (out[short] = out[short] || { date, course_short: short, source: "mi-caddie", holes: {} }).holes[ck] = o;
     });
     return out;
@@ -73,7 +74,7 @@ const MYR = (() => {
     const done = Object.entries(R.holes).filter(([, v]) => v.putts != null && v.on != null).sort((a, b) => t0(a[1]) - t0(b[1]));
     const fname = fileOf(R.date, C.name), Hr = [], Sr = [], lays = [], pins = [], gps = [], drive = [], roles = typeof MYBAG !== "undefined" ? MYBAG.roles(cc.roles) : cc.roles || {}, woods = cc.woods || [];
     let tot = 0, par = 0, nsh = 0, adj = 0; const he = {};
-    done.forEach(([k, v], i) => { const seq = i + 1, X = HS[k]; if (!X) return; const [h, p, lenM, , pin] = X.H, ll = X.H[5], st = v.on + v.putts, lname = X.L.lname || "";
+    done.forEach(([k, v], i) => { const seq = i + 1, X = HS[k]; if (!X) return; const [h, p, lenM, , pin0] = X.H, pin = v.tp ? [v.tp.lat, v.tp.lon] : pin0, ll = X.H[5], st = v.on + v.putts, lname = X.L.lname || "";
       if (!lays.includes(lname)) lays.push(lname); if (pin) pins.push([pin[0], pin[1]]);
       const ms = (v.shots || []).map(s => ({ club: s.club, s: s.drag ? [s.drag[0], s.drag[1]] : s.lat != null ? [s.lat, s.lon] : null, lie: s.lie || null, pen: s.pen || 0, est: s.est }));
       const ppt = v.pp && v.pp.lat != null ? [v.pp.lat, v.pp.lon] : null;

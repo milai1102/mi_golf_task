@@ -115,7 +115,7 @@ def merge_round(fname, rows=None):
                 a = G[i]; merged.append({"club": a["club"], "src": "garmin", "conflict": None, "row": a["row"], "s": a["s"], "e": a["e"], "lie": None, "pen": 0, "t": a["t"], "sp": a["sp"], "ep": a["ep"], "elie": a["elie"]}); i += 1
             else:                                            # 剩下的網站擊球
                 b = S[j]; merged.append({"club": b["club"], "src": "site", "conflict": None, "row": None, "s": b.get("drag") or b["s"], "e": None, "lie": b["lie"], "pen": b["pen"], "t": b["t"], "sp": None, "ep": None, "elie": None, "est": b.get("est")}); j += 1
-        pin = g["pin"]
+        tp = ch.get("tp"); pin = (tp["lat"], tp["lon"]) if tp else g["pin"]      # 臨時果嶺：這一天的旗桿
         ppd = ch.get("pp"); ppt = (ppd["lat"], ppd["lon"]) if ppd and ppd.get("lat") is not None else None      # 開始推桿的點：切上果嶺那一桿的落點用實際位置，不再當成旗桿
         for k, m in enumerate(merged):
             nxt = merged[k + 1]["s"] if k + 1 < len(merged) else None
