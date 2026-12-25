@@ -78,6 +78,7 @@ async def main():
         for name, f in [('tee', 0.0), ('mid', 0.45), ('near', 0.88)]:
             g = ll(H, along(H, f)); ctx, pg = await newctx(g, GEO % g)
             await start(pg, ci, '揚昇', hi, 'live', geo=True); await pg.wait_for_timeout(2000)
+            if f: check(f"GPS 揚昇 {name}：還沒記桿、人不在發球台，弧線從發球台畫、有「重新規劃」（2026-12-25）", await pg.locator('.rplan').count() == 1); await pg.click('.rplan'); await pg.wait_for_timeout(600)   # 自己按了才從人站的地方
             r = await pg.evaluate(INFO); dp = toPin(H, along(H, f))
             vals = [int(x['t'].split()[-1]) for x in r['labs']]
             check(f"GPS 揚昇 {name} 離旗桿約 {dp:.0f}：弧線 {r['arcs']}，標籤 {vals} 不超過旗桿", len(set(vals)) <= 3 and all(v <= dp - 10 + 1 for v in vals) and (r['arcs'] >= 1 if dp > 120 else True), r)
