@@ -52,7 +52,7 @@ const RSCHED = (() => {
     /* 不寫「已規劃 N 洞／還沒規劃」（2026-12-23：路線系統排好了，沒有要他做的事） */ const sub = now ? "今天" : days != null ? (days === 1 ? "明天" : `還有 ${days} 天`) : ""; if (sub) h("span", "rs-sub", mid, sub);
     h("span", "rs-go", c, now ? "上場 ›" : "規劃 ›");
     c.addEventListener("click", () => go(e, t)); c.addEventListener("keydown", ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); go(e, t); } }); return c; };
-  /* skip：今天已經開始打的球場（today.js 的「進行中」那張卡片），同一場不出現兩張 */ const section = (host, nPlayed, skip) => { try { if (typeof AV !== "undefined" && AV.on()) return null; } catch (e) {} const t = todayS(), L = list().filter(e => !(e.d === t && (skip || []).includes(e.c))); if (!L.length) { if (nPlayed && (skip || []).length) h("div", "rs-hd rs-hd2", host, `打過的・${nPlayed}`); return null; } const box = h("div", "rs-sec", host);
+  /* skip：今天已經開始打的球場（today.js 的「進行中」那張卡片），同一場不出現兩張 */ const section = (host, nPlayed, live) => { /* live＝畫在上面「進行中」的；今天已經打完、排進打過的也不再列 */ const skip = (live || []).concat(typeof RTODAY !== "undefined" ? RTODAY.list().map(e => e.c).filter(RTODAY.done) : []); try { if (typeof AV !== "undefined" && AV.on()) return null; } catch (e) {} const t = todayS(), L = list().filter(e => !(e.d === t && skip.includes(e.c))); if (!L.length) { if (nPlayed && (live || []).length) h("div", "rs-hd rs-hd2", host, `打過的・${nPlayed}`); return null; } const box = h("div", "rs-sec", host);
     h("div", "rs-hd", box, `即將上場・${L.length}`); L.forEach(e => card(box, e, t)); if (nPlayed != null) h("div", "rs-hd rs-hd2", host, `打過的・${nPlayed}`); return box; };
   return { K, list, put, drop, label, chips, section, hrefOf, weekend, played, pref, setPref };
 })();

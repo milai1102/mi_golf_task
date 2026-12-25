@@ -17,16 +17,17 @@ const RTODAY = (() => {
   const get = () => { const o = raw(), c = o.c || recorded()[0] || null; return c ? Object.assign({ c }, o.s[c] || {}) : null; };
   const scoreOf = c => { try { MYR.sync(); const cc = REPORT.cc, R = (J("mi-caddie-rounds", {}) || {})[todayS() + "|" + c], x = R && MYR.rowsOf(cc, R); return x ? { n: x.r[5], tot: x.r[6], over: x.r[8] } : null; } catch (e) { return null; } };
   const list = () => { const o = raw(), cs = [...new Set(Object.keys(o.s).concat(recorded()))]; return cs.map(c => ({ c, t: (o.s[c] || {}).t || 0, h: (o.s[c] || {}).h, n: Object.keys(holesOf(c)).length, now: c === o.c })).sort((a, b) => (b.now - a.now) || b.t - a.t); };
+  /* 全部的洞都記好成績＝打完了（和 myrounds.js 的 ready 同一個規則）：不再是「進行中」，馬上排進打過的（使用者 2026-12-25：打完了就直接移到成績頁，還是可以改） */ const done = c => { try { return !!MYR.ready(todayS(), c); } catch (e) { return false; } };
   const pm = v => v > 0 ? "+" + v : v === 0 ? "E" : "−" + (-v);
   /* 「第 7 洞・記了 6 洞・+5」 */
   const line = e => { const s = e.n ? scoreOf(e.c) : null; return [e.h != null ? `第 ${e.h} 洞` : "", e.n ? `記了 ${e.n} 洞` : "還沒記", s ? pm(s.over) : ""].filter(Boolean).join("・"); };
   const go = c => { try { const pg = location.pathname.split("/").pop() || "index.html"; sessionStorage.setItem("mi-back-from", pg); } catch (x) {} location.href = "caddie.html#live=" + encodeURIComponent(c); };
   /* 成績 → 場次最上面 */
-  const section = host => { try { if (typeof AV !== "undefined" && AV.on()) return []; } catch (e) {} const L = list(); if (!L.length) return []; const box = h("div", "rs-sec td-sec", host);
+  const section = host => { try { if (typeof AV !== "undefined" && AV.on()) return []; } catch (e) {} const L = list().filter(e => !done(e.c)); if (!L.length) return []; const box = h("div", "rs-sec td-sec", host);
     L.forEach(e => { const c = h("div", "rs-card td-card", box); c.tabIndex = 0; c.setAttribute("role", "link"); const mid = h("div", "rs-mid", c), st = h("span", "td-st", mid); h("i", "", st); st.append("進行中"); h("b", "rs-nm", mid, e.c); h("span", "rs-sub", mid, line(e)); h("span", "rs-go", c, "回到球場 ›");
       c.addEventListener("click", () => go(e.c)); c.addEventListener("keydown", ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); go(e.c); } }); }); return L.map(e => e.c); };
   /* 只記了桿、還沒有任何一洞成績的那幾場（MYR.bare）：也看得到，點了到桿弟補 */
   const bares = () => { try { return typeof AV !== "undefined" && AV.on() ? [] : MYR.bare().sort((a, b) => a.date < b.date ? 1 : -1); } catch (e) { return []; } };
   const bareEl = (par, b) => { const a = h("a", "rbare", par); a.href = "caddie.html#open=" + encodeURIComponent(b.date + "|" + b.short); h("span", "rdate", a, b.date.slice(5).replace("-", "/")); h("span", "rname", a, b.short); h("span", "rtag", a, "還沒有成績"); h("b", "rgo2", a, "›"); return a; };
-  return { bares, bareEl, K, start, at, remove, get, list, line, holesOf, section, today: todayS };
+  return { bares, bareEl, K, start, at, remove, get, list, done, line, holesOf, section, today: todayS };
 })();
