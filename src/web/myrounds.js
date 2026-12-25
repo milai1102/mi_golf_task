@@ -4,7 +4,7 @@
    球場資料（標準桿、洞長、旗桿）是 build_report.py 寫進 REPORT.cc 的；tests/myrounds_node.js 和 Python（tests/myrounds_ref.py）逐洞比對。
    桿弟只保留 14 天，所以每次打開成績或桿弟頁都把轉好的存一份到 mi-caddie-rounds（不會自己清），這一份才是「我的」的來源。 */
 const MYR = (() => {
-  const AK = "mi-caddie-rounds", YD = 1.09361, HAZ = { W: "下水", O1: "OB", O2: "OB" }, HZP = { W: 1, O1: 1, O2: 2 };
+  const AK = "mi-caddie-rounds", YD = 1.09361, TEMPG = 40, HAZ = { W: "下水", O1: "OB", O2: "OB" }, HZP = { W: 1, O1: 1, O2: 2 };
   const J = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k) || "null"); return v == null ? d : v; } catch (e) { return d; } };
   const CC = () => (typeof REPORT !== "undefined" && REPORT.cc) || null;
   const distM = (a, b) => Math.hypot((a[0] - b[0]) * 111320, (a[1] - b[1]) * 111320 * Math.cos(a[0] * Math.PI / 180));
@@ -44,7 +44,8 @@ const MYR = (() => {
         if (s.l) o.lie = s.l; if (s.pen) o.pen = s.pen; if (drag) o.drag = drag; if (s.ins) o.ins = 1; if (s.auto) o.auto = 1; if (s.est) o.est = 1;
         Object.keys(o).forEach(k => o[k] == null && delete o[k]); return o; });
       let pp = null; if (v.pp && Array.isArray(v.pp.p)) { let fx = bestFix(v.pp), pos = fx ? "gps" : null; if (!fx && ll) { fx = pxToLl(ll, v.pp.p[0], v.pp.p[1]); pos = "map"; } if (fx) { pp = { lat: r6(fx[0]), lon: r6(fx[1]), pos }; if (v.pp.t) pp.t = v.pp.t; if (v.pp.est) pp.est = 1; } }
-      const tp = Array.isArray(v.tp) && v.tp[0] != null && v.tp[1] != null ? { lat: r6(v.tp[0]), lon: r6(v.tp[1]) } : null; /* 臨時果嶺：這一天旗桿真正的位置 */
+      /* 臨時果嶺（使用者 2026-12-25）：在果嶺上記了位置、第一推沒幾步，離圖上的旗桿卻遠得多＝這一天的旗桿不在圖上，用開始推桿的位置；只算這一場，球場檔不動（ingest_caddie.py 同一套） */
+      const pin0 = X && X.H[4], tp = pp && pp.pos === "gps" && v.steps != null && v.steps !== "" && pin0 && distM([pp.lat, pp.lon], pin0) * YD - v.steps > TEMPG ? { lat: pp.lat, lon: pp.lon } : null;
       const o = { on: v.on, putts: v.putts, steps: v.steps, st: v.st, post: pk.has(key) ? 1 : null, ed: v.ed, pp, tp, shots }; Object.keys(o).forEach(k => o[k] == null && delete o[k]);
       (out[short] = out[short] || { date, course_short: short, source: "mi-caddie", holes: {} }).holes[ck] = o;
     });

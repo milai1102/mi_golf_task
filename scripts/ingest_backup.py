@@ -88,10 +88,10 @@ def merge(fn, P, prefer_phone):
     for ck, v in P["holes"].items():
         e = E["holes"].get(ck)
         if e is None: M["holes"][ck] = v; took.append(ck); continue
-        if core(e if v.get("tp") else {k: x for k, x in e.items() if k != "tp"}) == core(v):
+        if core(e) == core(v):
             if v.get("ed") and v.get("ed") != e.get("ed"): M["holes"][ck]["ed"] = v["ed"]
             continue
-        if hole_time(v) > te or prefer_phone: M["holes"][ck] = {**v, "tp": e["tp"]} if e.get("tp") and not v.get("tp") else v; took.append(ck)      # 臨時果嶺只有這裡知道時留著
+        if hole_time(v) > te or prefer_phone: M["holes"][ck] = v; took.append(ck)
         else: conf.append(ck)
     if not took and M == E: return E, ("conflict" if conf else "same"), took, conf
     M["exported"] = max(E.get("exported") or "", P.get("exported") or "") if took else E.get("exported")
