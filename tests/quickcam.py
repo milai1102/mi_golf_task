@@ -1,9 +1,9 @@
 # 上場記錄的手機版面（左下「錄影」、右下成績一小格）和「錄影」來回（使用者 2026-12-25，docs/2026-12/2026-12-25_桿弟錄影鍵與成績收合.md）
-# 用法：CAD_BASE=http://127.0.0.1:埠 quickcam.py [layout|others|panel|cam …]（不寫＝全部；layout 約 4 分鐘、cam 約 1.5 分鐘）；截圖在 $MI_OUT（預設 /tmp/golf_tests/）quickcam_*.png
+# 用法：CAD_BASE=http://127.0.0.1:埠 quickcam.py [layout|others|panel|tee|run|temp|over|cam …]（不寫＝全部；layout 約 4 分鐘、cam 約 1.5 分鐘）；截圖在 $MI_OUT（預設 /tmp/golf_tests/）quickcam_*.png
 import asyncio, os, sys, json, datetime
 from playwright.async_api import async_playwright
 R0 = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + "/"; sys.path.insert(0, R0 + "tests"); import cadlib  # noqa
-B = os.environ.get("CAD_BASE", "http://localhost:8765") + "/reports/"; O = os.environ.get("MI_OUT", "/tmp/golf_tests/"); os.makedirs(O, exist_ok=True); O += "quickcam_"; ok = []; WHAT = sys.argv[1:] or ["layout", "others", "panel", "cam"]
+B = os.environ.get("CAD_BASE", "http://localhost:8765") + "/reports/"; O = os.environ.get("MI_OUT", "/tmp/golf_tests/"); os.makedirs(O, exist_ok=True); O += "quickcam_"; ok = []; WHAT = sys.argv[1:] or ["layout", "others", "panel", "tee", "run", "temp", "over", "cam"]
 TD = datetime.date.today().isoformat()
 def check(n, c, x=""):
     ok.append(bool(c))
@@ -40,7 +40,7 @@ sv.querySelectorAll('polyline.cad-plan,polyline.cad-trk').forEach(e=>{const q=e.
 sv.querySelectorAll('ellipse').forEach(e=>{const r=e.getBoundingClientRect();[[r.left,r.top+r.height/2],[r.right,r.top+r.height/2],[r.left+r.width/2,r.top],[r.left+r.width/2,r.bottom]].forEach(q=>P.push([q[0],q[1],'落點圈']))});
 sv.querySelectorAll(':scope>polygon').forEach(e=>{const r=e.getBoundingClientRect();P.push([r.left,r.top,'旗子'],[r.right,r.bottom,'旗子'])});
 const hid=new Set();P.forEach(q=>K.slice(0,nk).forEach(a=>{if(q[0]>a.x-1&&q[0]<a.r+1&&q[1]>a.y-1&&q[1]<a.b+1)hid.add(q[2]+'在'+a.n+'下面')}));const br=M.querySelector(':scope>.hud.br'),rs=br?[...br.querySelectorAll('.r i')].map(e=>e.textContent):[];
-const sc=M.querySelector('.cad-sc'),ell=[...sv.querySelectorAll('ellipse')].length;return {bad,hid:[...hid],m:[Math.round(m.width),Math.round(m.height)],bottom:Math.round(innerHeight-m.bottom),sc:sc?sc.innerText.replace(/\\s+/g,' '):null,miss:!!(sc&&sc.classList.contains('miss')),keys:K.slice(0,nk).map(a=>a.n),rows:rs.join(''),hd:br&&br.querySelector('.hd')?br.querySelector('.hd').innerText:'',over:br?br.scrollHeight-br.clientHeight:0,card:!!(document.querySelector('.cad-foot .cad-card')||{}).offsetHeight,errs:[]}}"""
+const sc=M.querySelector('.cad-sc'),ell=[...sv.querySelectorAll('ellipse')].length;return {bad,hid:[...hid],m:[Math.round(m.width),Math.round(m.height)],bottom:Math.round(innerHeight-m.bottom),sc:sc?sc.innerText.replace(/\\s+/g,' '):null,miss:!!(sc&&sc.classList.contains('miss')),keys:K.slice(0,nk).map(a=>a.n),rows:rs.join(''),hero:(M.querySelector(':scope>.hud.br .hero i')||{textContent:''}).textContent,hd:br&&br.querySelector('.hd')?br.querySelector('.hd').innerText:'',over:br?br.scrollHeight-br.clientHeight:0,card:!!(document.querySelector('.cad-foot .cad-card')||{}).offsetHeight,errs:[]}}"""
 B9 = [(2, h) for h in range(1, 10)]; A9 = [(1, h) for h in range(1, 10)]
 YM = [(0, h) for h in range(1, 19)]
 P5 = next(x["h"] for x in DATA[CI("揚昇")]["layouts"][0]["holes"] if x["par"] == 5)
@@ -58,6 +58,10 @@ SC = [("一桿都沒記", dict(sh="南寶", j=2, h=1, nine=([2, 0], None)), 0, "
       ("記完成績", dict(sh="南寶", j=2, h=5, done=B9[:4], shots=4, score=(4, 2), nine=([2, 0], None)), .95, "前九 2"),
       ("八桿記完", dict(sh="揚昇", j=0, h=P5, done=YM[:P5 - 1], shots=8, score=(8, 2)), .95, None)]
 if SCH: SC.append(("示意洞", dict(sh=SCH[0], j=SCH[1], h=SCH[2]), "nogeo", None))
+NUMS = "①②③④⑤⑥⑦⑧⑨⑩"
+def rowok(rows, hero):   # 由上往下；正在跑的那一桿（主角）拿到最上面，下面照號碼
+    if hero: return rows[:1] == hero and rows[1:] == "".join(c for c in NUMS[:len(rows)] if c != hero)
+    return rows == NUMS[:len(rows)]
 async def ctx(b, w, h, th, pos, **k):
     c = await b.new_context(viewport={"width": w, "height": h}, device_scale_factor=2, has_touch=True, is_mobile=True, color_scheme=th, timezone_id="Asia/Taipei", **({"permissions": ["geolocation"] + k.pop("perm", []), "geolocation": {"latitude": pos[0], "longitude": pos[1], "accuracy": 5}} if pos else {"permissions": k.pop("perm", [])}), **k)
     await c.route("**/wmts*/**", lambda r: r.abort()); await c.route("**/PHOTO2/**", lambda r: r.abort()); return c
@@ -84,8 +88,8 @@ async def layout(b):
                 if z["bottom"] > 14: v.append(("地圖沒有到底", z["bottom"]))
                 if want and want not in (z["sc"] or ""): v.append(("成績那一格", z["sc"]))
                 if (nm == "漏記") != z["miss"]: v.append(("黃底", z["miss"]))
-                if z["rows"] and z["rows"] != "①②③④⑤⑥⑦⑧⑨⑩"[:len(z["rows"])]: v.append(("不是由上往下", z["rows"]))
-                if nm == "Par5 八桿" and not z["rows"].startswith("①②③④⑤⑥⑦⑧"): v.append(("八桿沒有全列", z["rows"]))
+                if not rowok(z["rows"], z["hero"]): v.append(("不是由上往下", z["rows"], z["hero"]))
+                if nm == "Par5 八桿" and len(z["rows"]) < 8: v.append(("八桿沒有全列", z["rows"]))
                 pr[(w, h, th, nm)] = (v, z)
             except Exception as e: pr[(w, h, th, nm)] = ([str(e)[:200]], {})
             finally: await c.close()
@@ -106,7 +110,7 @@ async def others(b):
             await g.evaluate("async([t,c,d])=>{localStorage.clear();localStorage['mi-theme-cad']=t;if(c)localStorage['mi-caddie-sched']=JSON.stringify([{c:'揚昇',d,t:1}]);localStorage['mi-hist']=JSON.stringify(LOCAL.fromFile(await (await fetch('author_data.json')).json()))}", [th, chip, dn]); await g.goto(B + "caddie.html" + hs); await g.wait_for_selector(".cad-map>svg"); await g.wait_for_timeout(2300)
             if nm == "過去": await g.locator(".cad-nb.nx").click(); await g.wait_for_timeout(700); await g.locator(".cad-nb.nx").click(); await g.wait_for_timeout(700)
             z = await g.evaluate(SEE); k = await g.evaluate("()=>{const q=s=>{const e=document.querySelector('.cad-map>'+s);if(!e||e.hidden||!e.getClientRects().length)return null;const r=e.getBoundingClientRect(),m=document.querySelector('.cad-map').getBoundingClientRect();return [r.left-m.left,r.top-m.top,r.width,r.height].map(Math.round)};return [q('.cad-here'),q('.cad-ph'),q('.cad-cam'),q('.cad-sc')]}"); await g.screenshot(path=f"{O}{nm}_{w}{th}.png")
-            good = k[1] and k[2] is None and k[3] is None and (k[1][:2] == [8, 60] and k[1][2] == k[0][2] if k[0] else k[1][:2] == [8, 8]); check(f"{w} {th} {nm}：空拍的位置對、沒有錄影、沒有重疊", good and bool(k[0]) == chip and not z["bad"] and not z["hid"] and "①②③④⑤⑥⑦⑧⑨⑩".startswith(z["rows"]), (k, z["bad"], z["hid"], z["rows"])); await c.close()
+            good = k[1] and k[2] is None and k[3] is None and (k[1][:2] == [8, 60] and k[1][2] == k[0][2] if k[0] else k[1][:2] == [8, 8]); check(f"{w} {th} {nm}：空拍的位置對、沒有錄影、沒有重疊", good and bool(k[0]) == chip and not z["bad"] and not z["hid"] and rowok(z["rows"], z["hero"]), (k, z["bad"], z["hid"], z["rows"])); await c.close()
     for w, h in ((320, 667), (393, 852)):
         st, X = state("南寶", 2, 6, done=B9[:5], nine=([2, 0], None)); c = await ctx(b, w, h, "light", where(X, 0)); await c.unroute("**/PHOTO2/**"); await c.route("**/PHOTO2/**", slow); g = await openp(c, st, er); await dling(g); z = await g.evaluate(SEE); t = await g.locator(".cad-ph").inner_text(); await g.screenshot(path=f"{O}下載中_{w}.png"); check(f"{w} 空拍下載中：「{t.replace(chr(10), ' ')}」放得下、不擋別的", not z["bad"] and "下載中" in t, (t, z["bad"])); await c.close()
     check("沒有 JS 錯誤", not er, er[:3])
@@ -127,6 +131,79 @@ async def panel(b):
     st, X = state("南寶", 2, 3, done=B9[:2], nine=([2, 0], None)); c = await ctx(b, 393, 852, "light", where(X, 0)); g = await openp(c, st, er); await g.click(".cad-sc"); await g.wait_for_timeout(300); z = await g.evaluate(PANEL); check("後九還沒選：只有前九", [r["t"] for r in z["rows"]] == ["前九 B"], z); await c.close()
     st, X = state("揚昇", 0, 12, done=YM[:11]); c = await ctx(b, 393, 852, "light", where(X, 0)); g = await openp(c, st, er); await g.click(".cad-sc"); await g.wait_for_timeout(300); z = await g.evaluate(PANEL); await g.screenshot(path=O + "panel_18.png"); check("18 洞的球場：前九 OUT、後九 IN，洞號 10–18", [r["t"] for r in z["rows"]] == ["前九 OUT", "後九 IN"] and z["rows"][1]["h"] == ",".join(map(str, range(10, 19))), z); await c.close()
     check("沒有 JS 錯誤", not er, er[:3])
+# 換到下一洞、人還在上一洞果嶺：規劃從發球台開始；到了發球台附近才用真的位置；按＋照樣記手機當下的位置
+PL = "()=>{const q=document.querySelector('.cad-map polyline.cad-plan');const e=document.querySelector('.cad-map>.hud.tl b');return {p:q?q.getAttribute('points').split(' ')[0].split(',').map(Number):null,all:q?q.getAttribute('points'):'',steps:(window.__cadDec||{steps:[]}).steps.map(z=>z.club+z.adv).join(' '),chip:document.querySelector('.cad-here').innerText.trim(),tl:e?e.innerText.replace(/\\D/g,''):'',re:!!document.querySelector('.cad-map .rplan'),arcs:[...document.querySelectorAll('.cad-map polyline.cad-arc')].map(e=>e.getAttribute('points')).join('|').slice(0,200),ell:[...document.querySelectorAll('.cad-map>svg ellipse')].map(e=>e.getAttribute('cx')).join()}}"
+def dy(X, a, b): return ((a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2) ** .5 * X["k"]
+async def at(c, g, q, ms=1500): await c.set_geolocation({"latitude": q[0], "longitude": q[1], "accuracy": 4}); await g.wait_for_timeout(ms)
+async def tee(b):
+    er = []; L = DATA[CI("南寶")]["layouts"][2]["holes"]; H4, H5 = L[3], L[4]; st, _ = state("南寶", 2, 4, done=B9[:4], nine=([2, 0], None)); green = ll(H4, H4["pin"]); c = await ctx(b, 393, 852, "light", green); g = await openp(c, st, er)
+    await g.locator(".cad-nb.nx").click(); await g.wait_for_timeout(500); z0 = await g.evaluate(PL); await at(c, g, (green[0] + 2e-5, green[1]), 2500); await at(c, g, (green[0] - 4e-5, green[1] + 3e-5), 2500); z = await g.evaluate(PL); await g.screenshot(path=O + "tee_green4.png")
+    check("站在第 4 洞果嶺按下一洞：第 5 洞的規劃從發球台開始，定位一直進來也不動", z["p"] and dy(H5, z["p"], H5["tee"]) < 3 and z["steps"] == z0["steps"] and z["all"] == z0["all"], (z, H5["tee"])); check("左上寫「不在此洞」、離旗桿的大字不出現、沒有「重新規劃」", "不在此洞" in z["chip"] and not z["tl"] and not z["re"], z)
+    # 這時候按＋（忘了記、或圖錯了）：照樣存手機當下的位置
+    now = (green[0] - 4e-5, green[1] + 3e-5); await g.click(".cad-add"); await g.wait_for_timeout(400); await g.locator(".cad-sheet .finbar .ok").click(); await g.wait_for_timeout(900); s = await g.evaluate("()=>JSON.parse(localStorage['mi-caddie-shots']).holes['南寶|2|5'].s"); near = lambda a, q: ((a[0] - q[0]) ** 2 + (a[1] - q[1]) ** 2) ** .5 * 111000 < 3
+    check("按＋：記的是手機當下的 GPS，不是發球台", len(s) == 1 and near(s[0]["f"], now) and dy(H5, s[0]["p"], H5["tee"]) > 20, s); await c.close()
+    # 走到發球台附近（白、藍、紅任何一個 40 碼內）才用真的位置；沒記桿、人在這一洞球道上：規劃照發球台、寫離旗桿、給「重新規劃」
+    st, _ = state("南寶", 2, 5, done=B9[:4], nine=([2, 0], None)); q0 = ll(H5, along(H5, .03)); c = await ctx(b, 393, 852, "light", q0); g = await openp(c, st, er); z = await g.evaluate(PL); check("人在發球台附近：從真的位置開始", dy(H5, z["p"], along(H5, .03)) < 5 and "定位" in z["chip"], z)
+    await at(c, g, ll(H5, along(H5, .62)), 2600); z = await g.evaluate(PL); tl = int(z["tl"] or 0); real = dy(H5, along(H5, .62), H5["pin"]); await g.screenshot(path=O + "tee_fw.png"); check("沒記桿、走到球道上：規劃還是從發球台，離旗桿照人的位置，下面有「重新規劃」", dy(H5, z["p"], H5["tee"]) < 3 and abs(tl - real) < 25 and z["re"], (z, real))
+    await g.click(".rplan"); await g.wait_for_timeout(500); z = await g.evaluate(PL); check("自己按「重新規劃」：從現在的位置重排", dy(H5, z["p"], along(H5, .62)) < 5, z); check("沒有 JS 錯誤", not er, er[:3]); await c.close()
+# 打完一桿往前走：最上面大字每次定位都變、不會自己重新規劃（移動、停下、切到背景、重新載入都一樣）
+HERO = "()=>{const e=document.querySelector('.cad-map>.hud.br .hero'),b=document.querySelector('.cad-map>.hud.br'),s=document.querySelector('.cad-map text.cad-seg.live');if(!e)return null;const n=e.querySelector('.hv em'),r=n.getBoundingClientRect();return {c:e.querySelector('b').textContent,n:e.querySelector('.hv').hidden?null:n.textContent,px:parseFloat(getComputedStyle(n).fontSize),nw:Math.round(r.width*10)/10,bw:b.offsetWidth,first:b.querySelector('.r')===e,seg:s?s.textContent:null,dots:/…/.test(b.innerText)}}"
+async def run(b):
+    er = []; H = DATA[CI("揚昇")]["layouts"][0]["holes"][0]; st, _ = state("揚昇", 0, 1); c = await ctx(b, 393, 852, "light", ll(H, H["tee"])); g = await openp(c, st, er); await g.click(".cad-add"); await g.wait_for_timeout(400); await g.locator(".cad-sheet .finbar .ok").click(); await g.wait_for_timeout(700)
+    h0 = await g.evaluate(HERO); p0 = await g.evaluate(PL); check("剛打完、還沒走：大字「1W 0 碼」，不是「…」，沒有「重新規劃」", h0 and h0["c"] == "1W" and h0["n"] == "0" and h0["px"] >= 28 and h0["first"] and not h0["dots"] and not p0["re"], (h0, p0)); await g.screenshot(path=O + "run0.png")
+    got = []; ws = set(); same = True
+    for i, f in enumerate([.004, .012, .02, .05, .1, .2, .3, .303, .306, .309, .45, .5]):
+        await at(c, g, ll(H, along(H, f)), 1300); x = await g.evaluate(HERO); got.append((x["n"], round(dy(H, along(H, f), H["tee"])), x["seg"])); ws.add((x["nw"], x["bw"])); same = same and {k: v for k, v in (await g.evaluate(PL)).items() if k in ("p", "steps", "ell")} == {k: p0[k] for k in ("p", "steps", "ell")}
+        if i == 6: await g.screenshot(path=O + "run1.png")
+    check("每一次定位都變（走 1 碼也變），和真的距離差 1 碼內；圖上的碼數一樣", all(abs(int(n) - d) <= 1 and (s is None or int(s.split()[0]) == int(n)) for n, d, s in got), got); check("數字寬度固定、框不會跳", len({w for w, _ in ws}) == 1 and len({w for _, w in ws}) == 1, ws); check("走路時規劃不自己變：黃線起點、每一桿、落點圈都一樣", same)
+    z = await g.evaluate("()=>{const b=document.querySelector('.cad-map>.hud.br'),r=b.querySelector('.rplan'),a=[...b.children];return {last:a[a.length-1]===r,h:r.getBoundingClientRect().height,bg:getComputedStyle(r).backgroundColor}}"); check("「重新規劃」在最下面、外框、44 高", z["last"] and z["h"] >= 44 and "0, 0, 0, 0" in z["bg"], z)
+    keep = {k: p0[k] for k in ("p", "steps", "ell")}; pick = lambda q: {k: q[k] for k in keep}
+    await g.evaluate("()=>{Object.defineProperty(document,'visibilityState',{value:'hidden',configurable:true});document.dispatchEvent(new Event('visibilitychange'))}"); await g.wait_for_timeout(500); await g.evaluate("()=>{delete document.visibilityState;document.dispatchEvent(new Event('visibilitychange'))}"); await g.wait_for_timeout(1500); check("切到背景再回來：規劃一樣", pick(await g.evaluate(PL)) == keep, await g.evaluate(PL))
+    await g.locator(".cad-here").click(); await g.wait_for_timeout(1500); check("按「定位」：規劃一樣（不是重新規劃）", pick(await g.evaluate(PL)) == keep, await g.evaluate(PL))
+    await g.locator(".cad-nb.nx").click(); await g.wait_for_timeout(500)
+    if await g.locator(".ask-no").count(): await g.locator(".ask-no").click(); await g.wait_for_timeout(500)
+    await g.locator(".cad-nb.pv").click(); await g.wait_for_timeout(1500); check("看下一洞再回來：規劃一樣", pick(await g.evaluate(PL)) == keep, await g.evaluate(PL)); await g.reload(); await g.wait_for_timeout(3000); x = await g.evaluate(HERO); check("重新載入：規劃一樣、大字接著算", pick(await g.evaluate(PL)) == keep and x and abs(int(x["n"]) - got[-1][1]) <= 1, (await g.evaluate(PL), x))
+    await g.click(".rplan"); await g.wait_for_timeout(600); q = await g.evaluate(PL); check("自己按「重新規劃」：從現在的位置重排", dy(H, q["p"], along(H, .5)) < 5 and not q["re"], q); await at(c, g, ll(H, along(H, .56)), 1500); r1 = await g.evaluate(PL); await g.reload(); await g.wait_for_timeout(3000); r2 = await g.evaluate(PL); check("重排之後再走、再重新載入：停在重排的那一份", pick(q) == pick(r1) == pick(r2), (q, r1, r2))
+    # 記果嶺：那一桿固定下來，回到清單
+    await at(c, g, ll(H, H["pin"])); await g.click(".cad-add"); await g.wait_for_timeout(400); await g.locator(".cad-sheet .lies button[data-l=G]").click(); await g.locator(".cad-sheet .finbar .ok").click(); await g.wait_for_timeout(900); t1 = await g.locator(".hud.br .r.done[data-n='1']").inner_text(); await at(c, g, ll(H, along(H, 1.06))); t2 = await g.locator(".hud.br .r.done[data-n='1']").inner_text(); full = dy(H, H["pin"], H["tee"]); check("記了「果嶺」：這一桿固定下來、再走也不變", await g.evaluate(HERO) is None and t1 == t2 and abs(int(t1.split()[-1]) - full) <= 1, (t1, t2, full)); check("沒有 JS 錯誤", not er, er[:3]); await c.close()
+# 臨時果嶺：12-25 南寶 B 區第 1、3 洞（開始推桿的位置離圖上的旗桿 80 碼）
+FL = "()=>{const M=document.querySelector('.cad-map>svg'),L=M.querySelector(':scope>line'),p=[+L.getAttribute('x1'),+L.getAttribute('y1')],t=M.querySelector('.cad-pptxt'),q=M.querySelector('polyline.cad-trk').getAttribute('points').trim().split(' ').map(z=>z.split(',').map(Number));return {flag:p,txt:t?t.textContent:'',pp:!!M.querySelector('.cad-pp'),end:q[q.length-1],last:[...document.querySelectorAll('.cad-map>.hud.br .r.done[data-n]')].map(e=>e.innerText.replace(/\\s+/g,' ')).pop()}}"
+async def temp(b):
+    er = []; R = json.load(open(R0 + "data/raw/caddie/2026-12-25_南寶.json", encoding="utf-8")); C = DATA[CI("南寶")]; day = (datetime.date.today() - datetime.timedelta(days=1)).isoformat()
+    for src in ("桿弟記的", "匯入的歷史"):
+        c = await ctx(b, 393, 852, "light", (25.03, 121.5)); g = await c.new_page(); g.on("pageerror", lambda e: er.append(str(e)[:300])); await g.goto(B + "about.html")
+        if src == "桿弟記的": R2 = dict(R, date=day); await g.evaluate("([k,r])=>{localStorage.clear();localStorage['mi-caddie-rounds']=JSON.stringify({[k]:r})}", [day + "|南寶", R2]); d = day
+        else: await g.evaluate("async()=>{localStorage.clear();localStorage['mi-hist']=JSON.stringify(LOCAL.fromFile(await (await fetch('author_data.json')).json()))}"); d = "2026-12-25"
+        for h in (1, 2, 3):
+            X = C["layouts"][2]["holes"][h - 1]; v = R["holes"][f"032542_{h}"]; await g.goto("about:blank"); await g.goto(B + f"caddie.html#open={d}|南寶||"); await g.wait_for_selector(".cad-map>svg"); await g.wait_for_timeout(1800)
+            for _ in range(h - 1): await g.locator(".cad-nb.nx").click(); await g.wait_for_timeout(500)
+            z = await g.evaluate(FL); q = v["pp"]; lat0, lon0, a, bb, cc, dd, e, f = X["ll"]; P = [a * (q["lon"] - lon0) + bb * (q["lat"] - lat0) + cc, dd * (q["lon"] - lon0) + e * (q["lat"] - lat0) + f]; away = dy(X, P, X["pin"]); await g.screenshot(path=O + f"temp{h}_{'a' if src[0] == '桿' else 'b'}.png")
+            if h == 2: check(f"{src} 第 2 洞：平常的果嶺，旗桿在圖上的位置", dy(X, z["flag"], X["pin"]) < 8, (z, away))
+            else: check(f"{src} 第 {h} 洞：旗桿在開始推桿的位置（離圖上 {away:.0f} 碼）、線量到那裡、不寫「推 {away:.0f} 碼」", away > 60 and dy(X, z["end"], P) < 4 and dy(X, z["flag"], P) < 12 and str(round(away)) + " 碼" not in z["txt"] and (z["txt"] == f"推 {v['steps']} 步" if src[0] == "桿" else True) and not z["pp"], (z, P, away))
+        await c.close()
+    check("沒有 JS 錯誤", not er, er[:3])
+# 打完一場之後：再打開桿弟＝四顆大鍵；那一場在過去比賽最上面、只能看、按修改才能改；同一座再按上場先問；紀錄一筆都不少
+async def over(b):
+    er = []; st, X = state("南寶", 1, 9, done=B9 + A9[:8], shots=3, nine=([2, 0], [1, 0])); c = await ctx(b, 393, 852, "light", where(X, .9)); g = await openp(c, st, er); H0 = "()=>JSON.parse(localStorage['mi-caddie-shots']).holes"; M = "()=>({home:!!document.querySelector('.cad-home'),m:document.querySelector('.cad-mode').dataset.m,add:(e=>e&&e.getClientRects().length?e.innerText.replace(/\\s+/g,''):'')(document.querySelector('.cad-add')),cam:!!document.querySelector('.cad-map .cad-cam'),fin:(e=>!!(e&&e.getClientRects().length))(document.querySelector('.cad-finb')),h:document.querySelector('.cad-hole .hn b').textContent})"
+    await g.goto(B + "index.html"); await g.wait_for_timeout(700); await g.goto(B + "caddie.html"); await g.wait_for_timeout(2500); z = await g.evaluate(M); check("還差一洞：離開再回來，還在上場那一洞", not z["home"] and z["m"] == "live" and z["h"] == "9", z)
+    await g.click(".cad-finb"); await g.wait_for_timeout(400)
+    for i, v in ((0, 3), (1, 2), (2, 4)):
+        x = g.locator(".cad-sheet .nums").nth(i).get_by_text(str(v), exact=True).first
+        if "on" not in (await x.get_attribute("class") or "").split(): await x.click(); await g.wait_for_timeout(150)
+    await g.locator(".cad-sheet .finbar .ok").click(); await g.wait_for_timeout(500); r0 = await g.evaluate(H0); check("18 洞都記好：跳「打完了」", "打完了" in (await g.locator(".ask-card").inner_text()).replace("\u200b", "") and len(r0) == 18); await g.click(".ask-no"); await g.wait_for_timeout(400); z = await g.evaluate(M); check("留在這裡：還是上場、可以改成績", z["m"] == "live" and "改成績" in z["add"], z)
+    await g.click(".cad-cam"); await g.wait_for_url("**/swing.html#cam=*"); await g.locator(".sw-camov .sw-cxl").wait_for(timeout=20000); await g.wait_for_timeout(500); await g.locator(".sw-camov .sw-cxl").click(); await g.wait_for_url("**/caddie.html"); await g.wait_for_timeout(2500); z = await g.evaluate(M); check("從相機返回：還是那一洞，不跳走", not z["home"] and z["m"] == "live" and z["h"] == "9", z)
+    await g.goto(B + "index.html"); await g.wait_for_timeout(700); await g.locator("#ptabs a", has_text="桿弟").click(); await g.wait_for_timeout(2500); z = await g.evaluate(M); t = (await g.locator(".cad-home").inner_text()).replace("\u200b", "") if z["home"] else ""; await g.screenshot(path=O + "over_home.png"); check("離開再打開桿弟：四顆大鍵，上場記錄不寫「回到」，下面沒有那一場的「換球場／刪除」", z["home"] and "回到" not in t and "今天 南寶" not in t, (z, t))
+    await g.click(".ch-live"); await g.wait_for_timeout(1500); t = (await g.locator(".ask-card").inner_text()).replace("\u200b", "") if await g.locator(".ask-card").count() else ""; await g.screenshot(path=O + "over_ask.png"); check("同一座再按「上場記錄」：先問", "今天的南寶打完了" in t and "看這一場" in t and "選別座" in t, t)
+    await g.click(".ask-ok"); await g.wait_for_timeout(3200); z = await g.evaluate(M); await g.screenshot(path=O + "over_view.png"); check("看這一場：過去的比賽，只能看（右上「修改」、沒有錄影、沒有記錄成績）", not z["home"] and z["m"] == "past" and z["add"] == "✎修改" and not z["cam"] and not z["fin"], z)
+    await g.click(".hud.br .r.done >> nth=0"); await g.wait_for_timeout(400); check("點一桿：先問要不要修改", "修改這一場" in (await g.locator(".ask-card").inner_text()).replace("\u200b", "")); await g.click(".ask-no"); await g.click(".cad-add"); await g.wait_for_timeout(500); z = await g.evaluate(M); check("按「修改」：可以改成績或改桿，沒有＋", "第" not in z["add"], z)
+    await g.locator(".cad-nb.nx").click() if await g.locator(".cad-nb.nx").is_enabled() else None; await g.wait_for_timeout(400); await g.get_by_text("改成績").first.click(); await g.wait_for_timeout(500); x = g.locator(".cad-sheet .nums").nth(1).get_by_text("3", exact=True).first; await x.click(); await g.wait_for_timeout(200); await g.locator(".cad-sheet .finbar .ok").click(); await g.wait_for_timeout(600); r1 = await g.evaluate(H0); df = [k for k in r1 if r1[k] != r0.get(k)]; check("改一洞的推桿：存在今天那一份、其他洞一個字都沒動、不再跳「打完了」", len(r1) == 18 and len(df) == 1 and r1[df[0]]["putts"] == 3 and not await g.locator(".ask-card").count(), (df, len(r1)))
+    await g.click(".cad-mode"); await g.wait_for_timeout(500); await g.click(".ch-past"); await g.wait_for_timeout(600); t = (await g.locator(".md-prow").first.inner_text()).replace("\u200b", ""); check("過去比賽：今天這一場排第一筆", "南寶" in t and f"{datetime.date.today().month}/{datetime.date.today().day}" in t, t); await g.locator(".md-prow").first.click(); await g.wait_for_timeout(3000); z = await g.evaluate(M); check("從過去比賽打開：一樣先只能看", z["m"] == "past" and z["add"] == "✎修改", z)
+    await g.goto(B + "index.html"); await g.wait_for_timeout(900); await g.locator(".rcard").first.get_by_text("桿弟 ›").click(); await g.wait_for_timeout(3000); z = await g.evaluate(M); check("從成績「桿弟 ›」打開：一樣先只能看", z["m"] == "past" and z["add"] == "✎修改", z)
+    # 同一天去打別座：新的一場，原本的一筆都不少
+    H1 = DATA[CI("揚昇")]["layouts"][0]["holes"][0]; await c.set_geolocation(dict(zip(("latitude", "longitude"), ll(H1, H1["tee"])), accuracy=5)); await g.goto("about:blank"); await g.goto(B + "caddie.html"); await g.wait_for_timeout(2500)
+    if not (await g.evaluate(M))["home"]: await g.click(".cad-mode"); await g.wait_for_timeout(400)
+    await g.click(".ch-live"); await g.wait_for_timeout(2000); z = await g.evaluate(M); check("到別座按「上場記錄」：直接上場", not z["home"] and z["m"] == "live" and "揚昇" in await g.locator(".cad-course").inner_text(), z); await g.click(".cad-add"); await g.wait_for_timeout(400); await g.locator(".cad-sheet .finbar .ok").click(); await g.wait_for_timeout(500); r2 = await g.evaluate(H0); check("新的一場照樣記；南寶 18 洞一筆都不少", all(r2.get(k) == r1[k] for k in r1) and len([k for k in r2 if k.startswith("揚昇")]) == 1, len(r2))
+    await g.goto(B + "index.html"); await g.wait_for_timeout(900); check("成績：揚昇進行中、南寶在打過的", "揚昇" in await g.locator(".td-card").first.inner_text() and "南寶" in await g.locator(".rcard").first.inner_text()); check("沒有 JS 錯誤", not er, er[:3]); await c.close()
 # 錄影來回：桿弟 → 相機 → 錄一段 → 返回 → 同一洞；縮圖、暫存區繞一圈也回得來；影片庫那一段有球場和洞號，使用者寫的備註不混在一起；存出去的檔也有
 CAM = ".sw-rec:not([disabled])"
 async def cam(b):
