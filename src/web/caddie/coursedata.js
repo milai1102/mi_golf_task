@@ -156,11 +156,18 @@ const CD = (() => {
   /* 桿弟猜球位：在球道裡，或離偏窄的球道（從球洞圖描的）放寬的碼數以內；在樹林裡不放寬 */
   const nearFw = (H, geo, q) => !((geo && geo.tree) || []).some(pl => inPoly(q, pl)) && ((geo && geo.fairway) || []).some(pl => FWS[pl.src] > 0 && edgeD(q, pl) * H.k <= FWS[pl.src]);
   if (typeof window === "undefined" || typeof indexedDB === "undefined") return { FWS, edgeD, nearFw, parse, toCaddie, holder, px, frameLL, aimLL, schLL, IDX };
-  let dbP = null; const db = () => dbP || (dbP = new Promise((ok, no) => { const q = indexedDB.open("mi-course", 1); q.onupgradeneeded = () => { const d = q.result; ["txt", "tile", "aer"].forEach(s => { if (!d.objectStoreNames.contains(s)) d.createObjectStore(s); }); }; q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); }).catch(e => { dbP = null; throw e; }));
-  const tx = (st, mode, fn) => db().then(d => new Promise((ok, no) => { const t = d.transaction(st, mode), s = t.objectStore(st); let r; const q = fn(s); if (q) q.onsuccess = () => { r = q.result; }; t.oncomplete = () => ok(r); t.onerror = () => no(t.error); t.onabort = () => no(t.error); }));
-  const get = (st, k) => tx(st, "readonly", s => s.get(k)).catch(() => null), put = (st, k, v) => tx(st, "readwrite", s => s.put(v, k)).catch(() => null), del = (st, k) => tx(st, "readwrite", s => s.delete(k)).catch(() => null);
+  /* 讀手機裡的存檔、上網抓都有時間上限（2026-12-25 上場：讀檔一直沒有回應，桿弟停在「讀取球場…」，只能把 App 滑掉）。沒回應的資料庫連線丟掉，下一次重開 */
+  const LIM = { db: 4000, txt: 1200, net: 9000, again: 2500 }, late = (p, ms, why) => new Promise((ok, no) => { const t = setTimeout(() => no(new Error(why)), ms); p.then(v => { clearTimeout(t); ok(v); }, e => { clearTimeout(t); no(e); }); });
+  let dbP = null, dbC = null; const dbDrop = () => { const d = dbC; dbP = dbC = null; try { if (d) d.close(); } catch (e) {} };
+  const db = () => dbP || (dbP = new Promise((ok, no) => { const q = indexedDB.open("mi-course", 1); q.onupgradeneeded = () => { const d = q.result; ["txt", "tile", "aer"].forEach(s => { if (!d.objectStoreNames.contains(s)) d.createObjectStore(s); }); }; q.onsuccess = () => { dbC = q.result; dbC.onclose = dbC.onversionchange = dbDrop; ok(dbC); }; q.onerror = () => no(q.error); }).catch(e => { dbP = null; throw e; }));
+  const tx = (st, mode, fn, ms) => late(db().then(d => new Promise((ok, no) => { const t = d.transaction(st, mode), s = t.objectStore(st); let r; const q = fn(s); if (q) q.onsuccess = () => { r = q.result; }; t.oncomplete = () => ok(r); t.onerror = () => no(t.error); t.onabort = () => no(t.error); })), ms || LIM.db, "dbslow").catch(e => { if (e && e.message === "dbslow") { dbDrop(); log("cmdb", { slow: st, mode }); } throw e; });
+  /* 離開這一頁就放掉資料庫：被瀏覽器凍起來的上一頁不能鎖住下一頁 */
+  addEventListener("pagehide", dbDrop);
+  const get = (st, k, ms) => tx(st, "readonly", s => s.get(k), ms).catch(() => null), put = (st, k, v) => tx(st, "readwrite", s => s.put(v, k)).catch(() => null), del = (st, k) => tx(st, "readwrite", s => s.delete(k)).catch(() => null);
   const log = (ev, o) => { try { if (typeof clog === "function") clog(ev, o); } catch (e) {} };
 
+  /* 還沒讀到球場時暫時的圖框（整座球場一個） */
+  const holdLL = short => { const x = BY[short], fr = x && courseFrame(x.bb, x.c); return fr ? fr.ll : null; };
   let SEC = null; const done = {}, busy = {};
   const apply = (short, M) => {
     const C = SEC && SEC.data.find(c => c.short === short); if (!C) return;
@@ -170,18 +177,30 @@ const CD = (() => {
     Object.keys(geo).forEach(cid => { REPORT.geo[cid] = geo[cid]; });
     done[short] = 1; window.dispatchEvent(new CustomEvent("cd-loaded", { detail: short }));
   };
-  /* 一座球場的檔（桿弟和成績頁「開球」共用同一份快取）：手機裡有、而且和網站上的是同一版就直接用；不同版或沒有就從網站抓，抓不到（沒網路）先用手機裡舊的。回傳 { txt, how, err }，都沒有時 txt 是 null */
-  const text = async short => {
-    const ix = BY[short]; if (!ix) return { txt: null }; const c = await get("txt", short); if (c && c.hs === ix.hs) return { txt: c.txt, how: "cache" };
-    try { const r = await fetch(BASE + encodeURIComponent(short) + ".txt", { cache: "no-cache" }); if (!r.ok) throw new Error("HTTP " + r.status); const txt = await r.text(); put("txt", short, { hs: ix.hs, txt, t: Date.now() }); return { txt, how: "net" }; }
+  /* 上網抓：LIM.net 沒抓完就放棄；第一次可以用瀏覽器快取裡的同一版（網址帶內容的雜湊），之後一定重抓 */
+  const nets = new Set(), net = async (short, hs, n) => {
+    const ac = new AbortController(), o = { t: Date.now(), ac }; nets.add(o);
+    try { return await late((async () => { const r = await fetch(BASE + encodeURIComponent(short) + ".txt?v=" + hs, { cache: n ? "reload" : "default", signal: ac.signal }); if (!r.ok) throw new Error("HTTP " + r.status); return r.text(); })(), LIM.net, "netslow"); }
+    catch (e) { ac.abort(); throw e; } finally { nets.delete(o); }
+  };
+  /* 一座球場的檔（桿弟和成績頁「開球」共用同一份快取）：手機裡有、而且和網站上的是同一版就直接用；不同版、沒有、或手機的存檔 LIM.txt 內沒有回應就從網站抓，抓不到（沒網路）先用手機裡舊的。回傳 { txt, how, err }，都沒有時 txt 是 null */
+  const tries = {}, text = async short => {
+    const ix = BY[short]; if (!ix) return { txt: null }; const n = tries[short] || 0; tries[short] = n + 1;
+    const c = await get("txt", short, n ? LIM.db : LIM.txt); if (c && c.hs === ix.hs) return { txt: c.txt, how: "cache" };
+    try { const txt = await net(short, ix.hs, n); put("txt", short, { hs: ix.hs, txt, t: Date.now() }); return { txt, how: "net" }; }
     catch (e) { return { txt: c ? c.txt : null, how: "stale", err: String(e && e.message || e) }; }
   };
+  /* 沒讀到就一直再試（畫面看得到時）；回到畫面、網路恢復時，卡住的那一次馬上放掉重抓 */
+  const want = new Set(); let againT = 0;
+  const again = () => { clearTimeout(againT); againT = setTimeout(() => { if (document.visibilityState === "hidden") return; want.forEach(s => load(s)); }, LIM.again); };
+  const wake = () => { if (document.visibilityState === "hidden" || !want.size) return; nets.forEach(o => { if (Date.now() - o.t > 2000) o.ac.abort(); }); want.forEach(s => load(s)); };
+  document.addEventListener("visibilitychange", wake); addEventListener("pageshow", wake); addEventListener("online", wake);
   const load = short => {
     if (done[short]) return Promise.resolve(true); if (busy[short]) return busy[short];
-    const ix = BY[short]; if (!ix) return Promise.resolve(false);
+    const ix = BY[short]; if (!ix) return Promise.resolve(false); want.add(short);
     return (busy[short] = (async () => {
-      const t0 = Date.now(), { txt, how, err } = await text(short); if (err) log("cmload", { s: short, err, have: !!txt }); if (!txt) return false;
-      try { apply(short, parse(txt)); log("cmload", { s: short, how, ms: Date.now() - t0 }); return true; } catch (e) { log("cmload", { s: short, err: "parse " + (e && e.message) }); return false; }
+      const t0 = Date.now(), { txt, how, err } = await text(short); if (err) log("cmload", { s: short, err, have: !!txt, n: tries[short], ms: Date.now() - t0 }); if (!txt) { again(); return false; }
+      try { apply(short, parse(txt)); want.delete(short); log("cmload", { s: short, how, n: tries[short], ms: Date.now() - t0 }); return true; } catch (e) { want.delete(short); log("cmload", { s: short, err: "parse " + (e && e.message) }); return false; }
     })().finally(() => { delete busy[short]; }));
   };
   /* 人在哪一座球場附近（4 公里內）就先讀那一座：GPS 才對得到洞 */
@@ -200,7 +219,7 @@ const CD = (() => {
   const TWN = (lat, lon) => lat > 21.7 && lat < 26.5 && lon > 118 && lon < 122.3, ZS = [16, 17, 18, 19], KB = 20, CONC = 4;
   const turl = (z, x, y) => `https://wmts.nlsc.gov.tw/wmts/PHOTO2/default/GoogleMapsCompatible/${z}/${y}/${x}`;
   const AER = {}, KEYS = new Map(); let aerReady = null;
-  const aerInit = () => aerReady || (aerReady = db().then(d => new Promise(ok => { const out = {}; try { const t = d.transaction("aer", "readonly"), s = t.objectStore("aer"), q = s.openCursor(); q.onsuccess = () => { const c = q.result; if (c) { out[c.key] = c.value; c.continue(); } else ok(out); }; q.onerror = () => ok(out); } catch (e) { ok(out); } })).then(o => { Object.assign(AER, o); Object.values(o).forEach(r => (r.keys || []).forEach(k => KEYS.set(k, (KEYS.get(k) || 0) + 1))); }).catch(() => {}));
+  const aerInit = () => aerReady || (aerReady = late(db().then(d => new Promise(ok => { const out = {}; try { const t = d.transaction("aer", "readonly"), s = t.objectStore("aer"), q = s.openCursor(); q.onsuccess = () => { const c = q.result; if (c) { out[c.key] = c.value; c.continue(); } else ok(out); }; q.onerror = () => ok(out); } catch (e) { ok(out); } })), LIM.db, "dbslow").then(o => { Object.assign(AER, o); Object.values(o).forEach(r => (r.keys || []).forEach(k => KEYS.set(k, (KEYS.get(k) || 0) + 1))); }).catch(() => { aerReady = null; dbDrop(); }));
   /* 要哪些圖磚：球場範圍＋每一洞的發球台、旗桿、輪廓（向外 60 公尺），16 到 19 級 */
   const tilesOf = short => {
     const C = SEC && SEC.data.find(c => c.short === short), x = BY[short]; if (!C || !x || !x.c) return [];
@@ -253,7 +272,7 @@ const CD = (() => {
   };
   /* 沒有位置的洞：右下角畫一條直的示意球道（發球台 → 旗桿，碼數照計分卡），不是真的方向 */
   const schem = H => { const d = h("div", "cd-schem"), sv = el("svg", { viewBox: "0 0 150 30", width: 150, height: 30 }, d); el("line", { x1: 12, y1: 15, x2: 132, y2: 15, stroke: "currentColor", "stroke-width": 6, "stroke-opacity": 0.25, "stroke-linecap": "round" }, sv); el("line", { x1: 12, y1: 15, x2: 132, y2: 15, stroke: "currentColor", "stroke-width": 1.4, "stroke-dasharray": "4 4" }, sv); el("circle", { cx: 12, cy: 15, r: 4, fill: "#fff", stroke: "#111", "stroke-width": 1.2 }, sv); el("line", { x1: 134, y1: 22, x2: 134, y2: 4, stroke: "currentColor", "stroke-width": 1.6 }, sv); el("polygon", { points: "134,4 146,8 134,12", fill: "#ff2d2d" }, sv); h("div", "cd-schem-t", d, `示意・Par ${H.par}${H.yd ? "・" + H.yd + " 碼" : ""}`); return d; };
-  return { FWS, edgeD, nearFw, schem, parse, toCaddie, holder, px, frameLL, aimLL, schLL, IDX, BY, text, load, near, pending, inCourse, match, level, boot, aerStart, aerStop, aerRun: RUN, aerOK, aerInfo, aerGet, aerDel, hasAer, tileHref, zoomOf, tilesOf, loaded: s => !!done[s] };
+  return { FWS, edgeD, nearFw, schem, parse, toCaddie, holder, px, frameLL, aimLL, schLL, IDX, BY, holdLL, text, load, near, pending, inCourse, match, level, boot, aerStart, aerStop, aerRun: RUN, aerOK, aerInfo, aerGet, aerDel, hasAer, tileHref, zoomOf, tilesOf, loaded: s => !!done[s] };
 })();
 if (typeof DRAW !== "undefined" && DRAW.caddie && CD.IDX.length) { const _cad = DRAW.caddie; DRAW.caddie = (sec, host) => { CD.boot(sec); _cad(sec, host); }; }
 if (typeof module !== "undefined") module.exports = CD;
