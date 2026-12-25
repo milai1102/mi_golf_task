@@ -86,7 +86,7 @@ async def main():
         check("過去的比賽只能看：右上角是「修改」、沒有記錄成績、沒有刪除", "修改" in await pg.inner_text(".cad-add") and not await pg.locator(".cad-finb").is_visible() and not await pg.locator(".cad-here").is_visible())
         await pg.screenshot(path=O + "5past.png")
         await pg.click(".cad-card"); await pg.wait_for_timeout(300); hd = await pg.inner_text(".cad-sheet"); await pg.screenshot(path=O + "6round.png")
-        check("過去那天的成績表", "的正式紀錄" in hd, hd.replace("\n", " ")[:120]); await pg.click(".cad-sheet .hd .x")
+        check("過去那天的成績表", "1 洞" in hd and "照打的順序" in hd, hd.replace("\n", " ")[:120]); await pg.click(".cad-sheet .hd .x")
         # 匯出
         await pg.evaluate("()=>navigator.clipboard&&0")
         pk = await pg.evaluate("()=>{const o=JSON.parse(localStorage.getItem('mi-caddie-post'));return Object.keys(o)}")
