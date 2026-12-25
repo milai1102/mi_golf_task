@@ -1,7 +1,7 @@
 /* 資料與備份（使用者 2026-12-16）：把這台裝置上存的設定和紀錄（localStorage 的 mi-* 鍵）匯出成一個 JSON 檔、從檔案放回來，並定期提醒備份。
    影片（IndexedDB mi-swing-lib）、除錯紀錄（mi-swing-log）、錄影保險（mi-swing-rec）不包：太大，影片存到相簿就是它的備份。
    給別的程式呼叫：MIBK.export({ reason }) 要跟在一次點按後面（iPhone 的分享選單）；MIBK.card(host) 畫「資料與備份」卡片；
-   MIBK.askOnce(id) 同一個 id 只回 true 一次（桿弟記完最後一洞問一次）；新的紀錄類的鍵要合併而不是覆蓋，在 MIBK.mergers 登記 (手機的字串, 檔案的字串) => 合併後的字串。 */
+   新的紀錄類的鍵要合併而不是覆蓋，在 MIBK.mergers 登記 (手機的字串, 檔案的字串) => 合併後的字串。 */
 const MIBK = (() => {
   const APP = "mi-golf-backup", FMT = 1, LAST = "mi-backup-last", STATE = "mi-backup-state", DAY = 86400000;
   /* 不包的鍵：只對今天有效的狀態、這台裝置自己的暫存、除錯用的；其他 mi-* 一律包（之後新加的設定自動帶到） */
@@ -86,7 +86,6 @@ const MIBK = (() => {
     Object.keys(K).forEach(k => { if (ROUNDS.includes(k)) return; const cur = get(k), mg = MIBK.mergers[k]; plan[k] = cur != null && mg ? mg(cur, K[k]) : K[k]; });
     let bad = 0; Object.keys(plan).forEach(k => { if (plan[k] == null) return; if (!put(k, plan[k])) bad++; });
     const st = state(); if (!st.first) st.first = now(); setState(st); return { n: Object.keys(plan).length, bad }; };
-  const askOnce = id => { const A = J(get("mi-backup-ask")) || {}; if (A[id]) return false; A[id] = now(); const ks = Object.keys(A).sort((a, b) => A[a] - A[b]); while (ks.length > 30) delete A[ks.shift()]; put("mi-backup-ask", JSON.stringify(A)); return true; };
   const card = host => { const box = h("div", "bk-box", host); box.id = "backup"; h("h3", "bk-h", box, "資料與備份"); const row = h("div", "bk-row", box), bE = h("button", "bk-b go", row, "匯出備份"), bI = h("button", "bk-b", row, "匯入備份"), last = h("div", "bk-last", box), msg = MSG(h("div", "bk-msg", box)); bE.type = bI.type = "button";
     const fin = h("input", "", box); fin.type = "file"; fin.accept = ".json,application/json"; fin.hidden = true;
     const paintLast = () => { const t = lastT(); last.textContent = t ? "上次備份：" + md(t) : "還沒備份過"; }; paintLast();
@@ -103,6 +102,6 @@ const MIBK = (() => {
     b.addEventListener("click", () => { const st = state(); st.snooze = now(); setState(st); hideNag(); }); };
   const NAG_PAGES = ["index.html", "data.html", "courses.html", "about.html"];
   if (typeof REPORT !== "undefined" && NAG_PAGES.includes(REPORT.page)) { const go = () => { if (document.querySelector(".ask-bg") || document.hidden) { setTimeout(go, 1000); return; } try { nag(); } catch (e) {} }; setTimeout(go, 1200); }
-  return { export: doExport, card, check, apply, askOnce, mergers, nag, nagDue, SKIP, keys };
+  return { export: doExport, card, check, apply, mergers, nag, nagDue, SKIP, keys };
 })();
 window.MIBK = MIBK;

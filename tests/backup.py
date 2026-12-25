@@ -2,7 +2,7 @@
 # ①匯出：關於頁「匯出備份」得到一個 JSON 檔，包了該包的鍵、沒包不該包的；記下上次備份；②清空後匯入：每一個鍵都和原本一樣；
 # ③合併：手機上有第 3 場、檔案有第 1、2 場 → 三場都在；同一場兩邊都有，新的為準；④壞檔、別的檔：寫原因、什麼都不動；
 # ⑤提醒：超過 7 天而且有新紀錄才在成績、關於頁跳；「之後再說」隔 3 天；備份後沒有新紀錄不跳；桿弟頁不跳；
-# ⑥桿弟：記完這一場最後一洞的成績問一次「備份今天的紀錄？」，其他洞、預覽不問。
+# ⑥桿弟：記完一場不問備份（使用者 2026-12-25；打完的卡片在 tests/roundend.py）。
 # 用法：BK_URL=http://127.0.0.1:PORT/reports tests/backup.py [dark|light] [寬度]　截圖在 /tmp/golf_tests/bk_*
 import asyncio, json, sys, os, datetime
 from playwright.async_api import async_playwright
@@ -132,7 +132,7 @@ async def main():
             if not r or r.status != 200: continue
             await pg.evaluate(SETLS, {**SEED, "mi-backup-last": iso(20), "mi-backup-state": st(sig="old"), "mi-caddie-mode": json.dumps({"day": TODAY.isoformat(), "mode": "live", "d": TODAY.isoformat(), "man": True})}); await pg.reload(); await pg.wait_for_timeout(2500)
             check(f"提醒：{pgn} 不跳", not await pg.evaluate(NAG))
-        # ⑥ 桿弟：記完最後一洞問一次（補登昨天；補登今天會當成規劃）
+        # ⑥ 桿弟：記完最後一洞不問備份（補登昨天；補登今天會當成規劃）
         await pg.goto(BASE + "/caddie.html"); await pg.wait_for_timeout(300)
         info = await pg.evaluate("()=>{const s=REPORT.sections.find(x=>x.kind==='caddie');const ci=s.data.findIndex(C=>C.short==='楊梅');const C=s.data[ci];return [ci,C.layouts[0].holes.length,C.layouts.length]}")
         ci, nh, nl = info
@@ -146,12 +146,7 @@ async def main():
             return await pg.evaluate("()=>[...document.querySelectorAll('.ask-card')].some(e=>/備份(今天|這一場)的紀錄/.test(e.textContent.replace(/\\u200b/g,'')))")
         print("   楊梅", nh, "洞，區數", nl)
         check("桿弟：記完第 1 洞不問", not await score(0, "post"))
-        asked = await score(nh - 1, "post"); await pg.screenshot(path=O + "05caddie_ask.png")
-        check(f"桿弟補登：記完最後一洞（第 {nh} 洞）問要不要備份", asked)
-        if asked:
-            async with pg.expect_download() as dl: await pg.locator(".ask-ok").click()
-            F2 = json.loads(open(await (await dl.value).path(), encoding="utf-8").read())
-            check("桿弟：按「備份」存出檔案（reason＝caddie）", F2.get("reason") == "caddie" and "mi-caddie-post" in F2["keys"], F2.get("reason"))
+        check(f"桿弟補登：記完最後一洞（第 {nh} 洞）也不問備份", not await score(nh - 1, "post"))
         await pg.evaluate("()=>localStorage.clear()"); await pg.goto(BASE + "/index.html"); await pg.goto(BASE + "/caddie.html"); await pg.wait_for_timeout(1500)
         check("桿弟規劃：沒有「記錄成績」，不會問備份（2026-12-22）", not await pg.locator(".cad-finb").is_visible())
         check("沒有 JS 錯誤", not errs, errs[:5])
