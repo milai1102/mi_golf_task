@@ -137,6 +137,7 @@ python3 tests/s10.py                                       # 跑單一個測試
 ## 軌跡（`tests/traj_node.js`、`tests/swing_traj.py`）
 
 - `node tests/traj_indoor_node.js`：室內切球的合成測試，不用影片、約 1 秒（2026-12-22）：有手機仰角時天花板、草皮墊的邊不影響地平線；球離開的那一格不被起桿時移走的桿頭騙；球碰到牆彈回來之後的點不用。
+- `node tests/avpause_node.js`：暫停再繼續的錄影，重排時丟掉聲音多出來的無聲封包（`ball.js` 的 `SWING.pauseGaps`、`defragPlan`，2026-12-25），合成、不到 1 秒；給一個分段的錄影就印出丟了哪幾個封包、寫出重排後的檔。改重排要跑，另外要確認沒有暫停的檔逐位元不變。
 - `node tests/firstswing_node.js`：先揮兩下再打、上桿短的全揮桿、剛按錄影就打、暫停過的錄影一段一段找、擊球聲（2026-12-25），約 1 秒：姿勢用球場 7 段開頭的數字（`fixtures/compact_1225.json`，沒有影像），聲音和取捨用合成的。改了 `core.js` 的找揮桿、`hitchk.js` 的 `SWING.sndLevel`／`SWING.hitPost` 要跑。
 - `node tests/traj_land_node.js`：地平線和落點（`TJ.turf`、`TJ.gap`、`TJ.land`）的合成測試，不用影片、約 2 秒（2026-12-25）：平的球道地平線用球道盡頭、落點不動；高台三桿洞落點挪到果嶺、多幾碼；被近處的草擋住、在樹影裡的不挪。
 - `node tests/traj_steady_node.js`：手持、被震到的畫格先扶正，合成測試、不用影片、約 2 秒（2026-12-24）：沒動的一個位元都不碰；動了的搬回原位；震動的腳架認得出來；第二段的畫格接著用同一個基準。改了 `traj_phys.js` 的 `TJ.shake`、`TJ.unshake`、`TJ.steadyAll` 要跑。
