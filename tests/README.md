@@ -135,6 +135,7 @@ python3 tests/s10.py                                       # 跑單一個測試
 ## 軌跡（`tests/traj_node.js`、`tests/swing_traj.py`）
 
 - `node tests/traj_indoor_node.js`：室內切球的合成測試，不用影片、約 1 秒（2026-12-22）：有手機仰角時天花板、草皮墊的邊不影響地平線；球離開的那一格不被起桿時移走的桿頭騙；球碰到牆彈回來之後的點不用。
+- `node tests/firstswing_node.js`：先揮兩下再打、上桿短的全揮桿、剛按錄影就打、暫停過的錄影一段一段找、擊球聲（2026-12-25），約 1 秒：姿勢用球場 7 段開頭的數字（`fixtures/compact_1225.json`，沒有影像），聲音和取捨用合成的。改了 `core.js` 的找揮桿、`hitchk.js` 的 `SWING.sndLevel`／`SWING.hitPost` 要跑。
 - `node tests/traj_steady_node.js`：手持、被震到的畫格先扶正，合成測試、不用影片、約 2 秒（2026-12-24）：沒動的一個位元都不碰；動了的搬回原位；震動的腳架認得出來；第二段的畫格接著用同一個基準。改了 `traj_phys.js` 的 `TJ.shake`、`TJ.unshake`、`TJ.steadyAll` 要跑。
 - `node tests/traj_curve_node.js`：彎的球的合成測試，不用影片、約 3 秒（2026-12-23）：左右曲的側旋、初速配得回來；直球和只看到幾格的不能憑雜訊長出側旋；人在畫面中間轉身不能當成鏡頭在動、真的晃（移動＋轉）要量得到；球的直徑量得準。改了 `traj_phys.js` 要跑。
 - `node tests/traj_spot_node.js`：「沿曲線再往後追」找球的那一步（`TJ.spot`）的合成測試，不用影片、不到 1 秒（2026-12-24）：亮的、暗的小球找得到、差半個像素以內；只有雜訊、只有這一格才有的一條線、一大片變亮、一直都在的亮點、貼著畫面邊都不算；同樣的輸入每次一樣。整段的效果要用 `scripts/traj/study/run_set.sh` 整組跑、`cmp.py` 逐桿比。

@@ -65,7 +65,7 @@ async def main():
         check("看得到往下掉的球：線接著算到落地（算的那一段一路往下、時間往後）（只看到往上的改用球飛行模型，配不好就不補，見實拍測試）", bt["land"]["down"] >= 5 and bt["land"]["est"] > 0 and bt["land"]["mono"] and bt["land"]["t"], (bt["land"], bt["upOnlyEst"]))
         check("沒有球、橫著跑的東西、人佔滿畫面：不畫", bt["none"] is None and bt["car"] is None and bt["close"] is None, (bt["none"], bt["car"], bt["close"]))
         for name, parts, want in CASES:
-            r = await pg.evaluate("([s])=>{const D=SWING.detect(s, s[s.length-1].t+0.5);return {n:D.swings.length,k:D.swings.map(x=>x.keys),t:D.swings.map(x=>[x.t0,x.t1]),rej:D.rejected}}", [series(parts)])
+            r = await pg.evaluate("([s])=>{const D=SWING.detect(s, s[s.length-1].t+0.5);D.swings=D.swings.filter(x=>!x.weak);/* weak＝剛開始錄就舉高、沒有站姿，要有擊球聲或球走掉才算（hitPost），這裡沒有畫面 */return {n:D.swings.length,k:D.swings.map(x=>x.keys),t:D.swings.map(x=>[x.t0,x.t1]),rej:D.rejected}}", [series(parts)])
             check(f"合成曲線：{name} → {want} 桿", r["n"] == want, r)
             if want == 1 and name.startswith("一次"):
                 k = r["k"][0]; check("　關鍵時間點的順序：站姿 < 起桿 < 頂點 < 擊球 < 收桿", k["addr"] < k["take"] < k["top"] < k["hit"] < k["fin"], k)
