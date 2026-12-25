@@ -4,7 +4,7 @@
     {"src": "demo/promo_1.mp4", "poster": "demo/promo_1.jpg", "title": "免費還開源的高爾夫 App", "len": "1 分 25 秒", "group": "介紹影片"},
     {"src": "demo/promo_2.mp4", "poster": "demo/promo_2.jpg", "title": "打完 18 洞，壞在哪裡？", "len": "1 分 21 秒", "group": "介紹影片"},
     {"src": "demo/guide_1.mp4", "poster": "demo/guide_1.jpg", "title": "打一場球這樣用", "len": "2 分 38 秒", "group": "使用說明"},
-    {"src": "demo/guide_2.mp4", "poster": "demo/guide_2.jpg", "title": "從出發前到打完 18 洞", "len": "2 分 4 秒", "group": "使用說明"}
+    {"src": "demo/guide_2.mp4", "poster": "demo/guide_2.jpg", "title": "從出發到打完", "len": "2 分 4 秒", "group": "使用說明"}
   ],
   "app_name": "MI Golf Lab",
   "clubs": {"driver": "一號木桿", "fairway": "鐵木桿", "chip": "A杆", "sand": "54度"},
