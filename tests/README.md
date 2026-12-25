@@ -51,6 +51,7 @@ python3 tests/s10.py                                       # 跑單一個測試
 | 作者手機的備份檔彙整進來（`scripts/ingest_backup.py`：每一洞新的為準、衝突留伺服器的、dry-run 不寫、真的跑完問題：無＋兩份匯出；在 repo 的暫存複本裡跑） | `python3 tests/ingest_backup.py`（約 30 秒） |
 | 桿弟：長草、樹林出發（樹林、離球道很遠的長草不用長桿硬幹、推回球道寫在右下、面板預選推回的桿、球道照舊、沒有紀錄時長草長桿打折） | `CAD_URL=http://127.0.0.1:埠/reports/caddie.html punch.py dark 393`、`… light 360` |
 | 桿弟：定位停住、同一頁跑好幾份、兩個分頁（看門狗補位置重開 watch、舊定位按＋用單次定位、寬度改變重畫只剩一個 watch、兩個分頁各自記的都在、記成績自己補估計的桿、已經記壞的紀錄打開時修好） | `CAD_URL=http://127.0.0.1:埠/reports/caddie.html gpsfreeze.py light 393`、`… dark 360`（約 2 分鐘；有 `~/golf_private/` 的 12/18 資料就用真的點） |
+| 桿弟：讀球場檔沒有回應（手機的存檔、網路各自卡住，切出去再回來，卡住時記的桿和果嶺、以前記歪的果嶺自己修好） | `CAD_URL=http://127.0.0.1:埠/reports/caddie.html courseload.py`（約 1 分鐘） |
 | 桿弟：一條路＋不等 GPS（成績、影片、關於頁有權限就預先定位、切背景停；桿弟用存著的位置先畫；＋不等定位：「定位中」→ 新定位填上／20 秒用最後一個；重開 App 回到上次那一頁；影片頁開相機時停；以前貼進來的按鍵點照樣讀得到） | `CAD_URL=http://127.0.0.1:埠/reports/caddie.html gpswait.py light 393`、`… dark 360`（約 1.5 分鐘） |
 | 桿弟：果嶺前緣、後緣（遠的只寫旗桿、打得到果嶺改寫前後、越走越近、果嶺上不寫） | `greenfb.py dark 393`、`greenfb.py light 360` |
 | 桿弟：整場重演（12/1 楊梅 18 洞真實 GPS 與球桿，照「打完按＋→坐車→重新規劃→走到球邊再規劃→記成績」做，最後匯出匯入逐洞比對，約 10 分鐘，先告訴使用者） | `fullround.py dark 393`、`fullround.py light 360` |
