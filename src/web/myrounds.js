@@ -126,5 +126,5 @@ const MYR = (() => {
     return G.filter(g => g.every(ok)).length >= Math.min(2, G.length); };
   const ready = (date, short) => { const cc = CC(); if (!cc) return false; sync(); const R = (J(AK, {}) || {})[date + "|" + short]; return !!R && complete(cc, holeIdx(cc), R); };
   const save = (date, short) => { if (!ready(date, short)) return false; const o = savedAll(); o[date + "|" + short] = new Date().toISOString(); try { localStorage.setItem(VK2, JSON.stringify(o)); } catch (e) {} return true; };
-  return { sync, rowsAll, bare, rowsOf, edOf, save, saved, ready, build, toRaw, stores, holeIdx, has, AK };
+  return { TEMPG, sync, rowsAll, bare, rowsOf, edOf, save, saved, ready, build, toRaw, stores, holeIdx, has, AK };
 })();

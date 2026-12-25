@@ -36,7 +36,7 @@ const REOPEN = (() => {
         if (x.lie) o.l = x.lie; if (x.pen) o.pen = x.pen; if (x.ins) o.ins = 1; if (x.auto) o.auto = 1; if (x.est) o.est = 1;
         return o; });
       s.forEach((o, i) => { const n = s[i + 1]; if (n && HZP[n.l]) { o.hz = n.l; o.pen = n.pen || HZP[n.l]; delete n.l; delete n.pen; } });
-      const hv = { s, pen: 0, putts: v.putts != null ? v.putts : null, on: v.on != null ? v.on : null, steps: v.steps != null ? v.steps : null }; if (v.st) hv.st = v.st; if (v.ed) hv.ed = v.ed; if (v.pp && v.pp.lat != null && ll) { hv.pp = { p: llToPx(ll, v.pp.lat, v.pp.lon), f: [v.pp.lat, v.pp.lon, 5, 1], t: v.pp.t || 0 }; hv.pp.fr = frSig(ll); if (v.pp.est) hv.pp.est = 1; }
+      const hv = { s, pen: 0, putts: v.putts != null ? v.putts : null, on: v.on != null ? v.on : null, steps: v.steps != null ? v.steps : null }; if (v.st) hv.st = v.st; if (v.tp && v.tp.lat != null) hv.tp = [v.tp.lat, v.tp.lon]; if (v.ed) hv.ed = v.ed; if (v.pp && v.pp.lat != null && ll) { hv.pp = { p: llToPx(ll, v.pp.lat, v.pp.lon), f: [v.pp.lat, v.pp.lon, 5, 1], t: v.pp.t || 0 }; hv.pp.fr = frSig(ll); if (v.pp.est) hv.pp.est = 1; }
       out[`${short}|${j}|${h}`] = hv; });
     return { holes: out, miss }; };
 
@@ -59,7 +59,7 @@ const REOPEN = (() => {
       if (j < 0 && E.layouts.length === 1) j = 0; if (j < 0) { miss++; return; }
       const G = gps.find(g => g.n === seq), ll = G && ccHole(G.cid, G.h), s = [], rw = (R.s || []).filter(z => z[0] === seq && z[3] !== "PUTT").sort((a, b) => a[1] - b[1]);
       if (G && ll) G.shots.forEach((x, i) => { const [club, , sx, sy, , , , , , haz] = x; if (sx == null) return; const q = pxToLl(ll, sx, sy), o = { c: club || null, t: base + (seq * 12 + i) * 60000, p: [0, 0], f: [r6(q[0]), r6(q[1]), 5, 1] }; if (rw.length === G.shots.length && rw[i][7] != null) { o.dy = rw[i][7]; o.tp = rw[i][8]; } if (HZ[haz]) { o.hz = HZ[haz]; o.pen = HZP[o.hz]; } s.push(o); });
-      out[`${short}|${j}|${h}`] = { s, pen: 0, putts, on: stg != null ? stg : strokes - (putts || 0), steps: steps != null ? steps : null }; });
+      const hv = { s, pen: 0, putts, on: stg != null ? stg : strokes - (putts || 0), steps: steps != null ? steps : null }; /* 這一天的旗桿不在圖上的位置（臨時果嶺）：匯入的場次把那一天的旗桿寫在 pin */ if (G && ll && Array.isArray(G.pin)) { const q = pxToLl(ll, G.pin[0], G.pin[1]); hv.tp = [r6(q[0]), r6(q[1])]; } out[`${short}|${j}|${h}`] = hv; });
     return { holes: out, miss }; };
 
   /* 這一場該用哪一份：和 local.js allRounds 一樣，桿弟存的（mi-caddie-rounds）比匯入的（mi-hist）新才用它 */
