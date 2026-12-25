@@ -127,7 +127,7 @@ const CD = (() => {
         else { k = +Math.max(0.3, distM(t.coords[0], p.coords[0]) / YD / 540).toFixed(4); ll = aimLL(t.coords[0], p.coords[0], k); }
         const P = q => px(ll, q[0], q[1]);
         H = { h: Hm.n, par: Hm.par || 4, yd: tyd || card, k, ll, tee: rnd(P(t.coords[0])), pin: rnd(P(p.coords[0])), pll: p.coords[0].slice(), cm: fr ? 1 : 2 };
-        H.path = r ? r.coords.map(q => rnd(P(q))) : [H.tee.slice(), H.pin.slice()];
+        H.path = r ? r.coords.map(q => rnd(P(q))) : [H.tee.slice(), H.pin.slice()]; H.tees = all("tee").map(q => rnd(P(q.coords[0]))); /* 每一種發球台 */
         if (todo.some(x => /發球台是猜的/.test(x))) H.tee_guess = 1;
         /* 樹林、球道帶著來源 src（成績頁「開球」只相信描過的球道，roundmap.js）；樹林：dens（0–1，多密）跟著多邊形走（畫圖用，沒有＝預設）；同時包住發球台和旗桿的「樹林」一定是錯的（例如描的時候洞不見了、整張圖都是樹林，2026-12-18 揚昇 4、8 洞），不用 */
         ["outline", "fairway", "green", "sand", "water", "tree"].forEach(kd => all(kd).forEach(it => { if (it.coords.length < 3) return; const pl = it.coords.map(q => rnd(P(q))); if (kd === "tree") { if (inPoly(H.tee, pl) && inPoly(H.pin, pl)) { H.badTree = (H.badTree || 0) + 1; return; } const dn = parseFloat(it.attrs.dens); if (dn >= 0 && dn <= 1) pl.dens = dn; } if ((kd === "tree" || kd === "fairway") && it.src) pl.src = it.src; (g[kd] = g[kd] || []).push(pl); }));
