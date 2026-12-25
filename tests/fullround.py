@@ -39,7 +39,7 @@ async def main():
         geo = lambda q: ctx.set_geolocation({"latitude": q[0], "longitude": q[1], "accuracy": 5})
         tl = lambda: pg.evaluate("()=>{const e=document.querySelector('.hud.tl b');return e?e.textContent:''}")
         seg = lambda: pg.evaluate("()=>{const e=document.querySelector('.cad-map svg text.cad-seg.live');return e?e.textContent:''}")
-        plan = lambda: pg.evaluate("()=>[...document.querySelectorAll('.hud.br .r.plan')].reverse().map(e=>e.innerText.replace(/\\s+/g,' ')).join(' / ')")
+        plan = lambda: pg.evaluate("()=>[...document.querySelectorAll('.hud.br .r.plan')].map(e=>e.innerText.replace(/\\s+/g,' ')).join(' / ')")
         hole = lambda: pg.evaluate("()=>document.querySelector('.cad-hole .hn b').textContent")
         light = lambda: pg.evaluate("()=>document.querySelector('.cad-here').classList.contains('live')")
         for hn_i, key in enumerate(ORDER):

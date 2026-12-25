@@ -88,7 +88,7 @@ async def main():
                 if H.get('unk'): continue
                 await pg.evaluate("([ci,s,hi])=>{const d=new Date().toLocaleDateString('sv');localStorage.removeItem('mi-caddie-ref');localStorage.setItem('mi-caddie',JSON.stringify([ci,0,s,hi,d]))}", [cx, short, hix])
                 await pg.reload(); await pg.wait_for_function("()=>window.__cadDec", timeout=8000); n6 += 1
-                dec, R, hud = await pg.evaluate("()=>[window.__cadDec, window.__cadRef(), [...document.querySelectorAll('.hud.br .r.plan')].reverse().map(r=>+(r.querySelector('span')||{}).textContent)]")
+                dec, R, hud = await pg.evaluate("()=>[window.__cadDec, window.__cadRef(), [...document.querySelectorAll('.hud.br .r.plan')].map(r=>+(r.querySelector('span')||{}).textContent)]")
                 for x, y in zip(dec['steps'], hud + [None] * len(dec['steps'])):
                     md = R['med'].get(x['club']); lim = (md * (1 + reach) if x['go'] else md) + 0.5 if md else 1e9
                     if R['use'] != 'rec' or x['adv'] > lim or (y is not None and y > lim): bad6.append((short, H['h'], x['club'], x['adv'], y, md, x['go']))

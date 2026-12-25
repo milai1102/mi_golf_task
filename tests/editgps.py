@@ -46,9 +46,8 @@ async def main():
         await at(pt(H, 0.5)); await pg.click(".cad-add"); await pg.wait_for_timeout(400); await pg.locator(".cad-sheet .finbar .ok").click(); await pg.wait_for_timeout(400)
         store = lambda: pg.evaluate("()=>{const o=JSON.parse(localStorage.getItem('mi-caddie-shots')||'{}');const k=Object.keys(o.holes||{})[0];return (o.holes[k].s||[]).map(z=>[z.c,z.l||'',z.hz||''])}")
         s0 = await store(); check("記了兩桿", len(s0) == 2, s0)
-        # 打開修改第 2 桿的面板：計分卡 → 這一洞 → 第 2 桿
-        await pg.click(".cad-card"); await pg.wait_for_timeout(300); await pg.locator(".cad-sheet .fsc .rsc > *").nth(HI).click(); await pg.wait_for_timeout(300)
-        await pg.locator(".cad-sheet .shots button").nth(1).click(); await pg.wait_for_timeout(300)
+        # 打開修改第 2 桿的面板：右下清單的第 2 桿（2026-12-25 上場沒有下面那一條計分卡了）
+        await pg.locator(".hud.br .r.done[data-n='2']").click(); await pg.wait_for_timeout(300)
         check("修改面板開著", await pg.locator(".cad-sheet .clubs3").count() == 1)
         # 面板開著，人在移動：GPS 進來三筆
         for t in (0.53, 0.56, 0.6): await at(pt(H, t))
@@ -75,10 +74,10 @@ async def main():
                 if r and r['pick'] not in (CL.get('chip'), CL.get('sand')) and d < M['clubs'][r['pick']]['med'] * 0.84: bad.append((d, l, r['pick']))
         check("不建議用長桿打不到常態 85% 的距離", not bad, bad[:6])
         # 成績面板
-        await pg.click(".cad-card"); await pg.wait_for_timeout(400); await pg.screenshot(path=O + "round.png")
-        box = await pg.evaluate("()=>{const b=getComputedStyle(document.querySelector('.cad-sheet .box')),x=getComputedStyle(document.querySelector('.cad-sheet .hd .x'));return [b.backgroundColor,b.borderTopWidth,x.backgroundColor]}")
+        await pg.click(".cad-sc"); await pg.wait_for_timeout(400); await pg.screenshot(path=O + "round.png")
+        box = await pg.evaluate("()=>{const b=getComputedStyle(document.querySelector('.cad-sheet .box')),x=getComputedStyle(document.querySelector('.cad-sheet .scp-h .x'));return [b.backgroundColor,b.borderTopWidth,x.backgroundColor]}")
         check("成績面板有上緣邊線、✕ 有底色", box[1] != "0px" and box[2] not in ("rgba(0, 0, 0, 0)", box[0]), box)
-        await pg.locator(".cad-sheet .fsc .rsc > *").nth(HI).click(); await pg.wait_for_timeout(300); await pg.screenshot(path=O + "hole.png")
+        await pg.locator(".cad-sheet .scp-g button").nth(HI).click(); await pg.wait_for_timeout(300); await pg.screenshot(path=O + "hole.png")
         print("errs:", errs); check("沒有 JS 錯誤", not errs)
         await b.close()
     print("全部通過" if all(ok) else f"有 {ok.count(False)} 項沒過")

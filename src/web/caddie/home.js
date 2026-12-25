@@ -14,7 +14,7 @@ const RHOME = (() => {
   let tw = 0; const touch = day => { const n = Date.now(), o = rd(); if (n - tw < 30000 || !o || o.day !== day) return; tw = n; mark(day, o.at); }, idle = day => { const o = rd(); return !!o && o.day === day && o.at === "map" && !(Date.now() - (o.t || 0) < IDLE); };
   /* o：{ host, day, run(k), del(c), change(), canAdd } */
   const make = o => { const el = h("div", "cad-home", null); let on = false;
-    let note = ""; const draw = () => { el.replaceChildren(); if (note) MSG(h("div", "ch-note", el), note); const L = typeof RTODAY !== "undefined" ? RTODAY.list() : [], T = L.find(e => e.now) || L[0], col = h("div", "ch-col", el);
+    let note = ""; const draw = () => { el.replaceChildren(); if (note) MSG(h("div", "ch-note", el), note); const L = typeof RTODAY !== "undefined" ? RTODAY.list().filter(e => !RTODAY.done(e.c)) : [] /* 打完的在「過去比賽」（2026-12-25） */, T = L.find(e => e.now) || L[0], col = h("div", "ch-col", el);
       const big = (k, t, s) => { const b = h("button", "lbig ch-" + k + (k === "live" ? " go" : " go2"), col); b.type = "button"; b.dataset.k = k; const i = h("span", "lbico", b); i.innerHTML = ICO[k]; const x = h("span", "lbtx", b); h("b", "", x, t); h("small", "", x, s); b.addEventListener("click", () => o.run(k)); return b; };
       big("live", "上場記錄", T ? `回到 ${T.c}${T.h != null ? "　第 " + T.h + " 洞" : ""}` : "今天打球，邊打邊記"); big("view", "規劃球場", "先看怎麼打"); if (o.canAdd()) big("add", "補登成績", "忘了記的，事後補"); big("past", "過去比賽", "看每一桿、修改");
       if (T) { const f = h("div", "ch-td", el); L.forEach(e => { const r = h("div", "ch-tr", f), ask = () => ASK(`刪除今天的${e.c}？`, { sub: e.n ? `已經記了 ${e.n} 洞，刪了就沒有了` : "還沒記任何一桿", warn: e.n > 0, ok: "刪除", del: 1, go: () => { o.del(e.c); draw(); } });

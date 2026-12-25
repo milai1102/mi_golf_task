@@ -39,7 +39,7 @@ async def main():
             await pg.evaluate("()=>{const b=[...document.querySelectorAll('.cad-map button')].find(x=>x.textContent.trim()==='空拍');b&&b.click()}"); await pg.wait_for_timeout(6000)
         await pg.wait_for_timeout(800)
         circ = await pg.evaluate("()=>[...document.querySelectorAll('.cad-map svg circle[data-i]')].map(c=>[+c.getAttribute('data-i')+1,c.getAttribute('fill'),c.getAttribute('data-bad')||''])")
-        rows = await pg.evaluate("()=>[...document.querySelectorAll('.hud.br .r.done:not(.fsum)')].reverse().map(r=>[r.classList.contains('bad'),r.textContent])")
+        rows = await pg.evaluate("()=>[...document.querySelectorAll('.hud.br .r.done:not(.fsum)')].map(r=>[r.classList.contains('bad'),r.textContent])")
         ov = await pg.evaluate("""()=>{const sv=document.querySelector('.cad-map svg'),cs=[...sv.querySelectorAll('circle[data-i]')].map(c=>c.getBoundingClientRect()),ts=[...sv.querySelectorAll('text.cad-seg')].map(t=>t.getBoundingClientRect());let n=0;ts.forEach(t=>cs.forEach(c=>{if(t.left<c.right&&t.right>c.left&&t.top<c.bottom&&t.bottom>c.top)n++}));return [n,ts.length]}""")
         print(circ, rows, ov, errs)
         if HOLE == 3:
@@ -49,7 +49,7 @@ async def main():
         if HOLE == 10:
             nz = await pg.evaluate("()=>[...document.querySelectorAll('.cad-map svg text.cad-hzt')].map(t=>t.textContent)")
             check("第 10 洞第 2 桿下水：紅圈、圖上紅字「下水」", [c[2] for c in circ if c[0] == 2] == ["pen"] and nz == ["下水"], (circ, nz))
-        cols = await pg.evaluate("()=>[...document.querySelectorAll('.hud.br .r.bad')].reverse().map(r=>[...r.children].filter(x=>x.tagName!=='SMALL').map(x=>getComputedStyle(x).color))")
+        cols = await pg.evaluate("()=>[...document.querySelectorAll('.hud.br .r.bad')].map(r=>[...r.children].filter(x=>x.tagName!=='SMALL').map(x=>getComputedStyle(x).color))")
         check("失誤那幾行：桿號、球桿、碼數、下水／OB 全是同一個紅", cols and len({c for row in cols for c in row}) == 1, cols)
         sm = await pg.evaluate("()=>[...document.querySelectorAll('.hud.br .r.bad small')].map(x=>getComputedStyle(x).color)")
         check("「估」不被染紅", not sm or all(c != 'rgb(255, 107, 107)' for c in sm), sm)

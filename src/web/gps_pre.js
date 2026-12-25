@@ -14,6 +14,8 @@ window.MIGPS = (() => {
   const time = e => { S.tm.push(e); if (S.tm.length > 50) S.tm.shift(); S.tsubs.forEach(f => { try { f(e); } catch (er) {} }); try { if (typeof MILOG !== "undefined" && MILOG.add) MILOG.add("預先定位", e); } catch (er) {} };
   const put = (g, src) => { if (!g || !g.coords) return; const c = g.coords, now = Date.now(), r1 = v => v == null ? null : Math.round(v * 10) / 10; S.n++;
     S.last = { lat: +(+c.latitude).toFixed(6), lon: +(+c.longitude).toFixed(6), acc: r1(c.accuracy), t: now };
+    /* 桿弟按＋時還在等定位（mi-gps-want＝按的時間），人就換到別頁（按「錄影」、切頁籤）：按下去 20 秒內第一個定位替它記著（mi-gps-got），回桿弟再填進那一桿（2026-12-25） */
+    { const w = +ls("mi-gps-want") || 0; if (w && !(c.accuracy > 45)) { if (now - w < 20000) ls("mi-gps-got", JSON.stringify(Object.assign({ w }, S.last))); ls("mi-gps-want", null); } }
     if (now - S.wAt > 2000) { S.wAt = now; ls(LK, JSON.stringify(S.last)); } ls(OK, "1");
     if (!S.openGot) { S.openGot = true; time({ k: "open", ms: Math.round(performance.now()), src, acc: S.last.acc, page: path.split("/").pop() }); }
     if (!S.visGot) { S.visGot = true; time({ k: "vis", ms: now - S.visAt, src, acc: S.last.acc, page: path.split("/").pop() }); }
@@ -40,6 +42,7 @@ window.MIGPS = (() => {
     const sa = (() => { try { return matchMedia("(display-mode: standalone)").matches || navigator.standalone === true || ls("__mi_sa") === "1"; } catch (e) { return false; } })();
     let lp = null; try { lp = JSON.parse(ls(LP) || "null"); } catch (e) {}
     if (first && sa && !location.hash && !location.search && lp && typeof lp.p === "string" && /^[a-z]+\.html$/.test(lp.p) && lp.p !== here) { try { sessionStorage.setItem("mi-jump", JSON.stringify({ from: here, to: lp.p, age: Math.round((Date.now() - (lp.t || 0)) / 1000), t: Date.now() })); location.replace(lp.p); return lp.p; } catch (e) {} }
-    ls(LP, JSON.stringify({ p: here, t: Date.now() })); return ""; })();
+    /* 從桿弟按「錄影」進來的（swing.html#cam=…）是上場的一部分：App 被關掉再開回到桿弟，不停在影片主畫面（2026-12-25） */
+    const mark = () => ls(LP, JSON.stringify({ p: isSw && /^#cam=/.test(location.hash) ? "caddie.html" : here, t: Date.now() })); mark(); addEventListener("pageshow", e => { if (e.persisted) mark(); }); return ""; })();
   return { last: () => S.last, sub: f => { S.subs.push(f); }, onTime: f => { S.tsubs.push(f); S.tm.forEach(e => { try { f(e); } catch (er) {} }); }, put: g => put(g, "cad"), started: () => S.on, watching: () => S.wid != null, jump, n: () => S.n };
 })();

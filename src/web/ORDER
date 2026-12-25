@@ -32,7 +32,7 @@ caddie/cal.js
 caddie/nines.js
 caddie/add.js
 caddie/past.js
-caddie/sched.js caddie/today.js caddie/home.js
+caddie/sched.js caddie/today.js caddie/home.js caddie/quick.js
 caddie/terrain3.js
 roundlist.js
 roundmap/roundmap.js roundmap/review.js
@@ -62,7 +62,7 @@ swing/stand.js
 swing/hitchk.js
 swing/traj_ui.js
 swing/tilt.js
-swing/recstore.js swing/camera.js
+swing/recstore.js swing/fromcad.js swing/camera.js
 swing/open.js
 swing/strobe.js
 swing/save.js swing/export.js swing/lib.js swing/note.js

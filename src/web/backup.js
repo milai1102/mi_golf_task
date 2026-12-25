@@ -5,7 +5,7 @@
 const MIBK = (() => {
   const APP = "mi-golf-backup", FMT = 1, LAST = "mi-backup-last", STATE = "mi-backup-state", DAY = 86400000;
   /* 不包的鍵：只對今天有效的狀態、這台裝置自己的暫存、除錯用的；其他 mi-* 一律包（之後新加的設定自動帶到） */
-  const SKIP = { "mi-caddie-hint": "規劃的落點可以拖，提示過了（這台裝置）", "mi-caddie-today": "今天正在打的是哪一場（只對今天有效，每一桿在桿弟的紀錄裡）", "mi-caddie-last": "桿弟最後看的那一頁（只對今天有效）", "mi-av": "正在看作者的高爾夫球資料（只是讀的來源，不是自己的資料）", "mi-av-data": "作者的資料暫存（網站上就有）", "mi-backup-last": "備份本身的時間（這台裝置的）", "mi-backup-state": "提醒的狀態（這台裝置的）", "mi-backup-ask": "問過的紀錄",
+  const SKIP = { "mi-gps-want": "按＋時在等的定位（這台裝置）", "mi-gps-got": "替桿弟記著的定位（這台裝置）", "mi-caddie-replan": "上場中按過「重新規劃」的位置（只對這一洞有效）", "mi-caddie-hint": "規劃的落點可以拖，提示過了（這台裝置）", "mi-caddie-today": "今天正在打的是哪一場（只對今天有效，每一桿在桿弟的紀錄裡）", "mi-caddie-last": "桿弟最後看的那一頁（只對今天有效）", "mi-av": "正在看作者的高爾夫球資料（只是讀的來源，不是自己的資料）", "mi-av-data": "作者的資料暫存（網站上就有）", "mi-backup-last": "備份本身的時間（這台裝置的）", "mi-backup-state": "提醒的狀態（這台裝置的）", "mi-backup-ask": "問過的紀錄",
     "mi-caddie": "上次看的球場和洞（今天的狀態）", "mi-last-page": "這台裝置上次看的那一頁（重開 App 回到那一頁）", "mi-gps-last": "這台裝置最後一次的定位", "mi-gps-ok": "這台裝置給過定位權限", "mi-caddie-mode": "今天的模式", "mi-caddie-force": "今天手動選的洞", "mi-caddie-start": "今天從第幾洞開打", "mi-caddie-round": "今天選的場次", "mi-caddie-combo": "今天的前後九", "mi-caddie-nine": "這一場打哪兩區（前九、後九）",
     "mi-caddie-avview": "看作者資料時打開的過去一場（暫存）", "mi-caddie-track": "舊版暫存", "mi-caddie-sim": "舊版暫存",
     "mi-res": "上次看的成績分頁", "mi-persist": "瀏覽器同不同意保留資料（這台裝置的）",
