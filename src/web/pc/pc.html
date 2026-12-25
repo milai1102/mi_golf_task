@@ -11,7 +11,7 @@
 h1{font-size:42px;line-height:1.35;letter-spacing:.01em}h1 span{display:block;white-space:nowrap}.pts{list-style:none;padding:0;color:var(--ink2);font-size:19px;display:grid;gap:4px}.pts li::before{content:"✓";color:var(--link);font-weight:800;margin-right:10px}
 .demo{background:#000;display:flex}.demo video{width:100%;aspect-ratio:9/16;display:block}
 .qr{padding:22px;text-align:center;display:flex;flex-direction:column;justify-content:center;gap:14px}.qr svg{width:100%;display:block;border-radius:8px}.qr b{font-size:21px;line-height:1.4}.qr span{color:var(--ink2);font-size:16px}
-h2{font-size:23px;margin:48px 0 14px}.vids{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(420px,1fr))}.vids video{width:100%;aspect-ratio:16/9;background:#000;display:block}.vids .t{padding:12px 18px;font-weight:700}
+h2{font-size:23px;margin:48px 0 14px}.vgs{display:flex;gap:18px}.vgs>div{flex:1;min-width:0}.vids{display:grid;gap:18px;grid-template-columns:repeat(2,minmax(0,1fr))}.vids video{width:100%;aspect-ratio:9/16;background:#000;display:block}.vids .t{padding:12px 14px;font-weight:700;font-size:17px;line-height:1.45}.vids .t small{display:block;color:var(--ink2);font-weight:400;font-size:15px}
 .f{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}.f img{width:100%;aspect-ratio:780/584;object-fit:cover;display:block;border-bottom:1px solid var(--bd)}.f .card>div{padding:16px 20px 20px}.f b{font-size:21px}.f p{color:var(--ink2);font-size:17px}
 ol{list-style:none;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;counter-reset:s}ol li{counter-increment:s;padding:20px;display:flex;gap:14px}ol li::before{content:counter(s);flex:none;width:36px;height:36px;border-radius:50%;background:var(--acc);color:#fff;display:grid;place-items:center;font-weight:800}ol b{display:block}ol span{color:var(--ink2);font-size:16px}
 .ab{display:flex;gap:20px;align-items:center;padding:20px 24px}.ab img{width:88px;height:88px;border-radius:50%;object-fit:cover}.ab b{font-size:20px}.ab p{color:var(--ink2);font-size:16px}.ab a{color:var(--link);margin-right:18px;font-weight:700}
@@ -23,9 +23,10 @@ ol{list-style:none;padding:0;display:grid;grid-template-columns:repeat(3,minmax(
 <div class="card qr"><div id="qr"></div><b>用手機掃，馬上能用</b><span>這個網站是給手機用的</span></div></section>
 __INTRO__<h2>可以做什麼</h2><section class="f">__FEATS__</section>
 <h2>怎麼開始</h2><ol>__STEPS__</ol>
-__HOWV____ABOUT__<p class="ft">v__VER__　地圖：© OpenStreetMap contributors（ODbL）、內政部國土測繪中心</p></main>
+__ABOUT__<p class="ft">v__VER__　地圖：© OpenStreetMap contributors（ODbL）、內政部國土測繪中心</p></main>
 <script>__QR__
 (() => { const here = new URL(location.href), u = /\/reports\/[^/]*$/.test(here.pathname) ? new URL("../", here) : new URL("index.html", here); u.hash = ""; u.search = ""; const q = document.getElementById("qr"); q.innerHTML = QR.svg(u.href); q.dataset.u = u.href;
   const v = document.querySelector(".demo video"); if (!matchMedia("(prefers-reduced-motion: reduce)").matches) v.play().catch(() => {});
+  const vs = [...document.querySelectorAll("video")]; vs.forEach(x => x.addEventListener("play", () => vs.forEach(y => { if (y !== x) y.pause(); })));
   document.querySelectorAll("a[data-m]").forEach(a => { a.href = "mailto:" + atob(a.dataset.m).split("").reverse().join(""); }); })();
 </script></body></html>
