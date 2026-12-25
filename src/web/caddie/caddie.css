@@ -80,7 +80,7 @@ html body .cad-map .hud.tl.fb{padding:4px 4px}.cad-map .hud.tl.fb .fbm{gap:9px}.
 @media(max-width:640px){.cad-map.lv>.cad-finb{bottom:72px}.cad-map.lv .hud.br{bottom:72px}.cad-map.lv.hasfin .hud.br{bottom:166px}}
 /* 右下那張表：標題留著、清單放不下才捲；放不下先縮行高 */
 .cad-foot.lv0{margin-top:0}
-.cad-map .hud.br.tight{background:rgba(24,26,22,.93)}.cad-map .hud.br.tight .hd.on1{position:sticky;top:-4px;z-index:1;margin:-4px -10px 1px;padding:4px 10px 1px;background:#181a16}
+.cad-map .hud.br.tight{background:rgba(24,26,22,.93)}.cad-map .hud.br.tight .brt{position:sticky;top:-4px;z-index:1;margin:-4px -10px 1px;padding:4px 10px 1px;background:#181a16}
 .cad-map .hud.br.tight button.r.done{min-height:24px;font-size:17px;padding:0 2px;line-height:1.2}.cad-map .hud.br.tight .r.plan{font-size:16px;line-height:1.2;padding:0}.cad-map .hud.br.tight .r.fsum{min-height:26px;font-size:18px;padding:1px 2px}.cad-map .hud.br.tight .r.fsum span{font-size:18px}.cad-map .hud.br.tight .rplan{height:36px;margin:1px 0 3px;font-size:17px}.cad-map .hud.br.tight{padding-top:4px;padding-bottom:4px}
 .hud.br .r.fput{border-bottom:0}.hud.br .r.fsum{border-bottom:0;border-top:1px solid rgba(255,255,255,.3)}
 /* 成績表（quick.js 的 card）：顏色都在這裡 */
@@ -99,3 +99,10 @@ html body .cad-map .hud.tl.fb{padding:4px 4px}.cad-map .hud.tl.fb .fbm{gap:9px}.
 @media(max-width:350px){.scp-s{flex-basis:46px;font-size:28px}.scp-r{gap:4px}.scp-g{gap:2px}.scp-g span{font-size:14px}}
 @media(max-width:350px){.cad-nav .cad-nb{font-size:14px;gap:1px}.cad-nav .cad-nb b{font-size:11px}.cad-nav .cad-hole{padding:0 8px!important;gap:8px!important}}
 @media(max-width:340px){.cad-map .hud.tl.fb .fbm{gap:4px}.cad-map .hud.tl.fb .fbm>b{font-size:30px!important}.cad-map .hud.tl.fb .fbs .fbr{font-size:20px}}
+/* 正在跑的這一桿：最上面、最大的字，數字三位寬，變的時候旁邊不動（使用者 2026-12-25） */
+.hud.br button.r.hero{display:flex;align-items:center;gap:5px;min-height:44px;padding:0 0 2px;border:0;border-bottom:1px solid rgba(255,255,255,.3);margin:0 0 4px;white-space:nowrap;line-height:1}
+.hud.br button.r.hero i{width:auto;font-size:15px}.hud.br button.r.hero b{min-width:0;font-size:24px}.hud.br button.r.hero .hv{margin-left:auto;font-size:16px;font-weight:800}.hud.br button.r.hero .hv[hidden]{display:none}
+.hud.br button.r.hero .hv em{display:inline-block;min-width:3ch;text-align:right;font-style:normal;font-size:32px;font-weight:900;color:#b6ff9c;font-variant-numeric:tabular-nums;letter-spacing:-.5px}
+.cad-map .hud.br.many button.r.hero,.cad-map .hud.br.tight button.r.hero{min-height:40px;font-size:18px;padding:0 0 2px}
+.cad-map .hud.br .rplan,.cad-map .hud.br.many .rplan,.cad-map .hud.br.tight .rplan{height:44px;margin:5px 0 1px;font-size:15px;font-weight:700;border:1.5px solid rgba(255,226,74,.6);background:transparent}
+@media(max-width:340px){.hud.br button.r.hero .hv em{font-size:28px}.hud.br button.r.hero b{font-size:21px}}
