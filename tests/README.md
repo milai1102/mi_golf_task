@@ -86,7 +86,7 @@ python3 tests/s10.py                                       # 跑單一個測試
 
 ## 錄影頁的流程（`tests/swing_flow.py`）
 
-`python3 tests/swing_note.py 影片.y4m [dark|light] [寬度]`（約 1.5 分鐘）：錄完先標備註——相機下面整條寬的「備註」、卡片在鍵盤上方、唸一句自動認球桿和次數、不標也能接著錄、暫存區和回看看得到、存出去的 `MIsw` 有 `note`／`club`／`cnt`。句子怎麼認：`node tests/note_node.js`。
+`python3 tests/swing_note.py 影片.y4m [dark|light] [寬度]`（約 1.5 分鐘）：備註——相機畫面上沒有「備註」、回看上緣打開的卡片由上到下球桿、次數、三行高的描述、唸一句自動認球桿和次數、暫存區和回看看得到、存出去的 `MIsw` 有 `note`／`club`／`cnt`。句子怎麼認：`node tests/note_node.js`。
 
 `python3 tests/swing_cards.py 影片A_z70.mp4 影片B.mov [沒有人的.mp4] [dark|light] [寬度]`（約 2 分鐘，用 Chrome）：主畫面三顆、範例影片滿版、「＋ 相簿」一次加好幾支（進度、重複、壞檔、重新載入）、同一種白卡片（長按／選好幾段／回看「檔案」）、存哪一種、只存第 N 桿、刪一桿和復原、備註、「關於 → 實驗室」。改暫存區、對話框、回看的存刪要跑。（`tests/swing.py` 給影片時的介面檢查是舊版面的，2026-12-15 之後沒有跟著改，只看它的算法部分。）
 

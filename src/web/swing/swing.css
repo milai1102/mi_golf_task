@@ -587,7 +587,7 @@
 .sw-lmodal button[hidden]{display:none}
 .sw-lmodal .sw-lok:disabled{opacity:.5}
 .sw-lsvp small{font-variant-numeric:tabular-nums}
-.sw-lnote .sw-lnin{height:50px;padding:0 12px;border-radius:var(--r);border:1.5px solid var(--border);background:var(--bg,var(--surface));color:var(--ink);font:inherit;font-size:17px;box-sizing:border-box;width:100%}
+.sw-lnote .sw-lnin{display:block;height:100px;padding:9px 12px;line-height:1.4;resize:none;margin:0;border-radius:var(--r);border:1.5px solid var(--border);background:var(--bg,var(--surface));color:var(--ink);font:inherit;font-size:17px;box-sizing:border-box;width:100%}
 .sw-lnote .sw-lnin:focus{outline:2px solid var(--acc);outline-offset:0;border-color:var(--acc)}
 .sw-lcard .sw-ltx .sw-lnt{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-style:normal;font-size:12.5px;font-weight:700;color:#fde68a}
 /* 回看：影片上緣那一條寫錄影的時間・長度、「✎ 備註」；揮桿清單最前面一顆「全段」 */
@@ -695,17 +695,7 @@
 .sw-lmodal.sw-lsvq b+small{color:var(--ink2);font-weight:600}
 .sw-lmodal .sw-ldx svg{width:21px;height:21px;stroke-width:1.8}
 .sw-keep .sw-kno svg{width:20px;height:20px}
-/* 備註（note.js）：相機下面那一條分兩層，中間一條細線——上層整條寬的「備註」，下層照舊是縮圖、錄影鍵、返回（使用者 2026-12-24：要大、不要靠近縮圖，畫一條線隔開才不會按錯）。
-   錄影鍵的位置固定不動：還沒錄、錄影中上層空著 */
-.sw-wrap.sw-camon .sw-stage .sw-pane{bottom:calc(env(safe-area-inset-bottom,0px) + 206px)}
-.sw-camov .sw-cbot{height:calc(206px + env(safe-area-inset-bottom,0px));grid-template-rows:84px 78px 1fr;margin-bottom:0}
-.sw-cbot .sw-pz,.sw-cbot .sw-rec,.sw-cbot .sw-cxl,.sw-cbot .sw-lthumb,.sw-cbot .sw-pend{grid-row:2}
-.sw-nmk{grid-column:1/-1;grid-row:1;align-self:start;margin:10px 0 0;position:relative;display:flex;align-items:center;justify-content:center;gap:9px;width:100%;height:56px;padding:0 16px;box-sizing:border-box;border:2px solid #fff;border-radius:var(--r);background:#fff;color:#111;font:inherit;font-size:19px;font-weight:800;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
-.sw-nmk::after{content:"";position:absolute;left:-2px;right:-2px;top:calc(100% + 9px);height:1px;background:rgba(255,255,255,.35)}
-.sw-nmk[hidden],.sw-camrec .sw-nmk{display:none}
-.sw-stage .sw-nmk svg{position:static;width:22px;height:22px;max-width:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
-.sw-nmk span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
-.sw-nmk.has{background:#1c1c1e;color:#fde68a;border-color:#fde68a}
+/* 備註（note.js）的卡片：回看上緣、暫存區長按那一張打開 */
 .sw-lmodal.sw-lnote{align-items:flex-start;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 14px}
 .sw-lmodal.sw-lnote>div{max-width:400px;padding:14px 14px 12px;gap:9px;text-align:left}
 .sw-lmodal.sw-lnote b{display:flex;justify-content:space-between;align-items:baseline;margin:0 2px;font-size:18px}.sw-lnote b i{font-style:normal;font-size:15px;font-weight:700;color:var(--ink2)}
