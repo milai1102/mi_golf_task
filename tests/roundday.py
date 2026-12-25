@@ -371,7 +371,7 @@ class Round:
     async def h18(self, H, P, pin):
         await self.plus(hz="O1"); await self.verify("第 1 桿 OB"); await self.walk(off_m(P[0], 8, 6), .5); await self.plus(); await self.verify("重打"); await self.swing(); await self.verify("OB 之後切走再回來")
         for i, q in enumerate(P[1:]): await self.walk(q, 2.5); await self.plus(); await self.verify(f"第 {i + 3} 桿")
-        await self.walk(pin, 2); await self.score(self.on(), 2, 6); await self.verify("記成績"); await self.wait(2800); s = await self.see(); check("最後一洞記完：跳「打完了」，不問備份（2026-12-25）", "打完了" in s["msg"] and "備份" not in s["msg"], s); await self.shot("last")
+        await self.walk(pin, 2); await self.score(self.on(), 2, 6); await self.verify("記成績"); await self.wait(2800); s = await self.see(); full = len([1 for m in self.M.values() if m.get("putts") is not None]) == 18; check(f"最後一洞記完：{'18 洞都記了，跳「打完了」' if full else '中間跳過一洞，不跳「打完了」'}，不問備份（2026-12-25）", ("打完了" in s["msg"]) == full and "備份" not in s["msg"], s); await self.shot("last")
         if await self.pg.locator(".ask-no").count(): await self.pg.locator(".ask-no").click()
         await self.verify("整場打完")
     async def finish(self):
