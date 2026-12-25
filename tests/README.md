@@ -117,7 +117,9 @@ python3 tests/s10.py                                       # 跑單一個測試
 
 ## 相機傾角（`tests/swing_tilt.py`）
 
-`python3 tests/swing_tilt.py 影片.y4m`（約 1.5 分鐘）：用假的 `devicemotion` 事件驗證 `tilt.js`：純計算（直式、俯仰、正負號相反的瀏覽器、橫式、歪斜、不合理的值）和整條流程（假相機錄 6 秒，傾角有沒有寫進影片庫和檔案的 `MIsw.tilt`；拒絕權限、亂數值時不寫而且錄影照常）。改 `tilt.js`、開相機的點按、存檔的中繼資料要跑。
+`python3 tests/swing_tilt.py 影片.y4m`（約 1.5 分鐘）：用假的 `devicemotion` 事件驗證 `tilt.js`：純計算（直式、俯仰、正負號相反的瀏覽器、橫式、歪斜、不合理的值）和整條流程（假相機錄 6 秒，傾角有沒有寫進影片庫和檔案的 `MIsw.tilt`；拒絕權限、亂數值時不寫而且錄影照常；暫停過的錄影每一段各自的仰角、不混到暫停時放低的）；舊的檔（每秒一筆、只有整段一個、在相簿剪過）怎麼讀。改 `tilt.js`、開相機的點按、存檔的中繼資料要跑。
+
+`node tests/tiltimg_node.js`（幾秒，合成）：從背景的移動補回仰角（`tiltimg.js`），搬、轉、換人站都量得回來；`node tests/tiltimg_node.js 影片 仰角中位數/標準差 0.7 擊球秒,…` 看一段真的影片每一桿補出幾度。
 
 ## 錄影中先算軌跡（`tests/swing_trajrec.py`）
 
@@ -135,6 +137,9 @@ python3 tests/s10.py                                       # 跑單一個測試
 ## 軌跡（`tests/traj_node.js`、`tests/swing_traj.py`）
 
 - `node tests/traj_indoor_node.js`：室內切球的合成測試，不用影片、約 1 秒（2026-12-22）：有手機仰角時天花板、草皮墊的邊不影響地平線；球離開的那一格不被起桿時移走的桿頭騙；球碰到牆彈回來之後的點不用。
+- `node tests/avpause_node.js`：暫停再繼續的錄影，重排時丟掉聲音多出來的無聲封包（`ball.js` 的 `SWING.pauseGaps`、`defragPlan`，2026-12-25），合成、不到 1 秒；給一個分段的錄影就印出丟了哪幾個封包、寫出重排後的檔。改重排要跑，另外要確認沒有暫停的檔逐位元不變。
+- `node tests/firstswing_node.js`：先揮兩下再打、上桿短的全揮桿、剛按錄影就打、暫停過的錄影一段一段找、擊球聲（2026-12-25），約 1 秒：姿勢用球場 7 段開頭的數字（`fixtures/compact_1225.json`，沒有影像），聲音和取捨用合成的。改了 `core.js` 的找揮桿、`hitchk.js` 的 `SWING.sndLevel`／`SWING.hitPost` 要跑。
+- `node tests/traj_land_node.js`：地平線和落點（`TJ.turf`、`TJ.gap`、`TJ.land`）的合成測試，不用影片、約 2 秒（2026-12-25）：平的球道地平線用球道盡頭、落點不動；高台三桿洞落點挪到果嶺、多幾碼；被近處的草擋住、在樹影裡的不挪。
 - `node tests/traj_steady_node.js`：手持、被震到的畫格先扶正，合成測試、不用影片、約 2 秒（2026-12-24）：沒動的一個位元都不碰；動了的搬回原位；震動的腳架認得出來；第二段的畫格接著用同一個基準。改了 `traj_phys.js` 的 `TJ.shake`、`TJ.unshake`、`TJ.steadyAll` 要跑。
 - `node tests/traj_curve_node.js`：彎的球的合成測試，不用影片、約 3 秒（2026-12-23）：左右曲的側旋、初速配得回來；直球和只看到幾格的不能憑雜訊長出側旋；人在畫面中間轉身不能當成鏡頭在動、真的晃（移動＋轉）要量得到；球的直徑量得準。改了 `traj_phys.js` 要跑。
 - `node tests/traj_spot_node.js`：「沿曲線再往後追」找球的那一步（`TJ.spot`）的合成測試，不用影片、不到 1 秒（2026-12-24）：亮的、暗的小球找得到、差半個像素以內；只有雜訊、只有這一格才有的一條線、一大片變亮、一直都在的亮點、貼著畫面邊都不算；同樣的輸入每次一樣。整段的效果要用 `scripts/traj/study/run_set.sh` 整組跑、`cmp.py` 逐桿比。
