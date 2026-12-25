@@ -3,8 +3,8 @@
 # 自己另外記一份「輸入了什麼」（MODEL），每一步之後都和 localStorage 的 mi-caddie-shots 逐桿比：桿不能少、不能多、不能跑到別洞／別天／別的球場，球桿、成績、GPS 都不能變。
 # 假的定位和手機一樣一直送（每秒一筆、有抖動）：位置、狀態放在 localStorage 的 __geo，換頁、重開 App 都接得上；時間也是假的（__toff：07:30 開打、走路時時間走得快，一場約四個多小時）。
 # 南寶（三個九洞）：行事曆排了今天、事先規劃過，從成績頁「今天 上場 ›」進來；停車場預設 A 區，記了兩桿才改成 C 搬過去；後九自己點「？」選 B。
-# 已知沒過的兩項（v508，2026-12-23）：① 前九跳過一洞，隔天的計分卡把後九第一洞算進前九（roundlist.js 每 9 洞切一列、不看是哪一區），總桿是對的。
-#   ② 第 14 個洞「還沒定位就按＋、馬上切去影片」——定位還沒進來就離開桿弟、20 秒以後才回來，那一桿留在上一桿的位置（gfb）；桿、成績都在。
+# 已知沒過的一項（v508，2026-12-23）：前九跳過一洞，隔天的計分卡把後九第一洞算進前九（roundlist.js 每 9 洞切一列、不看是哪一區），總桿是對的。
+#   （「還沒定位就按＋、馬上切去影片」2026-12-25 修好：別頁等到的定位替它記著，gps_pre.js 的 mi-gps-got）
 # 用法：CAD_BASE=http://127.0.0.1:埠 python3 tests/roundday.py [light|dark] [寬度] [球場簡稱]（預設 light 393 南寶；揚昇、第一、長庚 也可以），約 8 分鐘；截圖 MI_OUT，預設 /tmp/golf_tests/
 import asyncio, json, math, os, sys, time
 from playwright.async_api import async_playwright
@@ -371,8 +371,8 @@ class Round:
     async def h18(self, H, P, pin):
         await self.plus(hz="O1"); await self.verify("第 1 桿 OB"); await self.walk(off_m(P[0], 8, 6), .5); await self.plus(); await self.verify("重打"); await self.swing(); await self.verify("OB 之後切走再回來")
         for i, q in enumerate(P[1:]): await self.walk(q, 2.5); await self.plus(); await self.verify(f"第 {i + 3} 桿")
-        await self.walk(pin, 2); await self.score(self.on(), 2, 6); await self.verify("記成績"); await self.wait(2800); s = await self.see(); check("最後一洞記完：問要不要備份", self.other.get("bk") == 17 or "備份" in s["msg"], s); await self.shot("last")
-        if "備份" in (await self.see())["msg"]: await self.pg.locator(".ask-no").click()
+        await self.walk(pin, 2); await self.score(self.on(), 2, 6); await self.verify("記成績"); await self.wait(2800); s = await self.see(); check("最後一洞記完：跳「打完了」，不問備份（2026-12-25）", "打完了" in s["msg"] and "備份" not in s["msg"], s); await self.shot("last")
+        if await self.pg.locator(".ask-no").count(): await self.pg.locator(".ask-no").click()
         await self.verify("整場打完")
     async def finish(self):
         global WHERE

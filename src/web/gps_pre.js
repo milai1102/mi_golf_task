@@ -14,6 +14,8 @@ window.MIGPS = (() => {
   const time = e => { S.tm.push(e); if (S.tm.length > 50) S.tm.shift(); S.tsubs.forEach(f => { try { f(e); } catch (er) {} }); try { if (typeof MILOG !== "undefined" && MILOG.add) MILOG.add("預先定位", e); } catch (er) {} };
   const put = (g, src) => { if (!g || !g.coords) return; const c = g.coords, now = Date.now(), r1 = v => v == null ? null : Math.round(v * 10) / 10; S.n++;
     S.last = { lat: +(+c.latitude).toFixed(6), lon: +(+c.longitude).toFixed(6), acc: r1(c.accuracy), t: now };
+    /* 桿弟按＋時還在等定位（mi-gps-want＝按的時間），人就換到別頁（按「錄影」、切頁籤）：按下去 20 秒內第一個定位替它記著（mi-gps-got），回桿弟再填進那一桿（2026-12-25） */
+    { const w = +ls("mi-gps-want") || 0; if (w && !(c.accuracy > 45)) { if (now - w < 20000) ls("mi-gps-got", JSON.stringify(Object.assign({ w }, S.last))); ls("mi-gps-want", null); } }
     if (now - S.wAt > 2000) { S.wAt = now; ls(LK, JSON.stringify(S.last)); } ls(OK, "1");
     if (!S.openGot) { S.openGot = true; time({ k: "open", ms: Math.round(performance.now()), src, acc: S.last.acc, page: path.split("/").pop() }); }
     if (!S.visGot) { S.visGot = true; time({ k: "vis", ms: now - S.visAt, src, acc: S.last.acc, page: path.split("/").pop() }); }
