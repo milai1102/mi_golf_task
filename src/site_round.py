@@ -74,7 +74,7 @@ def main():
         for seq, (k, v) in enumerate(done, 1):
             cid, h = k.split("_"); h = int(h); Lx, H = Hs.get((cid, h), (None, None))
             if not H: print(f"{os.path.basename(p)}：找不到 {k} 的球洞資料，略過這一洞"); continue
-            pin = hole_pin(H); m = hole_len_m(H)
+            pin = (v["tp"]["lat"], v["tp"]["lon"]) if v.get("tp") else hole_pin(H); m = hole_len_m(H)      # tp＝臨時果嶺，這一天的旗桿
             pen = sum(s.get("pen") or 0 for s in v.get("shots", []))
             rows.append([d["date"], name, layout_name(cid, Lx, nm, lay), "", seq, h, H["par"], v["on"] + v["putts"],
                          v["putts"], "manual", pen or "", "", m or "", "", "", "", "", "", "", "", "", "",
