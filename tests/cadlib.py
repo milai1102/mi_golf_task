@@ -73,7 +73,7 @@ async def open_course(pg):
     上場的選好直接進地圖；規劃的選好還有一頁「② 加進行事曆？」要按確認（sheet_ok）"""
     m = await pg.evaluate("()=>document.querySelector('.cad-mode').dataset.m")
     await go_home(pg)
-    if m == "live" and await pg.locator(".cad-home .ch-tr .ch-no").count(): await pg.locator(".cad-home .ch-tr .ch-no").first.click()
+    if m == "live" and await pg.locator(".cad-home .chc-w").count(): await pg.evaluate("()=>__cadChange()")
     else: await pg.click(".cad-home .ch-" + ("live" if m == "live" else "view"))
     await pg.wait_for_timeout(350)
     if await pg.locator(".cad-sheet .lv-oth").count(): await pg.click(".cad-sheet .lv-oth"); await pg.wait_for_timeout(300)
@@ -112,7 +112,7 @@ async def live(pg, name=None):
     """左上角 → 上場記錄 name（自己選：今天已經有一場就「換球場」，其他照「上場記錄」；有清單就「其他球場」→ 選球場，選好直接進地圖）。name 沒給＝回到今天那一場，沒有就現在這一座"""
     await go_home(pg)
     cur = await pg.evaluate("()=>document.querySelector('.cad-course b').textContent")
-    if name and await pg.locator(".cad-home .ch-tr .ch-no").count(): await pg.locator(".cad-home .ch-tr .ch-no").first.click()
+    if name and await pg.locator(".cad-home .chc-w").count(): await pg.evaluate("()=>__cadChange()")
     else: await pg.click(".cad-home .ch-live")
     await pg.wait_for_timeout(500)
     if await pg.locator(".cad-sheet .lv-ls").count(): await pg.click(".cad-sheet .lv-oth"); await pick(pg, name or cur)
