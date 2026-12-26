@@ -110,7 +110,7 @@ async def main():
         await pg.locator(".sw-lcard").nth(0).click(); await pg.locator(".sw-lcard").nth(1).click(); await see("選好兩段", ".sw-lib"); await pg.locator(".sw-lact").click(); await pg.wait_for_timeout(300); await see("已選兩段", ".sw-lmodal"); await pg.locator(".sw-ldx").click(); await pg.wait_for_timeout(200); await see("刪除兩段", ".sw-lmodal"); await pg.locator(".sw-ldel .sw-lno").click(); await pg.locator(".sw-lact").click(); await pg.wait_for_timeout(200); await pg.locator(".sw-lmodal .sw-lno").click()
         await pg.evaluate("()=>{const n=document.createElement('div');document.querySelector('.sw-lib').__t=1}")
         # 主畫面的錯誤訊息（照原始碼裡的字）
-        for i, m in enumerate(["沒有相機的權限。設定 → App → Safari → 網站設定 → 相機／麥克風 → 允許", "相機被關掉了。關掉這個分頁再開一次", "這段太長。先存出一桿再來比", "分析失敗。請再選一次", "這個瀏覽器不能錄影。請從相簿加影片", "辨識程式載入失敗。確認網路再試"]):
+        for i, m in enumerate(["沒有相機的權限。手機設定 → App → Safari → 網站設定 → 相機／麥克風 → 允許", "相機被關掉了。關掉這個分頁再開一次", "這段太長。先存出一桿再來比", "分析失敗。請再選一次", "這個瀏覽器不能錄影。請從相簿加影片", "辨識程式載入失敗。確認網路再試"]):
             await pg.evaluate("m=>window.__swing.empty(m)", m); await pg.wait_for_timeout(120); await see(f"主畫面訊息{i + 1}", ".sw-notice", i in (0, 3))
         # ② 桿弟
         await pg.evaluate("()=>localStorage.removeItem('mi-swing-lib')"); await pg.evaluate("()=>localStorage.setItem('__cad_planadd','1')"); await go("caddie.html", 3000); await pg.evaluate("()=>{localStorage.setItem('mi-caddie-log','[]')}")

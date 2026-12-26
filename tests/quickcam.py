@@ -266,7 +266,7 @@ async def cam(b):
     L = await lib(); check("錄到一半跳掉：下次打開影片頁放進暫存區，一樣有洞號", len(L) == 5 and LOC(L[0]["loc"]), L); check("直接開影片頁：照舊是主畫面，沒有多的返回", await g.locator(".sw-empty").count() == 1 and not await g.locator(".sw-empty .bksq").count())
     # 存出去的檔：MIsw 有 loc 和 note，swing_meta.py 印得出來
     mi = await g.evaluate("async()=>{const L=await window.__swing.lib.list(),o=[];for(const m of L){const f=await window.__swing.lib.file(m.id);o.push([m.note||'',Array.from(new Uint8Array(await f.arrayBuffer())).length])}return o}"); check("每一段的檔都讀得到", all(x[1] > 20000 for x in mi), mi)
-    await g.locator(".sw-plib").click(); await g.locator(".sw-lcard").nth(4).click(button="right"); await g.locator(".sw-lmodal").wait_for(); await g.wait_for_timeout(300); btn = g.locator(".sw-lmodal button", has_text="原始影片")
+    await g.locator(".sw-plib").click(); await g.locator(".sw-lcard").nth(4).click(button="right"); await g.locator(".sw-lmodal").wait_for(); await g.wait_for_timeout(300); btn = g.locator(".sw-lsvq .vs-raw, .sw-lsvq [data-k=raw]")
     async with g.expect_download(timeout=60000) as dl: await btn.click()
     f = O + "saved.mp4"; await (await dl.value).save_as(f); import subprocess; out = subprocess.run([sys.executable, R0 + "scripts/swing_meta.py", f, "--json"], capture_output=True, text=True).stdout; ok1 = "哪一洞： 南寶 B 第 5 洞" in out and "三號木桿 大右曲" in out; check("存出去的檔：scripts/swing_meta.py 印得出哪一洞和備註", ok1, out[:600])
     print("    ", out.split("\n")[1:4])

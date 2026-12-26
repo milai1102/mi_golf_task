@@ -33,7 +33,7 @@ async def main():
         await pg.locator(".sw-lcard").first.click(); await pg.locator(".sw-acts").wait_for(timeout=120000); await pg.wait_for_timeout(800); t = await pg.locator(".sw-snote").text_content(); await pg.locator(".sw-snote").click(); await pg.wait_for_timeout(300); c = await pg.evaluate(CARD); check("回看：同一張卡片，帶出原本的", t == "7i・3 次 小明" and c["club"] == ["7i"] and c["cnt"] == ["3"] and c["val"] == "小明", (t, c)); await pg.screenshot(path=O + "7_review.png")
         await pg.locator(".sw-lnin").press("End"); await pg.locator(".sw-lnin").type(" 好球"); await pg.locator(".sw-lnin").press("Enter"); await pg.wait_for_timeout(500); check("回看改：按鍵盤的完成就存", (await meta())["note"] == "7i・3 次 小明 好球" and "好球" in await pg.locator(".sw-snote").text_content())
         await pg.locator(".sw-rsave").click(); await pg.wait_for_timeout(300)
-        async with pg.expect_download(timeout=60000) as d: await pg.locator(".sw-lsvq button", has_text="原始影片").click()
+        async with pg.expect_download(timeout=60000) as d: await pg.locator(".sw-lsvq .vs-raw, .sw-lsvq [data-k=raw]").click()
         f = O + "raw.mp4"; await (await d.value).save_as(f); mi = json.loads(find(f).get("MIsw") or "{}"); check("存出去的檔：note、club、cnt 都在", mi and mi.get("note") == "7i・3 次 小明 好球" and mi.get("club") == "7i" and mi.get("cnt") == 3, mi and {k: mi.get(k) for k in ("note", "club", "cnt")})
         lg = "\n".join(await pg.evaluate("()=>window.__swing.dbg||[]")); check("除錯紀錄不寫備註的字", "小明" not in lg and "備註" in lg); check("沒有程式錯誤", not errs, errs); print("全部通過" if not fails else f"失敗 {len(fails)} 項：{fails}"); await b.close()
 asyncio.run(main()); sys.exit(1 if fails else 0)
