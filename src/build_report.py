@@ -83,7 +83,7 @@ def main():
         if not secs and not LOCALP: secs = [{"id": "empty", "title": "資料還不夠", "note": "", "kind": "empty", "data": [], "table": {"head": [], "rows": []}}]
         for x in secs: x["short"] = NAV_SHORT.get(x["id"], x["title"])          # 導覽列只放簡稱，不放說明
         report = {"abbr": ABBR, "clubs": {"driver": DRIVER, "fairway": FAIRWAY, "chip": CHIP_CLUB, "sand": SAND_CLUB}, "meta": meta, "ver": ver, "built": f"{datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8))):%m/%d %H:%M}", "title": title, "success": SUCCESS, "recent_n": RECENT_N, "backup_days": int(CFG.get("backup_days", 7)), "sections": secs, "tabs": tabs, "tab": "index.html" if fname in RES_ON else tab, "sub": RES, "subon": RES_ON.get(fname), "page": fname, "geo": GEO if any(x["kind"] == "caddie" for x in secs) else {}, "photos": PHOTOS if any(x["kind"] == "caddie" for x in secs) else {}}
-        if CC and any(x["kind"] in ("roundlist", "caddie", "bag") for x in secs): report["cc"] = CC   # 「我的球袋」頁要用自己的紀錄算每支桿的平常距離，所以也帶
+        if CC and any(x["kind"] in ("roundlist", "caddie", "bag", "about") for x in secs): report["cc"] = CC   # 設定頁的「我的球袋 N 支」、 「我的球袋」頁要用自己的紀錄算每支桿的平常距離，所以也帶
         report["bag"] = bag_report()                          # 預設球袋：每一頁都帶（統計頁的分組、桿弟、「我的球袋」都讀它）
         if fname in ("caddie.html", "courses.html"): report["tw"] = tw_basemap()           # 台灣地圖的底圖（縣市界，約 9 KB）：選球場和成績的球場頁
         if fname == "courses.html": report["cm"] = [{k: c[k] for k in ("s", "nm", "co", "tn", "z", "c")} for c in (CMI or course_index([]))]   # 球場收集：全台每一座的名稱、縣市、位置（分母）；不帶分區和洞

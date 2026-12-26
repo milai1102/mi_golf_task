@@ -8,22 +8,22 @@
 .ht-hero .ht-vt{position:absolute;left:18px;top:20px;right:166px}.ht-hero b{display:block;font-size:22px;font-weight:800;line-height:1.3}.ht-hero small{display:none}
 .ht-hero .ht-go{position:absolute;left:18px;bottom:18px;width:46px;height:46px;border-radius:50%;background:#fff;color:#14502e}
 .ht-go{display:grid;place-items:center}.ht .ht-go svg{width:26px;height:26px;max-width:26px;flex:none;fill:currentColor}
-.ht-h{margin:22px 4px 8px;font-size:16px;font-weight:800;color:var(--ink2)}
+.ht-h{margin:22px 6px 8px;font-size:20px;font-weight:800;color:var(--ink2)}
 .ht-list{border:1px solid var(--border);border-radius:var(--r-card);background:var(--surface);overflow:hidden}
 .ht-it+.ht-it,.vids .ht-row+.ht-row{border-top:1px solid var(--grid)}
 .ht-row{display:flex;align-items:center;gap:13px;width:100%;min-height:66px;padding:10px 14px;border:0;background:none;color:var(--ink);text-align:left;box-sizing:border-box}
-.ht-no{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:rgba(22,163,74,.13);color:var(--acc-txt);font-size:17px;font-weight:800}
+.ht-no{flex:none;width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:rgba(22,163,74,.13);color:var(--acc-txt);font-size:18px;font-weight:800}
 .ht-it.on .ht-no{background:var(--acc);color:#fff}
-.ht-tx,.vids .ht-vt{flex:1;min-width:0}.ht-row small{display:block;font-size:13.5px;font-weight:700;color:var(--muted);line-height:1.35}.ht-row b{display:block;font-size:17px;font-weight:800;line-height:1.35}
+.ht-tx,.vids .ht-vt{flex:1;min-width:0}.ht-row small{display:block;font-size:16px;font-weight:700;color:var(--ink2);line-height:1.35}.ht-row b{display:block;font-size:20px;font-weight:800;line-height:1.35}
 .ht-ch{flex:none;font-size:22px;line-height:1;color:var(--muted);transition:transform .15s}.ht-it.on .ht-ch{transform:rotate(90deg)}
-.faq .ht-row{min-height:54px}.faq .ht-row b{font-size:16px;font-weight:700}
-.ht-more{padding:0 16px 18px}.ht-more[hidden]{display:none}.ht-more p{margin:0;font-size:16px;line-height:1.6;color:var(--ink2)}.faq .ht-more{padding-bottom:16px}
+.faq .ht-row{min-height:60px}.faq .ht-row b{font-weight:700}
+.ht-more{padding:0 16px 18px}.ht-more[hidden]{display:none}.ht-more p{margin:0;font-size:18px;line-height:1.6;color:var(--ink2)}.faq .ht-more{padding-bottom:16px}
 .ht-shot{display:block;width:100%;height:auto;border-radius:var(--r);border:1px solid var(--border);box-sizing:border-box;margin:2px 0 14px}
 .ht-more ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:9px}
-.ht-more li{position:relative;padding-left:20px;font-size:17px;font-weight:600;line-height:1.45;color:var(--ink)}.ht-more li::before{content:"";position:absolute;left:4px;top:.55em;width:7px;height:7px;border-radius:50%;background:var(--acc)}
-.ht-more .ht-tip{margin-top:12px;font-size:15px;color:var(--muted)}
+.ht-more li{position:relative;padding-left:20px;font-size:20px;font-weight:600;line-height:1.45;color:var(--ink)}.ht-more li::before{content:"";position:absolute;left:4px;top:.55em;width:7px;height:7px;border-radius:50%;background:var(--acc)}
+.ht-more .ht-tip{margin-top:12px;font-size:17px;color:var(--ink2)}
 .vids .ht-pic{flex:none;width:46px;height:46px;border-radius:var(--r-in);overflow:hidden;background:#10301e}.vids .ht-pic img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 12%}
-.vids .ht-row b{font-size:16px;font-weight:700}.vids .ht-go{flex:none;width:30px;color:var(--acc-txt)}
+.vids .ht-row b{font-weight:700}.vids .ht-go{flex:none;width:30px;color:var(--acc-txt)}
 .ht-play{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;background:#000;padding-top:env(safe-area-inset-top,0px)}.ht-play video{flex:1;min-height:0;width:100%;object-fit:contain;background:#000}
-.ht-pbar{flex:none;display:flex;justify-content:flex-end;padding:0 max(14px,env(safe-area-inset-right)) env(safe-area-inset-bottom,0px)}.ht-pbar button{height:60px;padding:0 10px;border:0;background:none;color:#fff;font:inherit;font-size:18px;font-weight:700;cursor:pointer;touch-action:manipulation}
+.ht-pbar{flex:none;display:flex;justify-content:flex-end;padding:0 max(14px,env(safe-area-inset-right)) env(safe-area-inset-bottom,0px)}.ht-pbar button{height:60px;padding:0 10px;border:0;background:none;color:#fff;font:inherit;font-size:20px;font-weight:700;cursor:pointer;touch-action:manipulation}
 @media (prefers-reduced-motion:reduce){.ht-ch{transition:none}}

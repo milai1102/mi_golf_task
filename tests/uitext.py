@@ -74,7 +74,7 @@ CHECK = r"""
     ["桿弟小提示", "caddie", (h, t) => { const e = MSG(h("div", "cad-ctip", document.body), t); e.style.left = "106px"; e.style.top = "80px"; return [e, e]; }],
     ["桿弟面板", "caddie", (h, t) => { const s = h("div", "cad-sheet", document.body), b = h("div", "box", s), e = MSG(h("div", "hint", b), t); return [s, e]; }],
     ["對話框", "about", (h, t) => { const g = h("div", "ask-bg", document.body), b = MSG.box(h("div", "ask-card", g)); return [g, h("small", "", b, t)]; }],
-    ["備份訊息", "about", (h, t) => { const b = h("div", "bk-box", document.querySelector(".ab-stack")), e = MSG(h("div", "bk-msg", b), t); return [b, e]; }],
+    ["備份訊息", "about", (h, t) => { const g = h("div", "ab-stack sx-sub", document.querySelector(".chart")), b = h("div", "bk-box", g), e = MSG(h("div", "bk-msg", b), t); return [g, e]; }],
     ["提醒小卡", "about", (h, t) => { const b = h("div", "bk-nag", document.body), e = MSG(h("div", "bk-nt", b), t); return [b, e]; }]];
   window.UIT = { lines, judge, sweep: (page, S) => { const out = []; let n = 0; BOX.filter(b => b[1] === page).forEach(([nm, , mk]) => S.forEach(t => { const [root, e] = mk(h, t); n++; const L = lines(e); judge(L, e).forEach(w => out.push([nm, w, L.map(l => l.t).join("／")])); if (e.textContent !== t) out.push([nm, "字變了", e.textContent]); root.remove(); })); return { n, out }; },
     /* 畫面上看得到、超過一行的字：葉子元素（裡面只有字和 x-p、行內的粗體） */
@@ -135,7 +135,7 @@ async def main():
         await pg.evaluate("()=>['mi-caddie-days','mi-caddie-rounds','mi-caddie-shots','mi-caddie-today'].forEach(k=>localStorage.removeItem(k))")
         # ② 成績、關於、球袋
         await go("index.html", 1200); await see("成績一場都沒有", "#main"); await go("bag.html"); await see("我的球袋", "#main")
-        await go("about.html"); await see("關於", ".ab-stack")
+        await go("about.html"); await see("設定", ".ab-stack"); await go("about.html#author"); await see("關於作者", ".ab-stack"); await go("about.html#backup"); await see("備份", ".ab-stack")
         for nm, txt in (("不是備份檔", "abc"), ("空的備份檔", json.dumps({"app": "mi-golf", "keys": {}, "fmt": 1})), ("比較新的備份", json.dumps({"app": "mi-golf", "keys": {"mi-x": "1"}, "fmt": 99}))):
             await pg.locator(".bk-box input[type=file]").set_input_files({"name": "x.json", "mimeType": "application/json", "buffer": txt.encode()}); await pg.wait_for_timeout(250); await see("備份" + nm, ".bk-box", nm == "不是備份檔")
         await pg.evaluate("()=>{sessionStorage.setItem('mi-upd','1')}"); await pg.reload(); await pg.wait_for_timeout(700); await pg.evaluate(CHECK); await see("已更新到", ".ask-bg")

@@ -6,7 +6,7 @@ DRAW.bag = (sec, host) => {
   let rec = null; try { rec = LOCAL.recClubs(); } catch (e) {}
   const hasRec = !!rec, med = {}; if (rec) Object.keys(rec.clubs).forEach(n => { med[n] = rec.clubs[n].med; });
   const st = MYBAG.read({ med, bag: rec ? rec.bag : [], hasRec }), dr = { cur: "", c: JSON.parse(JSON.stringify(st.c)), ed: st.ed, open: false };
-  const from = /from=caddie/.test(location.hash), back = from ? "caddie.html" : "about.html", RL = Object.fromEntries(MYBAG.ROLES);
+  const from = /from=caddie/.test(location.hash), back = from ? "caddie.html" : "about.html" /* 設定 */, RL = Object.fromEntries(MYBAG.ROLES);
   const save = () => { dr.ed = 1; return MYBAG.save({ c: dr.c, ed: 1 }); };
   const head = h("div", "mb-head", wrap); h("h2", "mb-ttl", head, "我的球袋");
   const list = h("div", "mb-list", wrap);
