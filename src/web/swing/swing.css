@@ -826,3 +826,4 @@
 @media (max-height:620px){.vs-pic{height:150px}}
 /* 清單那一排：還在背後找揮桿 */
 .sw-row .sw-lfind{flex:0 0 auto;padding:0 8px;font-size:16px;color:var(--muted);white-space:nowrap}
+@media (max-width:640px) and (max-height:700px){.sw-tbar.sw-rnav button.bksq,.sw-lbar button.bksq,.sw-camov .sw-cbot button.bksq.sw-cxl,.sw-dbar button.bksq{width:70px;height:70px;border-radius:18px;gap:0}}

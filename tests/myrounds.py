@@ -59,7 +59,7 @@ async def main():
         got = []; await pg.screenshot(path=O + "3mine.png")
         for i in range(await pg.locator("#rounds .rlist .rcard").count()):
             await pg.locator("#rounds .rlist .rcard").nth(i).click(); await pg.wait_for_timeout(200); await pg.click(".rseg button:has-text('明細')"); await pg.wait_for_timeout(200)
-            got.append(await pg.evaluate("()=>{const c=document.querySelector('.rcard.on');return [c.querySelector('.rdate').textContent,c.querySelector('.rname').textContent,+c.querySelector('.rtt').textContent,(/推桿 (\\d+)/.exec(document.querySelector('.rz-tot').textContent)||[])[1]||'',[...c.querySelectorAll('.rz-sc .m')].map(x=>x.textContent).join(',')]}")); await pg.locator(".rcard.on .rz-top").click(); await pg.wait_for_timeout(150)
+            got.append(await pg.evaluate("()=>{const c=document.querySelector('.rcard.on');return [c.querySelector('.rdate').textContent,c.querySelector('.rname').textContent,+c.querySelector('.rtt').textContent,(p=>p.length?String(p.reduce((a,x)=>a+x,0)):'')([...document.querySelectorAll('.rinl .rt tr')].filter(r=>r.querySelector('.m.mk')&&r.cells[5].textContent.trim()!=='').map(r=>+r.cells[5].textContent)),[...c.querySelectorAll('.rz-sc .m')].map(x=>x.textContent).join(',')]}")); await pg.locator(".rcard.on .rz-top").click(); await pg.wait_for_timeout(150)
         check("2 場、最新在上", len(got) == 2 and got[0][0] == "12 月 15 日", got)
         for g, r in zip(got, sorted(PICK, key=lambda r: r["date"], reverse=True)):
             s = next(x for x in SITE if x["date"] == r["date"] and x["short"] == r["course_short"])
@@ -70,7 +70,7 @@ async def main():
         await pg.click("#rounds .rlist .rcard"); await pg.wait_for_timeout(300)
         if W < 900: pass
         await pg.click(".rseg button:has-text('明細')"); await pg.wait_for_timeout(300)
-        tot = await pg.evaluate("()=>[...document.querySelectorAll('.rz-dh')].map(r=>r.textContent)")
+        tot = await pg.evaluate("()=>[...document.querySelectorAll('.rinl .rt tr.nine')].map(r=>r.textContent)")
         check("明細有前後九的合計", len(tot) == 2, tot)
         await pg.screenshot(path=O + "4detail.png", full_page=W < 900)
         await pg.goto(BASE + "data.html"); await pg.wait_for_timeout(400)
