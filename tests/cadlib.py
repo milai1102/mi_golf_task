@@ -72,7 +72,7 @@ async def open_course(pg):
     """選球場的畫面（2026-12-23 起：左上角 → 四顆大鍵；上場記錄中＝「換球場」→「其他球場」，其他＝「規劃球場」→「其他球場」；沒有可以列的就直接是選球場）。
     上場的選好直接進地圖；規劃的選好還有一頁「② 加進行事曆？」要按確認（sheet_ok）"""
     m = await pg.evaluate("()=>document.querySelector('.cad-mode').dataset.m")
-    if not await at_home(pg): await pg.click(".cad-mode"); await pg.wait_for_timeout(250)
+    if not await at_home(pg): await pg.click("body>.bksq"); await pg.wait_for_timeout(250)
     if m == "live" and await pg.locator(".cad-home .ch-tr .ch-no").count(): await pg.locator(".cad-home .ch-tr .ch-no").first.click()
     else: await pg.click(".cad-home .ch-" + ("live" if m == "live" else "view"))
     await pg.wait_for_timeout(350)
@@ -95,7 +95,7 @@ async def pick(pg, name):
 async def plan(pg, name=None, ok=True):
     """左上角 → 規劃球場 →（有清單就「其他球場」）→ 選球場 →「規劃球場」面板（① 去哪一座？ ② 加進行事曆？）；ok＝按確認。name 沒給＝現在這一座"""
     name = name or await pg.evaluate("()=>document.querySelector('.cad-course b').textContent")
-    if not await at_home(pg): await pg.click(".cad-mode"); await pg.wait_for_timeout(250)
+    if not await at_home(pg): await pg.click("body>.bksq"); await pg.wait_for_timeout(250)
     await pg.click(".cad-home .ch-view"); await pg.wait_for_timeout(300)
     if await pg.locator(".cad-sheet .lv-oth").count(): await pg.click(".cad-sheet .lv-oth")
     await pick(pg, name); await pg.wait_for_selector(".cad-sheet .mdbox[data-fn=view]")
@@ -103,7 +103,7 @@ async def plan(pg, name=None, ok=True):
 
 async def live(pg, name=None):
     """左上角 → 上場記錄 name（自己選：今天已經有一場就「換球場」，其他照「上場記錄」；有清單就「其他球場」→ 選球場，選好直接進地圖）。name 沒給＝回到今天那一場，沒有就現在這一座"""
-    if not await at_home(pg): await pg.click(".cad-mode"); await pg.wait_for_timeout(250)
+    if not await at_home(pg): await pg.click("body>.bksq"); await pg.wait_for_timeout(250)
     cur = await pg.evaluate("()=>document.querySelector('.cad-course b').textContent")
     if name and await pg.locator(".cad-home .ch-tr .ch-no").count(): await pg.locator(".cad-home .ch-tr .ch-no").first.click()
     else: await pg.click(".cad-home .ch-live")

@@ -32,7 +32,7 @@ async def go(pg, h="", ms=1500):
     await pg.goto("about:blank"); await pg.goto(BASE + "caddie.html" + h); await pg.wait_for_selector(".cad-course b", state="attached"); await pg.wait_for_timeout(ms)
 # 開著的面板（標題｜哪一種），四顆大鍵＝「四顆大鍵」
 async def panel_on(pg): return await pg.evaluate("()=>{const s=document.querySelector('.cad-sheet'),x=s&&!s.hidden?(s.querySelector('.hd b')||{}).textContent+'|'+((s.querySelector('.mdbox')||{dataset:{}}).dataset.fn||''):null;return x||(document.querySelector('.cad-home')?'四顆大鍵':null)}")
-BIG = "()=>[...document.querySelectorAll('.cad-home .lbig')].map(e=>e.dataset.k)"
+BIG = "()=>[...document.querySelectorAll('.cad-home .chc')].map(e=>e.dataset.k)"
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(); W0 = {}
@@ -50,10 +50,10 @@ async def main():
             await pg.screenshot(path=O + f"393_{k}{'_d' if chip and k == 'view' else ''}.png")
             await pg.click(".cad-course b"); await pg.wait_for_timeout(200); check(f"「{want}」點球場名：沒事", await panel_on(pg) is None, await panel_on(pg))
             if chip and k == "view": await pg.click(".cad-here"); await pg.wait_for_timeout(250); check(f"「{want}」點地圖左上角的日期：直接開「規劃球場」面板", await panel_on(pg) == "規劃球場|view", await panel_on(pg)); await pg.click(".cad-sheet .finbar .cxl"); await pg.wait_for_timeout(200); check("取消：回到原本的地圖", await panel_on(pg) is None, await panel_on(pg))
-            await pg.click(".cad-mode"); await pg.wait_for_timeout(250); check(f"「{want}」點模式鍵：回到四顆大鍵、沒有面板", await panel_on(pg) == "四顆大鍵" and await pg.evaluate(BIG) == ["live", "view", "add", "past"], await panel_on(pg))
+            await pg.click("body>.bksq"); await pg.wait_for_timeout(250); check(f"「{want}」點模式鍵：回到四顆大鍵、沒有面板", await panel_on(pg) == "四顆大鍵" and await pg.evaluate(BIG) == ["live", "view", "add"], await panel_on(pg))
         check("四種模式的模式鍵一樣寬", len(W0[393]) == 1, W0)
         a = await pg.evaluate("()=>{const c=document.querySelector('.cad-course'),s=getComputedStyle(c),m=document.querySelector('.cad-mode');return [c.tagName,c.tabIndex,c.getAttribute('role'),s.cursor,s.borderTopWidth,m.tagName,m.getAttribute('aria-label'),m.getAttribute('aria-haspopup'),!!m.querySelector('.dd')]}")
-        check("球場名不是按鍵（div、不能 focus、沒有框、游標照舊）；模式鍵有說明和 ▾", a == ["DIV", -1, None, "default", "0px", "BUTTON", "上場記錄，回到四顆大鍵", None, True], a)
+        check("球場名不是按鍵（div、不能 focus、沒有框、游標照舊）；模式只是寫字（2026-12-26）", a == ["DIV", -1, None, "default", "0px", "BUTTON", "上場記錄", None, True], a)
         # 換球場：四顆大鍵 → 規劃球場 → 其他球場；選好還沒確認就取消＝還原
         await go(pg, "#plan=|南寶", 2000); await cadlib.plan(pg, "揚昇", ok=False); r = await pg.evaluate("()=>document.querySelector('.cad-sheet .md-crow .md-cn').textContent"); check("規劃球場選好揚昇：面板寫揚昇", r == "揚昇", r); await pg.click(".cad-sheet .finbar .cxl"); await pg.wait_for_timeout(400)
         r = await pg.evaluate(ROW); check("面板換球場再取消：還是南寶、規劃，回到四顆大鍵", (r["name"], r["m"]) == ("南寶", "規劃") and await panel_on(pg) == "四顆大鍵", (r, await panel_on(pg)))
@@ -76,7 +76,7 @@ async def main():
         r = await pg.evaluate(ROW); c = await pg.evaluate(CHIP); check("在球場選規劃：模式鍵「規劃」、左上角只寫「不算成績」", r["m"] == "規劃" and c["vis"] and c["t"] == ["不算成績"], (r, c)); await pg.screenshot(path=O + "393_nocount.png"); await ctx.close()
         # ---- 看作者的資料：沒有補登 ----
         ctx, pg = await newpg(b, 393, (25.03, 121.56), av=True); await go(pg, "", 2500)
-        ks = await pg.evaluate(BIG); check("看作者的資料：四顆大鍵沒有補登", ks == ["live", "view", "past"], ks); await ctx.close()
+        ks = await pg.evaluate(BIG); check("看作者的資料：四顆大鍵沒有補登", ks == ["live", "view"], ks); await ctx.close()
         # ---- 放得下 ----
         ctx, pg = await newpg(b, 393, (25.03, 121.56)); await go(pg); IDX = await pg.evaluate("()=>CD.IDX.filter(c=>c.L.length).map(c=>[c.s,c.L.length,c.L.reduce((a,l)=>a+l.h.length,0)])"); await ctx.close(); names = [x[0] for x in IDX]
         lens = sorted(names, key=lambda s: -len(s.encode("utf-8")))[:4]; pick = names if ALL else list(dict.fromkeys(["揚昇", "礁溪", "南寶", "斑芝花", "第一", "南一", "大崗山", "台北", "美麗華", "林口"] + lens))

@@ -185,11 +185,8 @@ async def main():
         st = await pg.evaluate("()=>({sel:JSON.parse(localStorage.getItem('mi-caddie')),hole:document.querySelector('.cad-hole').textContent.replace(/\\s+/g,''),n:document.querySelectorAll('.cad-shot,.cad-pin').length})")
         check("(h) 斑芝花 11/20：第 1 洞、青山", st["sel"][1] == 0 and st["sel"][3] == 0 and st["hole"].startswith("第1洞"), st)
         await pg.screenshot(path=O + "h_first.png"); shots.append("h_first")
-        # (h3) 路 (b)：左上角 → 四顆大鍵 → 過去比賽 → 11/20 斑芝花，點了就打開
-        await pg.goto(BASE + "caddie.html"); await pg.wait_for_timeout(3500)
-        await pg.click(".cad-mode"); await pg.wait_for_timeout(300)
-        await pg.click(".cad-home .ch-past"); await pg.wait_for_timeout(300); await pg.screenshot(path=O + "h_past.png"); shots.append("h_past")
-        await pg.locator(".md-prow:has-text('斑芝花')").filter(has_text="11/20").first.click(); await pg.wait_for_timeout(5000)
+        # (h3) 直接用網址打開 11/20 斑芝花（桿弟首頁的「過去的比賽」2026-12-26 拿掉了，一律從成績進來）
+        await pg.goto("about:blank"); await pg.goto(BASE + "caddie.html#open=2026-11-20|斑芝花"); await pg.wait_for_timeout(5000)
         st = await pg.evaluate("()=>({last:REOPEN.last,mode:(b=>{const e=document.querySelector('.cad-here'),d=b.dataset.m!=='view'?document.querySelector('.cad-course .dt').dataset.d:e.hidden?'':[...e.querySelector('span').childNodes].filter(x=>x.nodeType===3).map(x=>x.data).join('');return b.dataset.m==='live'?'上場記錄':(b.querySelector('.nm').textContent+' '+d).trim()})(document.querySelector('.cad-mode')),hole:document.querySelector('.cad-hole').textContent.replace(/\\s+/g,''),n:Object.keys((JSON.parse(localStorage.getItem('mi-caddie-avview')||'{}').holes)||{}).length})")
         check("(h) 過去的比賽選 11/20 斑芝花：18 洞、第 1 洞、球場名後面寫 11/20", st["n"] == 18 and st["hole"].startswith("第1洞") and "11/20" in st["mode"].replace(" ", ""), st)
         q = await pg.evaluate("()=>({ps:new Set(JSON.parse(localStorage.getItem('mi-caddie-avview')).holes['斑芝花|0|1'].s.map(z=>z.p.join())).size,add:document.querySelector('.cad-add').textContent.replace(/\\s+/g,''),full:document.querySelectorAll('.rsc9').length,combo:[...document.querySelectorAll('.cad-seg button')].map(x=>x.textContent)})")
@@ -209,8 +206,8 @@ async def main():
         ctx, pg, errs = await new_ctx(b, True); d3 = ago(3)
         await setup(pg, "([d,r])=>{r.course_short='不存在球場';localStorage.setItem('mi-caddie-rounds',JSON.stringify({[d+'|不存在球場']:r}));localStorage.setItem('mi-caddie-saved',JSON.stringify({[d+'|不存在球場']:'x'}))}", [d3, raw_on(d3)])
         await pg.goto(BASE + "caddie.html#open=" + d3 + "%7C%E4%B8%8D%E5%AD%98%E5%9C%A8%E7%90%83%E5%A0%B4"); await pg.wait_for_timeout(900)
-        q = await pg.evaluate("()=>[(document.querySelector('.cad-home .ch-note')||{}).textContent,document.querySelectorAll('.cad-home .lbig').length,!!document.querySelector('.cad-sheet .box')]")
-        check("(f) 球場對不上：四顆大鍵、上面寫找不到球場、沒有面板", q[0] and "找不到球場" in q[0] and q[1] == 4 and not q[2], q)
+        q = await pg.evaluate("()=>[(document.querySelector('.cad-home .ch-note')||{}).textContent,document.querySelectorAll('.cad-home .chc').length,!!document.querySelector('.cad-sheet .box')]")
+        check("(f) 球場對不上：四顆大鍵、上面寫找不到球場、沒有面板", q[0] and "找不到球場" in q[0] and q[1] == 3 and not q[2], q)
         check("(f) 沒有 JS 錯誤", not errs, errs); await ctx.close()
         # ---------- (f) 桿弟最上面的從成績進桿弟：沒有「‹ 成績」 ----------
         d6 = ago(6); ctx, pg, errs = await new_ctx(b)

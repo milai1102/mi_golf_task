@@ -37,7 +37,7 @@ function render() {
   }
 }
 render();
-{ const sw = document.querySelector(".sw-wrap"); if (sw && window.MITABS) { const f = () => MITABS.off(!sw.querySelector(":scope > .sw-empty")); f(); new MutationObserver(f).observe(sw, { childList: true }); } }   /* 影片頁：只有主畫面有頁籤 */
+{ const sw = document.querySelector(".sw-wrap"); if (sw && window.MITABS) { const f = () => MITABS.off(!sw.querySelector(":scope > .sw-empty") || !!sw.querySelector(":scope > .sw-empty > .bksq")); f(); new MutationObserver(f).observe(sw, { childList: true, subtree: false }); setTimeout(f, 300); } }   /* 影片頁：只有主畫面有頁籤（從桿弟按「錄影」過來、相機開不了時停在主畫面，那時右下角是回桿弟的「返回」，也沒有頁籤） */
 try { if (typeof AV !== "undefined" && !MOB) AV.pill(); } catch (e) {}   /* 看作者的高爾夫球資料時，頁首版號鍵旁多一顆「範例」小鍵 */
 let rt, lastW = innerWidth;   // 手機捲動時網址列收合也會觸發 resize，只有寬度真的變了才重畫
 /* 手機一律直的看（使用者 2026-12-25）：轉橫時 style.css 蓋一張「請轉回直的」，下面不重畫，轉回來就在原地 */

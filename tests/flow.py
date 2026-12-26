@@ -40,7 +40,8 @@ async def main():
         check("(b) 場次列表沒有補記鍵", await pg.locator(".radd").count() == 0 and "補記" not in await pg.inner_text("#rounds"))
         await pg.screenshot(path=O + "list.png")
         await pg.goto(BASE + "caddie.html"); await pg.wait_for_selector(".cad-home"); await pg.wait_for_timeout(1500); await pg.screenshot(path=O + "home.png")
-        ks = await pg.locator(".cad-home .lbig b").all_inner_texts(); check("(c) 第一次打開桿弟：四顆大鍵", ks == ["上場記錄", "規劃球場", "補登成績", "過去比賽"], ks)
+        ks = await pg.locator(".cad-home .chc b").all_inner_texts(); check("(c) 第一次打開桿弟：四顆大鍵", ks == ["上場", "規劃", "補登"], ks)
+        await cadlib.at_home(pg)   # 沒有定位權限的說明先關掉
         # 規劃球場：直接開選球場（前九後九在第一列選）
         await pg.click(".cad-home .ch-view"); await pg.wait_for_selector(".cad-sheet .cpk"); await pg.wait_for_timeout(500); await pg.screenshot(path=O + "pick.png")
         t = await pg.inner_text(".cad-sheet"); check("(c) 規劃球場直接開選球場；沒有球桿距離（搬到我的球袋）、日期、補記", "選球場" in t and "球桿距離" not in t and "補記" not in t and "補登" not in t and await pg.locator(".cad-sheet .md-d").count() == 0, t[:80])
@@ -48,7 +49,7 @@ async def main():
         check("(b) 選到楊梅、模式鍵寫規劃", "楊梅" in await pg.inner_text(".cad-course") and m0 == "規劃", m0)
         # 補登成績：① 球場 ② 哪一天？
         add = "()=>{const x=document.querySelector('.cad-sheet:not([hidden]) .mdbox[data-fn=add]');return x?(x.querySelector('.rc-d.on')||{dataset:{}}).dataset.d||'':null}"
-        await pg.click(".cad-mode"); await pg.wait_for_selector(".cad-home"); await pg.click(".cad-home .ch-add"); await pg.wait_for_timeout(300)
+        await pg.click("body>.bksq"); await pg.wait_for_selector(".cad-home"); await pg.click(".cad-home .ch-add"); await pg.wait_for_timeout(300)
         t = await pg.inner_text(".cad-sheet"); check("(b) 補登成績：「補登哪一場？」「① 球場」楊梅「② 哪一天？」月曆、預選昨天、沒有日期輸入", "補登哪一場？" in t and "① 球場" in t and "楊梅" in t and "② 哪一天？" in t and await pg.evaluate(add) == ago(1) and await pg.locator(".cad-sheet input").count() == 0, t)
         await pg.screenshot(path=O + "add.png"); await pg.mouse.click(5, 5); await pg.wait_for_timeout(300); check("(b) 點外面不會關", await pg.evaluate(add) is not None)
         await pg.click(".cad-sheet .finbar .cxl"); await pg.wait_for_timeout(300)
@@ -69,28 +70,22 @@ async def main():
         pos = await pg.evaluate("()=>{const q=s=>document.querySelector(s).getBoundingClientRect();return [q('.cad-course').left,q('.cad-seg').left,q('.cad-course').height,q('.cad-seg').height,q('.cad-course').top,q('.cad-seg').top]}")
         check("(c) 順序：球場、OUT IN；同高、同一排", pos[0] < pos[1] and abs(pos[2] - pos[3]) < 1 and abs(pos[4] - pos[5]) < 1, pos)
         # 補登的日子 → 再開補登、規劃、上場記錄
-        await pg.click(".cad-mode"); await pg.wait_for_selector(".cad-home"); await pg.click(".cad-home .ch-add"); await pg.wait_for_timeout(300)
+        await pg.click("body>.bksq"); await pg.wait_for_selector(".cad-home"); await pg.click(".cad-home .ch-add"); await pg.wait_for_timeout(300)
         check("(b) 補登的日子再按補登成績：預選那一天", await pg.evaluate(add) == y, await pg.evaluate(add)); await pg.click(".cad-sheet .finbar .cxl"); await pg.wait_for_timeout(200)
         await cadlib.go_mode(pg, "view"); m = await cadlib.mode(pg)
         check("(c) 換成規劃", m == "規劃" and await pg.get_attribute(".cad-here", "data-m") == "view", m); await pg.screenshot(path=O + "cad_today.png")
         await cadlib.live(pg); await pg.wait_for_timeout(6500); m = await cadlib.mode(pg)
         check("(c) 不在球場也能選上場記錄、5 秒後不會自己跳回規劃", m == "上場記錄" and "楊梅" in await pg.inner_text(".cad-course"), m)
-        # (e) 過去比賽：清單（新的在上、一列＝日期、球場、總桿，44 px、16 px），點一列就打開那一場，沒有確認、球場名後面「M/D」
-        await pg.click(".cad-mode"); await pg.wait_for_selector(".cad-home"); await pg.click(".cad-home .ch-past"); await pg.wait_for_timeout(300)
-        pr = await pg.evaluate("()=>[...document.querySelectorAll('.cad-sheet .md-prow')].map(e=>{const r=e.getBoundingClientRect();return [e.querySelector('.pd').textContent,e.querySelector('.pn').textContent,e.querySelector('.pt').textContent,r.height,parseFloat(getComputedStyle(e.querySelector('.pn')).fontSize)]})")
-        md5 = f"{int(d5[5:7])}/{int(d5[8:])}"
-        check("(e) 清單有那一場：日期、楊梅、總桿；44 px、16 px", any(x[0] == md5 and x[1].startswith("楊梅") and x[2].isdigit() and x[3] >= 44 and x[4] >= 16 for x in pr), pr)
-        check("(e) 上場記錄的「今天」不在清單裡", all(x[0] != f"{datetime.date.today().month}/{datetime.date.today().day}" for x in pr), pr)
-        await pg.screenshot(path=O + "past_list.png")
-        check("(e) 清單只有「取消」，沒有「確認」", await pg.locator(".cad-sheet .finbar .ok").count() == 0 and await pg.locator(".cad-sheet .finbar .cxl").count() == 1)
-        await pg.evaluate("(md)=>{[...document.querySelectorAll('.cad-sheet .md-prow')].find(e=>e.querySelector('.pd').textContent===md).click()}", md5); await pg.wait_for_timeout(4000)
+        # (e) 過去的比賽：桿弟首頁沒有清單了（2026-12-26），從成績點那一場的「桿弟」打開（#open=日期|球場）
+        await pg.click("body>.bksq"); await pg.wait_for_selector(".cad-home"); check("(e) 桿弟首頁沒有「過去的比賽」", not await pg.locator(".cad-home .ch-past").count())
+        md5 = f"{int(d5[5:7])}/{int(d5[8:])}"; await pg.goto("about:blank"); await pg.goto(BASE + f"caddie.html#open={d5}|楊梅"); await pg.wait_for_timeout(4000)
         st = await pg.evaluate("()=>({m:JSON.parse(localStorage.getItem('mi-caddie-mode')),sel:JSON.parse(localStorage.getItem('mi-caddie')),mode:(b=>{const e=document.querySelector('.cad-here'),d=b.dataset.m!=='view'?document.querySelector('.cad-course .dt').dataset.d:e.hidden?'':[...e.querySelector('span').childNodes].filter(x=>x.nodeType===3).map(x=>x.data).join('');return b.dataset.m==='live'?'上場記錄':(b.querySelector('.nm').textContent+' '+d).trim()})(document.querySelector('.cad-mode')).trim(),u:location.href})")
-        check("(e) 點一列就打開那一場、球場名後面「M/D」", st["m"]["d"] == d5 and st["m"].get("k") == "past" and st["sel"][2] == "楊梅" and st["mode"] == f"過去 {md5}" and await pg.get_attribute(".cad-here", "data-m") == "past" and "#" not in st["u"], st)
+        check("(e) 打開那一場、球場名後面「M/D」", st["m"]["d"] == d5 and st["m"].get("k") == "past" and st["sel"][2] == "楊梅" and st["mode"] == f"過去 {md5}" and await pg.get_attribute(".cad-here", "data-m") == "past" and "#" not in st["u"], st)
         await pg.screenshot(path=O + "past_open.png")
         check("(e) 桿弟自己選的過去比賽：沒有「‹ 成績」", await pg.evaluate("()=>{return !document.querySelector('.cad-back')}"))
         await pg.reload(); await pg.wait_for_selector(".cad-course"); await pg.wait_for_timeout(2500)
         check("(e) 重新整理還是「過去 M/D」、只能看（右上角是修改）", await cadlib.mode(pg) == f"過去 {md5}" and "修改" in await pg.inner_text(".cad-add"), await cadlib.mode(pg))
-        await pg.click(".cad-mode"); await pg.wait_for_timeout(300); check("(e) 過去的日子點模式鍵：四顆大鍵", await cadlib.at_home(pg))
+        await pg.click("body>.bksq"); await pg.wait_for_timeout(300); check("(e) 過去的日子點模式鍵：四顆大鍵", await cadlib.at_home(pg))
         errs_all += errs; await ctx.close()
         # (a) 場次頁
         for w in sorted({W, 360, 1280}):
@@ -111,7 +106,7 @@ async def main():
         ctx, pg, errs = await ctx_pg(b)
         await pg.goto(BASE + "index.html"); await pg.evaluate("()=>localStorage.clear()"); await pg.reload(); await pg.wait_for_selector(".lfirst button.go"); await pg.click(".lfirst button.go"); await pg.wait_for_selector('#rounds .rlist .rcard', timeout=20000); await pg.wait_for_timeout(500)
         await pg.goto(BASE + "caddie.html"); await pg.wait_for_selector(".cad-home"); await pg.wait_for_timeout(1500)
-        ks = await pg.evaluate("()=>[...document.querySelectorAll('.cad-home .lbig')].map(e=>e.dataset.k)"); check("(b) 看作者資料（範例）時四顆大鍵沒有「補登成績」", ks == ["live", "view", "past"], ks); await pg.click(".cad-home .ch-view"); await pg.wait_for_timeout(500)
+        ks = await pg.evaluate("()=>[...document.querySelectorAll('.cad-home .chc')].map(e=>e.dataset.k)"); check("(b) 看作者資料（範例）時四顆大鍵沒有「補登成績」", ks == ["live", "view"], ks); await pg.click(".cad-home .ch-view"); await pg.wait_for_timeout(500)
         check("(b) 看作者資料（範例）時選球場沒有補記", await pg.locator(".md-addp").count() == 0 and await pg.locator(".cad-sheet .cpk").count() == 1)
         await pg.goto(BASE + "index.html"); await pg.wait_for_selector('#rounds .rlist .rcard', timeout=20000); await pg.wait_for_timeout(500)
         # (d) 第 11 場起縮成一行；場次頁保留「場次｜統計｜球場」，位置和列表一樣，點「場次」回列表
