@@ -10,7 +10,7 @@ import repo_guard
 GUARD = repo_guard.Guard(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))   # 從這裡開始記讀過哪些檔（要在載入其他模組之前）
 from report.pages import *          # 各頁的區塊（report/ 底下的模組）
 from report.swing import section_swing, SWING_ON
-from report.twmap import basemap as tw_basemap
+from report.twmap import basemap as tw_basemap, zones as tw_zones
 from report.about import section_about, ABOUT_ON
 from report.howto import section_howto
 from report import pc as PCPAGE        # 電腦打開只有這一頁介紹（使用者 2026-12-25）
@@ -23,7 +23,7 @@ WEB = os.path.join(os.path.dirname(os.path.abspath(__file__)), "web")
 _ORDER = open(os.path.join(WEB, "ORDER"), encoding="utf-8").read().split()
 _read = lambda n: open(os.path.join(WEB, n), encoding="utf-8", newline="").read()
 _OWN = {"swing.html": "swing/", "about.html": "about/", "howto.html": "howto/", "bag.html": "bag/", "caddie.html": "caddie/", "courses.html": "collect/"}                           # 只有那一頁用的片段放在自己的資料夾，其他頁不帶（issue #147：原本每一頁都多載入錄影頁的 24 萬字）
-_SHARE = {"twmap/": {"caddie.html", "courses.html"}, "roundmap/": {"index.html"}}                              # 台灣地圖元件（選球場、成績的球場頁共用）：只有這兩頁帶
+_SHARE = {"twmap/": {"caddie.html", "courses.html"}, "roundmap/": {"index.html"}, "first/": {"index.html", "data.html"}}                              # 台灣地圖元件（選球場、成績的球場頁共用）：只有這兩頁帶
 _ALSO = {"about.html": {"swing/diag.js", "swing/dbglog.js"}, "index.html": {"caddie/coursedata.js", "caddie/sched.js", "caddie/today.js"}}                                       # 關於頁的除錯模式卡片要讀錄影頁的除錯紀錄（使用者 2026-12-16）
 _page = lambda fname: "".join(_read(n) for n in _ORDER if n in _ALSO.get(fname, ()) or (not any(n.startswith(d) for f, d in _OWN.items() if f != fname) and all(fname in v for d, v in _SHARE.items() if n.startswith(d))))
 _page0 = _page
@@ -51,7 +51,7 @@ def main():
     RES_ON = {"index.html": "index.html", "data.html": "data.html", "courses.html": "courses.html"}
     if SWING_ON:                                                     # 揮桿頁手機、電腦都有（使用者 2026-12-08：只有之後開相機即時錄影的功能才限手機）
         pages.append(("swing.html", T0, [section_swing], None)); tabs.append(["swing.html", "影片"])   # 使用者 2026-12-16：裡面可以錄、選、看，叫「影片」
-    pages.append(("about.html", T0, [section_about], None)); tabs.append(["about.html", "關於"])   # 關於一律有：最下面是「資料與備份」（使用者 2026-12-16）；自我介紹那一塊才看 data/about.json
+    pages.append(("about.html", T0, [section_about], None)); tabs.append(["about.html", "設定"])   # 關於一律有：最下面是「資料與備份」（使用者 2026-12-16）；自我介紹那一塊才看 data/about.json
     pages.append(("howto.html", T0, [section_howto], "about.html"))   # 「使用說明」：從關於頁最上面進來，頁籤亮「關於」；文字在 src/report/howto.py
     pages.append(("bag.html", T0, [section_bag], "about.html"))   # 「我的球袋」（使用者 2026-12-20）：從關於頁進來，頁籤亮「關於」；桿弟、統計頁分組讀它設的距離和分類
     if not PLAN_ON:                                                  # 訓練計劃是原作者個人的內容（PLAN_* 常數）；新使用者預設不產生這一頁
@@ -65,11 +65,6 @@ def main():
         try: CC = my_course_table({"data": model_cad(CMI)})
         except Exception as e: skipped.append(f"caddie.html：my_course_table（{type(e).__name__}: {e}）")
     if LOCAL_ON and CAD and not PUB: CAD = public_caddie(CAD["data"])                # 測試用的舊桿弟頁：也不放作者每一桿的位置和各桿的樣本
-    AVN = {}                                                                 # 成績一場都沒有時「看作者的高爾夫球資料」那顆鍵的小字：作者的檔有幾場（使用者 2026-12-18）
-    try:
-        _ds = sorted(R["r"][1] for R in json.load(open(os.path.join(os.path.dirname(OUT), "author_data.json"), encoding="utf-8"))["rounds"])
-        if _ds: AVN = {"n": len(_ds), "last": _ds[-1]}
-    except Exception: pass
     for fname, title, sections, tab in pages:
         secs = []
         LOCALP = LOCAL_ON and fname in ("index.html", "data.html", "courses.html")   # 新版：這幾頁的圖全部在瀏覽器裡算（src/web/local_ui.js 照 REPORT.page 放進來）
@@ -83,12 +78,12 @@ def main():
         if not secs and not LOCALP: secs = [{"id": "empty", "title": "資料還不夠", "note": "", "kind": "empty", "data": [], "table": {"head": [], "rows": []}}]
         for x in secs: x["short"] = NAV_SHORT.get(x["id"], x["title"])          # 導覽列只放簡稱，不放說明
         report = {"abbr": ABBR, "clubs": {"driver": DRIVER, "fairway": FAIRWAY, "chip": CHIP_CLUB, "sand": SAND_CLUB}, "meta": meta, "ver": ver, "built": f"{datetime.datetime.now(datetime.timezone(datetime.timedelta(hours=8))):%m/%d %H:%M}", "title": title, "success": SUCCESS, "recent_n": RECENT_N, "backup_days": int(CFG.get("backup_days", 7)), "sections": secs, "tabs": tabs, "tab": "index.html" if fname in RES_ON else tab, "sub": RES, "subon": RES_ON.get(fname), "page": fname, "geo": GEO if any(x["kind"] == "caddie" for x in secs) else {}, "photos": PHOTOS if any(x["kind"] == "caddie" for x in secs) else {}}
-        if CC and any(x["kind"] in ("roundlist", "caddie", "bag") for x in secs): report["cc"] = CC   # 「我的球袋」頁要用自己的紀錄算每支桿的平常距離，所以也帶
+        if CC and any(x["kind"] in ("roundlist", "caddie", "bag", "about") for x in secs): report["cc"] = CC   # 設定頁的「我的球袋 N 支」、 「我的球袋」頁要用自己的紀錄算每支桿的平常距離，所以也帶
         report["bag"] = bag_report()                          # 預設球袋：每一頁都帶（統計頁的分組、桿弟、「我的球袋」都讀它）
         if fname in ("caddie.html", "courses.html"): report["tw"] = tw_basemap()           # 台灣地圖的底圖（縣市界，約 9 KB）：選球場和成績的球場頁
         if fname == "courses.html": report["cm"] = [{k: c[k] for k in ("s", "nm", "co", "tn", "z", "c")} for c in (CMI or course_index([]))]   # 球場收集：全台每一座的名稱、縣市、位置（分母）；不帶分區和洞
         if fname == "index.html" and CADDIE_SRC == "model" and CMI: report["cm"] = CMI   # 場次頁「開球」的球洞圖（RMAP 用 CD.toCaddie，照索引補這座球場的資料）
-        if LOCALP and AVN: report["avn"] = AVN
+        if fname == "index.html": report["twz"] = tw_zones()           # 大卡片右邊的台灣剪影：四大區域合併的外圍（約 3 KB），球場的位置和區域在 cm
         if CADDIE_SRC == "model" and any(x["kind"] == "caddie" for x in secs): report.update(cm=CMI, geo={}, photos={}, mig=mig_anchors())   # 空拍圖不隨網站附帶：使用者在桿弟「下載空拍圖」才存到手機
         if LOCALP:
             report["local"] = 1; report["navshort"] = NAV_SHORT; TG = CFG.get("targets")

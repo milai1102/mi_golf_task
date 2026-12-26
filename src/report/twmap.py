@@ -47,6 +47,37 @@ def basemap():
     return {"c": [{k: v for k, v in c.items() if k != "_r"} for c in _load()], "reg": REG}
 
 
+def _simplify(pts, tol):
+    """Douglas–Peucker：成績卡片上的台灣剪影只有 90 px 寬，1 公里以下的彎不用畫"""
+    if len(pts) < 3: return pts
+    (x1, y1), (x2, y2) = pts[0], pts[-1]; L = ((x2 - x1) ** 2 + (y2 - y1) ** 2) ** .5
+    d = [abs((x2 - x1) * (y1 - y) - (x1 - x) * (y2 - y1)) / L if L else ((x - x1) ** 2 + (y - y1) ** 2) ** .5 for x, y in pts]
+    k = max(range(len(d)), key=d.__getitem__)
+    return [pts[0], pts[-1]] if d[k] < tol else _simplify(pts[:k + 1], tol)[:-1] + _simplify(pts[k:], tol)
+
+
+def zones(tol=0.9):
+    """REPORT.twz：{區域: SVG 路徑}，四大區域合併後的外圍（同一區縣市之間的界線拿掉），座標和 basemap 同一個（公里），約 3 KB；不含澎湖。成績頁的大卡片用"""
+    out = {}
+    for rg in REG:
+        nxt, cnt = {}, {}
+        for c in _load():
+            if c["rg"] != rg or c["n"] == "澎湖縣": continue
+            for part in c["d"].split("M")[1:]:
+                p = [tuple(float(v) for v in t.split(",")) for t in part.rstrip("Z").split("L")]
+                for a, b in zip(p, p[1:] + p[:1]):
+                    if a != b: cnt[frozenset((a, b))] = cnt.get(frozenset((a, b)), 0) + 1; nxt.setdefault(a, []).append(b)
+        nxt = {a: [b for b in bs if cnt[frozenset((a, b))] == 1] for a, bs in nxt.items()}; d = []   # 兩個縣市共用的邊是內部的界線
+        for a0 in list(nxt):
+            while nxt.get(a0):
+                ring, a = [a0], nxt[a0].pop()
+                while a != a0 and nxt.get(a): ring.append(a); a = nxt[a].pop()
+                k = max(range(len(ring)), key=lambda i: (ring[i][0] - ring[0][0]) ** 2 + (ring[i][1] - ring[0][1]) ** 2); q = _simplify(ring[:k + 1], tol)[:-1] + _simplify(ring[k:] + ring[:1], tol)[:-1]
+                if len(q) > 2: d.append("M" + "L".join(f"{round(x)},{round(y)}" for x, y in q) + "Z")
+        out[rg] = "".join(d)
+    return out
+
+
 def county_of(lat, lon):
     for c in _load():
         if any(_inside((lon, lat), r) for r in c["_r"]): return c["n"]

@@ -1,6 +1,6 @@
-/* 資料與備份（使用者 2026-12-16）：把這台裝置上存的設定和紀錄（localStorage 的 mi-* 鍵）匯出成一個 JSON 檔、從檔案放回來，並定期提醒備份。
+/* 備份（設定 → 備份；使用者 2026-12-16）：把這台裝置上存的設定和紀錄（localStorage 的 mi-* 鍵）匯出成一個 JSON 檔、從檔案放回來，並定期提醒備份。
    影片（IndexedDB mi-swing-lib）、除錯紀錄（mi-swing-log）、錄影保險（mi-swing-rec）不包：太大，影片存到相簿就是它的備份。
-   給別的程式呼叫：MIBK.export({ reason }) 要跟在一次點按後面（iPhone 的分享選單）；MIBK.card(host) 畫「資料與備份」卡片；
+   給別的程式呼叫：MIBK.export({ reason }) 要跟在一次點按後面（iPhone 的分享選單）；MIBK.card(host) 畫匯出／匯入的卡片；存好了發一個 mi-backup 事件（設定頁那一列「上次 12/25」跟著換）；
    新的紀錄類的鍵要合併而不是覆蓋，在 MIBK.mergers 登記 (手機的字串, 檔案的字串) => 合併後的字串。 */
 const MIBK = (() => {
   const APP = "mi-golf-backup", FMT = 1, LAST = "mi-backup-last", STATE = "mi-backup-state", DAY = 86400000;
@@ -55,7 +55,7 @@ const MIBK = (() => {
   const lastT = () => { const v = get(LAST); const t = v ? Date.parse(v) : NaN; return isFinite(t) ? t : 0; };
   const fname = () => (String((typeof REPORT !== "undefined" && REPORT.title) || "高爾夫").replace(/\s+/g, "") || "高爾夫") + "_備份_" + ymd(new Date(now())).replace(/-/g, "") + ".json";
   const pack = reason => { const o = { app: APP, fmt: FMT, site: (typeof REPORT !== "undefined" && REPORT.title) || "", ver: (typeof REPORT !== "undefined" && REPORT.ver) || "", exported: new Date(now()).toISOString(), reason: reason || "", ua: uaShort(), keys: {} }; keys().forEach(k => { o.keys[k] = get(k); }); return o; };
-  const done = () => { put(LAST, new Date(now()).toISOString()); const st = state(); st.sig = sigNow().s; delete st.snooze; setState(st); hideNag(); };
+  const done = () => { put(LAST, new Date(now()).toISOString()); const st = state(); st.sig = sigNow().s; delete st.snooze; setState(st); hideNag(); try { dispatchEvent(new Event("mi-backup")); } catch (e) {} };
   /* 匯出：iPhone 交給分享選單（「儲存到檔案」），不支援就直接下載。要跟在一次點按後面 */
   const doExport = (opt = {}) => { const o = pack(opt.reason), txt = JSON.stringify(o), fn = fname(), down = () => { const u = URL.createObjectURL(new Blob([txt], { type: "application/json" })), a = document.createElement("a"); a.href = u; a.download = fn; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 4000); done(); return { ok: true, how: "download", name: fn, n: Object.keys(o.keys).length }; };
     try { const f = new File([txt], fn, { type: "application/json" }); if (!opt.download && navigator.canShare && navigator.canShare({ files: [f] }) && navigator.share) return navigator.share({ files: [f], title: fn }).then(() => { done(); return { ok: true, how: "share", name: fn, n: Object.keys(o.keys).length }; }, e => (e && e.name === "AbortError") ? { ok: false, how: "cancel", name: fn } : down()); } catch (e) {}
@@ -86,7 +86,7 @@ const MIBK = (() => {
     Object.keys(K).forEach(k => { if (ROUNDS.includes(k)) return; const cur = get(k), mg = MIBK.mergers[k]; plan[k] = cur != null && mg ? mg(cur, K[k]) : K[k]; });
     let bad = 0; Object.keys(plan).forEach(k => { if (plan[k] == null) return; if (!put(k, plan[k])) bad++; });
     const st = state(); if (!st.first) st.first = now(); setState(st); return { n: Object.keys(plan).length, bad }; };
-  const card = host => { const box = h("div", "bk-box", host); box.id = "backup"; h("h3", "bk-h", box, "資料與備份"); const row = h("div", "bk-row", box), bE = h("button", "bk-b go", row, "匯出備份"), bI = h("button", "bk-b", row, "匯入備份"), last = h("div", "bk-last", box), msg = MSG(h("div", "bk-msg", box)); bE.type = bI.type = "button";
+  const card = host => { const box = h("div", "bk-box", host); box.id = "backup"; const row = h("div", "bk-row", box), bE = h("button", "bk-b go", row, "匯出備份"), bI = h("button", "bk-b", row, "匯入備份"), last = h("div", "bk-last", box), msg = MSG(h("div", "bk-msg", box)); bE.type = bI.type = "button";
     const fin = h("input", "", box); fin.type = "file"; fin.accept = ".json,application/json"; fin.hidden = true;
     const paintLast = () => { const t = lastT(); last.textContent = t ? "上次備份：" + md(t) : "還沒備份過"; }; paintLast();
     const say = (t, bad) => { msg.textContent = t; msg.classList.toggle("bad", !!bad); };
@@ -94,7 +94,7 @@ const MIBK = (() => {
     bI.addEventListener("click", () => { say(""); fin.value = ""; fin.click(); });
     fin.addEventListener("change", () => { const f = fin.files && fin.files[0]; if (!f) return; if (f.size > 20e6) { say("檔案太大，不是備份檔", true); return; } const rd = new FileReader(); rd.onerror = () => say("讀不到這個檔案", true); rd.onload = () => { const c = check(String(rd.result || "")); if (c.err) { say(c.err, true); return; } ASK("放回" + (c.label || "這個備份") + "？", { sub: (c.year && c.year !== new Date(now()).getFullYear() ? c.year + "/" : "") + c.date + " 匯出\n" + c.items.join("\n"), ok: "放回來", off: () => say("沒有改"), go: () => { const r = apply(c.K); say(r.bad ? "有 " + r.bad + " 項放不回去（手機空間不夠）" : "放回來了，重新載入…", !!r.bad); if (!r.bad) setTimeout(() => location.reload(), 600); } }); }; rd.readAsText(f); });
     return box; };
-  /* 定期提醒：成績、關於頁打開時，距離上次備份（沒備份過就從第一次看到紀錄起）超過 N 天、而且之後有新的紀錄，底部跳一張小卡；「之後再說」隔 3 天再問 */
+  /* 定期提醒：成績、設定頁打開時，距離上次備份（沒備份過就從第一次看到紀錄起）超過 N 天、而且之後有新的紀錄，底部跳一張小卡；「之後再說」隔 3 天再問 */
   let nagEl = null; const hideNag = () => { if (nagEl) { nagEl.remove(); nagEl = null; } };
   const nagDue = () => { const N = Math.max(1, +((typeof REPORT !== "undefined" && REPORT.backup_days) || 7)), sg = sigNow(); if (!sg.n) return 0; const st = state(), t = now(); let ch = false; if (!st.first) { st.first = t; ch = true; } if (ch) setState(st); const base = lastT() || st.first; if (t - base < N * DAY) return 0; if (st.sig === sg.s) return 0; if (st.snooze && t - st.snooze < 3 * DAY) return 0; return Math.floor((t - base) / DAY); };
   const nag = () => { const d = nagDue(); if (!d) return; hideNag(); nagEl = h("div", "bk-nag", document.body); nagEl.setAttribute("role", "status"); MSG(h("div", "bk-nt", nagEl), "已經 " + d + " 天沒備份了"); const row = h("div", "bk-row", nagEl), a = h("button", "bk-b go", row, "現在備份"), b = h("button", "bk-b", row, "之後再說"); a.type = b.type = "button";
@@ -102,6 +102,6 @@ const MIBK = (() => {
     b.addEventListener("click", () => { const st = state(); st.snooze = now(); setState(st); hideNag(); }); };
   const NAG_PAGES = ["index.html", "data.html", "courses.html", "about.html"];
   if (typeof REPORT !== "undefined" && NAG_PAGES.includes(REPORT.page)) { const go = () => { if (document.querySelector(".ask-bg") || document.hidden) { setTimeout(go, 1000); return; } try { nag(); } catch (e) {} }; setTimeout(go, 1200); }
-  return { export: doExport, card, check, apply, mergers, nag, nagDue, SKIP, keys };
+  return { export: doExport, last: () => lastT() ? md(lastT()) : "", card, check, apply, mergers, nag, nagDue, SKIP, keys };
 })();
 window.MIBK = MIBK;

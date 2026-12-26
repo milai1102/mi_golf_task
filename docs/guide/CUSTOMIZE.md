@@ -17,8 +17,8 @@
 | 位置 | 內容 |
 |---|---|
 | `data/config.json` | 網站標題、加入手機主畫面的名稱、球桿設定、球袋、簡寫、短球場、要不要計劃頁（欄位說明在 `SETUP.md` 最後） |
-| `data/about.json` | 「關於」頁的自我介紹：名字、照片（放 `reports/about/`）、一句話、資歷、email、個人網址、這個網站的由來。**沒有這個檔，「關於」頁只剩最上面的「使用說明 ›」和「資料與備份」**；`new_user.py` 會清掉原作者的 |
-| `src/report/howto.py` | 「使用說明」（`reports/howto.html`，從「關於」最上面進去）：給一般球友的使用說明，一張卡片一個功能、左右滑；每張的痛點、怎麼解、亮點、三個步驟都在這個檔改。截圖在 `reports/howto/`（淺色 `*.jpg`、深色 `*_d.jpg`），畫面改了跑 `python3 scripts/howto_shots.py` 重拍 |
+| `data/about.json` | 「設定 → 關於作者」的自我介紹：名字、照片（放 `reports/about/`）、一句話、資歷、email、個人網址、這個網站的由來。**沒有這個檔，「關於」頁只剩最上面的「使用說明 ›」和「資料與備份」**；`new_user.py` 會清掉原作者的 |
+| `src/report/howto.py` | 「使用說明」（`reports/howto.html`，從「設定」進去）：給一般球友的使用說明，一張卡片一個功能、左右滑；每張的痛點、怎麼解、亮點、三個步驟都在這個檔改。截圖在 `reports/howto/`（淺色 `*.jpg`、深色 `*_d.jpg`），畫面改了跑 `python3 scripts/howto_shots.py` 重拍 |
 | `data/club_roles.csv` | 每支桿的用途：`full` 全揮桿、`chip` 切球、`recovery` 救球、`practice` 練習中（決定球桿距離圖怎麼分組） |
 | `data/raw/course_names.csv` | Garmin 英文球場名 → 中文全名、簡稱 |
 | `data/layout_names.csv` | 球場分區的名稱（例如把 Garmin 的 `East` 改成「東區」） |
@@ -52,7 +52,7 @@
 | 「我也要計劃頁」 | `data/config.json` 的 `plan` 改成 `true`，**再和使用者討論後改寫 `src/report/plan.py` 的 `PLAN_*`**（原本的內容是原作者個人的目標和練習項目，不能直接用） |
 | （打開計劃頁後 `update.py` 最後出現「⚠️ … section_plan 略過」） | 正常：`PLAN_*` 裡還是原作者的球桿名稱和目標，照上一列和使用者討論後改寫就會出現 |
 | 「不要計劃頁」 | `plan` 改成 `false` |
-| 「備份提醒的天數改一下」 | `data/config.json` 加 `"backup_days": 14`（預設 7：超過這麼多天沒備份、又有新的桿弟場次，成績和關於頁會提醒一次） |
+| 「備份提醒的天數改一下」 | `data/config.json` 加 `"backup_days": 14`（預設 7：超過這麼多天沒備份、又有新的桿弟場次，成績和設定頁會提醒一次） |
 | 「推桿目標改成 36」「總桿目標改成 100」 | 場次卡片的綠色標記看 `src/report/plan.py` 的 `PLAN_GOAL`、`PLAN_THREE`、`PLAN_BLOW` 與 `src/report/stats.py` 的 `TARGET_ROUND_PUTTS` |
 | 「最近 10 場改成最近 5 場」 | `src/report/stats.py` 的 `RECENT_N` |
 | 「成功的標準太嚴／太鬆」 | `src/report/common.py` 的 `SUCCESS`（目前是眾數的 90%）；同時更新 `docs/guide/requirements.md` |

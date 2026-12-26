@@ -78,11 +78,11 @@ async def newctx(b, g):
     if g and g[0] != 25.03:   # 在球場：等定位＋球場資料讀到、自動切成上場記錄（機器忙的時候會超過 3.5 秒）
         try: await pg.wait_for_function("()=>(b=>{const e=document.querySelector('.cad-here'),d=b.dataset.m!=='view'?document.querySelector('.cad-course .dt').dataset.d:e.hidden?'':[...e.querySelector('span').childNodes].filter(x=>x.nodeType===3).map(x=>x.data).join('');return b.dataset.m==='live'?'上場記錄':(b.querySelector('.nm').textContent+' '+d).trim()})(document.querySelector('.cad-mode')).startsWith('上場記錄')&&document.querySelectorAll('.cad-seg button').length===2", timeout=30000); await wait(pg, 800)
         except Exception:   # 沒有自己切（機器忙）：照使用者的走法，按「上場記錄」
-            if not await cadlib.at_home(pg): await pg.click(".cad-mode"); await wait(pg, 400)
+            if not await cadlib.at_home(pg): await pg.click("body>.bksq"); await wait(pg, 400)
             await pg.click(".cad-home .ch-live"); await wait(pg, 1800)
     return ctx, pg, errs
 async def panel(pg, k=None):   # 左上角 → 四顆大鍵（→ 其中一顆）
-    if not await cadlib.at_home(pg): await pg.click(".cad-mode"); await wait(pg, 350)
+    if not await cadlib.at_home(pg): await pg.click("body>.bksq"); await wait(pg, 350)
     if k: await pg.click(f".cad-home .ch-{k}"); await wait(pg, 350)
 async def pick_course(pg, name):   # 面板的「換球場 ›」→ 名單點一座 → 回到面板
     await pg.click(".cad-sheet .md-sub:not([hidden]) .md-crow"); await wait(pg, 500)
@@ -103,14 +103,17 @@ async def scores(pg, n, on=2, putts=2):
     for i in range(n):
         if i: await nxt(pg)
         await score(pg, on, putts, 3)
+async def card_txt(pg, S):
+    """成績頁這座球場的那一張：打過的先點開（計分卡、哪一區在展開的大卡片裡），回傳整張的字"""
+    return await pg.evaluate("""s=>{const e=[...document.querySelectorAll('.td-card, .rcard')].find(e=>e.innerText.includes(s)&&e.innerText.length<600);if(!e)return '';if(e.matches('.td-card'))return e.innerText;if(!e.matches('.on'))(e.querySelector('.rz-top')||e).click();return document.querySelector('.rcard.on').innerText}""", S)
 async def round_of(pg, day, S):
     await pg.goto(BASE + "index.html"); await wait(pg, 2500)
     R = await pg.evaluate("k=>{const A=JSON.parse(localStorage.getItem('mi-caddie-rounds')||'{}');const r=A[k];return r?{holes:Object.keys(r.holes),r}:null}", f"{day}|{S}")
-    card = await pg.evaluate("s=>[...document.querySelectorAll('.td-card, .rcard')].filter(e=>e.innerText&&e.innerText.includes(s)&&e.innerText.length<600).map(e=>e.innerText)[0]||''", S)
+    card = await card_txt(pg, S)
     return R, card
 async def next_day(pg, S):   # 隔天打開成績：今天的卡片收進打過的（把存的今天改成昨天來看，看完還原）；回傳完整計分卡的字
     await pg.evaluate("([a,b])=>{const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);o[k]=localStorage[k]}sessionStorage.setItem('__ls',JSON.stringify(o));Object.keys(o).forEach(k=>localStorage.setItem(k,o[k].split(a).join(b)));localStorage.removeItem('mi-caddie-rounds')}", [TODAY, Y1])
-    await pg.goto(BASE + "index.html"); await wait(pg, 2500); card = await pg.evaluate("s=>([...document.querySelectorAll('.rcard')].find(e=>e.innerText.includes(s))||{innerText:''}).innerText", S); n = await pg.locator(".td-card").count(); await shot_html(pg, "nextday_" + S)
+    await pg.goto(BASE + "index.html"); await wait(pg, 2500); card = await card_txt(pg, S); n = await pg.locator(".td-card").count(); await shot_html(pg, "nextday_" + S)
     await pg.evaluate("()=>{const o=JSON.parse(sessionStorage.getItem('__ls'));localStorage.clear();Object.keys(o).forEach(k=>localStorage.setItem(k,o[k]))}"); return card if not n else "還有今天的卡片"
 async def ask_slot(pg, i):   # 點右上角第 i 格的 ▾
     await pg.locator(".cad-seg button").nth(i).locator(".dd").click(); await wait(pg, 400)
@@ -265,8 +268,7 @@ async def run_DE(b):
     check("D 成績：西 9＋東 9、總桿 72", R and sum(k.startswith(cW + "_") for k in R['holes']) == 9 and sum(k.startswith(cE + "_") for k in R['holes']) == 9 and "72" in card, (R and R['holes'], card))
     print(f"  (D) {time.time() - t0:.0f} 秒"); t0 = time.time()
     await pg.goto(BASE + "caddie.html"); await pg.wait_for_selector(".cad-course"); await wait(pg, 3000)
-    await panel(pg, "past"); await wait(pg, 300)
-    await pg.locator(".cad-sheet .md-plist .md-prow").filter(has_text=md).first.click(); await wait(pg, 3500)   # 點一列就打開，沒有確認
+    await pg.goto("about:blank"); await pg.goto(BASE + f"caddie.html#open={Y1}|{S}"); await pg.wait_for_selector(".cad-course"); await wait(pg, 3500)   # 從成績點那一場進來（桿弟首頁的「過去的比賽」2026-12-26 拿掉了）
     m = await cadlib.mode(pg)
     check("E 過去的比賽：「過去」、球場名後面 M/D、右上角正好「西▾｜東▾」", m == "過去 " + md and await pg.evaluate(SEG) == ["*西▾", "東▾"], (m, await pg.evaluate(SEG)))
     await pg.click(".cad-add"); await wait(pg, 400); await ask_slot(pg, 0); t = await pg.evaluate(SH); await choose(pg, "南"); q = await pg.evaluate(SH)

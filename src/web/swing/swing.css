@@ -125,7 +125,7 @@
 .sw-foot{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:space-between;align-items:center;color:var(--muted);font-size:14px;line-height:1.4}
 .sw-fok{color:var(--up);font-weight:600}
 .sw-fbad{color:var(--trend);font-weight:700}
-@media(max-width:640px){.sw-wrap{gap:6px}.sw-stage{height:max(200px,min(177.8vw,calc(var(--swvh,100dvh) - var(--tabh,52px) - 202px)))}body.tabs-top:has(.sw-wrap) .pmeta{display:none}.wrap:has(.sw-wrap){padding-bottom:8px}}
+@media(max-width:640px){.sw-wrap{gap:6px}.sw-stage{height:max(200px,min(177.8vw,calc(var(--swvh,100dvh) - var(--tabh,52px) - 202px)))}body:has(.sw-wrap) .pmeta{display:none}.wrap:has(.sw-wrap){padding-bottom:8px}}
 @media(min-width:900px){.sw-wrap{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:16px;align-items:start}.sw-empty{grid-column:1/3}.sw-stage{height:min(78vh,900px);grid-row:1/3}.sw-sheet{grid-column:2}}
 @media(min-width:1200px){.sw-wrap{grid-template-columns:minmax(0,min(600px,calc(min(78vh,900px) * .62))) 460px;grid-template-rows:auto 1fr;justify-content:center;column-gap:24px}.sw-wrap .sw-stage{grid-row:1/3}.sw-wrap .sw-sheet{grid-column:2;grid-row:2;align-self:start}.sw-wrap:has(.sw-stage.cmp){grid-template-columns:minmax(0,min(1000px,calc(min(78vh,900px) * 1.24))) 460px}.sw-wrap.an .sw-ai b{font-size:19px}.sw-wrap.an .sw-ai em{font-size:16px}.sw-wrap.an .sw-ai small{font-size:14px}}
 .sw-pcam{margin-top:14px;background:transparent;color:var(--ink);border:2px solid var(--acc);height:54px;font-size:18px}
@@ -195,11 +195,6 @@
 .sw-empty .sw-pick{display:flex;align-items:center;gap:14px;width:100%;height:auto;min-height:84px;padding:14px 18px;margin:0;border-radius:var(--r);text-align:left;font-size:inherit;box-sizing:border-box;touch-action:manipulation}
 .sw-empty .sw-pcam{background:var(--acc);color:#fff;border:0}
 .sw-empty .sw-pick.need{background:var(--surface);color:var(--ink);border:1.5px solid var(--border)}
-.sw-bico{flex:0 0 52px;height:52px;border-radius:var(--r);display:grid;place-items:center;background:rgba(255,255,255,.18)}
-.sw-pick.need .sw-bico{background:rgba(22,163,74,.13);color:var(--acc-txt)}
-.sw-btx{display:flex;flex-direction:column;gap:3px;min-width:0}
-.sw-btx b{font-size:20px;font-weight:800}
-.sw-btx small{font-size:13px;font-weight:500;opacity:.8}
 .sw-empty .sw-note{text-align:center;margin:20px 0 0;font-size:13px}
 .sw-empty .sw-dbg{align-self:center;margin-top:24px;border:0;height:32px;font-size:12px;opacity:.75;text-decoration:underline;text-underline-offset:3px}
 .sw-empty .sw-keep{max-width:none;margin:0}
@@ -209,7 +204,6 @@
 .sw-aux .sw-dbg{margin-top:0}
 .sw-empty .sw-hback svg{width:18px;height:18px;flex:none;display:block}
 .sw-empty .sw-hback span{white-space:nowrap}
-.sw-bico svg{width:30px;height:30px;display:block}
 .sw-ver{margin:0;font-size:12px;color:var(--muted);text-align:center;opacity:.8}.sw-empty{min-height:calc(var(--swvh,100dvh) - var(--tabh,52px) - 20px)}.sw-efoot{margin-top:auto;padding-top:28px;display:flex;flex-direction:column;align-items:center;gap:6px}.sw-efoot .sw-note{margin:0}.sw-efoot .sw-dbg{margin-top:2px}@media(min-width:641px){.sw-empty{min-height:calc(100vh - 175px)}}@media(max-width:640px){.wrap:has(.sw-empty){padding-bottom:0}}/* 相機和 iPhone 相機一樣：全螢幕、圓形錄影鍵、字疊在畫面上（使用者 2026-12-09 22:32） */
 .sw-wrap.sw-camon .sw-stage{position:fixed;left:0;top:0;right:0;bottom:0;width:auto;height:auto;max-width:none;margin:0;z-index:80;background:#000;border-radius:0}
 .sw-wrap.sw-camon .sw-stage .sw-pane{position:absolute;left:0;top:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 172px);height:auto}
@@ -685,8 +679,6 @@
 /* 範例影片滿版：和相機畫面一樣黑底蓋住整個螢幕 */
 .sw-demo{position:fixed;inset:0;z-index:80;display:flex;flex-direction:column;background:#000;padding-top:env(safe-area-inset-top,0px)}
 .sw-demo .sw-dvid{flex:1;min-height:0;width:100%;object-fit:contain;background:#000}
-.sw-dbar{flex:none;display:flex;justify-content:flex-end;height:60px;padding:0 max(14px,env(safe-area-inset-right)) env(safe-area-inset-bottom,0px)}
-.sw-dbar .sw-dbk{height:60px;padding:0 10px;border:0;background:none;color:#fff;font:inherit;font-size:18px;font-weight:700;cursor:pointer;touch-action:manipulation}
 /* 分析的建議在左邊六顆鍵和右邊開關中間，不被蓋住 */
 .sw-stage.tgl.kon .sw-tip{left:calc(50% - 12px);max-width:calc(100% - 158px);box-sizing:border-box}
 /* 姿勢（實驗室，pose.js）：影片左下一張小卡，一句結論＋一句怎麼練；紅邊＝有要改的，綠邊＝沒有 */
@@ -719,3 +711,117 @@
 .sw-lmodal .sw-lnp span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.sw-lmodal .sw-lnp svg{width:18px;height:18px;stroke-width:2}
 /* 從桿弟錄的（fromcad.js）：哪一洞寫在備註上面；剛錄完就按返回，等存好 */
 .sw-lcard .sw-ltx .sw-lloc{color:#fff}.sw-qcw{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;background:#0c0c0b;color:#fff;font-size:18px;font-weight:700}
+/* ==== 改版方案一（使用者 2026-12-26，docs/2026-12/2026-12-26_改版方案一.md）：主畫面大圖卡（vh-）、每一頁同一顆返回、存檔卡片圖磚（vs-）、字放大（主要 20 以上、最小 16，縮圖上的疊字 14） ==== */
+/* 主畫面：錄影大圖卡 */
+.sw-empty{padding:0 0 12px;min-height:0}
+.sw-start{gap:12px}
+.sw-aux{margin:0}.sw-aux:empty{display:none}
+.sw-empty .sw-pick.vh-cam,.sw-empty .sw-pick.vh-lib{display:block;position:relative;width:100%;min-height:0;padding:0;overflow:hidden;border-radius:var(--r-card)}
+.sw-empty .sw-pick.vh-cam{height:clamp(200px,calc(var(--swvh,100dvh) - var(--tabh,0px) - 385px),310px);background:linear-gradient(#1c9a4c,#117236);border:0}
+.vh-cam .vh-bg,.vh-cam .vh-fig{position:absolute;left:0;top:0;width:100%;height:100%;max-width:none;display:block}
+.vh-cam .vh-bg{top:11%;height:89%}
+.vh-c{position:absolute;width:24px;height:24px;border:0 solid rgba(255,255,255,.9);box-sizing:border-box}
+.vh-c.a{left:13px;top:13px;border-width:3px 0 0 3px;border-top-left-radius:4px}.vh-c.b{right:13px;top:13px;border-width:3px 3px 0 0;border-top-right-radius:4px}
+.vh-c.c{left:13px;bottom:13px;border-width:0 0 3px 3px;border-bottom-left-radius:4px}.vh-c.d{right:13px;bottom:13px;border-width:0 3px 3px 0;border-bottom-right-radius:4px}
+.vh-rec{position:absolute;right:26px;bottom:26px;width:64px;height:64px;box-sizing:border-box;border-radius:50%;border:4px solid #fff;background:#ff3b30;background-clip:content-box;padding:4px;box-shadow:0 2px 10px rgba(0,0,0,.35)}
+.sw-empty .vh-cam .vh-t{position:absolute;left:26px;bottom:22px;font-size:32px;font-weight:800;line-height:1.25;color:#fff}
+/* 主畫面：暫存區卡（最近四段的縮圖＋還沒存幾段） */
+.sw-empty .sw-pick.need.vh-lib{border:1px solid var(--border);background:var(--surface);color:var(--ink)}
+.vh-st{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;height:clamp(84px,calc(var(--swvh,100dvh) * .15),118px)}
+.vh-st>i{display:block;position:relative;min-width:0;height:100%;overflow:hidden;background:#24332a}
+.vh-st img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 60%;-webkit-user-drag:none}
+.vh-st .no{background:linear-gradient(#1c9a4c,#0f6530)}.vh-st .no.e{background:rgba(21,128,61,.12)}
+.vh-st .no .vs-fig{position:absolute;left:0;bottom:8%;width:100%;height:78%;opacity:.55}
+.vh-st .e .vs-fig{opacity:.5}.vh-st .e .vs-fig path[fill]:not([fill=none]),.vh-st .e circle{fill:var(--acc)}.vh-st .e .vs-fig path[stroke]{stroke:var(--acc)}
+.vh-cap{display:flex;align-items:center;min-height:32px;padding:12px 16px}
+.vh-cap b{font-size:24px;font-weight:800;line-height:1.2}
+.vh-n{margin-left:auto;min-width:32px;height:32px;box-sizing:border-box;padding:0 8px;border-radius:16px;display:grid;place-items:center;background:#c2410c;color:#fff;font-style:normal;font-size:19px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.vh-n[hidden]{display:none}
+.sw-empty .sw-note{margin:4px 0 0;font-size:16px;line-height:1.4}
+.sw-minis{gap:12px;margin-top:12px}.sw-mini{height:52px;padding:0 14px;border-color:var(--axis);font-size:18px}
+@media (max-width:370px){.sw-minis{gap:8px}.sw-mini{padding:0 10px;font-size:17px}}
+.sw-empty .sw-err{font-size:16px}.sw-empty .sw-err b{font-size:20px}
+.sw-notice .sw-raw{font-size:17px;height:48px}
+.sw-keep b{font-size:18px;line-height:1.4}.sw-keep button{font-size:18px;height:48px}
+/* 從桿弟來、相機開不了：頁籤收起來，右下角是回桿弟的「返回」 */
+@media (max-width:640px){body.tabs-bot:has(.sw-empty.vh-qc) .ptabs{display:none!important}.sw-empty.vh-qc{padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))}}
+/* 返回：每一頁同一顆、同一個位置（右下角 88×88）。放在貼著畫面底的那一條裡面用 absolute，位置和 .bksq 的 fixed 一樣 */
+.sw-tbar.sw-rnav button.bksq,.sw-lbar button.bksq,.sw-camov .sw-cbot button.bksq.sw-cxl,.sw-dbar button.bksq{position:absolute;right:max(12px,env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom,0px));width:88px;height:88px;margin:0;padding:0;gap:2px;display:flex;flex-direction:column;align-items:center;justify-content:center;border:0!important;border-radius:22px;background:var(--bk-bg);color:var(--bk-ink);box-shadow:var(--bk-sh);text-shadow:none;font:inherit;cursor:pointer;pointer-events:auto}
+.sw-tbar.sw-rnav button.bksq b,.sw-lbar button.bksq b,.sw-camov button.bksq b,.sw-dbar button.bksq b{font-size:30px;font-weight:700;height:auto;line-height:.9}
+.sw-tbar.sw-rnav button.bksq span,.sw-lbar button.bksq span,.sw-camov button.bksq span,.sw-dbar button.bksq span{font-size:18px;font-weight:700;line-height:1.1}
+.sw-tbar.sw-rnav button.bksq:active,.sw-lbar button.bksq:active{background:var(--bk-bg)}
+.sw-camov .sw-cbot button.bksq.bk-lt,.sw-dbar button.bksq.bk-lt{background:#eef2ee;color:#111;box-shadow:none}
+.sw-dbar{position:relative;flex:none;height:calc(112px + env(safe-area-inset-bottom,0px))}
+/* 回看最下面一條：左邊檔案、暫存區、播放、速度，右下角返回 */
+.sw-tbar.sw-rnav{position:relative;box-sizing:border-box;min-height:calc(109px + env(safe-area-inset-bottom,0px));padding:8px 104px calc(12px + env(safe-area-inset-bottom,0px)) 4px;grid-template-columns:1fr 1fr 74px 1fr}
+.sw-rnav.sw-tbar button.sw-dsq,.sw-tbar .sw-trt button.sw-rt{height:72px;padding:0;gap:5px}
+.sw-rnav.sw-tbar button.sw-dsq span,.sw-tbar .sw-rt span{font-size:16px}
+.sw-rnav.sw-tbar button.sw-dsq svg{width:28px;height:28px}.sw-tbar .sw-rt b{font-size:24px;height:28px;line-height:28px}
+.sw-tbar .sw-rtm button{font-size:18px;height:48px;min-width:80px}
+@media(max-width:640px){.sw-tbar.sw-rnav{position:fixed;padding-right:calc(104px + env(safe-area-inset-right))}
+.sw-wrap .sw-stage{height:max(200px,min(177.8vw,calc(var(--swvh,100dvh) - var(--tabh,0px) - 188px - env(safe-area-inset-bottom,0px))))}.sw-wrap.sw-hasfoot .sw-stage{height:max(200px,min(177.8vw,calc(var(--swvh,100dvh) - var(--tabh,0px) - 228px - env(safe-area-inset-bottom,0px))))}}
+.sw-list button,.sw-row .sw-lwhole{flex:0 0 60px;height:50px;gap:2px}.sw-list button b{font-size:20px}.sw-row .sw-lwhole b{font-size:17px}.sw-list button small,.sw-row .sw-lwhole small{font-size:14px;line-height:1}
+.sw-foot{font-size:16px}.sw-foot .sw-undo{font-size:16px;height:34px;padding:0 14px}
+/* 回看：疊在影片上的字。字放大之後，窄的手機（390 以下）「備註」移到時間下面自己一行，不然和「第 N 桿・刪除」擠在一起 */
+.sw-shotbar b{font-size:18px}.sw-shotbar .sw-swhen{font-size:16px}
+.sw-sdel{font-size:16px;height:36px;padding:0 11px 0 9px}.sw-stage .sw-sdel svg{width:18px;height:18px}
+.sw-snote{font-size:16px;height:36px;padding:0 11px 0 9px;gap:5px}
+.sw-shotbar.nl .sw-snote{min-height:36px;padding:5px 13px 5px 10px;font-size:17px}
+@media (max-width:389px){.sw-shotbar{flex-wrap:wrap;row-gap:0}.sw-shotbar::after{content:"";order:1;flex:0 0 100%;height:0}.sw-shotbar .sw-snote{order:2;margin-top:5px}}
+.sw-stage .sw-shotbar .sw-snote svg{width:17px;height:17px;max-width:17px}
+.sw-bc small{font-size:14px;min-height:17px}.sw-bc b{font-size:26px}.sw-bc b i{font-size:14px}.sw-bn{font-size:14px}
+.sw-stage.cmp .sw-bc b{font-size:19px}
+.sw-stage .sw-tgl button{width:68px;font-size:16px}
+.sw-stage>.sw-msg{font-size:16px}.sw-tip,.sw-tlab{font-size:17px}.sw-tjno,.sw-bgl{font-size:16px}.sw-tmk,.sw-mk{font-size:14px}
+.sw-ov .sw-txt{font-size:17px;line-height:1.4}.sw-dg{font-size:16px}.sw-ov .sw-cxl{font-size:17px;height:46px;padding:0 12px}.sw-ov .sw-save{font-size:17px;height:48px;padding:0 18px}
+.sw-pwait small{font-size:16px}.sw-pwait .sw-cxl{font-size:18px;height:48px}.sw-err.sw-onv{font-size:16px}
+/* 相機：黑底上的字 */
+.sw-camov small{font-size:16px;line-height:1.4;padding:4px 12px}.sw-camov .sw-txt{font-size:20px}
+.sw-hand button{font-size:18px;height:42px;padding:0 20px}
+.sw-camov .sw-cnote,.sw-camov .sw-cnote button{font-size:17px}
+.sw-pend{font-size:20px;height:52px}
+.sw-camrec .sw-camov .sw-pz::after,.sw-camrec .sw-camov .sw-rec::after{font-size:18px}.sw-campz .sw-camov .sw-rec::after{font-size:20px}
+.sw-lthumb em{font-size:14px;line-height:1.1;padding:12px 0 4px}
+/* 暫存區 */
+.sw-lib{padding:0 2px 124px}.sw-ltop{margin:0 -2px;padding:0 2px 4px}
+.sw-lhd>b{font-size:20px}.sw-lhd .sw-lcnt{font-size:16px;margin:0 -8px 0 -5px}
+.sw-lhd .sw-ladd,.sw-lhd .sw-lsel{font-size:17px;height:44px;padding:0 12px}
+.sw-lhd .sw-lrule,.sw-lib .sw-lfoot{font-size:16px}
+.sw-lday{margin:12px 2px 4px;font-size:20px}.sw-lnone{font-size:18px}
+.sw-lcard .sw-ltx{padding:18px 8px 7px}.sw-lcard .sw-ltx b{font-size:18px;line-height:1.2}.sw-lcard .sw-ltx small,.sw-lcard .sw-ltx .sw-lnt,.sw-lcard em{font-size:14px}
+.sw-lcard .sw-lck{width:28px;height:28px}.sw-lcard.on .sw-lck::after{left:8px;top:3px;width:7px;height:13px}
+.sw-lbar{box-sizing:border-box;min-height:calc(100px + env(safe-area-inset-bottom,0px));align-items:flex-end;padding-right:calc(112px + env(safe-area-inset-right))}
+.sw-lib.sel .sw-lbar{padding-right:calc(112px + env(safe-area-inset-right))}
+.sw-lbar button.sw-lact{height:64px;margin:0 0 12px;font-size:20px}
+.sw-ltoast{font-size:18px;bottom:calc(112px + env(safe-area-inset-bottom,0px))}
+@media (max-width:380px){.sw-lhd .sw-ladd,.sw-lhd .sw-lsel{padding:0 8px}.sw-lhd>b{font-size:18px}.sw-lhd .sw-lcnt{font-size:16px;margin:0 -8px 0 -6px}.sw-lbar button.sw-lact{font-size:19px}}
+/* 白卡片 */
+.sw-lmodal small,.sw-lmodal b+small{font-size:16px}.sw-lmodal button{font-size:18px}.sw-lmodal .sw-lclip{font-size:17px}
+.sw-lmodal.sw-setup p{font-size:18px}.sw-lmodal.sw-setup small{font-size:16px}
+.sw-lmodal .sw-lnp{height:44px;margin:0;font-size:17px;border-color:var(--axis);color:var(--ink2)}
+.sw-lmodal.sw-lnote b{font-size:20px}.sw-lnote b i{font-size:17px}.sw-lnote .sw-lnin{font-size:18px}
+.sw-lmodal.sw-lnote .sw-lnc button{font-size:18px}.sw-lmodal.sw-lnote .sw-lnw button{font-size:17px;height:44px}
+/* 存檔卡片：膠卷｜標題｜垃圾桶，兩張圖磚 */
+.sw-lmodal.sw-lsvq{padding:16px}
+.sw-lmodal.sw-lsvq>div{max-width:345px;padding:14px 16px 6px;gap:12px}
+.vs-hd{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;min-height:48px}
+.sw-lmodal.sw-lsvq .vs-hd b{grid-column:2;grid-row:1;margin:0;font-size:20px;line-height:1.3}
+.sw-lmodal .vs-hd button.vs-raw{grid-column:1;grid-row:1;justify-self:start;width:48px;height:48px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--muted)}
+.sw-lmodal .vs-hd .vs-raw svg{width:28px;height:28px;stroke-width:1.9}
+.sw-lmodal .vs-hd button.sw-ldx.delx.ic{position:static;grid-column:3;grid-row:1;justify-self:end;width:48px;height:48px;min-width:48px}
+.sw-lmodal.sw-lsvq .vs-hd+small{margin:-8px 0 0}
+.vs-seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border:1px solid var(--axis);border-radius:var(--r)}
+.sw-lmodal .vs-seg button{height:44px;padding:0 4px;border:0;border-radius:var(--r-in);background:transparent;color:var(--ink2);font-size:18px;font-weight:700;white-space:nowrap}
+.sw-lmodal .vs-seg button.on{background:var(--sel-bg);color:var(--sel-ink);font-weight:800}
+.vs-tiles{display:flex;justify-content:center;gap:12px}
+.sw-lmodal button.vs-tile{flex:1 1 0;min-width:0;max-width:190px;height:auto;padding:0;gap:0;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;overflow:hidden;border:2px solid var(--axis);border-radius:14px;background:var(--surface);color:var(--ink)}
+.sw-lmodal button.vs-tile.on{border-color:var(--acc);background:var(--acc);color:#fff}
+.vs-pic{display:flex;gap:2px;position:relative;height:190px;overflow:hidden;background:#24332a}
+.vs-pic img{flex:1 1 0;min-width:0;width:0;height:100%;object-fit:cover;object-position:50% 60%;display:block;-webkit-user-drag:none}
+.vs-pic.no{background:linear-gradient(#1c9a4c,#0f6530)}
+.sw-lmodal .vs-tile .vs-pic svg{position:absolute;left:0;top:0;width:100%;height:100%;max-width:none;stroke:none;fill:none}
+.sw-lmodal .vs-tile .vs-pic svg.vs-fig{top:auto;bottom:10%;height:72%}
+.vs-cap{display:flex;align-items:center;justify-content:center;gap:7px;height:52px;font-size:20px;font-weight:800;white-space:nowrap}
+.sw-lmodal .vs-cap svg{width:21px;height:21px;stroke-width:2.4}
+@media (max-width:370px){.sw-lmodal.sw-lsvq>div{padding:12px 12px 4px}.vs-cap{gap:5px;font-size:19px}.vs-tiles{gap:10px}}
+@media (max-height:620px){.vs-pic{height:150px}}

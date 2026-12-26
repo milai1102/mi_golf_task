@@ -113,3 +113,34 @@ html body .cad-map .hud.tl.fb{padding:4px 4px}.cad-map .hud.tl.fb .fbm{gap:9px}.
 .cad-card.bkp .rsc9 .tt{display:none}.cad-card.bkp .rsc.rsc9{gap:1px}.cad-card.bkp .rsc9 .m{max-width:22px;font-size:15px}.cad-card.fin.bkp .fsum.top{right:98px}
 .cad-card.bkp .csc2 .c .m{max-width:24px}.cad-card.fin.bkp .fsum:not(.top){justify-content:flex-start}
 @media(max-width:380px){.cad-card.bkp .rsc9 .m{max-width:20px;font-size:14px}}
+/* 桿弟首頁：三張圖卡（使用者 2026-12-26） */
+.chc{position:relative;display:flex;align-items:center;width:100%;height:min(180px,24vh);min-height:128px;padding:0;margin:0;overflow:hidden;border-radius:var(--r-card);border:1px solid var(--border);background:var(--surface);color:var(--ink);font:inherit;text-align:left;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;transition:transform .08s}
+.chc.go{background:var(--acc);border-color:var(--acc);color:#fff}
+.chc .chx{position:relative;z-index:1;padding-left:20px;display:flex;flex-direction:column;gap:3px}.chc .chx b{font-size:32px;font-weight:800;line-height:1.2}.chc .chx small{font-size:19px;font-weight:700;line-height:1.25}
+.chc .cha,.chc .cha svg{position:absolute;right:0;top:0;height:100%;display:block}.chc .cha{pointer-events:none}.chc .cha svg{position:static}
+.chc:active{transform:scale(.97);opacity:1}
+@media(prefers-reduced-motion:reduce){.chc:active{transform:none}}
+@media(max-width:380px){.chc{height:min(160px,24vh)}.chc .chx{padding-left:16px}.chc .chx b{font-size:29px}}
+.ch-tn{font-size:20px;color:var(--ink)}.ch-tr button{font-size:18px;min-height:46px}
+/* 上場時地圖下面那一列（使用者 2026-12-26）：錄影｜前九桿數｜返回（全站同一顆 .bksq，浮在右下角；這裡空出它的位置） */
+.cad-foot .cad-lvb{display:none}
+@media(max-width:640px){
+html body .cad-top .cad-mode{width:auto;min-width:0;padding:0 2px;border:0;background:none;font-size:18px;cursor:default;pointer-events:none}html body .cad-top .cad-mode .dd{display:none}
+.cad-foot.lv0{margin-top:8px}
+.cad-foot .cad-lvb{display:grid;grid-template-columns:1fr 1fr 88px;gap:10px;width:100%;height:88px;margin-bottom:2px}
+.cad-lvb .cad-cam,.cad-lvb .cad-sc{position:static;width:auto;height:88px;box-sizing:border-box;margin:0;padding:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:inherit;border:1px solid var(--axis);border-radius:var(--r-card);background:var(--surface);color:var(--ink);box-shadow:none;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.cad-lvb .cad-cam{font-size:20px;font-weight:800;line-height:1.1}.cad-lvb .cad-cam svg{width:36px;height:36px;color:var(--down);flex:none}
+.cad-lvb .cad-sc{flex-direction:column-reverse;gap:1px}.cad-lvb .cad-sc small{font-size:19px;font-weight:800;line-height:1.2;color:var(--ink)}.cad-lvb .cad-sc b{font-size:36px;font-weight:900;line-height:1.05;font-variant-numeric:tabular-nums}
+.cad-lvb .cad-sc.miss{background:#ffd23f;border-color:#b38a00;color:#111}.cad-lvb .cad-sc.miss small{color:#111}.cad-lvb .cad-sc.miss b{font-size:26px}
+.cad-map.filling~.cad-side .cad-lvb{visibility:hidden}
+/* 建議框貼著地圖最下面，「記錄成績」在它正上方（位置由 caddie.js 的 finY 照框的高度算） */
+.cad-map .hud.br,.cad-map.lv .hud.br,.cad-map.hasfin .hud.br,.cad-map.lv.hasfin .hud.br,.has-back .cad-map.noscd.lv .hud.br,.has-back .cad-map.noscd.lv.hasfin .hud.br,.has-back .cad-map.noscd.lv:not(.hasfin) .hud.br{bottom:8px}
+.has-back .cad-map.noscd:not(.lv) .hud.br{bottom:100px}
+.cad-map>.cad-finb{font-size:17px}
+}
+@media(max-width:350px){.cad-lvb .cad-cam,.cad-lvb .cad-sc small{font-size:17px}}
+@media(max-width:640px){.cad-athome,.cad-athome body.tabs-bot{overflow:hidden;height:100%}.cad-athome body.tabs-bot{padding-bottom:0}.cad-athome .cad-home{position:fixed;left:0;right:0;top:env(safe-area-inset-top);bottom:calc(75px + env(safe-area-inset-bottom));padding:var(--gap-top) 10px 12px;overflow-y:auto;overscroll-behavior:contain}}
+@media(max-width:640px){body.pg-caddie:has(.cad-map.lv)>.bksq-pad,body.pg-caddie:has(.cad-map.noscd)>.bksq-pad{display:none}}
+/* 面板的字（2026-12-26：給長者看） */
+@media(max-width:640px){html body .cad-sheet .box .lab{font-size:17px;font-weight:700;color:var(--ink2)}html body .cad-sheet .box .lies button{font-size:17px;padding-left:2px;padding-right:2px;white-space:nowrap}html body .cad-sheet .clubs3 .on span,html body .cad-sheet .clubs3 .sg span{font-size:12px}}
+@media(max-width:350px){html body .cad-sheet .box .lies button{font-size:15px}}

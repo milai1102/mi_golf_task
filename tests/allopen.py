@@ -66,7 +66,7 @@ async def main():
         AVJ = json.load(open(R0 + 'reports/author_data.json', encoding='utf-8'))
         async def av_setup(pg):
             await pg.reload(); await pg.wait_for_timeout(500)
-            await pg.locator(".lfirst .lfc button.go").click(); await pg.wait_for_url("**/index.html", timeout=15000); await pg.wait_for_timeout(1500)
+            await pg.locator(".lfirst button.go").click(); await pg.wait_for_url("**/index.html", timeout=15000); await pg.wait_for_timeout(1500)
         res.append(await run(b, "作者資料範例", AVJ['rounds'], av_setup))
         if PRIV:
             H = open(PRIV[-1], encoding='utf-8').read(); P = json.loads(H)

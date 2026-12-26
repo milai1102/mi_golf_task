@@ -1,5 +1,5 @@
 /* 新版（2026-12-18，先不上線）：成績頁的統計全部在瀏覽器裡、用這台裝置上的資料算。網站本身不放任何人的成績。
-   資料（LOCAL.db()）＝匯入的歷史（mi-hist：scripts/export_personal.py 匯出、「關於 → 匯入備份」放進來）＋桿弟記的場次（myrounds.js 轉成同一種列）。
+   資料（LOCAL.db()）＝匯入的歷史（mi-hist：scripts/export_personal.py 匯出、「設定 → 備份 → 匯入備份」放進來）＋桿弟記的場次（myrounds.js 轉成同一種列）。
    每一個 section_xxx 都是 Python（src/report/stats.py、roundlist.py、rounds.py）同名函式的逐行翻譯：同一份資料兩邊算出來要一樣（tests/local_ref.py ＋ tests/local_node.js 逐數字比）。
    改 Python 的定義就要一起改這裡。純計算，不碰畫面（畫面在 local_ui.js）。 */
 const LOCAL = (() => {

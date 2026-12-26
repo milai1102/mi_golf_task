@@ -172,7 +172,7 @@ async def main():
         for _ in range(10):
             if lb[1] == '上場記錄': break
             await pg.wait_for_timeout(1500); lb = await label(pg)
-        await pg.click(".cad-mode"); await pg.wait_for_timeout(300)
+        await pg.click("body>.bksq"); await pg.wait_for_timeout(300)
         check("⑤ 記錄模式：四顆大鍵沒有重置", lb[1] == "上場記錄" and await cadlib.at_home(pg) and await pg.locator(".md-rst").count() == 0, lb)
         await ctx.close()
         await b.close()

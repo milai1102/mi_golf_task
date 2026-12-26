@@ -82,7 +82,7 @@ async def main():
         ov = await pg.evaluate(PO); check("開「姿勢」：小卡在影片裡、不壓到 ‹ ›、開關、播放列", ov["on"] and not ov["hit"] and ov["in"] and not ov["cut"], ov)
         # 每一句都放進去量（最長的那一句也不能截斷、不能壓到別的鍵）
         for k, w in (("臀部往前約 12 公分", "練習：臀部貼著椅背揮"), ("頭升高約 12 公分", "練習：前傾留到擊球後"), ("這一桿沒有起身", ""), ("鏡頭在動，沒有判斷", ""), ("切球只畫線，不判斷", ""), ("這一桿看不清楚", "")):
-            ov = await pg.evaluate("([a,b])=>{const c=document.querySelector('.sw-po');c.children[0].textContent=a;c.children[1].textContent=b;c.children[1].style.display=b?'':'none';return (%s)()}" % PO, [k, w]); check("小卡放「%s」：不截斷、不壓到別的鍵" % k, ov["on"] and not ov["hit"] and ov["in"] and not ov["cut"], ov)
+            ov = await pg.evaluate("([a,b])=>{const c=document.querySelector('.sw-po');c.children[0].textContent=a;c.children[1].textContent=b;c.children[1].style.display=b?'':'none';window.dispatchEvent(new Event('resize'));return (%s)()}" % PO, [k, w]); check("小卡放「%s」：不截斷、不壓到別的鍵" % k, ov["on"] and not ov["hit"] and ov["in"] and not ov["cut"], ov)
         r = await pg.evaluate(GEO); check("開「姿勢」：右下的開關（姿勢是綠的）不壓到 ‹ ›、播放列", r["on"][1] and not r["hitNx"] and not r["hitPv"] and not r["hitRt"] and not r["hitPl"], r); await pg.screenshot(path=O + "pose.png")
         await pg.locator(".sw-acts button", has_text="姿勢").click(); await pg.wait_for_timeout(300)
         await pg.locator(".sw-nback").click(); await pg.locator(".sw-lcard").first.wait_for(timeout=8000); await pg.wait_for_timeout(300)

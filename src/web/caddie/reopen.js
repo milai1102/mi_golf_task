@@ -153,11 +153,12 @@ const REOPEN = (() => {
   /* 從成績來的「返回」（使用者 2026-12-20）：成績點「桿弟 ›」或回顧點一桿時，roundlist.js 把成績頁的網址（index.html#r=…）記在 sessionStorage mi-back-from；桿弟一打開帶 #open= 就把它領走、改記 mi-cad-back，右下角出現「返回」（全站共用的 .bksq），按了回成績那一場；
      重新整理、上一頁回來照舊留著，從頁籤進來、重開 App、選過去的比賽／補登（#open= 沒有 mi-back-from）都清掉，沒有返回鍵 */
   const backInit = () => { let keep = null; try { const pend = sessionStorage.getItem("mi-back-from"), live = /^#live=/.test(location.hash || ""), has = live || /^#(open|plan)=/.test(location.hash || ""), nav = (performance.getEntriesByType("navigation")[0] || {}).type || "";
-      /* 上場記錄沒有返回（使用者 2026-12-25：右下角是成績那一排，打球時會按錯；回成績按上面的頁籤） */ if (has) { keep = live ? null : pend; sessionStorage.removeItem("mi-back-from"); } else if (nav === "reload" || nav === "back_forward") keep = sessionStorage.getItem("mi-cad-back"); else sessionStorage.removeItem("mi-back-from");
+      /* 上場記錄也有返回（使用者 2026-12-26：每一頁同一個出口）；從成績「進行中」進來的回成績 */ if (has) { keep = pend; sessionStorage.removeItem("mi-back-from"); } else if (nav === "reload" || nav === "back_forward") keep = sessionStorage.getItem("mi-cad-back"); else sessionStorage.removeItem("mi-back-from");
       if (keep && /^[\w.-]+\.html(#r=.*)?$/.test(keep)) sessionStorage.setItem("mi-cad-back", keep); else { keep = null; sessionStorage.removeItem("mi-cad-back"); } } catch (e) { keep = null; }
     return keep; };
   const backBtn = url => { if (!url) return; const a = document.createElement("a"); a.className = "bksq"; a.href = url; a.setAttribute("aria-label", "返回成績"); const i = document.createElement("b"); i.textContent = "‹"; const t = document.createElement("span"); t.textContent = "返回"; a.append(i, t);
     document.documentElement.classList.add("has-back"); if (!a.parentNode) { document.body.appendChild(a); const pd = document.createElement("div"); pd.className = "bksq-pad"; document.body.appendChild(pd); dispatchEvent(new Event("resize")); } };
-  if (typeof DRAW !== "undefined" && DRAW.caddie) { const _prev = DRAW.caddie; DRAW.caddie = (sec, host) => { const bu = backInit(); if (bu) document.documentElement.classList.add("has-back"); try { api.last = run(sec); } catch (e) { api.last = null; } _prev(sec, host); backBtn(bu); }; }
+  if (typeof DRAW !== "undefined" && DRAW.caddie) { const _prev = DRAW.caddie; DRAW.caddie = (sec, host) => { const st = /^#start$/.test(location.hash || ""); if (st) try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {} const bu = backInit(); if (bu) document.documentElement.classList.add("has-back"); try { api.last = run(sec); } catch (e) { api.last = null; } _prev(sec, host); backBtn(bu);
+    /* 成績空白頁的「記一場」帶 #start：直接是上場記錄（選球場），和在四顆大鍵按「上場記錄」一樣；已經停在地圖上就不動 */ if (st) { const b = document.querySelector(".cad-home .ch-live"); if (b) b.click(); } }; }
   return api;
 })();

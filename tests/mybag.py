@@ -1,4 +1,4 @@
-# 我的球袋（bag.html，使用者 2026-12-20）：關於 → 我的球袋 → 設一支桿不在袋子、改距離、改分類 → 存在 mi-caddie-ref、重新載入還在；桿弟的球袋和距離跟著變；
+# 我的球袋（bag.html，使用者 2026-12-20）：設定 → 我的球袋 → 設一支桿不在袋子、改距離、改分類 → 存在 mi-caddie-ref、重新載入還在；桿弟的球袋和距離跟著變；
 # 統計頁的分組讀自己的分類（匯入作者的檔當自己的資料）；備份包含它；看作者的資料時分組用作者的分類。
 # 用法：MB_URL=http://127.0.0.1:埠/reports/ python3 tests/mybag.py [dark|light] [寬度]　截圖在 /tmp/golf_tests/mybag/
 import asyncio, json, os, sys
@@ -14,13 +14,13 @@ async def main():
         b = await p.chromium.launch(); ctx = await b.new_context(viewport={"width": W, "height": 860}, device_scale_factor=2, color_scheme=SCH)
         pg = await ctx.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
         await pg.goto(URL + "about.html"); await pg.evaluate("()=>localStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(600)
-        order = await pg.evaluate("()=>[...document.querySelectorAll('.ab-stack>*')].map(e=>e.className.split(' ')[0]+':'+(e.querySelector('b,h3')||{}).textContent)")
-        check("關於的順序：能做什麼 → 我的球袋 → 資料與備份 → 關於作者 → 實驗室 → 除錯模式", [o.split(':')[1] for o in order] == ['使用說明', '我的球袋', '資料與備份', '關於作者', '實驗室', '除錯模式'], order)
-        check("關於作者裡沒有「看作者的高爾夫球資料」", '看作者的高爾夫球資料' not in await pg.inner_text("body"))
-        check("資料與備份有「換成作者的資料（範例）」", await pg.locator(".bk-box .ab-av .ab-avb:has-text('換成作者的資料（範例）')").count() == 1)
+        order = await pg.evaluate("()=>[...document.querySelectorAll('.ab-stack .sx-row')].map(e=>e.className+':'+e.querySelector('b').textContent)")
+        check("設定的順序（2026-12-26 改版方案一）", [o.split(':')[1] for o in order] == ['我的球袋', '使用說明', '備份', '外觀', '姿勢', '除錯模式', '關於作者', '版本'], order)
+        NB = "()=>document.querySelector('.ab-bag .sx-v').textContent"; check("右邊寫袋子裡幾支", await pg.evaluate(NB) == "9 支", await pg.evaluate(NB))
+        await pg.click(".sx-bak"); check("備份頁有「用作者的資料當範例」", await pg.locator(".ab-av .ab-avb:has-text('用作者的資料當範例')").count() == 1); await pg.click(".bksq"); await pg.wait_for_timeout(300)
         await pg.screenshot(path=O + "about.png", full_page=True)
         await pg.click(".ab-bag"); await pg.wait_for_url("**/bag.html", timeout=8000); await pg.wait_for_timeout(600)
-        check("我的球袋：頁籤亮「關於」", await pg.evaluate("()=>document.querySelector('#ptabs a.on,#ptabs a.cur,#ptabs a[aria-current]')?.textContent") == '關於')
+        check("我的球袋：進到裡面，頁籤收起來、右下角「返回」", not await pg.locator("#ptabs").is_visible() and await pg.locator(".bksq").is_visible())
         n0 = await pg.locator(".mb-row").count(); check(f"預設在袋子裡的桿 {n0} 支、沒有「我的紀錄」切換", n0 == 9 and await pg.locator(".mb-seg:not([hidden])").count() == 0, n0)
         await pg.screenshot(path=O + "bag0.png", full_page=True)
         item = lambda ab: pg.locator(".mb-item", has=pg.locator(f".mb-lt b:text-is('{ab}')"))
@@ -56,7 +56,8 @@ async def main():
         await pg.reload(); await pg.wait_for_timeout(600)
         await open_("8i")
         check("重新載入還在：沒有 H、8 鐵 130 碼、切球桿", await pg.locator(".mb-lt b:text-is('H')").count() == 0 and await item("8i").locator(".mb-v").text_content() == "130 碼" and await item("8i").locator(".mb-sg:not(.two) button.on").text_content() == "切球桿")
-        await pg.click(".bksq"); await pg.wait_for_url("**/about.html", timeout=8000)
+        await pg.click(".bksq"); await pg.wait_for_url("**/about.html", timeout=8000); await pg.wait_for_timeout(500)
+        check("回到設定：少一支", await pg.evaluate(NB) == "8 支", await pg.evaluate(NB))
         # 桿弟
         await pg.goto(URL + "caddie.html"); await pg.wait_for_timeout(2000)
         R = await pg.evaluate("()=>window.__cadRef()")
@@ -67,6 +68,7 @@ async def main():
         await pg.goto(URL + "about.html"); await pg.wait_for_timeout(500)
         ks = await pg.evaluate("()=>MIBK.keys()"); check("匯出備份包含 mi-caddie-ref", "mi-caddie-ref" in ks, ks)
         # 統計頁分組：匯入作者的檔當自己的資料
+        await pg.click(".sx-bak"); await pg.wait_for_timeout(200)
         async with pg.expect_file_chooser() as fc: await pg.locator(".bk-box .bk-b:not(.go)").click()
         await (await fc.value).set_files(R0 + "reports/author_data.json"); await pg.wait_for_timeout(500)
         await pg.locator(".ask-ok").click(); await pg.wait_for_timeout(1500)
@@ -78,11 +80,11 @@ async def main():
         await pg.reload(); await pg.wait_for_timeout(1200); g2 = await pg.evaluate(GRP)
         check("改成練習中，統計頁跟著變", g2 and g2.get('8鐵') == 'practice', g2)
         # 看作者的資料：分組用作者的（club_roles.csv），不被自己的球袋改掉
-        await pg.goto(URL + "about.html"); await pg.evaluate("()=>{localStorage.removeItem('mi-hist')}"); await pg.reload(); await pg.wait_for_timeout(500)
-        await pg.locator(".ab-av .ab-avb:has-text('換成作者的資料（範例）')").click(); await pg.wait_for_url("**/index.html", timeout=15000); await pg.wait_for_timeout(1000)
+        await pg.goto(URL + "about.html"); await pg.evaluate("()=>{localStorage.removeItem('mi-hist')}"); await pg.reload(); await pg.wait_for_timeout(500); await pg.click(".sx-bak"); await pg.wait_for_timeout(200)
+        await pg.locator(".ab-av .ab-avb:has-text('用作者的資料當範例')").click(); await pg.wait_for_url("**/index.html", timeout=15000); await pg.wait_for_timeout(1000)
         await pg.goto(URL + "data.html"); await pg.wait_for_timeout(1200); g3 = await pg.evaluate(GRP)
-        check("看作者的資料：8 鐵是作者的分類（全揮桿），6 鐵是救球桿", g3 and g3.get('8鐵') == 'full' and g3.get('6鐵') == 'recovery', g3)
-        await pg.goto(URL + "about.html"); await pg.wait_for_timeout(500)
+        check("看作者的資料：8 鐵是作者的分類（全揮桿），6 鐵是練習中", g3 and g3.get('8鐵') == 'full' and g3.get('6鐵') == 'practice', g3)
+        await pg.goto(URL + "about.html#backup"); await pg.wait_for_timeout(500)
         check("已經在用作者的資料：這一列變成「回到我的資料」", await pg.locator(".ab-av .ab-avb:has-text('回到我的資料')").count() == 1)
         await pg.screenshot(path=O + "about_av.png", full_page=True)
         check("沒有程式錯誤", not errs, errs[:3])

@@ -1,0 +1,26 @@
+/* 手機的骨架（使用者 2026-12-26，docs/2026-12/2026-12-26_改版方案一.md）：頁籤固定在最下面、標題列拿掉、「場次｜統計｜球場」黏在最上面；進到裡面（body.tabs-off）頁籤收起來。
+   字：主要的 20 以上、最小 16（給長者看，大太陽下） */
+.ptabs .pti{display:none}
+@media (max-width:640px){
+body.tabs-bot{padding-bottom:calc(76px + env(safe-area-inset-bottom));padding-top:0}
+body.tabs-off{padding-bottom:0}
+.topsafe{position:fixed;left:0;right:0;top:0;height:env(safe-area-inset-top);background:var(--page);z-index:59}
+.tabs-bot .wrap{padding-top:calc(var(--gap-top) + env(safe-area-inset-top))}
+.tabs-bot .wrap>header{display:none}
+html body.tabs-bot .ptabs{position:fixed;top:auto;left:0;right:0;bottom:0;z-index:60;margin:0;border:0;border-top:1px solid var(--grid);border-radius:0;background:var(--surface);display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;padding:6px 8px calc(8px + env(safe-area-inset-bottom))}
+html body.tabs-bot .ptabs a{height:60px;padding:0;flex-direction:column;gap:1px;font-size:17px;font-weight:700;line-height:1.15;border-radius:var(--r);color:var(--ink2);position:relative;box-shadow:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+html body.tabs-bot .ptabs a.on{color:var(--sel-ink);font-weight:800}
+html body.tabs-bot .ptabs .pti{display:block;height:28px}
+.ptabs .pti svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block}
+.ptabs a.upd::after{content:"";position:absolute;left:calc(50% + 9px);top:4px;width:13px;height:13px;border-radius:50%;background:#facc15;border:2px solid var(--surface);box-sizing:border-box}
+html body.tabs-off .ptabs,html:not(.cad-athome) body.pg-caddie .ptabs{display:none}
+html:not(.cad-athome) body.pg-caddie{padding-bottom:0}
+/* 成績：場次｜統計｜球場 */
+.tabs-bot .rsub{position:sticky;top:var(--tabh,0px);z-index:40;margin:calc(-1 * var(--gap-top)) -10px var(--gap-top);padding:0;border:0;border-bottom:1px solid var(--grid);border-radius:0;background:var(--surface);padding:6px 10px;box-shadow:inset 0 0 0 0 transparent}
+html body.tabs-bot .rsub a{font-size:18px;height:46px}
+.bksq span{font-size:18px}
+/* 備份的提醒小卡：放在頁籤上面；進到裡面（子畫面、看範例）不出現 */
+.tabs-bot .bk-nag{bottom:calc(88px + env(safe-area-inset-bottom))}.tabs-off .bk-nag{display:none}.tabs-bot .bk-nt{font-size:20px}.tabs-bot .bk-nag .bk-b{font-size:18px}
+}
+/* 最下面那行「v550・產生時間…」：手機在「設定 → 版本」看 */
+@media (max-width:640px){.tabs-bot .pmeta{display:none}}

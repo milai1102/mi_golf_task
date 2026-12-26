@@ -1,7 +1,7 @@
 """同一個網站的另一頁（換頁籤後被凍起來的那一頁）佔住資料庫、錄影檔時，錄影和紀錄照樣要能用（2026-12-22：錄影一直沒錄到、紀錄複製出來 0 行，要把 App 滑掉才好）：
 python3 tests/swing_hold.py 影片.y4m [log|lib|rec|opfs|all]。SWING_PORT 指定埠。--report：只印結果不檢查（量改版前的版本）
 做法：開第二頁，在上面開一個不結束的寫入交易（mi-swing-log、mi-swing-lib、mi-swing-rec），或佔住錄影檔資料夾裡的檔（OPFS），然後在第一頁：重新載入 → 開相機 → 錄 6 秒 → 停止 → 看畫面、暫存區；
-再把第二頁關掉（＝App 滑掉重開）→ 重新載入 → 暫存區要有這一段、讀得到。關於頁：複製除錯紀錄不能是 0 行、要寫主要的那一份讀不到"""
+再把第二頁關掉（＝App 滑掉重開）→ 重新載入 → 暫存區要有這一段、讀得到。設定頁：複製除錯紀錄不能是 0 行、要寫主要的那一份讀不到"""
 import asyncio, json, os, sys, tempfile, time
 from playwright.async_api import async_playwright
 A = [x for x in sys.argv[1:] if not x.startswith("--")]; Y = A[0]; W = A[1] if len(A) > 1 else "all"; REP = "--report" in sys.argv; B = "http://localhost:%s/reports/" % os.environ.get("SWING_PORT", "8765"); bad = []
@@ -26,7 +26,7 @@ async def one(p, kind):
     await pg.bring_to_front(); await pg.reload(); await pg.wait_for_timeout(2500); on, busy, tx = await rec(); L = await pg.evaluate(LST); print(f"{kind}：錄影開始 {on}、還在「存檔中」{busy}、畫面寫「{tx}」、暫存區 {L}")
     check(kind + "：另一頁佔住時照樣錄得到、不會卡在「存檔中」", on and not busy, (on, busy, tx)); await pg.locator(".sw-camov .sw-cxl").click(); await pg.wait_for_timeout(500)
     if kind == "log":
-        await pg.goto(B + "about.html"); await pg.wait_for_timeout(4500); await pg.locator("button.ab-cp").click(); await pg.wait_for_timeout(500); btn = await pg.locator("button.ab-cp").text_content(); c = await pg.evaluate("()=>navigator.clipboard.readText()"); print("   關於頁：", btn, "｜", [l for l in c.split("\n") if l.startswith("紀錄")]); check("log：關於頁不是 0 行、寫主要的那一份讀不到", "・0 行" not in btn and "錄影寫進檔案" in c and "完整的那一份讀不到" in c, (btn, c[:300]))
+        await pg.goto(B + "about.html"); await pg.wait_for_timeout(4500); await pg.locator(".ab-dbg .sx-row b").click(); await pg.locator("button.ab-cp").click(); await pg.wait_for_timeout(500); btn = await pg.locator("button.ab-cp").text_content(); c = await pg.evaluate("()=>navigator.clipboard.readText()"); print("   設定頁：", btn, "｜", [l for l in c.split("\n") if l.startswith("紀錄")]); check("log：設定頁不是 0 行、寫主要的那一份讀不到", "・0 行" not in btn and "錄影寫進檔案" in c and "完整的那一份讀不到" in c, (btn, c[:300]))
     await p2.close(); await pg.goto(B + "swing.html"); await pg.wait_for_timeout(6000); L = []
     for i in range(20):
         L = await pg.evaluate(LST)

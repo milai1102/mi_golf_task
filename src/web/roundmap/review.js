@@ -33,9 +33,9 @@ const RVW = (() => {
   const hrefOf = (r, D, i) => { const R = D && i != null && roundOf(D, r), hh = R && D.hole(R.round_id, i + 1); return "caddie.html#open=" + encodeURIComponent([r.date, r.short].concat(hh ? [hh.layout, hh.hole] : []).join("|")); };
   const draw = (r, p, all) => { const D = LOCAL.db(), box = h("div", "rv", p), F = fails(r, D), gs = groups(F, r), c = counts(r), U = usual(r, all); api.last = { counts: c, usual: U && U.u, n: U && U.n };
     { const bars = h("div", "rvb", box);
-      c.forEach((v, k) => { const row = h("div", "rvg", bars), d = U ? v - U.u[k] : 0; h("span", "rvl", row, KINDS[k]); h("b", d >= 1 ? "ls" : d <= -1 ? "sv" : "", row, v); h("small", "", row, U ? "平常 " + fmtU(U.u[k]) : "\u00a0"); }); }
-    if (gs.length) { h("div", "rvh", box, `失誤 ${F.length} 次`);
-      gs.forEach(g => { const row = h("div", "rvq", box), hd = h("button", "rvr2", row); hd.setAttribute("aria-expanded", "false"); const tx = h("span", "rvx2", hd); h("b", "", tx, g.title); if (g.sub) h("small", "", tx, g.sub); h("i", "", hd, "›");
+      c.forEach((v, k) => { const row = h("div", "rvg", bars), d = U ? v - U.u[k] : 0; h("b", "rz-n" + (d >= 1 ? " ls" : d <= -1 ? " sv" : ""), row, v); h("span", "rvl", row, KINDS[k]); h("small", "", row, U ? "平常 " + fmtU(U.u[k]) : "").hidden = !U; }); }
+    if (gs.length) { const sh = h("div", "rz-sheet rvs", box); h("div", "rvh", sh, `失誤 ${F.length} 次`);
+      gs.forEach(g => { const row = h("div", "rvq", sh), hd = h("button", "rvr2", row); hd.setAttribute("aria-expanded", "false"); const tx = h("span", "rvx2", hd); h("b", "", tx, g.title); if (g.sub) h("small", "", tx, g.sub); h("i", "", hd, "›");
         const det = h("div", "rvhs", row); det.hidden = true; g.holes.forEach(x => { const a = h("a", "rvc", det, String(x.hole)); a.setAttribute("aria-label", `第 ${x.hole} 洞`); a.href = hrefOf(r, D, x.i); });
         hd.addEventListener("click", () => { det.hidden = !det.hidden; hd.setAttribute("aria-expanded", String(!det.hidden)); row.classList.toggle("on", !det.hidden); }); }); }
     return box; };
