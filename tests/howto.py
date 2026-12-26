@@ -1,4 +1,4 @@
-"""使用說明（howto.html，2026-12-26 改版）：一支影片 → 一場球分五步（原地展開）→ 常見問題 → 其他影片；右下「‹ 返回」回關於。
+"""使用說明（howto.html，2026-12-26 改版）：一支影片 → 一場球分五步（原地展開）→ 常見問題 → 其他影片；右下「‹ 返回」回設定。
 用法：[MI_PORT=埠] python3 tests/howto.py   （自己開本機伺服器，沒給埠就隨機）；MI_SHEET=資料夾 會順便截圖"""
 import os, socket, subprocess, sys, time
 from playwright.sync_api import sync_playwright
@@ -41,7 +41,7 @@ try:
             ok(ss == ["guide_1.mp4", "guide_2.mp4", "promo_1.mp4", "promo_2.mp4"] and pg.locator(".ht-play").count() == 0, name + " 點哪一支就滿版播哪一支 " + str(ss))
             pg.goto("about:blank"); pg.goto(base + "howto.html#swing"); pg.wait_for_timeout(700); ok(pg.locator(".steps .ht-it").nth(3).get_attribute("class").endswith("on"), name + " #swing 直接展開那一步")
             pg.click(".bksq"); pg.wait_for_timeout(800)
-            ok(pg.url.endswith("about.html"), name + " 返回到關於頁")
+            ok(pg.url.endswith("about.html"), name + " 返回到設定頁")
             ok(not errs, name + " 沒有網頁錯誤 " + str(errs[:2])); ctx.close()
         b.close()
 finally:

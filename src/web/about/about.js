@@ -1,11 +1,48 @@
-/* 「關於」頁的順序（使用者 2026-12-20）：使用說明 › → 我的球袋 › → 資料與備份（最下面一列「換成作者的資料（範例）」）→ 關於作者（只有自我介紹）→ 除錯模式（預設開）。一整疊同一種卡片，間距 --gap-sec */
-DRAW.about = (sec, host) => {
-  const d = sec.data || {}, st = h("div", "ab-stack", host); howCard(st); bagCard(st); MIBK.card(st); avRow(st.lastElementChild); if (d.name || d.intro) authorCard(st, d); labCard(st); dbgCard(st, d); mapCredit(host); };
+/* 「設定」頁（about.html，原本叫「關於」；使用者 2026-12-26 改版方案一，docs/2026-12/2026-12-26_改版方案一.md）：
+   首頁是一疊清單卡：我的球袋、使用說明｜備份、外觀｜姿勢（試用）、除錯模式、關於作者、版本；有新版時最上面一條黃色的「有新版 v551　更新 ↻」。
+   「備份」「關於作者」是進去的子畫面，同一頁用 #backup、#author 切換：進去時頁籤收起來、右下角是全站的「返回」；瀏覽器的上一頁、重新整理都照網址走。
+   外觀、除錯模式點了在原地展開（和我的球袋、使用說明同一種） */
+const SXI = { bag: '<path d="M8 9h8l-1 12H9z"/><path d="M10 9V3M12.5 9V4M15 9V5M8 13h8"/>', how: '<path d="M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z"/>', bak: '<path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/>', sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5V5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/>', pose: '<circle cx="13" cy="4.5" r="2.2"/><path d="M12 8l-3 5 4 2v6M9 13l-3 7M12 8l5 3 3-4"/>', bug: '<rect x="7" y="8" width="10" height="12" rx="5"/><path d="M9 5l1.5 3M15 5l-1.5 3M3 13h4M17 13h4M4 19l3-2M20 19l-3-2"/>', who: '<circle cx="12" cy="8" r="3.8"/><path d="M4.5 20.5c1-4.2 4-6.3 7.5-6.3s6.5 2.1 7.5 6.3"/>', ver: '<path d="M20 12a8 8 0 1 1-2.5-5.8M20 3v4.5h-4.5"/>', card: '<rect x="4.5" y="3" width="15" height="18" rx="2.5"/><path d="M8.5 8h7M8.5 12h7M8.5 16h4"/>' };
+const sxGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, sxPut = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} };
+/* 一列：圖示＋名稱＋右邊的字＋箭頭。tag＝a（有 href）／button／div；go＝"›" 去別的畫面、"⌄" 原地展開、"" 沒有箭頭 */
+function sxRow(par, tag, o) { const r = h(tag, "sx-row" + (o.cls ? " " + o.cls : ""), par); if (tag === "button") r.type = "button"; if (o.href) r.href = o.href; const i = h("span", "sx-ic", r); i.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + SXI[o.ic] + "</svg>"; h("b", "", r, o.t); if (o.tag) h("span", "sx-tag", r, o.tag); r.val = h("span", "sx-v", r, o.v || ""); if (o.go) h("i", "sx-go", r, o.go).setAttribute("aria-hidden", "true"); return r; }
+function sxSwitch(par, label, on, set) { const sw = h("button", "ab-sw", par); sw.type = "button"; sw.setAttribute("role", "switch"); sw.setAttribute("aria-label", label); h("i", "", sw); const paint = () => { const v = on(); sw.classList.toggle("on", v); sw.setAttribute("aria-checked", v ? "true" : "false"); }; sw.addEventListener("click", e => { e.stopPropagation(); set(!on()); paint(); }); paint(); return sw; }
+let sxDraw = null;   /* 現在這一頁怎麼重畫（換子畫面、備份完成、上一頁） */
+addEventListener("popstate", () => { if (sxDraw) sxDraw(); }); addEventListener("mi-backup", () => { if (sxDraw && !sxView()) sxDraw(); });
+const sxView = () => ({ "#backup": "backup", "#author": "author" })[location.hash] || "";
+/* 進子畫面＝多一筆瀏覽紀錄；「返回」退回那一筆，直接從網址或重新開 App 進來的（沒有上一筆）就把 # 拿掉 */
+const sxIn = v => { history.pushState({ sx: 1 }, "", "#" + v); sxDraw(); }, sxOut = () => { if (history.state && history.state.sx) history.back(); else { history.replaceState(null, "", location.pathname + location.search); sxDraw(); } };
+DRAW.about = (sec, host) => { const d = sec.data || {}; let last = null, y0 = 0;
+  sxDraw = () => { let v = sxView(); if (v === "author" && !(d.name || d.intro)) v = ""; if (last === "" && v) y0 = scrollY; host.replaceChildren(); if (window.MITABS) MITABS.off(!!v);
+    const st = h("div", "ab-stack" + (v ? " sx-sub" : ""), host); if (v === "backup") sxBackup(st); else if (v === "author") authorCard(st, d); else sxHome(st, d, host);
+    if (v) { const b = h("button", "bksq", host); b.type = "button"; h("b", "", b, "‹"); h("span", "", b, "返回"); b.setAttribute("aria-label", "返回設定"); b.addEventListener("click", sxOut); h("div", "bksq-pad", host); }
+    if (last !== null && last !== v) scrollTo(0, v ? 0 : y0); last = v; };
+  sxDraw(); };
+function sxHome(st, d, host) {
+  if (typeof MIUPD !== "undefined") MIUPD.on(nv => { if (!st.isConnected || st.querySelector(".sx-upd")) return; const b = h("button", "sx-upd"); b.type = "button"; h("span", "", b, "有新版 v" + nv); h("b", "", b, "更新 ↻"); b.addEventListener("click", () => sxGo(b.lastChild)); st.prepend(b); });
+  const c1 = h("div", "sx-card", st), bag = sxRow(c1, "a", { ic: "bag", t: "我的球袋", go: "›", href: "bag.html", cls: "ab-bag" }); sxRow(c1, "a", { ic: "how", t: "使用說明", go: "›", href: "howto.html", cls: "ab-how" });
+  setTimeout(() => { try { bag.val.textContent = MYBAG.count() + " 支"; } catch (e) {} }, 0);   /* 有歷史成績時要算過每支桿，先畫好這一頁再算 */
+  const c2 = h("div", "sx-card", st), lt = MIBK.last(); sxRow(c2, "button", { ic: "bak", t: "備份", v: lt ? "上次 " + lt : "還沒備份", go: "›", cls: "sx-bak" }).addEventListener("click", () => sxIn("backup")); sxTheme(c2);
+  const c3 = h("div", "sx-card", st); sxPose(c3); sxDebug(c3, d); if (d.name || d.intro) sxRow(c3, "button", { ic: "who", t: "關於作者", go: "›", cls: "sx-who" }).addEventListener("click", () => sxIn("author"));
+  const vr = sxRow(c3, "button", { ic: "ver", t: "版本", v: "v" + (REPORT.ver || ""), cls: "sx-ver" }); vr.setAttribute("aria-label", "版本 v" + (REPORT.ver || "") + "，點了檢查並重新載入"); vr.addEventListener("click", () => sxGo(vr.val));
+  mapCredit(host); }
+/* 檢查並重新載入：連得上才換頁，連不上由 MIUPD 寫「現在沒有網路」，字換回來 */
+function sxGo(el) { if (typeof MIUPD === "undefined") return; const was = el.textContent; if (was === "檢查中…") return; el.textContent = "檢查中…"; MIUPD.go().then(() => setTimeout(() => { el.textContent = was; }, 1500)); }
+/* 外觀：一般（mi-theme，自動＝不存）、桿弟（mi-theme-cad，沒設過＝淺色，自動要存 "auto"）。一般的馬上換；桿弟下次打開生效（開頁時 page_head.html 讀）。平板頁首另有深淺色鍵，那裡的字要跟著換，所以重新載入（#theme＝展開著） */
+function sxTheme(card) { const M = [["", "自動"], ["light", "淺色"], ["dark", "深色"]], gen = () => { const v = sxGet("mi-theme"); return v === "light" || v === "dark" ? v : ""; }, cad = () => { const v = sxGet("mi-theme-cad") || "light"; return v === "light" || v === "dark" ? v : ""; }, nm = k => M.find(m => m[0] === k)[1];
+  const w = h("div", "sx-fold", card), r = sxRow(w, "button", { ic: "sun", t: "外觀", v: nm(gen()), go: "›", cls: "sx-theme" }), p = h("div", "sx-more", w);
+  const seg = (t, cur, set) => { const l = h("div", "sx-opt", p); h("span", "", l, t); const g = h("div", "sx-seg", l); g.setAttribute("role", "radiogroup"); g.setAttribute("aria-label", t + "的深淺色"); const bs = M.map(([k, x]) => { const b = h("button", "", g, x); b.type = "button"; b.setAttribute("role", "radio"); b.addEventListener("click", () => { set(k); paint(); }); return [k, b]; }); const paint = () => { bs.forEach(([k, b]) => { b.classList.toggle("on", k === cur()); b.setAttribute("aria-checked", k === cur() ? "true" : "false"); }); r.val.textContent = nm(gen()); }; paint(); };
+  seg("一般", gen, k => { sxPut("mi-theme", k || null); if (!MOB) { history.replaceState(null, "", "#theme"); location.reload(); return; } if (k) document.documentElement.dataset.theme = k; else delete document.documentElement.dataset.theme; }); seg("桿弟", cad, k => sxPut("mi-theme-cad", k || "auto"));
+  const open = v => { p.hidden = !v; w.classList.toggle("open", v); r.setAttribute("aria-expanded", v ? "true" : "false"); }; open(location.hash === "#theme"); r.addEventListener("click", () => open(p.hidden)); }
+/* 姿勢（試用）：回看影片時右下角多一顆「姿勢」（swing/pose.js），還沒成熟，預設關（使用者 2026-12-24 原名「實驗室」） */
+function sxPose(card) { const w = h("div", "sx-fold ab-lab", card), r = sxRow(w, "div", { ic: "pose", t: "姿勢", tag: "試用" }), sw = sxSwitch(r, "姿勢分析（試用）", () => sxGet("mi-lab-pose") === "1", v => sxPut("mi-lab-pose", v ? "1" : null)); r.addEventListener("click", () => sw.click()); }
 /* 地圖資料的出處（OpenStreetMap 的授權 ODbL 規定要寫；每一個架起來的網站都要有，不看 data/about.json） */
-function mapCredit(host) { const p = h("div", "ab-map", host), a1 = h("span", "", p, "球場資料部分取自 "), a = h("a", "", a1, "© OpenStreetMap contributors"); a.href = "https://www.openstreetmap.org/copyright"; a.target = "_blank"; a.rel = "noopener"; a1.append("（ODbL）"); h("span", "", p, "空拍：內政部國土測繪中心"); }
+function mapCredit(host) { const p = h("div", "ab-map", host); h("span", "", p, "球場資料部分取自"); const a1 = h("span", "", p), a = h("a", "", a1, "© OpenStreetMap contributors"); a.href = "https://www.openstreetmap.org/copyright"; a.target = "_blank"; a.rel = "noopener"; a1.append("（ODbL）"); h("span", "", p, "空拍：內政部國土測繪中心"); }
+/* 備份：匯出、匯入（backup.js 的 MIBK.card）；下面一列用作者真實、長期的紀錄當範例（只換讀的來源，自己的資料不動），已經在用時變成「回到我的資料」 */
+function sxBackup(st) { h("h2", "sx-h", st, "備份"); MIBK.card(st); if (typeof AV === "undefined") return; const c = h("div", "sx-card ab-av", st), on = AV.on(), r = sxRow(c, "button", { ic: "card", t: on ? "回到我的資料" : AV.LABEL, go: "›", cls: "ab-avb" }); r.addEventListener("click", () => on ? AV.stop() : AV.start(r, "index.html")); MSG(h("div", "ab-avs", c), on ? "正在用作者的資料" + (AV.extent() ? "・" + AV.extent() : "") : "你自己的資料都還在，隨時可以換回來"); }
 /* 作者的 email：網頁原始碼裡不放明文，用的時候才解開（src/report/about.py 編碼）；沒有 about.json、裡面沒寫 email 就是空字串 */
 const abMail = d => { if (!d || !d.m) return ""; try { return new TextDecoder().decode(Uint8Array.from(atob(d.m), c => c.charCodeAt(0))).split("").reverse().join(""); } catch (e) { return ""; } };
-function authorCard(host, d) { const box = h("div", "ab-box", host); h("h3", "bk-h ab-who", box, "關於作者");
+function authorCard(host, d) { h("h2", "sx-h", host, "關於作者"); const box = h("div", "ab-box", host);
   const top = h("div", "ab-top", box);
   if (d.photo) { const im = h("img", "ab-photo", top); im.src = d.photo; im.alt = d.name || ""; im.width = 132; im.height = 132; }
   const id = h("div", "ab-id", top), nm = h("div", "ab-name", id, d.name || "");
@@ -22,30 +59,16 @@ function authorCard(host, d) { const box = h("div", "ab-box", host); h("h3", "bk
   if (d.source) row("💻", "原始碼（GitHub）", d.source.replace(/^https?:\/\/(www\.)?github\.com\//, "").replace(/\/$/, ""), d.source);
   if (d.site_why) { h("h3", "ab-h", box, "這個網站"); h("p", "ab-why", box, d.site_why); }
 }
-/* 資料與備份最下面一列：用作者真實、長期的紀錄當範例（只換讀的來源，自己的資料不動）；已經在用時變成「回到我的資料」。成績一場都沒有的空白頁是主要入口，這裡是之後還想看的人用的 */
-function avRow(box) { if (!box || typeof AV === "undefined") return; const r = h("div", "ab-av", box);
-  if (AV.on()) { h("div", "ab-avt", r, "正在用作者的資料" + (AV.extent() ? "・" + AV.extent() : "")); const x = h("button", "ab-avb go", r, "回到我的資料"); x.type = "button"; x.addEventListener("click", AV.stop); }
-  else { AV.button(r, "ab-avb", "index.html", AV.LABEL_ABOUT); MSG(h("div", "ab-avs", r), "你自己的資料都還在，隨時可以換回來"); } }
-/* 「我的球袋 ›」（使用者 2026-12-20）：每支桿在不在袋子裡、分類、平常距離；桿弟和統計頁都讀它 */
-/* 「使用說明」「我的球袋」：和桿弟、影片的入口同一種大鍵 .lbig（使用者 2026-12-23：別頁最上面那顆是塗滿的綠色，這裡不是，操作上會誤會） */
-const ABIG = { how: '<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H12v16H6.5A2.5 2.5 0 0 0 4 21.5z"/><path d="M20 5.5A2.5 2.5 0 0 0 17.5 3H12v16h5.5a2.5 2.5 0 0 1 2.5 2.5z"/>', bag: '<path d="M7.5 9h9l-1 12h-7z"/><path d="M6.5 9h11M9.5 9V3.5M12 9V2.5M14.5 9V4.5M8 3.5h1.5M12 2.5h2M9 14.5h6"/>' };
-function bigCard(host, k, href, t, s, go) { const a = h("a", "lbig ab-how ab-" + k + (go ? " go" : " go2"), host); a.href = href; const i = h("span", "lbico", a); i.innerHTML = '<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + ABIG[k] + "</svg>"; const x = h("span", "lbtx", a); h("b", "", x, t); h("small", "", x, s); return a; }
-function bagCard(host) { bigCard(host, "bag", "bag.html", "我的球袋", "分類、距離、在不在袋子裡"); }
-/* 「實驗室」（使用者 2026-12-24）：還沒成熟的功能收在這裡，一個開關、預設關；開了回看影片時右下角多一顆「姿勢」。和除錯模式同一種卡片，排在它上面 */
-function labCard(host) { const K = "mi-lab-pose", on = () => { try { return localStorage.getItem(K) === "1"; } catch (e) { return false; } };
-  const box = h("div", "ab-dbg ab-lab", host); h("h3", "bk-h", box, "實驗室"); const hd = h("div", "ab-dh", box); h("span", "ab-ln", hd, "揮桿姿勢分析"); const sw = h("button", "ab-sw", hd); sw.type = "button"; sw.setAttribute("role", "switch"); sw.setAttribute("aria-label", "揮桿姿勢分析"); h("i", "", sw);
-  const paint = () => { sw.classList.toggle("on", on()); sw.setAttribute("aria-checked", on() ? "true" : "false"); }; sw.addEventListener("click", () => { try { if (on()) localStorage.removeItem(K); else localStorage.setItem(K, "1"); } catch (e) {} paint(); }); paint(); }
-/* 「關於」頁的順序（使用者 2026-12-16）：資料與備份 → 除錯模式 → 自我介紹。除錯模式預設打開（mi-swing-debug 不是 "0" 就是開），關掉才存 "0"；紀錄本身在錄影頁記（MILOG） */
-function dbgCard(host, d) { const on = () => { try { return localStorage.getItem("mi-swing-debug") !== "0"; } catch (e) { return true; } };
-  const box = h("div", "ab-dbg", host), hd = h("div", "ab-dh", box), t = h("div", "ab-dt", hd); h("h3", "bk-h", t, "除錯模式"); h("span", "ab-dv", t, "版本 v" + (REPORT.ver || "")); const sw = h("button", "ab-sw", hd); sw.type = "button"; sw.setAttribute("role", "switch"); sw.setAttribute("aria-label", "除錯模式"); h("i", "", sw);
-  const cp = h("button", "ab-cp", box); cp.type = "button";
+/* 除錯模式：預設打開（mi-swing-debug 不是 "0" 就是開），關掉才存 "0"；開關在右邊，開著時點這一列展開「複製除錯紀錄・N 行」；紀錄本身在錄影頁記（MILOG） */
+function sxDebug(card, d) { const on = () => { try { return localStorage.getItem("mi-swing-debug") !== "0"; } catch (e) { return true; } };
+  const box = h("div", "sx-fold ab-dbg", card), rw = sxRow(box, "div", { ic: "bug", t: "除錯模式", go: "›" }), more = h("div", "sx-more", box), cp = h("button", "ab-cp", more); cp.type = "button"; let op = false;
+  const fold = v => { op = v && on(); more.hidden = !op; box.classList.toggle("open", op); rw.setAttribute("aria-expanded", op ? "true" : "false"); };
   /* 意見只收 email（使用者 2026-12-22）：紀錄不會自動送出，要使用者自己寄。複製好了才出現一行字和「寄信」（mailto 只帶主旨和空白的內文，紀錄有一萬行，要自己貼上）；沒有作者 email 的網站只寫「已複製」 */
-  const mail = abMail(d), sd = MSG(h("div", "ab-dn ok", box)), nt = MSG(h("div", "ab-dn", box), "紀錄不會自動送出；存出去的影片裡有一份"), ml = h("a", "ab-cp ab-ml", null, "寄信"); sd.hidden = true; if (mail) ml.href = "mailto:" + mail + "?subject=" + encodeURIComponent(REPORT.title + " v" + (REPORT.ver || "") + " 除錯紀錄") + "&body=" + encodeURIComponent("\n\n"); sd.after(ml); ml.hidden = true;
+  const mail = abMail(d), sd = MSG(h("div", "ab-dn ok", more)), nt = MSG(h("div", "ab-dn", more), "紀錄不會自動送出；存出去的影片裡有一份"), ml = h("a", "ab-cp ab-ml", null, "寄信"); sd.hidden = true; if (mail) ml.href = "mailto:" + mail + "?subject=" + encodeURIComponent(REPORT.title + " v" + (REPORT.ver || "") + " 除錯紀錄") + "&body=" + encodeURIComponent("\n\n"); sd.after(ml); ml.hidden = true;
   const cnt = () => { cp.textContent = "複製除錯紀錄・" + MILOG.count() + " 行" + (MILOG.full() ? "" : "（最近的）"); };
-  const paint = () => { const v = on(); sw.classList.toggle("on", v); sw.setAttribute("aria-checked", v ? "true" : "false"); cp.hidden = nt.hidden = !v; if (!v) sd.hidden = ml.hidden = true; if (v) cnt(); };
-  sw.addEventListener("click", () => { try { if (on()) localStorage.setItem("mi-swing-debug", "0"); else localStorage.removeItem("mi-swing-debug"); } catch (e) {} MILOG.on(on()); if (on()) MILOG.add("==== 除錯模式打開（關於頁） v" + REPORT.ver + " " + navigator.userAgent); paint(); });
+  const paint = () => { const v = on(); box.classList.toggle("off", !v); cp.hidden = nt.hidden = !v; if (!v) sd.hidden = ml.hidden = true; if (v) cnt(); };
+  sxSwitch(rw, "除錯模式", on, v => { sxPut("mi-swing-debug", v ? null : "0"); MILOG.on(on()); if (on()) MILOG.add("==== 除錯模式打開（設定頁） v" + REPORT.ver + " " + navigator.userAgent); paint(); fold(v); });
+  rw.setAttribute("role", "button"); rw.tabIndex = 0; rw.addEventListener("click", () => { if (on()) fold(!op); }); rw.addEventListener("keydown", e => { if (e.target === rw && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); rw.click(); } });
   /* 裝置狀況（空間、錄影檔、資料庫能不能用）打開這一頁就先檢查好（MIDIAG），按下去馬上寫剪貼簿；還沒好就用 ClipboardItem 等它（iPhone 不能先等再寫） */ MIDIAG.refresh();
   cp.addEventListener("click", async () => { let ok = false; if (!MIDIAG.lines() && window.ClipboardItem) { try { await navigator.clipboard.write([new ClipboardItem({ "text/plain": MIDIAG.refresh().then(() => new Blob([MILOG.report()], { type: "text/plain" })) })]); ok = true; } catch (e) {} } const txt = MILOG.report(); if (!ok) try { await navigator.clipboard.writeText(txt); ok = true; } catch (e) { try { const ta = document.createElement("textarea"); ta.value = txt; ta.style.cssText = "position:fixed;left:0;top:0;opacity:0"; document.body.appendChild(ta); ta.select(); ok = document.execCommand("copy"); ta.remove(); } catch (e2) {} } sd.hidden = false; sd.textContent = ok ? (mail ? "已複製，貼到 email 寄給開發者" : "已複製") : "複製失敗，再按一次"; ml.hidden = !(ok && mail); });
-  paint(); MILOG.ready().then(() => { if (on()) cnt(); }); [3000, 9000, 16000].forEach(ms => setTimeout(() => { if (on()) cnt(); }, ms)); }
-/* 最上面一張「使用說明 ›」（使用者 2026-12-16）：給一般球友的使用說明，進 howto.html；沒有 data/about.json 也一樣有 */
-function howCard(host) { bigCard(host, "how", "howto.html", "使用說明", "錄揮桿、桿弟、成績，一張一張看", true); }
+  paint(); fold(false); MILOG.ready().then(() => { if (on()) cnt(); }); [3000, 9000, 16000].forEach(ms => setTimeout(() => { if (on()) cnt(); }, ms)); }

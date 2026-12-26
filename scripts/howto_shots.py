@@ -58,6 +58,7 @@ def save(png, name):
     p = os.path.join(OUT, name); open(p, "wb").write(b.getvalue()); print("存好", p, b.tell() // 1024, "KB")
 
 async def shot(pg, name, y):
+    await pg.add_style_tag(content="html body .ptabs,.bksq,.bk-nag{display:none!important}")      # 頁籤、返回鍵固定在螢幕下面，截一小塊時會壓在正中間（2026-12-26）
     y = max(0, round(y)); await pg.wait_for_timeout(250)
     save(await pg.screenshot(full_page=True, clip={"x": 0, "y": y, "width": W, "height": H}), name)
 
@@ -75,7 +76,7 @@ async def main(base, theme):
     sched = [{"c": "大溪", "d": T.isoformat(), "t": 1}, {"c": "林口", "d": (T + datetime.timedelta(days=9)).isoformat(), "t": 1}]
     seed = "([d,s,c])=>{localStorage.clear();localStorage.setItem('mi-caddie-days',JSON.stringify(d));localStorage.setItem('mi-caddie-saved',JSON.stringify(s));localStorage.setItem('mi-caddie-sched',JSON.stringify(c))}"
     cadth = "()=>{localStorage.setItem('mi-theme-cad','%s')}" % theme      # 桿弟預設淺色，深色那一套要另外指定
-    top = "()=>{const t=document.getElementById('ptabs');const s=document.querySelector('.rsub');return (s||t).getBoundingClientRect().bottom+scrollY}"
+    top = "()=>{const t=document.getElementById('ptabs');const s=document.querySelector('.rsub');return s?s.getBoundingClientRect().bottom+scrollY:document.body.classList.contains('tabs-bot')?0:t.getBoundingClientRect().bottom+scrollY}"
     ytop = lambda sel: "()=>document.querySelector('%s').getBoundingClientRect().top+scrollY" % sel
     async with async_playwright() as p:
         b = await p.chromium.launch(); errs = []
@@ -107,7 +108,7 @@ async def main(base, theme):
         m = await pg.locator(".cad-map").bounding_box()
         hd = await pg.locator(".cad-hd").first.bounding_box(); x, y = hd["x"] + hd["width"] / 2, hd["y"] + hd["height"] / 2      # 落點拖到一半：圈、球桿和剩幾碼跟著手指
         await pg.mouse.move(x, y); await pg.mouse.down(); await pg.wait_for_timeout(450); await pg.mouse.move(x + 6, y + 30, steps=6); await pg.mouse.move(x + 8, y + 88, steps=6); await pg.wait_for_timeout(500)
-        await shot(pg, "preview" + sfx + ".jpg", m["y"] + m["height"] - H)
+        await shot(pg, "preview" + sfx + ".jpg", max(m["y"], min(y + 88 - H * 0.42, m["y"] + m["height"] - H)))      # 手指（落點）在中間偏上，右下的建議也看得到
         await b.close()
         if errs: print("網頁錯誤：", errs[:5])
 

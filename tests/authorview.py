@@ -1,8 +1,8 @@
 # 看作者的高爾夫球資料（authorview.js，使用者 2026-12-18）：
 # ① 一場都沒有：成績四頁最上面一行說明＋「看作者的高爾夫球資料」「用桿弟記第一場」，沒有範例卡片
 # ② 按「看作者的高爾夫球資料」：成績四頁和桿弟「依紀錄」的數字和改版前的網站（REF_DIR 的 reports/*.html，預設 git origin/main 之前的一版）一樣；
-#    頁首版號鍵旁有「範例」鍵（沒有橘色框）、內容的位置和關掉前一樣、點鍵→面板→回到我的資料；這台裝置自己的資料（mi-* 除了 mi-av*）一個位元組都沒變
-# ③ 「回到我的資料」：回到空的、自己的資料一樣沒變、mi-av / mi-av-data 拿掉
+#    頁籤收起來、右下角「返回」（手機沒有「範例」鍵）、內容的位置和關掉前一樣；這台裝置自己的資料（mi-* 除了 mi-av*）一個位元組都沒變
+# ③ 右下角「返回」：回到空的、自己的資料一樣沒變、mi-av / mi-av-data 拿掉
 # ④ 作者把同一個檔用「匯入備份」放進來變成自己的：場次和看作者的高爾夫球資料時一樣，而且不顯示「正在看作者的高爾夫球資料」
 # 用法：AV_URL=http://127.0.0.1:埠/reports/ REF=舊網站的 reports 資料夾 python3 tests/authorview.py [dark|light] [寬度]
 import asyncio, json, os, sys
@@ -41,8 +41,8 @@ async def main():
         await pg.goto(URL + "index.html"); await pg.wait_for_timeout(500)
         await pg.locator(".lfirst .lfc button.go").click(); await pg.wait_for_url("**/index.html", timeout=15000); await pg.wait_for_timeout(1500)
         check("② 沒有橘色框", await pg.locator(".av-top,.av-bar").count() == 0)
-        check("② 頁首有「範例」鍵、40 px 高", await pg.evaluate("()=>{const b=document.querySelector('header .av-pill');return !!b&&b.textContent==='範例'&&Math.round(b.getBoundingClientRect().height)===40}"))
-        L = "()=>({tabh:getComputedStyle(document.documentElement).getPropertyValue('--tabh'),hh:Math.round(document.querySelector('.ptabs').getBoundingClientRect().bottom),h1:Math.round(document.getElementById('h1').getBoundingClientRect().height),y:Math.round(document.querySelector('.rsub').getBoundingClientRect().bottom)})"
+        check("② 看範例：頁籤收起來、右下角「返回」（手機沒有「範例」鍵，2026-12-26）", not await pg.locator("#ptabs").is_visible() and await pg.locator("body>.bksq").is_visible() and await pg.locator(".av-pill").count() == 0)
+        L = "()=>({tabh:getComputedStyle(document.documentElement).getPropertyValue('--tabh'),y:Math.round(document.querySelector('.rsub').getBoundingClientRect().bottom)})"
         lay_on = await pg.evaluate(L)
         check("② 場次最下面「用桿弟記你的第一場」", await pg.locator("#mine a[href='caddie.html']").count() == 1)
         await pg.screenshot(path=O + "2av_index.png")
@@ -61,11 +61,10 @@ async def main():
             m0 = [x for x in rep(os.path.join(REF, "caddie.html"))["sections"] if x.get("kind") == "caddie"][0]["model"]
             same = {k: (m or {}).get(k) == m0.get(k) for k in ("clubs", "bag", "lat", "cov", "E")}
             check("② 桿弟「依紀錄」的球桿樣本、球袋、左右偏差和改版前一樣", all(same[k] for k in ("clubs", "bag", "lat", "cov")), same)
-            check("② 桿弟頁頁首有「範例」鍵", await pg.locator("header .av-pill").count() == 1)
             await pg.screenshot(path=O + "2av_caddie.png")
-        for pgname in ("swing.html", "about.html"):
-            await pg.goto(URL + pgname); await pg.wait_for_timeout(800)
-            check(f"② {pgname} 頁首有「範例」鍵", await pg.locator("header .av-pill").count() == 1 and await pg.locator(".av-bar").count() == 0)
+        await pg.goto(URL + "swing.html"); await pg.wait_for_timeout(800)
+        await pg.goto(URL + "about.html#backup"); await pg.wait_for_timeout(800)
+        check("② 設定 → 備份：這一列變成「回到我的資料」、寫幾場", await pg.locator(".ab-avb:has-text('回到我的資料')").count() == 1 and "場・到" in await pg.locator(".ab-avs").text_content())
         await pg.screenshot(path=O + "2av_about.png")
         mid = await pg.evaluate(DUMP)
         VISIT = ("mi-res", "mi-persist", "mi-caddie", "mi-caddie-force", "mi-caddie-log", "mi-backup-state", "mi-last-page", "mi-caddie-last", "mi-swing-ring")   # 只是打開那一頁就會寫的狀態（選的球場、操作紀錄、除錯紀錄的備份、最後看的那一頁、提醒），和看不看作者的高爾夫球資料無關
@@ -73,24 +72,21 @@ async def main():
         check("② 自己的資料一個位元組都沒變", mine(mid) == mine(before), [k for k in set(mine(mid)) | set(mine(before)) if mid.get(k) != before.get(k)])
         # ③
         await pg.goto(URL + "data.html"); await pg.wait_for_timeout(800)
-        await pg.locator("header .av-pill").click(); await pg.wait_for_timeout(300)
-        sh = await pg.locator(".ask-card").text_content()
-        check("③ 面板：真實資料、場數、自己的資料還在", "作者的真實資料" in sh and "場・到" in sh and "自己的資料都還在" in sh and "回到我的資料" in sh, sh)
-        await pg.screenshot(path=O + "3sheet.png")
-        await pg.locator(".ask-no").click(); await pg.wait_for_timeout(200)
-        check("③ 取消：面板關掉、還在看作者的資料", await pg.locator(".ask-card").count() == 0 and await pg.locator("header .av-pill").count() == 1)
-        await pg.locator("header .av-pill").click(); await pg.wait_for_timeout(300)
-        await pg.locator(".ask-ok").click(); await pg.wait_for_timeout(1500)
+        await pg.screenshot(path=O + "3back.png")
+        await pg.locator("body>.bksq").click(); await pg.wait_for_url("**/index.html", timeout=8000); await pg.wait_for_timeout(1200)
         after = await pg.evaluate(DUMP)
-        check("③ 回到我的資料：mi-av、mi-av-data 拿掉", "mi-av" not in after and "mi-av-data" not in after)
+        check("③ 「返回」：mi-av、mi-av-data 拿掉", "mi-av" not in after and "mi-av-data" not in after)
         check("③ 自己的資料一個位元組都沒變", mine(after) == mine(before), [k for k in set(mine(after)) | set(mine(before)) if after.get(k) != before.get(k)])
-        check("③ 回到空的", await pg.locator(".lfirst p").count() == 1 and await pg.locator(".av-top,header .av-pill").count() == 0)
+        check("③ 回到空的", await pg.locator(".lfirst p").count() == 1 and await pg.locator(".av-top,.av-pill,body>.bksq").count() == 0 and await pg.locator("#ptabs").is_visible())
+        # 設定 → 備份那一列也開得了、也回得來
+        await pg.goto(URL + "about.html#backup"); await pg.wait_for_timeout(500); await pg.click(".ab-avb"); await pg.wait_for_url("**/index.html", timeout=15000); await pg.wait_for_timeout(1000); check("③ 設定 → 備份「用作者的資料當範例」：打開範例", await pg.evaluate("()=>AV.on()"))
+        await pg.goto(URL + "about.html#backup"); await pg.wait_for_timeout(500); await pg.click(".ab-avb"); await pg.wait_for_timeout(1200); after = await pg.evaluate(DUMP); check("③ 設定 → 備份「回到我的資料」：關掉、自己的資料沒變", "mi-av" not in after and mine(after) == mine(before))
         await pg.goto(URL + "index.html"); await pg.evaluate("o=>{localStorage.clear();for(const k in o)localStorage.setItem(k,o[k])}", OWN)
         # 開關前後內容位置：自己有資料（匯入作者的檔當自己的）時和範例開著時比，頁首高度、切換列的位置要一樣
         lay_off = None
         # ④
         fp = os.environ.get("AV_FILE", R0 + "reports/author_data.json")
-        await pg.goto(URL + "about.html"); await pg.wait_for_timeout(600)
+        await pg.goto(URL + "about.html#backup"); await pg.wait_for_timeout(600)
         async with pg.expect_file_chooser() as fc: await pg.locator(".bk-box .bk-b:not(.go)").click()
         await (await fc.value).set_files(fp); await pg.wait_for_timeout(500)
         await pg.locator(".ask-ok").click(); await pg.wait_for_timeout(1500)

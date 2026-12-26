@@ -8,7 +8,7 @@ from .howto import COVER
 FEATS = [("howto/preview.jpg", "桿弟", "打完按一下就記好；照你的距離，建議這一洞怎麼打。"),
          ("howto/pc_swing.jpg", "影片", "錄一整段，每一桿自動剪好，畫出球的軌跡。"),
          ("howto/rounds.jpg", "成績", "打完馬上看到這一場壞在哪裡。")]
-STEPS = [("掃 QR code", "用手機打開網站"), ("加入主畫面", "之後都從主畫面打開"), ("到球場就能用", "桿弟 → 上場記錄")]
+STEPS = [("掃 QR code", "用手機打開網站"), ("加入主畫面", "之後都從主畫面打開"), ("到球場就能用", "桿弟 → 上場")]
 
 def build(web, ver):
     rd = lambda n: open(os.path.join(web, "pc", n), encoding="utf-8").read()

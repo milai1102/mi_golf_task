@@ -16,6 +16,8 @@ const MYBAG = (() => {
   const save = o => { try { localStorage.setItem(K, JSON.stringify(o)); return true; } catch (e) { return false; } };
   /* 統計頁、場次的分組用：桿名 → 分類。看作者的高爾夫球資料時，資料是作者的，分類也用作者的（authorRoles）；自己的資料用自己在「我的球袋」設的 */
   const roles = authorRoles => { if (typeof AV !== "undefined" && AV.on() && authorRoles) return authorRoles; const m = {}, c = read({}).c; Object.keys(c).forEach(n => { m[n] = c[n][3]; }); return m; };
-  return { K, ROLES, cat, defRole, read, save, roles, r5, big: () => B().big || 1.8, reach: () => B().reach == null ? 0.1 : B().reach };
+  /* 袋子裡有幾支（「設定」頁那一列）：和「我的球袋」頁打開時算的一樣 */
+  const count = () => { let rec = null; try { rec = LOCAL.recClubs(); } catch (e) {} const c = read({ bag: rec ? rec.bag : [], hasRec: !!rec }).c; return cat().filter(z => c[z[0]][2]).length; };
+  return { K, ROLES, cat, count, defRole, read, save, roles, r5, big: () => B().big || 1.8, reach: () => B().reach == null ? 0.1 : B().reach };
 })();
 if (typeof window !== "undefined") window.MYBAG = MYBAG;

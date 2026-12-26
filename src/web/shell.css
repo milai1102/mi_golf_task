@@ -19,4 +19,8 @@ html:not(.cad-athome) body.pg-caddie{padding-bottom:0}
 .tabs-bot .rsub{position:sticky;top:var(--tabh,0px);z-index:40;margin:calc(-1 * var(--gap-top)) -10px var(--gap-top);padding:0;border:0;border-bottom:1px solid var(--grid);border-radius:0;background:var(--surface);padding:6px 10px;box-shadow:inset 0 0 0 0 transparent}
 html body.tabs-bot .rsub a{font-size:18px;height:46px}
 .bksq span{font-size:18px}
+/* 備份的提醒小卡：放在頁籤上面；進到裡面（子畫面、看範例）不出現 */
+.tabs-bot .bk-nag{bottom:calc(88px + env(safe-area-inset-bottom))}.tabs-off .bk-nag{display:none}.tabs-bot .bk-nt{font-size:20px}.tabs-bot .bk-nag .bk-b{font-size:18px}
 }
+/* 最下面那行「v550・產生時間…」：手機在「設定 → 版本」看 */
+@media (max-width:640px){.tabs-bot .pmeta{display:none}}
