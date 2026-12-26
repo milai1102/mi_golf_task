@@ -60,15 +60,15 @@ async def main():
         cards = await pg.evaluate("()=>[...document.querySelectorAll('#rounds .rlist .rcard')].map(e=>e.textContent)")
         check("成績頁只剩另一場", len(cards) == 1, cards)
         # 匯入的歷史（mi-hist）裡的那一場也拿掉：直接呼叫 REOPEN.drop
-        await pg.goto(BASE + "caddie.html"); await pg.wait_for_selector(".cad-course"); await pg.wait_for_timeout(800)
+        await pg.goto(BASE + "caddie.html"); await pg.wait_for_selector(".cad-course", state="attached"); await pg.wait_for_timeout(800)
         hk = await pg.evaluate("(d)=>{localStorage.setItem('mi-hist',JSON.stringify({v:1,rounds:{[d+'|楊梅']:{r:[],h:[]},['2020-01-01|楊梅']:{r:[],h:[]}}}));const n=REOPEN.drop(d,'楊梅');return [n,Object.keys(JSON.parse(localStorage.getItem('mi-hist')).rounds)]}", d8)
         check("mi-hist 裡的那一場拿掉、其他的留著", hk[1] == ['2020-01-01|楊梅'] and hk[0] > 0, hk)
         errs_all += errs; await ctx.close()
         # 看作者的資料：沒有刪除鍵
         ctx, pg, errs = await flow.ctx_pg(b, W)
         await pg.goto(BASE + "index.html"); await pg.evaluate("()=>localStorage.clear()"); await pg.reload(); await pg.wait_for_selector(".lfirst button.go"); await pg.click(".lfirst button.go"); await pg.wait_for_selector('#rounds .rlist .rcard', timeout=20000); await pg.wait_for_timeout(500)
-        href = await pg.evaluate("()=>{const c=document.querySelector('#rounds .rlist .rcard');c.click();return document.querySelector('.rcgo,.rgo')&&document.querySelector('.rcgo,.rgo').getAttribute('href')}"); await pg.wait_for_timeout(300)
-        href = href or await pg.get_attribute(".rcgo,.rgo", "href")
+        href = await pg.evaluate("()=>{document.querySelector('#rounds .rlist .rz-top').click();return document.querySelector('.rgo')&&document.querySelector('.rgo').getAttribute('href')}"); await pg.wait_for_timeout(300)
+        href = href or await pg.get_attribute(".rgo", "href")
         await pg.goto(BASE + href); await pg.wait_for_selector(".cad-course"); await pg.wait_for_timeout(2500)
         check("看作者的資料：從成績打開也是「M/D」", (await cadlib.mode(pg)).startswith("過去 "), await cadlib.mode(pg))
         c = await pg.evaluate("()=>['.cad-here','.cad-add','.cad-finb'].map(q=>{const e=document.querySelector(q);return e.getClientRects().length?e.innerText:''})"); check("看作者的資料：沒有修改、沒有刪除、沒有記錄成績", c == ["", "", ""], c); await pg.screenshot(path=O + "av.png")

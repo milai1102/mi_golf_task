@@ -158,6 +158,7 @@ const REOPEN = (() => {
     return keep; };
   const backBtn = url => { if (!url) return; const a = document.createElement("a"); a.className = "bksq"; a.href = url; a.setAttribute("aria-label", "返回成績"); const i = document.createElement("b"); i.textContent = "‹"; const t = document.createElement("span"); t.textContent = "返回"; a.append(i, t);
     document.documentElement.classList.add("has-back"); if (!a.parentNode) { document.body.appendChild(a); const pd = document.createElement("div"); pd.className = "bksq-pad"; document.body.appendChild(pd); dispatchEvent(new Event("resize")); } };
-  if (typeof DRAW !== "undefined" && DRAW.caddie) { const _prev = DRAW.caddie; DRAW.caddie = (sec, host) => { const bu = backInit(); if (bu) document.documentElement.classList.add("has-back"); try { api.last = run(sec); } catch (e) { api.last = null; } _prev(sec, host); backBtn(bu); }; }
+  if (typeof DRAW !== "undefined" && DRAW.caddie) { const _prev = DRAW.caddie; DRAW.caddie = (sec, host) => { const st = /^#start$/.test(location.hash || ""); if (st) try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {} const bu = backInit(); if (bu) document.documentElement.classList.add("has-back"); try { api.last = run(sec); } catch (e) { api.last = null; } _prev(sec, host); backBtn(bu);
+    /* 成績空白頁的「記一場」帶 #start：直接是上場記錄（選球場），和在四顆大鍵按「上場記錄」一樣；已經停在地圖上就不動 */ if (st) { const b = document.querySelector(".cad-home .ch-live"); if (b) b.click(); } }; }
   return api;
 })();

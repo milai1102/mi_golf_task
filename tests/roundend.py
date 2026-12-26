@@ -34,7 +34,7 @@ async def main():
         r = await g.locator(".rcard").all_inner_texts(); check("馬上是打過的第一張", len(r) == 1 and "南寶" in r[0] and "91" in r[0], r); await shot("2")
         await g.locator(".rcard").first.click(); await g.wait_for_timeout(900); check("當場看得到回顧", await g.locator("button:has-text('回顧'), .rx button:has-text('回顧')").count() > 0); await shot("3")
         for q in ("data.html", "courses.html"): await go(q); check(f"{q} 打得開", await g.locator(".rsub").count() > 0)
-        print("— 再改"); await go("index.html"); await g.locator(".rcard").first.get_by_text("桿弟 ›").click(); await g.wait_for_timeout(3000)
+        print("— 再改"); await go("index.html"); await g.locator(".rcard").first.click(); await g.wait_for_timeout(500); await g.locator(".rcard.on .rgo").click(); await g.wait_for_timeout(3000)
         s = await g.evaluate("()=>({m:document.querySelector('.cad-mode').innerText,f:(document.querySelector('.cad-finb')||{}).innerText,t:document.querySelector('.cad-pn,.cad-map,body').innerText.includes('改成績'),h:document.querySelector('.cad-hole').innerText})"); check("桿弟 ›：和過去的比賽一樣先只能看", s["m"].startswith("過去") and not s["t"], s); await shot("4"); await g.click(".cad-add"); await g.wait_for_timeout(500)   # ✎ 修改（2026-12-25 晚上：打完的一場不再停在上場）
         await g.get_by_text("改成績").first.click(); await g.wait_for_timeout(500); await score(3, 3, 5); check("改已經記過的洞：不再跳卡片", not await asks())
         await go("index.html"); r = await g.locator(".rcard").all_inner_texts(); check("改完成績頁跟著變", len(r) == 1 and "92" in r[0], r)
