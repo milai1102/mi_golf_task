@@ -29,7 +29,7 @@ async def main():
         async def openvid():
             await pg.set_input_files(".sw-wrap input[type=file]", vid); await pg.locator(".sw-cf .sw-save").click(); await pg.locator(".sw-rsave").wait_for(timeout=180000)
         async def save():
-            await pg.locator(".sw-rsave").click(); await pg.wait_for_timeout(300); await pg.locator(".sw-lmodal button", has_text="原始影片").click(); await pg.wait_for_function("()=>window.__swing.lastCutFile", timeout=30000)
+            await pg.locator(".sw-rsave").click(); await pg.wait_for_timeout(300); await pg.locator(".sw-lsvq .vs-raw, .sw-lsvq [data-k=raw]").click(); await pg.wait_for_function("()=>window.__swing.lastCutFile", timeout=30000)
             return await pg.evaluate("async()=>{const f=window.__swing.lastCutFile,u=new Uint8Array(await f.arrayBuffer());return {log:SWING.mp4Log(u),info:!!SWING.mp4Info(u),size:f.size}}")
         # ① 關著（預設是開的，使用者 2026-12-16；關掉＝存 "0"）
         ABOUT = URL.split('?')[0].replace('swing.html', 'about.html')

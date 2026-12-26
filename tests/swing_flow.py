@@ -23,7 +23,7 @@ async def main():
         await pg.goto(URL); await pg.evaluate("()=>{localStorage.setItem('__swing_delegate','CPU');localStorage.setItem('mi-theme','%s');return new Promise(r=>{const q=indexedDB.deleteDatabase('mi-swing-lib');q.onsuccess=q.onerror=q.onblocked=()=>r()})}" % TH); await pg.reload(); await pg.wait_for_timeout(500)
         gum = lambda: pg.evaluate("()=>navigator.mediaDevices.__n")
         cam = lambda: pg.evaluate("()=>window.__swing.cam")
-        check("主畫面兩顆大鍵：開相機錄、暫存區，下面小鍵看範例影片", await pg.locator(".sw-pcam").count() == 1 and await pg.locator(".sw-pick.need").count() == 1 and await pg.locator(".sw-plib").count() == 1 and await pg.locator(".sw-pdemo").count() == 1); await pg.screenshot(path=O + "home.png")
+        check("主畫面：錄影大圖卡、暫存區卡，下面小鍵看範例影片；還沒有影片時沒有橘色數字", await pg.locator(".sw-pcam").inner_text() == "錄影" and not await pg.locator(".vh-n").is_visible() and await pg.locator(".vh-st>i").count() == 4 and await pg.locator(".sw-pcam").count() == 1 and await pg.locator(".sw-pick.need").count() == 1 and await pg.locator(".sw-plib").count() == 1 and await pg.locator(".sw-pdemo").count() == 1); await pg.screenshot(path=O + "home.png")
         await pg.locator(".sw-pcam").click(); await pg.locator(".sw-rec:not([disabled])").wait_for(timeout=20000); await pg.wait_for_timeout(1500)
         check("還沒錄過：左下角沒有縮圖", not await pg.locator(".sw-lthumb").is_visible())
         g0 = await gum()
@@ -89,15 +89,15 @@ async def main():
         check("點卡片：進原本的回看，用錄影中算好的姿勢（不重掃），清單那一排右邊只有「存檔」「‹ 回暫存區」", rv["lib"] and rv["nav"] == ["檔案", "", "1×速度", "‹返回"] and await pg.locator(".sw-nav").count() == 0 and not any(t in rv["acts"] for t in ("返回", "主畫面", "暫存區")) and "用錄影中算好的姿勢" in rv["log"], rv); await pg.screenshot(path=O + "review.png")
         if rv["n"]:
             await pg.locator(".sw-rsave").click(); await pg.wait_for_timeout(300); mc = await pg.evaluate("()=>[...document.querySelectorAll('.sw-lmodal button')].map(b=>b.textContent||b.getAttribute('aria-label'))"); mb = await pg.locator(".sw-lmodal button").all_inner_texts(); await pg.screenshot(path=O + "savemenu.png"); fitm = await pg.evaluate("()=>[...document.querySelectorAll('.sw-lmodal button')].every(b=>{const r=b.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&r.bottom<=innerHeight&&b.scrollWidth<=b.clientWidth+1})")
-            check("回看的「檔案」：一張卡片直接列揮桿＋軌跡／只有揮桿／原始影片／取消，右上角「刪除」，都在畫面內、字沒被截斷", mc[0] == "刪除" and mc[-1] == "取消" and "揮桿＋軌跡" in mb and "只有揮桿" in mb and "原始影片" in mb and fitm, (mc, mb)); await pg.locator(".sw-lmodal button", has_text="取消").click(); await pg.wait_for_timeout(200)
+            check("回看的「檔案」：左上膠卷＝原始影片、右上刪除、圖磚有軌跡／只有揮桿、取消，都在畫面內、字沒被截斷", mc[:2] == ["原始影片", "刪除"] and mc[-1] == "取消" and "有軌跡" in mb and "只有揮桿" in mb and fitm, (mc, mb)); await pg.locator(".sw-lmodal button", has_text="取消").click(); await pg.wait_for_timeout(200)
         print("     這一段在回看找到", rv["n"], "桿")
         await pg.locator(".sw-nback").click(); await pg.locator(".sw-lcard").first.wait_for(timeout=8000); await pg.wait_for_timeout(300)
         check("回看按「返回」：回到暫存區，沒有詢問框", await pg.locator(".sw-lmodal").count() == 0 and await pg.locator(".sw-lcard").count() == 2)
         await pg.locator(".sw-lback").click(); await pg.locator(".sw-rec:not([disabled])").wait_for(timeout=15000); await pg.wait_for_timeout(1200)
         check("瀏覽頁面按「相機」：回到相機，沒有重新要權限", await gum() == g0 and (await cam())["state"] == "ready" and await pg.locator(".sw-lthumb").is_visible(), (g0, await gum())); await pg.screenshot(path=O + "camback.png")
         await pg.locator(".sw-camov .sw-cxl").click(); await pg.wait_for_timeout(500)
-        hm = await pg.evaluate("()=>({home:!!document.querySelector('.sw-pcam'),keep:!!window.__swing.camKeep,live:(window.__swing.camAll||[]).some(s=>s.getTracks().some(t=>t.readyState==='live')),sub:document.querySelector('.sw-plib small').textContent})")
-        check("相機按「返回」：回主畫面，相機那一條留著（2026-12-18：一頁只要一次權限）；「暫存區」寫幾段沒存", hm["home"] and hm["keep"] and hm["live"] and "2 段" in hm["sub"] and "還沒存" in hm["sub"], hm)
+        hm = await pg.evaluate("()=>({home:!!document.querySelector('.sw-pcam'),keep:!!window.__swing.camKeep,live:(window.__swing.camAll||[]).some(s=>s.getTracks().some(t=>t.readyState==='live')),sub:document.querySelector('.sw-plib .vh-n').textContent,lab:document.querySelector('.sw-plib').getAttribute('aria-label'),th:document.querySelectorAll('.sw-plib .vh-st img').length})")
+        check("相機按「返回」：回主畫面，相機那一條留著（2026-12-18：一頁只要一次權限）；「暫存區」橘色圓點寫幾段沒存、有縮圖", hm["home"] and hm["keep"] and hm["live"] and hm["sub"] == "2" and "2 段還沒存" in hm["lab"] and hm["th"] == 2, hm)
         await pg.locator(".sw-pcam").click(); await pg.locator(".sw-rec:not([disabled])").wait_for(timeout=15000); await pg.wait_for_timeout(600)
         check("主畫面再按「開相機錄」：沿用同一條，沒有重新要權限", await gum() == g0 and (await cam())["state"] == "ready", (g0, await gum()))
         await pg.locator(".sw-camov .sw-cxl").click(); await pg.wait_for_timeout(500)
@@ -112,7 +112,7 @@ async def main():
         await pg.locator(".sw-plib").click(); await pg.locator(".sw-lcard").first.wait_for(timeout=8000); await pg.wait_for_timeout(300)
         # 存到相簿只在回看：存檔 → 原始影片（暫存區的「存到相簿」2026-12-18 拿掉）
         dls = []; pg.on("download", lambda d: dls.append(d)); await pg.locator(".sw-lcard").first.click(); await pg.locator(".sw-acts").wait_for(timeout=120000); await pg.wait_for_timeout(600)
-        await pg.locator(".sw-rsave").click(); await pg.wait_for_timeout(300); await pg.locator(".sw-lmodal button", has_text="原始影片").click()
+        await pg.locator(".sw-rsave").click(); await pg.wait_for_timeout(300); await pg.locator(".sw-lsvq .vs-raw, .sw-lsvq [data-k=raw]").click()
         for i in range(40):
             await pg.wait_for_timeout(300)
             if len(dls) >= 1: break

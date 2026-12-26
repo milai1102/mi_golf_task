@@ -562,7 +562,7 @@ html body .cad-map .cad-here.chip em{display:flex;align-items:center;gap:5px;fon
 .sw-foot{display:flex;flex-wrap:wrap;gap:4px 12px;justify-content:space-between;align-items:center;color:var(--muted);font-size:14px;line-height:1.4}
 .sw-fok{color:var(--up);font-weight:600}
 .sw-fbad{color:var(--trend);font-weight:700}
-@media(max-width:640px){.sw-wrap{gap:6px}.sw-stage{height:max(200px,min(177.8vw,calc(var(--swvh,100dvh) - var(--tabh,52px) - 202px)))}body.tabs-top:has(.sw-wrap) .pmeta{display:none}.wrap:has(.sw-wrap){padding-bottom:8px}}
+@media(max-width:640px){.sw-wrap{gap:6px}.sw-stage{height:max(200px,min(177.8vw,calc(var(--swvh,100dvh) - var(--tabh,52px) - 202px)))}body:has(.sw-wrap) .pmeta{display:none}.wrap:has(.sw-wrap){padding-bottom:8px}}
 @media(min-width:900px){.sw-wrap{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:16px;align-items:start}.sw-empty{grid-column:1/3}.sw-stage{height:min(78vh,900px);grid-row:1/3}.sw-sheet{grid-column:2}}
 @media(min-width:1200px){.sw-wrap{grid-template-columns:minmax(0,min(600px,calc(min(78vh,900px) * .62))) 460px;grid-template-rows:auto 1fr;justify-content:center;column-gap:24px}.sw-wrap .sw-stage{grid-row:1/3}.sw-wrap .sw-sheet{grid-column:2;grid-row:2;align-self:start}.sw-wrap:has(.sw-stage.cmp){grid-template-columns:minmax(0,min(1000px,calc(min(78vh,900px) * 1.24))) 460px}.sw-wrap.an .sw-ai b{font-size:19px}.sw-wrap.an .sw-ai em{font-size:16px}.sw-wrap.an .sw-ai small{font-size:14px}}
 .sw-pcam{margin-top:14px;background:transparent;color:var(--ink);border:2px solid var(--acc);height:54px;font-size:18px}
@@ -632,11 +632,6 @@ html body .cad-map .cad-here.chip em{display:flex;align-items:center;gap:5px;fon
 .sw-empty .sw-pick{display:flex;align-items:center;gap:14px;width:100%;height:auto;min-height:84px;padding:14px 18px;margin:0;border-radius:var(--r);text-align:left;font-size:inherit;box-sizing:border-box;touch-action:manipulation}
 .sw-empty .sw-pcam{background:var(--acc);color:#fff;border:0}
 .sw-empty .sw-pick.need{background:var(--surface);color:var(--ink);border:1.5px solid var(--border)}
-.sw-bico{flex:0 0 52px;height:52px;border-radius:var(--r);display:grid;place-items:center;background:rgba(255,255,255,.18)}
-.sw-pick.need .sw-bico{background:rgba(22,163,74,.13);color:var(--acc-txt)}
-.sw-btx{display:flex;flex-direction:column;gap:3px;min-width:0}
-.sw-btx b{font-size:20px;font-weight:800}
-.sw-btx small{font-size:13px;font-weight:500;opacity:.8}
 .sw-empty .sw-note{text-align:center;margin:20px 0 0;font-size:13px}
 .sw-empty .sw-dbg{align-self:center;margin-top:24px;border:0;height:32px;font-size:12px;opacity:.75;text-decoration:underline;text-underline-offset:3px}
 .sw-empty .sw-keep{max-width:none;margin:0}
@@ -646,7 +641,6 @@ html body .cad-map .cad-here.chip em{display:flex;align-items:center;gap:5px;fon
 .sw-aux .sw-dbg{margin-top:0}
 .sw-empty .sw-hback svg{width:18px;height:18px;flex:none;display:block}
 .sw-empty .sw-hback span{white-space:nowrap}
-.sw-bico svg{width:30px;height:30px;display:block}
 .sw-ver{margin:0;font-size:12px;color:var(--muted);text-align:center;opacity:.8}.sw-empty{min-height:calc(var(--swvh,100dvh) - var(--tabh,52px) - 20px)}.sw-efoot{margin-top:auto;padding-top:28px;display:flex;flex-direction:column;align-items:center;gap:6px}.sw-efoot .sw-note{margin:0}.sw-efoot .sw-dbg{margin-top:2px}@media(min-width:641px){.sw-empty{min-height:calc(100vh - 175px)}}@media(max-width:640px){.wrap:has(.sw-empty){padding-bottom:0}}/* 相機和 iPhone 相機一樣：全螢幕、圓形錄影鍵、字疊在畫面上（使用者 2026-12-09 22:32） */
 .sw-wrap.sw-camon .sw-stage{position:fixed;left:0;top:0;right:0;bottom:0;width:auto;height:auto;max-width:none;margin:0;z-index:80;background:#000;border-radius:0}
 .sw-wrap.sw-camon .sw-stage .sw-pane{position:absolute;left:0;top:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 172px);height:auto}
@@ -1122,8 +1116,6 @@ html body .cad-map .cad-here.chip em{display:flex;align-items:center;gap:5px;fon
 /* 範例影片滿版：和相機畫面一樣黑底蓋住整個螢幕 */
 .sw-demo{position:fixed;inset:0;z-index:80;display:flex;flex-direction:column;background:#000;padding-top:env(safe-area-inset-top,0px)}
 .sw-demo .sw-dvid{flex:1;min-height:0;width:100%;object-fit:contain;background:#000}
-.sw-dbar{flex:none;display:flex;justify-content:flex-end;height:60px;padding:0 max(14px,env(safe-area-inset-right)) env(safe-area-inset-bottom,0px)}
-.sw-dbar .sw-dbk{height:60px;padding:0 10px;border:0;background:none;color:#fff;font:inherit;font-size:18px;font-weight:700;cursor:pointer;touch-action:manipulation}
 /* 分析的建議在左邊六顆鍵和右邊開關中間，不被蓋住 */
 .sw-stage.tgl.kon .sw-tip{left:calc(50% - 12px);max-width:calc(100% - 158px);box-sizing:border-box}
 /* 姿勢（實驗室，pose.js）：影片左下一張小卡，一句結論＋一句怎麼練；紅邊＝有要改的，綠邊＝沒有 */
@@ -1156,6 +1148,120 @@ html body .cad-map .cad-here.chip em{display:flex;align-items:center;gap:5px;fon
 .sw-lmodal .sw-lnp span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.sw-lmodal .sw-lnp svg{width:18px;height:18px;stroke-width:2}
 /* 從桿弟錄的（fromcad.js）：哪一洞寫在備註上面；剛錄完就按返回，等存好 */
 .sw-lcard .sw-ltx .sw-lloc{color:#fff}.sw-qcw{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;background:#0c0c0b;color:#fff;font-size:18px;font-weight:700}
+/* ==== 改版方案一（使用者 2026-12-26，docs/2026-12/2026-12-26_改版方案一.md）：主畫面大圖卡（vh-）、每一頁同一顆返回、存檔卡片圖磚（vs-）、字放大（主要 20 以上、最小 16，縮圖上的疊字 14） ==== */
+/* 主畫面：錄影大圖卡 */
+.sw-empty{padding:0 0 12px;min-height:0}
+.sw-start{gap:12px}
+.sw-aux{margin:0}.sw-aux:empty{display:none}
+.sw-empty .sw-pick.vh-cam,.sw-empty .sw-pick.vh-lib{display:block;position:relative;width:100%;min-height:0;padding:0;overflow:hidden;border-radius:var(--r-card)}
+.sw-empty .sw-pick.vh-cam{height:clamp(200px,calc(var(--swvh,100dvh) - var(--tabh,0px) - 385px),310px);background:linear-gradient(#1c9a4c,#117236);border:0}
+.vh-cam .vh-bg,.vh-cam .vh-fig{position:absolute;left:0;top:0;width:100%;height:100%;max-width:none;display:block}
+.vh-cam .vh-bg{top:11%;height:89%}
+.vh-c{position:absolute;width:24px;height:24px;border:0 solid rgba(255,255,255,.9);box-sizing:border-box}
+.vh-c.a{left:13px;top:13px;border-width:3px 0 0 3px;border-top-left-radius:4px}.vh-c.b{right:13px;top:13px;border-width:3px 3px 0 0;border-top-right-radius:4px}
+.vh-c.c{left:13px;bottom:13px;border-width:0 0 3px 3px;border-bottom-left-radius:4px}.vh-c.d{right:13px;bottom:13px;border-width:0 3px 3px 0;border-bottom-right-radius:4px}
+.vh-rec{position:absolute;right:26px;bottom:26px;width:64px;height:64px;box-sizing:border-box;border-radius:50%;border:4px solid #fff;background:#ff3b30;background-clip:content-box;padding:4px;box-shadow:0 2px 10px rgba(0,0,0,.35)}
+.sw-empty .vh-cam .vh-t{position:absolute;left:26px;bottom:22px;font-size:32px;font-weight:800;line-height:1.25;color:#fff}
+/* 主畫面：暫存區卡（最近四段的縮圖＋還沒存幾段） */
+.sw-empty .sw-pick.need.vh-lib{border:1px solid var(--border);background:var(--surface);color:var(--ink)}
+.vh-st{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3px;height:clamp(84px,calc(var(--swvh,100dvh) * .15),118px)}
+.vh-st>i{display:block;position:relative;min-width:0;height:100%;overflow:hidden;background:#24332a}
+.vh-st img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 60%;-webkit-user-drag:none}
+.vh-st .no{background:linear-gradient(#1c9a4c,#0f6530)}.vh-st .no.e{background:rgba(21,128,61,.12)}
+.vh-st .no .vs-fig{position:absolute;left:0;bottom:8%;width:100%;height:78%;opacity:.55}
+.vh-st .e .vs-fig{opacity:.5}.vh-st .e .vs-fig path[fill]:not([fill=none]),.vh-st .e circle{fill:var(--acc)}.vh-st .e .vs-fig path[stroke]{stroke:var(--acc)}
+.vh-cap{display:flex;align-items:center;min-height:32px;padding:12px 16px}
+.vh-cap b{font-size:24px;font-weight:800;line-height:1.2}
+.vh-n{margin-left:auto;min-width:32px;height:32px;box-sizing:border-box;padding:0 8px;border-radius:16px;display:grid;place-items:center;background:#c2410c;color:#fff;font-style:normal;font-size:19px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums}
+.vh-n[hidden]{display:none}
+.sw-empty .sw-note{margin:4px 0 0;font-size:16px;line-height:1.4}
+.sw-minis{gap:12px;margin-top:12px}.sw-mini{height:52px;padding:0 14px;border-color:var(--axis);font-size:18px}
+@media (max-width:370px){.sw-minis{gap:8px}.sw-mini{padding:0 10px;font-size:17px}}
+.sw-empty .sw-err{font-size:16px}.sw-empty .sw-err b{font-size:20px}
+.sw-notice .sw-raw{font-size:17px;height:48px}
+.sw-keep b{font-size:18px;line-height:1.4}.sw-keep button{font-size:18px;height:48px}
+/* 從桿弟來、相機開不了：頁籤收起來，右下角是回桿弟的「返回」 */
+@media (max-width:640px){body.tabs-bot:has(.sw-empty.vh-qc) .ptabs{display:none!important}.sw-empty.vh-qc{padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))}}
+/* 返回：每一頁同一顆、同一個位置（右下角 88×88）。放在貼著畫面底的那一條裡面用 absolute，位置和 .bksq 的 fixed 一樣 */
+.sw-tbar.sw-rnav button.bksq,.sw-lbar button.bksq,.sw-camov .sw-cbot button.bksq.sw-cxl,.sw-dbar button.bksq{position:absolute;right:max(12px,env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom,0px));width:88px;height:88px;margin:0;padding:0;gap:2px;display:flex;flex-direction:column;align-items:center;justify-content:center;border:0!important;border-radius:22px;background:var(--bk-bg);color:var(--bk-ink);box-shadow:var(--bk-sh);text-shadow:none;font:inherit;cursor:pointer;pointer-events:auto}
+.sw-tbar.sw-rnav button.bksq b,.sw-lbar button.bksq b,.sw-camov button.bksq b,.sw-dbar button.bksq b{font-size:30px;font-weight:700;height:auto;line-height:.9}
+.sw-tbar.sw-rnav button.bksq span,.sw-lbar button.bksq span,.sw-camov button.bksq span,.sw-dbar button.bksq span{font-size:18px;font-weight:700;line-height:1.1}
+.sw-tbar.sw-rnav button.bksq:active,.sw-lbar button.bksq:active{background:var(--bk-bg)}
+.sw-camov .sw-cbot button.bksq.bk-lt,.sw-dbar button.bksq.bk-lt{background:#eef2ee;color:#111;box-shadow:none}
+.sw-dbar{position:relative;flex:none;height:calc(112px + env(safe-area-inset-bottom,0px))}
+/* 回看最下面一條：左邊檔案、暫存區、播放、速度，右下角返回 */
+.sw-tbar.sw-rnav{position:relative;box-sizing:border-box;min-height:calc(109px + env(safe-area-inset-bottom,0px));padding:8px 104px calc(12px + env(safe-area-inset-bottom,0px)) 4px;grid-template-columns:1fr 1fr 74px 1fr}
+.sw-rnav.sw-tbar button.sw-dsq,.sw-tbar .sw-trt button.sw-rt{height:72px;padding:0;gap:5px}
+.sw-rnav.sw-tbar button.sw-dsq span,.sw-tbar .sw-rt span{font-size:16px}
+.sw-rnav.sw-tbar button.sw-dsq svg{width:28px;height:28px}.sw-tbar .sw-rt b{font-size:24px;height:28px;line-height:28px}
+.sw-tbar .sw-rtm button{font-size:18px;height:48px;min-width:80px}
+@media(max-width:640px){.sw-tbar.sw-rnav{position:fixed;padding-right:calc(104px + env(safe-area-inset-right))}
+.sw-wrap .sw-stage{height:max(200px,min(177.8vw,calc(var(--swvh,100dvh) - var(--tabh,0px) - 188px - env(safe-area-inset-bottom,0px))))}.sw-wrap.sw-hasfoot .sw-stage{height:max(200px,min(177.8vw,calc(var(--swvh,100dvh) - var(--tabh,0px) - 228px - env(safe-area-inset-bottom,0px))))}}
+.sw-list button,.sw-row .sw-lwhole{flex:0 0 60px;height:50px;gap:2px}.sw-list button b{font-size:20px}.sw-row .sw-lwhole b{font-size:17px}.sw-list button small,.sw-row .sw-lwhole small{font-size:14px;line-height:1}
+.sw-foot{font-size:16px}.sw-foot .sw-undo{font-size:16px;height:34px;padding:0 14px}
+/* 回看：疊在影片上的字。字放大之後，窄的手機（390 以下）「備註」移到時間下面自己一行，不然和「第 N 桿・刪除」擠在一起 */
+.sw-shotbar b{font-size:18px}.sw-shotbar .sw-swhen{font-size:16px}
+.sw-sdel{font-size:16px;height:36px;padding:0 11px 0 9px}.sw-stage .sw-sdel svg{width:18px;height:18px}
+.sw-snote{font-size:16px;height:36px;padding:0 11px 0 9px;gap:5px}
+.sw-shotbar.nl .sw-snote{min-height:36px;padding:5px 13px 5px 10px;font-size:17px}
+@media (max-width:389px){.sw-shotbar{flex-wrap:wrap;row-gap:0}.sw-shotbar::after{content:"";order:1;flex:0 0 100%;height:0}.sw-shotbar .sw-snote{order:2;margin-top:5px}}
+.sw-stage .sw-shotbar .sw-snote svg{width:17px;height:17px;max-width:17px}
+.sw-bc small{font-size:14px;min-height:17px}.sw-bc b{font-size:26px}.sw-bc b i{font-size:14px}.sw-bn{font-size:14px}
+.sw-stage.cmp .sw-bc b{font-size:19px}
+.sw-stage .sw-tgl button{width:68px;font-size:16px}
+.sw-stage>.sw-msg{font-size:16px}.sw-tip,.sw-tlab{font-size:17px}.sw-tjno,.sw-bgl{font-size:16px}.sw-tmk,.sw-mk{font-size:14px}
+.sw-ov .sw-txt{font-size:17px;line-height:1.4}.sw-dg{font-size:16px}.sw-ov .sw-cxl{font-size:17px;height:46px;padding:0 12px}.sw-ov .sw-save{font-size:17px;height:48px;padding:0 18px}
+.sw-pwait small{font-size:16px}.sw-pwait .sw-cxl{font-size:18px;height:48px}.sw-err.sw-onv{font-size:16px}
+/* 相機：黑底上的字 */
+.sw-camov small{font-size:16px;line-height:1.4;padding:4px 12px}.sw-camov .sw-txt{font-size:20px}
+.sw-hand button{font-size:18px;height:42px;padding:0 20px}
+.sw-camov .sw-cnote,.sw-camov .sw-cnote button{font-size:17px}
+.sw-pend{font-size:20px;height:52px}
+.sw-camrec .sw-camov .sw-pz::after,.sw-camrec .sw-camov .sw-rec::after{font-size:18px}.sw-campz .sw-camov .sw-rec::after{font-size:20px}
+.sw-lthumb em{font-size:14px;line-height:1.1;padding:12px 0 4px}
+/* 暫存區 */
+.sw-lib{padding:0 2px 124px}.sw-ltop{margin:0 -2px;padding:0 2px 4px}
+.sw-lhd>b{font-size:20px}.sw-lhd .sw-lcnt{font-size:16px;margin:0 -8px 0 -5px}
+.sw-lhd .sw-ladd,.sw-lhd .sw-lsel{font-size:17px;height:44px;padding:0 12px}
+.sw-lhd .sw-lrule,.sw-lib .sw-lfoot{font-size:16px}
+.sw-lday{margin:12px 2px 4px;font-size:20px}.sw-lnone{font-size:18px}
+.sw-lcard .sw-ltx{padding:18px 8px 7px}.sw-lcard .sw-ltx b{font-size:18px;line-height:1.2}.sw-lcard .sw-ltx small,.sw-lcard .sw-ltx .sw-lnt,.sw-lcard em{font-size:14px}
+.sw-lcard .sw-lck{width:28px;height:28px}.sw-lcard.on .sw-lck::after{left:8px;top:3px;width:7px;height:13px}
+.sw-lbar{box-sizing:border-box;min-height:calc(100px + env(safe-area-inset-bottom,0px));align-items:flex-end;padding-right:calc(112px + env(safe-area-inset-right))}
+.sw-lib.sel .sw-lbar{padding-right:calc(112px + env(safe-area-inset-right))}
+.sw-lbar button.sw-lact{height:64px;margin:0 0 12px;font-size:20px}
+.sw-ltoast{font-size:18px;bottom:calc(112px + env(safe-area-inset-bottom,0px))}
+@media (max-width:380px){.sw-lhd .sw-ladd,.sw-lhd .sw-lsel{padding:0 8px}.sw-lhd>b{font-size:18px}.sw-lhd .sw-lcnt{font-size:16px;margin:0 -8px 0 -6px}.sw-lbar button.sw-lact{font-size:19px}}
+/* 白卡片 */
+.sw-lmodal small,.sw-lmodal b+small{font-size:16px}.sw-lmodal button{font-size:18px}.sw-lmodal .sw-lclip{font-size:17px}
+.sw-lmodal.sw-setup p{font-size:18px}.sw-lmodal.sw-setup small{font-size:16px}
+.sw-lmodal .sw-lnp{height:44px;margin:0;font-size:17px;border-color:var(--axis);color:var(--ink2)}
+.sw-lmodal.sw-lnote b{font-size:20px}.sw-lnote b i{font-size:17px}.sw-lnote .sw-lnin{font-size:18px}
+.sw-lmodal.sw-lnote .sw-lnc button{font-size:18px}.sw-lmodal.sw-lnote .sw-lnw button{font-size:17px;height:44px}
+/* 存檔卡片：膠卷｜標題｜垃圾桶，兩張圖磚 */
+.sw-lmodal.sw-lsvq{padding:16px}
+.sw-lmodal.sw-lsvq>div{max-width:345px;padding:14px 16px 6px;gap:12px}
+.vs-hd{display:grid;grid-template-columns:48px 1fr 48px;align-items:center;min-height:48px}
+.sw-lmodal.sw-lsvq .vs-hd b{grid-column:2;grid-row:1;margin:0;font-size:20px;line-height:1.3}
+.sw-lmodal .vs-hd button.vs-raw{grid-column:1;grid-row:1;justify-self:start;width:48px;height:48px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--muted)}
+.sw-lmodal .vs-hd .vs-raw svg{width:28px;height:28px;stroke-width:1.9}
+.sw-lmodal .vs-hd button.sw-ldx.delx.ic{position:static;grid-column:3;grid-row:1;justify-self:end;width:48px;height:48px;min-width:48px}
+.sw-lmodal.sw-lsvq .vs-hd+small{margin:-8px 0 0}
+.vs-seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border:1px solid var(--axis);border-radius:var(--r)}
+.sw-lmodal .vs-seg button{height:44px;padding:0 4px;border:0;border-radius:var(--r-in);background:transparent;color:var(--ink2);font-size:18px;font-weight:700;white-space:nowrap}
+.sw-lmodal .vs-seg button.on{background:var(--sel-bg);color:var(--sel-ink);font-weight:800}
+.vs-tiles{display:flex;justify-content:center;gap:12px}
+.sw-lmodal button.vs-tile{flex:1 1 0;min-width:0;max-width:190px;height:auto;padding:0;gap:0;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;overflow:hidden;border:2px solid var(--axis);border-radius:14px;background:var(--surface);color:var(--ink)}
+.sw-lmodal button.vs-tile.on{border-color:var(--acc);background:var(--acc);color:#fff}
+.vs-pic{display:flex;gap:2px;position:relative;height:190px;overflow:hidden;background:#24332a}
+.vs-pic img{flex:1 1 0;min-width:0;width:0;height:100%;object-fit:cover;object-position:50% 60%;display:block;-webkit-user-drag:none}
+.vs-pic.no{background:linear-gradient(#1c9a4c,#0f6530)}
+.sw-lmodal .vs-tile .vs-pic svg{position:absolute;left:0;top:0;width:100%;height:100%;max-width:none;stroke:none;fill:none}
+.sw-lmodal .vs-tile .vs-pic svg.vs-fig{top:auto;bottom:10%;height:72%}
+.vs-cap{display:flex;align-items:center;justify-content:center;gap:7px;height:52px;font-size:20px;font-weight:800;white-space:nowrap}
+.sw-lmodal .vs-cap svg{width:21px;height:21px;stroke-width:2.4}
+@media (max-width:370px){.sw-lmodal.sw-lsvq>div{padding:12px 12px 4px}.vs-cap{gap:5px;font-size:19px}.vs-tiles{gap:10px}}
+@media (max-height:620px){.vs-pic{height:150px}}
 /*r4end*/
 nav{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 8px}
 nav a{font-size:13px;color:var(--ink2);text-decoration:none;border:1px solid var(--border);border-radius:var(--r);padding:4px 12px;background:var(--surface)}
@@ -1274,7 +1380,7 @@ html body.tabs-bot .rsub a{font-size:18px;height:46px}
 </style></head><body><div class="wrap">
 <header><h1 id="h1"></h1><div class="pthm" id="thm"></div></header><div class="ptabs" id="ptabs"></div><nav id="nav"></nav><main id="main"></main><p class="pmeta" id="meta"></p></div>
 <script>
-const REPORT = {"abbr": {"一號木桿": "1W", "三號木杆": "3W", "鐵木桿": "H", "6鐵": "6i", "7鐵": "7i", "8鐵": "8i", "9鐵": "9i", "P杆": "P", "A杆": "A", "54度": "54°", "60度": "60°", "Putter": "PT"}, "clubs": {"driver": "一號木桿", "fairway": "鐵木桿", "chip": "A杆", "sand": "54度"}, "meta": "v550・產生時間 2026-12-26 18:48", "ver": "550", "built": "12/26 18:48", "title": "MI 高球實驗室", "success": 0.9, "recent_n": 10, "backup_days": 7, "sections": [{"id": "swing", "title": "揮桿", "note": "", "kind": "swing", "data": {"model": "pose_landmarker_lite.task", "cfg": {}}, "table": {"head": [], "rows": []}, "short": "揮桿"}], "tabs": [["index.html", "成績"], ["caddie.html", "桿弟"], ["swing.html", "影片"], ["about.html", "設定"]], "tab": null, "sub": [["index.html", "場次"], ["data.html", "統計"], ["courses.html", "球場"]], "subon": null, "page": "swing.html", "geo": {}, "photos": {}, "bag": {"cat": [["一號木桿", "1W", 200, 1, "full"], ["三號木杆", "3W", 180, 0, "full"], ["五號木桿", "5W", 170, 0, "full"], ["鐵木桿", "H", 160, 1, "full"], ["5鐵", "5i", 150, 0, "full"], ["6鐵", "6i", 140, 1, "full"], ["7鐵", "7i", 130, 1, "full"], ["8鐵", "8i", 120, 1, "full"], ["9鐵", "9i", 110, 1, "full"], ["P杆", "P", 100, 1, "full"], ["A杆", "A", 85, 1, "chip"], ["54度", "54°", 70, 1, "chip"], ["60度", "60°", 55, 0, "chip"]], "big": 1.8, "reach": 0.1}};
+const REPORT = {"abbr": {"一號木桿": "1W", "三號木杆": "3W", "鐵木桿": "H", "6鐵": "6i", "7鐵": "7i", "8鐵": "8i", "9鐵": "9i", "P杆": "P", "A杆": "A", "54度": "54°", "60度": "60°", "Putter": "PT"}, "clubs": {"driver": "一號木桿", "fairway": "鐵木桿", "chip": "A杆", "sand": "54度"}, "meta": "v550・產生時間 2026-12-26 19:30", "ver": "550", "built": "12/26 19:30", "title": "MI 高球實驗室", "success": 0.9, "recent_n": 10, "backup_days": 7, "sections": [{"id": "swing", "title": "揮桿", "note": "", "kind": "swing", "data": {"model": "pose_landmarker_lite.task", "cfg": {}}, "table": {"head": [], "rows": []}, "short": "揮桿"}], "tabs": [["index.html", "成績"], ["caddie.html", "桿弟"], ["swing.html", "影片"], ["about.html", "設定"]], "tab": null, "sub": [["index.html", "場次"], ["data.html", "統計"], ["courses.html", "球場"]], "subon": null, "page": "swing.html", "geo": {}, "photos": {}, "bag": {"cat": [["一號木桿", "1W", 200, 1, "full"], ["三號木杆", "3W", 180, 0, "full"], ["五號木桿", "5W", 170, 0, "full"], ["鐵木桿", "H", 160, 1, "full"], ["5鐵", "5i", 150, 0, "full"], ["6鐵", "6i", 140, 1, "full"], ["7鐵", "7i", 130, 1, "full"], ["8鐵", "8i", 120, 1, "full"], ["9鐵", "9i", 110, 1, "full"], ["P杆", "P", 100, 1, "full"], ["A杆", "A", 85, 1, "chip"], ["54度", "54°", 70, 1, "chip"], ["60度", "60°", 55, 0, "chip"]], "big": 1.8, "reach": 0.1}};
 const NS = "http://www.w3.org/2000/svg";
 const el = (tag, attrs, parent, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; };
 /* 訊息斷行（使用者 2026-12-22：訊息、對話框斷行斷在奇怪的地方）：一句話切成詞組，一個詞組包一個 <x-p>（inline-block），只在詞組之間換行；
@@ -6203,7 +6309,14 @@ DRAW.swing = (sec, host) => {
   const ICO = { zoomOut: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 4h6v6M10 20H4v-6M20 4l-6 6M4 20l6-6"/></svg>', zoomIn: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 10h-6V4M4 14h6v6M14 10l6-6M10 14l-6 6"/></svg>', cam: '<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 10l5-3v10l-5-3z"/><rect x="3" y="6" width="12" height="12" rx="2.5"/></svg>', pick: '<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 15l5-5 4 4 3-3 6 6"/><circle cx="15.5" cy="8.5" r="1.5"/></svg>', back: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>' };
   ICO.trash = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>';
   ICO.lib = '<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/></svg>';
-  const bigBtn = (parent, cls, ico, title, sub) => { const b = h("button", cls, parent); b.type = "button"; const i = h("span", "sw-bico", b); i.innerHTML = ico; const t = h("span", "sw-btx", b); h("b", "", t, title); h("small", "", t, sub); return b; };
+  /* 主畫面和存檔卡片共用的圖（改版方案一，使用者 2026-12-26）：畫的人形、紅色軌跡、球，不是照片。VART.fig(要不要軌跡)＝只有人和線；VART.line＝存檔卡片「有軌跡」那一格疊在縮圖上的紅線（示意）；VART.none＝還沒有縮圖時的底圖 */
+  const VART = { man: '<path d="M153.7 50C151.4 49.4 148 49.6 146 50.5C143.9 51.4 142.7 53.6 141.4 55.5C140.1 57.3 139.8 60.5 138.1 61.8C136.3 63.1 132.7 62.5 130.8 63.2C128.9 63.9 128.3 64.1 126.8 65.7C125.3 67.2 122.8 70.4 121.7 72.7C120.5 75 121.9 75.6 119.9 79.6C117.9 83.5 113.2 92.1 109.7 96.5C106.2 100.8 102 102.1 99.2 105.6C96.3 109.1 93.6 114.3 92.5 117.6C91.3 120.8 91.1 119 92.1 125.2C93.1 131.3 97.2 148.5 98.3 154.7C99.3 160.9 99.2 157.7 98.5 162.3C97.7 166.9 94.5 175.6 93.7 182.2C92.8 188.8 94 197.6 93.3 202.1C92.7 206.6 90.8 206.5 90 209.1C89.2 211.7 88.5 215.9 88.6 217.9C88.7 219.9 89.3 220.2 90.7 220.9C92 221.6 94.6 221.4 96.7 222.3C98.7 223.2 100.5 225.5 103 226C105.6 226.5 109.7 226.2 112 225.5C114.3 224.8 115.9 223 116.6 221.8C117.2 220.5 117.9 220.1 116 218.1C114.2 216.1 107.8 212.1 105.5 209.6C103.2 207.1 102.6 206.1 102.1 203.1C101.7 200.2 100.8 200.6 102.7 191.9C104.6 183.1 111.5 157.5 113.6 150.8C115.7 144.2 115.3 149.8 115.3 151.7C115.4 153.7 114 157.8 113.9 162.6C113.8 167.5 115.2 176.7 114.8 180.9C114.5 185.2 112.4 185.9 111.8 188.3C111.2 190.8 110.7 194.1 111.1 195.6C111.6 197 111 196.7 114.5 197C118 197.2 128.4 197.5 132.1 197.3C135.7 197.2 135.4 196.7 136.5 196.1C137.5 195.5 138.2 194.5 138.4 193.6C138.6 192.8 139.3 192.1 137.5 191C135.8 189.9 130.1 188.6 127.8 187.1C125.5 185.6 124 188.9 123.8 182.2C123.6 175.4 126.8 156.6 126.8 146.6C126.8 136.6 123.2 127.2 123.6 122.2C124.1 117.1 128.2 117.3 129.6 116.3C130.9 115.4 129.6 113.2 131.7 116.3C133.8 119.5 139.4 131.4 142.3 135.4C145.2 139.3 147.5 139.8 149 140.3C150.5 140.8 150.9 139.7 151.2 138.5C151.6 137.3 152 135.6 151.2 133.2C150.5 130.9 147.8 127.5 146.8 124.3C145.8 121.1 145.6 119.3 145.3 114.1C144.9 108.8 144.5 97.2 144.7 92.6C144.9 88 146.3 88.9 146.5 86.6C146.7 84.3 146 80.3 146.1 78.7C146.3 77.1 145.6 78.1 147.4 76.9C149.2 75.7 154.5 72.4 157.1 71.5C159.6 70.6 161.3 71.7 162.5 71.5C163.7 71.3 164.7 73.2 164.3 70.2C163.9 67.3 161.8 57.2 160.1 53.9C158.3 50.5 156.1 50.6 153.7 50Z" fill="#eafff0"/><path d="M145.4 138L206.6 227.5" stroke="#eafff0" stroke-width="3" stroke-linecap="round" fill="none"/>', arc: '<path d="M214.6 223.7L215.2 208.7L216.2 194.4L217.4 180.8L218.9 167.9L220.6 155.8L222.7 144.3L225 133.6L227.6 123.6L230.4 114.3L233.5 105.8L236.9 97.9L240.6 90.8L244.5 84.3L248.6 78.6L253.1 73.6L257.8 69.3L262.7 65.6L268 62.7L273.5 60.4L279.3 58.8L285.4 57.8L291.9 57.6L298.6 58.1L305.7 59.2L306.3 56.8L299 55.3L292 54.6L285.2 54.7L278.7 55.4L272.4 56.9L266.3 59.1L260.6 62.1L255.1 65.9L249.9 70.3L244.9 75.6L240.3 81.5L236 88.1L232 95.5L228.2 103.6L224.8 112.4L221.6 121.9L218.8 132.1L216.2 143L213.9 154.6L211.8 166.9L210.1 180L208.6 193.7L207.5 208.2L206.6 223.3Z" fill="#ff3b30" stroke="#ff3b30" stroke-linejoin="round"/><circle cx="306" cy="58" r="5" fill="#fff"/>', ball: '<circle cx="210.6" cy="227.5" r="4.8" fill="#fff"/>',
+    line: '<svg class="vs-ln" viewBox="0 0 152 190" preserveAspectRatio="none" aria-hidden="true"><path d="M97.5 188L97.8 174.9L98.1 162.4L98.5 150.6L98.9 139.3L99.5 128.7L100.1 118.7L100.7 109.3L101.5 100.6L102.3 92.4L103.1 84.9L104.1 78L105.1 71.8L106.1 66.1L107.3 61.1L108.5 56.7L109.7 53L111 49.9L112.4 47.4L113.7 45.6L115 44.4L116.3 43.8L117.7 43.6L119.2 44L121 44.9L122.2 43.1L120.1 41.8L117.9 41.1L115.7 41.1L113.5 42L111.5 43.5L109.7 45.6L108 48.3L106.4 51.6L104.8 55.6L103.4 60.1L102.1 65.2L100.8 70.9L99.6 77.3L98.5 84.3L97.4 91.8L96.4 100L95.5 108.9L94.6 118.3L93.9 128.3L93.2 139L92.5 150.3L91.9 162.2L91.4 174.7L91 187.9Z" fill="#ff3b30" stroke="#ff3b30" stroke-linejoin="round"/></svg>' };
+  VART.fig = (cls, arc, vb) => `<svg class="${cls}" viewBox="${vb}" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><g transform="translate(18 0)">${VART.man}${arc ? VART.arc : ""}${VART.ball}</g></svg>`;
+  VART.none = arc => VART.fig("vs-fig", arc, arc ? "94 36 250 204" : "98 40 140 200");
+  VART.hills = '<svg class="vh-bg" viewBox="0 0 373 276" preserveAspectRatio="none" aria-hidden="true"><path d="M0 150C60 132 120 142 190 136S320 128 373 140V276H0Z" fill="#0f6530"/><path d="M0 196C90 180 250 184 373 200V276H0Z" fill="#0c5729"/></svg>';
+  /* 右下角的「返回」每一頁同一顆（全站共用的 .bksq）：相機、範例影片是黑底，用淺色那一組（.bk-lt） */
+  const bkBtn = (host, cls, aria) => { const b = h("button", "bksq " + cls, host); b.type = "button"; h("b", "", b, "‹"); h("span", "", b, "返回"); b.setAttribute("aria-label", aria); return b; };
   /* 相機權限（使用者 2026-12-18：iPhone 的 Chrome 每開一次相機就跳一次權限）：一頁最多要一次相機＋麥克風（合在一起要），開了就一直留著（ST.camKeep），
      相機、暫存區、回看、主畫面之間來回都用同一條；只有離開網頁（pagehide）或 10 分鐘沒用（swing_cfg.camIdleMin）才關。軌道已經結束（readyState）才再要。
      每一次要（getUserMedia）和每一次沿用都寫進除錯紀錄「相機權限」：why＝為什麼要、n＝這一頁第幾次、reuse＝沿用 */
@@ -6220,15 +6333,18 @@ DRAW.swing = (sec, host) => {
   const SETK = "mi-swing-setup", setupCard = why => { const { mo, c } = cardNew(root, "sw-setup"); h("b", "", c, "手機這樣架，最準"); const im = h("img", "", c); im.alt = "手機用腳架放在球的正後方 3 公尺、腰的高度，鏡頭、球、目標一直線"; im.width = 780; im.height = 640; im.addEventListener("error", () => im.remove()); im.src = "howto/setup.svg"; MSG(h("p", "", c), "用腳架，放在球的正後方，對準目標。"); MSG(h("small", "", c), "手拿會晃，算出來的距離不準。"); const ok = h("button", "sw-lok", c, "知道了"); ok.type = "button"; ok.addEventListener("click", () => { try { localStorage.setItem(SETK, "1"); } catch (e) {} mo.remove(); }); dlog("手機怎麼架", { why }); }, setupOnce = () => { try { if (localStorage.getItem(SETK) || (navigator.webdriver && localStorage.getItem("__setup") !== "1")) return; } catch (e) { return; } setupCard("第一次開相機"); };
   const demoShow = () => { root.querySelectorAll(".sw-empty,.sw-lib,.sw-demo").forEach(e => e.remove()); stage.style.display = panel.style.display = sheet.style.display = "none"; const box = h("div", "sw-demo", root);
     const v = h("video", "sw-dvid", box); v.controls = true; v.playsInline = true; v.setAttribute("playsinline", ""); v.preload = "none"; v.poster = "demo/swing_demo.jpg"; v.src = "demo/swing_demo.mp4"; try { v.play().catch(() => {}); } catch (e) {}
-    const bk = h("button", "sw-dbk", h("div", "sw-dbar", box), "返回"); bk.type = "button"; bk.setAttribute("aria-label", "回主畫面"); bk.addEventListener("click", () => { try { v.pause(); v.removeAttribute("src"); v.load(); } catch (e) {} box.remove(); empty(); }); dlog("範例影片", { open: 1 }); };
+    const bk = bkBtn(h("div", "sw-dbar", box), "bk-lt sw-dbk", "回主畫面"); bk.addEventListener("click", () => { try { v.pause(); v.removeAttribute("src"); v.load(); } catch (e) {} box.remove(); empty(); }); dlog("範例影片", { open: 1 }); };
   const empty = msg => { HUSH.level(0); /* 主畫面：相機那一條也留著（使用者 2026-12-18：iPhone 的 Chrome 每要一次相機就跳一次權限；一頁只要一次，離開網頁或 10 分鐘沒用才關，見 camPark） */ stage.style.display = panel.style.display = sheet.style.display = "none"; root.querySelectorAll(".sw-nav").forEach(e => e.remove()); root.querySelectorAll(".sw-empty,.sw-lib,.sw-demo").forEach(e => e.remove());
     const box = h("div", "sw-empty", root);
     const go = h("div", "sw-start", box);
-    bigBtn(go, "sw-pick sw-pcam", ICO.cam, "開相機錄", "錄完自動找出每一桿").addEventListener("click", () => { TILT.ask(); camera(); });
+    /* 最上面一張大圖卡＝錄影（改版方案一，使用者 2026-12-26）：畫的人形、軌跡、右下紅色錄影圓鈕，整張可按 */ { const b = h("button", "sw-pick sw-pcam vh-cam", go); b.type = "button"; b.innerHTML = VART.hills + VART.fig("vh-fig", true, "0 -34 373 310") + '<i class="vh-c a"></i><i class="vh-c b"></i><i class="vh-c c"></i><i class="vh-c d"></i><i class="vh-rec"></i>'; h("b", "vh-t", b, "錄影"); b.addEventListener("click", () => { TILT.ask(); camera(); }); }
+    const aux = h("div", "sw-aux", go);   /* 救回來的錄影、訊息卡：錄影卡正下方，一進來就看得到 */
     /* 「選影片」搬進暫存區的「＋ 相簿」（使用者 2026-12-24：和暫存區很像、又不在主要流程裡）；picker 留給比較和測試工具 */
-    /* 第三顆：瀏覽影片（使用者 2026-12-15：隔天打開也要看得到昨天錄的）＝相機左下角進去的同一頁 */ { const b = bigBtn(go, "sw-pick need sw-plib", ICO.lib, "暫存區", "錄好的影片都在這裡"); b.addEventListener("click", () => libShow("home")); LIB.list().then(a => { const sm = b.querySelector("small"); const un = a.filter(x => !x.saved).length; if (sm && a.length) sm.textContent = un ? `${un} 段還沒存` : `${a.length} 段`; }).catch(() => {}); }
+    /* 第三顆：瀏覽影片（使用者 2026-12-15：隔天打開也要看得到昨天錄的）＝相機左下角進去的同一頁 */ { const b = h("button", "sw-pick need sw-plib vh-lib", go), st = h("span", "vh-st", b), cap = h("span", "vh-cap", b); b.type = "button"; h("b", "", cap, "暫存區"); const bd = h("em", "vh-n", cap, ""); bd.hidden = true; b.addEventListener("click", () => libShow("home"));
+      /* 最近四段的縮圖（只用影片庫記好的那張小圖，不解碼影片）；沒有縮圖、不到四段的格子是畫的人形。橘色圓點＝還沒存幾段 */ const cell = m => { const c = h("i", "", st); if (m && m.thumb) { const im = h("img", "", c); im.alt = ""; im.src = m.thumb; } else { c.className = "no" + (m ? "" : " e"); c.innerHTML = VART.none(false); } }; for (let i = 0; i < 4; i++) cell(null);
+      const fill = () => b.isConnected && LIB.list().then(a => { if (!b.isConnected) return; const un = a.filter(x => !x.saved).length; st.replaceChildren(); for (let i = 0; i < 4; i++) cell(a[i] || null); st.classList.toggle("none", !a.length); bd.textContent = un; bd.hidden = !un; b.setAttribute("aria-label", "暫存區" + (un ? `，${un} 段還沒存` : a.length ? `，${a.length} 段` : "")); }).catch(() => {}); fill(); ST.libFin = fill; }
     /* 不上傳的說明緊接在兩顆大按鍵下面，一進來就看得到（使用者 2026-12-11 22:27） */ MSG(h("p", "sw-note", go), "影片只在這台裝置上分析，不會上傳");
-    const aux = h("div", "sw-aux", box); /* 說明下面兩顆小鍵：手機怎麼架、看範例影片（使用者 2026-12-26：不是主要功能，不和上面兩顆一樣大） */ { const m = h("div", "sw-minis", box), sm = (cls, svg, t, f) => { const d = h("button", "sw-mini " + cls, m); d.type = "button"; d.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + svg + "</svg>"; h("span", "", d, t); d.addEventListener("click", f); }; sm("sw-psetup", '<rect x="8.5" y="2.5" width="7" height="11" rx="1.6"/><path d="M12 13.5v3M12 16.5l-5 5M12 16.5l5 5"/>', "手機怎麼架", () => setupCard("主畫面")); sm("sw-pdemo", '<circle cx="12" cy="12" r="9"/><path d="M10 8.5l5.5 3.5-5.5 3.5z"/>', "看範例影片", demoShow); } /* 從桿弟來、相機開不了才會停在這裡：一樣有「返回」回桿弟 */ if (QC.on) { const bk = h("button", "bksq", box); bk.type = "button"; h("b", "", bk, "‹"); h("span", "", bk, "返回"); bk.setAttribute("aria-label", "回桿弟"); bk.addEventListener("click", () => QC.back()); }
+    /* 說明下面兩顆小鍵：手機怎麼架、看範例影片（使用者 2026-12-26：不是主要功能，不和上面兩顆一樣大） */ { const m = h("div", "sw-minis", box), sm = (cls, svg, t, f) => { const d = h("button", "sw-mini " + cls, m); d.type = "button"; d.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + svg + "</svg>"; h("span", "", d, t); d.addEventListener("click", f); }; sm("sw-psetup", '<rect x="8.5" y="2.5" width="7" height="11" rx="1.6"/><path d="M12 13.5v3M12 16.5l-5 5M12 16.5l5 5"/>', "手機怎麼架", () => setupCard("主畫面")); sm("sw-pdemo", '<circle cx="12" cy="12" r="9"/><path d="M10 8.5l5.5 3.5-5.5 3.5z"/>', "看範例影片", demoShow); } /* 從桿弟來、相機開不了才會停在這裡：一樣有「返回」回桿弟 */ if (QC.on) { box.classList.add("vh-qc"); bkBtn(box, "", "回桿弟").addEventListener("click", () => QC.back()); }
     /* 從回看按「主畫面」回來：剛才那一段還在，可以直接回去；選了新的影片或錄了新的才換掉 */
     /* 「回到剛才的影片」拿掉（使用者 2026-12-16：有影片庫和瀏覽影片之後用不到）；選了新的影片或錄了新的就整個換掉 */
     if (ST.items.length) ST.replaceAll = true;
@@ -6245,7 +6361,7 @@ DRAW.swing = (sec, host) => {
     /* 上次的錄影沒放進暫存區（網頁被關掉、還沒整理完就離開）：打開就自己放進去。先放好（很快，影片就安全了），再慢慢找揮桿、做縮圖；按「去看」隨時可以進暫存區 */
     { let k = null, tx0 = ""; const paint = () => { if (!box.isConnected) return; const S = ST.recSt; if (!S || (!S.n && !S.bad)) return; if (!k) { k = MSG.box(h("div", "sw-keep")); aux.insertBefore(k, aux.firstChild); h("b", "", k, ""); h("div", "", k); } const t = S.n === 1 ? `上次 ${S.at} 的錄影` : `上次的 ${S.n} 段錄影`, s1 = (S.n ? t + (S.done < S.n ? `放進暫存區… ${S.done}／${S.n}` : "已放進暫存區" + (S.scan != null ? `\n找揮桿 ${S.scan}%` : S.k != null && S.n === 1 ? `（${S.k} 桿）` : "")) : "") || "上次的錄影讀不出來"; if (s1 !== tx0) { tx0 = s1; k.querySelector("b").textContent = s1; }
         const r = k.querySelector("div"); if (S.done && !r.querySelector(".sw-kgo")) { const go = h("button", "sw-kgo", r, "去看"); go.type = "button"; go.addEventListener("click", () => libShow("home")); } if (S.bad && !r.querySelector(".sw-kno")) { const no = DELB(h("button", "sw-kno delx", r), "丟掉"); no.type = "button"; no.addEventListener("click", () => ASK("丟掉這段錄影？", { sub: "讀不出來的那一段，丟了就沒有了", warn: true, ok: "丟掉", del: 1, go: async () => { const m = S.bad; S.bad = null; await REC.clear(m); if (m.opfs) { MIREC.gone(m.opfs); await RECF.remove(m.opfs); } if (!S.n) k.remove(); else no.remove(); } })); } };
-      ST.recUI = paint; paint(); recKeep().then(() => LIB.kick()); } };
+      ST.recUI = paint; paint(); recKeep().then(n => { if (n) { try { ST.libFin(); } catch (e) {} } LIB.kick(); }); } };
   /* 還沒放進暫存區的錄影（recstore.js 的 recPend）一段一段放進去：開著相機、錄影中不做（HUSH.job lv 0）。放好一段就清掉那一段的保險；一直讀不出來的留著、主畫面給「丟掉」。回傳放好幾段 */
   const recKeep = () => ST.recKeeping || (ST.recKeeping = (async () => { let n = 0; try { const P = await recPend(); if (!P || !P.length) return 0; const z = q => String(q).padStart(2, "0"), S = ST.recSt = { n: P.length, done: 0, at: "", scan: null, k: null, bad: null }, ui = () => { try { ST.recUI && ST.recUI(); } catch (e) {} };
       for (const m of P) { const d = new Date(m.t); S.at = `${z(d.getHours())}:${z(d.getMinutes())}`; ui(); const o = await HUSH.job("救回錄影", 0, 1, () => recFix(m)); if (!o) { S.n--; if (!m.gone) S.bad = m; ui(); continue; } n++; S.done++; ui(); if (P.length === 1 && o.chk === 0) { S.scan = 0; LIB.finish(o.id, p => { S.scan = p; ui(); }, 1).then(x => { S.scan = null; S.k = x && x.n != null ? x.n : null; ui(); }, () => { S.scan = null; ui(); }); } }
@@ -6375,7 +6491,7 @@ DRAW.swing = (sec, host) => {
       wh.addEventListener("wheel", e => { e.preventDefault(); setPos(Math.max(0, Math.min(VS.length - 1, Math.round(pos) + (e.deltaY > 0 ? 1 : -1))), true); clearTimeout(wh._t); wh._t = setTimeout(settle, 250); }, { passive: false });
       requestAnimationFrame(() => ST.tPaint()); }
     let gA = 0; const reG = () => { if (video.videoWidth && video.videoWidth / video.videoHeight !== gA) { gA = video.videoWidth / video.videoHeight; guide(video.videoWidth, video.videoHeight); } }; ["loadedmetadata", "resize", "playing"].forEach(ev => video.addEventListener(ev, reG));
-    /* 和 iPhone 的相機一樣（使用者 2026-12-09 22:32）：畫面撐滿整個螢幕，最下面中間一顆圓形的錄影鍵（紅色圓點＝開始；錄影中變成閃動的紅色方塊＝停止並分析），右邊「取消」；提示和時間用半透明的字疊在畫面上 */ root.classList.add("sw-camon"); fitVh(); const ov = h("div", "sw-camov", stage), ctop = MSG.box(h("div", "sw-ctop", ov)), cbot = h("div", "sw-cbot", ov); /* 訊息照詞組斷行（MSG），計時只改一個文字節點、字變了才改（2026-12-22：原本每半秒整句重新切詞、換掉十幾個元素） */ const txt = h("div", "sw-txt", ctop, "開相機…"), tmN = document.createTextNode(""), setTm = t => { if (tmN.parentNode !== txt) txt.replaceChildren(tmN); if (tmN.nodeValue !== t) tmN.nodeValue = t; }; const inf = h("small", "", ctop, ""); const trow = h("div", "sw-trow", ctop); { const hd = h("div", "sw-hand", trow), mk = (k, t) => { const b = h("button", "", hd, t); b.type = "button"; b.dataset.k = k; b.addEventListener("click", () => { ST.hand = k; try { localStorage.setItem("mi-swing-hand", k); } catch (e) {} paint(); guide(gDim[0], gDim[1]); }); return b; }, bs = [mk("R", "右打"), mk("L", "左打")], paint = () => bs.forEach(b => { b.classList.toggle("on", b.dataset.k === ST.hand); b.setAttribute("aria-pressed", b.dataset.k === ST.hand ? "true" : "false"); }); paint(); } /* 左下角：最新一段的縮圖＋幾桿，點了去瀏覽（和 iPhone 相機一樣；使用者 2026-12-15）。錄影中收起來，那個位置是暫停鍵 */ const bLib = h("button", "sw-lthumb", cbot); bLib.type = "button"; bLib.setAttribute("aria-label", "看最新一段"); bLib.hidden = true; /* 縮圖下面原本有「全部影片」的字，使用者 2026-12-16 覺得不美觀拿掉：點縮圖看最新那一段，上方「全部影片」進清單 */ const bPz = h("button", "sw-pz", cbot); bPz.type = "button"; bPz.setAttribute("aria-label", "暫停"); h("i", "", bPz); const go = h("button", "sw-rec", cbot), cx = h("button", "sw-cxl", cbot, "返回"), /* 暫停時右邊一顆小的「結束」（使用者 2026-12-15：暫停後不知道按哪裡繼續，按到中間就結束了。暫停時中間＝繼續錄影，結束移到旁邊，都寫字） */ bEnd = h("button", "sw-pend", cbot, "結束"); h("i", "", go); go.type = cx.type = bEnd.type = "button"; go.setAttribute("aria-label", "開始錄"); go.disabled = true; /* 返回不清錄影保險（2026-12-22：上次跳掉、還沒放回暫存區的會跟著不見） */ cx.addEventListener("click", () => { if (rec) return; quit(); });
+    /* 和 iPhone 的相機一樣（使用者 2026-12-09 22:32）：畫面撐滿整個螢幕，最下面中間一顆圓形的錄影鍵（紅色圓點＝開始；錄影中變成閃動的紅色方塊＝停止並分析），右邊「取消」；提示和時間用半透明的字疊在畫面上 */ root.classList.add("sw-camon"); fitVh(); const ov = h("div", "sw-camov", stage), ctop = MSG.box(h("div", "sw-ctop", ov)), cbot = h("div", "sw-cbot", ov); /* 訊息照詞組斷行（MSG），計時只改一個文字節點、字變了才改（2026-12-22：原本每半秒整句重新切詞、換掉十幾個元素） */ const txt = h("div", "sw-txt", ctop, "開相機…"), tmN = document.createTextNode(""), setTm = t => { if (tmN.parentNode !== txt) txt.replaceChildren(tmN); if (tmN.nodeValue !== t) tmN.nodeValue = t; }; const inf = h("small", "", ctop, ""); const trow = h("div", "sw-trow", ctop); { const hd = h("div", "sw-hand", trow), mk = (k, t) => { const b = h("button", "", hd, t); b.type = "button"; b.dataset.k = k; b.addEventListener("click", () => { ST.hand = k; try { localStorage.setItem("mi-swing-hand", k); } catch (e) {} paint(); guide(gDim[0], gDim[1]); }); return b; }, bs = [mk("R", "右打"), mk("L", "左打")], paint = () => bs.forEach(b => { b.classList.toggle("on", b.dataset.k === ST.hand); b.setAttribute("aria-pressed", b.dataset.k === ST.hand ? "true" : "false"); }); paint(); } /* 左下角：最新一段的縮圖＋幾桿，點了去瀏覽（和 iPhone 相機一樣；使用者 2026-12-15）。錄影中收起來，那個位置是暫停鍵 */ const bLib = h("button", "sw-lthumb", cbot); bLib.type = "button"; bLib.setAttribute("aria-label", "看最新一段"); bLib.hidden = true; /* 縮圖下面原本有「全部影片」的字，使用者 2026-12-16 覺得不美觀拿掉：點縮圖看最新那一段，上方「全部影片」進清單 */ const bPz = h("button", "sw-pz", cbot); bPz.type = "button"; bPz.setAttribute("aria-label", "暫停"); h("i", "", bPz); const go = h("button", "sw-rec", cbot), cx = bkBtn(cbot, "bk-lt sw-cxl", QC.on ? "回桿弟" : "回主畫面"), /* 暫停時右邊一顆小的「結束」（使用者 2026-12-15：暫停後不知道按哪裡繼續，按到中間就結束了。暫停時中間＝繼續錄影，結束移到旁邊，都寫字） */ bEnd = h("button", "sw-pend", cbot, "結束"); h("i", "", go); go.type = cx.type = bEnd.type = "button"; go.setAttribute("aria-label", "開始錄"); go.disabled = true; /* 返回不清錄影保險（2026-12-22：上次跳掉、還沒放回暫存區的會跟著不見） */ cx.addEventListener("click", () => { if (rec) return; quit(); });
     let libBusy = 0; const paintLib = async () => { /* 錄影中不讀清單，停了再畫 */ if (HUSH.rec()) return; let a = []; try { a = await LIB.list(); } catch (e) {} if (over || !bLib.isConnected || HUSH.rec()) return; const m = a[0]; bLib.replaceChildren(); bLib.hidden = !m && !libBusy; if (m && m.thumb) { const im = h("img", "", bLib); im.src = m.thumb; im.alt = ""; } else h("i", "", bLib); if (libBusy) h("em", "busy", bLib, "存檔中"); else if (m && m.n) h("em", "", bLib, m.n + " 桿"); /* 右上角不寫還沒存的段數（使用者 2026-12-16：太突兀；縮圖只是讓人點開上一段） */ ST.cam && (ST.cam.clips = a.length); }; paintLib();
     /* 點左下角＝直接看最新那一段（2026-12-16 使用者：和手機相簿一樣），回看的「返回」回相機；「全部影片」＝瀏覽清單，清單的「返回」也回相機 */ /* 還在存的時候點的：先記著（縮圖變淡），存好馬上打開，不能點了沒反應（2026-12-22） */ let tapWait = false; const tapLib = async () => { if (rec || bLib.dataset.busy) return; if (libBusy) { tapWait = true; bLib.classList.add("wait"); return; } tapWait = false; bLib.classList.remove("wait"); let a = []; try { a = await LIB.list(); } catch (e) {} if (rec || over) return; if (!(ST.camSuspend && ST.camSuspend())) return; ST.libFrom = "cam"; ST.libVia = "direct"; bLib.dataset.busy = "1"; const ok = a.length ? await libOpen(a[0].id) : false; delete bLib.dataset.busy; if (!ok) libShow("cam"); }; bLib.addEventListener("click", tapLib);
     ST.camStop = () => quit(); const wake = async () => { try { if (navigator.wakeLock && (!lock || lock.released)) lock = await navigator.wakeLock.request("screen"); } catch (e) {} return !!(lock && !lock.released); }, onHide = () => { if (document.hidden) { if (rec && rec.state === "recording") finish(); } else if (!over) { wake(); setTimeout(() => { if (camUp && !over && !rec && !ST.micBusy && !document.hidden && !lens.busy) camFix("回到畫面"); }, 700); } }; document.addEventListener("visibilitychange", onHide);
@@ -6931,11 +7047,17 @@ const open = async (file, direct) => { HUSH.level(1); if (!ST.libOpening) ST.lib
   const cardPics = (c, L) => { const a = L.filter(m => m.thumb).slice(0, 3); if (!a.length) return; const w = h("div", "sw-lths n" + a.length, c); a.forEach(m => { const im = h("img", "", w); im.src = m.thumb; im.alt = ""; }); };
   const PENI = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>'; const cardWhen = m => { const d = new Date(m.t), z = x => String(x).padStart(2, "0"); return `${d.getMonth() + 1}/${d.getDate()} ${z(d.getHours())}:${z(d.getMinutes())}`; };
   const cardSum = L => L.reduce((x, m) => x + (m.n > 0 ? m.n : 0), 0), cardN = n => (n > 0 ? `（${n} 桿）` : "");
-  /* 「檔案」、長按一段、選好幾段：一張卡片就列出存哪一種（使用者 2026-12-24 晚上：原本「存檔／刪除」兩顆大鍵疊在一起，怕按錯；少問一層），「刪除」只是右上角小小的垃圾桶，按了照樣再問一次。
-     opts：[字, 做什麼, 種類]，第一個是塗滿的綠色。上次存的那一種排第一顆（mi-save-kind，只記有「原始影片」可以選的那幾次）；del 沒給就沒有刪除 */
-  const saveCard = (host, title, opts, o) => { o = o || {}; const { mo, c } = cardNew(host, "sw-lsvq" + (o.del ? " sw-lpress" : "")), full = opts.some(x => x[2] === "raw"); let last = ""; try { last = localStorage.getItem("mi-save-kind") || ""; } catch (e) {} const k = full ? opts.findIndex(x => x[2] && x[2] === last) : -1; if (k > 0) opts = [opts[k]].concat(opts.filter((x, i) => i !== k));
-    if (o.del) { DELB(cardBtn(c, "sw-ldx delx", "", "", o.del)).setAttribute("aria-label", "刪除"); } if (o.pics) cardPics(c, o.pics); h("b", "", c, title); if (o.note) { const n = cardBtn(c, "sw-lnp", o.note.t || "備註", PENI, o.note.go); n.setAttribute("aria-label", o.note.t ? "改備註" : "加備註"); } if (o.sub) h("small", "", c, o.sub);
-    opts.forEach(([t, fn, kind], i) => cardBtn(c, i ? "sw-lopt" : "sw-lok", t, "", () => { if (full && kind) { try { localStorage.setItem("mi-save-kind", kind); } catch (e) {} } mo.remove(); fn(); })); cardBtn(c, "sw-lno", "取消", "", () => mo.remove()); return mo; };
+  /* 「檔案」、長按一段、選好幾段：同一張存檔卡片（改版方案一，使用者 2026-12-26）。最上面一列：左小膠卷＝原始影片（只有一段時才有）、中間標題、右垃圾桶（按了照樣再問一次）；下面兩張圖磚「有軌跡」「只有揮桿」，圖是這段影片的縮圖（沒有就畫的人形），紅線是示意；一桿都沒有的只有一張「原始影片」。
+     opts：[字, 做什麼, 種類]，種類 tj／cut 是圖磚、raw 是膠卷；o.one＝{ all: 「全部 6 桿」, one: 「第 2 桿」, opts: 只存那一桿的 }，多一條分段（回看才有）。上次存的那一種塗綠（mi-save-kind，沒存過＝有軌跡）。沒有種類的（頻閃）照舊是一排大鍵；del 沒給就沒有刪除 */
+  const FILMI = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M7.5 5v14M16.5 5v14M3 9.7h4.5M3 14.3h4.5M16.5 9.7H21M16.5 14.3H21"/></svg>', DOWNI = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>';
+  const saveCard = (host, title, opts, o) => { o = o || {}; const { mo, c } = cardNew(host, "sw-lsvq" + (o.del ? " sw-lpress" : "")), run = (fn, kind) => { if (kind === "tj" || kind === "cut") { try { localStorage.setItem("mi-save-kind", kind); } catch (e) {} } mo.remove(); fn(); }, tiles = opts.filter(x => x[2] && x[2] !== "raw"), raw = opts.find(x => x[2] === "raw"); let last = ""; try { last = localStorage.getItem("mi-save-kind") || ""; } catch (e) {} if (last !== "cut") last = "tj";
+    const hd = h("div", "vs-hd", c); if (raw && tiles.length) { const f = cardBtn(hd, "vs-raw", "", FILMI, () => run(raw[1], "raw")); f.setAttribute("aria-label", "原始影片"); f.title = "原始影片"; } h("b", "", hd, title); if (o.del) { DELB(cardBtn(hd, "sw-ldx delx", "", "", o.del)).setAttribute("aria-label", "刪除"); }
+    if (o.sub) h("small", "", c, o.sub); if (o.note) { const n = cardBtn(c, "sw-lnp", o.note.t || "備註", PENI, o.note.go); n.setAttribute("aria-label", o.note.t ? "改備註" : "加備註"); }
+    if (!tiles.length && !raw) { opts.forEach(([t, fn], i) => cardBtn(c, i ? "sw-lopt" : "sw-lok", t, "", () => run(fn))); cardBtn(c, "sw-lno", "取消", "", () => mo.remove()); return mo; }
+    let one = false; if (o.one && tiles.length) { const sg = h("div", "vs-seg", c), bs = [cardBtn(sg, "on", o.one.all, "", () => set(false)), cardBtn(sg, "", o.one.one, "", () => set(true))], set = v => { one = v; bs.forEach((b, i) => { b.classList.toggle("on", (i === 1) === v); b.setAttribute("aria-pressed", (i === 1) === v); }); }; set(false); }
+    const P = (o.pics || []).filter(m => m.thumb).slice(0, 3), g = h("div", "vs-tiles", c); (tiles.length ? tiles : [raw]).forEach(([t, fn, kind]) => { const b = h("button", "vs-tile" + (kind === last || kind === "raw" ? " on" : ""), g), pc = h("i", "vs-pic" + (P.length ? "" : " no"), b); b.type = "button"; b.dataset.k = kind; if (P.length) { P.forEach(m => { const im = h("img", "", pc); im.src = m.thumb; im.alt = ""; }); if (kind === "tj") pc.insertAdjacentHTML("beforeend", VART.line); } else pc.innerHTML = VART.none(kind === "tj"); const l = h("span", "vs-cap", b); l.innerHTML = DOWNI; h("span", "", l, t);
+      b.addEventListener("click", () => { const q = one && o.one.opts.find(x => x[2] === kind); run(q ? q[1] : fn, kind); }); });
+    cardBtn(c, "sw-lno", "取消", "", () => mo.remove()); return mo; };
   const cardTitle = L => { const n = cardSum(L); return L.length > 1 ? `已選 ${L.length} 段${cardN(n)}` : cardWhen(L[0]) + (n ? `・${n} 桿` : ""); };
   ST.saveCard = saveCard; ST.cardTitle = cardTitle;
   /* 刪掉影片前的確認：暫存區長按、選好幾段、回看的「檔案」都用；有還沒存的多一行提醒（刪了救不回來）。
@@ -6986,7 +7108,7 @@ const open = async (file, direct) => { HUSH.level(1); if (!ST.libOpening) ST.lib
     const box = h("div", "sw-lib", root), ltop = h("div", "sw-ltop", box), hd = h("div", "sw-lhd", ltop), ttl = h("b", "", hd, "暫存區"), cnt = h("span", "sw-lcnt", ttl, "");
     /* 標題寫幾段、多大（「暫存區（2 段・48 MB）」，數字小一點、淡一點），下面只有一行紅字 3 天的規則（使用者 2026-12-21：字太多、兩行太亂；「還可錄約 N 小時」不重要）。
        照 LIB.list 實際做的：存到相簿的（saved）過 libDays 天刪，還沒存的不自動刪；空間不到 10 分鐘時這一行換成空間的警告 */ const rule = h("p", "sw-lrule", hd);
-    const grid = h("div", "sw-lgrid", box), foot = h("p", "sw-lfoot", box, `存過的 ${LIB.days()} 天後刪除`), bar = h("div", "sw-lbar", box), bk = h("button", "bksq sw-lback", bar); h("b", "", bk, "‹"); h("span", "", bk, "返回"); bk.setAttribute("aria-label", ST.libFrom === "cam" && camOn() ? "回相機" : "回主畫面"); const bSel = h("button", "sw-lsel", hd, "選取"), bAdd = h("button", "sw-ladd", hd, "＋ 相簿"), bAct = h("button", "sw-lact", bar, ""); bk.type = bSel.type = bAdd.type = bAct.type = "button"; bAdd.setAttribute("aria-label", "從相簿加入影片"); bAct.hidden = true; bAdd.addEventListener("click", impPick);
+    const grid = h("div", "sw-lgrid", box), foot = h("p", "sw-lfoot", box, `存過的 ${LIB.days()} 天後刪除`), bar = h("div", "sw-lbar", box), bk = bkBtn(bar, "sw-lback", ST.libFrom === "cam" && camOn() ? "回相機" : "回主畫面"); const bSel = h("button", "sw-lsel", hd, "選取"), bAdd = h("button", "sw-ladd", hd, "＋ 相簿"), bAct = h("button", "sw-lact", bar, ""); bk.type = bSel.type = bAdd.type = bAct.type = "button"; bAdd.setAttribute("aria-label", "從相簿加入影片"); bAct.hidden = true; bAdd.addEventListener("click", impPick);
     bk.addEventListener("click", () => { box.remove(); libOrigin(); });
     let all = [], sel = null; const pick = new Set();
     const toast = t => { root.querySelectorAll(".sw-ltoast").forEach(e => e.remove()); if (!t) return; const e = MSG(h("div", "sw-ltoast", box), t); setTimeout(() => e.remove(), 3500); };
@@ -7086,7 +7208,7 @@ const open = async (file, direct) => { HUSH.level(1); if (!ST.libOpening) ST.lib
     /* 長按一段＝同一張卡片 */ const pressMenu = m => cardOf([m]);
     /* 存哪一種（使用者 2026-12-24：字就夠清楚，不加說明的小字；桿數寫在標題的括號裡，好幾段的日期不同所以不寫日期）。選了兩段以上一律合成一支影片，不列「原始影片」（好幾段原始錄影接起來動輒上 GB，2026-12-21）；一桿都沒有的只有「原始影片」。
        ＋軌跡的聲音環境在這一下點按就打開（iPhone 先算軌跡才開聲音，存出來沒有聲音，issue #341） */
-    const askKind = L => { const many = L.length > 1, hasSw = L.some(m => m.n !== 0), go = kind => { if (kind === "tj") audioFresh(); dlog("暫存區存檔方式", { n: L.length, kind, merge: many ? 1 : 0 }); saveRun(L, kind === "raw", many, kind === "tj"); }, O = []; if (hasSw) O.push(["揮桿＋軌跡", () => go("tj"), "tj"], ["只有揮桿", () => go("cut"), "cut"]); if (!many) O.push(["原始影片", () => go("raw"), "raw"]);
+    const askKind = L => { const many = L.length > 1, hasSw = L.some(m => m.n !== 0), go = kind => { if (kind === "tj") audioFresh(); dlog("暫存區存檔方式", { n: L.length, kind, merge: many ? 1 : 0 }); saveRun(L, kind === "raw", many, kind === "tj"); }, O = []; if (hasSw) O.push(["有軌跡", () => go("tj"), "tj"], ["只有揮桿", () => go("cut"), "cut"]); if (!many) O.push(["原始影片", () => go("raw"), "raw"]);
       saveCard(box, cardTitle(L), O, { pics: L, note: many ? null : { t: [L[0].loc, L[0].note].filter(Boolean).join(" "), go: () => { const m = L[0]; NOTE.open(box, { g: m.tag, note: m.note, n: m.n, t: m.t, loc: m.loc, done: async (g, t, l) => { await LIB.patch(m.id, { note: t, tag: g, loc: l || null }); load(); } }); } }, sub: many ? (O.length ? "存成一支影片" : "這幾段都沒有揮桿") : "", del: () => delRun(L) }); };
     /* 從相簿加入的進度：清單沒有變就只改字 */ const impTx = () => `加入中 ${Math.round(100 * ((ST.impQ[0] || {}).p || 0))}%`; ST.impPaint = full => { if (!box.isConnected) return; if (full) { if (!box.querySelector(".sw-lmodal")) load(); return; } const q = grid.querySelector(".sw-limp small"); if (q) q.textContent = impTx(); ST.impP.forEach((p, id) => { const e = grid.querySelector(`.sw-lcard[data-id="${id}"] small`); if (e) e.textContent = `找揮桿 ${p}%`; }); };
     await load(); if (!box.isConnected) return; LIB.persist(); if (note) toast(note); /* 還沒放進來的錄影（網頁被關掉過）先放進來、還沒檢查完的接著檢查；有新的就重畫 */ ST.libFin = () => { if (box.isConnected && !sel && !box.querySelector(".sw-lmodal")) load(); }; recKeep().then(n => { if (n) ST.libFin(); LIB.kick(); }); };
@@ -7290,7 +7412,7 @@ const open = async (file, direct) => { HUSH.level(1); if (!ST.libOpening) ST.lib
     root.querySelectorAll(".sw-nav").forEach(e => e.remove()); const nav = h("div", "sw-rnav sw-tbar", panel);
     const fromLib = ST.libCur != null, backTo = "回" + (!fromLib ? "主畫面" : ST.libVia === "list" ? "暫存區" : ST.libFrom === "cam" ? "相機" : "主畫面");
     const dsq = (c, ic, t) => { const b = h("button", "sw-dsq " + c, nav); b.type = "button"; b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg>`; h("span", "", b, t); return b; }; const bSave = dsq("sw-rsave", '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>', "檔案"), bAll = fromLib && ST.libVia !== "list" ? dsq("sw-nall", '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>', "暫存區") : null; if (bAll) bAll.addEventListener("click", () => { ST.vids.forEach(v => { if (v.bg) v.bg.x = true; }); pause(); ST.replaceAll = true; root.classList.remove("an"); libShow(); });
-    const bAdd = h("button", "bksq sw-nback", nav); h("b", "", bAdd, "‹"); h("span", "", bAdd, "返回"); bAdd.setAttribute("aria-label", backTo); bAdd.type = "button"; /* 最下面一條工具列（使用者 2026-12-20，照 iPhone 相簿：存檔、暫存區、正中間綠色的播放、速度、返回）：播放和速度從影片上搬下來，影片底下只剩滾輪 */ const rtw = h("div", "sw-trt"); if (!bAll) nav.insertBefore(h("i", "sw-tsp"), bAdd); nav.insertBefore(bPlay, bAdd); nav.insertBefore(rtw, bAdd); rtw.appendChild(bRate);
+    const bAdd = bkBtn(nav, "sw-nback", backTo); /* 最下面一條工具列（使用者 2026-12-20，照 iPhone 相簿：存檔、暫存區、正中間綠色的播放、速度、返回）：播放和速度從影片上搬下來，影片底下只剩滾輪 */ const rtw = h("div", "sw-trt"); if (!bAll) nav.insertBefore(h("i", "sw-tsp"), bAdd); nav.insertBefore(bPlay, bAdd); nav.insertBefore(rtw, bAdd); rtw.appendChild(bRate);
 /* 從瀏覽頁面點進來的：這顆是「返回」，退回瀏覽（一層一層退，使用者 2026-12-15） */ /* 比較先暫停（使用者 2026-12-13 22:08）；第一階段只看切揮桿，資訊列（球的數字）也收起來 */ bCmp.style.display = "none"; root.classList.toggle("sw-s1", !SWING.CFG.stage2);
     /* 刪掉不要的一桿（打壞的、認錯的）：按兩下才刪，刪了可以復原；剩下的才算平均、才會存進「全部合成」 */
     ST.trash = (ST.trash || []).filter(x => ST.vids.indexOf(x.v) >= 0); const nKeep = ST.items.filter(x => !x.whole && x.v === A().v).length, nGone = ST.trash.filter(x => x.v === A().v).length;
@@ -7489,12 +7611,12 @@ const open = async (file, direct) => { HUSH.level(1); if (!ST.libOpening) ST.lib
     /* 存檔（使用者 2026-12-13 22:04–22:08、2026-12-18）：這一桿／全部 N 桿／原始影片，最下面隔開一顆紅字「刪除這段影片」，一律剪接、原畫質，不用等背景分析；有骨架的影片暫停（exportClips 留給第二階段） */
     /* 畫好軌跡、骨架、資訊列的影片：還沒算的軌跡先算完，再整段重播錄下來（重新壓縮，照原速） */
     const saveDrawn = async (V, list, ok) => { /* 聲音一定要在按下去的那一下就打開（iPhone：先算完軌跡才開聲音，已經離開那一次點按，聲音環境開不起來，存出來沒有聲音；使用者 2026-12-17「全部」存檔沒聲音，issue #341） */ audioFresh(); if (ST.tjOn) { for (const it of list) { if (dead) return; if (!(it.s.tj && it.s.tj.done) && it.s.keys) { flash(`算軌跡中（${list.indexOf(it) + 1}／${list.length}）…`, 120000); try { await TRAJ.ensure(V, it.s, () => {}); } catch (e) { dlog("軌跡出錯", String(e && e.message || e).slice(0, 200)); } } it.s.ball = it.s.tjBall || null; } flash(""); try { TRAJ.sib(ST.items.filter(x => x.v === V && !x.whole && x.s).map(x => x.s)); } catch (e) {} } dlog("存有畫線的影片", { n: list.length, tj: !!ST.tjOn, skel: !!ST.skel, ball: list.filter(it => it.s.ball).length }); return exportClips(list.map(it => ST.items.indexOf(it)), false, { fresh: true, ok }); };
-    /* 「檔案」（使用者 2026-12-24）：和暫存區長按同一張卡片：直接列「揮桿＋軌跡｜只有揮桿｜只存第 N 桿｜原始影片」，刪除是右上角的小字。只存一桿＝存畫面上看到的（開著軌跡、骨架就畫上去）。不是影片庫打開的（測試工具選檔）沒有刪除，直接問存哪一種。
+    /* 「檔案」（使用者 2026-12-24）：和暫存區長按同一張卡片：圖磚「有軌跡｜只有揮桿」、左上膠卷是原始影片、右上刪除；上面一條「全部 N 桿｜第 N 桿」。不是影片庫打開的（測試工具選檔）沒有刪除，直接問存哪一種。
        存全部、存原始影片的那一段標「已存」（過 libDays 天自動清），只存一桿不標 */
     const fileSave = (m, del) => { const V = A().v, its = ST.items.filter(x => !x.whole && x.v === V), one = A().whole ? null : A(), n = its.length, lid = ST.libCur, ok = lid != null ? () => { LIB.patch(lid, { saved: Date.now() }); ST.libNb = null; dlog("影片庫", { saved: 1 }); } : null, O = [];
       if (ST.stb && one) { O.push(["這一桿", () => saveStrobe(V, [one], build)]); if (n > 1) O.push([`全部 ${n} 桿`, () => saveStrobe(V, its, build)]); return saveCard(root, "存頻閃影片", O, { del }); }
-      if (n) O.push(["揮桿＋軌跡", () => { ST.tjOn = true; saveDrawn(V, its, ok); }, "tj"], ["只有揮桿", () => saveCut(V, its, false, build, ok), "cut"]); if (one && n > 1) O.push([`只存第 ${shotNo(one)} 桿`, () => (ST.tjOn || ST.skel ? saveDrawn(V, [one]) : saveCut(V, [one], false, build))]);
-      O.push(["原始影片", () => saveCut(V, [], true, build, ok), "raw"]); saveCard(root, m ? ST.cardTitle([Object.assign({}, m, { n })]) : "存檔" + cardN(n), O, { pics: m ? [m] : null, del }); };
+      if (n) O.push(["有軌跡", () => { ST.tjOn = true; saveDrawn(V, its, ok); }, "tj"], ["只有揮桿", () => saveCut(V, its, false, build, ok), "cut"]); /* 「全部 N 桿｜第 N 桿」（原本「只存第 N 桿」那一顆）：兩張圖磚照選的那一段存 */ const O1 = one && n > 1 ? { all: `全部 ${n} 桿`, one: `第 ${shotNo(one)} 桿`, opts: [["有軌跡", () => { ST.tjOn = true; saveDrawn(V, [one]); }, "tj"], ["只有揮桿", () => saveCut(V, [one], false, build), "cut"]] } : null;
+      O.push(["原始影片", () => saveCut(V, [], true, build, ok), "raw"]); saveCard(root, m ? ST.cardTitle([Object.assign({}, m, { n })]) : "存檔" + cardN(n), O, { pics: m ? [m] : null, del, one: O1 }); };
     bSave.addEventListener("click", async () => { pause(); const cid = ST.libCur, m = cid != null && ST.cmp < 0 && !ST.picking ? await LIB.meta(cid) : null; if (dead) return; if (!m) return fileSave();
       fileSave(m, () => ST.libDelSeg(cid, () => { ST.vids.forEach(v => { if (v.bg) v.bg.x = true; }); pause(); ST.cmpWith = null; ST.cmp = -1; ST.picking = false; ST.replaceAll = true; root.classList.remove("an"); })); });
 
