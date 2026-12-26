@@ -97,7 +97,7 @@ async def main():
         check("瀏覽頁面按「相機」：回到相機，沒有重新要權限", await gum() == g0 and (await cam())["state"] == "ready" and await pg.locator(".sw-lthumb").is_visible(), (g0, await gum())); await pg.screenshot(path=O + "camback.png")
         await pg.locator(".sw-camov .sw-cxl").click(); await pg.wait_for_timeout(500)
         hm = await pg.evaluate("()=>({home:!!document.querySelector('.sw-pcam'),keep:!!window.__swing.camKeep,live:(window.__swing.camAll||[]).some(s=>s.getTracks().some(t=>t.readyState==='live')),sub:document.querySelector('.sw-plib .vh-n').textContent,lab:document.querySelector('.sw-plib').getAttribute('aria-label'),th:document.querySelectorAll('.sw-plib .vh-st img').length})")
-        check("相機按「返回」：回主畫面，相機那一條留著（2026-12-18：一頁只要一次權限）；「暫存區」橘色圓點寫幾段沒存、有縮圖", hm["home"] and hm["keep"] and hm["live"] and hm["sub"] == "2" and "2 段還沒存" in hm["lab"] and hm["th"] == 2, hm)
+        check("相機按「返回」：回主畫面，相機那一條留著（2026-12-18：一頁只要一次權限）；「暫存區」寫幾段沒存、有縮圖", hm["home"] and hm["keep"] and hm["live"] and hm["sub"] == "2 段沒存" and "2 段還沒存" in hm["lab"] and hm["th"] == 2, hm)
         await pg.locator(".sw-pcam").click(); await pg.locator(".sw-rec:not([disabled])").wait_for(timeout=15000); await pg.wait_for_timeout(600)
         check("主畫面再按「開相機錄」：沿用同一條，沒有重新要權限", await gum() == g0 and (await cam())["state"] == "ready", (g0, await gum()))
         await pg.locator(".sw-camov .sw-cxl").click(); await pg.wait_for_timeout(500)

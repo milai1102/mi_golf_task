@@ -48,7 +48,7 @@ async def main():
         await pg.goto(URL + "index.html"); await pg.evaluate("t=>{localStorage.clear();localStorage.setItem('mi-theme',t)}", SCH); await pg.reload(); await pg.wait_for_timeout(600)
         await pg.locator(".lfirst button.go").click(); await pg.wait_for_url("**/index.html", timeout=15000); await pg.wait_for_timeout(1500)
         await pg.evaluate("()=>{scrollTo(0,300)}"); y0 = await pg.evaluate("scrollY")
-        await pg.evaluate("()=>{const c=[...document.querySelectorAll('.rcard')].find(c=>c.getBoundingClientRect().top>150)||document.querySelector('.rcard');c.click()}"); await pg.wait_for_timeout(500)
+        await pg.evaluate("()=>{const c=[...document.querySelectorAll('.rz-mini')].find(c=>c.getBoundingClientRect().top>150)||document.querySelector('.rz-mini');c.click()}"); await pg.wait_for_timeout(500)
         tabs = await pg.evaluate("()=>[...document.querySelectorAll('.rseg button')].map(x=>x.textContent.trim())")
         want = ["回顧", "明細"]
         check("頁籤：" + "、".join(want) + "、開球；最右邊「桿弟」是連結", tabs[:len(want)] == want and "桿弟" not in "".join(tabs) and await pg.locator(".rcard.on .rseg a.rgo").all_inner_texts() == ["桿弟"], tabs)
