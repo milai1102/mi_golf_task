@@ -2326,7 +2326,7 @@ document.getElementById("meta").textContent = REPORT.meta;
 /* 手機（使用者 2026-12-26，docs/2026-12/2026-12-26_改版方案一.md）：頁籤固定在最下面、有圖示；標題列拿掉（版號、深淺色在「設定」）。進到裡面（地圖、相機、回看、暫存區、球袋、使用說明、看範例）整排收起來＝body.tabs-off，右下角是「返回」。
    --tabh＝最上面被手機狀態列佔掉的高度（瀏海），黏在上面的列都從那裡開始 */
 if (MOB && (REPORT.tabs || []).length) { const B = document.body, nv = document.getElementById("ptabs"), gp = document.createElement("div"), sb = document.createElement("div"); gp.className = "tabgrip"; sb.className = "topsafe"; B.append(gp, nv); B.prepend(sb); B.classList.add("tabs-bot", "pg-" + REPORT.page.replace(".html", "")); const th = () => B.style.setProperty("--tabh", sb.offsetHeight + "px"); th(); addEventListener("resize", th);
-  const off = v => B.classList.toggle("tabs-off", v); if (REPORT.tab && REPORT.tab !== REPORT.page) off(true); try { if (REPORT.subon && typeof AV !== "undefined" && AV.on()) { off(true); AV.back(); } } catch (e) {} window.MITABS = { off }; }
+  const off = v => B.classList.toggle("tabs-off", v); if (["bag.html", "howto.html"].includes(REPORT.page)) off(true); try { if (REPORT.subon && typeof AV !== "undefined" && AV.on()) { off(true); AV.back(); } } catch (e) {} window.MITABS = { off }; }
 const main = document.getElementById("main"), nav = document.getElementById("nav");
 function render() {
   main.replaceChildren(); nav.replaceChildren();
