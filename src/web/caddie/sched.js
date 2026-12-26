@@ -46,12 +46,13 @@ const RSCHED = (() => {
   /* ② 成績 → 場次最上面的「即將上場」 */
   const hrefOf = (e, t) => e.d === t ? "caddie.html#live=" + encodeURIComponent(e.c) : "caddie.html#plan=" + encodeURIComponent((e.d || "") + "|" + e.c);
   const go = (e, t) => { try { const pg = location.pathname.split("/").pop() || "index.html", hs = /^#r=/.test(location.hash) ? location.hash : ""; sessionStorage.setItem("mi-back-from", pg + hs); } catch (x) {} if (e.d !== t) setPref(e.c, e.d); location.href = hrefOf(e, t); };
-  /* 一筆一行（使用者 2026-12-26）：球場名＋哪一天，右邊「規劃」；那一天當天是「上場」 */
+  /* 一筆一張卡片：左邊藍色日曆方塊、右邊藍框「規劃 ›」（使用者 2026-12-26 晚上在手機上看：改成兩行字之後分不出是規劃中的還是打過的）；那一天當天是綠色「上場 ›」 */
   const card = (par, e, t) => { const now = e.d === t, c = h("div", "rs-card" + (now ? " now" : ""), par); c.tabIndex = 0; c.setAttribute("role", "link"); const days = e.d ? Math.round((dOf(e.d) - dOf(t)) / 864e5) : null;
-    h("b", "rs-nm", c, e.c); h("span", "rs-sub", c, now ? "今天" : days === 1 ? "明天" : e.d ? md(e.d) : "日期未定"); h("span", "rs-go", c, now ? "上場" : "規劃");
+    const tl = h("span", "rs-tile" + (e.d ? "" : " nod"), c); h("span", "rs-band", tl, e.d ? (+e.d.slice(5, 7)) + "月" : "日期"); h("b", e.d ? "rs-day" : "rs-und", tl, e.d ? String(+e.d.slice(8)) : "未定");
+    const mid = h("span", "rs-mid", c); h("b", "rs-nm", mid, e.c); const sub = now ? "今天" : days === 1 ? "明天" : days != null ? `還有 ${days} 天` : ""; if (sub) h("span", "rs-sub", mid, sub); h("span", "rs-go", c, now ? "上場 ›" : "規劃 ›");
     c.addEventListener("click", () => go(e, t)); c.addEventListener("keydown", ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); go(e, t); } }); return c; };
   /* live：今天已經開始打的球場（today.js 的「進行中」那張卡片），同一場不出現兩次；今天已經打完、排進打過的也不再列 */
   const section = (host, live) => { const skip = (live || []).concat(typeof RTODAY !== "undefined" ? RTODAY.list().map(e => e.c).filter(RTODAY.done) : []); try { if (typeof AV !== "undefined" && AV.on()) return null; } catch (e) {}
-    const t = todayS(), L = list().filter(e => !(e.d === t && skip.includes(e.c))); if (!L.length) return null; const box = h("div", "rs-sec", host); h("div", "rz-h", box, "即將上場"); const sh = h("div", "rz-sheet", box); L.forEach(e => card(sh, e, t)); return box; };
+    const t = todayS(), L = list().filter(e => !(e.d === t && skip.includes(e.c))); if (!L.length) return null; const box = h("div", "rs-sec", host); h("div", "rz-h", box, "即將上場"); L.forEach(e => card(box, e, t)); return box; };
   return { K, list, put, drop, label, chips, section, hrefOf, weekend, played, pref, setPref };
 })();

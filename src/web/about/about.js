@@ -1,20 +1,20 @@
 /* 「設定」頁（about.html，原本叫「關於」；使用者 2026-12-26 改版方案一，docs/2026-12/2026-12-26_改版方案一.md）：
    首頁是一疊清單卡：我的球袋、使用說明｜備份、外觀｜姿勢（試用）、除錯模式、關於作者、版本；有新版時最上面一條黃色的「有新版 v551　更新 ↻」。
-   「備份」「關於作者」是進去的子畫面，同一頁用 #backup、#author 切換：進去時頁籤收起來、右下角是全站的「返回」；瀏覽器的上一頁、重新整理都照網址走。
+   「備份」「關於作者」「資料來源」（授權規定要寫，使用者 2026-12-26：不要直接把文字放在設定頁）是進去的子畫面，同一頁用 #backup、#author、#source 切換：進去時頁籤收起來、右下角是全站的「返回」；瀏覽器的上一頁、重新整理都照網址走。
    外觀、除錯模式點了在原地展開（和我的球袋、使用說明同一種） */
-const SXI = { bag: '<path d="M8 9h8l-1 12H9z"/><path d="M10 9V3M12.5 9V4M15 9V5M8 13h8"/>', how: '<path d="M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z"/>', bak: '<path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/>', sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5V5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/>', pose: '<circle cx="13" cy="4.5" r="2.2"/><path d="M12 8l-3 5 4 2v6M9 13l-3 7M12 8l5 3 3-4"/>', bug: '<rect x="7" y="8" width="10" height="12" rx="5"/><path d="M9 5l1.5 3M15 5l-1.5 3M3 13h4M17 13h4M4 19l3-2M20 19l-3-2"/>', who: '<circle cx="12" cy="8" r="3.8"/><path d="M4.5 20.5c1-4.2 4-6.3 7.5-6.3s6.5 2.1 7.5 6.3"/>', ver: '<path d="M20 12a8 8 0 1 1-2.5-5.8M20 3v4.5h-4.5"/>', card: '<rect x="4.5" y="3" width="15" height="18" rx="2.5"/><path d="M8.5 8h7M8.5 12h7M8.5 16h4"/>' };
+const SXI = { src: '<path d="M9 4L3.5 6.500v13.500L9 17.500l6 2.500 5.500-2.500V4L15 6.500z"/><path d="M9 4v13.500M15 6.500V20"/>', bag: '<path d="M8 9h8l-1 12H9z"/><path d="M10 9V3M12.5 9V4M15 9V5M8 13h8"/>', how: '<path d="M4 5h6a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H4zM20 5h-6a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h6z"/>', bak: '<path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/>', sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5V5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/>', pose: '<circle cx="13" cy="4.5" r="2.2"/><path d="M12 8l-3 5 4 2v6M9 13l-3 7M12 8l5 3 3-4"/>', bug: '<rect x="7" y="8" width="10" height="12" rx="5"/><path d="M9 5l1.5 3M15 5l-1.5 3M3 13h4M17 13h4M4 19l3-2M20 19l-3-2"/>', who: '<circle cx="12" cy="8" r="3.8"/><path d="M4.5 20.5c1-4.2 4-6.3 7.5-6.3s6.5 2.1 7.5 6.3"/>', ver: '<path d="M20 12a8 8 0 1 1-2.5-5.8M20 3v4.5h-4.5"/>', card: '<rect x="4.5" y="3" width="15" height="18" rx="2.5"/><path d="M8.5 8h7M8.5 12h7M8.5 16h4"/>' };
 const sxGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, sxPut = (k, v) => { try { if (v == null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} };
 /* 一列：圖示＋名稱＋右邊的字＋箭頭。tag＝a（有 href）／button／div；go＝"›" 去別的畫面、"⌄" 原地展開、"" 沒有箭頭 */
 function sxRow(par, tag, o) { const r = h(tag, "sx-row" + (o.cls ? " " + o.cls : ""), par); if (tag === "button") r.type = "button"; if (o.href) r.href = o.href; const i = h("span", "sx-ic", r); i.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true">' + SXI[o.ic] + "</svg>"; h("b", "", r, o.t); if (o.tag) h("span", "sx-tag", r, o.tag); r.val = h("span", "sx-v", r, o.v || ""); if (o.go) h("i", "sx-go", r, o.go).setAttribute("aria-hidden", "true"); return r; }
 function sxSwitch(par, label, on, set) { const sw = h("button", "ab-sw", par); sw.type = "button"; sw.setAttribute("role", "switch"); sw.setAttribute("aria-label", label); h("i", "", sw); const paint = () => { const v = on(); sw.classList.toggle("on", v); sw.setAttribute("aria-checked", v ? "true" : "false"); }; sw.addEventListener("click", e => { e.stopPropagation(); set(!on()); paint(); }); paint(); return sw; }
 let sxDraw = null;   /* 現在這一頁怎麼重畫（換子畫面、備份完成、上一頁） */
 addEventListener("popstate", () => { if (sxDraw) sxDraw(); }); addEventListener("mi-backup", () => { if (sxDraw && !sxView()) sxDraw(); });
-const sxView = () => ({ "#backup": "backup", "#author": "author" })[location.hash] || "";
+const sxView = () => ({ "#backup": "backup", "#author": "author", "#source": "source" })[location.hash] || "";
 /* 進子畫面＝多一筆瀏覽紀錄；「返回」退回那一筆，直接從網址或重新開 App 進來的（沒有上一筆）就把 # 拿掉 */
 const sxIn = v => { history.pushState({ sx: 1 }, "", "#" + v); sxDraw(); }, sxOut = () => { if (history.state && history.state.sx) history.back(); else { history.replaceState(null, "", location.pathname + location.search); sxDraw(); } };
 DRAW.about = (sec, host) => { const d = sec.data || {}; let last = null, y0 = 0;
   sxDraw = () => { let v = sxView(); if (v === "author" && !(d.name || d.intro)) v = ""; if (last === "" && v) y0 = scrollY; host.replaceChildren(); if (window.MITABS) MITABS.off(!!v);
-    const st = h("div", "ab-stack" + (v ? " sx-sub" : ""), host); if (v === "backup") sxBackup(st); else if (v === "author") authorCard(st, d); else sxHome(st, d, host);
+    const st = h("div", "ab-stack" + (v ? " sx-sub" : ""), host); if (v === "backup") sxBackup(st); else if (v === "author") authorCard(st, d); else if (v === "source") sourceCard(st); else sxHome(st, d, host);
     if (v) { const b = h("button", "bksq", host); b.type = "button"; h("b", "", b, "‹"); h("span", "", b, "返回"); b.setAttribute("aria-label", "返回設定"); b.addEventListener("click", sxOut); h("div", "bksq-pad", host); }
     if (last !== null && last !== v) scrollTo(0, v ? 0 : y0); last = v; };
   sxDraw(); };
@@ -24,8 +24,8 @@ function sxHome(st, d, host) {
   setTimeout(() => { try { bag.val.textContent = MYBAG.count() + " 支"; } catch (e) {} }, 0);   /* 有歷史成績時要算過每支桿，先畫好這一頁再算 */
   const c2 = h("div", "sx-card", st), lt = MIBK.last(); sxRow(c2, "button", { ic: "bak", t: "備份", v: lt ? "上次 " + lt : "還沒備份", go: "›", cls: "sx-bak" }).addEventListener("click", () => sxIn("backup")); sxTheme(c2);
   const c3 = h("div", "sx-card", st); sxPose(c3); sxDebug(c3, d); if (d.name || d.intro) sxRow(c3, "button", { ic: "who", t: "關於作者", go: "›", cls: "sx-who" }).addEventListener("click", () => sxIn("author"));
-  const vr = sxRow(c3, "button", { ic: "ver", t: "版本", v: "v" + (REPORT.ver || ""), cls: "sx-ver" }); vr.setAttribute("aria-label", "版本 v" + (REPORT.ver || "") + "，點了檢查並重新載入"); vr.addEventListener("click", () => sxGo(vr.val));
-  mapCredit(host); }
+  sxRow(c3, "button", { ic: "src", t: "資料來源", go: "›", cls: "sx-src" }).addEventListener("click", () => sxIn("source"));
+  const vr = sxRow(c3, "button", { ic: "ver", t: "版本", v: "v" + (REPORT.ver || ""), cls: "sx-ver" }); vr.setAttribute("aria-label", "版本 v" + (REPORT.ver || "") + "，點了檢查並重新載入"); vr.addEventListener("click", () => sxGo(vr.val)); }
 /* 檢查並重新載入：連得上才換頁，連不上由 MIUPD 寫「現在沒有網路」，字換回來 */
 function sxGo(el) { if (typeof MIUPD === "undefined") return; const was = el.textContent; if (was === "檢查中…") return; el.textContent = "檢查中…"; MIUPD.go().then(() => setTimeout(() => { el.textContent = was; }, 1500)); }
 /* 外觀：一般（mi-theme，自動＝不存）、桿弟（mi-theme-cad，沒設過＝淺色，自動要存 "auto"）。一般的馬上換；桿弟下次打開生效（開頁時 page_head.html 讀）。平板頁首另有深淺色鍵，那裡的字要跟著換，所以重新載入（#theme＝展開著） */
@@ -37,7 +37,8 @@ function sxTheme(card) { const M = [["", "自動"], ["light", "淺色"], ["dark"
 /* 姿勢（試用）：回看影片時右下角多一顆「姿勢」（swing/pose.js），還沒成熟，預設關（使用者 2026-12-24 原名「實驗室」） */
 function sxPose(card) { const w = h("div", "sx-fold ab-lab", card), r = sxRow(w, "div", { ic: "pose", t: "姿勢", tag: "試用" }), sw = sxSwitch(r, "姿勢分析（試用）", () => sxGet("mi-lab-pose") === "1", v => sxPut("mi-lab-pose", v ? "1" : null)); r.addEventListener("click", () => sw.click()); }
 /* 地圖資料的出處（OpenStreetMap 的授權 ODbL 規定要寫；每一個架起來的網站都要有，不看 data/about.json） */
-function mapCredit(host) { const p = h("div", "ab-map", host); h("span", "", p, "球場資料部分取自"); const a1 = h("span", "", p), a = h("a", "", a1, "© OpenStreetMap contributors"); a.href = "https://www.openstreetmap.org/copyright"; a.target = "_blank"; a.rel = "noopener"; a1.append("（ODbL）"); h("span", "", p, "空拍：內政部國土測繪中心"); }
+function sourceCard(host) { h("h2", "sx-h", host, "資料來源"); const box = h("div", "ab-box sx-srcb", host); const row = (t, v, href) => { const d = h("div", "", box); h("b", "", d, t); if (href) { const a = h("a", "", d, v); a.href = href; a.target = "_blank"; a.rel = "noopener"; } else h("span", "", d, v); return d; };
+  row("球場資料（部分）", "© OpenStreetMap contributors", "https://www.openstreetmap.org/copyright").append(h("span", "", null, "授權：ODbL")); row("空拍圖", "內政部國土測繪中心"); }
 /* 備份：匯出、匯入（backup.js 的 MIBK.card）；下面一列用作者真實、長期的紀錄當範例（只換讀的來源，自己的資料不動），已經在用時變成「回到我的資料」 */
 function sxBackup(st) { h("h2", "sx-h", st, "備份"); MIBK.card(st); if (typeof AV === "undefined") return; const c = h("div", "sx-card ab-av", st), on = AV.on(), r = sxRow(c, "button", { ic: "card", t: on ? "回到我的資料" : AV.LABEL, go: "›", cls: "ab-avb" }); r.addEventListener("click", () => on ? AV.stop() : AV.start(r, "index.html")); MSG(h("div", "ab-avs", c), on ? "正在用作者的資料" + (AV.extent() ? "・" + AV.extent() : "") : "你自己的資料都還在，隨時可以換回來"); }
 /* 作者的 email：網頁原始碼裡不放明文，用的時候才解開（src/report/about.py 編碼）；沒有 about.json、裡面沒寫 email 就是空字串 */

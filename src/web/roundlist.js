@@ -10,7 +10,7 @@ DRAW.roundlist = (sec, host) => {
   const setUrl = x => history.replaceState(null, "", x || location.pathname + location.search);
   /* 只看一座球場（成績→球場收集的「看成績 ›」帶 #c=簡稱）：列表最上面一行「只看揚昇 ✕」，點 ✕ 取消 */
   let filt = null; { const m = /^#c=(.+)$/.exec(location.hash); if (m) { try { filt = decodeURIComponent(m[1]); } catch (e) {} } }
-  let open = null, tab = DEF;
+  let open = null, tab = DEF, more = false; const SHOW = 5;
   const cardOf = r => list.querySelector('.rcard[data-r="' + CSS.escape(r.date + "|" + r.short) + '"]'), hot = c => c.querySelector(".rz-top") || c;
   /* 開著的那一場：計分卡、一排切換（桿弟是去另一頁的連結），內容放在卡片下面 */
   const fill = (c, r) => { RCARD.score(c, r); const seg = h("div", "rseg", c), x = h("div", "rinl"), panel = h("div", "panel", x), bs = {}; seg.setAttribute("role", "tablist");
@@ -31,10 +31,14 @@ DRAW.roundlist = (sec, host) => {
     const rows = (filt ? sec.data.filter(r => r.short === filt) : sec.data).filter(r => !(TD && r.date === TD.today() && live.includes(r.short))); if (open && !rows.includes(open)) open = null;
     const n = rows.length + bares.length; if (!n) { if (filt) h("div", "lneed", list, "這座球場還沒有場次"); return; }
     { const hd = h("div", "rz-h", list); h("span", "", hd, (AVN ? "作者" : "") + "打過 " + n + " 場"); if (!filt && F5.length > 1) h("em", "", hd, `近 ${F5.length} 場 ${AVG5.toFixed(1)}`); }
-    const big = open || (live.length ? null : rows[0]); let sheet = null;
-    const all = rows.map(r => ({ d: r.date, r })).concat(bares.map(b => ({ d: b.date, b }))).sort((x, y) => x.d < y.d ? 1 : x.d > y.d ? -1 : 0);
-    all.forEach(e => { if (e.r && e.r === big) { sheet = null; const H = RCARD.hero(e.r, open === e.r); list.appendChild(wire(e.r, H.el)); if (open === e.r) list.appendChild(fill(H.el, e.r)); return; }
-      if (!sheet) sheet = h("div", "rz-sheet", list); if (e.b) TD.bareEl(sheet, e.b); else sheet.appendChild(wire(e.r, RCARD.row(e.r, AVG5))); }); };
+    const big = open || (live.length ? null : rows[0]), all = rows.map(r => ({ d: r.date, r })).concat(bares.map(b => ({ d: b.date, b }))).sort((x, y) => x.d < y.d ? 1 : x.d > y.d ? -1 : 0);
+    /* 平常只列最近幾場，其他收在「全部 N 場」裡，點了照月份分開（使用者 2026-12-26：「不需要全部都展開，內容太多也沒有什麼意義」）；只看一座球場時全部列 */
+    const cut = filt || all.length <= SHOW + 2 ? all.length : SHOW; if (open && !more && all.findIndex(e => e.r === open) >= cut) more = true;
+    let g = null, mon = ""; const put = (e, i) => { if (i >= cut) { const m = e.d.slice(0, 7); if (m !== mon) { mon = m; g = null; h("div", "rz-mon", list, `${m.slice(0, 4)} 年 ${+m.slice(5)} 月`); } }
+      if (e.r && e.r === big) { g = null; const H = RCARD.hero(e.r, open === e.r); list.appendChild(wire(e.r, H.el)); if (open === e.r) list.appendChild(fill(H.el, e.r)); return; }
+      if (!g) g = h("div", "rz-g", list); if (e.b) TD.bareEl(g, e.b); else g.appendChild(wire(e.r, RCARD.row(e.r, AVG5))); };
+    all.slice(0, more ? all.length : cut).forEach(put);
+    if (cut < all.length) { const b = h("button", "rz-more", list, more ? "只看最近幾場" : `全部 ${n} 場`); b.type = "button"; b.setAttribute("aria-expanded", String(more)); h("i", "", b, more ? "⌃" : "⌄"); b.addEventListener("click", () => { more = !more; open = more ? open : null; if (!more) setUrl(null); const y = b.getBoundingClientRect().top; draw(); if (!more) { const nb = list.querySelector(".rz-more"); if (nb) scrollBy(0, nb.getBoundingClientRect().top - Math.min(y, innerHeight * .6)); } }); } };
   const go = hs => { open = hs.r; tab = hs.tab; draw(); const c = open && cardOf(open); if (c && c !== list.querySelector(".rcard")) requestAnimationFrame(() => { scrollBy(0, c.getBoundingClientRect().top - edge()[0]); }); };
   if (window.__rlhc) removeEventListener("hashchange", window.__rlhc);
   window.__rlhc = () => { const hs = fromHash(); if (hs && !(hs.r === open && hs.tab === tab)) go(hs); }; addEventListener("hashchange", window.__rlhc);
