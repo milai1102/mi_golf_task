@@ -9,6 +9,7 @@ twmap/twmap.css
 collect/collect.css
 caddie/picker.css
 style_tail.css
+shell.css
 page_body.html
 core.js
 ask.js

@@ -30,8 +30,11 @@ const AV = (() => {
   /* 頁首的「範例」小鍵（版號鍵旁邊，只在開著時有，不佔版面）：點了開小面板，說明正在看作者的資料＋「回到我的資料」 */
   const sheet = () => { const ex = extent(); ASK("正在看作者的資料", { sub: (ex ? ex + "\n" : "") + "你自己的資料都還在", ok: "回到我的資料", go: stop }); };
   const pill = () => { if (!on()) return; const t1 = document.getElementById("h1"); if (!t1 || t1.querySelector(".av-pill")) return; const b = h("button", "av-pill", t1, "範例"); b.type = "button"; b.title = "正在用作者的資料當範例"; b.addEventListener("click", sheet); };
+  /* 手機（使用者 2026-12-26：「範例」的按鍵目的是要切回來，很奇怪）：看範例＝進去看，頁籤收起來，右下角「返回」就回到自己的 */
+  const leave = () => { try { localStorage.removeItem(K); localStorage.removeItem(KD); } catch (e) {} try { sessionStorage.removeItem(KD); } catch (e) {} H = null; location.href = "index.html"; };
+  const back = () => { if (document.querySelector("body>.bksq")) return; const b = h("button", "bksq", document.body); b.type = "button"; h("b", "", b, "‹"); h("span", "", b, "返回"); b.setAttribute("aria-label", "返回，不看作者的資料"); b.addEventListener("click", leave); h("div", "bksq-pad", document.body); };
   /* 開關開著、可是暫存的檔不見了（例如只放在分頁裡、分頁關掉了）：在背景重新下載一次再重新整理，下載不了就關掉開關 */
   const heal = () => { if (on() && !raw()) load().then(() => location.reload(), () => { try { localStorage.removeItem(K); } catch (e) {} }); };
-  return { on, hist, meta, extent, start, stop, button, pill, heal, K, KD, LABEL, LABEL_ABOUT };
+  return { on, hist, meta, extent, start, stop, button, pill, back, leave, heal, K, KD, LABEL, LABEL_ABOUT };
 })();
 if (typeof window !== "undefined") window.AV = AV;

@@ -51,7 +51,7 @@ def main():
     RES_ON = {"index.html": "index.html", "data.html": "data.html", "courses.html": "courses.html"}
     if SWING_ON:                                                     # 揮桿頁手機、電腦都有（使用者 2026-12-08：只有之後開相機即時錄影的功能才限手機）
         pages.append(("swing.html", T0, [section_swing], None)); tabs.append(["swing.html", "影片"])   # 使用者 2026-12-16：裡面可以錄、選、看，叫「影片」
-    pages.append(("about.html", T0, [section_about], None)); tabs.append(["about.html", "關於"])   # 關於一律有：最下面是「資料與備份」（使用者 2026-12-16）；自我介紹那一塊才看 data/about.json
+    pages.append(("about.html", T0, [section_about], None)); tabs.append(["about.html", "設定"])   # 關於一律有：最下面是「資料與備份」（使用者 2026-12-16）；自我介紹那一塊才看 data/about.json
     pages.append(("howto.html", T0, [section_howto], "about.html"))   # 「使用說明」：從關於頁最上面進來，頁籤亮「關於」；文字在 src/report/howto.py
     pages.append(("bag.html", T0, [section_bag], "about.html"))   # 「我的球袋」（使用者 2026-12-20）：從關於頁進來，頁籤亮「關於」；桿弟、統計頁分組讀它設的距離和分類
     if not PLAN_ON:                                                  # 訓練計劃是原作者個人的內容（PLAN_* 常數）；新使用者預設不產生這一頁
