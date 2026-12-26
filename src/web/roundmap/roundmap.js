@@ -67,7 +67,7 @@ const RMAP = (() => {
   /* 球場檔在手機裡（桿弟用過、或這一場打開時先抓好了）就直接畫；2.5 秒還讀不到先寫記下來的，讀到了再換成圖 */
   const keyOf = r => { const C = courseOf(r); return C ? C.short : r.short; };
   const PASTN = 5;
-  /* 前幾場的開球（比這一場早、最近的 PASTN 場，有一號木開球的才算）：只給散布圖當淡淡的背景；球場檔一座一座讀，讀不到的那一場就不放 */
+  /* 前幾場的開球（比這一場早、最近的 PASTN 場，有一號木開球的才算）：只給散布圖那一條「前 5 場」的平均線（使用者 2026-12-26：每一球都畫成淡點太亂，一條線就好；前 10 場的平均和前 5 場中間值只差 3 碼，不另外畫）；球場檔一座一座讀，讀不到的那一場就不放 */
   const pastOf = async (r, all) => { const L = (all || []).filter(x => x.gps && x.date < r.date && x.cat !== "short" && x.gps.holes.some(q => q.shots[0] && q.shots[0][1] === "d")).sort((a, b) => a.date < b.date ? 1 : -1).slice(0, PASTN + 3), out = [];
     for (const x of L) { if (out.length >= PASTN) break; const model = await loadModel(keyOf(x)); if (!model) continue; let d = []; try { d = driveData(x, model).filter(okDist); } catch (e) {} if (d.length >= 5) out.push(d); }
     return out; };
@@ -85,7 +85,9 @@ const RMAP = (() => {
     if (off) { h("div", "", h("div", "rmsum", host), `一號木 ${d.length} 球・${fwTxt(d)}`); MSG(h("p", "note", host), "球場還沒下載，有網路時再打開就有圖"); return; }
     const W = Math.max(host.clientWidth, MIN_W), nar = W < 560, Hh = nar ? 380 : 440, top = 22, bot = 26, cx = W / 2, ty = Hh - bot;
     const med = d.map(p => p.fwd).sort((x, y) => x - y)[Math.floor((d.length - 1) / 2)], maxF = Math.max(...d.map(p => p.fwd)), maxL = Math.max(20, ...d.map(p => Math.abs(p.lat)));
-    const minF = Math.min(...d.map(p => p.fwd)), lo = Math.max(0, Math.floor((minF - 12) / 50) * 50), R = Math.max(lo + 100, Math.ceil((maxF + 10) / 50) * 50); let sc = (ty - top) / (R - lo); sc = Math.min(sc, (W / 2 - 18) / maxL);
+    /* 前幾場的平均：刻度要包住這條線（這一場特別遠或特別近的時候） */
+    const P = past ? [].concat(...past) : [], pavg = P.length ? Math.round(P.reduce((a, p) => a + p.fwd, 0) / P.length) : null;
+    const minF = Math.min(...d.map(p => p.fwd), ...(pavg ? [pavg] : [])), lo = Math.max(0, Math.floor((minF - 12) / 50) * 50), R = Math.max(lo + 100, Math.ceil((Math.max(maxF, pavg || 0) + 10) / 50) * 50); let sc = (ty - top) / (R - lo); sc = Math.min(sc, (W / 2 - 18) / maxL);
     const cyT = ty + lo * sc, far = d.filter(okDist).sort((a, b) => b.fwd - a.fwd), use = far.length ? far : d, avg = Math.round(use.reduce((a, p) => a + p.fwd, 0) / use.length);
     /* 平均、最遠、最近只算量得到距離的球：罰桿那一球沒有距離（OB 重打會變成 10 碼），偏得比往前還多的是球場檔的路線對不上（使用者 2026-12-26：除了平均，再加最遠和最近） */
     const best = far.length >= 3 ? far[0] : null, worst = best ? far[far.length - 1] : null, yd = p => Math.round(p.fwd);
@@ -99,9 +101,7 @@ const RMAP = (() => {
       el("path", Object.assign({ d: `M${x1},${y1} A${rad},${rad} 0 0 1 ${x2},${y1}`, fill: "none" }, dash ? { stroke: "var(--ink2)", "stroke-width": 1.4, "stroke-dasharray": "5 4", "stroke-opacity": 0.75 } : { stroke: "var(--grid)", "stroke-width": 1.5 }), g0); return { x1, x2, y1 }; };
     const boxes = [];
     for (let v = Math.ceil(lo / 50) * 50; v <= R; v += 50) { const q = arc(v, false); if (v > lo) { el("text", { x: q.x2 - 2, y: q.y1 - 4, "text-anchor": "end", class: "tick" }, svg, v + " 碼"); boxes.push([q.x2 - 44, q.y1 - 16, q.x2, q.y1 - 2]); } }
-    if (past) { const P = [].concat(...past), pavg = Math.round(P.reduce((a, p) => a + p.fwd, 0) / P.length);
-      P.forEach(p => { const x = cx + p.lat * sc, y = cyT - p.fwd * sc; if (y > ty - 4 || y < top || x < 6 || x > W - 6) return; el("circle", { cx: x, cy: y, r: 5, class: "rmpast", fill: "var(--ink2)", "fill-opacity": 0.18 }, g0); });
-      const q = arc(pavg, false), s = `前 ${past.length} 場 ${pavg}`, ra = avg * sc, ay = cyT - Math.cos(Math.min(Math.PI / 2.4, Math.asin(Math.min(1, (W / 2 - 6) / ra)))) * ra, ty0 = pavg > avg ? Math.min(q.y1 - 4, ay - 20) : Math.max(q.y1 + 13, ay + 13); g0.lastChild.setAttribute("stroke", "var(--ink2)"); g0.lastChild.setAttribute("stroke-opacity", 0.45);
+    if (pavg) { const q = arc(pavg, false), s = `前 ${past.length} 場 ${pavg}`, ra = avg * sc, ay = cyT - Math.cos(Math.min(Math.PI / 2.4, Math.asin(Math.min(1, (W / 2 - 6) / ra)))) * ra, ty0 = pavg > avg ? Math.min(q.y1 - 4, ay - 20) : Math.max(q.y1 + 13, ay + 13); g0.lastChild.setAttribute("stroke", "var(--ink2)"); g0.lastChild.setAttribute("stroke-opacity", 0.45);
       el("text", { x: q.x1 + 2, y: ty0, "text-anchor": "start", class: "tick rmpavg", stroke: "var(--surface)", "stroke-width": 3, "paint-order": "stroke" }, svg, s); boxes.push([q.x1, ty0 - 12, q.x1 + 80, ty0 + 3]); }
     const qa = arc(avg, true); el("text", { x: qa.x1 + 2, y: qa.y1 - 4, "text-anchor": "start", class: "tick", "font-weight": 700, fill: "var(--ink2)", stroke: "var(--surface)", "stroke-width": 3, "paint-order": "stroke" }, svg, "平均 " + avg); boxes.push([qa.x1, qa.y1 - 16, qa.x1 + 62, qa.y1 - 2]);
     el("line", { x1: cx, x2: cx, y1: ty, y2: top - 8, stroke: "var(--ink)", "stroke-dasharray": "4 4", "stroke-opacity": 0.6 }, svg);
