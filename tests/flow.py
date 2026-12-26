@@ -106,7 +106,7 @@ async def main():
         ctx, pg, errs = await ctx_pg(b)
         await pg.goto(BASE + "index.html"); await pg.evaluate("()=>localStorage.clear()"); await pg.reload(); await pg.wait_for_selector(".lfirst button.go"); await pg.click(".lfirst button.go"); await pg.wait_for_selector('#rounds .rlist .rcard', timeout=20000); await pg.wait_for_timeout(500)
         await pg.goto(BASE + "caddie.html"); await pg.wait_for_selector(".cad-home"); await pg.wait_for_timeout(1500)
-        ks = await pg.evaluate("()=>[...document.querySelectorAll('.cad-home .chc')].map(e=>e.dataset.k)"); check("(b) 看作者資料（範例）時四顆大鍵沒有「補登成績」", ks == ["live", "view"], ks); await pg.click(".cad-home .ch-view"); await pg.wait_for_timeout(500)
+        ks = await pg.evaluate("()=>[...document.querySelectorAll('.cad-home .chc')].map(e=>e.dataset.k)"); check("(b) 看作者資料（範例）時四顆大鍵沒有「補登成績」", ks == ["live", "view"], ks); await cadlib.at_home(pg); await pg.click(".cad-home .ch-view"); await pg.wait_for_timeout(500)
         check("(b) 看作者資料（範例）時選球場沒有補記", await pg.locator(".md-addp").count() == 0 and await pg.locator(".cad-sheet .cpk").count() == 1)
         await pg.goto(BASE + "index.html"); await pg.wait_for_selector('#rounds .rlist .rcard', timeout=20000); await pg.wait_for_timeout(500)
         # (d) 第 11 場起縮成一行；場次頁保留「場次｜統計｜球場」，位置和列表一樣，點「場次」回列表
