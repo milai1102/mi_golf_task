@@ -9,4 +9,7 @@ const NOTE = new Function("ST", "localStorage", S + "\nreturn NOTE;")(ST, localS
 ].forEach(([t, c, n]) => { const r = NOTE.parse(t); eq(t || "（空的）", [r.club, r.cnt], [c, n]); });
 eq("一行：點的球桿、次數寫在前面", NOTE.line({ club: "3W", cnt: 2, txt: "大右曲" }), "3W・2 次 大右曲"); eq("一行：描述裡講過的不重複", NOTE.line({ club: "3W", cnt: 2, txt: "三號木桿兩次大右曲" }), "三號木桿兩次大右曲"); eq("一行：只點球桿", NOTE.line({ club: "7i", txt: "" }), "7i"); eq("一行：改過次數就寫改過的", NOTE.line({ club: "A", cnt: 4, txt: "A桿五次" }), "4 次 A桿五次");
 eq("可以點的字：名字、球路，不要球桿、次數、碼數", NOTE.piece("小明 三號木桿兩次大概160碼 大右曲"), ["小明", "大右曲"]); NOTE.learn("小明 大右曲"); NOTE.learn("阿華 7鐵兩次"); eq("最近用的在前面", NOTE.words(), ["阿華", "小明", "大右曲"]);
+/* 從桿弟錄的：第一行「南寶 B 第 5 洞・開球區」先寫好（使用者 2026-12-26） */ const LC = "南寶 A 第 5 洞・開球區", sp = (n, v, l, w) => eq("第一行 " + n, NOTE.split(v, l), w);
+sp("沒動，下一行接著寫", LC + "\n三號木桿兩次", LC, { loc: LC, txt: "\n三號木桿兩次" }); sp("寫在同一行", LC + " 大右曲", LC, { loc: LC, txt: " 大右曲" }); sp("改了洞號", "南寶 A 第 6 洞・開球區\n大右曲", LC, { loc: "南寶 A 第 6 洞・開球區", txt: "\n大右曲" }); sp("刪掉開球區", "南寶 A 第 5 洞\n大右曲", LC, { loc: "南寶 A 第 5 洞", txt: "\n大右曲" });
+sp("整個刪掉", "7 鐵兩次", LC, { loc: null, txt: "7 鐵兩次" }); sp("全空", "", LC, { loc: null, txt: "" }); sp("不是從桿弟錄的，寫什麼都不動", "第 3 洞 大右曲", null, { loc: null, txt: "第 3 洞 大右曲" }); sp("剩幾碼", "揮皇 第 12 洞・剩 90 碼\n", "揮皇 第 12 洞・剩 135 碼", { loc: "揮皇 第 12 洞・剩 90 碼", txt: "\n" });
 console.log(bad ? `失敗 ${bad}` : "全部通過"); process.exit(bad ? 1 : 0);
