@@ -173,4 +173,4 @@ html body .cad-pst>.cad-add{cursor:pointer;touch-action:manipulation}html body .
 html body .cad-foot>.cad-pst{height:70px;grid-template-columns:1fr 1fr 70px}html body .cad-foot>.cad-pst.one{grid-template-columns:1fr 70px}html body .cad-pst>.cad-add,.cad-pst>.cad-tot{height:70px;border-radius:14px;gap:2px}html body .cad-pst>.cad-add b{font-size:23px}html body .cad-pst>.cad-add span{font-size:18px}.cad-tot b{font-size:38px}.cad-tot small{font-size:16px}
 .has-back .cad-map.noscd:not(.lv) .hud.br{bottom:82px}}
 /* 桿弟首頁三張卡和成績、影片同一套：上場＝深綠主卡，規劃、補登＝灰藍，沒有框線（使用者 2026-12-26 晚上：整體要一個設計） */
-.cad-home .chc{border:0;border-radius:22px;background:linear-gradient(155deg,#3b434e 0%,#2a3039 55%,#21262e 100%);color:#fff}.cad-home .chc.go{border-radius:26px;background:linear-gradient(150deg,#1b8a46 0%,#0e5f2f 58%,#0a4a25 100%)}.cad-home .chc-w{border-radius:26px;background:none}
+.cad-home .chc{border:0;border-radius:22px;background:var(--c2-bg);color:var(--c2-ink);box-shadow:var(--c2-sh)}.cad-home .chc.go{border-radius:26px;color:#fff;box-shadow:none;background:linear-gradient(150deg,#1b8a46 0%,#0e5f2f 58%,#0a4a25 100%)}.cad-home .chc-w{border-radius:26px;background:none}

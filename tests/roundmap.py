@@ -25,7 +25,7 @@ async def main():
         await pg.locator(".lfirst button.go").click(); await pg.wait_for_url("**/index.html", timeout=15000); await pg.wait_for_timeout(1500)
         for short, date in ROUNDS:
             key = f"{date}|{short}"; tag = f"{short}{date[5:]}"
-            if await pg.locator(".rz-more[aria-expanded=false]").count(): await pg.locator(".rz-more").click(); await pg.wait_for_timeout(300)
+            await pg.evaluate("()=>{let m;while(m=document.querySelector('.rz-mth[aria-expanded=false]'))m.click()}"); await pg.wait_for_timeout(300)
             card = pg.locator(".rcard").filter(has_text=short)
             n = await card.count(); idx = 0
             for i in range(n):
