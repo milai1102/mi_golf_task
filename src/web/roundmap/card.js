@@ -24,12 +24,14 @@ const RCARD = (() => {
 
   /* ---- 大卡片的上半部（top 整塊可以點） ---- */
   const top = (c, short, tag) => { const t = h("div", "rz-top", c); where(t, short); const nm = h("div", "rz-nm", t); h("span", "rname", nm, short); if (tag) h("small", "rarea", nm, tag); return t; };
+  /* 兩個九洞的名字：短的（A、OUT、青山）寫在綠色那一塊、和自己的桿數放在一起（「青山 49」），下面的計分卡就不再寫；OUT、IN 照順序打的寫「前、後」；兩個同名、名字長的（帕瑪 OUT）才寫在計分卡每一列上面（使用者 2026-12-26 晚上：寫在最前面，中文兩個字的怎麼辦） */
+  const topNm = (r, N) => { const n = N.map(o => o.name); return r.n === 18 && n.length === 2 && n[0] !== n[1] && n.join() !== "OUT,IN" && n.every(x => /^[A-Z]{1,3}$|^[\u4e00-\u9fff]{1,2}$/.test(x)) ? n : null; };
   const hero = (r, open) => { const N = nines(r), c = h("div", "rcard rz-hero" + (open ? " on" : "")), t = top(c, r.short, tagOf(r)); h("div", "rz-dt rdate", t, dLong(r.date));
     const w = h("div", "rz-rw", t); num("rz-big rtt" + (r.strokes > 99 ? " w" : ""), w, r.strokes); const f = h("div", "rz-f9", w);
-    if (r.n === 18 && N.length === 2) ["前", "後"].forEach((x, i) => { const s = h("span", "", f, x); num("", s, N[i].sum); }); else { h("span", "", f, "打了"); const s = h("span", "", f); num("z", s, r.n); s.append("洞"); }
+    if (r.n === 18 && N.length === 2) (topNm(r, N) || ["前", "後"]).forEach((x, i) => { const s = h("span", "", f, x); num("", s, N[i].sum); }); else { h("span", "", f, "打了"); const s = h("span", "", f); num("z", s, r.n); s.append("洞"); }
     return { el: c, top: t }; };
   /* 計分卡：一列九格，上面小字標準桿、下面的點是推桿；混區、超過兩個九洞、從第 10 洞開打時，那一列上面寫是哪一區 */
-  const score = (c, r) => { const w = h("div", "rz-wp", c), N = nines(r), lab = N.map(o => o.name).join() !== "OUT,IN" && !(N.length === 1 && N[0].name === "OUT");
+  const score = (c, r) => { const w = h("div", "rz-wp", c), N = nines(r), lab = !topNm(r, N) && N.map(o => o.name).join() !== "OUT,IN" && !(N.length === 1 && N[0].name === "OUT");
     N.forEach(o => { if (lab) h("div", "rz-lb", w, o.name); const sc = h("div", "rz-sc", w), end = Math.max(...o.cells.map((q, k) => q >= 0 ? k : -1));
       o.cells.forEach((q, k) => { if (q >= 0) { const x = r.holes[q]; SCM.cell(sc, x[1], x[6], x[4]); } else { const e = h("div", "c", sc); if (k < end) { h("u", "", e, " "); h("span", "m na", e, "–"); } } }); }); return w; };
   /* 其他場：和綠色大卡同一家的小卡片（使用者 2026-12-26 晚上在手機上看：只有綠色大卡舒服，其他都不行） */
