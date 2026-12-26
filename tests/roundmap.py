@@ -22,14 +22,14 @@ async def main():
         b = await p.chromium.launch(); ctx = await b.new_context(viewport={"width": W, "height": 900}, device_scale_factor=2, color_scheme=SCH)
         pg = await ctx.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
         await pg.goto(URL + "index.html"); await pg.evaluate("t=>{localStorage.clear();localStorage.setItem('mi-theme',t)}", SCH); await pg.reload(); await pg.wait_for_timeout(600)
-        await pg.locator(".lfirst .lfc button.go").click(); await pg.wait_for_url("**/index.html", timeout=15000); await pg.wait_for_timeout(1500)
+        await pg.locator(".lfirst button.go").click(); await pg.wait_for_url("**/index.html", timeout=15000); await pg.wait_for_timeout(1500)
         for short, date in ROUNDS:
             key = f"{date}|{short}"; tag = f"{short}{date[5:]}"
-            card = pg.locator(".rcard", has_text=date[5:].replace("-", "/")) if False else pg.locator(".rcard").filter(has_text=short)
+            card = pg.locator(".rcard").filter(has_text=short)
             n = await card.count(); idx = 0
             for i in range(n):
                 t = await card.nth(i).inner_text()
-                if (date[5:].replace("-", "/") in t or date in t): idx = i; break
+                if f"{int(date[5:7])}/{int(date[8:])}" in t or f"{int(date[5:7])} 月 {int(date[8:])} 日" in t: idx = i; break
             await card.nth(idx).scroll_into_view_if_needed(); await card.nth(idx).click(); await pg.wait_for_timeout(600)
             await pg.locator('.rseg button:has-text("開球")').first.click(); await pg.wait_for_timeout(2200)
             await pg.evaluate("()=>document.querySelector('.rseg').scrollIntoView()"); await pg.wait_for_timeout(300)

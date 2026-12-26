@@ -83,7 +83,7 @@ const RMAP = (() => {
     if (!d.length) { h("p", "note", host, "這一場沒有一號木開球紀錄"); return; }
     /* 沒有球場檔就不知道路線往哪裡彎，左右偏幾碼是錯的（狗腿洞差到 40 碼）：不畫圖，只寫記下來的 */
     if (off) { h("div", "", h("div", "rmsum", host), `一號木 ${d.length} 球・${fwTxt(d)}`); MSG(h("p", "note", host), "球場還沒下載，有網路時再打開就有圖"); return; }
-    const W = Math.max(host.clientWidth, MIN_W), nar = W < 560, Hh = nar ? 380 : 440, top = 22, bot = 26, cx = W / 2, ty = Hh - bot;
+    const W = Math.max(host.clientWidth, MIN_W), nar = W < 560, Hh = nar ? 420 : 440, top = 24, bot = 30, cx = W / 2, ty = Hh - bot;
     const med = d.map(p => p.fwd).sort((x, y) => x - y)[Math.floor((d.length - 1) / 2)], maxF = Math.max(...d.map(p => p.fwd)), maxL = Math.max(20, ...d.map(p => Math.abs(p.lat)));
     /* 前幾場的平均：刻度要包住這條線（這一場特別遠或特別近的時候） */
     const P = past ? [].concat(...past) : [], pavg = P.length ? Math.round(P.reduce((a, p) => a + p.fwd, 0) / P.length) : null;
@@ -93,36 +93,39 @@ const RMAP = (() => {
     const best = far.length >= 3 ? far[0] : null, worst = best ? far[far.length - 1] : null, yd = p => Math.round(p.fwd);
     d.forEach(p => { p.odd = p.kind === "pen" || (d.length >= 3 && p.fwd < 0.7 * med) || Math.abs(p.lat) >= 35; p.x = cx + p.lat * sc; p.y = cyT - p.fwd * sc;
       p.why = !p.odd ? "" : p.kind === "pen" ? (/OB/i.test(p.hz) ? "OB" : /水|Water/i.test(p.hz) ? "下水" : "罰桿") : Math.abs(p.lat) >= 35 ? (p.lat < 0 ? "偏左 " : "偏右 ") + Math.round(Math.abs(p.lat)) + " 碼" : "只打 " + Math.round(p.fwd) + " 碼"; p.tag = p === best ? "最遠 " + yd(p) : p === worst ? "最近 " + yd(p) : ""; p.lab = p.tag && /^只打/.test(p.why) ? p.tag : [p.tag, p.why].filter(Boolean).join("・"); });
-    const rr = 10; for (let it = 0; it < 14; it++) for (let i = 0; i < d.length; i++) for (let j = i + 1; j < d.length; j++) { const dx = d[j].x - d[i].x, dy = d[j].y - d[i].y, L = Math.hypot(dx, dy); if (L < 2 * rr - 0.5) { const m = (2 * rr - L) / 2, ux = L ? dx / L : 1, uy = L ? dy / L : 0; d[i].x -= ux * m; d[i].y -= uy * m; d[j].x += ux * m; d[j].y += uy * m; } }
+    const rr = 12; for (let it = 0; it < 14; it++) for (let i = 0; i < d.length; i++) for (let j = i + 1; j < d.length; j++) { const dx = d[j].x - d[i].x, dy = d[j].y - d[i].y, L = Math.hypot(dx, dy); if (L < 2 * rr - 0.5) { const m = (2 * rr - L) / 2, ux = L ? dx / L : 1, uy = L ? dy / L : 0; d[i].x -= ux * m; d[i].y -= uy * m; d[j].x += ux * m; d[j].y += uy * m; } }
     const svg = el("svg", { viewBox: `0 0 ${W} ${Hh}`, role: "img", "aria-label": "一號木開球散布圖" }, host), cid = "rmclip" + Math.round(Math.random() * 1e6);
     el("clipPath", { id: cid }, el("defs", {}, svg)).appendChild(el("rect", { x: 0, y: top - 14, width: W, height: ty + 6 - (top - 14) }, null));
     const g0 = el("g", { "clip-path": `url(#${cid})` }, svg);
     const arc = (v, dash) => { const rad = v * sc, a = Math.min(Math.PI / 2.4, Math.asin(Math.min(1, (W / 2 - 6) / rad))), x1 = cx - Math.sin(a) * rad, x2 = cx + Math.sin(a) * rad, y1 = cyT - Math.cos(a) * rad;
       el("path", Object.assign({ d: `M${x1},${y1} A${rad},${rad} 0 0 1 ${x2},${y1}`, fill: "none" }, dash ? { stroke: "var(--ink2)", "stroke-width": 1.4, "stroke-dasharray": "5 4", "stroke-opacity": 0.75 } : { stroke: "var(--grid)", "stroke-width": 1.5 }), g0); return { x1, x2, y1 }; };
     const boxes = [];
-    for (let v = Math.ceil(lo / 50) * 50; v <= R; v += 50) { const q = arc(v, false); if (v > lo) { el("text", { x: q.x2 - 2, y: q.y1 - 4, "text-anchor": "end", class: "tick" }, svg, v + " 碼"); boxes.push([q.x2 - 44, q.y1 - 16, q.x2, q.y1 - 2]); } }
-    if (pavg) { const q = arc(pavg, false), s = `前 ${past.length} 場 ${pavg}`, ra = avg * sc, ay = cyT - Math.cos(Math.min(Math.PI / 2.4, Math.asin(Math.min(1, (W / 2 - 6) / ra)))) * ra, ty0 = pavg > avg ? Math.min(q.y1 - 4, ay - 20) : Math.max(q.y1 + 13, ay + 13); g0.lastChild.setAttribute("stroke", "var(--ink2)"); g0.lastChild.setAttribute("stroke-opacity", 0.45);
-      el("text", { x: q.x1 + 2, y: ty0, "text-anchor": "start", class: "tick rmpavg", stroke: "var(--surface)", "stroke-width": 3, "paint-order": "stroke" }, svg, s); boxes.push([q.x1, ty0 - 12, q.x1 + 80, ty0 + 3]); }
-    const qa = arc(avg, true); el("text", { x: qa.x1 + 2, y: qa.y1 - 4, "text-anchor": "start", class: "tick", "font-weight": 700, fill: "var(--ink2)", stroke: "var(--surface)", "stroke-width": 3, "paint-order": "stroke" }, svg, "平均 " + avg); boxes.push([qa.x1, qa.y1 - 16, qa.x1 + 62, qa.y1 - 2]);
+    for (let v = Math.ceil(lo / 50) * 50; v <= R; v += 50) { const q = arc(v, false); if (v > lo) { el("text", { x: q.x2 - 2, y: q.y1 - 4, "text-anchor": "end", class: "tick" }, svg, v + " 碼"); boxes.push([q.x2 - 56, q.y1 - 20, q.x2, q.y1]); } }
+    /* 兩條平均線的字寫在弧的左端；那裡有球就一起往下挪一點，再不行換到右端 */
+    const hitA = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1], balls = d.map(p => [p.x - rr - 7, p.y - rr - 7, p.x + rr + 7, p.y + rr + 7]), qa = arc(avg, true), AL = [["平均 " + avg, qa, qa.y1 - 4, 80, { "font-weight": 700, fill: "var(--ink2)" }, "tick"]];
+    if (pavg) { const q = arc(pavg, false); g0.lastChild.setAttribute("stroke", "var(--ink2)"); g0.lastChild.setAttribute("stroke-opacity", 0.45); AL.push([`前 ${past.length} 場 ${pavg}`, q, pavg > avg ? Math.min(q.y1 - 4, qa.y1 - 25) : Math.max(q.y1 + 17, qa.y1 + 17), 104, {}, "tick rmpavg"]); }
+    const boxA = (rt, dy) => AL.map(([, q, y, w]) => rt ? [q.x2 - w, y + dy - 16, q.x2, y + dy + 4] : [q.x1, y + dy - 16, q.x1 + w, y + dy + 4]), at = [[0, 0], [0, 12], [0, 24], [0, 36], [0, 48], [1, 0], [1, 24], [1, 48]].find(([rt, dy]) => !boxA(rt, dy).some(b => balls.concat(boxes).some(o => hitA(b, o)))) || [0, 0];
+    boxA(at[0], at[1]).forEach((b, k) => { const [s, q, y, , o, cl] = AL[k]; el("text", Object.assign({ x: at[0] ? q.x2 - 2 : q.x1 + 2, y: y + at[1], "text-anchor": at[0] ? "end" : "start", class: cl, stroke: "var(--surface)", "stroke-width": 3, "paint-order": "stroke" }, o), svg, s); boxes.push(b); });
     el("line", { x1: cx, x2: cx, y1: ty, y2: top - 8, stroke: "var(--ink)", "stroke-dasharray": "4 4", "stroke-opacity": 0.6 }, svg);
-    if (lo === 0) { el("circle", { cx, cy: ty, r: 5, fill: "var(--ink)" }, svg); el("text", { x: cx, y: ty + 19, "text-anchor": "middle", class: "tick" }, svg, "發球台"); } else el("text", { x: cx, y: ty + 19, "text-anchor": "middle", class: "tick" }, svg, `發球台 ↓${lo} 碼`);
+    if (lo === 0) { el("circle", { cx, cy: ty, r: 5, fill: "var(--ink)" }, svg); el("text", { x: cx, y: ty + 23, "text-anchor": "middle", class: "tick" }, svg, "發球台"); } else el("text", { x: cx, y: ty + 23, "text-anchor": "middle", class: "tick" }, svg, `發球台 ↓${lo} 碼`);
     d.forEach(p => boxes.push([p.x - rr - 6, p.y - rr - 6, p.x + rr + 6, p.y + rr + 6]));
-    const tw = s => { let w = 0; for (const c of s) w += c.charCodeAt(0) > 255 ? 12 : 6.8; return w + 2; }, hit = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
-    const lbl = []; d.filter(p => p.lab).sort((a, b) => b.fwd - a.fwd).forEach(p => { const w = tw(p.lab), hh = 14; let pick = null;
-      for (const rad of [rr + 9, rr + 24, rr + 40, rr + 58]) { for (const ang of [0, 180, -90, 90, -45, 45, 225, 135, -20, 200, 20, 160]) { const a = ang * Math.PI / 180, ax = p.x + Math.cos(a) * rad, ay = p.y + Math.sin(a) * rad, bx = Math.cos(a) >= 0.3 ? [ax, ax + w] : Math.cos(a) <= -0.3 ? [ax - w, ax] : [ax - w / 2, ax + w / 2], bb = [bx[0], ay - hh / 2, bx[1], ay + hh / 2];
-          if (bb[0] < 2 || bb[2] > W - 2 || bb[1] < 18 || bb[3] > ty + 4) continue; if (boxes.some(q => hit(bb, q))) continue; pick = { bb, rad, bx, ay }; break; } if (pick) break; }
-      if (!pick) pick = { bb: [p.x + rr + 6, p.y - 7, p.x + rr + 6 + w, p.y + 7], rad: 0, bx: [p.x + rr + 6, p.x + rr + 6 + w], ay: p.y };
+    const tw = s => { let w = 0; for (const c of s) w += c.charCodeAt(0) > 255 ? 16 : 9.2; return w + 2; }, hit = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
+    /* 先找完全沒擋到的位置；沒有就容許蓋到弧上的碼數（字有底色的描邊），再沒有才放在旁邊、不超出圖 */
+    const nTick = boxes.length - d.length, lbl = []; d.filter(p => p.lab).sort((a, b) => b.fwd - a.fwd).forEach(p => { const w = tw(p.lab), hh = 19; let pick = null;
+      for (const free of [boxes, boxes.slice(nTick)]) { for (const rad of [rr + 9, rr + 24, rr + 40, rr + 58]) { for (const ang of [0, 180, -90, 90, -45, 45, 225, 135, -20, 200, 20, 160]) { const a = ang * Math.PI / 180, ax = p.x + Math.cos(a) * rad, ay = p.y + Math.sin(a) * rad, bx = Math.cos(a) >= 0.3 ? [ax, ax + w] : Math.cos(a) <= -0.3 ? [ax - w, ax] : [ax - w / 2, ax + w / 2], bb = [bx[0], ay - hh / 2, bx[1], ay + hh / 2];
+          if (bb[0] < 2 || bb[2] > W - 2 || bb[1] < 18 || bb[3] > ty + 4) continue; if (free.some(q => hit(bb, q))) continue; pick = { bb, rad, bx, ay }; break; } if (pick) break; } if (pick) break; }
+      if (!pick) { const x0 = p.x + rr + 6 + w > W - 2 ? p.x - rr - 6 - w : p.x + rr + 6; pick = { bb: [x0, p.y - 9, x0 + w, p.y + 9], rad: 0, bx: [x0, x0 + w], ay: p.y }; }
       boxes.push(pick.bb); lbl.push([p, pick, w]); });
     d.slice().sort((a, b) => (a.odd ? 1 : 0) - (b.odd ? 1 : 0)).forEach(p => { const g = el("g", { "data-hole": p.n, "data-odd": p.odd ? 1 : 0, "data-kind": p.kind }, svg);
       if (p.odd) el("circle", { cx: p.x, cy: p.y, r: rr + 6, fill: "none", stroke: "var(--down)", "stroke-width": 2.2 }, g);
       el("circle", { cx: p.x, cy: p.y, r: rr, fill: COL[p.kind], stroke: "var(--surface)", "stroke-width": 2 }, g);
-      el("text", { x: p.x, y: p.y + 3.6, "text-anchor": "middle", "font-size": 10.5, "font-weight": 800, fill: "#fff" }, g, String(p.n)); });
+      el("text", { x: p.x, y: p.y + 4.7, "text-anchor": "middle", "font-size": 13, "font-weight": 800, fill: "#fff" }, g, String(p.n)); });
     lbl.forEach(([p, k, w]) => { const lft = k.bx[0] < p.x - 4 && k.bx[1] <= p.x + 2, mid = k.bx[0] < p.x && k.bx[1] > p.x, tx = mid ? (k.bx[0] + k.bx[1]) / 2 : lft ? k.bx[1] : k.bx[0];
       if (k.rad > rr + 30) { const ex = mid ? tx : lft ? k.bx[1] + 2 : k.bx[0] - 2; el("line", { x1: p.x, y1: p.y, x2: ex, y2: k.ay, stroke: p.odd ? "var(--down)" : "var(--ink2)", "stroke-width": 1, "stroke-opacity": 0.7 }, svg); }
-      el("text", { x: tx, y: k.ay + 4, "text-anchor": mid ? "middle" : lft ? "end" : "start", "font-size": 12, "font-weight": 800, fill: p.odd ? "var(--down)" : "var(--ink)", stroke: "var(--surface)", "stroke-width": 3, "paint-order": "stroke", [p.odd ? "data-why" : "data-tag"]: p.n, class: p.odd ? "rmwhy" : "rmtag" }, svg, p.lab); });
+      el("text", { x: tx, y: k.ay + 5.5, "text-anchor": mid ? "middle" : lft ? "end" : "start", "font-size": 16, "font-weight": 800, fill: p.odd ? "var(--down)" : "var(--ink)", stroke: "var(--surface)", "stroke-width": 3, "paint-order": "stroke", [p.odd ? "data-why" : "data-tag"]: p.n, class: p.odd ? "rmwhy" : "rmtag" }, svg, p.lab); });
     const odd = d.filter(p => p.odd).sort((a, b) => a.n - b.n), sm = h("div", "rmsum", host);
-    h("div", "", sm, `一號木 ${d.length} 球・平均 ${avg} 碼・${fwTxt(d)}`);
-    if (odd.length) h("div", "rmbad", sm, "要檢討：" + odd.map(p => `第 ${p.n} 洞 ${p.why}`).join("、"));
+    { const o = h("div", "", sm); [`一號木 ${d.length} 球・`, `平均 ${avg} 碼・`, fwTxt(d)].forEach(t => h("span", "", o, t)); }
+    if (odd.length) { const o = h("div", "rmbad", sm, "要檢討："); odd.forEach((p, i) => h("span", "", o, `第 ${p.n} 洞 ${p.why}` + (i < odd.length - 1 ? "、" : ""))); }
   };
   return { drive: drivePanel, driveData, along, onFairway, warm };
 })();

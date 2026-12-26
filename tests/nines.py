@@ -103,14 +103,17 @@ async def scores(pg, n, on=2, putts=2):
     for i in range(n):
         if i: await nxt(pg)
         await score(pg, on, putts, 3)
+async def card_txt(pg, S):
+    """成績頁這座球場的那一張：打過的先點開（計分卡、哪一區在展開的大卡片裡），回傳整張的字"""
+    return await pg.evaluate("""s=>{const e=[...document.querySelectorAll('.td-card, .rcard')].find(e=>e.innerText.includes(s)&&e.innerText.length<600);if(!e)return '';if(e.matches('.td-card'))return e.innerText;if(!e.matches('.on'))(e.querySelector('.rz-top')||e).click();return document.querySelector('.rcard.on').innerText}""", S)
 async def round_of(pg, day, S):
     await pg.goto(BASE + "index.html"); await wait(pg, 2500)
     R = await pg.evaluate("k=>{const A=JSON.parse(localStorage.getItem('mi-caddie-rounds')||'{}');const r=A[k];return r?{holes:Object.keys(r.holes),r}:null}", f"{day}|{S}")
-    card = await pg.evaluate("s=>[...document.querySelectorAll('.td-card, .rcard')].filter(e=>e.innerText&&e.innerText.includes(s)&&e.innerText.length<600).map(e=>e.innerText)[0]||''", S)
+    card = await card_txt(pg, S)
     return R, card
 async def next_day(pg, S):   # 隔天打開成績：今天的卡片收進打過的（把存的今天改成昨天來看，看完還原）；回傳完整計分卡的字
     await pg.evaluate("([a,b])=>{const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);o[k]=localStorage[k]}sessionStorage.setItem('__ls',JSON.stringify(o));Object.keys(o).forEach(k=>localStorage.setItem(k,o[k].split(a).join(b)));localStorage.removeItem('mi-caddie-rounds')}", [TODAY, Y1])
-    await pg.goto(BASE + "index.html"); await wait(pg, 2500); card = await pg.evaluate("s=>([...document.querySelectorAll('.rcard')].find(e=>e.innerText.includes(s))||{innerText:''}).innerText", S); n = await pg.locator(".td-card").count(); await shot_html(pg, "nextday_" + S)
+    await pg.goto(BASE + "index.html"); await wait(pg, 2500); card = await card_txt(pg, S); n = await pg.locator(".td-card").count(); await shot_html(pg, "nextday_" + S)
     await pg.evaluate("()=>{const o=JSON.parse(sessionStorage.getItem('__ls'));localStorage.clear();Object.keys(o).forEach(k=>localStorage.setItem(k,o[k]))}"); return card if not n else "還有今天的卡片"
 async def ask_slot(pg, i):   # 點右上角第 i 格的 ▾
     await pg.locator(".cad-seg button").nth(i).locator(".dd").click(); await wait(pg, 400)

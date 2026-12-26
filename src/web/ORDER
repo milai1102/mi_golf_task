@@ -10,6 +10,7 @@ collect/collect.css
 caddie/picker.css
 style_tail.css
 shell.css
+results.css
 page_body.html
 core.js
 ask.js
@@ -21,6 +22,7 @@ authorview.js
 local.js
 local_geo.js
 local_ui.js
+first/first.js
 charts.js
 twmap/twmap.js
 collect/collect.js
@@ -36,7 +38,7 @@ caddie/past.js
 caddie/sched.js caddie/today.js caddie/home.js caddie/quick.js
 caddie/terrain3.js
 roundlist.js
-roundmap/roundmap.js roundmap/review.js
+roundmap/roundmap.js roundmap/review.js roundmap/card.js
 plan.js
 backup.js
 bag/bag.js

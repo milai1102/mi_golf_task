@@ -1,5 +1,5 @@
 /* 把這台裝置上的資料（匯入的歷史＋桿弟記的場次，LOCAL.db()）算成各頁的圖，放進 REPORT.sections，boot.js 照常畫。
-   - 成績的四頁（REPORT.local）：網站本身沒有任何人的成績。一場都沒有時最上面一行「還沒有成績。先用作者的資料當範例，或用桿弟記第一場。」＋上下兩顆大鍵（使用者 2026-12-18：不放編出來的範例卡片）；
+   - 成績的四頁（REPORT.local）：網站本身沒有任何人的成績。一場都沒有時是三張圖卡「看範例｜記一場｜錄揮桿」（使用者 2026-12-26；2026-12-18：不放編出來的範例卡片）；
      資料不夠的圖不出現、不寫（使用者 2026-12-22：「放一堆那種東西在那裡，根本就沒有用」）；記了幾場、整頁一張都還畫不出來時，只有一句「再記 N 場就有統計」。
    - 看作者的高爾夫球資料（authorview.js）時，讀的是作者的檔，頁首有「範例」小鍵，場次最下面「用桿弟記你的第一場」。
    - 桿弟頁：有自己的紀錄（或正在看作者的高爾夫球資料）就把「依紀錄」的模型換成算出來的（LOCAL.caddieModel，和 Python 的 caddie_model 同一套）；沒有的人照舊只有「我設定的距離」。 */
@@ -45,10 +45,6 @@
   REPORT.sections = out;
 })();
 DRAW.need = (sec, host) => { const b = h("div", "lneed", host); MSG(h("b", "", b), sec.need ? `再記 ${sec.need} 場就有統計` : "這張圖畫不出來"); };
-/* 一場都沒有（也沒在看作者的高爾夫球資料）：一行說明＋上下兩顆大鍵，和影片頁入口的「開相機錄／選影片」同一種（圖示＋標題＋一行小字；使用者 2026-12-18：「看作者的高爾夫球資料」就是範例，第一次來的人要一眼看懂） */
-const LICO = { av: '<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>', cad: '<svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 21V3l11 4.5L6 12"/><path d="M3 21h8"/></svg>' };
-const lbig = (el, ico, title, sub) => { el.classList.add("lbig"); el.textContent = ""; const i = h("span", "lbico", el); i.innerHTML = ico; const t = h("span", "lbtx", el); h("b", "", t, title); if (sub) h("small", "", t, sub); return el; };
-DRAW.lempty = (sec, host) => { if (REPORT.page === "index.html" && typeof RSCHED !== "undefined") { const lv = typeof RTODAY !== "undefined" ? RTODAY.section(host) : []; RSCHED.section(host, null, lv); if (typeof RTODAY !== "undefined") RTODAY.bares().forEach(b => RTODAY.bareEl(host, b)); } const b = h("div", "lfirst l0", host); MSG(h("p", "", b), "還沒有成績。先用作者的資料當範例，或用桿弟記第一場。"); const col = h("div", "lfc", b);
-  if (typeof AV !== "undefined") { const n = REPORT.avn && REPORT.avn.n; lbig(AV.button(col, "go", REPORT.page), LICO.av, AV.LABEL, (n ? n + " 場" : "") + "真實紀錄"); }
-  const a = lbig(h("a", "go2", col), LICO.cad, "用桿弟記第一場", "成績會出現在這裡"); a.href = "caddie.html"; };
+/* 一場都沒有（也沒在看作者的高爾夫球資料）：三張圖卡（first/first.js，場次、統計兩頁）；場次頁上面照樣有進行中、即將上場 */
+DRAW.lempty = (sec, host) => { const root = h("div", "rz", host); if (REPORT.page === "index.html" && typeof RSCHED !== "undefined" && typeof RTODAY !== "undefined") { RSCHED.section(root, RTODAY.section(root)); const B = RTODAY.bares(); if (B.length) { const sh = h("div", "rz-sheet", root); B.forEach(b => RTODAY.bareEl(sh, b)); } } RFIRST.draw(root); };
 DRAW.lmine = (sec, host) => { const b = h("div", "lfirst lmine", host), row = h("div", "lfr", b), a = h("a", "go", row, "用桿弟記你的第一場 ›"); a.href = "caddie.html"; };

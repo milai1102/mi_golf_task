@@ -168,7 +168,9 @@ class Round:
         else: check("按下一洞：沒有多問", "成績還沒記" not in s["msg"], s, quiet=True)
         self.n += 1; self.li = self.lis[self.n]
     # ---- 離開桿弟再回來 ----
-    async def tab(self, href): await self.pg.locator(f'#ptabs a[href^="{href}"]').first.click(); await self.pg.wait_for_url(f"**/{href}*"); await self.wait(700)
+    async def tab(self, href):   # 地圖、相機、回看沒有頁籤（2026-12-26）：先到設定頁再點
+        if not await self.pg.locator("#ptabs").is_visible(): await self.pg.goto(BASE + "about.html"); await self.wait(500)
+        await self.pg.locator(f'#ptabs a[href^="{href}"]').first.click(); await self.pg.wait_for_url(f"**/{href}*"); await self.wait(700)
     async def back_tab(self): await self.tab("caddie.html"); await self.pg.wait_for_selector(".cad-add"); await self.wait(1300)
     async def swing(self): await self.tab("swing.html"); await self.wait(300); await self.verify("在影片頁", False); await self.back_tab()
     async def about(self): await self.tab("about.html"); await self.verify("在關於頁", False); await self.back_tab()
@@ -185,7 +187,7 @@ class Round:
         check(f"成績頁今天的卡片：進行中、{CS}、記了 {nh} 洞", "進行中" in t and CS in t and (f"記了 {nh} 洞" in t if nh else "還沒記" in t) and f"第 {self.holes[self.n]['h']} 洞" in t and await self.pg.locator(".td-card").count() == 1, t, quiet=True)
         await self.pg.locator(".td-card").first.click(); await self.pg.wait_for_url("**/caddie.html*"); await self.pg.wait_for_selector(".cad-add"); await self.wait(1500)
     async def old_round(self):   # 成績 → 舊的一場 → 桿弟 › → 看一洞 → 返回 → 今天的卡片
-        await self.tab("index.html"); await self.pg.locator(".rcard", has_text=self.OLD).first.click(); await self.wait(600); await self.pg.locator(".rcard.on .rcgo,.rgo").first.click(); await self.pg.wait_for_url("**/caddie.html*"); await self.wait(1800); s = await self.see()
+        await self.tab("index.html"); await self.pg.locator(".rcard", has_text=self.OLD).first.click(); await self.wait(600); await self.pg.locator(".rcard.on .rgo").first.click(); await self.pg.wait_for_url("**/caddie.html*"); await self.wait(1800); s = await self.see()
         check(f"看之前的 {self.OLD}：過去、只能看", s["mode"] == "過去" and s["course"].startswith(self.OLD) and s["add"] == "✎修改", s); await self.shot("old"); await self.pg.locator(".cad-nb.nx").first.click(); await self.wait(400); await self.verify("看過去的一場", False)
         await self.pg.locator(".bksq").first.click(); await self.pg.wait_for_url("**/index.html*"); await self.wait(1000); await self.card()
     async def other_plan(self):   # 上場中去看別座的規劃、在那裡拖一次落點、按確認，再回上場
@@ -230,7 +232,7 @@ class Round:
         WHERE = "到球場"; await pg.goto(BASE + "caddie.html"); await pg.wait_for_selector(".cad-home"); await self.wait(1500); await self.shot("start"); self.size.append(await self.ls())
         
         if self.sched:
-            self.li = next(i for i, x in enumerate(L) if x["label"] == "A"); self.lis[0] = self.li; self.real0 = parts[0][0]; await self.tab("index.html"); t = await pg.locator(".rs-card").first.inner_text(); check("成績頁最上面：今天排的南寶、「上場 ›」", "今天" in t and CS in t and "上場 ›" in t, t); await self.shot("sched"); await pg.locator(".rs-card").first.click(); await pg.wait_for_url("**/caddie.html*"); await self.wait(2500)
+            self.li = next(i for i, x in enumerate(L) if x["label"] == "A"); self.lis[0] = self.li; self.real0 = parts[0][0]; await self.tab("index.html"); t = await pg.locator(".rs-card").first.inner_text(); check("成績頁最上面：今天排的南寶、「上場」", "今天" in t and CS in t and "上場" in t, t); await self.shot("sched"); await pg.locator(".rs-card").first.click(); await pg.wait_for_url("**/caddie.html*"); await self.wait(2500)
         else: await pg.click(".cad-home .ch-live"); await self.wait(2500)
         if await pg.locator(".cad-sheet .lv-ls").count(): check("在球場按上場記錄：直接進地圖", False, await pg.locator(".cad-sheet .lv-ls").inner_text()); await pg.locator(".cad-sheet .lv-ls .md-crow").first.click(); await self.wait(1500)
         await self.verify("上場記錄"); await self.shot("live"); s = await self.see(); check("第一列的前九後九", (s["seg"] == ["*OUT▾", "IN▾"]) if CS == "第一" or not nine else (s["seg"][0].startswith("*") and s["seg"][1] == "？▾"), s["seg"]); self.segf = s["seg"]
@@ -386,8 +388,8 @@ class Round:
         check("隔天：每一洞、每一桿原封不動收進那一天", o["D"] and o["D"]["holes"] == snap["holes"], (o["D"] and len(o["D"]["holes"]), len(snap["holes"]))); check("隔天：今天的紀錄是空的", o["sh"] and not o["sh"]["holes"], o["sh"] and list(o["sh"]["holes"])[:3]); check("場次只有兩場（這一場、五天前那一場）", sorted(o["keys"]) == sorted([f"{self.D0}|{CS}", f"{self.day5}|{self.OLD}"]), o["keys"])
         r = o["row"] or []; check(f"成績頁的總桿 {tot}、{len(done)} 洞、+{ov}", len(r) > 8 and r[5] == len(done) and r[6] == tot and r[8] == ov, r[:16]); hr = o["h"] or []
         check(f"推桿 {pt}、記的桿數 {ns}", sum(x[6] or 0 for x in hr) == pt and len([x for x in o["s"] or [] if x[3] != "PUTT"]) == ns, (sum(x[6] or 0 for x in hr), len([x for x in o["s"] or [] if x[3] != "PUTT"])))
-        nine = [sum(m["on"] + m["putts"] for i in range(q, q + 9) for m in [done.get(f"{CS}|{self.lis[i]}|{self.holes[i]['h']}")] if m) for q in (0, 9)]; tt = await pg.locator(".rcard", has_text=CS).first.locator(".rsc9 .tt b").all_inner_texts(); check(f"計分卡的前九 {nine[0]}、後九 {nine[1]}（中間跳過一洞也要分對）", tt == [str(x) for x in nine], tt)
-        check("計分卡上有總桿", cs and str(tot) in cs[0], (tot, cs)); await pg.locator(".rcard", has_text=CS).first.click(); await self.wait(700); await self.shot("nextday_open")
+        nine = [sum(m["on"] + m["putts"] for i in range(q, q + 9) for m in [done.get(f"{CS}|{self.lis[i]}|{self.holes[i]['h']}")] if m) for q in (0, 9)]; await pg.locator(".rcard", has_text=CS).first.click(); await self.wait(500); await pg.locator(".rseg button:has-text('明細')").click(); await self.wait(300); tt = [x.split(" ")[0] for x in await pg.locator(".rz-dh > span").all_inner_texts()]; check(f"明細的前九 {nine[0]}、後九 {nine[1]}（中間跳過一洞也要分對）", tt == [str(x) for x in nine], tt)
+        check("計分卡上有總桿", cs and str(tot) in cs[0], (tot, cs)); await self.wait(300); await self.shot("nextday_open")
         await self.tab("about.html")
         async with pg.expect_download(timeout=9000) as dl: await pg.locator("button", has_text="匯出備份").first.click()
         B = json.load(open(await (await dl.value).path(), encoding="utf-8")); K = B.get("keys", {}); Dy = json.loads(K.get("mi-caddie-days") or "{}").get(self.D0) or {}; Rd = json.loads(K.get("mi-caddie-rounds") or "{}")

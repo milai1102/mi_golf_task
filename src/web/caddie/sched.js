@@ -1,7 +1,7 @@
 /* 打球行事曆（使用者 2026-12-21，docs/2026-12/2026-12-21_打球行事曆.md）：要去打的球場排一張名單 mi-caddie-sched＝[{c: 球場簡稱, d: "YYYY-MM-DD" 或 null（想去打、還沒排日期）, t: 寫入時間}]，一座球場一天一筆。
    規劃的內容照舊一座球場一份（mi-caddie-view），同一座球場排兩天打開的是同一份規劃。
    ① 桿弟「這一場要做什麼？」選「上場前規劃」時，下面「① 去哪一座？」「② 加進行事曆？」：不加｜日期未定｜選日期（cal.js，今天以後）；確認＝照選的那一格加進名單（或改那一筆的日期）；已經在名單裡的沒有「不加」、才有一行淡淡的「從行事曆拿掉」（拿掉不刪規劃）。
-   ② 成績 → 場次最上面「即將上場・N」：一筆一張卡片，點了開桿弟（#plan=日期|簡稱 規劃；那一天當天 #live=簡稱 上場記錄）。成績頁只看、不刪。看作者的資料時不出現。
+   ② 成績 → 場次最上面「即將上場」：一筆一行，點了開桿弟（#plan=日期|簡稱 規劃；那一天當天 #live=簡稱 上場記錄）。成績頁只看、不刪。看作者的資料時不出現。
    ③ 讀的時候整理：日期過了、那一天那座球場打過（這台裝置有紀錄）就拿掉，沒打就改成日期未定（使用者：不要刪）。
    成績頁也帶這個檔（build_report.py 的 _ALSO）。 */
 const RSCHED = (() => {
@@ -46,13 +46,12 @@ const RSCHED = (() => {
   /* ② 成績 → 場次最上面的「即將上場」 */
   const hrefOf = (e, t) => e.d === t ? "caddie.html#live=" + encodeURIComponent(e.c) : "caddie.html#plan=" + encodeURIComponent((e.d || "") + "|" + e.c);
   const go = (e, t) => { try { const pg = location.pathname.split("/").pop() || "index.html", hs = /^#r=/.test(location.hash) ? location.hash : ""; sessionStorage.setItem("mi-back-from", pg + hs); } catch (x) {} if (e.d !== t) setPref(e.c, e.d); location.href = hrefOf(e, t); };
-  const card = (par, e, t) => { const now = e.d === t, c = h("div", "rs-card" + (now ? " now" : ""), par); c.tabIndex = 0; c.setAttribute("role", "link");
-    const tl = h("div", "rs-tile" + (e.d ? "" : " nod"), c); h("span", "rs-band", tl, now ? "今天" : e.d ? (+e.d.slice(5, 7)) + "月" : ""); if (e.d) { h("b", "rs-day", tl, String(+e.d.slice(8))); h("span", "rs-wd", tl, "週" + wd(e.d)); } else h("b", "rs-und", tl, "未定");
-    const mid = h("div", "rs-mid", c); h("b", "rs-nm", mid, e.c); const days = e.d ? Math.round((dOf(e.d) - dOf(t)) / 864e5) : null;
-    /* 不寫「已規劃 N 洞／還沒規劃」（2026-12-23：路線系統排好了，沒有要他做的事） */ const sub = now ? "今天" : days != null ? (days === 1 ? "明天" : `還有 ${days} 天`) : ""; if (sub) h("span", "rs-sub", mid, sub);
-    h("span", "rs-go", c, now ? "上場 ›" : "規劃 ›");
+  /* 一筆一行（使用者 2026-12-26）：球場名＋哪一天，右邊「規劃」；那一天當天是「上場」 */
+  const card = (par, e, t) => { const now = e.d === t, c = h("div", "rs-card" + (now ? " now" : ""), par); c.tabIndex = 0; c.setAttribute("role", "link"); const days = e.d ? Math.round((dOf(e.d) - dOf(t)) / 864e5) : null;
+    h("b", "rs-nm", c, e.c); h("span", "rs-sub", c, now ? "今天" : days === 1 ? "明天" : e.d ? md(e.d) : "日期未定"); h("span", "rs-go", c, now ? "上場" : "規劃");
     c.addEventListener("click", () => go(e, t)); c.addEventListener("keydown", ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); go(e, t); } }); return c; };
-  /* skip：今天已經開始打的球場（today.js 的「進行中」那張卡片），同一場不出現兩張 */ const section = (host, nPlayed, live) => { /* live＝畫在上面「進行中」的；今天已經打完、排進打過的也不再列 */ const skip = (live || []).concat(typeof RTODAY !== "undefined" ? RTODAY.list().map(e => e.c).filter(RTODAY.done) : []); try { if (typeof AV !== "undefined" && AV.on()) return null; } catch (e) {} const t = todayS(), L = list().filter(e => !(e.d === t && skip.includes(e.c))); if (!L.length) { if (nPlayed && (live || []).length) h("div", "rs-hd rs-hd2", host, `打過的・${nPlayed}`); return null; } const box = h("div", "rs-sec", host);
-    h("div", "rs-hd", box, `即將上場・${L.length}`); L.forEach(e => card(box, e, t)); if (nPlayed != null) h("div", "rs-hd rs-hd2", host, `打過的・${nPlayed}`); return box; };
+  /* live：今天已經開始打的球場（today.js 的「進行中」那張卡片），同一場不出現兩次；今天已經打完、排進打過的也不再列 */
+  const section = (host, live) => { const skip = (live || []).concat(typeof RTODAY !== "undefined" ? RTODAY.list().map(e => e.c).filter(RTODAY.done) : []); try { if (typeof AV !== "undefined" && AV.on()) return null; } catch (e) {}
+    const t = todayS(), L = list().filter(e => !(e.d === t && skip.includes(e.c))); if (!L.length) return null; const box = h("div", "rs-sec", host); h("div", "rz-h", box, "即將上場"); const sh = h("div", "rz-sheet", box); L.forEach(e => card(sh, e, t)); return box; };
   return { K, list, put, drop, label, chips, section, hrefOf, weekend, played, pref, setPref };
 })();
