@@ -9,7 +9,7 @@ DRAW.roundlist = (sec0, host) => {
   /* 一場的內容：一排膠囊鍵「回顧｜明細｜開球」＋內容，「桿弟 ›」在最右邊（獨立一顆：去另一頁，不是切換內容）。手機是插在被點的卡片正下面（卡片不動，使用者 2026-12-20：翻場次時前後連得起來），電腦是右欄；兩邊同一個函式 */
   const TABS = ["回顧", "明細", "開球"], DEF = () => "回顧";
   const detail = (r, tab0, onTab) => { const row = h("div", "rsegrow"), seg = h("div", "rseg", row), go = h("a", "rgo", row, "桿弟 ›"), panel = h("div", "panel"), bs = {}; let cur = null;
-    const items = {}; items["回顧"] = p => RVW.draw(r, p, sec.data); items["明細"] = p => p.appendChild(shotsTable(r)); if (r.gps) items["開球"] = p => RMAP.drive(r, p);
+    const items = {}; items["回顧"] = p => RVW.draw(r, p, sec.data); items["明細"] = p => p.appendChild(shotsTable(r)); if (r.gps) items["開球"] = p => RMAP.drive(r, p, sec.data);
     const show = (label, user) => { cur = label; panel.replaceChildren(); Object.keys(bs).forEach(k => { bs[k].classList.toggle("on", k === label); bs[k].setAttribute("aria-selected", String(k === label)); }); items[label](panel); if (user && onTab) onTab(label); };
     TABS.filter(k => items[k]).forEach(k => { const b = h("button", "", seg, k); b.type = "button"; b.setAttribute("role", "tab"); bs[k] = b; b.addEventListener("click", () => { if (cur !== k) show(k, true); }); });
     go.href = RVW.hrefOf(r, null, null); RMAP.warm(r); show(items[tab0] ? tab0 : DEF(), false); return { row, panel, tab: () => cur }; };
