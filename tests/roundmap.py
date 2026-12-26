@@ -7,7 +7,7 @@ R0 = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + "/"
 URL = os.environ.get("RM_URL", "http://127.0.0.1:8791/reports/")
 SCH = sys.argv[1] if len(sys.argv) > 1 else "light"; W = int(sys.argv[2]) if len(sys.argv) > 2 else 393
 OUT = sys.argv[3] if len(sys.argv) > 3 else "/tmp/golf_tests"; os.makedirs(OUT, exist_ok=True)
-ROUNDS = [("揚昇", "2026-12-18"), ("第一", "2026-12-15"), ("霧峰", "2026-11-12")]
+ROUNDS = [("揚昇", "2026-12-18"), ("第一", "2026-12-15"), ("霧峰", "2026-11-12"), ("南寶", "2026-12-25"), ("楊梅", "2026-12-01"), ("南寶", "2026-11-28"), ("南一", "2026-09-28"), ("Sky Lake", "2026-11-03")]
 ok = []
 def check(n, c, x=""): ok.append(bool(c)); print(("OK  " if c else "BAD ") + n, "" if c else x)
 AD = json.load(open(R0 + "reports/author_data.json"))
@@ -40,6 +40,10 @@ async def main():
                 bad = await pg.evaluate("()=>{const t=document.querySelector('.rmbad');return t?[...t.textContent.matchAll(/第 (\\d+) 洞/g)].map(m=>+m[1]).sort((a,b)=>a-b):[]}")
                 check(f"{tag} 圖下最多兩行；第二行的洞號＝有外圈的點 {odd}", 1 <= lines <= 2 and (lines == 2) == bool(odd) and bad == odd, (lines, odd, bad))
                 whys = await pg.locator(".panel text.rmwhy").count(); check(f"{tag} 離譜球旁邊都有短原因", whys == len(odd), (whys, odd))
+            q = await pg.evaluate("""()=>{const S=document.querySelector('.panel svg[aria-label]');if(!S)return null;const T=[...S.querySelectorAll('text.rmtag,text.rmwhy')].map(e=>e.textContent).filter(t=>/最遠|最近/.test(t)),past=S.querySelectorAll('circle.rmpast').length,L=S.querySelector('text.rmpavg'),A=[...S.querySelectorAll('text')].find(e=>/^平均/.test(e.textContent)),b=e=>e.getBoundingClientRect(),hit=(a,c)=>a.left<c.right&&a.right>c.left&&a.top+2<c.bottom-2&&a.bottom-2>c.top+2,m=(document.querySelector('.rmsum')||{}).textContent||'',r=[/平均 (\\d+) 碼/.exec(m),/最近 (\\d+)/.exec(T.join()),/最遠 (\\d+)/.exec(T.join())];
+              const V=b(S),out=[...S.querySelectorAll('text.rmtag,text.rmwhy,text.rmpavg')].filter(e=>b(e).left<V.left-1||b(e).right>V.right+1).length;return {T,past,one:(e=>e.getBoundingClientRect().height<34)(document.querySelector('.rmsum>div')),pavg:L&&L.textContent,ov:!!(L&&A&&hit(b(L),b(A))),r:r.every(Boolean)&&r.map(x=>+x[1]),out}}""")
+            check(f"{tag} 最遠、最近標在球旁邊，平均在中間，圖下那一行不折", q and q["r"] and len(q["T"]) == 2 and q["one"] and 0 < q["r"][1] <= q["r"][0] <= q["r"][2], q)
+            check(f"{tag} 背景有前 5 場的淡點和平均，字不和「平均」疊、不出界", q and q["past"] > 20 and (q["pavg"] or "").startswith("前 5 場 ") and not q["ov"] and not q["out"], q)
             check(f"{tag} 沒有顏色圖例和「左／右」字", await pg.locator(".panel svg text", has_text="← 左").count() == 0 and await pg.locator(".panel svg circle[r='4.5']").count() == 0)
             check(f"{tag} 成績頁沒有球洞圖的程式（揮桿圖拿掉了）", await pg.evaluate("()=>typeof TERR3==='undefined'&&typeof RMAP.map==='undefined'&&!document.querySelector('canvas.cad-terr')"))
             await pg.evaluate("()=>document.querySelectorAll('*').forEach(e=>{const p=getComputedStyle(e).position;if(p==='sticky'||p==='fixed')e.style.visibility='hidden'})")
