@@ -814,14 +814,13 @@
 .sw-lmodal .vs-seg button{height:44px;padding:0 4px;border:0;border-radius:var(--r-in);background:transparent;color:var(--ink2);font-size:18px;font-weight:700;white-space:nowrap}
 .sw-lmodal .vs-seg button.on{background:var(--sel-bg);color:var(--sel-ink);font-weight:800}
 .vs-tiles{display:flex;justify-content:center;gap:12px}
-.sw-lmodal button.vs-tile{flex:1 1 0;min-width:0;max-width:190px;height:auto;padding:0;gap:0;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;overflow:hidden;border:2px solid var(--axis);border-radius:14px;background:var(--surface);color:var(--ink)}
-.sw-lmodal button.vs-tile.on{border-color:var(--acc);background:var(--acc);color:#fff}
-.vs-pic{display:flex;gap:2px;position:relative;height:190px;overflow:hidden;background:#24332a}
+.sw-lmodal button.vs-tile{flex:1 1 0;min-width:0;max-width:190px;height:auto;padding:0;gap:0;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;overflow:hidden;border:0;border-radius:var(--r-card);background:color-mix(in srgb,var(--ink) 9%,var(--surface));color:var(--ink)}
+.vs-pic{display:flex;gap:2px;position:relative;height:180px;overflow:hidden;background:#2a3039}
 .vs-pic img{flex:1 1 0;min-width:0;width:0;height:100%;object-fit:cover;object-position:50% 60%;display:block;-webkit-user-drag:none}
-.vs-pic.no{background:linear-gradient(#1c9a4c,#0f6530)}
+.vs-pic.no{background:linear-gradient(155deg,#3b434e,#21262e)}
 .sw-lmodal .vs-tile .vs-pic svg{position:absolute;left:0;top:0;width:100%;height:100%;max-width:none;stroke:none;fill:none}
 .sw-lmodal .vs-tile .vs-pic svg.vs-fig{top:auto;bottom:10%;height:72%}
-.vs-cap{display:flex;align-items:center;justify-content:center;gap:7px;height:52px;font-size:20px;font-weight:800;white-space:nowrap}
+.vs-cap{display:flex;align-items:center;justify-content:center;gap:7px;height:52px;margin:8px;border-radius:var(--r);background:var(--acc);color:#fff;font-size:19px;font-weight:800;white-space:nowrap} /* 圖和按鍵分開：圖多半是草地，綠的，鍵不能跟它黏在一起；兩張都是同樣的綠色按鍵（使用者 2026-12-26：「按鍵是綠色的、上面的圖示又是綠色的，不大曉得要按」） */
 .sw-lmodal .vs-cap svg{width:21px;height:21px;stroke-width:2.4}
 @media (max-width:370px){.sw-lmodal.sw-lsvq>div{padding:12px 12px 4px}.vs-cap{gap:5px;font-size:19px}.vs-tiles{gap:10px}}
 @media (max-height:620px){.vs-pic{height:150px}}

@@ -95,7 +95,7 @@ async def main(base, theme):
         await pg.goto(base + "index.html"); await pg.evaluate(seed, [days, saved, sched]); await pg.reload(); await pg.wait_for_timeout(1400)
         await pg.locator(".rname").first.click(); await pg.wait_for_timeout(1500)                        # 點開最新那一場 → 回顧
         pills = await pg.evaluate("()=>{const b=[...document.querySelectorAll('button,a')].find(e=>e.textContent.trim()==='回顧');return b.getBoundingClientRect().top+scrollY}")
-        await shot(pg, "rounds" + sfx + ".jpg", pills - 48)
+        await shot(pg, "rounds" + sfx + ".jpg", pills - 10)
         # 桿弟・上場記錄：站在揚昇第 1 洞發球台 ：左上定位、空拍，右上「＋第 1 桿」
         pg = await new(TEE1)
         await pg.goto(base + "caddie.html"); await pg.evaluate("()=>localStorage.clear()"); await pg.evaluate(cadth); await pg.reload(); await pg.wait_for_timeout(3500)
