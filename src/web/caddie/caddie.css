@@ -145,8 +145,8 @@ html body .cad-top .cad-mode{width:auto;min-width:0;padding:0 2px;border:0;backg
 @media(max-width:640px){html body .cad-sheet .box .lab{font-size:17px;font-weight:700;color:var(--ink2)}html body .cad-sheet .box .lies button{font-size:17px;padding-left:2px;padding-right:2px;white-space:nowrap}html body .cad-sheet .clubs3 .on span,html body .cad-sheet .clubs3 .sg span{font-size:12px}}
 @media(max-width:350px){html body .cad-sheet .box .lies button{font-size:15px}}
 
-/* 正在打的那一場：換球場、刪除在「回球場」那張卡裡（使用者 2026-12-26 晚上） */
-.chc-w{border-radius:var(--r-card);overflow:hidden;background:var(--acc);color:#fff}.chc-w .chc{border-radius:0}.chc-w .ch-tr{padding:0 10px 10px 20px;justify-content:space-between}.chc-w .ch-tr button.ch-no,.chc-w .ch-tr button.delx{min-height:48px;margin:0;border:0;border-radius:var(--r);background:rgba(255,255,255,.18);color:#fff;font-size:18px;font-weight:700}.chc-w .ch-tr button.ch-no{padding:0 18px}.chc-w .ch-tr button.delx{width:56px;min-width:56px;display:grid;place-items:center;padding:0}.chc-w .delx svg{width:25px;height:25px}
+/* 正在打的那一場：刪除在「回球場」那張卡的右下角（使用者 2026-12-26 晚上） */
+.chc-w{position:relative}.chc-w>button.ch-del.delx{position:absolute;right:10px;bottom:10px;width:54px;height:54px;min-width:54px;min-height:0;margin:0;padding:0;display:grid;place-items:center;border:0;border-radius:50%;background:rgba(6,40,20,.62);color:#fff}.chc-w .delx svg{width:26px;height:26px}
 /* 打完的整張計分卡（從成績進來看）：和成績頁大卡同一種緊湊的大數字，每一列最後是九洞合計，上面是總桿；返回蓋在上面，往下滑看得到全部 */
 @media(max-width:640px){html body .cad-foot>.cad-card.fin.big{display:block;flex:1 1 100%;min-height:0;padding:10px 7px 10px;text-align:left}
 html body .cad-foot>.cad-card.fin.big .rnl{font-size:17px;font-weight:800;line-height:20px;margin:6px 0 1px 8px}html body .cad-foot>.cad-card.fin.big .rsc.rsc9{display:grid;grid-template-columns:repeat(9,1fr) 40px;gap:0;margin:0}html body .cad-foot>.cad-card.fin.big .rsc9 .c{min-width:0;text-align:center}
@@ -172,3 +172,5 @@ html body .cad-pst>.cad-add{cursor:pointer;touch-action:manipulation}html body .
 @media (max-width:640px) and (max-height:700px){.cad-nav{height:50px;margin-bottom:6px}.cad-nav .cad-hole .hn b{font-size:30px}.cad-nav .cad-hole .hn i{font-size:16px}.cad-nav .cad-hole .hm b{font-size:16px}.cad-foot .cad-lvb{height:70px;grid-template-columns:1fr 1fr 70px}.cad-lvb .cad-cam,.cad-lvb .cad-sc{height:70px;border-radius:14px}.cad-lvb .cad-cam{font-size:18px;gap:1px}.cad-lvb .cad-cam svg{width:29px;height:29px}.cad-lvb .cad-sc small{font-size:17px}.cad-lvb .cad-sc b{font-size:30px}
 html body .cad-foot>.cad-pst{height:70px;grid-template-columns:1fr 1fr 70px}html body .cad-foot>.cad-pst.one{grid-template-columns:1fr 70px}html body .cad-pst>.cad-add,.cad-pst>.cad-tot{height:70px;border-radius:14px;gap:2px}html body .cad-pst>.cad-add b{font-size:23px}html body .cad-pst>.cad-add span{font-size:18px}.cad-tot b{font-size:38px}.cad-tot small{font-size:16px}
 .has-back .cad-map.noscd:not(.lv) .hud.br{bottom:82px}}
+/* 桿弟首頁三張卡和成績、影片同一套：上場＝深綠主卡，規劃、補登＝灰藍，沒有框線（使用者 2026-12-26 晚上：整體要一個設計） */
+.cad-home .chc{border:0;border-radius:22px;background:var(--c2-bg);color:var(--c2-ink);box-shadow:var(--c2-sh)}.cad-home .chc.go{border-radius:26px;color:#fff;box-shadow:none;background:linear-gradient(150deg,#1b8a46 0%,#0e5f2f 58%,#0a4a25 100%)}.cad-home .chc-w{border-radius:26px;background:none}

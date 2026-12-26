@@ -35,7 +35,7 @@ def expected(date, short):
     P = [x for x in d if x["site"] and x["cat"] == r["cat"] and x["n"] == r["n"] and x["date"] < date]
     return cnt(r), ([sum(cnt(x)[k] for x in P) / len(P) for k in range(4)] if P else None)
 async def card_of(pg, short, date):
-    if await pg.locator(".rz-more[aria-expanded=false]").count(): await pg.locator(".rz-more").click(); await pg.wait_for_timeout(300)
+    await pg.evaluate("()=>{let m;while(m=document.querySelector('.rz-mth[aria-expanded=false]'))m.click()}"); await pg.wait_for_timeout(300)
     card = pg.locator(".rcard").filter(has_text=short); n = await card.count(); idx = 0
     for i in range(n):
         t = await card.nth(i).inner_text()
@@ -48,7 +48,7 @@ async def main():
         await pg.goto(URL + "index.html"); await pg.evaluate("t=>{localStorage.clear();localStorage.setItem('mi-theme',t)}", SCH); await pg.reload(); await pg.wait_for_timeout(600)
         await pg.locator(".lfirst button.go").click(); await pg.wait_for_url("**/index.html", timeout=15000); await pg.wait_for_timeout(1500)
         await pg.evaluate("()=>{scrollTo(0,300)}"); y0 = await pg.evaluate("scrollY")
-        await pg.evaluate("()=>{const c=[...document.querySelectorAll('.rcard')].find(c=>c.getBoundingClientRect().top>150)||document.querySelector('.rcard');c.click()}"); await pg.wait_for_timeout(500)
+        await pg.evaluate("()=>{const c=[...document.querySelectorAll('.rz-mini')].find(c=>c.getBoundingClientRect().top>150)||document.querySelector('.rz-mini');c.click()}"); await pg.wait_for_timeout(500)
         tabs = await pg.evaluate("()=>[...document.querySelectorAll('.rseg button')].map(x=>x.textContent.trim())")
         want = ["回顧", "明細"]
         check("頁籤：" + "、".join(want) + "、開球；最右邊「桿弟」是連結", tabs[:len(want)] == want and "桿弟" not in "".join(tabs) and await pg.locator(".rcard.on .rseg a.rgo").all_inner_texts() == ["桿弟"], tabs)
@@ -73,8 +73,8 @@ async def main():
             for old in ("", "%7C%E6%88%90%E7%B8%BE%E5%96%AE"):
                 await pg.goto(URL + "index.html#r=2026-12-15%7C%E7%AC%AC%E4%B8%80" + old); await pg.wait_for_timeout(1500)
                 check("網址沒有頁籤或舊的 |成績單：展開回顧", await pg.evaluate("()=>document.querySelector('.rseg .on')?.textContent") == "回顧" and await pg.locator(".rv").count() == 1)
-            await pg.evaluate("()=>{const m=document.querySelector('.rz-more[aria-expanded=false]');if(m)m.click()}"); await pg.wait_for_timeout(300); await pg.locator(".rcard").nth(20).click(); await pg.wait_for_timeout(400)
-            check("清單中間的一行也能展開，前後的小卡各自一塊、卡片在畫面內", await pg.evaluate("()=>{const c=document.querySelector('.rcard.on'),q=c.getBoundingClientRect(),n=document.getElementById('ptabs').offsetHeight;return /rz-g|rz-mon/.test(c.previousElementSibling.className)&&/rz-g|rz-mon/.test(c.nextElementSibling.nextElementSibling.className)&&q.top>=0&&q.bottom<=innerHeight-n}"))
+            await pg.evaluate("()=>{let m;while(m=document.querySelector('.rz-mth[aria-expanded=false]'))m.click()}"); await pg.wait_for_timeout(300); await pg.locator(".rcard").nth(20).click(); await pg.wait_for_timeout(400)
+            check("清單中間的一行也能展開，前後的小卡各自一塊、卡片在畫面內", await pg.evaluate("()=>{const c=document.querySelector('.rcard.on'),q=c.getBoundingClientRect(),n=document.getElementById('ptabs').offsetHeight;return /rz-g|rz-mth/.test(c.previousElementSibling.className)&&/rz-g|rz-mth/.test(c.nextElementSibling.nextElementSibling.className)&&q.top>=0&&q.bottom<=innerHeight-n}"))
             await pg.locator(".rcard.on .rz-top").focus(); await pg.keyboard.press("Enter"); await pg.wait_for_timeout(300); k0 = await pg.locator(".rinl").count(); await pg.keyboard.press("ArrowDown"); await pg.keyboard.press("Enter"); await pg.wait_for_timeout(300)
             check("鍵盤：Enter 收起、↓ 到下一場、Enter 展開", k0 == 0 and await pg.locator(".rcard").nth(21).evaluate("e=>e.classList.contains('on')"), k0)
         await pg.goto(URL + "index.html"); await pg.wait_for_timeout(1500)

@@ -1,6 +1,6 @@
 /* 成績 → 場次、統計和場次的空白頁（使用者 2026-12-26，改版方案一）。大卡片、白紙清單、計分卡、進行中、即將上場都在這裡；字主要 20 以上、最小 16（計分卡的標準桿 17）。
    圓角：綠色大卡片 --rz-r1、白紙 --rz-r2、卡片裡的白色計分卡 --rz-r3；大卡片深淺色同一個綠 */
-.rz{--rz-mbg:linear-gradient(155deg,#3b434e 0%,#2a3039 55%,#21262e 100%);--rz-m0:rgba(255,255,255,.12);--rz-m1:#d9bd84;--rz-md:#fff;--rz-gold:#e6cf9c;--rz-line:var(--border);--rz-r1:26px;--rz-r2:22px;--rz-r3:18px;--rz-green:linear-gradient(150deg,#1b8a46 0%,#0e5f2f 58%,#0a4a25 100%);--rz-dot:#f0d999;max-width:640px;margin:0 auto;padding:4px 6px 12px}
+.rz{--rz-mbg:var(--c2-bg);--rz-m0:var(--c2-art);--rz-m1:var(--c2-reg);--rz-md:var(--c2-dot);--rz-gold:#e6cf9c;--rz-line:var(--border);--rz-r1:26px;--rz-r2:22px;--rz-r3:18px;--rz-green:linear-gradient(150deg,#1b8a46 0%,#0e5f2f 58%,#0a4a25 100%);--rz-dot:#f0d999;max-width:640px;margin:0 auto;padding:4px 6px 12px}
 .rz-n{font-family:"Helvetica Neue",Arial,"Liberation Sans",sans-serif;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.03em;line-height:.86}
 .rz-h{display:flex;align-items:baseline;gap:10px;font-size:17px;font-weight:700;line-height:1.5;color:var(--ink2);margin:0 4px 8px;white-space:nowrap}.rz-h em{margin-left:auto;font-style:normal;font-weight:600}
 .rz-sheet{background:var(--surface);border-radius:var(--rz-r2);overflow:hidden;margin-bottom:14px}.rs-sec .rz-sheet{margin-bottom:20px}
@@ -24,20 +24,20 @@
 .rz-go,.rs-go{flex:none;margin-left:auto;font-size:19px;font-weight:800;color:var(--acc-txt)}
 /* 即將上場：和綠色大卡同一家、藍色（藍＝還沒打，綠＝打過） */
 .rs-sec{margin-bottom:20px}
-.rs-card{display:flex;align-items:center;gap:14px;box-sizing:border-box;min-height:92px;padding:14px 16px;margin-bottom:10px;border-radius:var(--rz-r2);color:#fff;background:linear-gradient(150deg,#27497c 0%,#1a3359 58%,#122644 100%);cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
-.rs-tile{flex:none;width:60px;height:64px;border-radius:13px;overflow:hidden;display:flex;flex-direction:column;text-align:center;background:rgba(255,255,255,.1)}.rs-band{height:23px;line-height:22px;font-size:16px;font-weight:800;color:var(--rz-gold);background:rgba(255,255,255,.08)}.rs-day{font-size:28px;font-weight:800;line-height:39px}.rs-und{font-size:19px;font-weight:800;line-height:39px}
+.rs-card{display:flex;align-items:center;gap:14px;box-sizing:border-box;min-height:92px;padding:14px 16px;margin-bottom:10px;border-radius:var(--rz-r2);color:var(--c3-ink);background:var(--c3-bg);box-shadow:var(--c2-sh);cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.rs-tile{flex:none;width:60px;height:64px;border-radius:13px;overflow:hidden;display:flex;flex-direction:column;text-align:center;color:#fff;background:var(--c3-tile)}.rs-band{height:23px;line-height:22px;font-size:16px;font-weight:800;color:var(--rz-gold);background:rgba(255,255,255,.08)}.rs-day{font-size:28px;font-weight:800;line-height:39px}.rs-und{font-size:19px;font-weight:800;line-height:39px}
 .rs-mid{flex:1;min-width:0;display:flex;flex-direction:column}.rs-nm{font-size:25px;font-weight:800;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rs-sub{font-size:18px;font-weight:600;opacity:.9;line-height:1.35}
-.rs-go{flex:none;height:46px;display:flex;align-items:center;padding:0 16px;border-radius:99px;font-size:19px;font-weight:800;background:rgba(230,207,156,.16);color:var(--rz-gold)}.rs-card.now .rs-go{background:var(--rz-gold);color:#14284a}
+.rs-go{flex:none;height:46px;display:flex;align-items:center;padding:0 16px;border-radius:99px;font-size:19px;font-weight:800;background:var(--c3-go);color:var(--c3-gotx)}.rs-card.now .rs-go{background:var(--acc);color:#fff}
 /* 其他場：兩個一排的灰藍小卡，台灣圖上那一區是香檳金（使用者 2026-12-26 晚上：「最重要的是有區別性」「綠色跟深綠色看了臉都綠了」）：海軍藍＝還沒打、綠＝最近一場、灰藍＝以前的。整頁只有這三個沉穩的底色加一點香檳金，不加框線、不用亮色（使用者：「打高爾夫球的人都很強調質感」「簡潔、有質感、高檔」） */
 .rz-g{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
-.rz-mini{position:relative;height:128px;border-radius:var(--rz-r2);overflow:hidden;color:#fff;background:var(--rz-mbg);cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}.rz-mini:active{opacity:.7}
+.rz-mini{position:relative;height:128px;border-radius:var(--rz-r2);overflow:hidden;color:var(--c2-ink);box-shadow:var(--c2-sh);background:var(--rz-mbg);cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}.rz-mini:active{opacity:.7}
 .rz-mini .rz-ln{position:absolute;left:16px;right:12px;top:13px;gap:5px}.rz-mini .rz-ln .rname{font-size:21px;line-height:1.25}.rz-mini .rz-ln .rarea{font-size:16px}
-.rz-mini .rz-md{position:absolute;left:16px;top:41px;font-size:16px;font-weight:600;line-height:1.4;color:#fff;opacity:.88;white-space:nowrap}
+.rz-mini .rz-md{position:absolute;left:16px;top:41px;font-size:16px;font-weight:600;line-height:1.4;color:var(--c2-sub);white-space:nowrap}
 .rz-mini .rz-pt{position:absolute;left:15px;bottom:17px;font-size:44px}.rz-mini .rz-pt.w{letter-spacing:-.055em}.rz-mini.part .rz-pt{opacity:.85;font-size:38px}
 .rz-mf{display:none}.rz-mini.part .rz-mf{display:block;position:absolute;right:14px;bottom:14px;font-size:16px;font-weight:700;opacity:.88}
 .rz .rz-mini .rz-tw{width:50px;height:93px;right:12px;top:24px}.rz-mini .rz-tw path{fill:var(--rz-m0)}.rz-mini .rz-tw path.on{fill:var(--rz-m1)}.rz-mini .rz-tw circle{fill:var(--rz-md);r:19px}.rz-mini.part .rz-tw{opacity:.55;top:12px!important}
-.rz-mini .rz-ab{right:14px;top:52px;width:48px;font-size:0}.rz .rz-mini .rz-fl{width:48px;border-radius:5px}.rz .rz-mini .rz-gl{width:40px;stroke:#fff}
-.rz-g .rbare{grid-column:1/-1;border-radius:var(--rz-r2);background:var(--rz-mbg);padding:0 16px;min-height:60px;color:#fff}.rz-g .rbare small,.rz-g .rbare span{color:#fff}
+.rz-mini .rz-ab{right:14px;top:52px;width:48px;font-size:0}.rz .rz-mini .rz-fl{width:48px;border-radius:5px}.rz .rz-mini .rz-gl{width:40px;stroke:var(--c2-sub)}
+.rz-g .rbare{grid-column:1/-1;border-radius:var(--rz-r2);background:var(--rz-mbg);padding:0 16px;min-height:60px;color:var(--c2-ink);box-shadow:var(--c2-sh)}.rz-g .rbare small,.rz-g .rbare span{color:var(--c2-ink)}
 /* 綠色大卡片 */
 .rz-hero{position:relative;border-radius:var(--rz-r1);overflow:hidden;color:#fff;background:var(--rz-green);margin-bottom:14px;box-sizing:border-box}
 .rz-hero.on{padding-bottom:14px}
@@ -89,8 +89,8 @@
 .rz-wp{padding:12px 5px 11px}.rz-sc .m{width:31px;height:37px;font-size:25px}.rz-sc .m.birdie,.rz-sc .m.eagle{width:33px;height:33px;margin:2px 0}.rz-d9{padding:2px 12px}.rz-dr{grid-template-columns:27px minmax(0,1fr) auto 34px;gap:0 6px}}
 
 @media (prefers-color-scheme:dark){:root:not([data-theme]) .rz{--rz-line:#3a3a37}}:root[data-theme=dark] .rz{--rz-line:#3a3a37}
-.rz-mon{font-size:17px;font-weight:700;color:var(--ink2);margin:16px 4px 8px}
-.rz-more{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:54px;margin:4px 0 14px;border:0;border-radius:var(--r-card);background:none;color:var(--ink2);font:inherit;font-size:19px;font-weight:700;cursor:pointer}.rz-more i{font-style:normal;font-size:20px;line-height:1}
+
+.rz-mth{position:sticky;top:calc(var(--tabh,0px) + 58px);z-index:5;display:flex;align-items:center;gap:10px;width:100%;min-height:58px;margin:0;padding:0 8px;border:0;border-top:1px solid var(--grid);background:var(--page);color:var(--ink);font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}.rz-mth:not(.on){position:static}.rz-mth b{font-size:21px;font-weight:800}.rz-mth span{margin-left:auto;font-size:18px;font-weight:600;color:var(--ink2)}.rz-mth i{font-style:normal;width:22px;text-align:center;font-size:21px;font-weight:700;color:var(--ink2)}
 
 /* 明細＝原本的表格（使用者 2026-12-26 晚上），字放大到排得下為止 */
 .rz-tb{padding:8px 6px 10px}.rz .rt{font-size:16px;border-collapse:collapse;color:var(--ink)}.rz .rt th{font-size:15px;font-weight:600;color:var(--ink2);padding:4px 3px 7px;white-space:nowrap}.rz .rt td{padding:6px 3px;border-top:1px solid var(--grid);font-variant-numeric:tabular-nums}.rz .rt td.shots,.rz .rt th:nth-child(4){text-align:left;padding-left:4px}

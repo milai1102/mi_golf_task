@@ -3,7 +3,7 @@
 import re, asyncio, os, sys, json, datetime
 from playwright.async_api import async_playwright
 R0 = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + "/"; sys.path.insert(0, R0 + "tests"); import cadlib  # noqa
-B = os.environ.get("CAD_BASE", "http://localhost:8765") + "/reports/"; O = os.environ.get("MI_OUT", "/tmp/golf_tests/"); os.makedirs(O, exist_ok=True); O += "quickcam_"; ok = []; WHAT = sys.argv[1:] or ["layout", "others", "panel", "tee", "run", "temp", "past", "over", "spot", "cam"]
+B = os.environ.get("CAD_BASE", "http://localhost:8765") + "/reports/"; O = os.environ.get("MI_OUT", "/tmp/golf_tests/"); os.makedirs(O, exist_ok=True); O += "quickcam_"; ok = []; WHAT = sys.argv[1:] or ["layout", "others", "panel", "tee", "run", "temp", "past", "swap", "over", "spot", "cam"]
 TD = datetime.date.today().isoformat()
 def check(n, c, x=""):
     ok.append(bool(c))
@@ -199,6 +199,25 @@ async def past(b):
             await g.evaluate("()=>location.replace(location.pathname+'?r='+Date.now())"); await g.wait_for_timeout(3000); q = await g.evaluate(M2); check(f"{w} 按版號鍵重新載入：還在那一場", not q["home"] and q["m"] == "past", q)
             await g.goto(B + "about.html"); await g.wait_for_timeout(900); await g.locator("#ptabs a", has_text="桿弟").click(); await g.wait_for_timeout(2800); q = await g.evaluate(M2); check(f"{w} 離開再點桿弟：四顆大鍵", q["home"], q); await g.reload(); await g.wait_for_timeout(2500); q = await g.evaluate(M2); check(f"{w} 四顆大鍵重新載入：還是四顆大鍵", q["home"], q); await c.close()
     check("沒有 JS 錯誤", not er, er[:3])
+# 同一頁裡換來換去（不重新載入）：看完過去的比賽 → 返回 → 上場／規劃／補登，下面不能留著那一場的總桿和「修改成績」（使用者 2026-12-26：八里前一晚模擬上場看到 97）
+async def swap(b):
+    er = []; S = "()=>({pst:!!document.querySelector('.cad-pst'),tot:[...document.querySelectorAll('.cad-tot b')].map(e=>e.textContent),big:!!document.querySelector('.cad-card.big'),add:document.querySelector('.cad-pst .cad-add')?'下面':'地圖',map:document.querySelector('.cad-map').offsetHeight,sh:document.documentElement.scrollHeight-innerHeight,m:document.querySelector('.cad-mode').dataset.m})"
+    for w, th in ((393, "dark"), (360, "light")):
+        c = await ctx(b, w, 793, th, (25.03, 121.5)); g = await c.new_page(); g.on("pageerror", lambda e: er.append(str(e)[:300])); await g.goto(B + "about.html")
+        await g.evaluate("async t=>{localStorage.clear();localStorage['mi-theme-cad']=t;localStorage['mi-caddie-sched']=JSON.stringify([{c:'長庚',d:null,t:1}]);localStorage['mi-hist']=JSON.stringify(LOCAL.fromFile(await (await fetch('author_data.json')).json()))}", th)
+        base = {}
+        for first in (False, True):
+            await g.goto("about:blank"); await g.goto(B + "caddie.html#live=長庚"); await g.wait_for_timeout(3500); z = await g.evaluate(S)
+            if not first: base["live"] = z["map"]; check(f"{w} 直接上場：下面沒有過去那一場的東西", z["m"] == "live" and not z["pst"] and not z["big"] and z["add"] == "地圖", z); continue
+            for day, cs in (("2026-12-25", "南寶"), ("2026-11-20", "斑芝花")):
+                await g.goto("about:blank"); await g.goto(B + f"caddie.html#open={day}|{cs}"); await g.wait_for_timeout(3500); z = await g.evaluate(S)
+                check(f"{w} 看 {cs}：下面是那一場的總桿", z["pst"] and len(z["tot"]) == 1 and z["m"] == "past", z)
+                await g.locator("body>.bksq").click(); await g.wait_for_timeout(900); await g.locator(".ch-live").click(); await g.wait_for_timeout(2500); z = await g.evaluate(S); await g.screenshot(path=O + f"swap_{w}{th}.png")
+                check(f"{w} 看完 {cs} 返回、再上場（沒有重新載入）：總桿和修改成績都不見，「＋」回到地圖，地圖和直接上場一樣高", z["m"] == "live" and not z["pst"] and not z["big"] and z["add"] == "地圖" and abs(z["map"] - base["live"]) <= 2 and z["sh"] <= 1, (z, base))
+                await g.goto("about:blank"); await g.goto(B + f"caddie.html#open={day}|{cs}"); await g.wait_for_timeout(3500); await g.locator("body>.bksq").click(); await g.wait_for_timeout(900); await g.locator(".ch-view").click(); await g.wait_for_timeout(900); await g.locator(".cad-sheet button:visible", has_text="長庚").first.click(); await g.wait_for_timeout(2500); z = await g.evaluate(S); await g.screenshot(path=O + f"swap_view_{w}{th}.png"); check(f"{w} 看完 {cs} 返回、再規劃長庚：也沒有留著", z["m"] == "view" and not z["pst"] and not z["big"], z)
+        await c.close()
+    check("換來換去沒有 JS 錯誤", not er, er)
+
 # 打完一場之後：再打開桿弟＝四顆大鍵；那一場在過去比賽最上面、只能看、按修改才能改；同一座再按上場先問；紀錄一筆都不少
 async def over(b):
     er = []; st, X = state("南寶", 1, 9, done=B9 + A9[:8], shots=3, nine=([2, 0], [1, 0])); c = await ctx(b, 393, 852, "light", where(X, .9)); g = await openp(c, st, er); H0 = "()=>JSON.parse(localStorage['mi-caddie-shots']).holes"; M = "()=>({home:!!document.querySelector('.cad-home'),m:document.querySelector('.cad-mode').dataset.m,add:(e=>e&&e.getClientRects().length?e.innerText.replace(/\\s+/g,''):'')(document.querySelector('.cad-add')),cam:!!document.querySelector('.cad-cam'),fin:(e=>!!(e&&e.getClientRects().length))(document.querySelector('.cad-finb')),h:document.querySelector('.cad-hole .hn b').textContent})"
