@@ -34,6 +34,8 @@ DRAW.roundlist = (sec, host) => {
     const big = open || (live.length ? null : rows[0]), all = rows.map(r => ({ d: r.date, r })).concat(bares.map(b => ({ d: b.date, b }))).sort((x, y) => x.d < y.d ? 1 : x.d > y.d ? -1 : 0);
     /* 平常只列最近幾場，其他收在「全部 N 場」裡，點了照月份分開（使用者 2026-12-26：「不需要全部都展開，內容太多也沒有什麼意義」）；只看一座球場時全部列 */
     const cut = filt || all.length <= SHOW + 2 ? all.length : SHOW; if (open && !more && all.findIndex(e => e.r === open) >= cut) more = true;
+    /* 大卡片前面剛好剩一張小卡時，把後面那一場先補上來，一排兩張才不會空一格（同一段月份裡才補） */
+    { const k = all.findIndex(e => e.r && e.r === big), sg = e => { const i = all.indexOf(e); return i < cut ? "" : e.d.slice(0, 7); }; if (k > 0 && k + 1 < all.length && all[k + 1].r && sg(all[k + 1]) === sg(all[k])) { let n = 0; for (let i = k - 1; i >= 0 && all[i].r && sg(all[i]) === sg(all[k]); i--) n++; if (n % 2) [all[k], all[k + 1]] = [all[k + 1], all[k]]; } }
     let g = null, mon = ""; const put = (e, i) => { if (i >= cut) { const m = e.d.slice(0, 7); if (m !== mon) { mon = m; g = null; h("div", "rz-mon", list, `${m.slice(0, 4)} 年 ${+m.slice(5)} 月`); } }
       if (e.r && e.r === big) { g = null; const H = RCARD.hero(e.r, open === e.r); list.appendChild(wire(e.r, H.el)); if (open === e.r) list.appendChild(fill(H.el, e.r)); return; }
       if (!g) g = h("div", "rz-g", list); if (e.b) TD.bareEl(g, e.b); else g.appendChild(wire(e.r, RCARD.row(e.r, AVG5))); };

@@ -35,6 +35,7 @@ def expected(date, short):
     P = [x for x in d if x["site"] and x["cat"] == r["cat"] and x["n"] == r["n"] and x["date"] < date]
     return cnt(r), ([sum(cnt(x)[k] for x in P) / len(P) for k in range(4)] if P else None)
 async def card_of(pg, short, date):
+    if await pg.locator(".rz-more[aria-expanded=false]").count(): await pg.locator(".rz-more").click(); await pg.wait_for_timeout(300)
     card = pg.locator(".rcard").filter(has_text=short); n = await card.count(); idx = 0
     for i in range(n):
         t = await card.nth(i).inner_text()
@@ -53,8 +54,8 @@ async def main():
         check("頁籤：" + "、".join(want) + "、開球；最右邊「桿弟」是連結", tabs[:len(want)] == want and "桿弟" not in "".join(tabs) and await pg.locator(".rcard.on .rseg a.rgo").all_inner_texts() == ["桿弟"], tabs)
         d = await pg.evaluate("()=>({scg:document.querySelectorAll('.scg,.sclg,.rdh,.rdet,.dtabs').length,on:[...document.querySelectorAll('.rseg .on')].map(x=>x.textContent.trim()),rv:!!document.querySelector('.rv'),card:!!document.querySelector('.rpc .rsc9')})")
         check("點開：切換列、內容；預設選「回顧」", d["scg"] == 0 and d["on"] == ["回顧"] and d["rv"], d)
-        await pg.locator(".rseg button:has-text('明細')").click(); await pg.wait_for_timeout(200); pt = await pg.locator(".rz-tot > span").all_inner_texts(); await pg.locator(".rseg button:has-text('回顧')").click(); await pg.wait_for_timeout(200)
-        check("明細最上面一行：Par、爆桿、推桿", [x.split(" ")[0] for x in pt if not x.startswith("Birdie")] == ["Par", "爆桿", "推桿"], pt)
+        await pg.locator(".rseg button:has-text('明細')").click(); await pg.wait_for_timeout(200); pt = await pg.locator(".rinl .rt tr").first.locator("th").all_inner_texts(); await pg.locator(".rseg button:has-text('回顧')").click(); await pg.wait_for_timeout(200)
+        check("明細是原本的表格", pt == ["洞", "Par", "碼", "擊球", "ON", "推", "桿", "±"], pt)
         if 1:
             ex = await pg.evaluate("()=>{const c=document.querySelector('.rcard.on'),x=document.querySelector('.rinl');return !!x&&c.nextElementSibling===x&&!!c.querySelector('.rz-wp .m')&&!!c.querySelector('.rseg')&&x.querySelectorAll('.rcard').length===0}")
             check("原地變成大卡片：卡片裡有計分卡和切換列、內容緊接在卡片後面；網址 #r=；列表還在", ex and "#r=" in pg.url and await pg.locator(".rlist").is_visible() and await pg.locator(".rcard").count() > 3)
@@ -72,8 +73,8 @@ async def main():
             for old in ("", "%7C%E6%88%90%E7%B8%BE%E5%96%AE"):
                 await pg.goto(URL + "index.html#r=2026-12-15%7C%E7%AC%AC%E4%B8%80" + old); await pg.wait_for_timeout(1500)
                 check("網址沒有頁籤或舊的 |成績單：展開回顧", await pg.evaluate("()=>document.querySelector('.rseg .on')?.textContent") == "回顧" and await pg.locator(".rv").count() == 1)
-            await pg.locator(".rcard").nth(20).click(); await pg.wait_for_timeout(400)
-            check("清單中間的一行也能展開，前後的白紙各自一張、卡片在畫面內", await pg.evaluate("()=>{const c=document.querySelector('.rcard.on'),q=c.getBoundingClientRect(),n=document.getElementById('ptabs').offsetHeight;return c.previousElementSibling.classList.contains('rz-sheet')&&c.nextElementSibling.nextElementSibling.classList.contains('rz-sheet')&&q.top>=0&&q.bottom<=innerHeight-n}"))
+            await pg.evaluate("()=>{const m=document.querySelector('.rz-more[aria-expanded=false]');if(m)m.click()}"); await pg.wait_for_timeout(300); await pg.locator(".rcard").nth(20).click(); await pg.wait_for_timeout(400)
+            check("清單中間的一行也能展開，前後的小卡各自一塊、卡片在畫面內", await pg.evaluate("()=>{const c=document.querySelector('.rcard.on'),q=c.getBoundingClientRect(),n=document.getElementById('ptabs').offsetHeight;return /rz-g|rz-mon/.test(c.previousElementSibling.className)&&/rz-g|rz-mon/.test(c.nextElementSibling.nextElementSibling.className)&&q.top>=0&&q.bottom<=innerHeight-n}"))
             await pg.locator(".rcard.on .rz-top").focus(); await pg.keyboard.press("Enter"); await pg.wait_for_timeout(300); k0 = await pg.locator(".rinl").count(); await pg.keyboard.press("ArrowDown"); await pg.keyboard.press("Enter"); await pg.wait_for_timeout(300)
             check("鍵盤：Enter 收起、↓ 到下一場、Enter 展開", k0 == 0 and await pg.locator(".rcard").nth(21).evaluate("e=>e.classList.contains('on')"), k0)
         await pg.goto(URL + "index.html"); await pg.wait_for_timeout(1500)

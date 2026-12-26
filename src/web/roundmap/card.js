@@ -30,7 +30,7 @@ const RCARD = (() => {
     return { el: c, top: t }; };
   /* 計分卡：一列九格，上面小字標準桿、下面的點是推桿；混區、超過兩個九洞、從第 10 洞開打時，那一列上面寫是哪一區 */
   const score = (c, r) => { const w = h("div", "rz-wp", c), N = nines(r), lab = N.map(o => o.name).join() !== "OUT,IN" && !(N.length === 1 && N[0].name === "OUT");
-    N.forEach(o => { if (lab) h("div", "rz-lb", w, o.name); const sc = h("div", "rz-sc", w), end = Math.max(...o.cells.map((q, k) => q >= 0 ? k : -1));
+    /* 區名短的（A、B、黃金）放在那一列最左邊，不自己佔一行 */ const gut = lab && N.every(o => /^[A-Z]$|^[\u4e00-\u9fff]{1,3}$/.test(o.name)); if (gut) w.classList.add("gut"); N.forEach(o => { if (lab && !gut) h("div", "rz-lb", w, o.name); const sc = h("div", "rz-sc", w); if (gut) h("div", "rz-lb", sc, o.name); const end = Math.max(...o.cells.map((q, k) => q >= 0 ? k : -1));
       o.cells.forEach((q, k) => { if (q >= 0) { const x = r.holes[q]; SCM.cell(sc, x[1], x[6], x[4]); } else { const e = h("div", "c", sc); if (k < end) { h("u", "", e, " "); h("span", "m na", e, "–"); } } }); }); return w; };
   /* 其他場：和綠色大卡同一家的小卡片（使用者 2026-12-26 晚上在手機上看：只有綠色大卡舒服，其他都不行） */
   const row = r => { const N = nines(r), c = h("div", "rcard rz-mini" + (isFull(r) ? "" : " part")); where(c, r.short); const n = h("div", "rz-ln", c); h("span", "rname", n, r.short); const tg = tagOf(r); if (tg) h("small", "rarea", n, tg);

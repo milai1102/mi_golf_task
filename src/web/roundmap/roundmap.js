@@ -53,7 +53,7 @@ const RMAP = (() => {
   const inside = (q, pl) => { let c = false; for (let i = 0, j = pl.length - 1; i < pl.length; j = i++) { const a = pl[i], b = pl[j]; if ((a[1] > q[1]) !== (b[1] > q[1]) && q[0] < (b[0] - a[0]) * (q[1] - a[1]) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
   const onFairway = (H, geo, q) => { const F = ((geo && geo.fairway) || []).filter(pl => pl.src in FWS); if (!F.length || H.sch) return null;
     if (["sand", "water"].some(k => (geo[k] || []).some(pl => inside(q, pl)))) return false; return F.some(pl => inside(q, pl) || edgeD(q, pl) * H.k <= FWS[pl.src]); };
-  const COL = { fw: "#2f9e44", L: "#2f9e44", R: "#2f9e44", na: "#2f9e44", pen: "#e03131" };   /* 只分「罰桿」和其他：偏哪一邊、離譜的原因都直接寫在球旁邊，不用顏色和圖例 */
+  const COL = { fw: "#f3eee0", L: "#f3eee0", R: "#f3eee0", na: "#f3eee0", pen: "#b4503f" };   /* 只分「罰桿」和其他：偏哪一邊、離譜的原因都直接寫在球旁邊，不用顏色和圖例 */
   const driveData = (r, model) => {
     const C = courseOf(r), out = [];
     r.gps.holes.forEach(cur => { const s0 = cur.shots[0], row = r.holes[cur.n - 1] || [], par = cur.par || row[1]; if (!s0 || s0[1] !== "d" || !(par >= 4)) return;
@@ -119,12 +119,12 @@ const RMAP = (() => {
     d.slice().sort((a, b) => (a.odd ? 1 : 0) - (b.odd ? 1 : 0)).forEach(p => { const g = el("g", { "data-hole": p.n, "data-odd": p.odd ? 1 : 0, "data-kind": p.kind }, svg);
       if (p.odd) el("circle", { cx: p.x, cy: p.y, r: rr + 6, fill: "none", stroke: "var(--down)", "stroke-width": 2.2 }, g);
       el("circle", { cx: p.x, cy: p.y, r: rr, fill: COL[p.kind], stroke: "var(--surface)", "stroke-width": 2 }, g);
-      el("text", { x: p.x, y: p.y + 4.7, "text-anchor": "middle", "font-size": 13, "font-weight": 800, fill: "#fff" }, g, String(p.n)); });
+      el("text", { x: p.x, y: p.y + 4.7, "text-anchor": "middle", "font-size": 13, "font-weight": 800, fill: p.kind === "pen" ? "#fff" : "#0d4a28" }, g, String(p.n)); });
     lbl.forEach(([p, k, w]) => { const lft = k.bx[0] < p.x - 4 && k.bx[1] <= p.x + 2, mid = k.bx[0] < p.x && k.bx[1] > p.x, tx = mid ? (k.bx[0] + k.bx[1]) / 2 : lft ? k.bx[1] : k.bx[0];
       if (k.rad > rr + 30) { const ex = mid ? tx : lft ? k.bx[1] + 2 : k.bx[0] - 2; el("line", { x1: p.x, y1: p.y, x2: ex, y2: k.ay, stroke: p.odd ? "var(--down)" : "var(--ink2)", "stroke-width": 1, "stroke-opacity": 0.7 }, svg); }
       el("text", { x: tx, y: k.ay + 5.5, "text-anchor": mid ? "middle" : lft ? "end" : "start", "font-size": 16, "font-weight": 800, fill: p.odd ? "var(--down)" : "var(--ink)", stroke: "var(--surface)", "stroke-width": 3, "paint-order": "stroke", [p.odd ? "data-why" : "data-tag"]: p.n, class: p.odd ? "rmwhy" : "rmtag" }, svg, p.lab); });
     const odd = d.filter(p => p.odd).sort((a, b) => a.n - b.n), sm = h("div", "rmsum", host);
-    { const o = h("div", "", sm); [`一號木 ${d.length} 球・`, `平均 ${avg} 碼・`, fwTxt(d)].forEach(t => h("span", "", o, t)); }
+    { const o = h("div", "", sm); [`一號木 ${d.length} 球・`, fwTxt(d)] /* 平均在圖上已經是最大的字，這裡不重複 */.forEach(t => h("span", "", o, t)); }
     if (odd.length) { const o = h("div", "rmbad", sm, "要檢討："); odd.forEach((p, i) => h("span", "", o, `第 ${p.n} 洞 ${p.why}` + (i < odd.length - 1 ? "、" : ""))); }
   };
   return { drive: drivePanel, driveData, along, onFairway, warm };
