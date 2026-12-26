@@ -1,6 +1,6 @@
 /* 成績 → 場次、統計和場次的空白頁（使用者 2026-12-26，改版方案一）。大卡片、白紙清單、計分卡、進行中、即將上場都在這裡；字主要 20 以上、最小 16（計分卡的標準桿 17）。
    圓角：綠色大卡片 --rz-r1、白紙 --rz-r2、卡片裡的白色計分卡 --rz-r3；大卡片深淺色同一個綠 */
-.rz{--rz-r1:26px;--rz-r2:22px;--rz-r3:18px;--rz-green:linear-gradient(150deg,#1b8a46 0%,#0e5f2f 58%,#0a4a25 100%);--rz-dot:#ffe24a;max-width:640px;margin:0 auto;padding:4px 6px 12px}
+.rz{--rz-mbg:linear-gradient(155deg,#3b434e 0%,#2a3039 55%,#21262e 100%);--rz-m0:rgba(255,255,255,.12);--rz-m1:#d9bd84;--rz-md:#fff;--rz-gold:#e6cf9c;--rz-line:var(--border);--rz-r1:26px;--rz-r2:22px;--rz-r3:18px;--rz-green:linear-gradient(150deg,#1b8a46 0%,#0e5f2f 58%,#0a4a25 100%);--rz-dot:#f0d999;max-width:640px;margin:0 auto;padding:4px 6px 12px}
 .rz-n{font-family:"Helvetica Neue",Arial,"Liberation Sans",sans-serif;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:-.03em;line-height:.86}
 .rz-h{display:flex;align-items:baseline;gap:10px;font-size:17px;font-weight:700;line-height:1.5;color:var(--ink2);margin:0 4px 8px;white-space:nowrap}.rz-h em{margin-left:auto;font-style:normal;font-weight:600}
 .rz-sheet{background:var(--surface);border-radius:var(--rz-r2);overflow:hidden;margin-bottom:14px}.rs-sec .rz-sheet{margin-bottom:20px}
@@ -13,8 +13,7 @@
 .cl-pct,.cl-cty{font-size:18px}.cl-next{font-size:18px}.cl-abroad,.cl-new,.cl-row .bs,.cl-card .cc-m,.cl-card .cc-t small{font-size:16px}.cl-rank h3{font-size:17px}.cl-row .nm{font-size:22px}.cl-row .n{font-size:18px}.cl-b{overflow:visible}.cl-b span{font-size:16px;white-space:nowrap}}
 @media (max-width:380px){.cl-b span{font-size:15px}}
 /* 一場一行 */
-.rz-li,.rs-card{display:flex;align-items:center;gap:10px;margin:0 18px;border-top:1px solid var(--grid);color:var(--ink);text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;box-sizing:border-box}
-.rz-li{min-height:76px}.rs-card{min-height:68px}
+.rz-li{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;box-sizing:border-box}
 .rz-sheet>:first-child{border-top:0}
 .rz-li:focus-visible,.rs-card:focus-visible,.rz-top:focus-visible,.td-card:focus-visible{outline:3px solid var(--acc-txt);outline-offset:-3px;border-radius:var(--r)}.rz-li:focus,.rz-top:focus,.rs-card:focus{outline-width:0}.rz-li:focus-visible,.rs-card:focus-visible,.rz-top:focus-visible{outline-width:3px}
 .rz-li:active,.rs-card:active{opacity:.6}
@@ -23,8 +22,22 @@
 .rz-sb{display:flex;gap:18px;font-size:18px;font-weight:500;line-height:1.35;color:var(--ink2);white-space:nowrap;font-variant-numeric:tabular-nums}.rz-sb .rdate{font-size:inherit;color:inherit}
 .rz-pt{flex:none;font-size:36px}.rz-pt.good{color:var(--acc-txt)}.rz-pt.part{color:var(--muted)}
 .rz-go,.rs-go{flex:none;margin-left:auto;font-size:19px;font-weight:800;color:var(--acc-txt)}
-.rs-nm{font-size:22px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}.rs-sub{flex:none;font-size:18px;color:var(--ink2);white-space:nowrap}
-.rs-card.now .rs-go{height:44px;display:flex;align-items:center;padding:0 16px;border-radius:var(--r);background:var(--acc);color:#fff}
+/* 即將上場：和綠色大卡同一家、藍色（藍＝還沒打，綠＝打過） */
+.rs-sec{margin-bottom:20px}
+.rs-card{display:flex;align-items:center;gap:14px;box-sizing:border-box;min-height:92px;padding:14px 16px;margin-bottom:10px;border-radius:var(--rz-r2);color:#fff;background:linear-gradient(150deg,#27497c 0%,#1a3359 58%,#122644 100%);cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.rs-tile{flex:none;width:60px;height:64px;border-radius:13px;overflow:hidden;display:flex;flex-direction:column;text-align:center;background:rgba(255,255,255,.1)}.rs-band{height:23px;line-height:22px;font-size:16px;font-weight:800;color:var(--rz-gold);background:rgba(255,255,255,.08)}.rs-day{font-size:28px;font-weight:800;line-height:39px}.rs-und{font-size:19px;font-weight:800;line-height:39px}
+.rs-mid{flex:1;min-width:0;display:flex;flex-direction:column}.rs-nm{font-size:25px;font-weight:800;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rs-sub{font-size:18px;font-weight:600;opacity:.9;line-height:1.35}
+.rs-go{flex:none;height:46px;display:flex;align-items:center;padding:0 16px;border-radius:99px;font-size:19px;font-weight:800;background:rgba(230,207,156,.16);color:var(--rz-gold)}.rs-card.now .rs-go{background:var(--rz-gold);color:#14284a}
+/* 其他場：兩個一排的灰藍小卡，台灣圖上那一區是香檳金（使用者 2026-12-26 晚上：「最重要的是有區別性」「綠色跟深綠色看了臉都綠了」）：海軍藍＝還沒打、綠＝最近一場、灰藍＝以前的。整頁只有這三個沉穩的底色加一點香檳金，不加框線、不用亮色（使用者：「打高爾夫球的人都很強調質感」「簡潔、有質感、高檔」） */
+.rz-g{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.rz-mini{position:relative;height:128px;border-radius:var(--rz-r2);overflow:hidden;color:#fff;background:var(--rz-mbg);cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}.rz-mini:active{opacity:.7}
+.rz-mini .rz-ln{position:absolute;left:16px;right:12px;top:13px;gap:5px}.rz-mini .rz-ln .rname{font-size:21px;line-height:1.25}.rz-mini .rz-ln .rarea{font-size:16px}
+.rz-mini .rz-md{position:absolute;left:16px;top:41px;font-size:16px;font-weight:600;line-height:1.4;color:#fff;opacity:.88;white-space:nowrap}
+.rz-mini .rz-pt{position:absolute;left:15px;bottom:17px;font-size:44px}.rz-mini .rz-pt.w{letter-spacing:-.055em}.rz-mini.part .rz-pt{opacity:.85;font-size:38px}
+.rz-mf{display:none}.rz-mini.part .rz-mf{display:block;position:absolute;right:14px;bottom:14px;font-size:16px;font-weight:700;opacity:.88}
+.rz .rz-mini .rz-tw{width:50px;height:93px;right:12px;top:24px}.rz-mini .rz-tw path{fill:var(--rz-m0)}.rz-mini .rz-tw path.on{fill:var(--rz-m1)}.rz-mini .rz-tw circle{fill:var(--rz-md);r:19px}.rz-mini.part .rz-tw{opacity:.55;top:12px!important}
+.rz-mini .rz-ab{right:14px;top:52px;width:48px;font-size:0}.rz .rz-mini .rz-fl{width:48px;border-radius:5px}.rz .rz-mini .rz-gl{width:40px;stroke:#fff}
+.rz-g .rbare{grid-column:1/-1;border-radius:var(--rz-r2);background:var(--rz-mbg);padding:0 16px;min-height:60px;color:#fff}.rz-g .rbare small,.rz-g .rbare span{color:#fff}
 /* 綠色大卡片 */
 .rz-hero{position:relative;border-radius:var(--rz-r1);overflow:hidden;color:#fff;background:var(--rz-green);margin-bottom:14px;box-sizing:border-box}
 .rz-hero.on{padding-bottom:14px}
@@ -32,7 +45,7 @@
 .rz-nm{position:absolute;left:22px;right:122px;top:20px;display:flex;align-items:baseline;gap:6px;white-space:nowrap}.rz-nm .rname{font-size:29px;font-weight:800;line-height:1.1;overflow:hidden;text-overflow:ellipsis;min-width:0;padding-bottom:3px}.rz-nm .rarea{font-size:20px;font-weight:700;flex:none}
 .rz-dt{position:absolute;left:22px;top:57px;font-size:18px;font-weight:600;line-height:1.5;color:#fff;opacity:.9}
 .rz-rw{position:absolute;left:20px;bottom:24px;display:flex;align-items:flex-end;gap:16px}.rz-big{font-size:84px;letter-spacing:-.04em}.rz-big.w{letter-spacing:-.055em}
-.rz-f9{display:grid;gap:9px;font-size:21px;font-weight:700;line-height:1;white-space:nowrap}.rz-f9 span{display:flex;align-items:center}.rz-f9 b{font-size:36px;margin:0 0 0 7px}.rz-f9 b.z{margin:0 7px 0 0}
+.rz-f9{display:grid;gap:9px;font-size:21px;font-weight:700;line-height:1;white-space:nowrap}.rz-f9 span{display:flex;align-items:center;justify-content:space-between}.rz-f9 b{font-size:36px;margin:0 0 0 7px}.rz-f9 b.z{margin:0 7px 0 0}
 .rz .rz-tw{position:absolute;width:91px;height:168px;right:18px;top:10px;pointer-events:none}.rz-tw path{fill:rgba(255,255,255,.15)}.rz-tw path.on{fill:rgba(255,255,255,.42)}.rz-tw circle{fill:var(--rz-dot)}
 .rz-ab{position:absolute;right:26px;top:60px;width:96px;text-align:center;font-size:18px;font-weight:700}.rz-ab svg{display:block;margin:0 auto}.rz .rz-fl{width:96px;border-radius:8px}.rz .rz-gl{width:66px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;opacity:.8}
 /* 卡片裡的計分卡（標準記號，和全站同一個 SCM） */
@@ -40,10 +53,10 @@
 .rz-lb{font-size:17px;font-weight:800;line-height:20px;margin:0 0 4px 8px;color:var(--ink)}.rz-sc+.rz-lb{margin-top:10px}
 .rz-sc{display:grid;grid-template-columns:repeat(9,1fr);text-align:center}.rz-sc+.rz-sc{margin-top:9px}
 .rz-sc .c{min-width:0}.rz-sc u{display:block;text-decoration:none;font-size:17px;font-weight:600;line-height:25px;color:var(--ink2);font-variant-numeric:tabular-nums}
-.rz-sc .m,.rz-dr .m{width:34px;height:39px;font-size:27px;font-weight:800;line-height:1;margin:0;border-width:1.5px;border-radius:5px;color:var(--ink);box-sizing:border-box}
-.rz-sc .m.dbl,.rz-dr .m.dbl{outline:0;box-shadow:inset 0 0 0 1.5px var(--surface),inset 0 0 0 3px var(--down);border-color:var(--down)}
-.rz-sc .m.blow,.rz-dr .m.blow{outline:0;color:#fff;background:#d03b3b;border-color:#d03b3b}
-.rz-sc .m.birdie,.rz-sc .m.eagle,.rz-dr .m.birdie,.rz-dr .m.eagle{width:36px;height:36px;margin:1.5px 0;border-radius:50%;border-color:var(--acc-txt);outline:0}.rz-sc .m.eagle,.rz-dr .m.eagle{box-shadow:inset 0 0 0 1.5px var(--surface),inset 0 0 0 3px var(--acc-txt)}
+.rz-sc .m{width:34px;height:39px;font-size:27px;font-weight:800;line-height:1;margin:0;border-width:1.5px;border-radius:5px;color:var(--ink);box-sizing:border-box}
+.rz-sc .m.dbl{outline:0;box-shadow:inset 0 0 0 1.5px var(--surface),inset 0 0 0 3px var(--down);border-color:var(--down)}
+.rz-sc .m.blow{outline:0;color:#fff;background:#d03b3b;border-color:#d03b3b}
+.rz-sc .m.birdie,.rz-sc .m.eagle{width:36px;height:36px;margin:1.5px 0;border-radius:50%;border-color:var(--acc-txt);outline:0}.rz-sc .m.eagle{box-shadow:inset 0 0 0 1.5px var(--surface),inset 0 0 0 3px var(--acc-txt)}
 .rz-sc .m.na{color:var(--muted);font-weight:600}
 .rz-sc i{display:block;font-style:normal;height:10px;line-height:10px;font-size:15px;letter-spacing:-1px;color:var(--muted)}.rz-sc i.t{color:var(--down)}
 /* 卡片最下面：回顧｜明細｜開球｜桿弟 */
@@ -57,15 +70,6 @@
 .rz .rv .rvg{display:block;padding:0;border:0;border-radius:0;line-height:1.35}.rz .rv .rvg b{display:block;color:var(--ink);font-size:36px;font-weight:700;line-height:.86;margin-bottom:10px}.rz .rv .rvl{display:block;font-size:17px;font-weight:600;color:var(--ink2)}.rz .rv .rvg small{display:block;font-size:16px;color:var(--muted)}
 .rz .rvs{padding:4px 18px}.rz .rvs .rvh{margin:0;font-size:17px;line-height:44px;color:var(--ink2)}
 .rz .rv .rvr2{min-height:62px;padding:8px 0;-webkit-tap-highlight-color:transparent}.rz .rv .rvx2 b{font-size:20px;line-height:1.3}.rz .rv .rvx2 small{font-size:16px;color:var(--ink2)}.rz .rv .rvr2 i{font-size:24px}.rz .rv .rvhs{padding:2px 0 14px}.rz .rv .rvc{width:48px;height:48px;font-size:20px}
-/* 明細：一洞一塊，球桿自己一行 */
-.rz-tot{display:flex;flex-wrap:wrap;gap:2px 16px;margin:0 4px 10px;font-size:17px;font-weight:600;color:var(--ink2)}.rz-tot b{font-size:20px;color:var(--ink);font-variant-numeric:tabular-nums}.rz-tot b.ok{color:var(--acc-txt)}
-.rz-d9{padding:2px 14px}
-.rz-dh{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 10px;padding:9px 0 7px;font-size:17px;font-weight:600;color:var(--ink2)}.rz-dh b{font-size:20px;font-weight:800;color:var(--ink)}.rz-dh i{flex-basis:100%;font-style:normal;color:var(--down);font-size:16px;font-weight:700}
-.rz-dr{display:grid;grid-template-columns:30px minmax(0,1fr) auto 36px;gap:0 8px;align-items:center;padding:9px 0;border-top:1px solid var(--grid)}.rz-d9>.rz-dr:first-child{border-top:0}
-.rz-dn{font-size:22px;font-weight:800;font-variant-numeric:tabular-nums}.rz-dm{min-width:0}.rz-dp{font-size:16px;color:var(--ink2);white-space:nowrap;line-height:1.4}
-.rz-dc{display:flex;flex-wrap:wrap;gap:0 10px;font-size:19px;font-weight:700;line-height:1.4}.rz-dc .bad{color:var(--down)}.rz-dc i{font-style:normal;font-size:16px;margin-left:3px}.rz-dc .miss{color:var(--muted)}
-.rz-dq{font-size:16px;font-weight:600;color:var(--ink2);white-space:nowrap;text-align:right}.rz-dq em{font-style:normal}.rz-dq em.bad{color:var(--down);font-weight:800}
-.rz-dr .m{font-size:25px;margin:0 auto}
 /* 開球 */
 .rz .rmsum+*{margin-top:6px}.rz .rmsum span{display:inline-block}.rz .tick{font-size:16px}
 .rz .rmsum{font-size:17px}.rz .rmsum .rmbad{font-size:17px}.rz .rmload{font-size:17px}.rz .panel .note{font-size:17px}
@@ -83,3 +87,24 @@
 .rz-f:active{transform:scale(.98)}.rz-f:disabled{opacity:.75}
 @media (max-width:375px){.rz-big{font-size:76px}.rz-rw{gap:10px}.rz-f9{font-size:19px;gap:8px}.rz-f9 b{font-size:32px;margin-left:5px}.rz .rz-tw{width:87px;height:160px;right:10px;top:14px}.rz-ab{right:16px}.rz-nm{right:104px}
 .rz-wp{padding:12px 5px 11px}.rz-sc .m{width:31px;height:37px;font-size:25px}.rz-sc .m.birdie,.rz-sc .m.eagle{width:33px;height:33px;margin:2px 0}.rz-d9{padding:2px 12px}.rz-dr{grid-template-columns:27px minmax(0,1fr) auto 34px;gap:0 6px}}
+
+@media (prefers-color-scheme:dark){:root:not([data-theme]) .rz{--rz-line:#3a3a37}}:root[data-theme=dark] .rz{--rz-line:#3a3a37}
+.rz-mon{font-size:17px;font-weight:700;color:var(--ink2);margin:16px 4px 8px}
+.rz-more{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:54px;margin:4px 0 14px;border:0;border-radius:var(--r-card);background:none;color:var(--ink2);font:inherit;font-size:19px;font-weight:700;cursor:pointer}.rz-more i{font-style:normal;font-size:20px;line-height:1}
+
+/* 明細＝原本的表格（使用者 2026-12-26 晚上），字放大到排得下為止 */
+.rz-tb{padding:8px 6px 10px}.rz .rt{font-size:16px;border-collapse:collapse;color:var(--ink)}.rz .rt th{font-size:15px;font-weight:600;color:var(--ink2);padding:4px 3px 7px;white-space:nowrap}.rz .rt td{padding:6px 3px;border-top:1px solid var(--grid);font-variant-numeric:tabular-nums}.rz .rt td.shots,.rz .rt th:nth-child(4){text-align:left;padding-left:4px}
+.rz .rt td:first-child{font-weight:800}.rz .chip{font-size:15px;line-height:22px;padding:0 5px;margin:2px 3px 2px 0;border-radius:7px;border-color:var(--rz-line)}.rz .chip b{font-weight:600}.rz .chip i.hz{font-size:13px}
+.rz .rt .m.mk{width:27px;height:27px;font-size:17px;font-weight:700;margin:1px 0}.rz .rt td.dbl2,.rz .rt td.bad{color:var(--down)}.rz .rt td.good{color:var(--acc-txt)}.rz .rt .m.mk.par{color:var(--acc-txt)}.rz .rt tr.nine td{font-weight:800;border-top:1px solid var(--axis)}.rz .rt b.mist{font-size:15px;color:var(--down)}
+@media (max-width:380px){.rz .rt{font-size:15px}.rz .chip{font-size:14px;padding:0 4px}.rz .rt .m.mk{width:25px;height:25px;font-size:16px}}
+/* 點開的那一場：上面一塊綠（球場、桿數、台灣圖），下面一塊素色（淺色＝白、深色＝深灰），計分卡、切換列、內容都在這一塊上。顏色、記號一律用全站原本的，這裡不另外定（使用者 2026-12-26 晚上：「原來白色的就好好的，整體必須要有一個設計」；試過的：綠色裡面墊白塊「像貼膏藥」、整片綠「看不清楚」） */
+.rz .rz-hero.on{background:var(--surface);border-radius:var(--rz-r1) var(--rz-r1) 0 0;margin-bottom:0;padding-bottom:0}.rz .rz-hero.on .rz-top{background:var(--rz-green);color:#fff}
+.rz .rz-hero.on .rz-wp{background:none;margin:0 10px;padding:13px 0 2px;border-radius:0}
+.rz .rinl{background:var(--surface);color:var(--ink);border-radius:0 0 var(--rz-r1) var(--rz-r1);margin:0 0 14px;padding:1px 10px 14px}.rz .rinl .panel{margin:0;padding:0}
+.rz .rseg button,.rz .rseg .rgo{color:var(--ink2)}.rz .rseg button.on{background:color-mix(in srgb,var(--ink) 10%,transparent);color:var(--ink)}
+.rz .rinl .rz-sheet,.rz .rinl .rvb{background:none;border-radius:0;margin:0;box-shadow:none;border:0}.rz .rinl .rvb{padding-top:12px}.rz .rinl .rvs{border-top:1px solid var(--grid);padding:6px 4px 0;margin-top:8px}.rz .rinl .rz-tb{padding:4px 0 0}
+/* 明細表：球桿直接寫字，打不好的那一桿是紅字，不再一格一格加框 */
+.rz .rinl .rt td.shots{width:100%;white-space:normal;text-align:left}.rz .rinl .rt td,.rz .rinl .rt th{white-space:nowrap;padding-left:2px;padding-right:2px}.rz .rinl .rt td.shots,.rz .rinl .rt th:nth-child(4){padding-left:8px;text-align:left}.rz .rinl .rt td:nth-child(1),.rz .rinl .rt td:nth-child(2){text-align:center}
+.rz .rinl .chip{display:inline-block;border:0;padding:0;margin:1px 6px 1px 0;box-shadow:none;background:none}.rz .rinl .chip b{font-weight:600}.rz .rinl .chip.bad b{color:var(--down);font-weight:800}.rz .rinl .chip i.hz,.rz .rinl .chip i.hz.ob{margin-left:2px;padding:0 3px;font-size:13px;background:#d03b3b;color:#fff}.rz .rinl .chip.pen b,.rz .rinl .chip.pen span{color:var(--down)}
+.rz .rinl .rt tr.blowrow td{background:none}
+.rz .rinl .rt .m.mk.dbl{outline:0;border-color:var(--down);box-shadow:inset 0 0 0 1.5px var(--surface),inset 0 0 0 2.5px var(--down)}.rz .rinl .rt .m.mk.blow{outline:0;background:#d03b3b;border-color:#d03b3b}.rz .rinl .rt .m.mk.eagle{outline:0;box-shadow:inset 0 0 0 1.5px var(--surface),inset 0 0 0 2.5px var(--up)}

@@ -106,6 +106,10 @@ python3 tests/s10.py                                       # 跑單一個測試
 
 `python3 tests/swing_soak.py 影片.y4m [段數] [每段秒數] [間隔] --gpu`（8 段約 4 分鐘）：打開時有一段要救，馬上連錄很多段：錄影中沒有別的東西在跑、每一段都讀得到、記憶體不跟著段數一直變大。
 
+## 點進去馬上看得到、刪除馬上消失（`tests/swing_open.py`）
+
+`python3 tests/swing_open.py 影片.y4m [dark|light] [寬度]`（約 4 分鐘，用 Chrome、CPU 放慢 4 倍；影片每 13 秒內要有一次完整的揮桿）：沒有揮桿的錄影、背後還在找揮桿時點開／播放／返回／換段／刪除、剛錄完和存檔中就刪、檔案刪不掉、刪到一半網頁被關掉、刪完馬上錄、從相機縮圖打開的「‹」「›」、存檔卡片的垃圾桶大小。改 `open.js`、`lib.js` 的刪除要跑。
+
 ## 刪除影片（`tests/swing_libdel.py`）
 
 `python3 tests/swing_libdel.py 影片.y4m [dark|light] [寬度]`（約 1.5 分鐘）：瀏覽頁長按卡片、右鍵、回看的「刪除影片」、刪掉還在背景算軌跡的那一段。改 `lib.js` 的瀏覽頁、回看最下面那一排要跑。

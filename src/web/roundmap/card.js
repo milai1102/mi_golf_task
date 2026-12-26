@@ -24,26 +24,34 @@ const RCARD = (() => {
 
   /* ---- 大卡片的上半部（top 整塊可以點） ---- */
   const top = (c, short, tag) => { const t = h("div", "rz-top", c); where(t, short); const nm = h("div", "rz-nm", t); h("span", "rname", nm, short); if (tag) h("small", "rarea", nm, tag); return t; };
+  /* 兩個九洞的名字：短的（A、OUT、青山）寫在綠色那一塊、和自己的桿數放在一起（「青山 49」），下面的計分卡就不再寫；OUT、IN 照順序打的寫「前、後」；兩個同名、名字長的（帕瑪 OUT）才寫在計分卡每一列上面（使用者 2026-12-26 晚上：寫在最前面，中文兩個字的怎麼辦） */
+  const topNm = (r, N) => { const n = N.map(o => o.name); return r.n === 18 && n.length === 2 && n[0] !== n[1] && n.join() !== "OUT,IN" && n.every(x => /^[A-Z]{1,3}$|^[\u4e00-\u9fff]{1,2}$/.test(x)) ? n : null; };
   const hero = (r, open) => { const N = nines(r), c = h("div", "rcard rz-hero" + (open ? " on" : "")), t = top(c, r.short, tagOf(r)); h("div", "rz-dt rdate", t, dLong(r.date));
     const w = h("div", "rz-rw", t); num("rz-big rtt" + (r.strokes > 99 ? " w" : ""), w, r.strokes); const f = h("div", "rz-f9", w);
-    if (r.n === 18 && N.length === 2) ["前", "後"].forEach((x, i) => { const s = h("span", "", f, x); num("", s, N[i].sum); }); else { h("span", "", f, "打了"); const s = h("span", "", f); num("z", s, r.n); s.append("洞"); }
+    if (r.n === 18 && N.length === 2) (topNm(r, N) || ["前", "後"]).forEach((x, i) => { const s = h("span", "", f, x); num("", s, N[i].sum); }); else { h("span", "", f, "打了"); const s = h("span", "", f); num("z", s, r.n); s.append("洞"); }
     return { el: c, top: t }; };
   /* 計分卡：一列九格，上面小字標準桿、下面的點是推桿；混區、超過兩個九洞、從第 10 洞開打時，那一列上面寫是哪一區 */
-  const score = (c, r) => { const w = h("div", "rz-wp", c), N = nines(r), lab = N.map(o => o.name).join() !== "OUT,IN" && !(N.length === 1 && N[0].name === "OUT");
+  const score = (c, r) => { const w = h("div", "rz-wp", c), N = nines(r), lab = !topNm(r, N) && N.map(o => o.name).join() !== "OUT,IN" && !(N.length === 1 && N[0].name === "OUT");
     N.forEach(o => { if (lab) h("div", "rz-lb", w, o.name); const sc = h("div", "rz-sc", w), end = Math.max(...o.cells.map((q, k) => q >= 0 ? k : -1));
       o.cells.forEach((q, k) => { if (q >= 0) { const x = r.holes[q]; SCM.cell(sc, x[1], x[6], x[4]); } else { const e = h("div", "c", sc); if (k < end) { h("u", "", e, " "); h("span", "m na", e, "–"); } } }); }); return w; };
-  /* 清單的一行 */
-  const row = (r, avg) => { const c = h("div", "rcard rz-li"), a = h("div", "rz-a", c), n = h("div", "rz-ln", a); h("span", "rname", n, r.short); const tg = tagOf(r); if (tg) h("small", "rarea", n, tg);
-    const s = h("div", "rz-sb", a); h("span", "rdate", s, dShort(r.date)); h("span", "", s, holesTxt(r, nines(r))); num("rz-pt rtt" + (!isFull(r) ? " part" : avg != null && avg - r.strokes >= 2 ? " good" : ""), c, r.strokes); return c; };
+  /* 其他場：和綠色大卡同一家的小卡片（使用者 2026-12-26 晚上在手機上看：只有綠色大卡舒服，其他都不行） */
+  const row = r => { const N = nines(r), c = h("div", "rcard rz-mini" + (isFull(r) ? "" : " part")); where(c, r.short); const n = h("div", "rz-ln", c); h("span", "rname", n, r.short); const tg = tagOf(r); if (tg) h("small", "rarea", n, tg);
+    h("span", "rdate rz-md", c, dShort(r.date)); num("rz-pt rtt" + (r.strokes > 99 ? " w" : ""), c, r.strokes); const f = h("span", "rz-mf", c); if (r.n === 18 && N.length === 2) N.forEach(o => h("b", "", f, o.sum)); else h("b", "", f, r.n + " 洞"); return c; };
 
   /* ---- 明細 ---- */
   const mist = hs => { const c = { pen: 0, mis: 0, chip: 0 }; hs.forEach(x => x[3].forEach(y => { if (y[5]) c[y[5]] = (c[y[5]] || 0) + 1; })); const p3 = hs.filter(x => x[4] != null && x[4] >= 3).length, ps = [["罰桿", c.pen], ["打壞", c.mis], ["切不上", c.chip], ["三推", p3]].filter(q => q[1]); return { n: c.pen + c.mis + c.chip + p3, txt: ps.map(q => q[0] + " " + q[1]).join("・") }; };
   const ab = c => (REPORT.abbr || {})[c] || String(c).replace(/^(\d)鐵$/, "$1i").replace(/^(\d\d)度$/, "$1°");
-  const shots = r => { const box = h("div", "rz-ds"), T = REPORT.targets || {}, cnt = f => r.holes.filter(f).length;
-    { const s = h("div", "rz-tot", box), one = (k, v, ok) => { const d = h("span", "", s, k + " "); h("b", ok ? "ok" : "", d, v); }, bd = cnt(x => x[6] < x[1]), bl = cnt(x => x[6] - x[1] >= 3); if (bd) one("Birdie", bd); one("Par", cnt(x => x[6] === x[1])); one("爆桿", bl, isFull(r) && bl <= T.blow); if (r.putts != null) one("推桿", r.putts, isFull(r) && r.putts <= T.putts); }
-    nines(r).forEach((o, k, N) => { const part = o.ix.map(q => r.holes[q]), sh = h("div", "rz-sheet rz-d9", box); if (N.length > 1) { const hd = h("div", "rz-dh", sh), m = mist(part), pt = part.every(x => x[4] != null) ? part.reduce((a, x) => a + x[4], 0) : null; h("b", "", hd, o.name); h("span", "", hd, o.sum + " 桿" + (pt != null ? "・" + pt + " 推" : "")); if (m.n && r.site) h("i", "", hd, m.txt); }
-      part.forEach(([hole, par, yd, list, putts, est, st, pen, on, miss]) => { const e = h("div", "rz-dr", sh), dv = st - par; h("b", "rz-dn", e, hole); const m = h("div", "rz-dm", e); h("span", "rz-dp", m, "Par " + par + (yd ? "・" + yd + " 碼" : "")); const td = h("div", "rz-dc", m);
-        list.forEach(([c, , , , hz, bad]) => { const b = h("span", bad ? "bad" : "", td, ab(c)); b.title = c; if (hz) h("i", "", b, hz); }); if (pen && !list.some(x => x[4])) h("span", "bad", td, "罰 " + pen); for (let q = 0; q < (miss || 0); q++) h("span", "miss", td, "?").title = "手錶沒記到";
-        const p = h("span", "rz-dq", e, on != null ? on + " ON " : ""); if (putts != null) h("em", putts >= 3 ? "bad" : "", p, putts + " 推"); h("span", "m " + SCM.mark(dv), e, st); }); }); return box; };
+  /* 使用者 2026-12-26 晚上：改版時換成一洞一塊，「為什麼不用原本的格式？」→ 照原本的表格 */ const shots = r => { const box = h("div", "rz-sheet rz-tb"), tb = h("table", "rt", box), hh = h("tr", "", tb);
+    ["洞", "Par", "碼", "擊球", "ON", "推", "桿", "±"].forEach(x => h("th", "", hh, x));
+        const NN = nines(r); r.holes.forEach(([hole, par, yd, list, putts, est, st, pen, on, miss], i) => { const tr = h("tr", "", tb);
+      h("td", "", tr, hole); h("td", "", tr, par); h("td", "", tr, yd || ""); const td = h("td", "shots", tr);
+      list.forEach(([c, dd, sr, wc, hz, bad]) => { const b = h("span", "chip" + (bad ? " bad" : ""), td); h("b", "", b, ab(c)); if (hz) h("i", "hz" + (hz === "OB" ? " ob" : ""), b, hz); b.title = c; });
+      if (pen && !list.some(x => x[4])) { const b = h("span", "chip pen", td); h("b", "", b, "罰"); h("span", "", b, " " + pen); }
+      for (let k = 0; k < (miss || 0); k++) { const b = h("span", "chip miss", td); h("b", "", b, "?"); b.title = "手錶沒記到"; }
+      const dv = st - par; if (dv >= 3) tr.className = "blowrow"; h("td", "", tr, on == null ? "" : on); h("td", putts >= 3 ? "bad" : "", tr, putts == null ? "" : putts); h("span", "m mk " + (SCM.mark(dv) || "par"), h("td", "", tr), st);
+      h("td", dv >= 3 ? "bad" : dv === 2 ? "dbl2" : dv <= 0 ? "good" : "", tr, dv > 0 ? "+" + dv : dv === 0 ? "E" : dv);
+      const N9 = NN.length > 1 && NN.find(o => o.ix[o.ix.length - 1] === i); if (N9) { const part = N9.ix.map(q => r.holes[q]), t2 = h("tr", "tot nine", tb), nm = h("td", "", t2, N9.name); nm.colSpan = 3; nm.style.textAlign = "left"; { const m = mist(part), mc = h("td", "shots", t2); if (m.n && r.site) h("b", "mist", mc, m.txt); }
+        h("td", "", t2, part.every(x => x[8] != null) ? part.reduce((a, x) => a + x[8], 0) : ""); h("td", "", t2, part.every(x => x[4] != null) ? part.reduce((a, x) => a + x[4], 0) : ""); h("td", "", t2, part.reduce((a, x) => a + x[6], 0)); h("td", "", t2, ""); } });
+    return box; };
   return { nines, hero, top, score, row, shots, mist, dShort, isFull };
 })();

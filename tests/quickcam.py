@@ -186,14 +186,14 @@ async def temp(b):
     check("沒有 JS 錯誤", not er, er[:3])
 # 過去比賽的計分卡照打的順序（12-25 南寶先 B 後 A）；離開桿弟再進來是四顆大鍵，同一頁重新載入才留著
 async def past(b):
-    er = []; R = json.load(open(R0 + "data/raw/caddie/2026-12-25_南寶.json", encoding="utf-8")); day = (datetime.date.today() - datetime.timedelta(days=1)).isoformat(); LB = "()=>[...document.querySelectorAll('.cad-foot .cad-card .rnl')].map(e=>e.innerText.replace(/\\s+/g,' ').trim())"
+    er = []; R = json.load(open(R0 + "data/raw/caddie/2026-12-25_南寶.json", encoding="utf-8")); day = (datetime.date.today() - datetime.timedelta(days=1)).isoformat(); LB = "()=>[...document.querySelectorAll('.cad-foot .cad-card.big .rsc9 .tt')].map(e=>(e.querySelector('u').textContent+' '+e.querySelector('b').textContent).trim())"
     for w, th in ((360, "light"), (393, "dark")):
         for src in ("桿弟記的", "匯入的歷史", "匯入的歷史，沒有每一桿"):
             c = await ctx(b, w, 760, th, (25.03, 121.5)); g = await c.new_page(); g.on("pageerror", lambda e: er.append(str(e)[:300])); await g.goto(B + "about.html"); d = day if src == "桿弟記的" else "2026-12-25"
             if src == "桿弟記的": await g.evaluate("([k,r,t])=>{localStorage.clear();localStorage['mi-theme-cad']=t;localStorage['mi-caddie-rounds']=JSON.stringify({[k]:r})}", [day + "|南寶", dict(R, date=day), th])
             else: await g.evaluate("async([n,t])=>{localStorage.clear();localStorage['mi-theme-cad']=t;const H=LOCAL.fromFile(await (await fetch('author_data.json')).json());if(n)Object.values(H.rounds).forEach(r=>{r.s=[];if(r.x)r.x.gps=null});localStorage['mi-hist']=JSON.stringify(H)}", ["沒有" in src, th])
-            await g.goto("about:blank"); await g.goto(B + "index.html"); await g.wait_for_timeout(900); await g.locator(".rcard", has_text="南寶").first.click(); await g.wait_for_timeout(500); order = await g.locator(".rcard.on .rz-lb").all_inner_texts(); await g.locator(".rcard.on .rgo").click(); await g.wait_for_timeout(3000); z = await g.evaluate(LB)
-            check(f"{w} {src}：計分卡先 B 再 A，和成績頁一樣，九洞合計寫在旁邊", order == ["B", "A"] and [x.split()[0] for x in z] == ["B", "A"] and [x.split()[1] for x in z] == ["47", "50"], (order, z)); await g.screenshot(path=O + f"past_{w}{th}.png") if src == "桿弟記的" else None
+            await g.goto("about:blank"); await g.goto(B + "index.html"); await g.wait_for_timeout(900); await g.locator(".rcard", has_text="南寶").first.click(); await g.wait_for_timeout(500); order = await g.evaluate("()=>[...document.querySelectorAll('.rcard.on .rz-f9 span')].map(e=>e.firstChild.textContent.trim())"); await g.locator(".rcard.on .rgo").click(); await g.wait_for_timeout(3000); z = await g.evaluate(LB)
+            check(f"{w} {src}：計分卡先 B 再 A，和成績頁一樣，九洞合計寫在每一列最後", order == ["B", "A"] and [x.split()[0] for x in z] == ["B", "A"] and [x.split()[1] for x in z] == ["47", "50"], (order, z)); await g.screenshot(path=O + f"past_{w}{th}.png") if src == "桿弟記的" else None
             if src != "桿弟記的": await c.close(); continue
             M2 = "()=>({home:!!document.querySelector('.cad-home'),m:document.querySelector('.cad-mode').dataset.m,h:document.querySelector('.cad-hole .hn b').textContent})"; await g.locator(".cad-nb.nx").click(); await g.wait_for_timeout(500); await g.reload(); await g.wait_for_timeout(2800); q = await g.evaluate(M2); check(f"{w} 同一頁重新載入：還在那一場那一洞", not q["home"] and q["m"] == "past" and q["h"] == "2", q)
             await g.evaluate("()=>location.replace(location.pathname+'?r='+Date.now())"); await g.wait_for_timeout(3000); q = await g.evaluate(M2); check(f"{w} 按版號鍵重新載入：還在那一場", not q["home"] and q["m"] == "past", q)
