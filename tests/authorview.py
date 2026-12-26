@@ -43,7 +43,7 @@ async def main():
         check("② 標題寫「作者打過 N 場」、頁籤收起來、右下角「返回」", (await pg.locator(".rz-h").inner_text()).startswith("作者打過 ") and not await pg.locator("#ptabs").is_visible() and await pg.locator("body > .bksq").inner_text() == "‹\n返回" and await pg.locator(".av-pill").count() == 0)
         L = "()=>({tabh:getComputedStyle(document.body).getPropertyValue('--tabh'),y:Math.round(document.querySelector('.rsub').getBoundingClientRect().bottom)})"
         lay_on = await pg.evaluate(L)
-        check("② 場次最下面「用桿弟記你的第一場」", await pg.locator("#mine a[href='caddie.html']").count() == 1)
+        check("② 場次最下面沒有「用桿弟記你的第一場」（右下角「返回」就離開）", await pg.locator("#mine a[href='caddie.html']").count() == 0)
         await pg.screenshot(path=O + "2av_index.png")
         if REF:
             for pgname in ("index.html", "data.html"):

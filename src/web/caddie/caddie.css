@@ -141,3 +141,6 @@ html body .cad-top .cad-mode{width:auto;min-width:0;padding:0 2px;border:0;backg
 @media(max-width:350px){.cad-lvb .cad-cam,.cad-lvb .cad-sc small{font-size:17px}}
 @media(max-width:640px){.cad-athome,.cad-athome body.tabs-bot{overflow:hidden;height:100%}.cad-athome body.tabs-bot{padding-bottom:0}.cad-athome .cad-home{position:fixed;left:0;right:0;top:env(safe-area-inset-top);bottom:calc(75px + env(safe-area-inset-bottom));padding:var(--gap-top) 10px 12px;overflow-y:auto;overscroll-behavior:contain}}
 @media(max-width:640px){body.pg-caddie:has(.cad-map.lv)>.bksq-pad,body.pg-caddie:has(.cad-map.noscd)>.bksq-pad{display:none}}
+/* 面板的字（2026-12-26：給長者看） */
+@media(max-width:640px){html body .cad-sheet .box .lab{font-size:17px;font-weight:700;color:var(--ink2)}html body .cad-sheet .box .lies button{font-size:17px;padding-left:2px;padding-right:2px;white-space:nowrap}html body .cad-sheet .clubs3 .on span,html body .cad-sheet .clubs3 .sg span{font-size:12px}}
+@media(max-width:350px){html body .cad-sheet .box .lies button{font-size:15px}}

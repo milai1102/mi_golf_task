@@ -47,4 +47,4 @@
 DRAW.need = (sec, host) => { const b = h("div", "lneed", host); MSG(h("b", "", b), sec.need ? `再記 ${sec.need} 場就有統計` : "這張圖畫不出來"); };
 /* 一場都沒有（也沒在看作者的高爾夫球資料）：三張圖卡（first/first.js，場次、統計兩頁）；場次頁上面照樣有進行中、即將上場 */
 DRAW.lempty = (sec, host) => { const root = h("div", "rz", host); if (REPORT.page === "index.html" && typeof RSCHED !== "undefined" && typeof RTODAY !== "undefined") { RSCHED.section(root, RTODAY.section(root)); const B = RTODAY.bares(); if (B.length) { const sh = h("div", "rz-sheet", root); B.forEach(b => RTODAY.bareEl(sh, b)); } } RFIRST.draw(root); };
-DRAW.lmine = (sec, host) => { const b = h("div", "lfirst lmine", host), row = h("div", "lfr", b), a = h("a", "go", row, "用桿弟記你的第一場 ›"); a.href = "caddie.html"; };
+DRAW.lmine = (sec, host) => { if (matchMedia("(max-width:640px)").matches) { const x = host.closest("section"); if (x) x.remove(); return; } /* 手機看範例按右下角「返回」離開 */ const b = h("div", "lfirst lmine", host), row = h("div", "lfr", b), a = h("a", "go", row, "用桿弟記你的第一場 ›"); a.href = "caddie.html"; };
