@@ -271,7 +271,9 @@ async def run_DE(b):
     await pg.goto("about:blank"); await pg.goto(BASE + f"caddie.html#open={Y1}|{S}"); await pg.wait_for_selector(".cad-course"); await wait(pg, 3500)   # 從成績點那一場進來（桿弟首頁的「過去的比賽」2026-12-26 拿掉了）
     m = await cadlib.mode(pg)
     check("E 過去的比賽：「過去」、球場名後面 M/D、右上角正好「西▾｜東▾」", m == "過去 " + md and await pg.evaluate(SEG) == ["*西▾", "東▾"], (m, await pg.evaluate(SEG)))
-    await pg.click(".cad-add"); await wait(pg, 400); await ask_slot(pg, 0); t = await pg.evaluate(SH); await choose(pg, "南"); q = await pg.evaluate(SH)
+    await pg.click(".cad-add"); await wait(pg, 400)
+    if await pg.locator(".cad-sheet .finbar .cxl").count(): await pg.click(".cad-sheet .finbar .cxl"); await wait(pg, 300)
+    await ask_slot(pg, 0); t = await pg.evaluate(SH); await choose(pg, "南"); q = await pg.evaluate(SH)
     check("E 按「修改」之後改前九：同一個面板、問「記過的 9 洞搬到 南？」", t == "前九打哪一區？" and q == "記過的 9 洞搬到 南？", (t, q))
     await pg.click(".ask-ok"); await wait(pg, 700)
     post = await pg.evaluate("d=>Object.keys(((JSON.parse(localStorage.getItem('mi-caddie-post')||'{}')[d])||{}).holes||{})", Y1)
@@ -471,6 +473,7 @@ async def run_H(b):
     check("H 成績頁照樣有這一場：記滿 18 洞、總桿 72", R and len(R['holes']) == 18 and "72" in card, (R and len(R['holes']), card))
     await pg.goto("about:blank"); await pg.goto(BASE + f"caddie.html#open={TODAY}|{S}"); await pg.wait_for_selector(".cad-course"); await wait(pg, 3000)   # 打完的一場先只能看，按「修改」才改得了（2026-12-25）
     await pg.click(".cad-add"); await wait(pg, 400)
+    if await pg.locator(".cad-sheet .finbar .cxl").count(): await pg.click(".cad-sheet .finbar .cxl"); await wait(pg, 300)   # 打完的一場那顆是「修改成績」，直接打開這一洞的成績
     await ask_slot(pg, 0); await choose(pg, "IN"); q = await pg.evaluate(SH)
     check("H 事後改前九 IN：問「記過的 18 洞也對調？」", q == "記過的 18 洞也對調？", q)
     await shot_html(pg, "swap_ask")

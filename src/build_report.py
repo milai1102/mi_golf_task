@@ -27,7 +27,7 @@ _SHARE = {"twmap/": {"caddie.html", "courses.html"}, "roundmap/": {"index.html"}
 _ALSO = {"about.html": {"swing/diag.js", "swing/dbglog.js"}, "index.html": {"caddie/coursedata.js", "caddie/sched.js", "caddie/today.js"}}                                       # 關於頁的除錯模式卡片要讀錄影頁的除錯紀錄（使用者 2026-12-16）
 _page = lambda fname: "".join(_read(n) for n in _ORDER if n in _ALSO.get(fname, ()) or (not any(n.startswith(d) for f, d in _OWN.items() if f != fname) and all(fname in v for d, v in _SHARE.items() if n.startswith(d))))
 _page0 = _page
-_page = lambda fname: _page0(fname).replace("__GPSPRE__", _read("gps_pre.js")).replace("__PCGATE__", _read("pc/gate.js").strip())   # 全站預先定位＋重開回到桿弟：放在 <head> 自己一個 <script>，比幾 MB 的主程式早跑（2026-12-18）
+_page = lambda fname: _page0(fname).replace("__GPSPRE__", _read("gps_pre.js")).replace("__SMALLFIT__", _read("smallfit.js").strip()).replace("__PCGATE__", _read("pc/gate.js").strip())   # 全站預先定位＋重開回到桿弟：放在 <head> 自己一個 <script>，比幾 MB 的主程式早跑（2026-12-18）
 
 def main():
     PUB = LOCAL_ON and CADDIE_SRC == "model" and not PLAN_ON                                      # 公開網站：只用進版控的檔，不讀資料庫、不讀手錶的 GPS（data/raw/gps），在哪裡建都一樣（2026-12-22）

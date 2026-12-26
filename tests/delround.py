@@ -32,7 +32,7 @@ async def main():
         md = f"{int(d5[5:7])}/{int(d5[8:])}"
         check("從成績打開＝過去的比賽：球場名後面「M/D」", await cadlib.mode(pg) == f"過去 {md}", await cadlib.mode(pg))
         md8 = f"{int(d8[5:7])}/{int(d8[8:])}"; chip = lambda: pg.evaluate("()=>{const e=document.querySelector('.cad-here');return e.getClientRects().length?e.innerText.trim():''}")
-        check("只能看：右上角「修改」、沒有「刪除這一場」", (await pg.inner_text(".cad-add")).split() == ["✎", "修改"] and await chip() == "", await chip()); await pg.screenshot(path=O + "view.png")
+        check("只能看：右上角「修改」、沒有「刪除這一場」", await pg.get_attribute(".cad-add", "data-ro") == "1" and "修改" in await pg.inner_text(".cad-add") and await chip() == "", await chip()); await pg.screenshot(path=O + "view.png")
         await cadlib.edit(pg); check("按「修改」之後：左上角「刪除這一場」、右上角「改成績」", await chip() == "刪除這一場" and "改成績" in await pg.inner_text(".cad-add"), (await chip(), await pg.inner_text(".cad-add"))); await pg.screenshot(path=O + "edit.png")
         await pg.click(".cad-here"); await pg.wait_for_timeout(300); t = (await pg.inner_text(".ask-card")).replace("\u200b", "")
         check("先問「刪除 M/D 楊梅？」、寫記了 18 洞、刪了就沒有了", f"刪除 {md} 楊梅？" in t and "18 洞" in t and "刪了就沒有了" in t, t); await pg.screenshot(path=O + "ask.png")

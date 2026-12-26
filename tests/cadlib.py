@@ -122,8 +122,10 @@ async def go_mode(pg, k):
     await (plan(pg) if k == "view" else live(pg))
 
 async def edit(pg):
-    """過去的比賽只能看：先按右上角「修改」（已經可以改的就不動）"""
-    if (await pg.inner_text(".cad-add")).split() == ["✎", "修改"]: await pg.click(".cad-add"); await pg.wait_for_timeout(300)
+    """過去的比賽只能看：先按「修改」（已經可以改的就不動）。打完的一場那顆鍵在計分卡下面、寫「修改成績」，按了直接打開這一洞的成績：先取消"""
+    if await pg.get_attribute(".cad-add", "data-ro") == "1":
+        await pg.click(".cad-add"); await pg.wait_for_timeout(400)
+        if await pg.locator(".cad-pst > .cad-add").count() and await pg.locator(".cad-sheet .cxl").count(): await sheet_cxl(pg); await pg.wait_for_timeout(300)
 
 async def sheet_cxl(pg, sel=".cad-sheet .finbar .cxl"):
     """按面板的取消（沒有面板就算了：規劃的選球場按返回直接回到四顆大鍵）"""
