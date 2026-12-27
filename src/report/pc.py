@@ -16,7 +16,7 @@ def build(web, ver):
     vids, sec = CFG.get("intro_videos") or [], {}
     for v in vids: sec.setdefault(v.get("group") or "介紹影片", []).append(v)
     one = lambda v: f'<div class="card"><video src="{e(v["src"])}"' + (f' poster="{e(v["poster"])}"' if v.get("poster") else "") + ' controls playsinline preload="metadata"></video>' + (f'<p class="t">{e(v["title"])}<small>{e(v.get("len", ""))}</small></p>' if v.get("title") else "") + '</div>'
-    intro = ('<div class="vgs">' + "".join(f'<div><h2>{e(g)}</h2><section class="vids">' + "".join(map(one, v)) + '</section></div>' for g, v in sec.items()) + '</div>\n') if sec else ""
+    intro = ('<div class="vgs">' + "".join(f'<div><h2>{e(g)}</h2><section class="vids{" one" if len(v) == 1 else ""}">' + "".join(map(one, v)) + '</section></div>' for g, v in sec.items()) + '</div>\n') if sec else ""
     ab = ""
     if ABOUT_ON:
         d = section_about(None)["data"]; ln = [(d.get("url"), "個人網站"), (d.get("source"), "原始碼")]

@@ -14,7 +14,7 @@ DRAW.howto = (sec, host) => {
     row: b => { h("span", "ht-no", b, String(i + 1)); const t = h("span", "ht-tx", b); h("small", "", t, s.tag); h("b", "", t, s.head); },
     body: p => { const im = h("img", "ht-shot", p); im.src = DARK && s.img_d ? s.img_d : s.img; im.alt = s.head; const ol = h("ol", "", p); s.steps.forEach(x => MSG(h("li", "", ol), x)); if (s.tip) MSG(h("p", "ht-tip", p), s.tip); } })), "steps");
   if ((d.faq || []).length) list("常見問題", d.faq.map(([q, a]) => ({ row: b => { const t = h("span", "ht-tx", b); h("b", "", t, q); }, body: p => MSG(h("p", "", p), a) })), "faq");
-  if (V.length > 1) { h("h3", "ht-h", box, "其他影片"); const c = h("div", "ht-list vids", box); V.slice(1).forEach(v => vbtn("ht-row", v, c)); }
+  if (V.length > 1) { h("h3", "ht-h", box, V.length > 2 ? "其他影片" : "介紹影片"); const c = h("div", "ht-list vids", box); V.slice(1).forEach(v => vbtn("ht-row", v, c)); }
   const nb = h("a", "bksq", box); h("b", "", nb, "‹"); h("span", "", nb, "返回"); nb.href = "about.html"; nb.setAttribute("aria-label", "返回"); h("div", "bksq-pad", box);
   const k0 = S.findIndex(s => "#" + s.key === location.hash); if (k0 >= 0) requestAnimationFrame(() => open(k0, true));
 };
