@@ -53,7 +53,6 @@
 .sw-acts{display:grid;grid-template-columns:repeat(5,1fr);gap:5px}
 .sw-acts button{height:40px;font-size:14px;letter-spacing:-.02em;padding:0;white-space:nowrap;color:var(--ink2)}
 .sw-acts button.sm{font-size:12.5px}
-.sw-panel .sw-acts button.sw-del.sure{background:#dc2626;border-color:#dc2626;color:#fff}
 .sw-foot .sw-undo{font:inherit;font-size:13px;font-weight:700;margin-left:8px;height:28px;padding:0 10px;border-radius:var(--r);border:1px solid var(--axis);background:var(--surface);color:var(--ink);cursor:pointer}
 .sw-menu .sw-mrow button:disabled{opacity:.4}
 .sw-menu{position:absolute;left:0;right:0;bottom:0;z-index:4;display:flex;flex-direction:column;gap:8px;padding:26px 10px 10px;background:linear-gradient(transparent,rgba(0,0,0,.86) 26px);color:#fff}
@@ -143,8 +142,6 @@
 .sw-keep button.sw-kgo{flex:1 1 auto;background:var(--acc);border-color:var(--acc);color:#fff}
 .sw-keep button.sure{background:#dc2626;border-color:#dc2626;color:#fff}
 .sw-hback{font:inherit;font-size:16px;font-weight:700;height:46px;padding:0 18px;margin:0 0 22px;border-radius:var(--r);border:1px solid var(--border);background:var(--surface);color:var(--ink);cursor:pointer}
-.sw-delv{position:absolute;right:6px;top:44px;z-index:2;font:inherit;font-size:13px;font-weight:700;height:32px;padding:0 10px;border-radius:var(--r);border:1px solid rgba(255,120,120,.8);background:rgba(0,0,0,.5);color:#ffd5d5;cursor:pointer;touch-action:manipulation}
-.sw-stage.cmp .sw-delv,.sw-stage.x-menu .sw-delv,.sw-stage.x-full .sw-delv,.sw-stage.x-ov .sw-delv{display:none}
 .sw-save.sw-dyes{background:#dc2626}
 .sw-menu.sw-modal{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.72);justify-content:center;align-items:center;gap:16px;padding:24px}
 .sw-menu.sw-modal>b{font-size:20px;font-weight:800;color:#fff}
@@ -326,7 +323,6 @@
 .sw-stage.cmp .sw-bc b{font-size:19px}
 .sw-stage.x-full .sw-ibar,.sw-stage.x-ov .sw-ibar,.sw-stage.x-menu .sw-ibar{display:none}
 .sw-zm{top:78px}
-.sw-delv{top:116px}
 .sw-stage .sw-keys{top:86px;transform:none}
 .sw-stage.cmp .sw-keys{top:62px}
 .sw-trow{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
@@ -459,18 +455,12 @@
 .sw-nav{display:flex;align-items:center;gap:8px;min-height:40px}
 .sw-nav .sw-nsp{flex:1}
 .sw-nav button{font:inherit;display:inline-flex;align-items:center;justify-content:center;gap:4px;height:40px;border-radius:var(--r);border:1px solid var(--border);background:var(--surface);color:var(--ink);cursor:pointer;touch-action:manipulation}
-.sw-nav .sw-nall{padding:0 14px;font-size:15px;font-weight:700}
 .sw-panel .sw-nav{margin-bottom:10px}
-.sw-del1{color:#fff;background:rgba(185,28,28,.72);border-color:rgba(255,255,255,.55)}
 .sw-tjno{position:absolute;left:8px;top:8px;z-index:2;font-size:12px;font-weight:700;color:rgba(255,255,255,.75);background:rgba(0,0,0,.28);padding:3px 8px;border-radius:var(--r-in);pointer-events:none}
 .sw-ltop{position:sticky;top:var(--tabh,0px);z-index:6;background:var(--page);margin:-10px -12px 0;padding:10px 12px 2px}
 .sw-shotbar{position:absolute;left:0;right:0;top:0;z-index:3;display:flex;align-items:center;gap:8px;padding:8px 10px;background:linear-gradient(rgba(0,0,0,.45),rgba(0,0,0,0));pointer-events:none;border-radius:inherit}
-.sw-shotbar b{color:#fff;font-size:15px;text-shadow:0 1px 2px rgba(0,0,0,.6)}
-.sw-sdel{pointer-events:auto;font:inherit;font-size:13px;font-weight:700;height:30px;padding:0 10px 0 8px;display:inline-flex;align-items:center;gap:4px;border-radius:var(--r);border:1px solid rgba(255,255,255,.6);background:rgba(0,0,0,.18);color:#fff;cursor:pointer}
-.sw-sdel svg{width:15px;height:15px}
 .sw-stage .sw-tjno{left:auto;right:8px}
 .sw-stage.x-menu .sw-shotbar,.sw-stage.x-full .sw-shotbar,.sw-stage.x-ov .sw-shotbar{display:none}
-.sw-stage .sw-sdel svg{width:15px;height:15px;flex:none;display:block}.sw-sdel span{white-space:nowrap}
 .sw-stage.sbar .sw-ibar{top:var(--sbh,46px);grid-template-columns:repeat(3,minmax(0,1fr))}
 .sw-stage.sbar .sw-ibar .c1{display:none}
 .sw-ibar.pre{visibility:hidden!important}
@@ -488,14 +478,10 @@
 .sw-row .sw-list{min-width:0}
 .sw-rnav{flex:0 0 auto;display:flex;align-items:center;gap:6px}
 .sw-rnav button{font:inherit;display:inline-flex;align-items:center;justify-content:center;gap:2px;height:46px;border-radius:var(--r);border:1.5px solid var(--border);background:var(--surface);color:var(--ink);cursor:pointer;touch-action:manipulation;white-space:nowrap;font-size:15px;font-weight:700}
-.sw-rnav .sw-nall{padding:0 12px}
-@media (max-width:380px){.sw-rnav .sw-nall{padding:0 9px}}
 @media (hover:hover) and (pointer:fine) and (min-width:641px){.sw-row{align-items:flex-start}}
 .sw-lhd{display:block;text-align:center}
 .sw-lbar{justify-content:center;padding-left:max(14px,calc((100% - 736px) / 2));padding-right:max(14px,calc((100% - 736px) / 2))}
-.sw-lbar .sw-lsel{flex:1;height:50px;border-radius:var(--r);border:1.5px solid var(--border);background:var(--surface);color:var(--ink)}
-.sw-lib.sel .sw-lbar .sw-lsel{flex:0 0 auto;padding:0 12px}
-@media (max-width:380px){.sw-lbar{gap:7px}.sw-lbar button{font-size:15px}.sw-lib.sel .sw-lbar .sw-lsel{padding:0 9px}}
+@media (max-width:380px){.sw-lbar{gap:7px}.sw-lbar button{font-size:15px}}
 .sw-stage .sw-tgl{position:absolute;right:10px;bottom:62px;top:auto;left:auto;z-index:2;display:flex;flex-direction:column;gap:var(--tgg,6px);grid-template-columns:none}
 .sw-stage .sw-tgl button{width:64px;height:var(--tgh,36px);padding:0;border-radius:var(--r);border:1.5px solid rgba(255,255,255,.4);background:rgba(20,20,20,.6);color:#fff;font:inherit;font-size:14px;font-weight:800;letter-spacing:0;cursor:pointer;touch-action:manipulation;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);box-shadow:0 1px 3px rgba(0,0,0,.3)}
 .sw-stage .sw-tgl button.on{background:var(--acc);border-color:var(--acc);color:#fff}
@@ -515,24 +501,20 @@
 /* 下面的按鍵和返回同一種方鍵（使用者 2026-12-20：返回放右下角之後，左邊那些鍵要重新設計）：回看＝揮桿清單自己一排，下面一排「存檔」「暫存區」在左、返回在右，都是 88 px 方鍵、上面圖示下面字，底對齊；暫存區最下面一條也是同一種高度 */
 .sw-row{padding-right:0}
 .sw-dock{display:flex;gap:10px;align-items:flex-end;margin-top:var(--gap-row,8px)}
-.sw-rnav.sw-dock button.sw-dsq,.sw-lbar button.sw-lsel{height:88px;padding:0 6px;flex-direction:column;display:flex;align-items:center;justify-content:center;gap:4px;border:1.5px solid var(--border);border-radius:var(--r);background:var(--surface);color:var(--ink);font-size:16px;font-weight:700;white-space:nowrap}
+.sw-rnav.sw-dock button.sw-dsq{height:88px;padding:0 6px;flex-direction:column;display:flex;align-items:center;justify-content:center;gap:4px;border:1.5px solid var(--border);border-radius:var(--r);background:var(--surface);color:var(--ink);font-size:16px;font-weight:700;white-space:nowrap}
 .sw-rnav.sw-dock button.sw-dsq{width:88px;flex:none}
-.sw-dsq svg,.sw-lbar .sw-lsel svg{width:30px;height:30px;flex:none;display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sw-dsq svg{width:30px;height:30px;flex:none;display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .sw-lbar{align-items:flex-end;padding-top:12px;padding-bottom:calc(12px + env(safe-area-inset-bottom,0px));border-top:0;background:linear-gradient(to bottom,transparent,var(--bg,var(--surface)) 22px)}
-.sw-lbar button.sw-lsel{flex:0 0 88px;width:88px}
-.sw-lib.sel .sw-lbar button.sw-lsel{flex:1;width:auto;padding:0 6px}
 .sw-lbar{justify-content:flex-start}
-@media (max-width:380px){.sw-lbar button.sw-lsel{font-size:16px}}
 @media(max-width:640px){.sw-dock{position:fixed;left:max(12px,env(safe-area-inset-left));right:calc(112px + env(safe-area-inset-right));bottom:calc(12px + env(safe-area-inset-bottom));z-index:55;margin:0}.sw-wrap .sw-stage{height:max(200px,min(177.8vw,calc(var(--swvh,100dvh) - var(--tabh,52px) - 220px)))}}
-.sw-rnav.sw-dock button.sw-dsq svg,.sw-lbar button.sw-lsel svg{position:static;inset:auto;width:26px;height:26px;margin:0}
-.sw-rnav.sw-dock button.sw-dsq,.sw-lbar button.sw-lsel{box-shadow:0 1px 4px rgba(0,0,0,.14)}
-.sw-lbar button.sw-lsel[hidden]{display:none}
+.sw-rnav.sw-dock button.sw-dsq svg{position:static;inset:auto;width:26px;height:26px;margin:0}
+.sw-rnav.sw-dock button.sw-dsq{box-shadow:0 1px 4px rgba(0,0,0,.14)}
 @media(max-width:640px){.sw-wrap .sw-stage{height:max(200px,min(177.8vw,calc(var(--swvh,100dvh) - var(--tabh,52px) - 200px)))}}
 /* 最下面一條工具列（使用者 2026-12-20，照 iPhone 相簿：「你這個就比較有水準了」）：存檔、暫存區、正中間綠色圓的播放、速度、返回，五格平分；除了播放都不加框，只有圖示＋一行小字。手機固定在畫面最下面，電腦在右欄清單下面。暫存區最下面一條同一種樣子 */
 .sw-ctl .sw-jog{grid-column:1/-1}
 .sw-stage .sw-ctl{grid-template-columns:1fr;padding:18px 12px 8px}
 .sw-tbar{display:grid;grid-template-columns:1fr 1fr 84px 1fr 1fr;align-items:center;gap:0;margin-top:var(--gap-row,8px);padding:8px 4px calc(10px + env(safe-area-inset-bottom,0px));background:var(--surface);border-top:1px solid var(--border)}
-.sw-rnav.sw-tbar button.sw-dsq,.sw-rnav.sw-tbar button.bksq,.sw-tbar .sw-trt button.sw-rt,.sw-lbar button.bksq,.sw-lbar button.sw-lsel{position:static;flex:none;width:auto;min-width:0;height:64px;padding:0 4px;margin:0;border:0;border-radius:var(--r);background:transparent;box-shadow:none;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font:inherit;font-size:13px;font-weight:700;line-height:1.1;white-space:nowrap;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.sw-rnav.sw-tbar button.sw-dsq,.sw-rnav.sw-tbar button.bksq,.sw-tbar .sw-trt button.sw-rt,.sw-lbar button.bksq{position:static;flex:none;width:auto;min-width:0;height:64px;padding:0 4px;margin:0;border:0;border-radius:var(--r);background:transparent;box-shadow:none;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font:inherit;font-size:13px;font-weight:700;line-height:1.1;white-space:nowrap;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .sw-rnav.sw-tbar button.sw-dsq span,.sw-rnav.sw-tbar button.bksq span,.sw-tbar .sw-rt span,.sw-lbar button span{font-size:13px;font-weight:700;line-height:1.1}
 .sw-rnav.sw-tbar button svg,.sw-lbar button svg{position:static;inset:auto;width:26px;height:26px;margin:0;flex:none;display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .sw-rnav.sw-tbar button.bksq b,.sw-lbar button.bksq b{font-size:34px;font-weight:400;height:26px;line-height:24px}
@@ -540,7 +522,6 @@
 .sw-tbar .sw-rt.on{background:transparent;color:var(--acc-txt)}
 .sw-rnav.sw-tbar button:active,.sw-lbar button:active{background:var(--border)}
 .sw-tbar .sw-trt{position:relative;display:grid}
-.sw-tbar .sw-tsp{display:block}
 .sw-rnav.sw-tbar button.sw-play{justify-self:center;width:68px;height:68px;padding:0;border:0;border-radius:50%;background:var(--acc);color:#fff;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,.3);cursor:pointer;touch-action:manipulation}
 .sw-tbar .sw-play i{display:block;width:0;height:0;border-left:22px solid #fff;border-top:14px solid transparent;border-bottom:14px solid transparent;margin-left:6px}
 .sw-tbar .sw-play.on i{width:20px;height:24px;border:0;margin:0;border-left:6px solid #fff;border-right:6px solid #fff;box-sizing:border-box}
@@ -550,16 +531,14 @@
 @media(max-width:640px){.sw-tbar{position:fixed;left:0;right:0;bottom:0;z-index:55;margin:0;padding-left:max(4px,env(safe-area-inset-left));padding-right:max(4px,env(safe-area-inset-right))}.sw-wrap .sw-stage{height:max(200px,min(177.8vw,calc(var(--swvh,100dvh) - var(--tabh,52px) - 166px - env(safe-area-inset-bottom,0px))))}.sw-wrap.sw-hasfoot .sw-stage{height:max(200px,min(177.8vw,calc(var(--swvh,100dvh) - var(--tabh,52px) - 194px - env(safe-area-inset-bottom,0px))))}}
 @media(min-width:641px){.sw-tbar{max-width:460px;border:1px solid var(--border);border-radius:var(--r-card);padding:8px 4px}}
 .sw-lbar{display:flex;justify-content:space-between;align-items:center;gap:0;padding:6px max(10px,calc((100% - 736px) / 2)) calc(10px + env(safe-area-inset-bottom,0px));background:var(--surface);border-top:1px solid var(--border)}
-.sw-lbar button.bksq,.sw-lbar button.sw-lsel{width:96px}
+.sw-lbar button.bksq{width:96px}
 .sw-lbar button.bksq{order:9}
-.sw-lib.sel .sw-lbar button.sw-lsel{flex:1;width:auto}
 .sw-lbar button[hidden]{display:none!important}
 .sw-lib{padding-bottom:100px}
 /* 暫存區：卡片會捲，「選取」「返回」浮在卡片上面、不佔一整條（使用者 2026-12-20）：和全站浮動的返回同一種 88 px 方鍵，左下「選取」、右下返回；選取時左下「取消選取」、右下「刪除（N）」 */
 .sw-lbar{background:transparent;border-top:0;pointer-events:none;padding:0 max(12px,env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left))}
-.sw-lbar button.bksq,.sw-lbar button.sw-lsel{pointer-events:auto;width:88px;height:88px;flex:none;gap:4px;background:var(--surface);border:1.5px solid var(--border)!important;box-shadow:0 2px 10px rgba(0,0,0,.22);font-size:15px}
+.sw-lbar button.bksq{pointer-events:auto;width:88px;height:88px;flex:none;gap:4px;background:var(--surface);border:1.5px solid var(--border)!important;box-shadow:0 2px 10px rgba(0,0,0,.22);font-size:15px}
 .sw-lbar button span{font-size:15px}
-.sw-lib.sel .sw-lbar button.sw-lsel{flex:none;width:88px}
 .sw-lib{padding-bottom:120px}
 /* 「選取」在最上面標題那一列的右邊，小的外框鍵（使用者 2026-12-20：左下、右下各一顆看起來很奇怪，暫存區那一排一直都在）；選取時變「取消」，右下角的返回換成「刪除（N）」，畫面底下永遠只有一顆浮動鍵 */
 .sw-lhd{display:grid;grid-template-columns:1fr auto 1fr;align-items:center}
@@ -586,14 +565,12 @@
 .sw-lcard .sw-ltx .sw-lnt{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-style:normal;font-size:12.5px;font-weight:700;color:#fde68a}
 /* 回看：影片上緣那一條寫錄影的時間・長度、「✎ 備註」；揮桿清單最前面一顆「全段」 */
 .sw-shotbar .sw-swhen{color:#fff;font-size:13px;font-weight:700;white-space:nowrap;text-shadow:0 1px 2px rgba(0,0,0,.6);font-variant-numeric:tabular-nums}
-.sw-shotbar b{white-space:nowrap}
 .sw-snote{pointer-events:auto;min-width:0;flex:0 1 auto;font:inherit;font-size:13px;font-weight:700;height:30px;padding:0 10px 0 8px;display:inline-flex;align-items:center;gap:4px;border-radius:var(--r);border:1px solid rgba(255,255,255,.6);background:rgba(0,0,0,.18);color:#fff;cursor:pointer}
 .sw-stage .sw-shotbar .sw-snote svg{position:static;width:15px;height:15px;max-width:15px;flex:none;display:block;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round}
 .sw-snote span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .sw-snote.has{background:rgba(0,0,0,.42);border-color:#fde68a;color:#fde68a}
-.sw-shotbar.nl{flex-wrap:wrap;row-gap:0}.sw-shotbar.nl::after{content:"";order:1;flex:0 0 100%;height:0}.sw-shotbar.nl .sw-snote{order:2;max-width:100%;height:auto;min-height:34px;margin-top:5px;padding:5px 11px 5px 9px;gap:6px;box-sizing:border-box;font-size:15px;line-height:1.35;text-align:left}.sw-shotbar.nl .sw-snote span{white-space:pre-line;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere}.sw-shotbar.nl .sw-snote.lc span{-webkit-line-clamp:3}
-.sw-shotbar .sw-sdel{flex:none}.sw-shotbar .sw-sno{margin-left:auto;flex:none;padding-left:16px}
-@media (max-width:400px){.sw-shotbar .sw-slen{display:none}}
+.sw-shotbar.nl{flex-wrap:wrap;row-gap:0}.sw-shotbar.nl::after{content:"";order:1;flex:0 0 100%;height:0}.sw-shotbar.nl .sw-snote{order:2;max-width:100%;height:auto;min-height:34px;margin-top:5px;padding:5px 11px 5px 9px;gap:6px;box-sizing:border-box;font-size:15px;line-height:1.35;text-align:left}.sw-shotbar.nl .sw-snote span{white-space:pre-line;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow-wrap:anywhere}.sw-shotbar.nl .sw-snote.lc span{-webkit-line-clamp:3}.sw-shotbar:not(.nl) .sw-snote{flex:none}
+@media (max-width:350px){.sw-shotbar .sw-slen{display:none}}
 .sw-row .sw-lwhole{flex:0 0 58px;height:46px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:0}
 .sw-row .sw-lwhole b{font-size:16px;line-height:1}
 .sw-row .sw-lwhole small{font-size:11px;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}
@@ -617,7 +594,6 @@
 .sw-linfo:empty{display:none}
 .sw-linfo.warn{color:var(--down)}
 /* 長按一段的選單：綠＝存、紅框＝刪、外框＝取消 */
-.sw-lmodal.sw-lpress b{margin-bottom:0}
 /* 暫存區存檔的進度（使用者 2026-12-21）：和回看存檔同一條綠色進度條（.sw-bar），放在面板裡；大的百分比、正在做的那一段、哪一步 */
 .sw-lmodal .sw-lpct{font-size:40px;font-weight:800;line-height:1.1;color:var(--acc-txt);font-variant-numeric:tabular-nums}
 .sw-lmodal .sw-lpbar{height:8px;border-radius:4px;background:var(--grid);margin:-2px 0 2px}
@@ -646,7 +622,7 @@
 .sw-lmodal>div{gap:10px;max-width:320px;padding:22px 18px 10px;box-sizing:border-box;box-shadow:0 18px 50px rgba(0,0,0,.38);animation:swCard .16s ease-out}
 @keyframes swCard{from{opacity:0;transform:translateY(10px) scale(.98)}}
 @media (prefers-reduced-motion:reduce){.sw-lmodal>div{animation:none}}
-.sw-lmodal b,.sw-lmodal.sw-lpress b{font-size:20px;margin:0 0 8px;font-variant-numeric:tabular-nums}
+.sw-lmodal b{font-size:20px;margin:0 0 8px;font-variant-numeric:tabular-nums}
 .sw-lmodal b+small{margin:-8px 0 8px;font-size:15px;font-weight:700;color:var(--down)}
 .sw-lmodal.sw-lsvp b+small{font-weight:400;color:var(--ink2)}
 .sw-lmodal button{height:54px;padding:0 12px;display:flex;align-items:center;justify-content:center;gap:9px;box-sizing:border-box;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
@@ -662,10 +638,7 @@
 /* 暫存區：左上「＋ 相簿」和右上「選取」對稱；選取時返回左邊一顆綠色長條 */
 .sw-lhd .sw-ladd{grid-column:1;grid-row:1;justify-self:start;height:36px;padding:0 12px;border-radius:var(--r);border:1.5px solid var(--border);background:var(--surface);color:var(--ink);font:inherit;font-size:15px;font-weight:700;white-space:nowrap;cursor:pointer;touch-action:manipulation}
 .sw-lhd .sw-ladd[hidden]{display:none}
-.sw-lbar button.sw-lact{pointer-events:auto;flex:1;height:64px;margin-right:12px;padding:0 10px;border:0;border-radius:22px;background:var(--acc);color:#fff;box-shadow:var(--bk-sh);font:inherit;font-size:18px;font-weight:800;white-space:nowrap;cursor:pointer;touch-action:manipulation}
-.sw-lbar button.sw-lact:active{background:var(--acc)}
-.sw-lbar button.sw-lact+button,.sw-lib.sel .sw-lbar button.bksq{margin-left:auto}
-@media (min-width:760px){.sw-lbar button.sw-lact{flex:0 0 320px;margin-left:auto}.sw-lib.sel .sw-lbar button.sw-lact:not([hidden])~button.bksq{margin-left:0}}
+.sw-lib.sel .sw-lbar button.bksq{margin-left:auto}
 .sw-lcard em.alb{background:rgba(110,116,124,.92);color:#fff}
 .sw-limp{cursor:default}
 @media (max-width:380px){.sw-lhd{gap:4px}.sw-lhd .sw-ladd,.sw-lhd .sw-lsel{padding:0 9px}.sw-lhd>b{font-size:17px}.sw-lhd .sw-lcnt{font-size:12.5px;margin-left:0}}
@@ -690,10 +663,7 @@
 .sw-stage.cmp .sw-po,.sw-stage.x-full .sw-po,.sw-stage.x-menu .sw-po,.sw-stage.x-ov .sw-po{display:none!important}
 /* 存檔卡片的「刪除」：右上角的垃圾桶，離存檔的大鍵遠一點；線條紅色、放大（使用者 2026-12-26：灰色小小的看不出是刪除），底不塗紅 */
 .sw-lmodal>div{position:relative}
-.sw-lmodal button.sw-ldx.delx.ic{position:absolute;top:8px;right:8px;width:60px;height:60px;min-width:60px;color:color-mix(in srgb,#e02424 86%,var(--ink))}
-.sw-lmodal .sw-ldx+b{margin-top:22px}
 .sw-lmodal.sw-lsvq b+small{color:var(--ink2);font-weight:600}
-.sw-lmodal .sw-ldx.delx svg{width:38px;height:38px;stroke-width:2}
 .sw-keep .sw-kno svg{width:20px;height:20px}
 /* 備註（note.js）的卡片：回看上緣、暫存區長按那一張打開 */
 .sw-lmodal.sw-lnote{align-items:flex-start;padding:calc(10px + env(safe-area-inset-top,0px)) 14px 14px}
@@ -707,11 +677,9 @@
 .sw-lmodal.sw-lnote .sw-lnc button.on.auto{background:transparent;border:2px solid var(--acc);color:var(--acc-txt)}
 .sw-lnb{display:grid;grid-template-columns:1fr 2fr;gap:8px}.sw-lmodal.sw-lnote .sw-lnb button{height:50px;border-radius:var(--r)}
 /* 暫存區長按那一張也能改備註，不用打開影片 */
-.sw-lmodal .sw-lnp{align-self:center;max-width:100%;height:44px;padding:0 16px;margin:-4px 0 4px;border:1.5px solid var(--border);border-radius:var(--r);background:transparent;color:var(--ink);font-size:16px;font-weight:700}
-.sw-lmodal .sw-lnp span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.sw-lmodal .sw-lnp svg{width:18px;height:18px;stroke-width:2}
 /* 從桿弟錄的（fromcad.js）：哪一洞寫在備註上面；剛錄完就按返回，等存好 */
 .sw-lcard .sw-ltx .sw-lloc{color:#fff}.sw-qcw{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;background:#0c0c0b;color:#fff;font-size:18px;font-weight:700}
-/* ==== 改版方案一（使用者 2026-12-26，docs/2026-12/2026-12-26_改版方案一.md）：主畫面大圖卡（vh-）、每一頁同一顆返回、存檔卡片圖磚（vs-）、字放大（主要 20 以上、最小 16，縮圖上的疊字 14） ==== */
+/* ==== 改版方案一（使用者 2026-12-26，docs/2026-12/2026-12-26_改版方案一.md）：主畫面大圖卡（vh-）、每一頁同一顆返回、存檔卡片（vs-）、字放大（主要 20 以上、最小 16，縮圖上的疊字 14） ==== */
 /* 主畫面：錄影大圖卡 */
 .sw-empty{padding:0 0 12px;min-height:0}
 .sw-start{gap:12px}
@@ -748,7 +716,7 @@
 .sw-tbar.sw-rnav button.bksq:active,.sw-lbar button.bksq:active{background:var(--bk-bg)}
 .sw-camov .sw-cbot button.bksq.bk-lt,.sw-dbar button.bksq.bk-lt{background:#eef2ee;color:#111;box-shadow:none}
 .sw-dbar{position:relative;flex:none;height:calc(112px + env(safe-area-inset-bottom,0px))}
-/* 回看最下面一條：左邊檔案、暫存區、播放、速度，右下角返回 */
+/* 回看最下面一條：刪除｜速度｜播放｜存檔，右下角返回；暫存區選取時同一條、同樣的格子（刪除在同一個位置、存檔佔後面三格） */
 .sw-tbar.sw-rnav{position:relative;box-sizing:border-box;min-height:calc(109px + env(safe-area-inset-bottom,0px));padding:8px 104px calc(12px + env(safe-area-inset-bottom,0px)) 4px;grid-template-columns:1fr 1fr 74px 1fr}
 .sw-rnav.sw-tbar button.sw-dsq,.sw-tbar .sw-trt button.sw-rt{height:72px;padding:0;gap:5px}
 .sw-rnav.sw-tbar button.sw-dsq span,.sw-tbar .sw-rt span{font-size:16px}
@@ -758,12 +726,10 @@
 .sw-wrap .sw-stage{height:max(200px,min(177.8vw,calc(var(--swvh,100dvh) - var(--tabh,0px) - 188px - env(safe-area-inset-bottom,0px))))}.sw-wrap.sw-hasfoot .sw-stage{height:max(200px,min(177.8vw,calc(var(--swvh,100dvh) - var(--tabh,0px) - 228px - env(safe-area-inset-bottom,0px))))}}
 .sw-list button,.sw-row .sw-lwhole{flex:0 0 60px;height:50px;gap:2px}.sw-list button b{font-size:20px}.sw-row .sw-lwhole b{font-size:17px}.sw-list button small,.sw-row .sw-lwhole small{font-size:14px;line-height:1}
 .sw-foot{font-size:16px}.sw-foot .sw-undo{font-size:16px;height:34px;padding:0 14px}
-/* 回看：疊在影片上的字。字放大之後，窄的手機（390 以下）「備註」移到時間下面自己一行，不然和「第 N 桿・刪除」擠在一起 */
-.sw-shotbar b{font-size:18px}.sw-shotbar .sw-swhen{font-size:16px}
-.sw-sdel{font-size:16px;height:36px;padding:0 11px 0 9px}.sw-stage .sw-sdel svg{width:18px;height:18px}
+/* 回看：疊在影片上的字 */
+.sw-shotbar .sw-swhen{font-size:16px}
 .sw-snote{font-size:16px;height:36px;padding:0 11px 0 9px;gap:5px}
 .sw-shotbar.nl .sw-snote{min-height:36px;padding:5px 13px 5px 10px;font-size:17px}
-@media (max-width:389px){.sw-shotbar{flex-wrap:wrap;row-gap:0}.sw-shotbar::after{content:"";order:1;flex:0 0 100%;height:0}.sw-shotbar .sw-snote{order:2;margin-top:5px}}
 .sw-stage .sw-shotbar .sw-snote svg{width:17px;height:17px;max-width:17px}
 .sw-bc small{font-size:14px;min-height:17px}.sw-bc b{font-size:26px}.sw-bc b i{font-size:14px}.sw-bn{font-size:14px}
 .sw-stage.cmp .sw-bc b{font-size:19px}
@@ -788,38 +754,50 @@
 .sw-lcard .sw-lck{width:28px;height:28px}.sw-lcard.on .sw-lck::after{left:8px;top:3px;width:7px;height:13px}
 .sw-lbar{box-sizing:border-box;min-height:calc(100px + env(safe-area-inset-bottom,0px));align-items:flex-end;padding-right:calc(112px + env(safe-area-inset-right))}
 .sw-lib.sel .sw-lbar{padding-right:calc(112px + env(safe-area-inset-right))}
-.sw-lbar button.sw-lact{height:64px;margin:0 0 12px;font-size:20px}
 .sw-ltoast{font-size:18px;bottom:calc(112px + env(safe-area-inset-bottom,0px))}
-@media (max-width:380px){.sw-lhd .sw-ladd,.sw-lhd .sw-lsel{padding:0 8px}.sw-lhd>b{font-size:18px}.sw-lhd .sw-lcnt{font-size:16px;margin:0 -8px 0 -6px}.sw-lbar button.sw-lact{font-size:19px}}
+@media (max-width:380px){.sw-lhd .sw-ladd,.sw-lhd .sw-lsel{padding:0 8px}.sw-lhd>b{font-size:18px}.sw-lhd .sw-lcnt{font-size:16px;margin:0 -8px 0 -6px}}
 /* 白卡片 */
 .sw-lmodal small,.sw-lmodal b+small{font-size:16px}.sw-lmodal button{font-size:18px}.sw-lmodal .sw-lclip{font-size:17px}
 .sw-lmodal.sw-setup p{font-size:18px}.sw-lmodal.sw-setup small{font-size:16px}
-.sw-lmodal .sw-lnp{height:44px;margin:0;font-size:17px;border-color:var(--axis);color:var(--ink2)}
 .sw-lmodal.sw-lnote b{font-size:20px}.sw-lnote b i{font-size:17px}.sw-lnote .sw-lnin{font-size:18px}
 .sw-lmodal.sw-lnote .sw-lnc button{font-size:18px}.sw-lmodal.sw-lnote .sw-lnw button{font-size:17px;height:44px}
-/* 存檔卡片：膠卷｜標題｜垃圾桶，兩張圖磚 */
+/* 存檔卡片（使用者 2026-12-27）：標題｜垃圾桶，「存哪幾桿」的分段切換，三種存檔一種一列。綠色只給「存檔」；圖和鍵分開（圖多半是草地，綠的） */
 .sw-lmodal.sw-lsvq{padding:16px}
-.sw-lmodal.sw-lsvq>div{max-width:345px;padding:14px 16px 6px;gap:12px}
-.vs-hd{display:grid;grid-template-columns:48px 1fr 60px;align-items:center;min-height:60px}
-.sw-lmodal.sw-lsvq .vs-hd b{grid-column:2;grid-row:1;margin:0;font-size:20px;line-height:1.3}
-.sw-lmodal .vs-hd button.vs-raw{grid-column:1;grid-row:1;justify-self:start;width:48px;height:48px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--muted)}
-.sw-lmodal .vs-hd .vs-raw svg{width:28px;height:28px;stroke-width:1.9}
-.sw-lmodal .vs-hd button.sw-ldx.delx.ic{position:static;grid-column:3;grid-row:1;justify-self:end;width:60px;height:60px;min-width:60px}
-.sw-lmodal.sw-lsvq .vs-hd+small{margin:-8px 0 0}
-.vs-seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border:1px solid var(--axis);border-radius:var(--r)}
-.sw-lmodal .vs-seg button{height:44px;padding:0 4px;border:0;border-radius:var(--r-in);background:transparent;color:var(--ink2);font-size:18px;font-weight:700;white-space:nowrap}
-.sw-lmodal .vs-seg button.on{background:var(--sel-bg);color:var(--sel-ink);font-weight:800}
-.vs-tiles{display:flex;justify-content:center;gap:12px}
-.sw-lmodal button.vs-tile{flex:1 1 0;min-width:0;max-width:190px;height:auto;padding:0;gap:0;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;overflow:hidden;border:0;border-radius:var(--r-card);background:color-mix(in srgb,var(--ink) 9%,var(--surface));color:var(--ink)}
-.vs-pic{display:flex;gap:2px;position:relative;height:180px;overflow:hidden;background:#2a3039}
-.vs-pic img{flex:1 1 0;min-width:0;width:0;height:100%;object-fit:cover;object-position:50% 60%;display:block;-webkit-user-drag:none}
-.vs-pic.no{background:linear-gradient(155deg,#3b434e,#21262e)}
-.sw-lmodal .vs-tile .vs-pic svg{position:absolute;left:0;top:0;width:100%;height:100%;max-width:none;stroke:none;fill:none}
-.sw-lmodal .vs-tile .vs-pic svg.vs-fig{top:auto;bottom:10%;height:72%}
-.vs-cap{display:flex;align-items:center;justify-content:center;gap:7px;height:52px;margin:8px;border-radius:var(--r);background:var(--acc);color:#fff;font-size:19px;font-weight:800;white-space:nowrap} /* 圖和按鍵分開：圖多半是草地，綠的，鍵不能跟它黏在一起；兩張都是同樣的綠色按鍵（使用者 2026-12-26：「按鍵是綠色的、上面的圖示又是綠色的，不大曉得要按」） */
-.sw-lmodal .vs-cap svg{width:21px;height:21px;stroke-width:2.4}
-@media (max-width:370px){.sw-lmodal.sw-lsvq>div{padding:12px 12px 4px}.vs-cap{gap:5px;font-size:19px}.vs-tiles{gap:10px}}
-@media (max-height:620px){.vs-pic{height:150px}}
+.sw-lmodal.sw-lsvq>div{max-width:361px;padding:10px 14px 4px;gap:12px}
+.sw-lmodal.sw-lsvq b.vs-hd{margin:0;font-size:21px;line-height:44px}
+.sw-lmodal.sw-lsvq .vs-hd+small{margin:-16px 0 0}
+.vs-seg{display:flex;align-items:center;gap:10px}.vs-seg>span{flex:none;font-size:16px;font-weight:700;color:var(--ink2)}
+.vs-seg>div{flex:1;min-width:0;display:grid;grid-template-columns:1fr 1fr;gap:2px;padding:3px;border-radius:var(--r);background:color-mix(in srgb,var(--ink) 10%,var(--surface))}
+.sw-lmodal .vs-seg button{height:42px;padding:0 2px;border:0;border-radius:var(--r-in);background:transparent;color:var(--ink2);font-size:18px;font-weight:700;white-space:nowrap}
+.sw-lmodal .vs-seg button.on{background:#fff;color:#0b0b0b;font-weight:800;box-shadow:0 1px 4px rgba(0,0,0,.24)}
+.vs-list{display:flex;flex-direction:column;gap:10px}
+.sw-lmodal button.vs-row{width:100%;height:88px;padding:0 10px 0 0;gap:0;display:flex;align-items:center;justify-content:flex-start;overflow:hidden;border:1px solid var(--border);border-radius:var(--r-card);background:color-mix(in srgb,var(--ink) 4%,var(--surface));color:var(--ink);text-align:left}
+.vs-pic{flex:none;align-self:stretch;width:104px;display:flex;position:relative;overflow:hidden;background:#1d2228}
+.vs-pic u{position:relative;flex:1 1 0;min-width:0;overflow:hidden;text-decoration:none}.vs-pic u.no{background:linear-gradient(155deg,#4a535f,#2a3039)}
+.vs-pic img{width:100%;height:100%;object-fit:cover;object-position:50% 46%;display:block;-webkit-user-drag:none}
+.sw-lmodal .vs-pic svg{position:absolute;left:0;top:0;width:100%;height:100%;max-width:none;stroke:none;fill:none}
+.sw-lmodal .vs-pic svg.vs-fig{top:auto;bottom:8%;height:78%}
+.vs-pic.tj{gap:2px}
+.vs-pic.cut{padding:14px 0}.vs-pic.cut em{flex:none;position:relative;width:68px;display:flex;gap:1px;box-sizing:border-box;border:solid #ecc75f;border-width:3px 10px;border-radius:6px;background:#ecc75f}
+.vs-pic.cut em::before,.vs-pic.cut em::after{content:"";position:absolute;top:50%;left:-6px;width:2px;height:16px;margin-top:-8px;border-radius:1px;background:#4a3c10}.vs-pic.cut em::after{left:auto;right:-6px}
+.vs-pic.cut s{flex:1;min-width:0;display:flex;overflow:hidden;opacity:.34;text-decoration:none}
+.vs-pic.raw{gap:3px;padding:14px 0}.vs-pic.raw::before,.vs-pic.raw::after{content:"";position:absolute;left:0;right:0;top:5px;height:5px;background:repeating-linear-gradient(90deg,transparent 0 3px,#dfe3e8 3px 10px,transparent 10px 13px)}.vs-pic.raw::after{top:auto;bottom:5px}
+.vs-nm{flex:1;min-width:0;padding:0 6px 0 12px;display:flex;flex-direction:column;gap:2px}
+.sw-lmodal.sw-lsvq .vs-nm b{margin:0;font-size:21px;line-height:1.25;white-space:nowrap}.sw-lmodal.sw-lsvq .vs-nm small{margin:0;font-size:16px;font-weight:600;line-height:1.25;color:var(--ink2);white-space:nowrap}
+.vs-go{flex:none;display:flex;align-items:center;justify-content:center;gap:5px;height:50px;padding:0 12px 0 10px;border-radius:var(--r);background:var(--acc);color:#fff;font-size:18px;font-weight:800;white-space:nowrap}
+.sw-lmodal .vs-go svg{width:20px;height:20px;stroke-width:2.4}
+:root[data-theme=dark] .sw-lmodal .vs-seg button.on{background:#5a5a57;color:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme]) .sw-lmodal .vs-seg button.on{background:#5a5a57;color:#fff}}
+@media (max-width:370px){.sw-lmodal.sw-lsvq>div{padding:8px 12px 4px}.vs-pic{width:92px}.vs-nm{padding-left:10px}.vs-seg{gap:8px}}
+/* 刪哪一個（回看的「刪除」）：這一桿＝紅底，可以復原；整段＝紅框、多一行小字 */
+.sw-lmodal.sw-dq .sw-dyes{height:60px;font-size:20px}
+.sw-lmodal.sw-dq button.sw-dseg{height:auto;min-height:72px;padding:10px 12px;flex-direction:column;gap:3px;border:2px solid #dc2626;background:transparent;color:color-mix(in srgb,#e02424 86%,var(--ink));font-size:20px}
+.sw-lmodal.sw-dq .sw-dseg small{margin:0;font-size:16px;font-weight:600;color:var(--ink2)}
+.sw-rnav.sw-tbar button.sw-dsq:disabled{opacity:.35}
+.sw-lib.sel .sw-lbar{display:grid;grid-template-columns:1fr 1fr 74px 1fr;align-items:center;min-height:calc(109px + env(safe-area-inset-bottom,0px));padding:8px calc(104px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom,0px)) max(4px,env(safe-area-inset-left));background:var(--surface);border-top:1px solid var(--border);pointer-events:auto}
+.sw-lbar button.sw-ldl{height:72px;padding:0;border:0;border-radius:var(--r);background:transparent;color:var(--ink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px}.sw-lbar button.sw-ldl svg{width:28px;height:28px}.sw-lbar button.sw-ldl span{font-size:16px;font-weight:700;line-height:1.1}
+.sw-lbar button.sw-lact{grid-column:2/-1;height:68px;margin:0 8px 0 4px;padding:0 8px;border:0;border-radius:var(--r-card);background:var(--acc);color:#fff;display:flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap}.sw-lbar button.sw-lact svg{width:24px;height:24px;stroke-width:2.3}.sw-lbar button.sw-lact span{font-size:20px;font-weight:800;line-height:1.1}.sw-lbar button.sw-lact:active{background:var(--acc)}
+.sw-lbar button.sw-ldl:disabled,.sw-lbar button.sw-lact:disabled{opacity:.35}
 /* 清單那一排：還在背後找揮桿 */
 .sw-row .sw-lfind{flex:0 0 auto;padding:0 8px;font-size:16px;color:var(--muted);white-space:nowrap}
 @media (max-width:640px) and (max-height:700px){.sw-tbar.sw-rnav button.bksq,.sw-lbar button.bksq,.sw-camov .sw-cbot button.bksq.sw-cxl,.sw-dbar button.bksq{width:70px;height:70px;border-radius:18px;gap:0}}
