@@ -598,15 +598,16 @@
 .sw-lmodal .sw-lpct{font-size:40px;font-weight:800;line-height:1.1;color:var(--acc-txt);font-variant-numeric:tabular-nums}
 .sw-lmodal .sw-lpbar{height:8px;border-radius:4px;background:var(--grid);margin:-2px 0 2px}
 .sw-lmodal .sw-lpbar i{background:var(--acc);transition:width .2s linear}
-.sw-lmodal .sw-lclip{font-size:15px;font-weight:700;line-height:1.4;color:var(--ink);overflow-wrap:anywhere}
-.sw-lmodal .sw-lclip:empty{display:none}
-.sw-lmodal.sw-lsvp small:empty{display:none}
+/* 面板大小固定（使用者 2026-12-27）：標題、中間（百分比＋進度條，做好了換成「存入相簿」）、一行字、停止，每一塊的高度都定死 */
+.sw-lmodal.sw-lsvp>div{width:100%;height:276px;display:grid;grid-template-rows:28px 84px 44px 48px;gap:8px;align-items:center;justify-items:stretch;text-align:center}
+.sw-lmodal.sw-lsvp b{margin:0;line-height:28px;white-space:nowrap}.sw-lmodal.sw-lsvp b+small,.sw-lmodal.sw-lsvp small{margin:0;font-size:17px;line-height:22px;max-height:44px;overflow:hidden}
+.sw-lmid{height:84px;display:flex;flex-direction:column;justify-content:center;gap:10px}.sw-lmodal .sw-lmid .sw-lok{width:100%;flex:none}.sw-lmid .sw-lok:not([hidden])~*{display:none}
 /* 標題裡的段數、大小（使用者 2026-12-21：「暫存區（2 段・48 MB）」，比「暫存區」小、淡，標題還是先被讀到） */
 .sw-lhd>b{white-space:nowrap}
 .sw-lhd .sw-lcnt{font-size:14px;font-weight:600;color:var(--ink2);margin-left:2px}
 .sw-lhd .sw-lrule.warn{font-weight:800}
 .sw-lib .sw-lfoot{margin:16px 0 0;text-align:center;font-size:14px;font-weight:700;line-height:1.4;color:var(--down)}
-.sw-lmodal .sw-lprev{display:block;height:150px;width:auto;max-width:100%;margin:2px auto 0;border-radius:var(--r-in);background:#000}
+.sw-lmodal .sw-lprev{position:absolute;left:0;top:0;width:9px;height:16px;opacity:.01;pointer-events:none}
 /* 置中的一行字：left:50% 會讓可用的寬度只剩半個畫面，字被擠成兩行（2026-12-22）；寬度照字的長度，到 86vw 才換行 */
 .sw-ltoast{width:max-content;box-sizing:border-box}
 /* 相機上面的提醒（空間不夠、暫存區打不開；2026-12-22）：一行字＋一顆鍵，錄影中收起來 */

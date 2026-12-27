@@ -5,6 +5,7 @@
 | 文件 | 內容 |
 |---|---|
 | [guide/使用說明.md](guide/使用說明.md) | 桿弟的使用說明：預覽／正式／補登三種模式、三個情境、讓輸入沒有壓力 |
+| [guide/介紹影片素材.md](guide/介紹影片素材.md) | 給做介紹影片的人或 AI：主題（選人輸出）、60 秒分鏡、可以說和不要說的、畫面 |
 | [guide/SETUP.md](guide/SETUP.md) | 給 AI 的操作手冊：把專案換成新使用者自己的 Garmin 資料 |
 | [guide/CUSTOMIZE.md](guide/CUSTOMIZE.md) | 給 AI 的修改手冊：使用者想改網站的哪裡，要改哪個檔 |
 | [guide/open_use.md](guide/open_use.md) | 讓一般球友在網站上用自己的資料：資料留在手機、Garmin 匯入、分階段計畫與可行性（2026-12-16，還沒動工） |
