@@ -6,9 +6,8 @@
     /* 影片裡記的「八里 第 5 洞・開球區」「南寶 B 第 5 洞・剩 135 碼」→ 球場、哪一洞、是不是開球區 */
     const where = loc => { const m = loc && String(loc).match(/^(\S+)\s+(.+?)(?:・(.*))?$/); return m ? { place: m[1], hole: m[2], tee: /開球區/.test(m[3] || "") } : { place: loc || "", hole: null, tee: false }; };
     const dayOf = m => { const d = new Date(m.t); return d.getFullYear() + "/" + (d.getMonth() + 1) + "/" + d.getDate(); };
-    /* 存檔卡片的圖：和「有軌跡」同一個人形（camera.js 的 VART.man，從真的站姿描的），三個人裡中間那一位亮起來、打勾（使用者 2026-12-27：原本畫的像三個老太太） */
-    const FIG = (x, y, k, c, o) => `<g transform="translate(${x} ${y}) scale(${k})" opacity="${o}">${VART.man.replace(/#eafff0/g, c)}</g>`;
-    const PIC = `<svg viewBox="0 0 104 88" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><linearGradient id="whg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4a535f"/><stop offset="1" stop-color="#262c35"/></linearGradient></defs><rect width="104" height="88" fill="url(#whg)"/>${FIG(-28, 1, 0.35, "#9fb4c4", 0.5)}${FIG(38, 1, 0.35, "#b9c9a8", 0.5)}${FIG(-4, -7, 0.4, "#ffffff", 1)}<circle cx="78" cy="15" r="9.5" fill="#15803d" stroke="#fff" stroke-width="2"/><path d="M73.6 15.2l3.2 3.3 5.6-6.4" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+    /* 存檔卡片的圖：作者本人 2026-12-27 八里第 5 洞的三個動作去背合成（站姿、上桿淡掉，收桿那一位亮著、打勾；使用者：「用我的人像還比較漂亮，挑一個最帥氣的」）。圖沒讀到時是深灰底加打勾。別人架自己的網站換掉 reports/demo/who.webp 就好 */
+    const PIC = '<img src="demo/who.webp" alt=""><svg viewBox="0 0 24 24" class="who-ok" aria-hidden="true"><circle cx="12" cy="12" r="10.4" fill="#15803d" stroke="#fff" stroke-width="2.2"/><path d="M7.2 12.4l3.300 3.400 6.200-7" fill="none" stroke="#fff" stroke-width="2.800" stroke-linecap="round" stroke-linejoin="round"/></svg>';
     /* 存檔卡片上「選人」那一列：好幾段、同一天、有記球場的是同一座才出現；超過 12 段照列、變淡 */
     const row = (mo, L, run) => { const list = mo.querySelector(".vs-list"); if (!list || L.length < 2 || !L.some(m => m.n !== 0) || new Set(L.map(dayOf)).size > 1 || new Set(L.filter(m => m.loc).map(m => where(m.loc).place)).size > 1) return;
       const b = h("button", "vs-row", list), over = L.length > MAX; b.type = "button"; b.dataset.k = "who"; const p = h("i", "vs-pic who", b); p.innerHTML = PIC; const n = h("span", "vs-nm", b); h("b", "", n, "選人"); if (over) { b.disabled = true; h("small", "", n, `一次最多 ${MAX} 段`); return; }
