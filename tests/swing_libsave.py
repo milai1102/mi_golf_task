@@ -176,7 +176,7 @@ async def main():
             await cdp.send("Emulation.setCPUThrottlingRate", {"rate": 1})
             PG = await pg.evaluate("()=>{clearInterval(window.__pgT);window.__pgO&&window.__pgO.disconnect();return window.__pg}")
             ps = [x[0] for x in PG]; labs = set(x[1] for x in PG); steps = set(x[2].split(" ")[0] for x in PG if x[2])
-            check("合成：進度一直往上（%d 次取樣、%s）、寫第 1／2、第 2／2 段、步驟（%s）" % (len(ps), "→".join(str(v) for v in sorted(set(ps))[:12]), "、".join(sorted(steps))), len(ps) >= 3 and all(b >= a for a, b in zip(ps, ps[1:])) and len(set(ps)) >= 4 and any("第 1／2 段" in l for l in labs) and any("第 2／2 段" in l for l in labs) and "寫進檔案" in steps and "合成" in steps and shot, (PG[:5], PG[-5:], labs, steps))
+            check("合成：進度一直往上（%d 次取樣、%s）、只有一行簡單的字（%s）" % (len(ps), "→".join(str(v) for v in sorted(set(ps))[:12]), "、".join(sorted(steps))), len(ps) >= 3 and all(b >= a for a, b in zip(ps, ps[1:])) and len(set(ps)) >= 4 and set(steps) <= {"準備中", "製作影片", "快好了"} and "製作影片" in steps and shot, (PG[:5], PG[-5:], labs, steps))
             for i in range(100):
                 await pg.wait_for_timeout(300)
                 if not await pg.locator(".sw-lsvp").count(): break
@@ -205,7 +205,7 @@ async def main():
                     r = await pg.evaluate("()=>{const p=document.querySelector('.sw-lsvp .sw-lpct');if(!p)return null;const c=document.querySelector('.sw-lsvp .sw-lclip'),m=document.querySelector('.sw-lsvp small'),b=document.querySelector('.sw-lsvp b');return [parseInt(p.textContent),c?c.textContent:'',m?m.textContent:'',!!document.querySelector('.sw-lsvp .sw-lprev'),b?b.textContent:'']}")
                     if r is None: break
                     if not PG or PG[-1][:4] != r[:4]: PG.append(r)
-                    if not shot and r[3] and "錄製" in r[2] and r[0] >= 40:
+                    if not shot and "製作影片" in r[2] and r[0] >= 40:
                         await pg.wait_for_timeout(400); await pg.screenshot(path=O + "tj_progress_%s.png" % ("merge" if pick.startswith("合成") else "each")); shot = True
                         if stop_at: await pg.locator(".sw-lsvp button", has_text="停止").click(); await pg.wait_for_timeout(1500); break
                     if "存好了" in r[4]: break
@@ -224,7 +224,7 @@ async def main():
                 return {"ok": dec.returncode == 0, "err": [l for l in dec.stderr.splitlines() if l.strip()][:3], "types": [s["codec_type"] for s in J.get("streams", [])], "dur": float(J.get("format", {}).get("duration") or 0)}
             q, qh, PG, nw, dt, X = await tjsave("合成一個檔")
             ps = [x[0] for x in PG]; labs = set(x[1] for x in PG); steps = set(x[2].split("・")[0].split(" ")[0] for x in PG if x[2]); lt = X["lt"] or {}
-            check("＋軌跡 合成（%.1f 秒）：進度只往上（%s）、寫第 1／2、第 2／2 段和第幾桿、步驟（%s）、製作中看得到畫面、有中間的截圖" % (dt, "→".join(str(v) for v in sorted(set(ps))[:14]), "、".join(sorted(steps))), len(ps) >= 5 and all(b >= a for a, b in zip(ps, ps[1:])) and any("第 1／2 段" in l for l in labs) and any("第 2／2 段" in l for l in labs) and {"算軌跡", "錄製", "寫進檔案"} <= steps and any("第 2／2 桿" in x[2] for x in PG) and any(x[3] for x in PG), (PG[:6], PG[-4:], labs, steps))
+            check("＋軌跡 合成（%.1f 秒）：進度只往上（%s）、只有一行簡單的字（%s）、有中間的截圖" % (dt, "→".join(str(v) for v in sorted(set(ps))[:14]), "、".join(sorted(steps))), len(ps) >= 5 and all(b >= a for a, b in zip(ps, ps[1:])) and {"算軌跡", "製作影片"} <= steps <= {"準備中", "算軌跡", "製作影片", "快好了"} and shot, (PG[:6], PG[-4:], labs, steps))
             P1 = probe(await nw[0].path()) if len(nw) == 1 else {}
             SEGS = await pg.evaluate("async()=>{const L=window.__swing.lib,a=(await L.list()).sort((x,y)=>x.t-y.t),r=[];for(const m of a){const M=await L.meta(m.id),W=M.sw||[];r.push(W.reduce((s,w,i)=>{const p=(M.tj||[]).find(p=>p.tj&&Math.abs(p.hit-w.hit)<0.35),S={t0:w.t0,t1:w.t1,chip:w.chip,keys:{hit:w.hit,fin:w.fin},tj:p&&p.tj,t1Max:Math.max(w.t1,Math.min(w.hit+(w.chip?4:7),M.secs,W[i+1]?W[i+1].t0:1e9))};SWING.tjEnd(S);return s+S.t1-S.t0},0))}return r}")   # 有落地的到落地後 1 秒（2026-12-22）
             exp = sum(SEGS) + (lt.get("tbl") or 0)
@@ -240,7 +240,7 @@ async def main():
         await pg.locator(".sw-lact").click(); await pg.wait_for_timeout(300); await pg.locator(".sw-lsvq button", has_text="只有揮桿").click()
         g1 = pg.locator(".sw-lsvp .sw-lok:not([hidden])", has_text="存入相簿"); await g1.wait_for(timeout=30000); await g1.click()
         g2 = pg.locator(".sw-lsvp .sw-lok:not([hidden])", has_text="存到檔案"); await g2.wait_for(timeout=10000); await pg.wait_for_timeout(300); p1 = await pg.locator(".sw-lsvp").inner_text(); await pg.screenshot(path=O + "m_flash.png")
-        hb2 = await pg.locator(".sw-lsvp .sw-lalt").count(); await g2.click()
+        hb2 = await pg.locator(".sw-lsvp .sw-lalt").count(); await pg.wait_for_timeout(500); await g2.click()  # 0.6 秒內按同一個位置會被防連點擋掉（ask.js）
         for i in range(60):
             await pg.wait_for_timeout(300)
             if not await pg.locator(".sw-lsvp").count(): break
@@ -310,7 +310,7 @@ async def real():
             r = await pg.evaluate("()=>{const p=document.querySelector('.sw-lsvp');if(!p)return null;const m=p.querySelector('small');return [m?m.textContent:'',p.textContent]}")
             if r is None or "存好了" in r[1] or "已下載" in r[1] or dls: print("    結束：", r and r[1][:80], len(dls)); break
             if r[0] != last and i % 10 == 0: print("   ", r[0]); last = r[0]
-            if cpu > 1 and not thr and "錄製" in r[0]: await cdp.send("Emulation.setCPUThrottlingRate", {"rate": cpu}); thr = True; print("    CPU 放慢 %g 倍（錄製開始）" % cpu)
+            if cpu > 1 and not thr and "製作影片" in r[0]: await cdp.send("Emulation.setCPUThrottlingRate", {"rate": cpu}); thr = True; print("    CPU 放慢 %g 倍（錄製開始）" % cpu)
         if thr: await cdp.send("Emulation.setCPUThrottlingRate", {"rate": 1})
         await pg.wait_for_timeout(1500); dt = asyncio.get_event_loop().time() - t0
         lt = await pg.evaluate("()=>window.__swing.lastLibTj") or {}; SEG0 = SEG
