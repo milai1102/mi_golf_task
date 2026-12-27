@@ -7,19 +7,18 @@ from .rounds import _inside, course_geo
 CADDIE_BAG = CFG.get("bag", [])     # 一號木只在發球台、54 度只在沙坑（JS 端判斷）
 CADDIE_EDGES = [0, 10, 20, 30, 40, 60, 80, 100, 125, 150, 175, 200, 250, 300, 350, 400, 450, 700]   # 離旗桿（碼）的分組
 # 「我設定的距離」（使用者 2026-12-16：一般球友打開桿弟就能用、也能試「照目標打會怎樣」）：可以選的球桿、預設距離（碼）、預設帶不帶。
-# config 的 caddie_ref 可覆寫：{"clubs": [[名稱, 簡寫, 預設碼數, 預設帶(1/0)], …], "big": 範圍大的放大倍數, "reach": 依設定時「拼」上果嶺最多比設定值遠幾成（預設 0.10）}
+# config 的 caddie_ref 可覆寫：{"clubs": [[名稱, 簡寫, 預設碼數, 預設帶(1/0)], …], "big": 不穩定的桿散開幾倍, "reach": 依設定時「拼」上果嶺最多比設定值遠幾成（預設 0.10）}
 REF_CLUBS = [["一號木桿", "1W", 200, 1], ["三號木杆", "3W", 180, 0], ["五號木桿", "5W", 170, 0], ["鐵木桿", "H", 160, 1], ["5鐵", "5i", 150, 0], ["6鐵", "6i", 140, 1], ["7鐵", "7i", 130, 1],
              ["8鐵", "8i", 120, 1], ["9鐵", "9i", 110, 1], ["P杆", "P", 100, 1], ["A杆", "A", 85, 1], ["54度", "54°", 70, 1], ["60度", "60°", 55, 0]]
-ROLE_KEYS = ("full", "chip", "recovery", "practice")
 def default_role(name):
-    """一般球友的預設分類（2026-12-20「我的球袋」）：A 桿、○○度的挖起桿＝切球桿，其他都是全揮桿。作者的 data/club_roles.csv 只當作者資料的預設，不是網站給所有人的預設。"""
+    """「我的球袋」的「切球用」預設（2026-12-20、12-28）：A 桿、○○度的挖起桿＝chip，其他＝full。作者的 data/club_roles.csv 只當作者資料的預設，不是網站給所有人的預設。"""
     return "chip" if name == "A杆" or name.endswith("度") else "full"
 
 def bag_report():
-    """每一頁都帶的 REPORT.bag：預設球袋（桿名、簡稱、預設碼數、預設在不在袋子、預設分類）、範圍大的倍數、拼的比例。「我的球袋」頁和桿弟共用。"""
+    """每一頁都帶的 REPORT.bag：預設球袋（桿名、簡稱、預設碼數、預設在不在袋子、切球用 chip／其他 full）、不穩定的倍數、拼的比例。「我的球袋」頁和桿弟共用。種類（木桿、鐵桿…）從桿名看，不用帶。"""
     rc = CFG.get("caddie_ref", {}); out = []
     for z in rc.get("clubs", REF_CLUBS):
-        z = list(z); out.append(z[:4] + [z[4] if len(z) > 4 and z[4] in ROLE_KEYS else default_role(z[0])])
+        z = list(z); out.append(z[:4] + [("chip" if z[4] == "chip" else "full") if len(z) > 4 else default_role(z[0])])
     return {"cat": out, "big": rc.get("big", 1.8), "reach": rc.get("reach", 0.10)}
 
 RECENT_HALF = 10    # 近期為重的半衰期（打球日）；可用 config 的 caddie_recent_half 改，0＝不加權

@@ -60,7 +60,7 @@ def bad_shot(shots, k, med, roles, mode=None):
     chip = lambda x: roles.get(x) == "chip" or x == SAND_CLUB
     if chip(c):
         return "chip" if k + 1 < len(shots) else 0                  # 切了之後還有下一桿（不是推桿）＝沒切上果嶺
-    if d is None or roles.get(c) not in ("full", "recovery") and c != DRIVER: return 0
+    if d is None or roles.get(c) != "full" and c != DRIVER: return 0
     room = pin * 1.09361 if pin else None
     if c == DRIVER:
         m, k_ = med.get(c), MISHIT_RATIO

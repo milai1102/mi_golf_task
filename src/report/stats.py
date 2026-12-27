@@ -7,23 +7,23 @@ TARGET_OVER = 1.0    # 每洞超出標準桿的目標：+1（18 洞都 +1 就是
 TARGET_ROUND_PUTTS = 40   # 現階段目標：每場推桿 40 以下（使用者 2026-11-15 訂）
 
 def section_club_distance(con):
-    roles = club_roles()
+    role = lambda c, R=club_roles(): R.get(c, "full")
     recent = {r[0] for r in con.execute("SELECT round_id FROM rounds ORDER BY date DESC LIMIT 10")}
     rows = con.execute("""SELECT club, distance_yd, shot_type, round_id FROM shots
         WHERE shot_type != 'PUTT' AND distance_yd IS NOT NULL AND club NOT IN ('','Putter','已刪除球桿','未知球桿')""").fetchall()
     by, by_recent = {}, {}
     for club, yd, st, rid in rows:
-        if rid in recent and not (roles.get(club, "full") in ("full", "practice") and st in ("CHIP", "RECOVERY")): by_recent.setdefault(club, []).append(yd)
-        # 全揮桿的桿子排除 Garmin 標成切球／救球的擊球；切球桿、救球桿本來就是做這件事，全部計入
-        if roles.get(club, "full") in ("full", "practice") and st in ("CHIP", "RECOVERY"): continue
+        # 切球用的桿本來就是做這件事，全部計入；其他的桿排除 Garmin 標成切球／救球的擊球
+        if role(club) != "chip" and st in ("CHIP", "RECOVERY"): continue
+        if rid in recent: by_recent.setdefault(club, []).append(yd)
         by.setdefault(club, []).append(yd)
     data, skipped = [], []
     for club, a in by.items():
         if len(a) < MIN_N: skipped.append(f"{club}（{len(a)} 桿）"); continue
-        data.append({"club": club, "role": roles.get(club, "full"), "group": ROLE_LABEL[roles.get(club, "full")], "n": len(a), "pts": sorted(a), "p5": round(pct(a, .05)), "p95": round(pct(a, .95)), "p10": round(pct(a, .1)), "q1": round(pct(a, .25)), "med": round(pct(a, .5)),
+        data.append({"club": club, "role": role(club), "type": club_type(club), "group": TYPE_LABEL[club_type(club)], "n": len(a), "pts": sorted(a), "p5": round(pct(a, .05)), "p95": round(pct(a, .95)), "p10": round(pct(a, .1)), "q1": round(pct(a, .25)), "med": round(pct(a, .5)),
                      "q3": round(pct(a, .75)), "p90": round(pct(a, .9)), "mean": round(statistics.mean(a)), "mode": kde_mode(a),
                      "min": min(a), "max": max(a)})
-    data.sort(key=lambda d: (list(ROLE_LABEL).index(d["role"]), -d["med"]))
+    data.sort(key=lambda d: (list(TYPE_LABEL).index(d["type"]), -d["med"]))
     total = sum(len(a) for a in by.values())          # 使用比例的分母：所有球桿的擊球（不含推桿）
     for d in data:
         d["share"] = round(100 * d["n"] / total)
@@ -31,14 +31,14 @@ def section_club_distance(con):
         rc = by_recent.get(d["club"], []); total_recent = sum(len(a) for a in by_recent.values())
         d["share10"] = round(100 * len(rc) / total_recent)
         d["success10"] = round(100 * sum(1 for v in rc if v >= SUCCESS * d["mode"]) / len(rc)) if len(rc) >= MIN_N else None   # 近 10 場不到 10 桿不算
-    note = "切球桿的成功率是另一種定義：每一洞第一次在離旗桿 60 碼內切球，只切一次就上果嶺的比例，不分球桿，整組共用一個數字。" \
+    note = "切球用的桿（「我的球袋」設的）成功率是另一種定義：每一洞第一次在離旗桿 60 碼內切球，只切一次就上果嶺的比例，不分球桿，共用一個數字（切上果嶺）。" \
            "近 10 場的兩列只算最近 10 場，箭頭代表和全部場次相比升或降 3 個百分點以上；近 10 場不到 10 桿的球桿不算成功率。使用率＝該桿佔全部擊球的比例。成功率＝該桿打到眾數的 90% 以上的比例。粗體數字是眾數（最常打出的距離，由核密度估計的最高點求得），細線旁的小字是中位數。平均會被打壞的球拉低，所以不標在圖上。" \
            "色條每格 10 碼，顏色是球落在該距離的機率（以該桿最高的一格為紅）。色條只畫成功的範圍（眾數的 90% 以上，到第 95 百分位為止），彩色的點是成功的球，灰點是沒成功的球。" \
            "每洞最後一筆被記錄的擊球，Garmin 不知道落點，會當成打到旗桿，所以那一桿的距離其實是「擊球點到旗桿」的距離。" \
-           "球桿用途依 data/club_roles.csv 分組：全揮桿的桿子排除切球與救球，切球桿與救球桿則全部計入，所以三組的距離不能互相比較。"
+           "照種類分成木桿、鐵木桿、鐵桿、挖起桿。切球用的桿全部計入，其他的桿排除切球與救球，所以兩種的距離不能互相比較。"
     if skipped: note += f" 樣本不足 {MIN_N} 桿未列入：{'、'.join(skipped)}。"
     cols = [("club", "球桿"), ("share", "使用率 %"), ("share10", "近 10 場使用率 %"), ("success", "成功率 %"), ("success10", "近 10 場成功率 %"), ("n", "桿數"), ("mode", "眾數"), ("p5", "5%"), ("q1", "25%"), ("med", "中位數"), ("q3", "75%"), ("p95", "95%"), ("mean", "平均")]
-    # 切球桿打多遠是自己決定的，「打到眾數的 90%」沒有意義；改用不分球桿的「切球一次上果嶺」比例，整組共用一個數字
+    # 切球用的桿打多遠是自己決定的，「打到眾數的 90%」沒有意義；改用不分球桿的「切球一次上果嶺」比例，共用一個數字
     past, rec = section_chip_once(con)["data"]["cols"]
     for d in data:
         if d["role"] == "chip":
