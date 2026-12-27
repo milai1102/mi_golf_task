@@ -72,6 +72,7 @@ swing/save.js swing/export.js swing/lib.js swing/who_ui.js swing/note.js
 swing/traj_rec.js
 swing/pose.js
 swing/review.js
+pc/qr.js
 about/about.js
 howto/howto.js
 boot.js
