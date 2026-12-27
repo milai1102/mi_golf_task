@@ -821,7 +821,7 @@
 .sw-lib.who>:not(.sw-who):not(.sw-lmodal):not(.sw-ltoast){display:none!important}
 .sw-exp{display:inline-block;align-self:flex-start;padding:1px 8px;border:1.5px solid var(--border);border-radius:var(--r-in);font-size:16px;font-style:normal;font-weight:700;line-height:1.3;color:var(--ink2);white-space:nowrap}
 .sw-lmodal.sw-lsvq .vs-nm small.sw-exp{line-height:1.2;font-weight:700}
-.vs-pic.who{background:#7fa35c}.vs-row[data-k=who]:disabled .vs-pic{opacity:.4}.sw-lmodal button.vs-row[data-k=who]:disabled{opacity:1}.vs-row[data-k=who]:disabled .vs-nm b{color:var(--muted)}
+.vs-pic.who{background:#2a3039}.vs-row[data-k=who]:disabled .vs-pic{opacity:.4}.sw-lmodal button.vs-row[data-k=who]:disabled{opacity:1}.vs-row[data-k=who]:disabled .vs-nm b{color:var(--muted)}
 .sw-whd{display:flex;align-items:center;gap:10px;height:48px;margin:0 0 6px}.sw-whd b{font-size:22px;font-weight:800;color:var(--ink);white-space:nowrap}
 .sw-whd .sw-exp{align-self:center}
 .sw-wppl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
