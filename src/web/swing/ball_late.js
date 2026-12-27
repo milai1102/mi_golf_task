@@ -60,7 +60,7 @@ SWING.convBall = (frames, W, H, ts, hit, tees, o) => {
    和 flightFit 用同一套相機假設和空氣阻力、上升力；不同的是每一點都照它的時間比，而且球可以左右彎（側旋：橫向的力和上升力一樣跟球速平方成正比，所以越飛越彎得少；橫向位移＝c×G(t)，G 是 (球速÷初速)² 積分兩次，c 直接用最小平方解）。
    球速 v、仰角 θ、左右 φ、擊球時間差用掃的。配不上（平均誤差超過 flyRms）就不給 */
 SWING.flyFit = (obs, W, H, box, tee, hit, o) => {
-  const C = Object.assign({}, SWING.CFG.ball, o || {}); if (!box || !obs || obs.filter(q => !q.sp).length < 6) return null; const f = (C.focal || 0.79) * H, cx = W / 2, camH = C.flyCamH || 1.2, kD = C.kD || 0.0045, kL = C.kL || 0.004, D = Math.PI / 180;
+  const C = Object.assign({}, SWING.CFG.ball, o || {}); if (!box || !obs || obs.filter(q => !q.sp).length < 6) return null; const f = (C.focal || 0.71) * H, cx = W / 2, camH = C.flyCamH || 1.2, kD = C.kD || 0.0045, kL = C.kL || 0.004, D = Math.PI / 180;
   const feet = (box[3] - 0.04 * (box[3] - box[2])) * H, hor = feet - (box[3] - box[2]) * H / 1.25 * camH / (C.personH || 1.75) + (C.horDy || 0) * H, y0 = tee.y; if (!(y0 > hor + 0.03 * H)) return { bad: "地平線估不出來" };
   const Z0 = f * camH / (y0 - hor), X0 = (tee.x - cx) * Z0 / f, tL = Math.max(...obs.filter(q => !q.sp).map(q => q.t)) - hit, dt = 0.01, cMax = C.flyC || 10;
   const gOf = (tr, v) => { const G = [0]; let g1 = 0, g2 = 0; for (let a = 1; a < tr.length; a++) { const sp = Math.hypot(tr[a][3] - tr[a - 1][3], tr[a][2] - tr[a - 1][2]) / dt / v; g1 += sp * sp * dt; g2 += g1 * dt; G.push(g2); } return G; };

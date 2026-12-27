@@ -4,7 +4,7 @@
    前 0.3 秒配「等速往前、往上受重力」，得到球速、仰角、左右，丟進飛行模型算落地。相機假設是水平的（2026-12-13 室內影片的直線檢查：傾斜不到 1°）。
    輸入是一條「球附近的直條」的畫格（rx, ry, rw, rh 是它在整張畫格 W×H 裡的位置），每秒 60 格最好。只用量到的點，沒量到就不給 */
 SWING.nearFly = (frames, ts, roi, W, H, hint, o) => {
-  const C = Object.assign({ focal: 0.79, zoom: 1, D: 0.04267, kD: 0.0045, kL: 0.004, win: 0.32, minN: 6, thrK: 0.35, thrMin: 18, maxRms: 0.05 }, o || {});
+  const C = Object.assign({ focal: 0.71, zoom: 1, D: 0.04267, kD: 0.0045, kL: 0.004, win: 0.32, minN: 6, thrK: 0.35, thrMin: 18, maxRms: 0.05 }, o || {});
   const { rx, ry, rw, rh } = roi, n = frames.length; if (n < 12) return { bad: "畫格太少" };
   const at = (k, x, y) => frames[k][y * rw + x];
   /* 背景：每一個像素取這一段的中位數（球一直在動，中位數裡沒有它；人、球桿的動作留在背景外面，下面再擋） */

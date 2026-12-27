@@ -12,7 +12,7 @@
      2. 這條線往前延伸會到達球飛行方向的消失點；仰角 θ 決定消失點在線上的哪裡，θ 再決定 φ（左右）和球速 v。
      3. 在 6–45° 裡找「球速和仰角最符合一般擊球」的那一個（球速越快仰角越低：θ ≈ 12° + 0.55×(62 − v)）。
      4. 用這組 v、θ、φ 算整段飛行（重力＋阻力＋上升力），投影回畫面畫出來。 */
-  const flightFit = (obs, W, H, box, st, hit, fdt, C) => { if (!obs || obs.length < 2 || !box) return null; const f = (C.focal || 0.79) * H, cx = W / 2, camH = C.camH || 1, kD = C.kD || 0.0045, kL = C.kL || 0.004, D = Math.PI / 180;
+  const flightFit = (obs, W, H, box, st, hit, fdt, C) => { if (!obs || obs.length < 2 || !box) return null; const f = (C.focal || 0.71) * H, cx = W / 2, camH = C.camH || 1, kD = C.kD || 0.0045, kL = C.kL || 0.004, D = Math.PI / 180;
     const feet = (box[3] - 0.04 * (box[3] - box[2])) * H, hor = feet - (box[3] - box[2]) * H / 1.25 * camH / (C.personH || 1.75), y0 = st.y; if (!(y0 > hor + 0.03 * H)) return { bad: "地平線估不出來" };
     const Z0 = f * camH / (y0 - hor), X0 = (st.x - cx) * Z0 / f, prj = (X, Y, Z) => [cx + f * (X0 + X) / (Z0 + Z), hor - f * (Y - camH) / (Z0 + Z)], p0 = { x: st.x, y: y0 };
     const tF = Math.min(...obs.map(o => o.t)), E = obs.filter(o => o.t <= tF + 0.17); /* 用量到的頭 0.17 秒，不看擊球時間（擊球時間差一兩格） */ if (E.length < 2) return { bad: "出去的點太少" };

@@ -4,7 +4,9 @@
    和離線版不同的地方（為了快，結果對過）：候選點只找到擊球後 1.2 秒（之後靠沿線追）；擊球前的背景只算一次；亂數不同。 */
 /* 包成一個函式放進 SWING.tjMods：網頁把這幾段的原始碼丟進 Worker 執行（算的時候畫面不會停住），node 測試照舊直接執行 */
 (SWING.tjMods = SWING.tjMods || []).push(function () {
-  const TJ = SWING.traj = {}, E1MAX = 0.08, E2MAX = 0.05, DMIN = 14, Z0F = 3.5, ZC = 5.0, RING = 0.55;
+  /* TJ.FOC：焦距＝畫面高的幾倍（1× 鏡頭；廣角 0.7× 再乘 0.7），全站換算距離、地平線都用這一個。原本 0.79 是猜的；2026-12-27 用手拿著錄的影片，手機仰角差幾度、遠處的背景就移幾個像素，量出 0.7× 是 0.497（約 955／1920），
+     和 26 mm 的主鏡頭一樣（26÷36＝0.722，×0.7＝0.506）。0.79 大了一成：球往遠處的速度就多算一成（docs/2026-12/2026-12-27_球速與物理限制.md）。1× 沒有另外量 */
+  const TJ = SWING.traj = { FOC: 0.71 }, E1MAX = 0.08, E2MAX = 0.05, DMIN = 14, Z0F = 3.5, ZC = 5.0, RING = 0.55;
   const rng = seed => () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
   const r101 = (i, n) => { if (n === 1) return 0; while (i < 0 || i >= n) i = i < 0 ? -i : 2 * n - 2 - i; return i; };
   const gker = s => { const k = (Math.round(s * 8 + 1)) | 1, h = k >> 1, a = new Float32Array(k); let sum = 0; for (let i = 0; i < k; i++) { a[i] = Math.exp(-(i - h) * (i - h) / (2 * s * s)); sum += a[i]; } for (let i = 0; i < k; i++) a[i] /= sum; return a; };
