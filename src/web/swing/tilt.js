@@ -28,10 +28,11 @@
     /* 一定要在點按裡叫（iOS）。不重複問（使用者 2026-12-18：每次開相機都跳權限很煩）：
        先聽 0.3 秒，有收到感應器的資料就是已經給過了，不叫 requestPermission；沒收到才問，而且這一次開網頁（sessionStorage）最多問一次，被拒絕就記著不再問。走了哪一條寫進除錯紀錄「相機傾角」的 path */
     const SK = "mi-tilt-ask", ssGet = () => { try { return sessionStorage.getItem(SK) || ""; } catch (e) { return ""; } }, ssSet = v => { try { sessionStorage.setItem(SK, v); } catch (e) {} };
-    const ask = () => { try { if (SWING.CFG.tilt === false) { perm = "off"; return; } if (listening && nEv) return; const D = window.DeviceMotionEvent; if (!D) { perm = "none"; dlog("相機傾角", { perm, why: "沒有動作感應器" }); return; }
+    /* only＝只聽、不問（從桿弟進來的，桿弟問過了） */ const ask = only => { try { if (SWING.CFG.tilt === false) { perm = "off"; return; } if (listening && nEv) return; const D = window.DeviceMotionEvent; if (!D) { perm = "none"; dlog("相機傾角", { perm, why: "沒有動作感應器" }); return; }
         if (typeof D.requestPermission !== "function") { perm = "auto"; listen(); setTimeout(() => { if (!nEv) dlog("相機傾角", { perm, path: "不用問", why: "沒有收到感應器的資料" }); }, 3000); return; }
         const was = ssGet(), n0 = nEv; listen(); setTimeout(() => { if (nEv > n0) { perm = "granted"; dlog("相機傾角", { perm, path: "已經有資料，不問" }); return; }
-          if (was && was !== "asking") { perm = was; dlog("相機傾角", { perm, path: was === "granted" ? "這次已經問過" : "這次被拒絕過，不再問" }); return; }
+          if (was && was !== "asking") { perm = was; dlog("相機傾角", { perm, path: (only ? "在桿弟問過" : "這次已經問過") + (was === "granted" ? "" : "，不再問") }); return; }
+          if (only) { perm = ""; dlog("相機傾角", { perm: was || "沒問過", path: "從桿弟進來，不在這裡問" }); return; }
           ssSet("asking"); D.requestPermission().then(r => { perm = String(r); ssSet(perm); dlog("相機傾角", { perm, path: "問了" }); if (r !== "granted") { listening = false; try { window.removeEventListener("devicemotion", onEv); } catch (e) {} } }, e => { perm = "err"; try { sessionStorage.removeItem(SK); } catch (er) {} dlog("相機傾角", { perm, path: "問了", why: String(e && e.message || e).slice(0, 60) }); }); }, 300); } catch (e) { perm = "err"; } };
     /* 一段錄影：begin(錄到第幾秒的時鐘) … end(每一次「繼續」的時間 [{t}])。回傳整段的結果（沒有就 null，原因寫進除錯紀錄）。
        ser＝每 0.2 秒一筆 [錄到第幾秒, 俯仰, 左右傾]，v 2＝當下的值（v542 以前是「前 5 秒的中位數」、每秒一筆，慢了兩秒半：手拿著拍時一桿會差到 65 個像素，2026-12-25）。

@@ -4,11 +4,12 @@
 #   D 18 洞沒有任何區的按鍵、1–18、從第 10 洞開打、好幾座 18 洞只有「阿諾▾」、九洞組合「前九 A」「後九 B」、舊的紀錄照常讀得到
 #   E 下面那一列上面的九格：0／+1／+2、漏記「?」、現在這一洞框起來、點了打開成績表
 # 情境：w18＝八里整場、w10＝揚昇從第 10 洞開打、nine＝南寶（後九打完前九才選）、g18＝第一（阿諾、混打）、bag＝球袋、old＝舊的紀錄、plan＝規劃、post＝補登
+#   steady＝好幾洞從開球逐步記到上果嶺（每一桿都打到建議的距離）：N ON、列數、建議框和「記錄成績」的位置只在按＋時才可能變，不會先少再多；同一桿旁邊只有一張小牌
 # 用法：CAD_BASE=http://127.0.0.1:埠 liveui.py [light|dark] [寬度] [情境…]；截圖 $MI_OUT（預設 /tmp/golf_tests/）liveui_*.png；MI_H＝高度（預設 793）
 import asyncio, os, sys, json, datetime
 from playwright.async_api import async_playwright
 A = sys.argv[1:]; TH = A[0] if A and A[0] in ("light", "dark") else "light"; W = next((int(x) for x in A if x.isdigit()), 393); HH = int(os.environ.get("MI_H", "793"))
-ALL = ["w18", "w10", "nine", "g18", "bag", "old", "plan", "post"]; WHAT = [x for x in A if x in ALL] or ALL; SV = list(sys.argv); sys.argv = sys.argv[:1]
+ALL = ["steady", "w18", "w10", "nine", "g18", "bag", "old", "plan", "post"]; WHAT = [x for x in A if x in ALL] or ALL; SV = list(sys.argv); sys.argv = sys.argv[:1]
 R0 = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + "/"; sys.path.insert(0, R0 + "tests"); import quickcam as Q, cadlib  # noqa
 B = Q.B; O = os.environ.get("MI_OUT", "/tmp/golf_tests/") + f"liveui_{TH[0]}{W}_"; DATA = Q.DATA; CI = Q.CI; ok = []; TD = Q.TD
 def check(n, c, x=""):
@@ -49,6 +50,38 @@ async def go(b, sh, j=0, h=1, done=(), nine=None, **k):
     o, X = Q.state(sh, j, h, done=done, nine=nine, **k); c = await Q.ctx(b, W, HH, TH, Q.where(X, 0)); er = []; g = await Q.openp(c, o, er, TH); return c, g, Walk(c, g, sh), er
 NUM = Q.NUMS
 
+BOX = """()=>{const r=e=>e?e.getBoundingClientRect():{},b=document.querySelector('.cad-map>.hud.br'),f=document.querySelector('.cad-finb');return {n:+(/建議 (\\d+)/.exec(b.innerText)||[0,0])[1],rows:b.querySelectorAll('.r').length,go:b.innerText.includes('拼'),box:Math.round(r(b).top),fin:Math.round(r(f).top),ov:(()=>{const F=[...document.querySelectorAll('.cad-map>.hud,.cad-map>.cad-finb,.cad-map .cad-add')].filter(e=>e.getClientRects().length).map(r);return [...document.querySelectorAll('.cad-map>.cad-tag')].filter(e=>getComputedStyle(e).visibility!=='hidden').filter(e=>{const a=r(e);return F.some(q=>a.left<q.right-1&&a.right>q.left+1&&a.top<q.bottom-1&&a.bottom>q.top+1)}).map(e=>e.textContent)})(),tags:[...document.querySelectorAll('.cad-map>.cad-tag:not(.pl):not(.ar):not(.wt)')].map(e=>e.textContent.replace(/[\\u200b\\s]+/g,' ').trim())}}"""
+async def steady(b):
+    """八里、揚昇、南寶好幾洞：每一桿都打到建議的距離，逐步記 N 和列數"""
+    seen_go = 0
+    for sh, j, hs in (("八里", 0, (1, 2, 4, 5, 7, 18)), ("揚昇", 0, (1, 4, 6, 9)), ("南寶", 2, (1, 4, 9)), ("八里+", 0, (1, 2, 3, 7, 9, 10)), ("揚昇+", 0, (1, 3, 6, 9))):   # +＝開球多打 4%、上果嶺的那一桿都短 12 碼（使用者遇到的：3 ON → 2 ON → 3 ON）
+        lg = sh.endswith("+"); sh = sh.rstrip("+")
+        for h in hs:
+            c, g, w, er = await go(b, sh, j=j, h=h, nine=("2:0", None) if sh == "南寶" else None); X = w.H(j, h); T = Q.dy(X, X["tee"], X["pin"]); await w.at(j, h, 0, 900); f = 0; log = [await g.evaluate(BOX)]; bad = []; tg = []
+            for k in range(8):
+                D = await g.evaluate("()=>window.__cadDec.steps"); z0 = log[-1]
+                await w.plus(); z = await g.evaluate(BOX); log.append(z); num = NUM[k]; mine = [t for t in z["tags"] if num in t]
+                if len(mine) != 1: tg.append((num, z["tags"]))
+                if z["ov"]: tg.append(("蓋到框或鍵", z["ov"]))
+                if z["rows"] != z["n"]: bad.append(("列數和 N 不一樣", k + 1, z))
+                if z["rows"] == z0["rows"] and (abs(z["fin"] - z0["fin"]) > 1 or abs(z["box"] - z0["box"]) > 1): bad.append(("同樣列數卻移動了", k + 1, z0, z))
+                D = await g.evaluate("()=>window.__cadDec.steps"); nxt = min(1.0, f + (D[0]["from"] if D and D[0].get("go") else D[0]["adv"] if D else 0) / T)   # 這一桿打到建議的距離；拼的那一桿打到平常距離（短了）
+                if D and D[0].get("go"): nxt = min(.94, nxt)
+                if lg and not k: nxt = min(.97, nxt * 1.04)
+                if lg and k and D and D[0]["on"] and D[0]["from"] > 60: nxt = 1 - 25 / T
+                for q in (.3, .7, 1):
+                    await w.at(j, h, f + (nxt - f) * q, 350); y = await g.evaluate(BOX)
+                    if y["ov"]: tg.append(("走路時蓋到框或鍵", y["ov"]))
+                    if (y["n"], y["rows"], y["box"], y["fin"]) != (z["n"], z["rows"], z["box"], z["fin"]): bad.append(("走路時變了", k + 1, z, y))
+                f = nxt; d = T * (1 - f)
+                if D and D[0]["on"] and d < 12: break
+            await w.plus(pp=True); z = await g.evaluate(BOX); log.append(z); N = [x["n"] for x in log]; seen_go += any(x["go"] for x in log); dn = [i for i in range(1, len(N)) if N[i] < N[i - 1]]; up = [i for i in range(1, len(N)) if N[i] > N[i - 1]]
+            if any(u > d0 for u in up for d0 in dn): bad.append(("先少再多", N))
+            check(f"{sh}{'（開球遠、第二桿短）' if lg else ''} 第 {h} 洞逐步記：N {N}、列數 {[x['rows'] for x in log]}，走路時不變、不先少再多", not bad and not er, (bad[:3], er[:2])); check(f"{sh} 第 {h} 洞：每一桿旁邊只有一張小牌、不蓋到框和鍵", not tg, tg[:3])
+            if sh == "八里" and h == 1: await shot(g, "s_八里1_記果嶺")
+            await c.close()
+    check("這幾洞裡有「拼」", seen_go > 0, seen_go)
+
 async def w18(b):
     """八里（一座 18 洞）：第 1 洞一桿一桿看，之後一路記到第 18 洞"""
     c, g, w, er = await go(b, "八里"); z = await st(g); await shot(g, "18_a_還沒打")
@@ -63,7 +96,7 @@ async def w18(b):
     check("選洞是 1–18；看第 5 洞再回來：建議不變", n == 18 and z4["hole"] == "第5洞" and z5["dec"]["steps"] == dec0["steps"] and z5["hole"] == "第1洞", (n, z4["hole"], z5["dec"]))
     check("沒有「重新規劃」，也不再存重排的位置", not z5["rp"] and await g.evaluate("()=>localStorage.getItem('mi-caddie-replan')") is None)
     await w.at(0, 1, 0.5); await g.click(".cad-add"); await g.wait_for_timeout(300); await g.click(".cad-sheet .finbar .cxl"); await g.wait_for_timeout(400); z6 = await st(g); check("按了＋又取消：建議、碼數都和原本一樣", z6["dec"]["steps"] == dec0["steps"] and [x["x"] for x in z6["rows"]] == [x["x"] for x in r] and z6["live"], (z6["dec"], z6["rows"], z6["live"]))
-    top0 = [x["top"] for x in z5["rows"]]; await w.at(0, 1, 0.55); s2 = await w.plus(); z = await st(g); await w.at(0, 1, 0.75); z = await st(g); await shot(g, "18_d_第二桿跑動中")
+    top0 = [x["top"] for x in z5["rows"]]; await w.at(0, 1, 0.55); s2 = await w.plus(); z = await st(g); n1 = len(z["rows"]); await w.at(0, 1, 0.75); z = await st(g); await shot(g, "18_d_第二桿跑動中"); check("第二桿是「拼」：備用的那一桿還留著、還是 3 ON", len(z["rows"]) == n1 == 3 and z["hd"] == "建議 3 ON" and z["rows"][2]["b"] == "A／54°", z["rows"])
     r = z["rows"]; check("按了第二桿：① 的碼數固定下來、② 空著、從新的位置重排", r[0]["y"].isdigit() and int(r[0]["y"]) > 100 and r[1]["c"] == "D" and not r[1]["y"] and all(not x["y"] for x in r[2:]), r)
     if len(r) == len(top0): check("桿數沒變時每一列的位置不動", [x["top"] for x in r] == top0, (top0, [x["top"] for x in r]))
     await w.at(0, 1, 0.86); z = await st(g); s3 = await w.plus(); z = await st(g); await w.at(0, 1, 1.0); await shot(g, "18_e_切上果嶺"); check("果嶺邊按＋：預選自己的切球桿（A 或 54°）", s3 in ("A", "54°"), s3)
