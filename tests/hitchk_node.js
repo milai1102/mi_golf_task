@@ -46,7 +46,13 @@ ok("切球：兩腳旁邊的白鞋頭動了 → 不算", (() => { const F = [], 
   const D8 = e6([T6(320, 300, 50, "一直在"), T6(340, 280, 44, "ok")]); await SWING.hitPost(D8.D, D8.jg, { dur: 60 }); ok("後面那一桿的亮點不在同一個位置 → 照舊拿掉", D8.D.swings.length, 1);
   /* 切球：球不見的那一格和球的位置跟著這一桿走（keys.dep、keys.db），算軌跡用它，不再自己猜（2026-12-22） */
   const cs = { chip: true, t0: 8, t1: 12, keys: { addr: 9.2, take: 9.5, top: 9.9, hit: 10, fin: 10.5 } }, D9 = { swings: [cs], rejected: [] }; await SWING.hitPost(D9, () => ({ ok: true, td: 10.07, c: 110, at, x: 200, y: 250, box: [300, 1400, 600, 480], WH: [1080, 1920], tries: [] }), { dur: 20 }); ok("切球：keys.dep、keys.db", [cs.keys.dep, +(cs.keys.db[0] * 1080).toFixed(0), +(cs.keys.db[1] * 1920).toFixed(0), cs.keys.hit].join(","), "10.07,500,1650,10");
-  console.log(bad ? `${bad} 項不對` : "全部對"); process.exit(bad ? 1 : 0); })();
+  /* 球在人的哪一邊（2026-12-27 1139）：雙手差不多在腳的正上方時看雙手在臀部的哪一邊；雙手離腳夠遠的照舊 */
+ok("小切：雙手在腳正上方、在臀部右邊 → 右邊", SWING.sideOf({ wd: [0.269, 0.54], ft: [0.283, 0.75], x: 0.45 }, 0.5625, 0.38), 1);
+ok("左打：雙手在腳左邊很多 → 左邊", SWING.sideOf({ wd: [0.6, 0.54], ft: [0.7, 0.75], x: -0.5 }, 0.5625, 0.38), -1);
+/* 手幾乎不送的小切：上桿抬 0.24、之後停在差不多高 → 有候選；一直站著、整支舉過肩 → 沒有 */
+{ const Z = f => { const o = []; for (let t = 0; t < 12; t += 0.2) o.push({ t, h: f(t), ft: [0.28, 0.75], wd: [0.27, 0.54], x: 0.45 }); return o; };
+  ok("小切候選：1 個、在抬手那裡", SWING.chipSeek(Z(t => (t < 7.7 ? -0.3 : t < 8.1 ? -0.06 : -0.1)), 12).map(S => S.keys.top.toFixed(1)).join(), "7.8"); ok("一直站著：沒有候選", SWING.chipSeek(Z(() => -0.3), 12).length, 0); ok("全揮（舉過肩）：不當小切", SWING.chipSeek(Z(t => (t < 7.7 ? -0.3 : 1.2)), 12).length, 0); }
+console.log(bad ? `${bad} 項不對` : "全部對"); process.exit(bad ? 1 : 0); })();
 const q = (v, yd, d) => ({ speed: v, carry_yd: yd, pts: [[0.05, 100 + d * 500, 100]], inl: [1] });
 ok("軌跡：正常的切球", SWING.tjOdd(q(15, 25, 0.1), [100, 100], 500), null);
 ok("軌跡：球速 68 m/s", !!SWING.tjOdd(q(68, 239, 0.1), [100, 100], 500), true);
