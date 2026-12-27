@@ -1,6 +1,6 @@
 # 整場重演（2026-12-01 楊梅 18 洞的真實 GPS 與球桿）：照上場的流程一桿一桿做，最後匯出→匯入→和原始成績逐洞比對
 # 流程（每一桿）：看規劃 → 打完人還在原地按＋（選從哪裡打、這一桿的結果、球桿）→ 坐球車：上一桿碼數慢慢出來、規劃不動
-#   → 車開到球附近按「重新規劃」→ 走路找球：離旗桿慢慢接近 → 到球邊再按「重新規劃」→ 打
+#   → 走路找球：離旗桿慢慢接近、規劃一直不動（「重新規劃」2026-12-27 拿掉）→ 打
 # 每洞打完走上果嶺按「記錄成績」：幾 ON（自動）→ 推桿 → 第一推幾步 → 完成；下一洞手動換
 # 另外插入一次「第 5 洞第 2 桿打進水裡」，檢查罰桿記在那一桿、匯入後變成下一桿的球位 W
 # 用法：fullround.py [dark|light] [寬度]　約 10 分鐘
@@ -80,18 +80,11 @@ async def main():
                 if not hz: check(f"{hnum} 洞第 {i+1} 桿：坐車時上一桿碼數變大", 0 < sg[0] < sg[1] < sg[2], sg)
                 check(f"{hnum} 洞第 {i+1} 桿：坐車時規劃不動", all(x == p0 for x in pl), (p0, pl))
                 if hnum == 13 and i == 1: await pg.screenshot(path=O + "13_2_cart.png")
-                # 車到球附近：按重新規劃
-                rb = pg.locator('.hud.br .rplan')
-                check(f"{hnum} 洞第 {i+1} 桿：車上有重新規劃", await rb.count() == 1)
-                if await rb.count(): await rb.click(); await pg.wait_for_timeout(400)
                 pc = await plan()
-                if hnum == 13 and i == 1: await pg.screenshot(path=O + "13_2_replan_cart.png")
                 # 走路找球：離旗桿慢慢接近（看左上）
                 d1 = num(await tl()); await geo(mixll(here, nxt, 0.95)); await pg.wait_for_timeout(1100); d2 = num(await tl())
                 await geo(nxt); await pg.wait_for_timeout(1100); d3 = num(await tl())
-                check(f"{hnum} 洞第 {i+1} 桿：走路時規劃還是車上那份", (await plan()) == pc)
-                # 到球邊再按一次
-                if await rb.count(): await rb.click(); await pg.wait_for_timeout(400)
+                check(f"{hnum} 洞第 {i+1} 桿：走路時規劃還是同一份", (await plan()) == pc)
                 if hnum == 13 and i == 1: await pg.screenshot(path=O + "13_2_ball.png")
             # 走上果嶺，記成績
             await geo(p2l(HS[hnum - 1], HS[hnum - 1]['pin'])); await pg.wait_for_timeout(800)

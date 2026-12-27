@@ -1,5 +1,5 @@
   /* ---- 存檔：剪接、原畫質（使用者 2026-12-13 21:53–22:20）----
-     三個選項：這一桿／全部 N 桿（合成一個檔）／原始影片（影片庫裡的那一段存完標「已存」，2026-12-18）。前兩種用 SWING.mp4Cut 只剪接不重新壓縮，每一桿在新檔裡的時間、人的範圍寫在檔案裡（MIsw）；
+     三個選項：這一桿／全部 N 桿（合成一個檔）／原始檔案（影片庫裡的那一段存完標「已存」，2026-12-18）。前兩種用 SWING.mp4Cut 只剪接不重新壓縮，每一桿在新檔裡的時間、人的範圍寫在檔案裡（MIsw）；
      原始檔也走同一條（整段一段），只是把「開頭先空 0.04 秒」拿掉，第一格在第 0 秒（照片的縮圖才不會是黑的，使用者 2026-12-13 23:16）。
      有骨架、紅線的影片暫停不存（exportClips 留著，第二階段再決定）。剪接幾十毫秒就好，所以按了直接叫出分享選單 */
   const headOf = async file => { const mv = await moovOf(file); if (!mv) return null; const b = new Uint8Array(await file.slice(0, 64).arrayBuffer()); let ft = null;
@@ -8,7 +8,7 @@
   /* toMem（現在只在沒有 OPFS 時、50 MB 以下用；2026-12-21 起存檔一律先寫成磁碟上的檔，見下面 toOut）。原本：交給分享選單前先把檔案讀進記憶體（使用者的 iPhone 2026-12-16）：影片庫的檔在 IndexedDB 裡，直接交出去，幾百 MB 的分享選單閃一下就關掉（AbortError），
      切成小份交出去雖然「存成功」，存到相簿的卻不能用；12-14 從相機錄完直接存的 370 MB（在記憶體裡）一按就存好。所以一律分塊讀進記憶體再交，讀完要使用者再按一次（分享要跟在點按後面） */
   /* 存檔前先放掉用不到的：軌跡的 Worker（畫格、WebAssembly 的記憶體只會長不會縮） */ const freeMem = () => { try { TRAJ.release(); } catch (e) {} };
-  /* 存大檔之前先騰出記憶體（2026-12-21：iPhone 存 2 分鐘的原始影片，409–411 MB 四次、278 MB 一次，讀進記憶體之後「交給分享」那一刻網頁被系統關掉；那幾次背景多半還在算軌跡）。
+  /* 存大檔之前先騰出記憶體（2026-12-21：iPhone 存 2 分鐘的原始檔案，409–411 MB 四次、278 MB 一次，讀進記憶體之後「交給分享」那一刻網頁被系統關掉；那幾次背景多半還在算軌跡）。
      分享選單會把整個檔再讀一份（WebKit 在網頁程序裡讀成一整塊再交出去），這一份躲不掉，所以網頁自己要先空出來：停掉背景的軌跡（ST.tjHold，算到一半的那一桿最多等 8 秒收尾）再放掉它的 Worker、
      停掉背景分析、放掉單張模式的姿勢模型、放掉畫面上影片的解碼（存完放回去）。Worker 和模型都在網頁程序裡，一個幾百 MB。
      小檔（swing_cfg.saveBigMB 以下，預設 150 MB；成功過的 180–330 MB 和當掉的 278 MB 混在一起，門檻取在它們下面）照舊：只放掉軌跡的 Worker、讀完直接交分享選單。
@@ -67,16 +67,16 @@
     if (noAuto) dlog("直接分享", "大檔等按「存入相簿」"); else if ((await go()) === 1) return;
     O.cx.remove(); const sv = h("button", "sw-save need", O.ov, "存入相簿"), cl = h("button", "sw-cxl", O.ov, "關閉"); sv.type = cl.type = "button"; cl.addEventListener("click", done);
     sv.addEventListener("click", async () => { const r = await go(); if (r === "fail") { dlFile(file); okd(); done(); } }); };
-  /* 剪好的檔（不讀進記憶體）：回看的存檔和暫存區的「存檔」共用（2026-12-21）。原始影片剪不了就交原檔 */
-  /* 原始影片也可以帶 its（暫存區合成原始影片，2026-12-21）：只寫進 MIsw 的 shots，剪的還是整段；回看存原始影片照舊傳空的 */ const cutFile = async (V, its, raw) => { let file = null, why = "", r = null;
+  /* 剪好的檔（不讀進記憶體）：回看的存檔和暫存區的「存檔」共用（2026-12-21）。原始檔案剪不了就交原檔 */
+  /* 原始檔案也可以帶 its（暫存區合成原始檔案，2026-12-21）：只寫進 MIsw 的 shots，剪的還是整段；回看存原始檔案照舊傳空的 */ const cutFile = async (V, its, raw) => { let file = null, why = "", r = null;
     try { const H = V.file ? await headOf(V.file) : null; if (!H) why = "不是 MP4／MOV"; else { r = SWING.mp4Cut(H.head, raw ? [{ t0: 0, t1: 1e9 }] : its.map(it => ({ t0: it.s.t0, t1: it.s.t1 })), cutMeta(V, its, raw), MILOG.since(ST.logMark || 0)); if (r.err) why = r.err; else file = new File([r.head].concat(r.ranges.map(([o, l]) => V.file.slice(o, o + l))), cutName(V, its.length, raw, H.qt), { type: H.qt ? "video/quicktime" : "video/mp4" }); } } catch (e) { why = String(e && e.message || e).slice(0, 160); }
     if (!file && raw && V.file) { file = V.file; why = "原檔照舊（" + why + "）"; } return { file, why, r }; };
-  const saveCut = async (V, its, raw, done, ok) => { root.classList.add("sw-busy"); let over = false, dt = null; const fin = () => { if (over) return; over = true; ST.crumb("完成"); root.classList.remove("sw-busy"); O.ov.remove(); undiet(dt); dt = null; done(); }, O = overlay(() => fin()); O.bar.remove(); O.txt.textContent = raw ? "準備原始影片…" : "剪接中…";
+  const saveCut = async (V, its, raw, done, ok) => { root.classList.add("sw-busy"); let over = false, dt = null; const fin = () => { if (over) return; over = true; ST.crumb("完成"); root.classList.remove("sw-busy"); O.ov.remove(); undiet(dt); dt = null; done(); }, O = overlay(() => fin()); O.bar.remove(); O.txt.textContent = raw ? "準備原始檔案…" : "剪接中…";
     const t0 = performance.now(), C = await cutFile(V, its, raw); let file = C.file; const why = C.why, r = C.r;
     if (over) return;
     ST.lastCutFile = file; dlog("存檔", { log: r && r.head && SWING.mp4Log(r.head) ? 1 : 0, raw: !!raw, n: its.length, ok: !!file, why, size: file ? file.size : 0, src: V.file ? V.file.size : 0, segs: r && r.info ? r.info.segs.length : 0, ms: Math.round(performance.now() - t0) });
     ST.lastCut = file ? { name: file.name, size: file.size, type: file.type, info: r && r.info, why } : { why };
-    if (!file) { O.txt.textContent = "剪不了，請存原始影片"; O.cx.textContent = "關閉"; return; }
+    if (!file) { O.txt.textContent = "剪不了，請存原始檔案"; O.cx.textContent = "關閉"; return; }
     ST.crumb("開始存檔", Math.round(file.size / 1048576)); const MB = file.size / 1048576, out = await toOut(file, (p, t) => { O.txt.textContent = `${t} ${(MB * p).toFixed(0)}／${MB.toFixed(0)} MB…`; }, () => over, "回看"); if (over) { dropDisk(out.disk); return; } if (!out.file) { MSG(O.txt, "沒有存\n返回再打開一次"); O.cx.textContent = "關閉"; return; } file = out.file; ST.lastOut = { how: out.how, size: file.size, name: file.name }; ST.crumb(out.how === "mem" ? "讀進記憶體" : "寫進檔案"); if (file.size > bigMB() * 1048576) O.txt.textContent = "準備中…"; dt = await diet(file.size, "回看"); if (over) { undiet(dt); dt = null; dropDisk(out.disk); return; }
     if (over) return;
     O.txt.textContent = `做好了（${(file.size / 1048576).toFixed(1)} MB）`; O.ov.classList.add("done", "cut");

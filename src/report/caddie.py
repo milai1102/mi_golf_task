@@ -425,4 +425,4 @@ def public_caddie(courses=()):
 def _caddie_sec(courses, m, note):
     m["lie"] = dict(CADDIE_LIE_DEF, **CFG.get("caddie_lie", {}))
     m["ref"] = bag_report()   # 球桿的分類、距離、在不在袋子裡：使用者自己在「我的球袋」設（mi-caddie-ref），這裡只給預設
-    return {"id": "caddie", "title": "AI 桿弟（模擬器）", "note": note, "kind": "caddie", "data": courses, "model": m, "auto_hole": bool(CFG.get("caddie_auto_hole", False)), "arcs": bool(CFG.get("caddie_arcs", True)), "table": {"head": [], "rows": []}}
+    return {"id": "caddie", "title": "AI 桿弟（模擬器）", "note": note, "kind": "caddie", "data": courses, "model": m, "auto_hole": bool(CFG.get("caddie_auto_hole", False)), "arcs": bool(CFG.get("caddie_arcs", True)), "tilt": (CFG.get("swing_cfg") or {}).get("tilt") is not False, "table": {"head": [], "rows": []}}

@@ -67,8 +67,8 @@ async def main():
         check("(c) 寫「補登 M/D」", st["mode"].strip() == f"補登 {int(y[5:7])}/{int(y[8:])}" and await pg.get_attribute(".cad-here", "data-m") == "add", st["mode"])
         check("(b) 從桿弟補登：沒有細排（沒有「‹ 成績」、沒有「回到今天」）", await pg.evaluate("()=>{const bk=document.querySelector('.cad-back');return !bk&&!document.querySelector('.cad-today')&&!document.querySelector('.cad-top').classList.contains('sub')}"))
         await pg.screenshot(path=O + "cad_past.png")
-        pos = await pg.evaluate("()=>{const q=s=>document.querySelector(s).getBoundingClientRect();return [q('.cad-course').left,q('.cad-seg').left,q('.cad-course').height,q('.cad-seg').height,q('.cad-course').top,q('.cad-seg').top]}")
-        check("(c) 順序：球場、OUT IN；同高、同一排", pos[0] < pos[1] and abs(pos[2] - pos[3]) < 1 and abs(pos[4] - pos[5]) < 1, pos)
+        pos = await pg.evaluate("()=>{const q=s=>document.querySelector(s).getBoundingClientRect();return [q('.cad-mode').left,q('.cad-course').left,q('.cad-mode').height,q('.cad-course').height,q('.cad-seg').width+q('.cad-g18').width]}")
+        check("(c) 補登 18 洞：模式、球場名，右邊沒有區的按鍵（2026-12-27）", pos[0] < pos[1] and abs(pos[2] - pos[3]) < 1 and pos[4] == 0, pos)
         # 補登的日子 → 再開補登、規劃、上場記錄
         await pg.click("body>.bksq"); await pg.wait_for_selector(".cad-home"); await pg.click(".cad-home .ch-add"); await pg.wait_for_timeout(300)
         check("(b) 補登的日子再按補登成績：預選那一天", await pg.evaluate(add) == y, await pg.evaluate(add)); await pg.click(".cad-sheet .finbar .cxl"); await pg.wait_for_timeout(200)
