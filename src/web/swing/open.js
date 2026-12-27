@@ -12,7 +12,7 @@ const open = async (file, direct) => { HUSH.level(1); if (!ST.libOpening) ST.lib
        結果畫面又回到舊影片（使用者 2026-12-08 20:25：先處理 3 秒那段，回主畫面選第二段，出來的還是原來那 3 秒）。放掉之後不管成功失敗，都不可能再看到舊的 */
     if (ST.replaceAll && !ST.cmpWith && ST.vids.length) { ST.vids.forEach(x => { try { x.el.pause(); x.el2 && x.el2.pause(); x.el.removeAttribute("src"); x.el.load(); if (x.el2) { x.el2.removeAttribute("src"); x.el2.load(); } URL.revokeObjectURL(x.url); } catch (e) {} x.abufP = null; x.file = null; }); ST.vids = []; ST.items = []; ST.trash = []; ST.sheet = null; ST.k = 0; ST.cmp = -1; ST.picking = false; ST.pickV = null; stage.replaceChildren(); panel.replaceChildren(); sheet.replaceChildren(); }
     root.querySelectorAll(".sw-empty,.sw-lib").forEach(e => e.remove()); stage.style.display = ""; panel.style.display = sheet.style.display = "none"; stage.classList.remove("cmp");
-    file = await unfrag(file); if (tok.x) return; if (direct) ST.rawRec = file;
+    file = await unfrag(file); if (tok.x) return; /* 暫存區打開的不算「剛才的錄影」：檔案本來就在暫存區 */ if (direct && ST.libCur == null) ST.rawRec = file;
     const url = URL.createObjectURL(file), video = mkVideo(url); stage.replaceChildren(); const pane = h("div", "sw-pane", stage); pane.appendChild(video); video.className = "sw-fit";
     const fromHome = !!ST.replaceAll; let lock = null; const back = msg => { tok.x = true; ST.cmpWith = null; ST.replaceAll = false; URL.revokeObjectURL(url); try { lock && lock.release(); } catch (e) {} if (ST.items.length && !fromHome) { build(); if (msg) flash(msg, 9000); } else empty(msg); };
     dlog("開影片", { size: file.size, type: file.type, direct: !!direct, fromHome, cmp: !!ST.cmpWith, had: ST.vids.length }); try { await ready(video); if (!isFinite(video.duration)) await fixDur(video); } catch (e) { dlog("打不開", String(e && e.message || e)); return back("影片打不開。換一段試試"); } dlog("影片", { dur: +(+video.duration).toFixed(2), w: video.videoWidth, h: video.videoHeight, rec: direct && ST.camSecs ? +ST.camSecs.toFixed(2) : undefined });
@@ -87,7 +87,7 @@ const open = async (file, direct) => { HUSH.level(1); if (!ST.libOpening) ST.lib
     V.frame = SWING.framing(D.swings.length ? res.samples.filter(z => z && D.swings.some(S => z.t >= S.t0 && z.t <= S.t1)) : res.samples);
     const keepV = ST.cmpWith && ST.items.indexOf(ST.cmpWith) >= 0 ? ST.cmpWith.v : null; if (ST.replaceAll || keepV) { ST.vids.filter(x => x !== keepV).forEach(x => { try { x.el.pause(); x.el2 && x.el2.pause(); x.el.removeAttribute("src"); x.el.load(); URL.revokeObjectURL(x.url); } catch (e) {} }); ST.vids = ST.vids.filter(x => x === keepV); ST.items = ST.items.filter(x => x.v === keepV); if (keepV) keepV.tag = "A"; V.id = ST.vids.length; V.tag = String.fromCharCode(65 + ST.vids.length); } ST.replaceAll = false;
     ST.vids.push(V); const first = ST.items.length;
-    if (D.swings.length) D.swings.forEach((S, i) => { post(V, S); if (S.st.mov < 2) S.m = null; ST.items.push({ v: V, s: S, n: i + 1 }); });
+    /* 使用者刪掉的不放回來（libKeep，影片庫的 rm） */ const itsK = libKeep(V, D.swings.map((S, i) => { post(V, S); if (S.st.mov < 2) S.m = null; return { v: V, s: S, n: i + 1 }; })); if (itsK.length) ST.items.push(...itsK);
     else { V.note = (got < res.samples.length * 0.3 || got < 5 ? "畫面裡找不到人" : "找不到揮桿") + "，整段當一桿；要留下來就存「原始檔案」"; ST.items.push(wholeIt(V)); }
     const cw = ST.cmpWith ? ST.items.indexOf(ST.cmpWith) : -1; ST.cmpWith = null; ST.picking = false; ST.pickV = null;
     if (cw >= 0 && D.swings.length) { ST.k = cw; ST.cmp = first; } else { ST.k = first; ST.cmp = -1; } ST.allSeg = false; ST.pendNote = ""; ST.pendLoc = null; build();
@@ -99,7 +99,7 @@ const open = async (file, direct) => { HUSH.level(1); if (!ST.libOpening) ST.lib
   const segFill = (V, tok, D, res, tilt, ms) => { if (tok.x || ST.vids.indexOf(V) < 0) return; V.samples = res.samples; V.rejected = D.rejected; V.fd = res.fd; V.tilt = tilt; V.scanMs = ms; V.frame = SWING.framing(D.swings.length ? res.samples.filter(z => z && D.swings.some(S => z.t >= S.t0 && z.t <= S.t1)) : res.samples); V.finding = false;
     const got = res.samples.filter(Boolean).length, keep = !!V.touched || !V.el.paused || root.classList.contains("sw-busy") || !!root.querySelector(".sw-lmodal"); dlog("背後找揮桿好了", { n: D.swings.length, keep, ms, live: !!res.live });
     if (!D.swings.length) { V.note = (got < res.samples.length * 0.3 || got < 5 ? "畫面裡找不到人" : "找不到揮桿") + "，整段當一桿；要留下來就存「原始檔案」"; if (ST.segFound) ST.segFound(); }
-    else { const its = D.swings.map((S, i) => { post(V, S); if (S.st.mov < 2) S.m = null; return { v: V, s: S, n: i + 1 }; }); ST.items = its; ST.k = 0; ST.cmp = -1; ST.allSeg = keep; if (keep) ST.segFound && ST.segFound(); else build(); }
+    else { const its = libKeep(V, D.swings.map((S, i) => { post(V, S); if (S.st.mov < 2) S.m = null; return { v: V, s: S, n: i + 1 }; })); if (!its.length) return ST.segFound && ST.segFound(); ST.items = its; ST.k = 0; ST.cmp = -1; ST.allSeg = keep; if (keep) ST.segFound && ST.segFound(); else build(); }
     if (ST.libSw) ST.libSw(V.lib); };
 
   /* ---- 背景分析（使用者 2026-12-09）：掃完整段就進回看畫面，每一桿的「動作」（校正關鍵畫面、量角度）和「球」（找軌跡）在背景一桿一桿做。

@@ -111,7 +111,9 @@
         x.t.kids.splice(1, 0, { t: "edts", kids: [full("elst", W().u32(0).u32(1).u32(mv).u32(mt).u16(1).u16(0))] }); });
       { const r = mvhd.raw.slice(); if (r[0] === 1) r.set(W().u64(maxMv).done(), 24); else r.set(W().u32(maxMv).done(), 16); mvhd.raw = r; }
       /* 每一桿在新檔案裡的時間：原檔的秒 → 新檔的秒 */
-      const map = t => { for (const sg of outSeg) if (t >= sg.s0 - 1e-3 && t <= sg.s1 + 1e-3) return +(sg.at + t - sg.s0).toFixed(3); return null; };
+      const map = t => { for (const sg of outSeg) if (t >= sg.s0 - 1e-3 && t <= sg.s1 + 1e-3) return +(sg.at + t - sg.s0).toFixed(3);
+        /* 超出檔案頭尾一點點（2 秒內）就夾到頭尾，不寫 null（2026-12-27）：「錄了幾秒」常比檔案真正的長度多幾毫秒到幾十毫秒，最後一桿的結尾寫成 null，從暫存區存檔時那一桿就默默不見 */
+        const e = outSeg[outSeg.length - 1], f = outSeg[0]; if (e.b === Sv.N - 1 && t > e.s1 && t <= e.s1 + 2) return +(e.at + e.d).toFixed(3); if (f.a === 0 && t < f.s0 && t >= f.s0 - 2) return +f.at.toFixed(3); return null; };
       const info = Object.assign({ v: 1, segs: outSeg.map(sg => ({ at: +sg.at.toFixed(3), d: +sg.d.toFixed(3), src: +sg.s0.toFixed(3) })) }, meta && meta(map) || {});
       const js = new TextEncoder().encode(JSON.stringify(info)); let ud = kid(moov, "udta"); if (!ud) { ud = { t: "udta", kids: [] }; moov.kids.push(ud); } ud.kids = ud.kids.filter(c => c.t !== "MIsw"); ud.kids.push({ t: "MIsw", raw: js });
       /* 除錯紀錄寫在旁邊的 MIlg（UTF-8 文字；使用者 2026-12-16：存檔時就寫進檔案，上傳影片就一起到）。原檔已經有的接在前面，最多 logMax 個位元組（留後面的）；沒有紀錄就不寫 */
@@ -136,4 +138,10 @@
       for (const k of [...new Set([0, S.N >> 1, S.N - 1])]) { const o = S.off[k], z = S.size[k]; if (!(z > nl) || !(o >= 0) || (size && o + z > size)) return { ok: false, k, why: "超出檔案" }; const b = await read(o, Math.min(z, 262144)); let p = 0, n = 0;
         while (p + nl <= b.length) { let L = 0; for (let i = 0; i < nl; i++) L = L * 256 + b[p + i]; if (L < 1 || p + nl + L > z || (p + nl < b.length && (b[p + nl] & 0x80))) return { ok: false, k, why: "NAL 接不起來" }; p += nl + L; n++; } if (!n) return { ok: false, k, why: "空的" }; }
       return { ok: true, n: S.N }; } catch (e) { return { ok: null, why: String(e && e.message || e).slice(0, 60) }; } };
-  Object.assign(SWING, { mp4Log, mp4Cut, mp4Info, mp4Sane, mp4Track: h => track(h), mp4Join: (h, m, l, x) => join(h, m, l, x) });
+  /* 檔案裡寫的揮桿（MIsw.shots、影片庫的 sw）→ 可以剪的：v557 以前存的，最後一桿的結尾超出檔尾幾毫秒就寫成 null（擊球也可能），擊球時間還在的一律救回來。結尾是 null 只有「超出檔尾」這一種原因，所以就是檔尾（最多到擊球後 postHitMax／postChipMax）。end＝檔案真正幾秒 */
+  const num = v => (typeof v === "number" && isFinite(v) ? v : null);
+  const shotFix = (a, end, C) => (a || []).map(x => { C = C || {}; const E = end > 0 ? end : 1e9; let hit = num(x.hit), t0 = num(x.t0), t1 = num(x.t1); if (hit == null && num(x.srcHit) != null && x.srcHit <= E + 2) hit = Math.min(E, x.srcHit); const max = x.chip ? C.postChipMax || 4 : C.postHitMax || 7;
+      if (t0 == null && hit != null) t0 = Math.max(0, hit - (C.preHit || 1.8)); if (t1 == null && hit != null) t1 = hit + max; if (t1 != null && t1 > E) t1 = E; return Object.assign({}, x, { hit, t0, t1 }); }).filter(x => x.t0 != null && x.t1 != null && x.t1 > x.t0);
+  /* 使用者刪掉的那幾桿（擊球時間 rm）對到現在找到的哪幾桿：一對一、最近的、1 秒內（換版重新找，擊球時間會差一點）。回傳要拿掉的位置 */
+  const hitDrop = (hits, rm) => { const out = new Set(); (rm || []).forEach(r => { let b = -1, d = 1; hits.forEach((v, i) => { if (v == null || out.has(i)) return; const q = Math.abs(v - r); if (q <= d) { d = q; b = i; } }); if (b >= 0) out.add(b); }); return out; };
+  Object.assign(SWING, { shotFix, hitDrop, mp4Log, mp4Cut, mp4Info, mp4Sane, mp4Track: h => track(h), mp4Join: (h, m, l, x) => join(h, m, l, x) });
