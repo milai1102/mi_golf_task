@@ -1,5 +1,5 @@
 /* 上場記錄的左右兩邊（使用者 2026-12-25：「左下角放錄影，右邊放記錄成績和總表，右邊就是看成績的東西、左邊就是錄影的，這樣就都不會按錯」；docs/2026-12/2026-12-25_桿弟錄影鍵與成績收合.md）。
-   這裡只管畫：camBtn＝左下角的「錄影」；chip＝右下角那一小格「前九 24 ▴」；card＝點那一小格打開的成績表。資料由 caddie.js 的 scData() 給：
+   這裡只管畫：camBtn＝「錄影」；chip＝中間那一格「前九桿數」；strip＝它們上面那一條每一洞加幾；card＝點那兩個打開的成績表。資料由 caddie.js 的 scData() 給：
    { rows: [{ name 區名, slot（"前九"｜"後九"｜""）, sum 幾桿（一洞都沒記＝null）, cells: [{ j, n, h 洞號, tot 幾桿（沒記＝null）, dv 自己加幾, cur 現在這一洞, miss 後面記了這一洞沒記 }] }], n 記了幾洞, tot 總桿 } */
 const RQUICK = (() => {
   const h = (t, c, p, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; if (p) p.appendChild(e); return e; };
@@ -9,12 +9,16 @@ const RQUICK = (() => {
   const scBtn = go => { const b = h("button", "cad-sc"); b.type = "button"; b.addEventListener("click", ev => { ev.stopPropagation(); go(); }); return b; };
   /* 右下那一小格（使用者 2026-12-25：「總桿數很重要…加多少我一點都不在乎」）：現在這個九洞打到幾桿；前面有洞沒記（正在打的這一洞不算）＝黃底「漏 1 洞」 */
   const chip = (b, D) => { const r = D.rows.find(x => x.cells.some(c => c.cur)) || D.rows[0]; if (!r) return; const miss = r.cells.filter(c => c.miss && !c.cur).length, t = r.slot || r.name, v = miss ? `漏 ${miss} 洞` : r.sum == null ? "–" : String(r.sum), k = t + "|" + v; b.classList.toggle("miss", miss > 0); if (b.dataset.k === k) return; b.dataset.k = k; b.replaceChildren(); h("small", "", b, t + "桿數"); h("b", "", b, v); b.setAttribute("aria-label", `${t}${miss ? v + "沒記" : r.sum == null ? "還沒記" : " " + v + " 桿"}，看每一洞`); };
+  /* 地圖下面那一列正上方的一條（使用者 2026-12-27：「前九洞加多少一眼看得到」「不要壓扁，要大、要清楚」）：現在這個九洞，每一格上面洞號、下面加幾；還沒打的空著，前面漏記的黃底「?」，正在打的這一洞框起來。整條是一顆鍵 */
+  const cls = c => c.miss && !c.cur ? "miss" : c.tot == null ? "no" : c.dv <= 0 ? "d0" : c.dv === 1 ? "d1" : c.dv === 2 ? "d2" : "d3", txt = c => c.miss && !c.cur ? "?" : c.tot == null ? "" : pm(c.dv);
+  const stripBtn = go => { const b = h("button", "cad-ns"); b.type = "button"; b.addEventListener("click", ev => { ev.stopPropagation(); go(); }); return b; };
+  const strip = (b, D) => { const r = D.rows.find(x => x.cells.some(c => c.cur)) || D.rows[0]; if (!r) return; const cs = r.cells.slice(0, 9), k = cs.map(c => c.h + cls(c) + txt(c) + (c.cur ? "*" : "")).join("|"); if (b.dataset.k === k) return; b.dataset.k = k; b.replaceChildren(); cs.forEach(c => { const e = h("span", cls(c) + (c.cur ? " cur" : ""), b); h("u", "", e, c.h); h("b", Math.abs(c.dv) > 9 ? "s" : "", e, txt(c)); }); for (let n = cs.length; n < 9; n++) h("span", "", b); b.setAttribute("aria-label", "這九洞：" + cs.map(c => `第 ${c.h} 洞${c.miss && !c.cur ? "漏記" : c.tot == null ? "還沒記" : " " + pm(c.dv)}`).join("，") + "，看成績表"); };
   /* 點那一小格打開的成績表（使用者 2026-12-25：「前九洞打的內容多少是加一、多少是加二，我會很在乎」「打球的時候不需要看這麼複雜的東西」）：每個九洞一段，格子裡只寫這一洞自己加幾，右邊是這九洞幾桿，最下面總桿。
      顏色在 caddie.css 的 .scp（0 以下綠、+1 灰、+2 淡紅、+3 以上紅、漏記黃底「?」、沒打的虛線）。go(j, n)＝點了某一洞 */
   const card = (sheet, D, go) => { sheet.replaceChildren(); sheet.hidden = false; const bg = h("div", "bg", sheet), box = h("div", "box scp", sheet), close = () => { sheet.hidden = true; sheet.replaceChildren(); }; bg.addEventListener("click", close);
     D.rows.forEach((r, i) => { const S = h("div", "scp-n" + (i === D.rows.length - 1 ? " end" : ""), box), hd = h("div", "scp-h", S); h("b", "", hd, r.slot || r.name); if (r.slot && r.name) h("span", "", hd, r.name); if (!i) { const x = h("button", "x", hd, "✕"); x.type = "button"; x.setAttribute("aria-label", "關閉"); x.addEventListener("click", close); }
-      const row = h("div", "scp-r", S), g = h("div", "scp-g", row); r.cells.forEach(c => { const miss = c.miss && !c.cur, k = miss ? "miss" : c.tot == null ? "no" : c.dv <= 0 ? "d0" : c.dv === 1 ? "d1" : c.dv === 2 ? "d2" : "d3", b = h("button", k + (c.cur ? " cur" : ""), g); b.type = "button"; h("u", "", b, c.h); h("span", "", b, miss ? "?" : c.tot == null ? "" : pm(c.dv)); b.setAttribute("aria-label", `第 ${c.h} 洞${miss ? "，漏記" : c.tot == null ? "，還沒記" : ` ${pm(c.dv)}`}`); b.addEventListener("click", () => { close(); go(c.j, c.n); }); });
+      const row = h("div", "scp-r", S), g = h("div", "scp-g", row); r.cells.forEach(c => { const miss = c.miss && !c.cur, b = h("button", cls(c) + (c.cur ? " cur" : ""), g); b.type = "button"; h("u", "", b, c.h); h("span", "", b, txt(c)); b.setAttribute("aria-label", `第 ${c.h} 洞${miss ? "，漏記" : c.tot == null ? "，還沒記" : ` ${pm(c.dv)}`}`); b.addEventListener("click", () => { close(); go(c.j, c.n); }); });
       for (let k = r.cells.length; k < 9; k++) h("i", "", g); h("b", "scp-s", row, r.sum == null ? "" : r.sum); });
     const t = h("div", "scp-a", box); h("b", "", t, "總桿"); h("b", "scp-t", t, D.n ? D.tot : "–"); };
-  return { camBtn, scBtn, chip, card };
+  return { camBtn, scBtn, chip, card, stripBtn, strip };
 })();

@@ -16,12 +16,14 @@ DRAW.bag = (sec, host) => {
   const nm = n => ABR[n] || (MYBAG.cat().find(z => z[0] === n) || [])[1] || n;
   const dist = n => dr.c[n][0];
   const msgAt = (box, t) => { let m = box.querySelector(".mb-msg"); if (!m) m = MSG(h("div", "mb-msg", box)); m.textContent = t; };
+  /* 切球桿最多兩支（使用者 2026-12-27，MYBAG.two）：袋子裡別支已經有幾支是切球桿；提示寫在「分類」兩個字旁邊、按到的那一排上面（下面會被「返回」蓋到） */
+  const chips = n => MYBAG.cat().filter(z => z[0] !== n && dr.c[z[0]][2] && dr.c[z[0]][3] === "chip").length, tip = (n, t) => { const g = list.querySelector(".mb-ed .mb-sg"); if (!g) return; let m = list.querySelector(".mb-tip"); if (!m) { m = MSG(h("div", "mb-msg mb-tip"), t); g.before(m); } else MSG(m, t); };
   /* 展開區：直接改 dr.c[n] 並存起來 */
   const edit = (n, host) => { const v = dr.c[n], box = h("div", "mb-ed", host), again = () => { if (!save()) msgAt(box, "存不進這台裝置，空間可能滿了"); paint0(); };
     const sec2 = lab => { const s = h("div", "mb-sec", box); h("span", "mb-sl", s, lab); return s; };
     const r1 = sec2("在袋子裡"), sw = h("button", "mb-sw" + (v[2] ? " on" : ""), r1); sw.type = "button"; sw.setAttribute("role", "switch"); sw.setAttribute("aria-checked", v[2] ? "true" : "false"); sw.setAttribute("aria-label", nm(n) + "在袋子裡"); h("i", "", sw);
-    sw.addEventListener("click", () => { if (v[2] && nIn() <= 1) { msgAt(box, "袋子裡至少要留一支桿"); return; } v[2] = v[2] ? 0 : 1; if (!v[2]) dr.open = true; again(); });
-    const r2 = sec2("分類"), g2 = h("div", "mb-sg", r2); MYBAG.ROLES.forEach(([k, t]) => { const b = h("button", v[3] === k ? "on" : "", g2, t); b.type = "button"; b.addEventListener("click", () => { v[3] = k; again(); }); });
+    sw.addEventListener("click", () => { if (v[2] && nIn() <= 1) { msgAt(box, "袋子裡至少要留一支桿"); return; } v[2] = v[2] ? 0 : 1; if (!v[2]) dr.open = true; const full = v[2] && v[3] === "chip" && chips(n) >= MYBAG.MAXC; if (full) v[3] = "full"; again(); if (full) tip(n, "切球桿最多兩支，先放全揮桿"); });
+    const r2 = sec2("分類"), g2 = h("div", "mb-sg", r2); MYBAG.ROLES.forEach(([k, t]) => { const b = h("button", v[3] === k ? "on" : "", g2, t); b.type = "button"; b.addEventListener("click", () => { if (k === "chip" && v[3] !== k && v[2] && chips(n) >= MYBAG.MAXC) { tip(n, "切球桿最多兩支，先改掉一支"); return; } v[3] = k; again(); }); });
     const r3 = sec2("距離");
     { const sp = h("div", "mb-step", r3), mi = h("button", "mb-pm", sp, "−"), vv = h("b", "mb-v", sp, v[0] + " 碼"), pl = h("button", "mb-pm", sp, "+"); mi.type = pl.type = "button"; mi.setAttribute("aria-label", "少 5 碼"); pl.setAttribute("aria-label", "多 5 碼");
       const step = k => { v[0] = Math.max(5, Math.min(400, v[0] + 5 * k)); again(); }; mi.addEventListener("click", () => step(-1)); pl.addEventListener("click", () => step(1));

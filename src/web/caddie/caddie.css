@@ -78,13 +78,17 @@ html body .cad-map .hud.tl.fb{padding:4px 4px}.cad-map .hud.tl.fb .fbm{gap:9px}.
 .cad-map .cad-rs,.cad-map .hud.bl:not([hidden])~.cad-rs{left:8px}
 .cad-map .hud.bl{bottom:60px}.cad-map.lv .hud.bl{bottom:102px}
 @media(max-width:640px){.cad-map.lv>.cad-finb{bottom:72px}.cad-map.lv .hud.br{bottom:72px}.cad-map.lv.hasfin .hud.br{bottom:166px}}
+/* 九洞組合的球場：洞號前面一直寫現在是哪一區（「B 第 3 洞」） */
+.cad-nav .cad-hole .hn em{font-style:normal;font-size:22px;font-weight:900;line-height:1;margin-right:2px;white-space:nowrap}.cad-nav .cad-hole .hn em.w{font-size:19px}.cad-nav .cad-hole:has(.hn em){padding:0 9px!important;gap:8px!important}.cad-nav .cad-hole:has(.hn em) .hn{gap:3px}.cad-nav .cad-hole:has(.hn em) .hm{padding-left:8px}@media(max-width:380px){.cad-nav:has(.hn em.w) .cad-nb{font-size:14px;gap:0}}
 /* 右下那張表：標題留著、清單放不下才捲；放不下先縮行高 */
 .cad-foot.lv0{margin-top:0}
 .cad-map .hud.br.tight{background:rgba(24,26,22,.93)}.cad-map .hud.br.tight .brt{position:sticky;top:-4px;z-index:1;margin:-4px -10px 1px;padding:4px 10px 1px;background:#181a16}
-.cad-map .hud.br.tight button.r.done{min-height:24px;font-size:17px;padding:0 2px;line-height:1.2}.cad-map .hud.br.tight .r.plan{font-size:16px;line-height:1.2;padding:0}.cad-map .hud.br.tight .r.fsum{min-height:26px;font-size:18px;padding:1px 2px}.cad-map .hud.br.tight .r.fsum span{font-size:18px}.cad-map .hud.br.tight .rplan{height:36px;margin:1px 0 3px;font-size:17px}.cad-map .hud.br.tight{padding-top:4px;padding-bottom:4px}
+/* 打完的、還沒打的同一種大小和高度：打完一桿只換顏色，位置不動（使用者 2026-12-27） */
+.cad-map .hud.br button.r.done,.cad-map .hud.br .r.plan{min-height:32px;font-size:20px;padding:0 2px;line-height:1.2;align-items:center;box-sizing:border-box;border-bottom:1px solid rgba(255,255,255,.14)}.cad-map .hud.br .r.plan:last-child{border-bottom:0}.cad-map .hud.br.many button.r.done,.cad-map .hud.br.many .r.plan{min-height:28px;font-size:18px;padding:0 2px}.cad-map .hud.br.tight button.r.done,.cad-map .hud.br.tight .r.plan{min-height:24px;font-size:17px;padding:0 2px}.cad-map .hud.br .r.plan span,.cad-map .hud.br .r.done span{white-space:nowrap}.cad-map .hud.br .r.plan b{white-space:nowrap}
+.cad-map .hud.br.tight .r.fsum{min-height:26px;font-size:18px;padding:1px 2px}.cad-map .hud.br.tight .r.fsum span{font-size:18px}.cad-map .hud.br.tight{padding-top:4px;padding-bottom:4px}
 .hud.br .r.fput{border-bottom:0}.hud.br .r.fsum{border-bottom:0;border-top:1px solid rgba(255,255,255,.3)}
 /* 成績表（quick.js 的 card）：顏色都在這裡 */
-.cad-sheet .scp{--s0:color-mix(in srgb,var(--up) 14%,var(--surface));--s0t:var(--acc-txt);--s1:color-mix(in srgb,var(--ink) 7%,var(--surface));--s2:color-mix(in srgb,var(--down) 22%,var(--surface));--s2t:color-mix(in srgb,var(--down) 78%,var(--ink));--s3:#c62828;--sm:#ffd23f;background:var(--surface);padding:6px 14px calc(14px + env(safe-area-inset-bottom))}
+.cad-sheet .scp,.cad-ns{--s0:color-mix(in srgb,var(--up) 14%,var(--surface));--s0t:var(--acc-txt);--s1:color-mix(in srgb,var(--ink) 7%,var(--surface));--s2:color-mix(in srgb,var(--down) 22%,var(--surface));--s2t:color-mix(in srgb,var(--down) 78%,var(--ink));--s3:#c62828;--sm:#ffd23f}.cad-sheet .scp{background:var(--surface);padding:6px 14px calc(14px + env(safe-area-inset-bottom))}
 .scp-n{border-bottom:1px solid var(--axis);padding:0 0 14px}.scp-n.end{border-bottom:3px solid var(--ink)}.scp-n+.scp-n{padding-top:4px}
 .scp-h{display:flex;align-items:center;gap:8px;min-height:44px}.scp-h>b{font-size:19px;font-weight:800}.scp-h>span{font-size:16px;color:var(--ink2)}
 .cad-sheet .scp-h .x{margin:0 0 0 auto;width:44px;height:44px;border-radius:50%;border:1.5px solid var(--axis);background:color-mix(in srgb,var(--surface) 80%,var(--ink) 20%);color:var(--ink);font:inherit;font-size:22px;font-weight:800;line-height:1;padding:0;cursor:pointer;flex:none}
@@ -99,14 +103,7 @@ html body .cad-map .hud.tl.fb{padding:4px 4px}.cad-map .hud.tl.fb .fbm{gap:9px}.
 @media(max-width:350px){.scp-s{flex-basis:46px;font-size:28px}.scp-r{gap:4px}.scp-g{gap:2px}.scp-g span{font-size:14px}}
 @media(max-width:350px){.cad-nav .cad-nb{font-size:14px;gap:1px}.cad-nav .cad-nb b{font-size:11px}.cad-nav .cad-hole{padding:0 8px!important;gap:8px!important}}
 @media(max-width:340px){.cad-map .hud.tl.fb .fbm{gap:4px}.cad-map .hud.tl.fb .fbm>b{font-size:30px!important}.cad-map .hud.tl.fb .fbs .fbr{font-size:20px}}
-/* 正在跑的這一桿：最上面、最大的字，數字三位寬，變的時候旁邊不動（使用者 2026-12-25） */
-.hud.br button.r.hero{display:flex;align-items:center;gap:5px;min-height:44px;padding:0 0 2px;border:0;border-bottom:1px solid rgba(255,255,255,.3);margin:0 0 4px;white-space:nowrap;line-height:1}
-.hud.br button.r.hero i{width:auto;font-size:15px}.hud.br button.r.hero b{min-width:0;font-size:24px}.hud.br button.r.hero .hv{margin-left:auto;font-size:16px;font-weight:800}.hud.br button.r.hero .hv[hidden]{display:none}
-.hud.br button.r.hero .hv em{display:inline-block;min-width:3ch;text-align:right;font-style:normal;font-size:32px;font-weight:900;color:#b6ff9c;font-variant-numeric:tabular-nums;letter-spacing:-.5px}
-.cad-map .hud.br.many button.r.hero,.cad-map .hud.br.tight button.r.hero{min-height:40px;font-size:18px;padding:0 0 2px}
-.cad-map .hud.br .rplan,.cad-map .hud.br.many .rplan,.cad-map .hud.br.tight .rplan{height:44px;margin:5px 0 1px;font-size:15px;font-weight:700;border:1.5px solid rgba(255,226,74,.6);background:transparent}
-@media(max-width:340px){.hud.br button.r.hero .hv em{font-size:28px}.hud.br button.r.hero b{font-size:21px}}
-@media(max-width:340px){.cad-map .hud.tl:not(.fb) b{font-size:26px;white-space:nowrap}.cad-map .hud.br{padding:6px 8px}.hud.br button.r.hero{gap:3px}.hud.br button.r.hero .hv em{font-size:26px}.hud.br button.r.hero b{font-size:19px}.hud.br button.r.hero .hv{font-size:14px}}
+@media(max-width:340px){.cad-map .hud.tl:not(.fb) b{font-size:26px;white-space:nowrap}.cad-map .hud.br{padding:6px 8px}}
 /* 計分卡讓開右下角的「返回」：每一列都縮到返回鍵左邊，九洞合計寫在區名旁邊 */
 .cad-card.bkp,.cad-card.fin.bkp{display:block;padding-right:98px;text-align:left}
 .cad-card.bkp .rnl{display:flex;align-items:baseline;gap:8px;margin:0;font-size:16px;line-height:22px}.cad-card.bkp .rnl b{font-size:20px;font-weight:900;line-height:22px}.cad-card.bkp .rnl i{font-style:normal;font-size:16px;font-weight:700;color:var(--muted)}
@@ -122,6 +119,16 @@ html body .cad-map .hud.tl.fb{padding:4px 4px}.cad-map .hud.tl.fb .fbm{gap:9px}.
 @media(prefers-reduced-motion:reduce){.chc:active{transform:none}}
 @media(max-width:380px){.chc{height:min(160px,24vh)}.chc .chx{padding-left:16px}.chc .chx b{font-size:29px}}
 .ch-tn{font-size:20px;color:var(--ink)}.ch-tr button{font-size:18px;min-height:46px}
+/* 上場時「錄影｜前九桿數｜返回」正上方：這九洞每一洞加幾（使用者 2026-12-27：「不要壓扁，要大、要清楚」），顏色和成績表同一套 */
+.cad-foot .cad-ns{display:none}
+@media(max-width:640px){
+.cad-foot .cad-ns{flex:1 1 100%;display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:4px;width:100%;box-sizing:border-box;margin:0;padding:0 3px;border:0;background:none;color:var(--ink);font:inherit;text-align:center;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.cad-ns>span{display:flex;flex-direction:column;gap:1px;min-width:0}.cad-ns u{text-decoration:none;font-size:15px;line-height:17px;font-weight:700;color:var(--ink2);font-variant-numeric:tabular-nums}
+.cad-ns b{display:flex;align-items:center;justify-content:center;height:42px;box-sizing:border-box;border-radius:var(--r-in);font-size:24px;font-weight:900;letter-spacing:-.8px;font-variant-numeric:tabular-nums}.cad-ns b.s{font-size:19px;letter-spacing:-1px}
+.cad-ns .d0 b{background:var(--s0);color:var(--s0t)}.cad-ns .d1 b{background:var(--s1)}.cad-ns .d2 b{background:var(--s2);color:var(--s2t)}.cad-ns .d3 b{background:var(--s3);color:#fff}.cad-ns .miss b{background:var(--sm);color:#111}.cad-ns .no b{border:1px solid var(--axis);background:var(--surface)}
+.cad-ns .cur b{outline:3px solid #f0b400;outline-offset:0}.cad-ns .cur u{font-weight:900;color:var(--ink)}
+.cad-map.filling~.cad-side .cad-ns{visibility:hidden}
+}
 /* 上場時地圖下面那一列（使用者 2026-12-26）：錄影｜前九桿數｜返回（全站同一顆 .bksq，浮在右下角；這裡空出它的位置） */
 .cad-foot .cad-lvb{display:none}
 @media(max-width:640px){
@@ -169,7 +176,7 @@ html body .cad-pst>.cad-add{cursor:pointer;touch-action:manipulation}html body .
 @media(max-width:640px){html body .cad-foot>.cad-card.fin.big{padding:4px 7px 6px}html body .cad-foot>.cad-card.fin.big .rsc9 u{font-size:16px;line-height:20px}html body .cad-foot>.cad-card.fin.big .rsc9 .m{height:34px;font-size:25px}html body .cad-foot>.cad-card.fin.big .rsc9 .tt b{line-height:34px}html body .cad-foot>.cad-card.fin.big .rsc.rsc9+.rsc.rsc9{margin-top:4px}html body .cad-foot>.cad-card.fin.big .rsc9 i{line-height:9px;height:9px}html body .cad-foot>.cad-card.fin.big .rsc9 .m.birdie,html body .cad-foot>.cad-card.fin.big .rsc9 .m.eagle{width:32px;height:32px;margin:1px auto}}
 @media(max-width:380px){html body .cad-foot>.cad-card.fin.big .rsc9 .m{height:33px;font-size:23px}html body .cad-foot>.cad-card.fin.big .rsc9 .tt b{line-height:33px}html body .cad-foot>.cad-card.fin.big .rsc9 .m.birdie,html body .cad-foot>.cad-card.fin.big .rsc9 .m.eagle{width:30px;height:30px;margin:1.5px auto}}
 /* 矮的手機（畫面高 700 以下）：上面一列、下面一列和返回鍵一起縮，不是只縮地圖（使用者 2026-12-26 晚上）；字最小 16 */
-@media (max-width:640px) and (max-height:700px){.cad-nav{height:50px;margin-bottom:6px}.cad-nav .cad-hole .hn b{font-size:30px}.cad-nav .cad-hole .hn i{font-size:16px}.cad-nav .cad-hole .hm b{font-size:16px}.cad-foot .cad-lvb{height:70px;grid-template-columns:1fr 1fr 70px}.cad-lvb .cad-cam,.cad-lvb .cad-sc{height:70px;border-radius:14px}.cad-lvb .cad-cam{font-size:18px;gap:1px}.cad-lvb .cad-cam svg{width:29px;height:29px}.cad-lvb .cad-sc small{font-size:17px}.cad-lvb .cad-sc b{font-size:30px}
+@media (max-width:640px) and (max-height:700px){.cad-ns b{height:36px;font-size:22px}.cad-ns u{font-size:14px;line-height:15px}.cad-nav{height:50px;margin-bottom:6px}.cad-nav .cad-hole .hn b{font-size:30px}.cad-nav .cad-hole .hn i{font-size:16px}.cad-nav .cad-hole .hm b{font-size:16px}.cad-foot .cad-lvb{height:70px;grid-template-columns:1fr 1fr 70px}.cad-lvb .cad-cam,.cad-lvb .cad-sc{height:70px;border-radius:14px}.cad-lvb .cad-cam{font-size:18px;gap:1px}.cad-lvb .cad-cam svg{width:29px;height:29px}.cad-lvb .cad-sc small{font-size:17px}.cad-lvb .cad-sc b{font-size:30px}
 html body .cad-foot>.cad-pst{height:70px;grid-template-columns:1fr 1fr 70px}html body .cad-foot>.cad-pst.one{grid-template-columns:1fr 70px}html body .cad-pst>.cad-add,.cad-pst>.cad-tot{height:70px;border-radius:14px;gap:2px}html body .cad-pst>.cad-add b{font-size:23px}html body .cad-pst>.cad-add span{font-size:18px}.cad-tot b{font-size:38px}.cad-tot small{font-size:16px}
 .has-back .cad-map.noscd:not(.lv) .hud.br{bottom:82px}}
 /* 桿弟首頁三張卡和成績、影片同一套：上場＝深綠主卡，規劃、補登＝灰藍，沒有框線（使用者 2026-12-26 晚上：整體要一個設計） */

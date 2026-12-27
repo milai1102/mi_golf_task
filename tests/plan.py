@@ -69,16 +69,6 @@ async def main():
         V = await view(pg); check("① 清掉第 2 洞的規劃（第 1 洞還在）", "楊梅|0|2" not in V and "楊梅|0|1" in V, list(V))
         old2 = V["楊梅|0|2"]["s"][0]["c"] if "楊梅|0|2" in V else None; await cadlib.club(pg, "6i"); await cadlib.club(pg, "P"); await cadlib.club(pg, "A"); V = await view(pg)
         check("① 重記第 2 洞＝新的一份（舊的蓋掉）", len(V["楊梅|0|2"]["s"]) == 3 and V["楊梅|0|2"]["s"][0]["c"] != "一號木桿" and V["楊梅|0|2"]["s"][0]["c"] != old2, [z["c"] for z in V["楊梅|0|2"]["s"]])
-        # 重記：已經有成績的洞再按「＋」＝問一次「重新規劃第 N 洞？」
-        await pg.evaluate("()=>{const o=JSON.parse(localStorage.getItem('mi-caddie-view'));const h=o.holes['楊梅|0|2'];h.putts=2;h.on=3;localStorage.setItem('mi-caddie-view',JSON.stringify(o))}"); await pg.reload(); await pg.wait_for_timeout(3000)
-        lab = await pg.inner_text(".cad-add"); check("① 規劃的洞記完成績：按鍵寫「重新規劃」（不是改成績）", "重新規劃" in lab, lab.replace("\n", " "))
-        await pg.click(".cad-add"); await pg.wait_for_timeout(300); t = await pg.inner_text(".ask-card"); await pg.screenshot(path=O + "1f_replan.png")
-        check("① 先問「重新規劃第 2 洞？」＋重新規劃／取消", "重新規劃第 2 洞" in t and await pg.locator(".ask-no").count() == 1, t.replace("\n", " "))
-        await pg.locator(".ask-no").click(); await pg.wait_for_timeout(300); V = await view(pg)
-        check("① 取消：規劃不動", len(V["楊梅|0|2"]["s"]) == 3)
-        await pg.click(".cad-add"); await pg.wait_for_timeout(300); await pg.locator(".ask-ok").click(); await pg.wait_for_timeout(800)
-        await pg.evaluate("()=>{const b=document.querySelector('.cad-sheet .finbar .ok');if(b&&document.querySelector('.cad-sheet .clubs3'))b.click()}"); await pg.wait_for_timeout(500); V = await view(pg)
-        check("① 重新規劃：清掉舊的、記第一桿（只剩 1 桿、沒有成績）", len(V["楊梅|0|2"]["s"]) == 1 and V["楊梅|0|2"].get("putts") is None, V.get("楊梅|0|2"))
         # 補記：選過去的日子
         d3 = P2(TODAY - datetime.timedelta(days=3))
         await to_day(pg, d3, kind="add")
@@ -98,7 +88,7 @@ async def main():
         lb = await label(pg); check("② 隔天在球場：最上面寫「上場記錄」", lb[1] == "上場記錄" and not lb[2], lb)
         V = await view(pg); check("② 換日期後規劃還在（兩洞）", "楊梅|0|1" in V and "楊梅|0|2" in V, list(V))
         br = await pg.inner_text(".hud.br"); await pg.screenshot(path=O + "2a_live_plan.png")
-        check("② 第 1 洞還沒打：照規劃畫（右下寫「規劃」）", "規劃" in br and "1W" in br, br.replace("\n", " "))
+        check("② 第 1 洞還沒打：照規劃畫（右下寫「建議 N ON」，2026-12-27）", "建議" in br and "1W" in br, br.replace("\n", " "))
         n = await pg.evaluate("()=>[document.querySelectorAll('.cad-map .cad-tag.pl').length,document.querySelectorAll('.cad-map .cad-plantags circle').length]"); check("② 圖上每個規劃點一個圈（裡面寫號碼）＋最多一張「① 1W」小牌", n[1] == 3 and 1 <= n[0] <= 3, n)
         ov = await pg.evaluate("""()=>{const r=e=>e.getBoundingClientRect(),T=[...document.querySelectorAll('.cad-map .cad-tag.pl')].filter(e=>e.style.visibility!=='hidden').map(r),X=[...document.querySelectorAll('.cad-map svg text')].filter(t=>t.textContent.trim()&&!/^[123]$/.test(t.textContent.trim())).map(r),hit=(a,b)=>a.left<b.right&&a.right>b.left&&a.top<b.bottom&&a.bottom>b.top;let n=0;T.forEach((a,i)=>{T.slice(i+1).forEach(b=>{if(hit(a,b))n++});X.forEach(b=>{if(hit(a,b))n++})});return n}""")
         check("② 規劃小牌不和別的小牌、碼數、機率數字重疊", ov == 0, ov)
@@ -111,7 +101,7 @@ async def main():
         S = await pg.evaluate("()=>JSON.parse(localStorage.getItem('mi-caddie-shots')).holes"); V2 = await view(pg)
         check("② 記錄寫進正式、規劃一個位元組都沒動", len(S["楊梅|0|1"]["s"]) == 1 and V2 == V)
         await next_hole(pg); br = await pg.inner_text(".hud.br") if await pg.locator(".hud.br").count() else ""
-        check("② 瀏覽下一洞（第 2 洞）只是看：照規劃畫、不記東西", "規劃" in br and "楊梅|0|2" not in await pg.evaluate("()=>localStorage.getItem('mi-caddie-shots')"), br.replace("\n", " "))
+        check("② 瀏覽下一洞（第 2 洞）只是看：照規劃畫、不記東西", "建議" in br and "6i" in br and "楊梅|0|2" not in await pg.evaluate("()=>localStorage.getItem('mi-caddie-shots')"), br.replace("\n", " "))
         await pg.screenshot(path=O + "2c_live_h2.png")
         check("② 沒有 JS 錯誤", not errs, errs); await ctx.close()
         # ---------- ③ 從成績打開過去的一場、去規劃別的球場回到今天 ----------

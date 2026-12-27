@@ -47,7 +47,7 @@ async def main():
             if k < 17:
                 await pg.locator(".cad-nb.nx").first.click(); await pg.wait_for_timeout(500)
                 if k == 8:   # 第一的帕瑪是一座 18 洞（使用者 2026-12-21）：後九預設同一組的 IN，第 9 洞下一洞直接到第 10 洞、不問
-                    check("帕瑪第 9 洞按下一洞：不跳面板、到第 10 洞、右上角「OUT▾｜IN▾」", await pg.locator(".cad-sheet:not([hidden]) .nine-g").count() == 0 and await pg.evaluate("()=>[...document.querySelectorAll('.cad-seg button')].map(b=>b.textContent)") == ["OUT▾", "IN▾"], await pg.evaluate("()=>[...document.querySelectorAll('.cad-seg button')].map(b=>b.textContent)"))
+                    check("帕瑪第 9 洞按下一洞：不跳面板、到第 10 洞、只有「帕瑪▾」", await pg.locator(".cad-sheet:not([hidden]) .nine-g").count() == 0 and await pg.evaluate("()=>[document.querySelector('.cad-hole .hn b').textContent,document.querySelector('.cad-g18').textContent,document.querySelector('.cad-seg').hidden]") == ["10", "帕瑪▾", True], await pg.evaluate("()=>document.querySelector('.cad-top').innerText"))
                 if await pg.locator(".cad-sheet button:has-text('先跳過')").count(): await pg.locator(".cad-sheet button:has-text('先跳過')").click(); await pg.wait_for_timeout(400)
                 if await pg.locator(".cad-msg button:has-text('先跳過'), .cad-gps-msg button:has-text('先跳過'), button:has-text('先跳過')").count(): await pg.locator("button:has-text('先跳過')").first.click(); await pg.wait_for_timeout(400)
         check("一路按下一洞走完 18 洞", all(f"第 {i + 1} 洞" in s.replace("第", "第 ").replace("洞", " 洞").replace("  ", " ") or str(i + 1) in s for i, s in enumerate(seen)), seen)

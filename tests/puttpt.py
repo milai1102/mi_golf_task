@@ -68,7 +68,6 @@ async def main():
         await pg.screenshot(path=O + "score.png")
         await pg.locator(".cad-sheet .finbar .cxl").click(); await pg.wait_for_timeout(300)
         # 點記號：問要不要移除
-        await pg.evaluate("()=>{const c=document.querySelector('svg .cad-pp circle');c.dispatchEvent(new MouseEvent('click',{bubbles:true}))}")
         box = await pg.locator("svg .cad-pp circle").bounding_box()
         await pg.mouse.click(box['x'] + box['width'] / 2, box['y'] + box['height'] / 2); await pg.wait_for_timeout(800)
         asked = "拿掉推桿的位置" in (await pg.locator(".cad-msg").inner_text())

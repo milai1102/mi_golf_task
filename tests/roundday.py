@@ -58,7 +58,7 @@ FAKE = r"""(() => { if (window.__fk) return; window.__fk = 1; const R = Date, LS
     getCurrentPosition(f, er, o) { const q = R.now(), t = () => { const g = mk(); if (g) f(g); else if (R.now() - q > ((o && o.timeout) || 1e9)) er && er(TO); else setTimeout(t, 200); }; setTimeout(t, 150); } };
   Object.defineProperty(navigator, 'geolocation', { value: geo, configurable: true }); })();"""
 SEE = """()=>{const vis=e=>e&&e.getClientRects().length&&!e.hidden,t=s=>{const e=document.querySelector(s);return vis(e)?e.innerText.replace(/\\s+/g,''):''};let sel=null,td=null;try{sel=JSON.parse(localStorage['mi-caddie']);td=JSON.parse(localStorage['mi-caddie-today']||'null')}catch(e){}
-  return {home:!!document.querySelector('.cad-home'),mode:t('.cad-mode').replace('▾',''),course:t('.cad-course'),hole:t('.cad-hole .hn b'),add:t('.cad-add'),fin:t('.cad-finb'),gps:t('.cad-here'),msg:t('.ask-card')||t('.cad-msg'),sheet:!!document.querySelector('.cad-sheet:not([hidden]) .box'),seg:[...document.querySelectorAll('.cad-seg button')].map(b=>(b.classList.contains('on')?'*':'')+b.textContent),sel,td}}"""
+  return {home:!!document.querySelector('.cad-home'),mode:t('.cad-mode').replace('▾',''),course:t('.cad-course'),hole:t('.cad-hole .hn b'),add:t('.cad-add'),fin:t('.cad-finb'),gps:t('.cad-here'),msg:t('.ask-card')||t('.cad-msg'),sheet:!!document.querySelector('.cad-sheet:not([hidden]) .box'),seg:[...document.querySelectorAll('.cad-seg button')].filter(b=>b.offsetParent).map(b=>{const t=b.querySelector('.nm').textContent.replace('▾','');return (b.classList.contains('on')?'*':'')+(t==='選一區'?'？':t)+'▾'}),sel,td}}"""
 
 class Round:
     def __init__(self, b): self.b = b; self.pg = None; self.er = []; self.M = {}; self.D0 = None; self.size = []; self.j = 0; self.hi = 0; self.li = 0; self.other = {}; self.taps = 0
@@ -204,7 +204,7 @@ class Round:
     async def play(self):
         global WHERE
         C = crs(CS); L = C["layouts"]
-        # 哪兩區：18 洞的照 OUT／IN；三個九洞的前九站在第一區的發球台、後九自己點「？」選
+        # 哪兩區：18 洞的 1–18 一路走（2026-12-27 起沒有 OUT／IN 的鍵）；三個九洞的前九站在第一區的發球台、後九自己點「選一區」
         if CS == "第一": j = next(i for i, x in enumerate(L) if x["label"] == "Palmer"); parts = [(j, 0), (j, 9)]
         elif len(L[0]["holes"]) == 18: parts = [(0, 0), (0, 9)]
         elif CS == "南寶": q = {x["label"]: i for i, x in enumerate(L)}; parts = [(q["C"], 0), (q["B"], 0)]   # 前九 C、後九 B；停車場按上場時預設第一區 A
@@ -235,7 +235,7 @@ class Round:
             self.li = next(i for i, x in enumerate(L) if x["label"] == "A"); self.lis[0] = self.li; self.real0 = parts[0][0]; await self.tab("index.html"); t = await pg.locator(".rs-card").first.inner_text(); check("成績頁最上面：今天排的南寶、「上場」", "今天" in t and CS in t and "上場" in t, t); await self.shot("sched"); await pg.locator(".rs-card").first.click(); await pg.wait_for_url("**/caddie.html*"); await self.wait(2500)
         else: await pg.click(".cad-home .ch-live"); await self.wait(2500)
         if await pg.locator(".cad-sheet .lv-ls").count(): check("在球場按上場記錄：直接進地圖", False, await pg.locator(".cad-sheet .lv-ls").inner_text()); await pg.locator(".cad-sheet .lv-ls .md-crow").first.click(); await self.wait(1500)
-        await self.verify("上場記錄"); await self.shot("live"); s = await self.see(); check("第一列的前九後九", (s["seg"] == ["*OUT▾", "IN▾"]) if CS == "第一" or not nine else (s["seg"][0].startswith("*") and s["seg"][1] == "？▾"), s["seg"]); self.segf = s["seg"]
+        await self.verify("上場記錄"); await self.shot("live"); s = await self.see(); check("第一列的前九後九", (s["seg"] == []) if CS == "第一" or not nine else (s["seg"][0].startswith("*") and s["seg"][1] == "？▾"), s["seg"]); self.segf = s["seg"]
         for n in range(ONLY):
             H = self.holes[n]; WHERE = f"第 {n + 1} 個洞（{H['h']}）"; P = [ll(H, along(H, f)) for f in self.fr(H)]; pin = ll(H, H["pin"]); fn = getattr(self, f"h{n + 1}", None) if n or not self.sched else self.h1wrong; t0 = time.time()
             await self.walk(ll(H, H["tee"]), 4 if n else 1)

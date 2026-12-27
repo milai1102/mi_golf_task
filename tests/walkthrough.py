@@ -35,7 +35,7 @@ async def main():
         plan = lambda: pg.evaluate("()=>[...document.querySelectorAll('.hud.br .r.plan')].map(e=>e.innerText.replace(/\\s+/g,' ')).join(' / ')")
         ovl = lambda: pg.evaluate("""()=>{const t=document.querySelector('.hud.tl');if(!t)return 'no tl';const a=t.getBoundingClientRect(),b=document.querySelector('.cad-here').getBoundingClientRect(),g=document.querySelector('.cad-gps .cad-add')||document.querySelector('.cad-add');const c=g.getBoundingClientRect();const bad=[];if(a.left<b.right)bad.push('壓到定位');if(a.right>c.left&&a.top<c.bottom)bad.push('壓到＋');[...document.querySelectorAll('.cad-map svg text, .cad-map svg polygon')].forEach(e=>{const r=e.getBoundingClientRect();if(r.width&&r.left<a.right&&r.right>a.left&&r.top<a.bottom&&r.bottom>a.top)bad.push(e.tagName+':'+(e.textContent||'').slice(0,8))});return bad.join(',')}""")
         P0 = await plan(); print('    打完 1W 還在發球台：', await brt(), '| 接下來', P0)
-        check("5 打完還沒走：① 1W 還沒有碼數、沒有重新規劃鈕", (await brt())[0].endswith('…') and await pg.locator('.hud.br .rplan').count() == 0)
+        check("5 打完還沒走：① 1W 碼數空著、沒有重新規劃鈕", (await brt())[0].endswith('1W') and await pg.locator('.hud.br .rplan').count() == 0)
         async def go(t, name):
             g = mix(H, t, 12); await ctx.set_geolocation({"latitude": g[0], "longitude": g[1], "accuracy": 5}); await pg.wait_for_timeout(2500)
             T.append(await tl()); S.append(await seg()); B.append(await brt()); PL.append(await plan()); print('   ', name, T[-1], '| 右下', B[-1], '| 接下來', PL[-1], '| 重疊', await ovl()); await shot(name)
@@ -43,14 +43,9 @@ async def main():
         num = lambda a: [int(re.sub(r'\D', '', x) or 0) for x in a]
         check("5 坐車中：離旗桿變小、① 1W 碼數變大", num(T)[0] > num(T)[1] and 0 < num(S)[0] < num(S)[1], (T, S))
         check("5 坐車中：接下來的規劃不動（和打完時一樣）", PL[0] == P0 and PL[1] == P0, PL)
-        check("5 出現「重新規劃」", await pg.locator('.hud.br .rplan').count() == 1)
-        await pg.locator('.hud.br .rplan').click(); await pg.wait_for_timeout(600); P1 = await plan(); print('    在球車按重新規劃：', P1); await shot("05replan1")
-        check("6 快到球、按重新規劃：從這裡重算", P1 != P0, (P0, P1))
-        await go(0.6, "05cart3")
-        check("6 再往前走：規劃停在剛剛重算的那份", PL[-1] == P1, PL[-1])
-        await pg.locator('.hud.br .rplan').click(); await pg.wait_for_timeout(600); P2 = await plan(); print('    走到球邊再按：', P2); await shot("05replan2")
-        check("6 到球邊再按一次：又重算", P2 != P1, (P1, P2))
-        check("5 右下「① 1W 碼數」跟著變大", 0 < num([B[0][0]])[0] < num([B[1][0]])[0] < num([B[2][0]])[0], B)
+        await go(0.6, "05cart3"); P1 = PL[-1]
+        check("6 再往前走：規劃還是不動", P1 == P0, P1)
+        check("5 圖上「1W 碼數」跟著變大，右下那一桿一直空著", 0 < num(S)[0] < num(S)[1] < num(S)[2] and all(x[0].endswith('1W') for x in B), (S, B))
         check("5 左上距離不壓到定位、＋、旗子和字", (await ovl()) == '', await ovl())
         # 在球邊看完規劃、打完（打進水裡）才按＋：選這一桿的球桿和結果
         await pg.click(".cad-add"); await pg.wait_for_timeout(500)
