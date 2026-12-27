@@ -38,7 +38,7 @@ async def main():
             await pg.locator(".sw-lmodal .sw-lno").click()
         await pick(ids); await pg.locator(".sw-lact").first.click(); await pg.wait_for_timeout(300); r = pg.locator(".vs-row[data-k=who]"); check("選 %d 段：存檔卡片最下面一列「選人　實驗」" % len(ids), await r.count() == 1 and re.sub(r"\s", "", await r.inner_text()) == "選人實驗選一位", await r.inner_text()); check("版面", not await fit(), await fit()); await sh("1_card")
         # 停止：回到選取，選好的還在
-        await r.click(); await pg.wait_for_timeout(120)
+        await r.click(); await pg.wait_for_timeout(750)   # 0.6 秒內按同一個位置會被防連點擋掉（ask.js）
         if await pg.locator(".sw-lsvp").count():
             check("進度面板寫「找人」", "找人" in await pg.locator(".sw-lsvp").inner_text()); await pg.locator(".sw-lsvp .sw-lno").click(); await pg.wait_for_timeout(400)
             check("按停止：面板關掉、選好的還在", not await pg.locator(".sw-lmodal").count() and await pg.locator(".sw-lcard.on").count() == len(ids) and not await pg.locator(".sw-who").count())
