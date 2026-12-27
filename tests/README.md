@@ -119,6 +119,8 @@ python3 tests/s10.py                                       # 跑單一個測試
 
 `python3 tests/swing_keepall.py [dark|light] [寬度] [only=123]`（約 4 分鐘，用 Chrome，影片用網站的範例影片）和 `node tests/shotfix_node.js`（不到 1 秒）：影片不能默默少一桿——舊檔最後一桿的結尾是 null 也存得到、「已存」只標真的放進去的、刪掉的一桿重開不復活、漏掉的姿勢補回來、空間不夠不錄、長按時清單重畫。改 `clip.js` 的剪接、`lib.js` 的存檔／刪除／檢查一段、錄影的空間要跑。
 
+`python3 tests/swing_print.py [dark|light] [寬度] [--ref 改之前那一份的埠]`（約 3 分鐘，用 Chrome，影片用網站的範例影片）：存檔卡片的齒輪「印在影片上」——每個開關各關一次、真的存一次檔，只有那一塊不見；預設全開和改之前一樣；「只有揮桿」不受影響；重新載入設定還在、讀壞當全開。改 `export.js`、`ui_base.js` 的 `numPaint`／`whenPaint` 要跑。
+
 `node tests/clip_join.js 輸出.mp4 原檔A t0-t1[,…] 原檔B t0-t1 …`（幾秒）：`SWING.mp4Join` 把幾段剪好的檔接成一個：每個封包都在原檔裡、解得開、影像聲音長度對得上、MIsw 讀得回來；格式不同回「格式不同」。改 `clip.js` 的剪接、接檔要跑。
 
 `node tests/pose_node.js`（1 秒）：實驗室的「姿勢」（`pose.js`）純計算的部分，用合成資料：鏡頭位移、人形的邊、雙手的路徑、挑哪一件事講。
