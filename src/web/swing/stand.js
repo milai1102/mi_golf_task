@@ -20,7 +20,7 @@
       const top = Math.min(...ys), hgt = fy - top, head = hgt * 0.07; /* 骨架最高點是眼睛、耳朵，頭頂再高一點 */
       const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.max(0, top - head);
       const hx2 = (lm[15].x + lm[16].x) / 2; /* 球在手的那一側（右打、左打不用另外設） */
-      return { box: [x0, x1, y0, fy], h: fy - y0, feet: [fx, fy], side: hx2 >= fx ? 1 : -1, stance, hands: [hx2 * asp, (lm[15].y + lm[16].y) / 2] };
+      return { box: [x0, x1, y0, fy], h: fy - y0, feet: [fx, fy], side: (Math.abs(hx2 - fx) * asp < 0.05 * (fy - y0) && Math.abs(hx2 * asp - hx) > 0.1 * (hy - sy) ? hx2 * asp - hx : hx2 - fx) >= 0 ? 1 : -1 /* 雙手就在腳的正上方（貼著身體的小切）：改看雙手在臀部的哪一邊（2026-12-27，和 hitchk.js 的 SWING.sideOf 同一個規則） */, stance, hands: [hx2 * asp, (lm[15].y + lm[16].y) / 2] };
     };
     /* 遮罩 → 輪廓（畫面比例 0–1）：骨架範圍左右各放寬 25%，每一列取遮罩最左、最右，約 48 列 */
     const outline = (m, mw, mh, box) => { const xa = Math.max(0, Math.floor((box[0] - (box[1] - box[0]) * 0.25) * mw)), xb = Math.min(mw - 1, Math.ceil((box[1] + (box[1] - box[0]) * 0.25) * mw)), ya = Math.max(0, Math.floor((box[2] - 0.03) * mh)), yb = Math.min(mh - 1, Math.ceil((box[3] + 0.02) * mh)), st = Math.max(1, Math.round((yb - ya) / 48)), Lp = [], Rp = [];

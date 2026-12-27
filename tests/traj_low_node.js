@@ -1,0 +1,14 @@
+/* 打頂、貼著地飛的低球（2026-12-27）：node tests/traj_low_node.js。純計算、合成資料，幾秒。
+   上旋（升力往下）的球要配得出來：線離球 5 像素以內（照平常的升力配差三十幾像素）、飛行距離差兩成以內、只畫看到的那一段、不寫碼數；平常倒旋的低球照舊，不能被當成上旋 */
+const fs = require("fs"), path = require("path"); global.SWING = {};
+["traj.js", "traj_phys.js", "traj_near.js", "traj_launch.js"].forEach(f => eval(fs.readFileSync(path.join(__dirname, "../src/web/swing", f), "utf8")));
+const TJ = SWING.traj, W = 1080, H = 1920, D = Math.PI / 180; let bad = 0; const ck = (n, ok, x) => { console.log(ok ? "OK " : "XX ", n, x === undefined ? "" : JSON.stringify(x)); if (!ok) bad++; };
+let seed = 5; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647, gs = () => (rnd() + rnd() + rnd() + rnd() - 2) * 1.7;
+const r = { W, H, zoom: 0.7, g: { h: 470, pxm: 470 / 1.55 }, S: 1.5, tee: [590, 1465], sky: 1047 }, prior = { s: [60, 6], th: [12, 4.5], kl: 0.0038, kind: "full" }, C = TJ.cam(r, 0, -0.04);
+const far = q => Math.hypot(q.X[q.n - 1], q.Z[q.n - 1]) * 1.09361, at = (q, t) => { const i = Math.max(0, Math.min(q.n - 1, Math.round((t - 0.03) / 0.01))), Z = C.Z0 + q.Z[i]; return [C.cx + C.f * (C.X0 + q.X[i]) / Z, C.yh - C.f * (q.Y[i] - C.camH) / Z]; };
+const run = (s, th, kl, T, noLow) => { { const g = TJ.sim(s, th * D, -4 * D, kl, 12, true, 0); T = Math.min(T, 0.92 * g.T[g.n - 1]); } /* 落地之前 */ const q = TJ.sim(s, th * D, -4 * D, kl, 3, false, 0), P = []; for (let t = 0.1; t < T; t += 1 / 30) { const p = at(q, t); P.push([t, p[0] + 0.5 * gs(), p[1] + 0.5 * gs()]); } TJ.noLow = !!noLow; const f = TJ.fitPhys(r, P, { t0: [0.035, 0.012], prior, ks: [-0.04, 0.05], kl: prior.kl, hz: 0.02, late: 0.035, multi: true }); TJ.noLow = false; f.method = "far"; TJ.trust(f, prior, 1.5);
+  let e = 0; for (let t = 0.12; t < T - 0.02; t += 0.05) { const m = f.curve[Math.min(f.curve.length - 1, Math.max(0, Math.round((t - f.t0) / 0.01)))], p = at(q, t); e = Math.max(e, Math.hypot(m[1] - p[0], m[2] - p[1])); } return { f, e, yd: far(TJ.sim(s, th * D, -4 * D, kl, 12, true, 0)), n: P.length }; };
+for (const [s, th, kl, T] of [[54, 9, -0.005, 0.75], [57, 6, -0.004, 0.55], [50, 8, -0.003, 0.7]]) { const z = run(s, th, kl, T), o = run(s, th, kl, T, 1);
+  ck(`上旋 ${s} m/s、${th}°：每一格都配得上、線在球上`, z.f.thin && z.f.nin >= 0.9 * z.n && z.e < 5 && o.e > 3 * z.e, [z.f.nin, z.n, +z.e.toFixed(1), "原本", o.f.nin, +o.e.toFixed(1), +o.f.elev.toFixed(1)]); ck("　飛多遠差兩成以內", Math.abs(z.f.carry_yd / z.yd - 1) < 0.2, [Math.round(z.f.carry_yd), "真的", Math.round(z.yd)]); ck("　不寫碼數", z.f.trust === "none"); }
+for (const [s, th, T] of [[60, 6, 0.6], [55, 5, 1.0], [62, 4, 0.8], [60, 12, 0.7]]) { const z = run(s, th, 0.0038, T); ck(`倒旋的低球 ${s} m/s、${th}°：不當成上旋、距離差兩成以內`, !z.f.thin && Math.abs(z.f.carry_yd / z.yd - 1) < 0.2, [Math.round(z.f.carry_yd), "真的", Math.round(z.yd)]); }
+console.log(bad ? "有問題 " + bad : "全部通過"); process.exit(bad ? 1 : 0);
