@@ -136,13 +136,14 @@
   /* 回看、暫存區的「存檔」：同一張存檔卡片（使用者 2026-12-27，docs/2026-12/2026-12-27_存檔卡片三張.md），只管存（刪除是另一顆鍵）。三種存檔一種一列、同一個樣子往下排「有軌跡」「只有揮桿」「原始檔案」：左邊一張小圖、中間名稱、右邊綠色「存檔」。
      opts：[字, 做什麼, 種類]，種類 tj／cut／raw；o.one＝{ all: 「全部 6 桿」, one: 「第 2 桿」, opts: 只存那一桿的 }：標題下面多一條「存哪幾桿」的分段切換（回看才有；灰底、選到的是浮起來的一格，不用綠色，綠色只給真的會存檔的鍵），名稱下面跟著寫這一種會存哪幾桿，原始檔案一律「整段」。好幾段沒有原始檔案、一桿都沒有的只有原始檔案。沒有種類的（頻閃）照舊是一排大鍵 */
   const FILMI = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M7.5 5v14M16.5 5v14M3 9.7h4.5M3 14.3h4.5M16.5 9.7H21M16.5 14.3H21"/></svg>', DOWNI = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>';
+  const GEARI = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.1"/><path d="M19.4 15a1.6 1.6 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.6 1.6 0 0 0-2.7 1.1v.3a2 2 0 1 1-4 0v-.1a1.6 1.6 0 0 0-2.8-1.1l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.6 1.6 0 0 0-1.1-2.7H3a2 2 0 1 1 0-4h.1a1.6 1.6 0 0 0 1.1-2.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.6 1.6 0 0 0 1.8.3h.1a1.6 1.6 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.6 1.6 0 0 0 2.7 1.1l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.6 1.6 0 0 0-.3 1.8v.1a1.6 1.6 0 0 0 1.5 1h.2a2 2 0 1 1 0 4h-.1a1.6 1.6 0 0 0-1.5 1z"/></svg>';
   /* 左邊的小圖，用這一段的縮圖（沒有就畫的人形）：tj＝疊一條紅線（示意）；cut＝剪接的框，中間留下、兩邊變暗；raw＝一整條膠卷 */
   const savePic = (b, kind, P) => { const w = h("i", "vs-pic " + kind, b), one = (to, m, arc) => { const u = h("u", "", to); if (m) { const im = h("img", "", u); im.src = m.thumb; im.alt = ""; if (arc) u.insertAdjacentHTML("beforeend", VART.line); } else { u.className = "no"; u.innerHTML = VART.none(!!arc); } }, L = P.length ? P : [null];
     if (kind === "raw") { for (let i = 0; i < 3; i++) one(w, L[i % L.length]); return; }
     if (kind === "cut") { one(h("s", "", w), L[0]); const k = h("em", "", w); L.forEach(m => one(k, m)); one(h("s", "", w), L[L.length - 1]); return; }
     L.forEach(m => one(w, m, true)); };
   const saveCard = (host, title, opts, o) => { o = o || {}; const { mo, c } = cardNew(host, "sw-lsvq"), run = fn => { mo.remove(); fn(); };
-    h("b", "vs-hd", c, title);
+    h("b", "vs-hd", c, title); /* 右上角的齒輪（使用者 2026-12-27）：選「有軌跡」的影片上印什麼，在同一張卡片裡換一頁；沒有「有軌跡」就沒有 */ if (opts.some(x => x[2] === "tj")) { const g = cardBtn(c, "vs-gear", "", GEARI, () => { let pg = c.querySelector(".vs-pset"); if (!pg) { pg = h("div", "vs-pset", c); h("b", "", pg, "印在影片上"); PRKEYS.forEach(([k, t]) => { const b = h("button", "vs-prow", pg), paint = () => b.setAttribute("aria-checked", PRINT()[k] ? "true" : "false"); b.type = "button"; b.setAttribute("role", "switch"); b.dataset.k = k; h("span", "", b, t); h("i", "", b); paint(); b.addEventListener("click", () => { printSet(k, !PRINT()[k]); paint(); }); }); cardBtn(pg, "sw-lok", "完成", "", () => c.classList.remove("set")); } c.classList.add("set"); }); g.setAttribute("aria-label", "印在影片上"); }
     if (o.sub) h("small", "", c, o.sub);
     if (!opts.some(x => x[2])) { opts.forEach(([t, fn], i) => cardBtn(c, i ? "sw-lopt" : "sw-lok", t, "", () => run(fn))); cardBtn(c, "sw-lno", "取消", "", () => mo.remove()); return mo; }
     let one = false; const subs = [], sg = o.one ? h("div", "vs-seg", c) : null;
