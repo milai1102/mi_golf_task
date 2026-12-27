@@ -101,7 +101,8 @@
 .rz .rz-hero.on{background:var(--surface);border-radius:var(--rz-r1) var(--rz-r1) 0 0;margin-bottom:0;padding-bottom:0}.rz .rz-hero.on .rz-top{background:var(--rz-green);color:#fff}
 .rz .rz-hero.on .rz-wp{background:none;margin:0 10px;padding:13px 0 2px;border-radius:0}
 .rz .rinl{background:var(--surface);color:var(--ink);border-radius:0 0 var(--rz-r1) var(--rz-r1);margin:0 0 14px;padding:1px 10px 14px}.rz .rinl .panel{margin:0;padding:0}
-.rz .rseg button,.rz .rseg .rgo{color:var(--ink2)}.rz .rseg button.on{background:color-mix(in srgb,var(--ink) 10%,transparent);color:var(--ink)}
+/* 四顆都要一眼看得出是按鍵（使用者 2026-12-27：淺色下只有選到的有底，其他看起來只是字）：每一顆白底加框，選到的整塊綠 */
+.rz .rseg{gap:8px;margin:14px 10px 0}.rz .rseg button,.rz .rseg .rgo{height:48px;box-sizing:border-box;border:1.5px solid color-mix(in srgb,var(--ink) 22%,transparent);border-radius:var(--r);background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}.rz .rseg button.on{background:var(--acc);border-color:var(--acc);color:#fff;box-shadow:none}
 .rz .rinl .rz-sheet,.rz .rinl .rvb{background:none;border-radius:0;margin:0;box-shadow:none;border:0}.rz .rinl .rvb{padding-top:12px}.rz .rinl .rvs{border-top:1px solid var(--grid);padding:6px 4px 0;margin-top:8px}.rz .rinl .rz-tb{padding:4px 0 0}
 /* 明細表：球桿直接寫字，打不好的那一桿是紅字，不再一格一格加框 */
 .rz .rinl .rt td.shots{width:100%;white-space:normal;text-align:left}.rz .rinl .rt td,.rz .rinl .rt th{white-space:nowrap;padding-left:2px;padding-right:2px}.rz .rinl .rt td.shots,.rz .rinl .rt th:nth-child(4){padding-left:8px;text-align:left}.rz .rinl .rt td:nth-child(1),.rz .rinl .rt td:nth-child(2){text-align:center}
