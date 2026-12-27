@@ -43,7 +43,7 @@ class Walk:
         a = s.g.locator(".ask-card"); 
         if not await a.count(): return None
         t = (await a.inner_text()).replace("​", "")
-        if yes is not None: await s.g.click(".ask-ok" if yes else ".ask-no"); await s.g.wait_for_timeout(400)
+        if yes is not None: await s.g.wait_for_timeout(600); await s.g.click(".ask-ok" if yes else ".ask-no"); await s.g.wait_for_timeout(400)
         return t
     async def next(s): await s.g.click(".cad-nb.nx"); await s.g.wait_for_timeout(400)
     async def holes(s): return await s.g.evaluate("k=>Object.entries(JSON.parse(localStorage.getItem('mi-caddie-shots')).holes).filter(e=>e[0].startsWith(k+'|')).map(e=>[e[0],e[1].on,e[1].putts,(e[1].s||[]).length])", s.sh)
