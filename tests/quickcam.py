@@ -1,9 +1,9 @@
 # 上場記錄的手機版面（左下「錄影」、右下成績一小格）和「錄影」來回（使用者 2026-12-25，docs/2026-12/2026-12-25_桿弟錄影鍵與成績收合.md）
-# 用法：CAD_BASE=http://127.0.0.1:埠 quickcam.py [layout|others|panel|tee|run|temp|past|over|cam …]（不寫＝全部；layout 約 4 分鐘、cam 約 1.5 分鐘）；截圖在 $MI_OUT（預設 /tmp/golf_tests/）quickcam_*.png
+# 用法：CAD_BASE=http://127.0.0.1:埠 quickcam.py [align|layout|others|panel|tee|run|temp|past|over|cam …]（不寫＝全部；layout 約 4 分鐘、cam 約 1.5 分鐘）；截圖在 $MI_OUT（預設 /tmp/golf_tests/）quickcam_*.png
 import re, asyncio, os, sys, json, datetime, time
 from playwright.async_api import async_playwright
 R0 = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + "/"; sys.path.insert(0, R0 + "tests"); import cadlib  # noqa
-B = os.environ.get("CAD_BASE", "http://localhost:8765") + "/reports/"; O = os.environ.get("MI_OUT", "/tmp/golf_tests/"); os.makedirs(O, exist_ok=True); O += "quickcam_"; ok = []; WHAT = sys.argv[1:] or ["layout", "others", "panel", "tee", "run", "temp", "past", "swap", "over", "spot", "cam"]
+B = os.environ.get("CAD_BASE", "http://localhost:8765") + "/reports/"; O = os.environ.get("MI_OUT", "/tmp/golf_tests/"); os.makedirs(O, exist_ok=True); O += "quickcam_"; ok = []; WHAT = sys.argv[1:] or ["align", "layout", "others", "panel", "tee", "run", "temp", "past", "swap", "over", "spot", "cam"]
 TD = datetime.date.today().isoformat()
 def check(n, c, x=""):
     ok.append(bool(c))
@@ -98,6 +98,26 @@ async def layout(b):
         await asyncio.gather(*[one(w, h, th, *s) for s in SC if not os.environ.get("QC_ONLY") or s[0] in os.environ["QC_ONLY"].split(",")])
         r = {k[3]: v for k, v in pr.items() if k[:3] == (w, h, th)}; f = {k: v[0] for k, v in r.items() if v[0]}; check(f"{w}×{h} {th}：{len(r)} 種狀況，鍵和字沒有重疊、路線沒有被蓋住", not f, "\n      " + "\n      ".join(f"{k}: {v}" for k, v in f.items()))
     check("沒有 JS 錯誤", not er, er[:3])
+# 從圖卡按「上場」進地圖、重新載入、球場檔慢到：錄影、桿數、返回同一個高度，不碰到九格（使用者 2026-12-27：低了 9 px、返回疊到第 9 格）
+async def align(b):
+    er = []; X = DATA[CI("八里")]["layouts"][0]["holes"][0]; T = ll(X, X["tee"]); R4 = "()=>{const r=s=>{const e=document.querySelector(s);if(!e||!e.getClientRects().length)return null;const q=e.getBoundingClientRect();return [Math.round(q.top),Math.round(q.bottom)]};return {cam:r('.cad-lvb .cad-cam'),sc:r('.cad-lvb .cad-sc'),bk:r('body>.bksq'),ns:r('.cad-ns'),map:r('.cad-map'),h:innerHeight}}"
+    good = lambda z: all(z[k] for k in ("cam", "sc", "bk", "ns")) and max(z[k][0] for k in ("cam", "sc", "bk")) - min(z[k][0] for k in ("cam", "sc", "bk")) <= 1 and z["ns"][1] <= z["bk"][0] and z["map"][1] <= z["ns"][0]
+    for w, h in ((360, 740), (375, 812), (393, 793), (430, 873)):
+        for how in ("從圖卡進", "一打開馬上按", "球場檔慢到"):
+            c = await ctx(b, w, h, "light", T); g = await c.new_page(); g.on("pageerror", lambda e: er.append(str(e)[:300]))
+            if how == "球場檔慢到":
+                async def late(r): await asyncio.sleep(3.5); await r.continue_()
+                await c.route("**/course_model/**", late)
+            await g.goto(B + "caddie.html"); await g.locator(".ch-live").wait_for(); await g.wait_for_timeout(200 if how != "從圖卡進" else 3500); await g.locator(".ch-live").click(); bad = []
+            for t in (600, 1500, 3500):
+                await g.wait_for_timeout(t)
+                if await g.locator(".lv-ls .md-crow").count(): await g.locator(".lv-ls .md-crow").first.click(); await g.wait_for_timeout(600)
+                z = await g.evaluate(R4)
+                if not good(z): bad.append((t, z))
+            await g.screenshot(path=f"{O}align_{w}_{how}.png"); await g.reload(); await g.wait_for_timeout(3000 if how != "球場檔慢到" else 6000); z = await g.evaluate(R4)
+            if not good(z): bad.append(("重新載入", z))
+            check(f"{w}×{h} {how}：錄影、桿數、返回同高、不碰到九格", not bad, bad); await c.close()
+    check("沒有 JS 錯誤", not er, er[:3])
 # 空拍下載中：圖磚慢慢來，等到三成多
 import base64; PNG = base64.b64decode("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==")
 async def slow(r): await asyncio.sleep(.12); await r.fulfill(status=200, content_type="image/png", body=PNG)
@@ -131,7 +151,7 @@ async def panel(b):
         await g.click(".cad-sheet .scp .x"); await g.wait_for_timeout(200); a = await g.evaluate(PANEL); await g.click(".cad-sc"); await g.wait_for_timeout(200); await g.mouse.click(w / 2, 140); await g.wait_for_timeout(200); check(f"{w} {th} ✕、點外面都關", a is None and await g.evaluate(PANEL) is None)
         await g.click(".cad-sc"); await g.wait_for_timeout(200); await g.locator(".scp-n").nth(0).locator(".scp-g button").nth(6).click(); await g.wait_for_timeout(700); t = (await g.locator(".cad-hole").inner_text()).split(); s1 = (await g.locator(".cad-sc").inner_text()).replace("▴", " ▴").split(); check(f"{w} {th} 點漏記的那一格：關掉、到前九第 7 洞，正在這一洞就不算漏", await g.evaluate(PANEL) is None and t[0] == "B" and t[2] == "7" and s1 == ["前九桿數", str(sm(2))], (t, s1)); await c.close()
     st, X = state("南寶", 2, 3, done=B9[:2], nine=([2, 0], None)); c = await ctx(b, 393, 852, "light", where(X, 0)); g = await openp(c, st, er); await g.click(".cad-sc"); await g.wait_for_timeout(300); z = await g.evaluate(PANEL); check("後九還沒選：只有前九", [r["t"] for r in z["rows"]] == ["前九 B"], z); await c.close()
-    st, X = state("揚昇", 0, 12, done=YM[:11]); c = await ctx(b, 393, 852, "light", where(X, 0)); g = await openp(c, st, er); await g.click(".cad-sc"); await g.wait_for_timeout(300); z = await g.evaluate(PANEL); await g.screenshot(path=O + "panel_18.png"); check("18 洞的球場：前九 OUT、後九 IN，洞號 10–18", [r["t"] for r in z["rows"]] == ["前九 OUT", "後九 IN"] and z["rows"][1]["h"] == ",".join(map(str, range(10, 19))), z); await c.close()
+    st, X = state("揚昇", 0, 12, done=YM[:11]); c = await ctx(b, 393, 852, "light", where(X, 0)); g = await openp(c, st, er); await g.click(".cad-sc"); await g.wait_for_timeout(300); z = await g.evaluate(PANEL); await g.screenshot(path=O + "panel_18.png"); check("18 洞的球場：1–9 洞、10–18 洞（不寫 OUT／IN，2026-12-27）", [r["t"] for r in z["rows"]] == ["1–9 洞", "10–18 洞"] and z["rows"][1]["h"] == ",".join(map(str, range(10, 19))), z); await c.close()
     check("沒有 JS 錯誤", not er, er[:3])
 # 換到下一洞、人還在上一洞果嶺：規劃從發球台開始；到了發球台附近才用真的位置；按＋照樣記手機當下的位置
 PL = "()=>{const q=document.querySelector('.cad-map polyline.cad-plan');const e=document.querySelector('.cad-map>.hud.tl b');return {p:q?q.getAttribute('points').split(' ')[0].split(',').map(Number):null,all:q?q.getAttribute('points'):'',steps:(window.__cadDec||{steps:[]}).steps.map(z=>z.club+z.adv).join(' '),chip:document.querySelector('.cad-here').innerText.trim(),tl:e?e.innerText.replace(/\\D/g,''):'',re:!!document.querySelector('.cad-map .rplan'),arcs:[...document.querySelectorAll('.cad-map polyline.cad-arc')].map(e=>e.getAttribute('points')).join('|').slice(0,200),ell:[...document.querySelectorAll('.cad-map>svg ellipse')].map(e=>e.getAttribute('cx')).join()}}"

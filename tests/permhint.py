@@ -1,7 +1,7 @@
 # 權限只問一次、被拒絕才出現一行怎麼打開（使用者 2026-12-18，docs/2026-12/2026-12-18_權限不重複問.md）
 # A. 影片：開相機 → 返回主畫面 → 再開 → 返回 → 再開：getUserMedia 只叫一次，除錯紀錄「相機權限」寫沿用；主畫面相機那一條留著；camRelease 之後才再要
-# B. 影片：相機被拒絕 → 主畫面寫「手機設定 → App → Safari → 網站設定 → 相機／麥克風 → 允許」
-# C. 桿弟：正式模式、定位被拒絕 → 訊息寫「手機設定 → App → Safari → 網站設定 → 位置 → 允許」，同一頁只說一次
+# B. 影片：相機被拒絕 → 主畫面寫怎麼打開（core.js 的 PERMWAY，照瀏覽器挑一句；每一種的字在 liveui.py fix）
+# C. 桿弟：正式模式、定位被拒絕 → 訊息寫怎麼打開，同一頁只說一次
 # 用法：[SWING_PORT=8765] python3 tests/permhint.py [dark|light] [寬度]　約 1 分鐘
 import asyncio, sys, os, re
 from playwright.async_api import async_playwright
@@ -33,7 +33,7 @@ async def main():
         await pg.evaluate("()=>{window.__swing.camRelease('測試');localStorage.__deny=1}"); await pg.reload(); await pg.wait_for_timeout(500)
         await pg.locator(".sw-pcam").click(); await pg.wait_for_timeout(1500)
         t = await pg.evaluate("()=>document.querySelector('.sw-wrap').innerText")
-        check("B 相機被拒絕：主畫面寫怎麼打開（手機設定 → App → Safari → 網站設定 → 相機／麥克風 → 允許）", "網站設定 → 相機／麥克風 → 允許" in t, t[:300])
+        check("B 相機被拒絕：主畫面寫怎麼打開", "相機、麥克風" in t and "允許" in t, t[:300])
         await pg.screenshot(path=O + "swing_deny.png"); await pg.evaluate("()=>localStorage.removeItem('__deny')"); await ctx.close()
         # C 桿弟
         ctx = await b.new_context(viewport=vp, device_scale_factor=2 if W < 700 else 1, color_scheme=TH, timezone_id="Asia/Taipei"); await ctx.add_init_script(GEO)
@@ -42,7 +42,7 @@ async def main():
         await pg.evaluate("()=>{localStorage.clear();const d=new Date().toLocaleDateString('sv');localStorage.__cad_noask=1;localStorage.setItem('mi-theme-cad','%s');localStorage.setItem('mi-caddie',JSON.stringify([0,0,'楊梅',0,d]));localStorage.setItem('mi-caddie-mode',JSON.stringify({day:d,mode:'live',man:true}))}" % TH)
         await pg.evaluate("()=>sessionStorage.clear()"); await pg.reload(); await pg.wait_for_timeout(1500)
         m = await pg.evaluate("()=>(document.querySelector('.ask-card')||{}).innerText||''")
-        check("C 桿弟正式模式、定位被拒絕：寫怎麼打開（… 網站設定 → 位置 → 允許）", "網站設定→位置→允許" in re.sub(r"[\s\u200b]", "", m), m)
+        check("C 桿弟正式模式、定位被拒絕：寫怎麼打開", "位置" in m and "允許" in m, m)
         await pg.screenshot(path=O + "caddie_deny.png"); await pg.locator(".ask-ok").click(); await pg.wait_for_timeout(200)
         cnt = await pg.evaluate("()=>JSON.parse(localStorage.getItem('mi-caddie-log')||'[]').filter(x=>x.k==='gpsdeny'||x.t==='gpsdeny'||JSON.stringify(x).includes('gpsdeny')).length")
         await pg.locator(".cad-gps").click() if await pg.locator(".cad-gps").count() else None; await pg.wait_for_timeout(600)

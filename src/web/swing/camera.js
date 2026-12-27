@@ -20,7 +20,7 @@
   const camPark = () => { clearTimeout(parkT); const k = ST.camKeep, min = +SWING.CFG.camIdleMin > 0 ? +SWING.CFG.camIdleMin : 10; parkT = setTimeout(() => { if (ST.camKeep === k) camRelease("閒置 " + min + " 分鐘"); }, min * 60000); };
   ST.camRelease = camRelease; window.addEventListener("pagehide", () => { camRelease("離開網頁"); /* 相機畫面還開著就離開（換頁、重新載入）：全部關掉，不能留一條沒人關的相機 */ (ST.camAll || []).forEach(x => { try { x.getTracks().forEach(t => t.stop()); } catch (e) {} }); }); window.addEventListener("pageshow", e => { if (e.persisted && ST.camStop) ST.camStop(); });
   /* 被拒絕時才出現一行怎麼打開（使用者 2026-12-18） */
-  const DENY = "沒有權限：手機設定 → App → Safari → 網站設定 → 相機／麥克風 → 允許";
+  const DENY = "沒有權限：" + PERMWAY("相機、麥克風");
   /* 範例影片（使用者 2026-12-21：很多 App 都有，讓人先看到錄完、開著「軌跡」存出來是什麼樣子）：reports/demo/swing_demo.mp4，點了才下載（preload none）；返回＝回主畫面 */
   /* 滿版（使用者 2026-12-24）：和相機畫面一樣黑底蓋住整個螢幕、點進來就播、沒有標題；「返回」在影片下面的黑底右邊，不蓋到播放列 */
   /* 手機怎麼架（使用者 2026-12-26：手拿會晃，人家只會覺得不準；像 Garmin 那樣一張擺設圖）：第一次開相機跳一次（SETK），之後在主畫面的小鍵看。圖 reports/howto/setup.svg 由 scripts/setup_svg.py 畫，使用說明也用同一張；3 公尺、腰的高度＝軌跡最準的那種拍法。自動測試不跳（localStorage.__setup = "1" 才跳） */

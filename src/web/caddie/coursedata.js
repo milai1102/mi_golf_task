@@ -191,7 +191,7 @@ const CD = (() => {
     catch (e) { return { txt: c ? c.txt : null, how: "stale", err: String(e && e.message || e) }; }
   };
   /* 沒讀到就一直再試（畫面看得到時）；回到畫面、網路恢復時，卡住的那一次馬上放掉重抓 */
-  const want = new Set(); let againT = 0;
+  const want = new Set(), FAIL = {}; let againT = 0; const offline = short => !!FAIL[short] || (!done[short] && navigator.onLine === false);
   const again = () => { clearTimeout(againT); againT = setTimeout(() => { if (document.visibilityState === "hidden") return; want.forEach(s => load(s)); }, LIM.again); };
   const wake = () => { if (document.visibilityState === "hidden" || !want.size) return; nets.forEach(o => { if (Date.now() - o.t > 2000) o.ac.abort(); }); want.forEach(s => load(s)); };
   document.addEventListener("visibilitychange", wake); addEventListener("pageshow", wake); addEventListener("online", wake);
@@ -199,7 +199,7 @@ const CD = (() => {
     if (done[short]) return Promise.resolve(true); if (busy[short]) return busy[short];
     const ix = BY[short]; if (!ix) return Promise.resolve(false); want.add(short);
     return (busy[short] = (async () => {
-      const t0 = Date.now(), { txt, how, err } = await text(short); if (err) log("cmload", { s: short, err, have: !!txt, n: tries[short], ms: Date.now() - t0 }); if (!txt) { again(); return false; }
+      const t0 = Date.now(), { txt, how, err } = await text(short); if (err) log("cmload", { s: short, err, have: !!txt, n: tries[short], ms: Date.now() - t0 }); if (!txt) { again(); if (!FAIL[short]) { FAIL[short] = 1; window.dispatchEvent(new CustomEvent("cd-wait", { detail: short })); } return false; } delete FAIL[short];
       try { apply(short, parse(txt)); want.delete(short); log("cmload", { s: short, how, n: tries[short], ms: Date.now() - t0 }); return true; } catch (e) { want.delete(short); log("cmload", { s: short, err: "parse " + (e && e.message) }); return false; }
     })().finally(() => { delete busy[short]; }));
   };
@@ -258,7 +258,11 @@ const CD = (() => {
   const zoomOf = z => Math.max(ZS[0], Math.min(ZS[ZS.length - 1], z));
 
   /* 地圖左下角「空拍」鍵按了還沒下載：當場下載這座球場（prog 回報 0–1、done 回報結果）；再按一次由 aerStop 取消 */
-  const aerStart = (short, prog, done) => { RUN.s = short; RUN.pct = 0; aerGet(short, (n, w) => { RUN.pct = w ? n / w : 0; prog && prog(RUN.pct); }).then(res => { RUN.s = null; done(res); }).catch(e => { RUN.s = null; stop = null; done(null, e); }); };
+  const AERWAIT = 12000; let aerNo = 0;
+  /* 12 秒沒有任何進展（沒有網路、連線卡住）就停下來，寫「下載失敗，再按一次重試」；已經抓到的留著，下一次接著抓（使用者 2026-12-27：斷線時一直停在「下載中 0%」） */
+  const aerStart = (short, prog, done) => { const no = ++aerNo; RUN.s = short; RUN.pct = 0; let last = Date.now(), n0 = -1, fin = false; const end = (r, e) => { if (fin || no !== aerNo) return; fin = true; clearInterval(iv); RUN.s = null; if (e) stop = null; done(r, e); };
+    const iv = setInterval(() => { if (navigator.onLine === false || Date.now() - last > AERWAIT) { const s0 = stop; end(null, new Error("stall")); if (s0) s0(); } }, 500);
+    aerGet(short, (n, w) => { if (n !== n0) { n0 = n; last = Date.now(); } RUN.pct = w ? n / w : 0; if (!fin) prog && prog(RUN.pct); }).then(res => end(res), e => end(null, e)); };
   const aerStop = () => { if (stop) stop(); };
 
   /* 啟動：先把全台的球場排好（還沒讀的先放索引），讀上次選的那一座再畫 */
@@ -272,7 +276,7 @@ const CD = (() => {
   };
   /* 沒有位置的洞：右下角畫一條直的示意球道（發球台 → 旗桿，碼數照計分卡），不是真的方向 */
   const schem = H => { const d = h("div", "cd-schem"), sv = el("svg", { viewBox: "0 0 150 30", width: 150, height: 30 }, d); el("line", { x1: 12, y1: 15, x2: 132, y2: 15, stroke: "currentColor", "stroke-width": 6, "stroke-opacity": 0.25, "stroke-linecap": "round" }, sv); el("line", { x1: 12, y1: 15, x2: 132, y2: 15, stroke: "currentColor", "stroke-width": 1.4, "stroke-dasharray": "4 4" }, sv); el("circle", { cx: 12, cy: 15, r: 4, fill: "#fff", stroke: "#111", "stroke-width": 1.2 }, sv); el("line", { x1: 134, y1: 22, x2: 134, y2: 4, stroke: "currentColor", "stroke-width": 1.6 }, sv); el("polygon", { points: "134,4 146,8 134,12", fill: "#ff2d2d" }, sv); h("div", "cd-schem-t", d, `示意・Par ${H.par}${H.yd ? "・" + H.yd + " 碼" : ""}`); return d; };
-  return { FWS, edgeD, nearFw, schem, parse, toCaddie, holder, px, frameLL, aimLL, schLL, IDX, BY, holdLL, text, load, near, pending, inCourse, match, level, boot, aerStart, aerStop, aerRun: RUN, aerOK, aerInfo, aerGet, aerDel, hasAer, tileHref, zoomOf, tilesOf, loaded: s => !!done[s] };
+  return { FWS, edgeD, nearFw, schem, parse, toCaddie, holder, px, frameLL, aimLL, schLL, IDX, BY, holdLL, text, load, near, pending, inCourse, offline, match, level, boot, aerStart, aerStop, aerRun: RUN, aerOK, aerInfo, aerGet, aerDel, hasAer, tileHref, zoomOf, tilesOf, loaded: s => !!done[s] };
 })();
 if (typeof DRAW !== "undefined" && DRAW.caddie && CD.IDX.length) { const _cad = DRAW.caddie; DRAW.caddie = (sec, host) => { CD.boot(sec); _cad(sec, host); }; }
 if (typeof module !== "undefined") module.exports = CD;

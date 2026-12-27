@@ -36,7 +36,9 @@ const MYR = (() => {
       const [short, li, h] = key.split("|"), C = course(cc, short), L = C && C.layouts[+li]; if (!L || !v) return;
       const ck = L.cid + "_" + h, X = HI[ck], ll = X && X.H[5];
       const raw = (v.s || []).filter(x => x && typeof x === "object").map(x => Object.assign({}, x));
-      raw.forEach((s, i) => { if (s.hz && i + 1 < raw.length && !["W", "O1", "O2"].includes(raw[i + 1].l)) { raw[i + 1].l = s.hz; raw[i + 1].pen = s.pen || HZP[s.hz] || 1; delete s.pen; } });
+      /* 先決定哪幾桿的罰桿要移到下一桿、各幾桿，再一次移：連續兩桿都罰（第 2 桿 OB、第 3 桿下水）時，一邊移一邊蓋會少算一次（2026-12-27；ingest_caddie.py 同一套） */
+      const mv = raw.map((s, i) => s.hz && i + 1 < raw.length && !["W", "O1", "O2"].includes(raw[i + 1].l) ? s.pen || HZP[s.hz] || 1 : 0);
+      mv.forEach((n, i) => { if (n) delete raw[i].pen; }); mv.forEach((n, i) => { if (n) { raw[i + 1].l = raw[i].hz; raw[i + 1].pen = (raw[i + 1].pen || 0) + n; } });
       const shots = raw.map(s => { let fx = bestFix(s), pos = fx ? "gps" : null, drag = null;
         if (s.mv && fx && ll && s.p && s.fr === ll.slice(2).map(q => Math.floor(q + 0.5)).join(":")) { const q = pxToLl(ll, s.p[0], s.p[1]); drag = [r6(q[0]), r6(q[1])]; }
         if (!fx && ll && s.p) { fx = pxToLl(ll, s.p[0], s.p[1]); pos = "map"; }

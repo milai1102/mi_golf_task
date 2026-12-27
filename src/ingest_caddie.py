@@ -90,9 +90,12 @@ def one(L, day, post_keys=()):
         Hx = (AH.get((cid, int(hn))) or (None, None, None))[2]
         shots = []
         raw = [dict(x) for x in v.get("s", []) if isinstance(x, dict)]
-        for i, s in enumerate(raw):                                    # 新版把下水／OB 記在打出去的那一桿（hz）；存檔照舊記在下一桿的球位（W／O1／O2）
-            if s.get("hz") and i + 1 < len(raw) and not raw[i + 1].get("l") in ("W", "O1", "O2"):
-                raw[i + 1]["l"] = s["hz"]; raw[i + 1]["pen"] = s.get("pen") or {"W": 1, "O1": 1, "O2": 2}.get(s["hz"], 1); s.pop("pen", None)
+        # 新版把下水／OB 記在打出去的那一桿（hz）；存檔照舊記在下一桿的球位（W／O1／O2）。先決定哪幾桿要移、各幾桿，再一次移：連續兩桿都罰時一邊移一邊蓋會少算一次（2026-12-27；myrounds.js 同一套）
+        mv = [(s.get("pen") or {"W": 1, "O1": 1, "O2": 2}.get(s["hz"], 1)) if s.get("hz") and i + 1 < len(raw) and raw[i + 1].get("l") not in ("W", "O1", "O2") else 0 for i, s in enumerate(raw)]
+        for i, n in enumerate(mv):
+            if n: raw[i].pop("pen", None)
+        for i, n in enumerate(mv):
+            if n: raw[i + 1]["l"] = raw[i]["hz"]; raw[i + 1]["pen"] = (raw[i + 1].get("pen") or 0) + n
         for s in raw:
             fx = best_fix(s); src = "gps"; drag = None
             if s.get("mv") and fx and Hx and Hx.get("ll") and s.get("p"):     # 使用者在圖上自己拖過（認為 GPS 不對）：另存拖到的位置（drag），合併時用它；GPS 照留，用來和手錶對桿。圖框換過就不能用
