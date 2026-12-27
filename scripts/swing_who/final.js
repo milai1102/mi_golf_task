@@ -1,0 +1,9 @@
+/* 最後的成績（WHO.split，網頁要用的那一個）：每個人找回幾桿、純度、看不出來幾桿。用法：node final.js 影像資料夾 答案資料夾 日期,… [--cfg JSON] [--out 檔] */
+const WHO = require("./who.js"), load = require("./load.js"), fs = require("fs"), arg = k => { const i = process.argv.indexOf(k); return i > 0 ? process.argv[i + 1] : null; }, [dir, tr, days] = process.argv.slice(2), cfg = JSON.parse(arg("--cfg") || "{}"), O = {};
+const T = { n: 0, ok: 0, bad: 0, un: 0 };
+for (const day of days.split(",")) for (const pl of ["course", "range", "home", "room"]) { const S = load(WHO, dir, day, tr).filter(s => s.kind === pl); if (!S.length) continue; const t0 = performance.now(), r = WHO.split(S, cfg), ms = performance.now() - t0, ppl = [...new Set(S.map(s => s.who))].sort(), used = new Set(), L = [];
+  r.people.forEach((p, k) => { const c = {}; p.i.forEach(i => c[S[i].who] = (c[S[i].who] || 0) + 1); p.own = Object.keys(c).sort((a, b) => c[b] - c[a])[0]; p.bad = p.i.filter(i => S[i].who !== p.own); });
+  let ok = 0, bad = 0; for (const w of ppl) { const P = r.people.filter(p => p.own === w).sort((a, b) => b.i.length - a.i.length), tot = S.filter(s => s.who === w).length, m = P[0], h = m ? m.i.length - m.bad.length : 0; ok += h; L.push(`${w} 找回 ${h}/${tot} 純度 ${m ? h + "/" + m.i.length : "—"}${P.length > 1 ? `（拆成 ${P.length} 群）` : ""}`); } r.people.forEach(p => { bad += p.bad.length; });
+  console.log(day.slice(4), pl, S.length, "桿", ppl.length, "人 → 分出", r.people.length, "人", r.over ? "（超過 4 人）" : "", "｜對", ok, "錯放", bad, "看不出來", r.unsure.length, r.unsure.map(i => S[i].id + S[i].who).join(" "), "｜", L.join("、"), "｜", Math.round(ms), "ms"); if (ppl.length > 1) { T.n += S.length; T.ok += ok; T.bad += bad; T.un += r.unsure.length; }
+  O[day + pl] = { ids: S.map(s => s.id), who: S.map(s => s.who), people: r.people, unsure: r.unsure }; }
+console.log("好幾個人的合計", T.n, "桿：對", T.ok, "錯放", T.bad, "看不出來", T.un, "拆開的", T.n - T.ok - T.bad - T.un); if (arg("--out")) fs.writeFileSync(arg("--out"), JSON.stringify(O));

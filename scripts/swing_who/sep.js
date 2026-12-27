@@ -1,0 +1,6 @@
+/* 同一人／不同人的外觀差：分得開嗎。用法：node sep.js 影像資料夾 答案資料夾 日期,… */
+const WHO = require("./who.js"), load = require("./load.js"), [dir, tr, days] = process.argv.slice(2);
+for (const day of days.split(",")) { const S = load(WHO, dir, day, tr), A = [], B = []; for (let i = 0; i < S.length; i++) for (let j = 0; j < i; j++) { const d = WHO.dist(S[i].f, S[j].f, S[i].clip === S[j].clip); (S[i].who === S[j].who ? A : B).push([d, S[j].id + "–" + S[i].id + " " + S[j].who + S[i].who]); }
+  A.sort((p, q) => q[0] - p[0]); B.sort((p, q) => p[0] - q[0]); const q = (L, u) => L.length ? L[Math.min(L.length - 1, Math.floor(u * L.length))][0].toFixed(2) : "-"; let auc = 0; const bs = B.map(x => x[0]); for (const a of A) { let lo = 0, hi = bs.length; while (lo < hi) { const m = (lo + hi) >> 1; if (bs[m] < a[0]) lo = m + 1; else hi = m; } auc += bs.length - lo; }
+  console.log(day, S.length, "桿", "同人 中位", q(A, 0.5), "90%", q(A, 0.1), "最大", q(A, 0), "｜不同人 最小", q(B, 0), "10%", q(B, 0.1), "中位", q(B, 0.5), "AUC", B.length ? (auc / A.length / B.length).toFixed(4) : "-", "每格", S.ms.toFixed(1), "ms");
+  if (process.argv.includes("-v")) { console.log("  同人最遠", A.slice(0, 6).map(x => x[1] + " " + x[0].toFixed(2)).join("；")); console.log("  不同人最近", B.slice(0, 8).map(x => x[1] + " " + x[0].toFixed(2)).join("；")); } }

@@ -117,6 +117,12 @@ python3 tests/s10.py                                       # 跑單一個測試
 
 `python3 tests/swing_libsave.py 影片.y4m [dark|light] [寬度]`（約 1.5 分鐘）：暫存區選取 → 存檔（原始檔案／全部桿，一段一段或合成一個檔、模擬手機的分享選單）、長按 → 存檔、回看上緣的錄影時間、「全段」（刻度上的時間、最下緣的進度條）、備註、存大檔先騰記憶體（`saveBigMB` 設極小）（影片庫、卡片、`MIsw.note`、除錯紀錄不寫內容）。改暫存區的存檔、回看上緣、揮桿清單要跑。
 
+## 選人（`tests/who_node.js`、`tests/swing_who.py`）
+
+`node tests/who_node.js`（1 秒）：分人的純計算，假的人和光線：光線會變、中途換上衣、只有一個人、五個人、找不到人的那一桿。
+
+`python3 tests/swing_who.py 影片A_z70.mp4 影片B_z70.mp4 … [light|dark] [寬度] [--prof 資料夾] [--ids 結果.json] [--nosave]`（用 Chrome；第一次加影片一段約一分鐘，`--prof` 留著瀏覽器資料夾下次不用再加）：從「＋ 相簿」走到存出一支。`--ids` 的結果用 `scripts/swing_who/cmpweb.py` 和標準答案逐桿比。
+
 `python3 tests/swing_keepall.py [dark|light] [寬度] [only=123]`（約 4 分鐘，用 Chrome，影片用網站的範例影片）和 `node tests/shotfix_node.js`（不到 1 秒）：影片不能默默少一桿——舊檔最後一桿的結尾是 null 也存得到、「已存」只標真的放進去的、刪掉的一桿重開不復活、漏掉的姿勢補回來、空間不夠不錄、長按時清單重畫。改 `clip.js` 的剪接、`lib.js` 的存檔／刪除／檢查一段、錄影的空間要跑。
 
 `node tests/clip_join.js 輸出.mp4 原檔A t0-t1[,…] 原檔B t0-t1 …`（幾秒）：`SWING.mp4Join` 把幾段剪好的檔接成一個：每個封包都在原檔裡、解得開、影像聲音長度對得上、MIsw 讀得回來；格式不同回「格式不同」。改 `clip.js` 的剪接、接檔要跑。
