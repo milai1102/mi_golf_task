@@ -278,7 +278,7 @@
         if (stop || R.err === "stop") return {}; if (R.err) return { why: R.err === "no" ? "這個瀏覽器不能存影片" : "影片做不出來" };
         const nm = cutName({ when: first.t, zoom: 1 }, its.length, false, false).replace(/\.mp4$/, "_軌跡." + R.ext); let file = new File(R.chunks, nm, { type: R.type }); R.chunks = null;
         Object.assign(lg, { fails: R.fails, msRec: Math.round(performance.now() - tm1), sec: R.sec, tbl: R.tbl, audio: R.auN, mb: +(file.size / 1048576).toFixed(1), ext: R.ext }); dlog("暫存區＋軌跡", lg);
-        ST.lastLibTj = { calc: lg.calc, adopt: lg.adopt, name: nm, size: file.size, type: file.type, shots: its.length, segs: n, tj: lg.tjN, sec: R.sec, tbl: R.tbl, audio: R.auN, audioWhy: R.auWhy, w: R.w, h: R.h, ball: R.blN, num: R.nmN, loc: R.lcN, fails: R.fails, segs: R.segs };
+        ST.lastLibTj = { calc: lg.calc, adopt: lg.adopt, name: nm, size: file.size, type: file.type, shots: its.length, segs: n, tj: lg.tjN, sec: R.sec, tbl: R.tbl, audio: R.auN, audioWhy: R.auWhy, w: R.w, h: R.h, ball: R.blN, num: R.nmN, fails: R.fails, segs: R.segs };
         /* 錄好的檔在記憶體裡（MediaRecorder 的片段）：好幾段合成的照樣寫成磁碟上的一個檔再交（不再多讀一份），只有一段的小檔直接用 */ const MB = file.size / 1048576; P(0.9, 1, 0); const out = await toOut(file, (f, t) => { step(`${t} ${(MB * f).toFixed(0)}／${MB.toFixed(0)} MB`); P(0.9, 1, f); }, () => stop, "暫存區"); file = null; if (stop) { dropDisk(out.disk); return {}; }
         if (out.file.size > bigMB() * 1048576) step("準備中"); const d = await diet(out.file.size, "暫存區"); if (stop) { undiet(d); dropDisk(out.disk); return {}; } if (d) dt = d;
         if (n > 1) cl.textContent = `${n} 段接成一個檔`; return { file: out.file, disk: out.disk, watch: out.how !== "mem", alt: `・${its.length} 桿＋軌跡` + (lg.noSw ? `（略過 ${lg.noSw} 段沒有揮桿）` : ""), big: !!d }; };
