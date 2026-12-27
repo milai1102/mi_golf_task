@@ -130,8 +130,8 @@ async def main():
         await pg.locator(".sw-ldl").click(); await pg.wait_for_timeout(300); sure = await pg.locator(".sw-ldel b").text_content(); await pg.locator(".sw-ldel .sw-lok").click(); await pg.wait_for_timeout(600)
         check("選取後刪除先問；刪掉一段剩一張", "刪除這段影片？" in sure and await pg.locator(".sw-lcard").count() == 1, sure)
         # 存過相簿、超過 7 天的自動清掉（6 天的還在）；沒存過的不清
-        keep = await pg.evaluate("async()=>{const L=window.__swing.lib,a=await L.list();await L.patch(a[0].id,{saved:Date.now()-6*864e5});return (await L.list()).some(x=>x.id===a[0].id)}"); check("存到相簿 6 天：還在", keep)
-        await pg.evaluate("async()=>{const L=window.__swing.lib,a=await L.list();await L.patch(a[0].id,{saved:Date.now()-8*864e5})}"); await pg.locator(".sw-lback").click(); await pg.wait_for_timeout(300); await pg.locator(".sw-plib").click(); await pg.wait_for_timeout(800)
+        keep = await pg.evaluate("async()=>{const L=window.__swing.lib,a=await L.list();await L.patch(a[0].id,{saved:Date.now()-6*864e5,sv:{at:1,k:'raw',n:0}});return (await L.list()).some(x=>x.id===a[0].id)}"); check("存到相簿 6 天：還在", keep)
+        await pg.evaluate("async()=>{const L=window.__swing.lib,a=await L.list();await L.patch(a[0].id,{saved:Date.now()-8*864e5,sv:{at:1,k:'raw',n:0}})}"); await pg.locator(".sw-lback").click(); await pg.wait_for_timeout(300); await pg.locator(".sw-plib").click(); await pg.wait_for_timeout(800)
         check("存到相簿超過 7 天：網頁這一份自動清掉", await pg.locator(".sw-lcard").count() == 0 and await pg.locator(".sw-lnone").count() == 1); await pg.screenshot(path=O + "lib_empty.png")
         # 錄影中網頁被關掉（重新載入）：錄影保險自己放進影片庫，有縮圖、有幾桿，進瀏覽、回看是「返回」
         await pg.locator(".sw-lback").click(); await pg.wait_for_timeout(300); await pg.locator(".sw-pcam").click(); await pg.locator(".sw-rec:not([disabled])").wait_for(timeout=20000); await pg.wait_for_timeout(1500)
