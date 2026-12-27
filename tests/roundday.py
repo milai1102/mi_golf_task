@@ -281,7 +281,7 @@ class Round:
             if i: await self.walk(q, 2.5)
             await self.plus(); await self.verify(f"第 {i + 1} 桿")
             if i == 0: await self.kill(); await self.verify("App 被關掉再開")
-        await self.nxt("先跳過"); await self.verify("先跳過、到下一洞"); s = await self.see(); check("下一洞的左下提醒補記上一洞", "補記" in s["fin"], s)
+        await self.nxt("先跳過"); await self.verify("先跳過、到下一洞"); s = await self.see(); check("上一洞沒記：這一洞的鍵還是「記錄成績」，不變成補記上一洞（2026-12-27）", "記錄成績" in s["fin"] and "補記" not in s["fin"], s)
         await self.pg.locator(".cad-nb:not(.nx)").first.click(); await self.wait(400); self.n -= 1; self.li = self.lis[self.n]; await self.verify("回上一洞"); await self.score(self.on(), 3, 8); await self.verify("補記成績"); await self.go_next()
     # 4：打到一半從成績看之前的一場，再從今天的卡片回來
     async def h4(self, H, P, pin):

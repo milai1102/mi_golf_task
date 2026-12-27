@@ -126,3 +126,9 @@ const DRAW = {
 };
 /* iPhone Safari：頁面上有 touchstart 的監聽，按著的樣式（:active）才會出現 */
 try { document.addEventListener("touchstart", () => {}, { passive: true }); } catch (e) {}
+/* 權限被拒絕時去哪裡打開（使用者 2026-12-27：朋友用的不是 Safari，照著找不到）。只用來挑一句話，不影響功能。
+   iPhone：每一種瀏覽器自己一頁設定，用「設定」最上面的搜尋找，哪一版 iOS 都找得到（Safari 在 iOS 18 搬進「App」）；加到主畫面的一樣是 Safari 那一頁。Android 的 Chrome：右上角 ⋮。認不得的寫通用的一句 */
+const PERMWAY = what => { let u = ""; try { u = navigator.userAgent || ""; } catch (e) {} const ios = /iPhone|iPad|iPod/.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints > 1);
+  if (ios) { const m = [[/CriOS/, "Chrome"], [/EdgiOS/, "Edge"], [/FxiOS/, "Firefox"], [/GSA\//, "Google"], [/ Line\//i, "LINE"], [/FBAN|FBAV/, "Facebook"], [/Instagram/, "Instagram"]].find(x => x[0].test(u)); return `手機設定 → 搜尋「${m ? m[1] : "Safari"}」→\n${what} → 允許`; }
+  if (/Android/.test(u) && /Chrome\//.test(u) && !/SamsungBrowser|EdgA|OPR\/|Firefox|; wv\)|FBAN|FBAV| Line\//i.test(u)) return `Chrome 右上角 ⋮ → 設定 →\n網站設定 → ${what} → 允許`;
+  return `瀏覽器的設定裡，\n允許這個網站用${what}`; };

@@ -79,7 +79,7 @@ async def newctx(b, g):
             await pg.click(".cad-home .ch-live"); await wait(pg, 1800)
     return ctx, pg, errs
 async def panel(pg, k=None):   # 左上角 → 四顆大鍵（→ 其中一顆）
-    if not await cadlib.at_home(pg): await pg.click("body>.bksq"); await wait(pg, 350)
+    if not await cadlib.at_home(pg): await wait(pg, 650); await pg.click("body>.bksq"); await wait(pg, 350)   # 面板剛在同一個位置按「取消」：0.6 秒內的第二下會被擋掉（ask.js）
     if k: await pg.click(f".cad-home .ch-{k}"); await wait(pg, 350)
 async def pick_course(pg, name):   # 面板的「換球場 ›」→ 名單點一座 → 回到面板
     await pg.click(".cad-sheet .md-sub:not([hidden]) .md-crow"); await wait(pg, 500)

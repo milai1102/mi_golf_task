@@ -22,8 +22,8 @@
     const E = {}; "FRT".split("").forEach(g => { const grp = [...cell].filter(([k, v]) => k.split("|")[0] === g && v.length >= 5).sort((a, b) => +a[0].split("|")[1] - +b[0].split("|")[1]).map(x => x[1]);
       const pts = grp.map(v => [sum(v.map(x => x[0])) / v.length, sum(v.map(x => x[1])) / v.length, v.length]), ses = grp.map((v, i) => Math.sqrt(sum(v.map(x => (x[1] - pts[i][1]) ** 2)) / (v.length - 1)) / Math.sqrt(v.length)), fit = isotonic(pts);
       E[g] = pts.map(([x, , n], i) => [pround(x, 1), pround(fit[i], 2), n, pround(ses[i], 2)]); });
-    const interp = (t, d) => { if (d <= t[0][0]) return t[0][1]; if (d >= t[t.length - 1][0]) return t[t.length - 1][1]; for (let i = 0; i + 1 < t.length; i++) { const a = t[i], b = t[i + 1]; if (a[0] <= d && d <= b[0]) return a[1] + (b[1] - a[1]) * (d - a[0]) / (b[0] - a[0]); } };
-    const bun = []; cell.forEach((v, k) => { if (k.split("|")[0] === "B") v.forEach(([d, r]) => bun.push(r - interp(E.R, d))); });
+    /* 長草、沙坑的樣本太少，表是空的（剛開始記的人）：沙坑多幾桿用預設的 0.2，還要幾桿的表由 local_ui.js 照舊用一般球友的 */ const interp = (t, d) => { if (d <= t[0][0]) return t[0][1]; if (d >= t[t.length - 1][0]) return t[t.length - 1][1]; for (let i = 0; i + 1 < t.length; i++) { const a = t[i], b = t[i + 1]; if (a[0] <= d && d <= b[0]) return a[1] + (b[1] - a[1]) * (d - a[0]) / (b[0] - a[0]); } };
+    const bun = []; cell.forEach((v, k) => { if (E.R.length && k.split("|")[0] === "B") v.forEach(([d, r]) => bun.push(r - interp(E.R, d))); });
     const bunker = bun.length >= 10 ? pround(sum(bun) / bun.length, 2) : 0.2, pp = D.H.filter(h => D.rid(h.round_id).category !== "short_course" && h.putts != null).map(h => h.putts);
     const days = [...new Set(rows.map(r => r[8]))].sort(), dix = {}; days.forEach((d, i) => { dix[d] = i; }); const wt = d => half ? pround(Math.pow(0.5, (days.length - 1 - dix[d]) / half), 4) : 1;
     const clubs = new Map(), byday = new Map(); rows.forEach(([club, sl, el, ds, de, no, st, rec, day]) => { if (!BAG.includes(club)) return; const last = no === rec ? 1 : 0; if (!last && !de) return; const end = last ? 0 : de;

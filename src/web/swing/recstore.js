@@ -105,7 +105,7 @@
 
   /* 空間：還剩多少、夠錄幾秒。不夠錄滿一段時先清暫時檔，再從最舊的、已經存到相簿的開始刪（還沒存的不自動刪） */
   const recSpace = async clean => { const bps = CAM.bps / 8 * 1.05, free = async () => { try { const e = await MITMO(navigator.storage.estimate(), 2500); return e && e.quota ? Math.max(0, e.quota - (e.usage || 0)) : null; } catch (e) { return null; } }, need = CAM.max * bps + 64 * 1048576; let f = await free(), del = 0; if (f == null) return { secs: null, del };
-    if (f < need && clean) { await RECF.gc(true); f = await free(); if (f != null && f < need) { const a = (await LIB.list()).filter(m => m.saved && !m.mem && m.id !== ST.libCur).sort((x, y) => x.t - y.t); for (const m of a) { if (f >= need || HUSH.rec()) break; await LIB.del(m.id); del++; f += m.raw || m.size || 0; } if (del) f = await free(); } dlog("空間不夠", { free: Math.round((f || 0) / 1048576), del }); }
+    if (f < need && clean) { await RECF.gc(true); f = await free(); if (f != null && f < need) { const a = (await LIB.list()).filter(m => m.saved && !m.mem && m.id !== ST.libCur).sort((x, y) => x.t - y.t); for (const m of a) { if (f >= need || HUSH.rec()) break; if (await LIB.badSave(m)) continue; /* 舊版標錯「已存」的不刪 */ await LIB.del(m.id); del++; f += m.raw || m.size || 0; } if (del) f = await free(); } dlog("空間不夠", { free: Math.round((f || 0) / 1048576), del }); }
     return { secs: f >= need ? null : Math.max(0, Math.floor((f - 32 * 1048576) / bps)), del }; };
 
   /* ---- 一段錄影（camera.js 開始錄的時候開一個）：add 收每一塊、read 給錄影中先算軌跡讀某幾個位元組、end 停止時交出整段的檔。
