@@ -119,23 +119,23 @@
     if (ST.libCur === id && ST.vids.length) { const its = ST.items.filter(x => !x.whole), n = its.length, r3 = v => (v == null || !isFinite(v) ? null : +(+v).toFixed(3)), sw = its.map(x => { const k = x.s.keys || {}; return { t0: r3(x.s.t0), t1: r3(x.s.t1), addr: r3(k.addr), top: r3(k.top), hit: r3(k.hit), fin: r3(k.fin), chip: !!x.s.chip, box: x.s.box ? x.s.box.map(r3) : null }; }); /* 回看找到的揮桿記進影片庫（sw）：暫存區的「全部 N 桿」照這個剪，和回看存的一樣（2026-12-21） */ if (n !== m.n || JSON.stringify(sw) !== JSON.stringify(m.sw || null)) LIB.patch(id, { n, sw }); } };
 
   /* ---- 對話框一律同一種白卡片（使用者 2026-12-24，docs/2026-12/2026-12-24_影片頁減法.md）：回看和暫存區共用 ----
-     saveCard＝存哪一種（長按一段、選好幾段、回看的「檔案」；字只寫會拿到什麼，不加說明的小字）；libDelAsk＝刪除前的確認 */
+     saveCard＝存哪一種（回看、暫存區的「存檔」；字只寫會拿到什麼，不加說明的小字）；libDelAsk＝刪除前的確認 */
   const cardNew = (host, cls) => { root.querySelectorAll(".sw-lmodal").forEach(e => e.remove()); const mo = h("div", "sw-lmodal " + cls, host), c = MSG.box(h("div", "", mo)); return { mo, c }; };
   const cardBtn = (c, cls, t, ico, fn) => { const b = h("button", cls, c); b.type = "button"; b.innerHTML = ico || ""; h("span", "", b, t); b.addEventListener("click", fn); return b; };
   const cardPics = (c, L) => { const a = L.filter(m => m.thumb).slice(0, 3); if (!a.length) return; const w = h("div", "sw-lths n" + a.length, c); a.forEach(m => { const im = h("img", "", w); im.src = m.thumb; im.alt = ""; }); };
-  const PENI = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>'; const cardWhen = m => { const d = new Date(m.t), z = x => String(x).padStart(2, "0"); return `${d.getMonth() + 1}/${d.getDate()} ${z(d.getHours())}:${z(d.getMinutes())}`; };
+  const cardWhen = m => { const d = new Date(m.t), z = x => String(x).padStart(2, "0"); return `${d.getMonth() + 1}/${d.getDate()} ${z(d.getHours())}:${z(d.getMinutes())}`; };
   const cardSum = L => L.reduce((x, m) => x + (m.n > 0 ? m.n : 0), 0), cardN = n => (n > 0 ? `（${n} 桿）` : "");
-  /* 「檔案」、長按一段、選好幾段：同一張存檔卡片（使用者 2026-12-27，docs/2026-12/2026-12-27_存檔卡片三張.md）。最上面標題、右垃圾桶（按了照樣再問一次）；三種存檔一種一列、同一個樣子往下排「有軌跡」「只有揮桿」「原始檔案」：左邊一張小圖、中間名稱、右邊綠色「存檔」。
-     opts：[字, 做什麼, 種類]，種類 tj／cut／raw；o.one＝{ all: 「全部 6 桿」, one: 「第 2 桿」, opts: 只存那一桿的 }：標題下面多一條「存哪幾桿」的分段切換（回看才有；灰底、選到的是浮起來的一格，不用綠色，綠色只給真的會存檔的鍵），名稱下面跟著寫這一種會存哪幾桿，原始檔案一律「整段」。好幾段沒有原始檔案、一桿都沒有的只有原始檔案。沒有種類的（頻閃）照舊是一排大鍵；del 沒給就沒有刪除 */
+  /* 回看、暫存區的「存檔」：同一張存檔卡片（使用者 2026-12-27，docs/2026-12/2026-12-27_存檔卡片三張.md），只管存（刪除是另一顆鍵）。三種存檔一種一列、同一個樣子往下排「有軌跡」「只有揮桿」「原始檔案」：左邊一張小圖、中間名稱、右邊綠色「存檔」。
+     opts：[字, 做什麼, 種類]，種類 tj／cut／raw；o.one＝{ all: 「全部 6 桿」, one: 「第 2 桿」, opts: 只存那一桿的 }：標題下面多一條「存哪幾桿」的分段切換（回看才有；灰底、選到的是浮起來的一格，不用綠色，綠色只給真的會存檔的鍵），名稱下面跟著寫這一種會存哪幾桿，原始檔案一律「整段」。好幾段沒有原始檔案、一桿都沒有的只有原始檔案。沒有種類的（頻閃）照舊是一排大鍵 */
   const FILMI = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M7.5 5v14M16.5 5v14M3 9.7h4.5M3 14.3h4.5M16.5 9.7H21M16.5 14.3H21"/></svg>', DOWNI = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/></svg>';
   /* 左邊的小圖，用這一段的縮圖（沒有就畫的人形）：tj＝疊一條紅線（示意）；cut＝剪接的框，中間留下、兩邊變暗；raw＝一整條膠卷 */
   const savePic = (b, kind, P) => { const w = h("i", "vs-pic " + kind, b), one = (to, m, arc) => { const u = h("u", "", to); if (m) { const im = h("img", "", u); im.src = m.thumb; im.alt = ""; if (arc) u.insertAdjacentHTML("beforeend", VART.line); } else { u.className = "no"; u.innerHTML = VART.none(!!arc); } }, L = P.length ? P : [null];
     if (kind === "raw") { for (let i = 0; i < 3; i++) one(w, L[i % L.length]); return; }
     if (kind === "cut") { one(h("s", "", w), L[0]); const k = h("em", "", w); L.forEach(m => one(k, m)); one(h("s", "", w), L[L.length - 1]); return; }
     L.forEach(m => one(w, m, true)); };
-  const saveCard = (host, title, opts, o) => { o = o || {}; const { mo, c } = cardNew(host, "sw-lsvq" + (o.del ? " sw-lpress" : "")), run = fn => { mo.remove(); fn(); };
-    const hd = h("div", "vs-hd", c); h("b", "", hd, title); if (o.del) { DELB(cardBtn(hd, "sw-ldx delx", "", "", o.del)).setAttribute("aria-label", "刪除"); }
-    if (o.sub) h("small", "", c, o.sub); if (o.note) { const n = cardBtn(c, "sw-lnp", o.note.t || "備註", PENI, o.note.go); n.setAttribute("aria-label", o.note.t ? "改備註" : "加備註"); }
+  const saveCard = (host, title, opts, o) => { o = o || {}; const { mo, c } = cardNew(host, "sw-lsvq"), run = fn => { mo.remove(); fn(); };
+    h("b", "vs-hd", c, title);
+    if (o.sub) h("small", "", c, o.sub);
     if (!opts.some(x => x[2])) { opts.forEach(([t, fn], i) => cardBtn(c, i ? "sw-lopt" : "sw-lok", t, "", () => run(fn))); cardBtn(c, "sw-lno", "取消", "", () => mo.remove()); return mo; }
     let one = false; const subs = [], sg = o.one ? h("div", "vs-seg", c) : null;
     const P = (o.pics || []).filter(m => m.thumb).slice(0, 3), g = h("div", "vs-list", c); opts.forEach(([t, fn, kind]) => { const b = h("button", "vs-row", g); b.type = "button"; b.dataset.k = kind; savePic(b, kind, P); const n = h("span", "vs-nm", b); h("b", "", n, t); if (sg) subs.push([h("small", "", n), kind]); const l = h("span", "vs-go", b); l.innerHTML = DOWNI; h("span", "", l, "存檔");
@@ -144,10 +144,11 @@
     cardBtn(c, "sw-lno", "取消", "", () => mo.remove()); return mo; };
   const cardTitle = L => { const n = cardSum(L); return L.length > 1 ? `已選 ${L.length} 段${cardN(n)}` : cardWhen(L[0]) + (n ? `・${n} 桿` : ""); };
   ST.saveCard = saveCard; ST.cardTitle = cardTitle;
-  /* 刪掉影片前的確認：暫存區長按、選好幾段、回看的「檔案」都用；有還沒存的多一行提醒（刪了救不回來）。
+  /* 刪掉影片前的確認：暫存區選好之後的「刪除」、回看的「刪除」都用；有還沒存的多一行提醒（刪了救不回來）。
      確定之後先停掉還在排隊算的（LIB.del 之後 patch 不會寫回、TJREC.after 看 LIB.dead 就停），再刪 */
   const libDelAsk = (host, ms, done) => { const L = [].concat(ms), { mo, c } = cardNew(host, "sw-ldel"), un = L.filter(m => !m.saved).length; cardPics(c, L); h("b", "", c, L.length > 1 ? `刪除 ${L.length} 段影片？` : "刪除這段影片？"); if (un) h("small", "", c, (un < L.length ? `${un} 段` : "") + "還沒存，刪了就沒有了");
-    cardBtn(c, "sw-lok", "刪除", TRASH, () => { /* 按下去就消失、馬上可以做別的；資料庫和檔案在背後一段一段清（LIB.mark） */ L.forEach(m => { LIB.mark(m); if (ST.tjPre && ST.tjPre.id === m.id) ST.tjPre = null; }); mo.remove(); done(); (async () => { const t0 = performance.now(); let n = 0; for (const m of L) { try { if (await LIB.del(m.id)) n++; } catch (e) { dlog("影片庫刪不掉", String(e && e.message || e).slice(0, 80)); } } dlog("影片庫", { del: L.length, ok: n, unsaved: un, ms: Math.round(performance.now() - t0) }); })(); }); cardBtn(c, "sw-lno", "取消", "", () => mo.remove()); return mo; };
+    cardBtn(c, "sw-lok", "刪除", TRASH, () => { mo.remove(); libDelNow(L, done); }); cardBtn(c, "sw-lno", "取消", "", () => mo.remove()); return mo; };
+  const libDelNow = (L, done) => { const un = L.filter(m => !m.saved).length; /* 按下去就消失、馬上可以做別的；資料庫和檔案在背後一段一段清（LIB.mark） */ L.forEach(m => { LIB.mark(m); if (ST.tjPre && ST.tjPre.id === m.id) ST.tjPre = null; }); done(); (async () => { const t0 = performance.now(); let n = 0; for (const m of L) { try { if (await LIB.del(m.id)) n++; } catch (e) { dlog("影片庫刪不掉", String(e && e.message || e).slice(0, 80)); } } dlog("影片庫", { del: L.length, ok: n, unsaved: un, ms: Math.round(performance.now() - t0) }); })(); };
 
   /* ---- 從相簿加進暫存區（使用者 2026-12-24：要用我們的功能看，就先從相簿加進來，之後和自己錄的一樣看、存、刪）----
      一次可以選好幾支。每一支：讀檔頭（長度、拍攝時間；這個網站存出去的還有 MIsw 的倍率、仰角、備註）→ 一次 4 MB 抄進 OPFS 的 alb_<時間> 檔（不進記憶體）→ LIB.add（saved＝加進來的時間，相簿本來就有，過 libDays 天自動清）→ LIB.finish 在背景找揮桿、做縮圖。
@@ -178,44 +179,46 @@
   const libOrigin = () => { ST.tok.x = true; ST.libCur = null; root.querySelectorAll(".sw-lib,.sw-lmodal").forEach(e => e.remove()); if (ST.libFrom === "cam" && (libCamOn() || QC.on)) camera(); else empty(); };
   const libBack = () => { if (ST.libVia === "list") libShow(); else libOrigin(); };
   ST.libBack = libBack; ST.libOrigin = libOrigin;
-  /* 回看的「刪除這段影片」（使用者 2026-12-18：回看要能直接刪整段，不用再回暫存區）：先問一次（同一個 libDelAsk，還沒存到相簿的多一行提醒）；
+  /* 回看工具列最左邊的「刪除」（使用者 2026-12-18：回看要能直接刪整段；2026-12-27：一張卡片一次問完刪哪一個）：one＝{ t: 「第 3 桿」, n: 這段幾桿, go } 時列兩顆「第 3 桿／整段影片（4 桿）」，按了就刪、不再問第二次；沒有 one 就是「刪除這段影片？」（同一個 libDelAsk）；
      刪了之後換到下一段（‹ › 的順序：比較晚的那一段，沒有就比較早的那一段），一段都不剩就照「返回」回到從哪裡來；寫「刪了 1 段」。LIB.del 先標 dead，背景還在算的軌跡不會寫回 */
   const libToast = t => { root.querySelectorAll(".sw-ltoast").forEach(e => e.remove()); const e = MSG(h("div", "sw-ltoast", root), t); setTimeout(() => e.remove(), 3500); };
-  ST.libDelSeg = (id, stop) => { /* 按了馬上問，不等資料庫（剛錄完、背景還在忙的時候，原本要等讀到才跳出來，像沒按到） */ const m = ST.libM && ST.libM.id === id ? ST.libM : { id, t: id };
-    libDelAsk(root, m, async () => { stop(); /* 刪掉的那一段馬上不見（下一段讀出來之前是空的） */ ST.tok.x = true; try { halt(); } catch (e) {} stage.replaceChildren(); panel.style.display = "none"; ST.libNb = null; const nb = ST.libNear(id) || await within(ST.libNbr(id), 3000).catch(() => null), to = nb && (nb.next || nb.prev); dlog("回看刪整段", { to: to ? (nb.next ? 1 : -1) : 0, via: ST.libVia || "" });
+  ST.libDelSeg = (id, stop, one) => { /* 按了馬上問，不等資料庫（剛錄完、背景還在忙的時候，原本要等讀到才跳出來，像沒按到） */ const m = ST.libM && ST.libM.id === id ? ST.libM : { id, t: id };
+    const after = async () => { stop(); /* 刪掉的那一段馬上不見（下一段讀出來之前是空的） */ ST.tok.x = true; try { halt(); } catch (e) {} stage.replaceChildren(); panel.style.display = "none"; ST.libNb = null; const nb = ST.libNear(id) || await within(ST.libNbr(id), 3000).catch(() => null), to = nb && (nb.next || nb.prev); dlog("回看刪整段", { to: to ? (nb.next ? 1 : -1) : 0, via: ST.libVia || "" });
       if (to && !LIB.dead(to.id)) { const ok = await ST.libStep(to, nb.next ? 1 : -1); if (ok) return libToast("刪了 1 段"); }
-      if (ST.libVia === "list") return libShow(null, "刪了 1 段"); libOrigin(); libToast("刪了 1 段"); }); };
+      if (ST.libVia === "list") return libShow(null, "刪了 1 段"); libOrigin(); libToast("刪了 1 段"); };
+    if (!one) return libDelAsk(root, m, after); const { mo, c } = cardNew(root, "sw-ldel sw-dq"); h("b", "", c, "要刪除什麼？"); cardBtn(c, "sw-lok sw-dyes", one.t, "", () => { mo.remove(); one.go(); });
+    const b2 = cardBtn(c, "sw-lopt sw-dseg", `整段影片（${one.n} 桿）`, "", () => { mo.remove(); libDelNow([m], after); }); if (!m.saved) h("small", "", b2, "還沒存，刪了就沒有了"); cardBtn(c, "sw-lno", "取消", "", () => mo.remove()); };
 
   /* 瀏覽頁面。from＝"cam"（相機左下角進來，返回＝回相機，相機一直開著）或 "home"（主畫面進來）；從回看返回時不帶，照上次的 */
   const libShow = async (from, note) => { if (from) ST.libFrom = from; ST.libCur = null; HUSH.level(0); ST.tok.x = true; ST.tok = { x: false }; try { halt(); } catch (e) {} ST.vids.forEach(v => { if (v.bg) v.bg.x = true; }); root.classList.remove("an");
     root.querySelectorAll(".sw-empty,.sw-lib,.sw-lmodal").forEach(e => e.remove()); stage.style.display = panel.style.display = sheet.style.display = "none"; root.querySelectorAll(".sw-nav").forEach(e => e.remove());
     const camOn = libCamOn;
-    /* 上面只留標題和那一行容量，返回、選取放最下面一條（使用者 2026-12-17：上面的按鍵都是很高層次的，下面是細節，包含回上頁；拇指在下面）。平常「‹ 主畫面／相機」＋「選取」，選取時「取消選取」＋「刪除（N）」（「存到相簿（N）」2026-12-18 拿掉：一批要按一次，存很多段沒有用；存到相簿在回看的「存檔」→「原始檔案」） */
+    /* 上面：＋ 相簿｜標題｜選取（取消）；下面平常只有返回 */
     const box = h("div", "sw-lib", root), ltop = h("div", "sw-ltop", box), hd = h("div", "sw-lhd", ltop), ttl = h("b", "", hd, "暫存區"), cnt = h("span", "sw-lcnt", ttl, "");
     /* 標題寫幾段、多大（「暫存區（2 段・48 MB）」，數字小一點、淡一點），下面只有一行紅字 3 天的規則（使用者 2026-12-21：字太多、兩行太亂；「還可錄約 N 小時」不重要）。
        照 LIB.list 實際做的：存到相簿的（saved）過 libDays 天刪，還沒存的不自動刪；空間不到 10 分鐘時這一行換成空間的警告 */ const rule = h("p", "sw-lrule", hd);
-    const grid = h("div", "sw-lgrid", box), foot = h("p", "sw-lfoot", box, `存過的 ${LIB.days()} 天後刪除`), bar = h("div", "sw-lbar", box), bk = bkBtn(bar, "sw-lback", ST.libFrom === "cam" && camOn() ? "回相機" : "回主畫面"); const bSel = h("button", "sw-lsel", hd, "選取"), bAdd = h("button", "sw-ladd", hd, "＋ 相簿"), bAct = h("button", "sw-lact", bar, ""); bk.type = bSel.type = bAdd.type = bAct.type = "button"; bAdd.setAttribute("aria-label", "從相簿加入影片"); bAct.hidden = true; bAdd.addEventListener("click", impPick);
-    bk.addEventListener("click", () => { box.remove(); libOrigin(); });
-    let all = [], sel = null; const pick = new Set();
+    const grid = h("div", "sw-lgrid", box), foot = h("p", "sw-lfoot", box, `存過的 ${LIB.days()} 天後刪除`), bar = h("div", "sw-lbar", box), bk = bkBtn(bar, "sw-lback", ST.libFrom === "cam" && camOn() ? "回相機" : "回主畫面"); const bSel = h("button", "sw-lsel", hd, "選取"), bAdd = h("button", "sw-ladd", hd, "＋ 相簿"), bDel = h("button", "sw-dsq sw-ldl", bar), bAct = h("button", "sw-lact", bar); bk.type = bSel.type = bAdd.type = bDel.type = bAct.type = "button"; bDel.innerHTML = TRASH; h("span", "", bDel, "刪除"); bAct.innerHTML = DOWNI; const actT = h("span", "", bAct); bar.appendChild(bk); bAdd.setAttribute("aria-label", "從相簿加入影片"); bAdd.addEventListener("click", impPick);
+    bk.addEventListener("click", () => { if (sel) return selOff(); box.remove(); libOrigin(); }); /* 選取中按返回＝先離開選取（一層一層退） */
+    let all = [], sel = null; const pick = new Set(), selOff = () => { sel = null; pick.clear(); paintBar(); };
     const toast = t => { root.querySelectorAll(".sw-ltoast").forEach(e => e.remove()); if (!t) return; const e = MSG(h("div", "sw-ltoast", box), t); setTimeout(() => e.remove(), 3500); };
-    /* 選取時：選了第一段，「返回」左邊才出現一顆綠色長條「存檔或刪除（2）」，按了跳出和長按同一張卡片（使用者 2026-12-24：原本「存檔 2」「刪除 2」兩顆拿掉） */ const paintBar = () => { bSel.textContent = sel ? "取消" : "選取"; bSel.disabled = !sel && !all.length; bAdd.hidden = !!sel; box.classList.toggle("sel", !!sel); bAct.hidden = !sel || !pick.size; bAct.textContent = `存檔或刪除（${pick.size}）`; grid.querySelectorAll(".sw-lcard").forEach(c => c.classList.toggle("on", pick.has(+c.dataset.id))); };
+    /* 選取時（使用者 2026-12-27 定案）：標題「已選 N 段」，最下面和看影片同一條規則——最左「刪除」（同一個位置、同一個大小）、中間綠色「存檔（N 段）」、右邊返回；一段都沒選時兩顆變淡。平常最下面只有返回 */ const paintBar = () => { bSel.textContent = sel ? "取消" : "選取"; bSel.disabled = !sel && !all.length; bAdd.hidden = !!sel; box.classList.toggle("sel", !!sel); ttl.firstChild.textContent = sel ? `已選 ${pick.size} 段` : "暫存區"; cnt.hidden = !!sel; bDel.hidden = bAct.hidden = !sel; bDel.disabled = bAct.disabled = !pick.size; actT.textContent = pick.size ? `存檔（${pick.size} 段）` : "存檔"; grid.querySelectorAll(".sw-lcard").forEach(c => c.classList.toggle("on", pick.has(+c.dataset.id))); };
     const paint = () => { grid.replaceChildren(); let day = ""; const z = x => String(x).padStart(2, "0"), wk = "日一二三四五六";
       if (ST.impQ.length) { const c = h("div", "sw-lcard sw-limp", grid); h("i", "sw-lph", c); h("em", "alb", c, "相簿"); const t = h("span", "sw-ltx", c); h("small", "", t, impTx()); } else if (!all.length) { const e = h("div", "sw-lnone", grid); if (LIB.bad()) MSG(h("p", "", e), "讀不到影片\n滑掉 App 重開"); else { e.insertAdjacentHTML("beforeend", FILMI); h("p", "", e, "還沒有影片"); const b = h("button", "sw-lrec", e, "錄一段"); b.type = "button"; b.addEventListener("click", () => { TILT.ask(); camera(); }); } }
       all.forEach(m => { const d = new Date(m.t), dk = `${d.getMonth() + 1}/${d.getDate()}（${wk[d.getDay()]}）`; if (dk !== day) { day = dk; h("h3", "sw-lday", grid, dk); }
         const c = h("button", "sw-lcard" + (m.saved ? " saved" : ""), grid); c.type = "button"; c.dataset.id = m.id; if (m.thumb) { const im = h("img", "", c); im.src = m.thumb; im.alt = ""; } else h("i", "sw-lph", c);
         { const put = th => { if (!c.isConnected) return; const o = c.querySelector("img,.sw-lph"); const im = document.createElement("img"); im.src = th; im.alt = ""; o ? o.replaceWith(im) : c.prepend(im); }; if (!m.mem) (m.thumb ? LIB.isDark(m.thumb) : Promise.resolve(true)).then(bad => { if (bad && c.isConnected) LIB.rethumb(m, put); }); }
         h("span", "sw-lck", c); h("em", m.alb && !m.mem ? "alb" : m.saved ? "ok" : "", c, m.mem ? "只在記憶體" : m.alb ? "相簿" : m.saved ? "已存" : "未存"); const t = h("span", "sw-ltx", c); if (m.loc) h("i", "sw-lnt sw-lloc", t, m.loc.split("・")[0]); if (m.note) h("i", "sw-lnt", t, m.note); h("b", "", t, `${z(d.getHours())}:${z(d.getMinutes())}`); h("small", "", t, ST.impP.has(m.id) ? `找揮桿 ${ST.impP.get(m.id)}%` : (m.n == null ? "" : m.n + " 桿・") + fmt(Math.round(m.secs || 0)));
-        /* 長按（0.5 秒；電腦按右鍵）＝這一段的選單：「存檔」（綠，再選全部 N 桿／原始檔案）／「刪除這段影片」（紅框，照舊再問一次）／取消（使用者 2026-12-21）。手指移開 10 像素（捲動）、放開就不算；長按之後那一下點按不算點開 */
-        let lpT = 0, lpXY = null, lpHit = 0; const lpOff = () => { clearTimeout(lpT); lpT = 0; }, lpGo = () => { lpOff(); if (sel || !box.isConnected || box.querySelector(".sw-lmodal")) return; lpHit = Date.now(); pressMenu(m); };
-        c.addEventListener("pointerdown", e => { lpOff(); if (sel || (e.pointerType === "mouse" && e.button !== 0)) return; lpXY = [e.clientX, e.clientY]; lpT = setTimeout(lpGo, 500); }); c.addEventListener("pointermove", e => { if (lpT && lpXY && Math.hypot(e.clientX - lpXY[0], e.clientY - lpXY[1]) > 10) lpOff(); }); ["pointerup", "pointercancel", "pointerleave"].forEach(k => c.addEventListener(k, lpOff));
+        /* 長按（0.5 秒；電腦按右鍵）＝進入選取、選起這一段（使用者 2026-12-27：原本跳一張存檔和刪除混在一起的卡片），接著點別段多選。手指移開 10 像素（捲動）、放開就不算；長按之後放開的那一下不算點按（不會點開、也不會取消選取），不管按了多久 */
+        let lpT = 0, lpXY = null, lpHit = 0; const lpOff = () => { clearTimeout(lpT); lpT = 0; }, lpGo = () => { lpOff(); if (sel || !box.isConnected || box.querySelector(".sw-lmodal")) return; lpHit = 1; sel = true; pick.clear(); pick.add(m.id); paintBar(); };
+        c.addEventListener("pointerdown", e => { lpOff(); lpHit = 0; if (sel || (e.pointerType === "mouse" && e.button !== 0)) return; lpXY = [e.clientX, e.clientY]; lpT = setTimeout(lpGo, 500); }); c.addEventListener("pointermove", e => { if (lpT && lpXY && Math.hypot(e.clientX - lpXY[0], e.clientY - lpXY[1]) > 10) lpOff(); }); ["pointerup", "pointercancel", "pointerleave"].forEach(k => c.addEventListener(k, lpOff));
         c.addEventListener("contextmenu", e => { e.preventDefault(); lpGo(); });
-        c.addEventListener("click", async () => { if (Date.now() - lpHit < 1200 || box.querySelector(".sw-lmodal")) return; if (sel) { pick.has(m.id) ? pick.delete(m.id) : pick.add(m.id); paintBar(); return; } c.classList.add("busy"); ST.libVia = "list"; const ok = await libOpen(m.id); if (!ok && box.isConnected) { c.classList.remove("busy"); toast("這段影片讀不到"); } }); });
+        c.addEventListener("click", async () => { if (lpHit) { lpHit = 0; return; } if (box.querySelector(".sw-lmodal")) return; if (sel) { pick.has(m.id) ? pick.delete(m.id) : pick.add(m.id); paintBar(); return; } c.classList.add("busy"); ST.libVia = "list"; const ok = await libOpen(m.id); if (!ok && box.isConnected) { c.classList.remove("busy"); toast("這段影片讀不到"); } }); });
       paintBar(); };
     const load = async () => { all = await LIB.list(); if (!box.isConnected) return;  const u = await LIB.usage(), sz = all.reduce((a, m) => a + (m.size || 0), 0), gb = b => (b >= 1073741824 ? (b / 1073741824).toFixed(1) + " GB" : Math.round(b / 1048576) + " MB"), left = u && u.quota ? Math.max(0, u.quota - u.used) : 0, mins = left ? Math.floor(left / (((SWING.CFG && SWING.CFG.camMbps) || 30) * 1e6 / 8 * 60)) : 0;
       /* 剩下的空間只在真的不夠（不到 10 分鐘）時才寫，平常不寫（使用者 2026-12-21：不重要） */ const low = !!left && mins < 10; cnt.textContent = all.length ? `（${all.length} 段・${gb(sz)}）` : ""; /* 使用者 2026-12-21：「3 天後刪除」那一行移到卡片最下面；最上面只在空間不夠時寫警告 */ rule.textContent = low ? `空間只夠再錄 ${mins} 分鐘` : ""; rule.hidden = !low; rule.classList.toggle("warn", low); foot.hidden = !all.length; paint(); return all; };
-    bSel.addEventListener("click", () => { sel = sel ? null : true; pick.clear(); paintBar(); });
-    const delRun = L => libDelAsk(box, L, () => { sel = null; pick.clear(); all = all.filter(m => !LIB.dead(m.id)); paint(); toast(`刪了 ${L.length} 段`); load(); }), cardOf = L => { dlog("暫存區卡片", { n: L.length }); askKind(L); };
-    bAct.addEventListener("click", () => { if (pick.size) cardOf(all.filter(m => pick.has(m.id)).sort((a, b) => a.t - b.t)); });
+    bSel.addEventListener("click", () => { if (sel) return selOff(); sel = true; paintBar(); });
+    const delRun = L => libDelAsk(box, L, () => { sel = null; pick.clear(); all = all.filter(m => !LIB.dead(m.id)); paint(); toast(`刪了 ${L.length} 段`); load(); }), picked = () => all.filter(m => pick.has(m.id)).sort((a, b) => a.t - b.t);
+    bAct.addEventListener("click", () => { if (pick.size) askKind(picked()); }); bDel.addEventListener("click", () => { if (pick.size) delRun(picked()); });
     /* 存檔（使用者 2026-12-21：暫存區要能存；一次存很多段不穩，一段一個檔、一段一段存，每一段跳一次分享選單可以接受）：先問「要存哪一種？」全部 N 桿（剪好的）／原始檔案。
        每一段先寫成磁碟上的檔（和回看的存檔同一套 cutFile、toOut），好了才出現「存下一段」：iPhone 的分享要跟在點按後面，按下去直接交出去；上一段放掉才讀下一段。
        第一段先試著直接交（剛按完「要存哪一種？」），不准就也出現一顆鍵；大檔（saveBigMB 以上）先騰出記憶體、不直接交（save.js 的 diet，2026-12-21）。取消分享＝這一段沒存，照樣可以存下一段或停止。電腦一段一段直接下載。
@@ -291,11 +294,10 @@
         if (desk) { dl(R.file); mark(m); if (R.disk) dropDisk(R.disk, 180000); cur = null; P(1, 1, 1); i++; tt.textContent = `已存 ${okN}／${N}`; await sleep(500); return next(); }
         if (i === 0 && !R.big) { const r = await share(R.file, !!R.watch); return after(r, m); } ask(m); };
       next(); };
-    /* 長按一段＝同一張卡片 */ const pressMenu = m => cardOf([m]);
     /* 存哪一種（使用者 2026-12-24：字就夠清楚，不加說明的小字；桿數寫在標題的括號裡，好幾段的日期不同所以不寫日期）。選了兩段以上一律合成一支影片，不列「原始檔案」（好幾段原始錄影接起來動輒上 GB，2026-12-21）；一桿都沒有的只有「原始檔案」。
        ＋軌跡的聲音環境在這一下點按就打開（iPhone 先算軌跡才開聲音，存出來沒有聲音，issue #341） */
     const askKind = L => { const many = L.length > 1, hasSw = L.some(m => m.n !== 0), go = kind => { if (kind === "tj") audioFresh(); dlog("暫存區存檔方式", { n: L.length, kind, merge: many ? 1 : 0 }); saveRun(L, kind === "raw", many, kind === "tj"); }, O = []; if (hasSw) O.push(["有軌跡", () => go("tj"), "tj"], ["只有揮桿", () => go("cut"), "cut"]); if (!many) O.push(["原始檔案", () => go("raw"), "raw"]);
-      saveCard(box, cardTitle(L), O, { pics: L, note: many ? null : { t: [L[0].loc, L[0].note].filter(Boolean).join(" "), go: () => { const m = L[0]; NOTE.open(box, { g: m.tag, note: m.note, n: m.n, t: m.t, loc: m.loc, done: async (g, t, l) => { await LIB.patch(m.id, { note: t, tag: g, loc: l || null }); load(); } }); } }, sub: many ? (O.length ? "存成一支影片" : "這幾段都沒有揮桿") : "", del: () => delRun(L) }); };
+      saveCard(box, cardTitle(L), O, { pics: L, sub: many ? (O.length ? "存成一支影片" : "這幾段都沒有揮桿") : "" }); };
     /* 從相簿加入的進度：清單沒有變就只改字 */ const impTx = () => `加入中 ${Math.round(100 * ((ST.impQ[0] || {}).p || 0))}%`; ST.impPaint = full => { if (!box.isConnected) return; if (full) { if (!box.querySelector(".sw-lmodal")) load(); return; } const q = grid.querySelector(".sw-limp small"); if (q) q.textContent = impTx(); ST.impP.forEach((p, id) => { const e = grid.querySelector(`.sw-lcard[data-id="${id}"] small`); if (e) e.textContent = `找揮桿 ${p}%`; }); };
     await load(); if (!box.isConnected) return; LIB.persist(); if (note) toast(note); /* 還沒放進來的錄影（網頁被關掉過）先放進來、還沒檢查完的接著檢查；有新的就重畫 */ ST.libFin = () => { if (box.isConnected && !sel && !box.querySelector(".sw-lmodal")) load(); }; recKeep().then(n => { if (n) ST.libFin(); LIB.kick(); }); };
   ST.libShow = libShow;

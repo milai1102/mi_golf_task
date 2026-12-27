@@ -270,7 +270,7 @@ async def cam(b):
     w = await back("錄兩段後按返回"); check("回來馬上有定位", "live" in (await g.locator(".cad-here").get_attribute("class")), await g.locator(".cad-here").get_attribute("class")); lp = await g.evaluate("()=>JSON.parse(localStorage['mi-last-page']).p"); check("回來之後「上次那一頁」是桿弟", lp == "caddie.html", lp)
     # 相機 → 縮圖的回看 → 暫存區 → 返回 → 相機 → 返回 → 桿弟
     await go(); await g.locator(".sw-lthumb").wait_for(timeout=8000); await g.wait_for_timeout(500); await g.locator(".sw-lthumb").click(); await g.locator(".sw-nback").wait_for(timeout=60000); await g.wait_for_timeout(500); await g.screenshot(path=O + "cam_review.png"); tx = await g.locator(".sw-snote").inner_text(); check("回看上緣沒寫備註時寫哪一洞", "南寶 B 第 5 洞" in tx.replace("\u200b", ""), tx)
-    await g.locator(".sw-nall").click(); await g.locator(".sw-lcard").first.wait_for(); await g.wait_for_timeout(500); await g.screenshot(path=O + "cam_lib.png"); cs = [x.replace("\u200b", "") for x in await g.locator(".sw-lcard").all_inner_texts()]; check("暫存區的卡片：哪一洞、自己寫的備註都看得到", all("南寶 B 第 5 洞" in x for x in cs) and "三號木桿 大右曲" in cs[1], cs)
+    await g.evaluate("()=>{const S=window.__swing;S.vids.forEach(v=>{if(v.bg)v.bg.x=true});S.replaceAll=true;S.libShow('cam')}"); await g.locator(".sw-lcard").first.wait_for(); await g.wait_for_timeout(500); await g.screenshot(path=O + "cam_lib.png"); cs = [x.replace("\u200b", "") for x in await g.locator(".sw-lcard").all_inner_texts()]; check("暫存區的卡片：哪一洞、自己寫的備註都看得到", all("南寶 B 第 5 洞" in x for x in cs) and "三號木桿 大右曲" in cs[1], cs)
     await g.locator(".sw-lback").click(); await g.locator(CAM).wait_for(timeout=20000); check("暫存區返回：回到相機", "#cam=" in g.url); await back("縮圖、暫存區繞一圈再返回")
     # 剛按停止就返回：等存好才走
     await go(); await g.locator(CAM).click(); await g.wait_for_timeout(4000); await g.locator(".sw-rec").click(); await g.locator(".sw-camov .sw-cxl").wait_for(); await back("剛按停止就返回"); await go(); await saved(3); L = await lib(); check("那一段也存好了、也有洞號", len(L) == 3 and LOC(L[0]["loc"]) and L[0]["secs"] > 3, L)
@@ -285,7 +285,7 @@ async def cam(b):
     L = await lib(); check("錄到一半跳掉：下次打開影片頁放進暫存區，一樣有洞號", len(L) == 5 and LOC(L[0]["loc"]), L); check("直接開影片頁：照舊是主畫面，沒有多的返回", await g.locator(".sw-empty").count() == 1 and not await g.locator(".sw-empty .bksq").count())
     # 存出去的檔：MIsw 有 loc 和 note，swing_meta.py 印得出來
     mi = await g.evaluate("async()=>{const L=await window.__swing.lib.list(),o=[];for(const m of L){const f=await window.__swing.lib.file(m.id);o.push([m.note||'',Array.from(new Uint8Array(await f.arrayBuffer())).length])}return o}"); check("每一段的檔都讀得到", all(x[1] > 20000 for x in mi), mi)
-    await g.locator(".sw-plib").click(); await g.locator(".sw-lcard").nth(4).click(button="right"); await g.locator(".sw-lmodal").wait_for(); await g.wait_for_timeout(300); btn = g.locator(".sw-lsvq .vs-raw, .sw-lsvq [data-k=raw]")
+    await g.locator(".sw-plib").click(); await g.locator(".sw-lcard").nth(4).click(button="right"); await g.locator(".sw-lact").click(); await g.locator(".sw-lmodal").wait_for(); await g.wait_for_timeout(300); btn = g.locator(".sw-lsvq [data-k=raw]")
     async with g.expect_download(timeout=60000) as dl: await btn.click()
     f = O + "saved.mp4"; await (await dl.value).save_as(f); import subprocess; out = subprocess.run([sys.executable, R0 + "scripts/swing_meta.py", f, "--json"], capture_output=True, text=True).stdout; ok1 = "哪一洞： 南寶 B 第 5 洞" in out and "三號木桿 大右曲" in out; check("存出去的檔：scripts/swing_meta.py 印得出哪一洞和備註", ok1, out[:600])
     print("    ", out.split("\n")[1:4])
