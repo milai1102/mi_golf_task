@@ -250,15 +250,15 @@
       sv.addEventListener("click", async () => { try { if (navigator.canShare && navigator.canShare({ files: set() })) { await navigator.share({ files: set() }); okd(); if (!extra.length || canAll()) return close(); return; } } catch (e) { if (e && e.name === "AbortError") return; dlog("分享失敗", String(e && e.name || e)); }
         dl(); okd(); close(); }); rest(); };
     /* 存檔的選單：這一桿／（比較中）左右並排／全部合成一段 */
-    /* 存檔（使用者 2026-12-13 22:04–22:08、2026-12-18）：這一桿／全部 N 桿／原始影片，最下面隔開一顆紅字「刪除這段影片」，一律剪接、原畫質，不用等背景分析；有骨架的影片暫停（exportClips 留給第二階段） */
+    /* 存檔（使用者 2026-12-13 22:04–22:08、2026-12-18）：這一桿／全部 N 桿／原始檔案，最下面隔開一顆紅字「刪除這段影片」，一律剪接、原畫質，不用等背景分析；有骨架的影片暫停（exportClips 留給第二階段） */
     /* 畫好軌跡、骨架、資訊列的影片：還沒算的軌跡先算完，再整段重播錄下來（重新壓縮，照原速） */
     const saveDrawn = async (V, list, ok) => { /* 聲音一定要在按下去的那一下就打開（iPhone：先算完軌跡才開聲音，已經離開那一次點按，聲音環境開不起來，存出來沒有聲音；使用者 2026-12-17「全部」存檔沒聲音，issue #341） */ audioFresh(); if (ST.tjOn) { for (const it of list) { if (dead) return; if (!(it.s.tj && it.s.tj.done) && it.s.keys) { flash(`算軌跡中（${list.indexOf(it) + 1}／${list.length}）…`, 120000); try { await TRAJ.ensure(V, it.s, () => {}); } catch (e) { dlog("軌跡出錯", String(e && e.message || e).slice(0, 200)); } } it.s.ball = it.s.tjBall || null; } flash(""); try { TRAJ.sib(ST.items.filter(x => x.v === V && !x.whole && x.s).map(x => x.s)); } catch (e) {} } dlog("存有畫線的影片", { n: list.length, tj: !!ST.tjOn, skel: !!ST.skel, ball: list.filter(it => it.s.ball).length }); return exportClips(list.map(it => ST.items.indexOf(it)), false, { fresh: true, ok }); };
-    /* 「檔案」（使用者 2026-12-24）：和暫存區長按同一張卡片：圖磚「有軌跡｜只有揮桿」、左上膠卷是原始影片、右上刪除；上面一條「全部 N 桿｜第 N 桿」。不是影片庫打開的（測試工具選檔）沒有刪除，直接問存哪一種。
-       存全部、存原始影片的那一段標「已存」（過 libDays 天自動清），只存一桿不標 */
+    /* 「檔案」（使用者 2026-12-24）：和暫存區長按同一張卡片：「有軌跡」「只有揮桿」「原始檔案」一種一列、右上刪除；上面一條「存哪幾桿　全部 N 桿｜第 N 桿」（原始檔案一律整段）。不是影片庫打開的（測試工具選檔）沒有刪除，直接問存哪一種。
+       存全部、存原始檔案的那一段標「已存」（過 libDays 天自動清），只存一桿不標 */
     const fileSave = (m, del) => { const V = A().v, its = ST.items.filter(x => !x.whole && x.v === V), one = A().whole ? null : A(), n = its.length, lid = ST.libCur, ok = lid != null ? () => { LIB.patch(lid, { saved: Date.now() }); if (ST.libM && ST.libM.id === lid) ST.libM.saved = Date.now(); ST.libNb = null; dlog("影片庫", { saved: 1 }); } : null, O = [];
       if (ST.stb && one) { O.push(["這一桿", () => saveStrobe(V, [one], build)]); if (n > 1) O.push([`全部 ${n} 桿`, () => saveStrobe(V, its, build)]); return saveCard(root, "存頻閃影片", O, { del }); }
-      if (n) O.push(["有軌跡", () => { ST.tjOn = true; saveDrawn(V, its, ok); }, "tj"], ["只有揮桿", () => saveCut(V, its, false, build, ok), "cut"]); /* 「全部 N 桿｜第 N 桿」（原本「只存第 N 桿」那一顆）：兩張圖磚照選的那一段存 */ const O1 = one && n > 1 ? { all: `全部 ${n} 桿`, one: `第 ${shotNo(one)} 桿`, opts: [["有軌跡", () => { ST.tjOn = true; saveDrawn(V, [one]); }, "tj"], ["只有揮桿", () => saveCut(V, [one], false, build), "cut"]] } : null;
-      O.push(["原始影片", () => saveCut(V, [], true, build, ok), "raw"]); saveCard(root, m ? ST.cardTitle([Object.assign({}, m, { n })]) : "存檔" + cardN(n), O, { pics: m ? [m] : null, del, one: O1 }); };
+      if (n) O.push(["有軌跡", () => { ST.tjOn = true; saveDrawn(V, its, ok); }, "tj"], ["只有揮桿", () => saveCut(V, its, false, build, ok), "cut"]); /* 「全部 N 桿｜第 N 桿」（原本「只存第 N 桿」那一顆）：前兩種照選的那一段存 */ const O1 = one && n > 1 ? { all: `全部 ${n} 桿`, one: `第 ${shotNo(one)} 桿`, opts: [["有軌跡", () => { ST.tjOn = true; saveDrawn(V, [one]); }, "tj"], ["只有揮桿", () => saveCut(V, [one], false, build), "cut"]] } : null;
+      O.push(["原始檔案", () => saveCut(V, [], true, build, ok), "raw"]); saveCard(root, m ? ST.cardTitle([Object.assign({}, m, { n })]) : "存檔" + cardN(n), O, { pics: m ? [m] : null, del, one: O1 }); };
     bSave.addEventListener("click", async () => { pause(); const cid = ST.libCur, m = cid != null && ST.cmp < 0 && !ST.picking ? (await Promise.race([LIB.meta(cid), sleep(500)])) || (ST.libM && ST.libM.id === cid ? ST.libM : null) : null; if (dead) return; if (!m) return fileSave();
       fileSave(m, delSeg); });
 

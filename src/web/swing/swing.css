@@ -711,7 +711,7 @@
 .sw-lmodal .sw-lnp span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.sw-lmodal .sw-lnp svg{width:18px;height:18px;stroke-width:2}
 /* 從桿弟錄的（fromcad.js）：哪一洞寫在備註上面；剛錄完就按返回，等存好 */
 .sw-lcard .sw-ltx .sw-lloc{color:#fff}.sw-qcw{position:fixed;inset:0;z-index:90;display:flex;align-items:center;justify-content:center;background:#0c0c0b;color:#fff;font-size:18px;font-weight:700}
-/* ==== 改版方案一（使用者 2026-12-26，docs/2026-12/2026-12-26_改版方案一.md）：主畫面大圖卡（vh-）、每一頁同一顆返回、存檔卡片圖磚（vs-）、字放大（主要 20 以上、最小 16，縮圖上的疊字 14） ==== */
+/* ==== 改版方案一（使用者 2026-12-26，docs/2026-12/2026-12-26_改版方案一.md）：主畫面大圖卡（vh-）、每一頁同一顆返回、存檔卡片（vs-）、字放大（主要 20 以上、最小 16，縮圖上的疊字 14） ==== */
 /* 主畫面：錄影大圖卡 */
 .sw-empty{padding:0 0 12px;min-height:0}
 .sw-start{gap:12px}
@@ -797,29 +797,37 @@
 .sw-lmodal .sw-lnp{height:44px;margin:0;font-size:17px;border-color:var(--axis);color:var(--ink2)}
 .sw-lmodal.sw-lnote b{font-size:20px}.sw-lnote b i{font-size:17px}.sw-lnote .sw-lnin{font-size:18px}
 .sw-lmodal.sw-lnote .sw-lnc button{font-size:18px}.sw-lmodal.sw-lnote .sw-lnw button{font-size:17px;height:44px}
-/* 存檔卡片：膠卷｜標題｜垃圾桶，兩張圖磚 */
+/* 存檔卡片（使用者 2026-12-27）：標題｜垃圾桶，「存哪幾桿」的分段切換，三種存檔一種一列。綠色只給「存檔」；圖和鍵分開（圖多半是草地，綠的） */
 .sw-lmodal.sw-lsvq{padding:16px}
-.sw-lmodal.sw-lsvq>div{max-width:345px;padding:14px 16px 6px;gap:12px}
-.vs-hd{display:grid;grid-template-columns:48px 1fr 60px;align-items:center;min-height:60px}
-.sw-lmodal.sw-lsvq .vs-hd b{grid-column:2;grid-row:1;margin:0;font-size:20px;line-height:1.3}
-.sw-lmodal .vs-hd button.vs-raw{grid-column:1;grid-row:1;justify-self:start;width:48px;height:48px;padding:0;border:0;border-radius:50%;background:transparent;color:var(--muted)}
-.sw-lmodal .vs-hd .vs-raw svg{width:28px;height:28px;stroke-width:1.9}
+.sw-lmodal.sw-lsvq>div{max-width:361px;padding:10px 14px 4px;gap:12px}
+.vs-hd{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(60px,1fr);column-gap:8px;align-items:center;min-height:60px}
+.sw-lmodal.sw-lsvq .vs-hd b{grid-column:2;grid-row:1;margin:0;font-size:21px;line-height:1.3}
 .sw-lmodal .vs-hd button.sw-ldx.delx.ic{position:static;grid-column:3;grid-row:1;justify-self:end;width:60px;height:60px;min-width:60px}
-.sw-lmodal.sw-lsvq .vs-hd+small{margin:-8px 0 0}
-.vs-seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;border:1px solid var(--axis);border-radius:var(--r)}
-.sw-lmodal .vs-seg button{height:44px;padding:0 4px;border:0;border-radius:var(--r-in);background:transparent;color:var(--ink2);font-size:18px;font-weight:700;white-space:nowrap}
-.sw-lmodal .vs-seg button.on{background:var(--sel-bg);color:var(--sel-ink);font-weight:800}
-.vs-tiles{display:flex;justify-content:center;gap:12px}
-.sw-lmodal button.vs-tile{flex:1 1 0;min-width:0;max-width:190px;height:auto;padding:0;gap:0;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;overflow:hidden;border:0;border-radius:var(--r-card);background:color-mix(in srgb,var(--ink) 9%,var(--surface));color:var(--ink)}
-.vs-pic{display:flex;gap:2px;position:relative;height:180px;overflow:hidden;background:#2a3039}
-.vs-pic img{flex:1 1 0;min-width:0;width:0;height:100%;object-fit:cover;object-position:50% 60%;display:block;-webkit-user-drag:none}
-.vs-pic.no{background:linear-gradient(155deg,#3b434e,#21262e)}
-.sw-lmodal .vs-tile .vs-pic svg{position:absolute;left:0;top:0;width:100%;height:100%;max-width:none;stroke:none;fill:none}
-.sw-lmodal .vs-tile .vs-pic svg.vs-fig{top:auto;bottom:10%;height:72%}
-.vs-cap{display:flex;align-items:center;justify-content:center;gap:7px;height:52px;margin:8px;border-radius:var(--r);background:var(--acc);color:#fff;font-size:19px;font-weight:800;white-space:nowrap} /* 圖和按鍵分開：圖多半是草地，綠的，鍵不能跟它黏在一起；兩張都是同樣的綠色按鍵（使用者 2026-12-26：「按鍵是綠色的、上面的圖示又是綠色的，不大曉得要按」） */
-.sw-lmodal .vs-cap svg{width:21px;height:21px;stroke-width:2.4}
-@media (max-width:370px){.sw-lmodal.sw-lsvq>div{padding:12px 12px 4px}.vs-cap{gap:5px;font-size:19px}.vs-tiles{gap:10px}}
-@media (max-height:620px){.vs-pic{height:150px}}
+.sw-lmodal.sw-lsvq .vs-hd+small{margin:-14px 0 0}
+.sw-lmodal.sw-lsvq .vs-hd~.sw-lnp{margin-top:-6px}
+.vs-seg{display:flex;align-items:center;gap:10px}.vs-seg>span{flex:none;font-size:16px;font-weight:700;color:var(--ink2)}
+.vs-seg>div{flex:1;min-width:0;display:grid;grid-template-columns:1fr 1fr;gap:2px;padding:3px;border-radius:var(--r);background:color-mix(in srgb,var(--ink) 10%,var(--surface))}
+.sw-lmodal .vs-seg button{height:42px;padding:0 2px;border:0;border-radius:var(--r-in);background:transparent;color:var(--ink2);font-size:18px;font-weight:700;white-space:nowrap}
+.sw-lmodal .vs-seg button.on{background:#fff;color:#0b0b0b;font-weight:800;box-shadow:0 1px 4px rgba(0,0,0,.24)}
+.vs-list{display:flex;flex-direction:column;gap:10px}
+.sw-lmodal button.vs-row{width:100%;height:88px;padding:0 10px 0 0;gap:0;display:flex;align-items:center;justify-content:flex-start;overflow:hidden;border:1px solid var(--border);border-radius:var(--r-card);background:color-mix(in srgb,var(--ink) 4%,var(--surface));color:var(--ink);text-align:left}
+.vs-pic{flex:none;align-self:stretch;width:104px;display:flex;position:relative;overflow:hidden;background:#1d2228}
+.vs-pic u{position:relative;flex:1 1 0;min-width:0;overflow:hidden;text-decoration:none}.vs-pic u.no{background:linear-gradient(155deg,#4a535f,#2a3039)}
+.vs-pic img{width:100%;height:100%;object-fit:cover;object-position:50% 46%;display:block;-webkit-user-drag:none}
+.sw-lmodal .vs-pic svg{position:absolute;left:0;top:0;width:100%;height:100%;max-width:none;stroke:none;fill:none}
+.sw-lmodal .vs-pic svg.vs-fig{top:auto;bottom:8%;height:78%}
+.vs-pic.tj{gap:2px}
+.vs-pic.cut{padding:14px 0}.vs-pic.cut em{flex:none;position:relative;width:68px;display:flex;gap:1px;box-sizing:border-box;border:solid #ecc75f;border-width:3px 10px;border-radius:6px;background:#ecc75f}
+.vs-pic.cut em::before,.vs-pic.cut em::after{content:"";position:absolute;top:50%;left:-6px;width:2px;height:16px;margin-top:-8px;border-radius:1px;background:#4a3c10}.vs-pic.cut em::after{left:auto;right:-6px}
+.vs-pic.cut s{flex:1;min-width:0;display:flex;overflow:hidden;opacity:.34;text-decoration:none}
+.vs-pic.raw{gap:3px;padding:14px 0}.vs-pic.raw::before,.vs-pic.raw::after{content:"";position:absolute;left:0;right:0;top:5px;height:5px;background:repeating-linear-gradient(90deg,transparent 0 3px,#dfe3e8 3px 10px,transparent 10px 13px)}.vs-pic.raw::after{top:auto;bottom:5px}
+.vs-nm{flex:1;min-width:0;padding:0 6px 0 12px;display:flex;flex-direction:column;gap:2px}
+.sw-lmodal.sw-lsvq .vs-nm b{margin:0;font-size:21px;line-height:1.25;white-space:nowrap}.sw-lmodal.sw-lsvq .vs-nm small{margin:0;font-size:16px;font-weight:600;line-height:1.25;color:var(--ink2);white-space:nowrap}
+.vs-go{flex:none;display:flex;align-items:center;justify-content:center;gap:5px;height:50px;padding:0 12px 0 10px;border-radius:var(--r);background:var(--acc);color:#fff;font-size:18px;font-weight:800;white-space:nowrap}
+.sw-lmodal .vs-go svg{width:20px;height:20px;stroke-width:2.4}
+:root[data-theme=dark] .sw-lmodal .vs-seg button.on{background:#5a5a57;color:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme]) .sw-lmodal .vs-seg button.on{background:#5a5a57;color:#fff}}
+@media (max-width:370px){.sw-lmodal.sw-lsvq>div{padding:8px 12px 4px}.vs-pic{width:92px}.vs-nm{padding-left:10px}.vs-seg{gap:8px}}
 /* 清單那一排：還在背後找揮桿 */
 .sw-row .sw-lfind{flex:0 0 auto;padding:0 8px;font-size:16px;color:var(--muted);white-space:nowrap}
 @media (max-width:640px) and (max-height:700px){.sw-tbar.sw-rnav button.bksq,.sw-lbar button.bksq,.sw-camov .sw-cbot button.bksq.sw-cxl,.sw-dbar button.bksq{width:70px;height:70px;border-radius:18px;gap:0}}

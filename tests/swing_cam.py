@@ -43,12 +43,12 @@ async def main():
         if WANT is not None:
             v = await pg.evaluate("()=>window.__swing.vids.map(v=>({name:v.name,dur:v.dur}))"); check(f"從影片庫點進去走同一套流程，找到 {WANT} 桿", n == WANT and v and v[0]["name"].startswith("swing_") and v[0]["dur"] > 3, (n, v))
         else:
-            # 一桿都找不到也進回看、整段當一桿，存檔選「原始影片」（使用者 2026-12-13 22:08、2026-12-18）
+            # 一桿都找不到也進回看、整段當一桿，存檔選「原始檔案」（使用者 2026-12-13 22:08、2026-12-18）
             wh = await pg.evaluate("()=>({items:window.__swing.items.map(x=>!!x.whole),note:window.__swing.vids[0]&&window.__swing.vids[0].note||''})"); check("假畫面裡沒有人：照樣進回看、整段當一桿，寫出原因", wh["items"] == [True] and "找不到" in wh["note"], wh)
             ly = await pg.evaluate("()=>{const a=document.querySelector('.sw-acts').getBoundingClientRect(),n=document.querySelector('.sw-onv');return {bottom:Math.round(a.bottom),h:innerHeight,onv:!!n}}"); check("整段：影片上不疊說明（2026-12-20），開關都在畫面裡（使用者 2026-12-14 01:46：被擠到畫面外）", not ly["onv"] and ly["bottom"] <= ly["h"], ly)
             dis = await pg.evaluate("()=>[...document.querySelectorAll('.sw-acts button')].filter(b=>b.disabled).map(b=>b.textContent)"); check("畫面裡沒有人：「骨架」「分析」灰掉（使用者 2026-12-14 01:58）", "骨架" in dis and "分析" in dis, dis)
-            await pg.locator(".sw-rsave").click(); await pg.wait_for_timeout(300); mb = await pg.evaluate("()=>[...document.querySelectorAll('.sw-lmodal button')].map(b=>b.textContent||b.getAttribute('aria-label'))"); check("整段的存檔只有「原始影片」一張圖磚（右上刪除、下面取消）", mb == ["刪除", "原始影片", "取消"], mb); await pg.screenshot(path=O + "raw.png")
-            async with pg.expect_download(timeout=8000) as dl: await pg.locator(".sw-lsvq .vs-raw, .sw-lsvq [data-k=raw]").click()
+            await pg.locator(".sw-rsave").click(); await pg.wait_for_timeout(300); mb = await pg.evaluate("()=>[...document.querySelectorAll('.sw-lmodal button')].map(b=>b.textContent||b.getAttribute('aria-label'))"); check("整段的存檔只有「原始檔案」一列（右上刪除、下面取消）", mb == ["刪除", "原始檔案存檔", "取消"], mb); await pg.screenshot(path=O + "raw.png")
+            async with pg.expect_download(timeout=8000) as dl: await pg.locator(".sw-lsvq [data-k=raw]").click()
             d = await dl.value; lc = await pg.evaluate("()=>window.__swing.lastCut"); check("存下來的是整段原始錄影（剪接、第一格在 0 秒）", "原始" in d.suggested_filename and lc and lc.get("info") and lc["info"]["raw"], (d.suggested_filename, lc and lc.get("why")))
             await pg.locator(".sw-ov button", has_text="關閉").click(); await pg.wait_for_timeout(300)
             df = await pg.evaluate("()=>{localStorage.setItem('mi-swing-debug','1');const f=window.__swing.dbgFiles().map(x=>x.name);localStorage.removeItem('mi-swing-debug');return f}"); check("存檔不帶除錯紀錄的檔案（用「複製除錯紀錄」，使用者 2026-12-14 02:00）", len(df) == 0, df)
