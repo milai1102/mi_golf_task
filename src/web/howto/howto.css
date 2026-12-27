@@ -22,7 +22,7 @@
 .ht-more ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:9px}
 .ht-more li{position:relative;padding-left:20px;font-size:20px;font-weight:600;line-height:1.45;color:var(--ink)}.ht-more li::before{content:"";position:absolute;left:4px;top:.55em;width:7px;height:7px;border-radius:50%;background:var(--acc)}
 .ht-more .ht-tip{margin-top:12px;font-size:17px;color:var(--ink2)}
-.vids .ht-pic{flex:none;width:46px;height:46px;border-radius:var(--r-in);overflow:hidden;background:#10301e}.vids .ht-pic img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 12%}
+.vids .ht-pic{flex:none;width:46px;height:46px;border-radius:var(--r-in);overflow:hidden;background:#10301e}.vids .ht-pic img{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 48%}
 .vids .ht-row b{font-weight:700}.vids .ht-go{flex:none;width:30px;color:var(--acc-txt)}
 .ht-play{position:fixed;inset:0;z-index:200;display:flex;flex-direction:column;background:#000;padding-top:env(safe-area-inset-top,0px)}.ht-play video{flex:1;min-height:0;width:100%;object-fit:contain;background:#000}
 .ht-pbar{flex:none;display:flex;justify-content:flex-end;padding:0 max(14px,env(safe-area-inset-right)) env(safe-area-inset-bottom,0px)}.ht-pbar button{height:60px;padding:0 10px;border:0;background:none;color:#fff;font:inherit;font-size:20px;font-weight:700;cursor:pointer;touch-action:manipulation}

@@ -143,6 +143,7 @@
 | 姿勢辨識程式庫和模型（`reports/vendor/mediapipe/`） | Apache-2.0，見該資料夾的 [LICENSE](reports/vendor/mediapipe/LICENSE) |
 | 樹的小圖（`reports/vendor/trees/tree_cc0.png`） | CC0 1.0，見該資料夾的 [LICENSE.md](reports/vendor/trees/LICENSE.md) |
 | 台灣縣市界（`data/geo/ne_tw_admin1.geojson`） | Natural Earth，公有領域 |
+| 介紹影片的配樂（`reports/demo/guide.mp4`、`promo.mp4`） | Kevin MacLeod，[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)，片尾有標示 |
 | 作者的照片和揮桿影片（`reports/about/`、`reports/demo/`） | 保留權利；架自己的網站時請換成你自己的 |
 
 ## 圖資來源

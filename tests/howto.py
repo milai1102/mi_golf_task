@@ -18,7 +18,7 @@ try:
             pg = ctx.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
             pg.goto(base + "howto.html"); pg.wait_for_timeout(800)
             ok(pg.evaluate("()=>document.documentElement.scrollWidth<=innerWidth"), name + " 沒有左右捲")
-            hd = pg.evaluate("()=>[...document.querySelectorAll('.ht-h')].map(e=>e.textContent)"); ok(hd == ["一場球，這樣用", "常見問題", "其他影片"], name + " 三段 " + str(hd))
+            hd = pg.evaluate("()=>[...document.querySelectorAll('.ht-h')].map(e=>e.textContent)"); ok(hd == ["一場球，這樣用", "常見問題", "介紹影片"], name + " 三段 " + str(hd))
             tg = pg.evaluate("()=>[...document.querySelectorAll('.steps .ht-row small')].map(e=>e.textContent)"); ok(tg == ["第一次", "出發前", "上場", "錄揮桿", "打完後"], name + " 五步 " + str(tg))
             ok(pg.evaluate("()=>[...document.querySelectorAll('.ht button:not(.ht-hero)')].every(b=>b.getBoundingClientRect().height>=44&&b.scrollWidth<=b.clientWidth+1)"), name + " 每一列 44 px 以上、字放得下")
             ok(pg.evaluate("()=>[...document.querySelectorAll('.ht svg')].every(b=>b.getBoundingClientRect().width<=30)"), name + " 圖示沒有撐大")
@@ -36,9 +36,9 @@ try:
             bb = pg.locator(".bksq").bounding_box(); ok(bb and bb["height"] >= 80 and bb["y"] + bb["height"] <= h, name + " 返回鍵在右下角")
             pg.evaluate("()=>scrollTo(0,1e6)"); pg.wait_for_timeout(200); lv = pg.locator(".vids .ht-row").last.bounding_box(); ok(lv["y"] + lv["height"] <= bb["y"], name + " 捲到底，返回鍵不蓋到最後一支影片")
             ss = []
-            for i, q in enumerate([".ht-hero", ".vids .ht-row >> nth=0", ".vids .ht-row >> nth=1", ".vids .ht-row >> nth=2"]):
+            for i, q in enumerate([".ht-hero", ".vids .ht-row >> nth=0"]):
                 pg.locator(q).click(); pg.wait_for_timeout(400); vb = pg.locator(".ht-play video").bounding_box(); ss.append(pg.evaluate("()=>document.querySelector('.ht-play video').src.split('/').pop()") if vb["width"] == w and vb["height"] <= h - 60 else str(vb)); pg.click(".ht-pbar button"); pg.wait_for_timeout(150)
-            ok(ss == ["guide_1.mp4", "guide_2.mp4", "promo_1.mp4", "promo_2.mp4"] and pg.locator(".ht-play").count() == 0, name + " 點哪一支就滿版播哪一支 " + str(ss))
+            ok(ss == ["guide.mp4", "promo.mp4"] and pg.locator(".ht-play").count() == 0, name + " 點哪一支就滿版播哪一支 " + str(ss))
             pg.goto("about:blank"); pg.goto(base + "howto.html#swing"); pg.wait_for_timeout(700); ok(pg.locator(".steps .ht-it").nth(3).get_attribute("class").endswith("on"), name + " #swing 直接展開那一步")
             pg.click(".bksq"); pg.wait_for_timeout(800)
             ok(pg.url.endswith("about.html"), name + " 返回到設定頁")
