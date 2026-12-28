@@ -17,7 +17,7 @@ python3 tests/tabs.py light 393                            # 跑單一個測試
 - 每個測試印出它檢查的狀態；最後一行是「全部通過」、`errs: []` 或沒有 BAD／XX 才算過。截圖要打開來看。
 - 大多數測試都收 `[light|dark] [寬度]`。伺服器的埠用環境變數指定，名字看檔頭：桿弟多半是 `CAD_BASE=http://127.0.0.1:埠` 或 `CAD_URL=…/reports/caddie.html`，影片是 `SWING_PORT=埠`，其他各有一個（下面表裡有寫的照寫）。
 - 影片的測試：`.y4m` 是假相機用的（`ffmpeg -i 原檔.mp4 -pix_fmt yuv420p -r 30 x.y4m`）；iPhone 錄的 H.264 要用 Chrome。測試影片在 `data/swing/`，不進版控；檔頭寫「用網站的範例影片」的不用另外準備。
-- 自動測試時有幾樣東西預設不作用，要真的走就設旗標：電腦轉到介紹頁 `localStorage.__pc = "1"`、小台手機等比縮小 `__fit = "1"`、第一次開相機的說明 `__setup = "1"`；不要桿弟的三張圖卡、直接照定位進地圖 `__cad_noask`；不要打開就問「新增擊球點」 `window.__nooq`。
+- 自動測試時有幾樣東西預設不作用，要真的走就設旗標：電腦轉到介紹頁 `localStorage.__pc = "1"`、小台手機等比縮小 `__fit = "1"`、第一次開相機的說明 `__setup = "1"`；不要桿弟的三張圖卡、直接照定位進地圖 `__cad_noask`。
 
 `cadlib.py` 是共用的小工具，不是測試：`club(pg, "H")` 按「＋」再選球桿；`mode()` 讀現在是上場／規劃／補登／過去；`plan()`、`live()`、`pick()`、`edit()`、`at_home()` 換模式、選球場、按「修改」、看是不是在三張圖卡。公開網站沒有作者的球桿樣本，要測「依紀錄」用 `author_model(D)`（從資料庫算回模型）和 `author(ctx)`（每一頁都用作者的資料當範例）。
 
@@ -35,7 +35,8 @@ python3 tests/tabs.py light 393                            # 跑單一個測試
 | 有新版自己問 | `CAD_BASE=… newver.py` |
 | 切頁籤預先抓、量速度 | `PF_URL=… prefetch.py`；`TS_PORT=埠 tabspeed.py cold\|warm 4 4g` |
 | 電腦只有一頁介紹（QR 讀得回網址、手機和平板不受影響） | `CAD_BASE=… pcpage.py`（要 OpenCV） |
-| 上場中打開 App 問「新增擊球點｜取消」 | `CAD_BASE=… openshot.py`：每一頁、App 重開、三張圖卡、下一洞、後九還沒選、果嶺上多按的對到推桿、沒按就不記 |
+| 打球中打開 App 直接到桿弟 | `CAD_BASE=… golive.py`：每一頁、App 重開、三張圖卡、自己切走不拉回來、錄影和存檔中不換、打完和刪掉就不換 |
+| 事後補一洞：先輸入成績再拉球、在圖上一點一點點 | `CAD_BASE=… tapfill.py`：「補登」和「在家按上場」各走一遍，照順序、跳著點、點了又取消、只點一半 |
 | 網站的建置 | `build_same.py`（約 5 秒）：有、沒有私人檔各建一次逐字比，`reports/` 有沒有重建，讀到私人檔會失敗（`RAW_GPS=真的 data/raw/gps` 多比一次） |
 
 ## 成績、設定、資料

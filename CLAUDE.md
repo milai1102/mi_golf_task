@@ -22,7 +22,7 @@
 |---|---|
 | `src/` | 正式程式：資料流程（`update.py` 一次跑完）、資料庫、合併、匯入、開源用的設定與檢查 |
 | `src/report/` | 產生網站的 Python 模組：`common` 共用 → `stats` 統計圖 → `rounds` 場次與座標 → `caddie` 桿弟引擎 → `plan` 訓練計劃 → `roundlist` 場次頁 → `pages` 每頁放什麼；`about`、`howto`（使用說明的文字）是「設定」頁和「使用說明」。入口是 `src/build_report.py` |
-| `src/web/` | 網頁樣板的片段（HTML、CSS、各頁的繪圖程式），照 `ORDER` 的順序接成一頁；`shell.css`＋`boot.js`（手機的骨架：最下面的頁籤、有新版自己問 `MIUPD`）；`results.css`、`roundmap/card.js`（`RCARD`：成績頁的大卡和清單）、`first/first.js`（一場都沒有時的三張圖卡）；`bagcore.js`（`MYBAG`：我的球袋的資料，桿弟、統計頁、`bag/bag.js` 的「我的球袋」頁共用）；`openshot.js`（上場中打開 App 問「新增擊球點」，每一頁都帶）；`gps_pre.js` 不在 `ORDER` 裡，`build_report.py` 把它插進 `<head>` 的 `__GPSPRE__`（全站預先定位、重開 App 回到上次那一頁） |
+| `src/web/` | 網頁樣板的片段（HTML、CSS、各頁的繪圖程式），照 `ORDER` 的順序接成一頁；`shell.css`＋`boot.js`（手機的骨架：最下面的頁籤、有新版自己問 `MIUPD`）；`results.css`、`roundmap/card.js`（`RCARD`：成績頁的大卡和清單）、`first/first.js`（一場都沒有時的三張圖卡）；`bagcore.js`（`MYBAG`：我的球袋的資料，桿弟、統計頁、`bag/bag.js` 的「我的球袋」頁共用）；`golive.js`（打球中打開 App 直接到桿弟，每一頁都帶）；`gps_pre.js` 不在 `ORDER` 裡，`build_report.py` 把它插進 `<head>` 的 `__GPSPRE__`（全站預先定位、重開 App 回到上次那一頁） |
 | `src/web/swing/` | 影片頁專用的片段，**只有 `swing.html` 會帶**；每個檔做什麼在 `docs/guide/rules_swing.md` 最後一節。這些是接起來才完整的片段，不是獨立的模組；新的大功能開新檔 |
 | `src/course_model/` | 球場資料的正式流程：`src/course_model` → `data/course_model/<簡稱>.txt` → 桿弟（格式與授權在 `docs/guide/course_model.md`）；`caddie_dump.js` 把球場檔轉成桿弟的格式，匯入和測試共用 |
 | `src/browser/` | 在瀏覽器裡執行的 Garmin 抓資料程式 |
@@ -111,7 +111,7 @@ python3 src/check_setup.py     # 檢查還缺什麼（開源用）
 
 **動手之前先讀 `docs/guide/rules_caddie.md`**（完整的現行規則、檔案、測試）。這裡只放一定要記得的：
 
-- **不干擾打球是最高原則。** 球場上只有兩下：打開 App、點「新增擊球點」（上場中每次打開都問，`src/web/openshot.js`）。球桿、球位、罰桿、漏記的都留到記成績或回家再改；會讓球場上多一步的功能不加。
+- **不干擾打球是最高原則。** 打球中打開 App 直接到桿弟的地圖（`src/web/golive.js`），不問、不記；要記一桿自己按「＋」，球桿、球位、罰桿、漏記的可以回家再改；會讓球場上多一步的功能不加。
 - **沒按就不記**，不做任何自動記桿；不自動換洞，也不自動從規劃切成上場。
 - **記錄不能影響打球。** 唯一一定要正確的是「幾 ON 幾推」。任何修改都不能卡住畫面、鎖住一洞；打哪一區、換洞的程式出錯，也不能擋到記桿和記成績。
 - **上場絕對不估位置**：一律用 GPS，定位慢就先記、位置之後填；GPS 的原值任何自動功能都不能動。只有補登才估。
@@ -129,7 +129,7 @@ python3 src/check_setup.py     # 檢查還缺什麼（開源用）
 | 選桿、路線、落點、穩定度 | `docs/guide/ai_caddie.md`（改了行為，那一份要跟著改） |
 | 球場檔、球洞圖 | `docs/guide/course_model.md`；改完用 `scripts/caddie_sheet.py` 逐張看 |
 | 記桿、定位、打哪裡、建議框、記成績 | `rules_caddie.md` 對應的那一節和它列的測試 |
-| 打開就問、iPhone 動作按鈕 | `rules_caddie.md` 第 4 節、`docs/guide/按鍵記點捷徑.md` |
+| 打開直接到桿弟、iPhone 動作按鈕 | `rules_caddie.md` 第 4 節、`docs/guide/按鍵記點捷徑.md` |
 
 新加一顆鍵要放進 `keyBoxes()`（取景才會避開）；會問的用 `ASK()`，刪除用 `DELB()`；改了照 `tests/README.md` 跑。
 

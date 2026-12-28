@@ -30,7 +30,7 @@
 | `src/report/roundlist.py` | 場次頁的資料（卡片怎麼畫在 `src/web/roundmap/card.js`） |
 | `src/report/caddie.py` | 桿弟的攻略引擎 |
 | `src/build_report.py` | 產生哪幾頁、頁籤的名稱與順序（`pages`、`tabs`）；「成績」頁籤裡的三頁切換（`RES`） |
-| `src/web/` | 網頁樣板，照 `ORDER` 的順序接成一頁：`style.css` 顏色與版面、`results.css` 成績頁、`shell.css` 最下面的頁籤；`core.js` 共用的工具、`ask.js` 對話框、`boot.js` 頁面啟動和新版檢查；`local*.js` 在瀏覽器裡算成績；`roundlist.js` 和 `roundmap/` 場次、`charts.js` 和 `boxh.js` 統計圖、`collect/` 球場收集、`first/` 還沒有成績時的三張圖卡；`caddie.js` 和 `caddie/` 桿弟、`openshot.js` 打開 App 問「新增擊球點」；`swing/` 影片；`about/` 設定、`bag/` 我的球袋、`howto/` 使用說明、`backup.js` 備份；`pc/` 電腦看到的介紹頁 |
+| `src/web/` | 網頁樣板，照 `ORDER` 的順序接成一頁：`style.css` 顏色與版面、`results.css` 成績頁、`shell.css` 最下面的頁籤；`core.js` 共用的工具、`ask.js` 對話框、`boot.js` 頁面啟動和新版檢查；`local*.js` 在瀏覽器裡算成績；`roundlist.js` 和 `roundmap/` 場次、`charts.js` 和 `boxh.js` 統計圖、`collect/` 球場收集、`first/` 還沒有成績時的三張圖卡；`caddie.js` 和 `caddie/` 桿弟、`golive.js` 打球中打開 App 直接到桿弟；`swing/` 影片；`about/` 設定、`bag/` 我的球袋、`howto/` 使用說明、`backup.js` 備份；`pc/` 電腦看到的介紹頁 |
 
 ## 常見的要求
 

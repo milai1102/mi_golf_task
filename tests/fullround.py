@@ -33,7 +33,7 @@ async def main():
         b = await p.chromium.launch(); s0 = SRC['holes'][ORDER[0]]['shots'][0]
         ctx = await b.new_context(viewport={"width": W, "height": 800}, device_scale_factor=2, color_scheme=SCH, timezone_id="Asia/Taipei", permissions=["geolocation"], geolocation={"latitude": s0['lat'], "longitude": s0['lon'], "accuracy": 5})
         pg = await ctx.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
-        await pg.goto("http://localhost:8765/reports/caddie.html"); await pg.wait_for_timeout(300)
+        await pg.goto(__import__("os").environ.get("CAD_URL", "http://localhost:8765/reports/caddie.html")); await pg.wait_for_timeout(300)
         await pg.evaluate("([ci,hi])=>{localStorage.clear();const d=new Date().toLocaleDateString('sv');localStorage.__cad_noask=1;localStorage.setItem('mi-caddie',JSON.stringify([ci,0,'楊梅',hi,d]));localStorage.setItem('mi-caddie-mode',JSON.stringify({day:d,mode:'live',d,man:true}))}", [CI, int(ORDER[0].split('_')[1]) - 1])
         await pg.reload(); await pg.wait_for_timeout(3500)
         geo = lambda q: ctx.set_geolocation({"latitude": q[0], "longitude": q[1], "accuracy": 5})

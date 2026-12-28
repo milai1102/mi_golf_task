@@ -13,7 +13,7 @@ const RTODAY = (() => {
   /* 開始（或回到）一場。原本那一場還沒記任何東西＝選錯球場，直接換掉 */
   const start = c => { const o = raw(); Object.keys(o.s).forEach(k => { if (k !== c && !Object.keys(holesOf(k)).length) delete o.s[k]; }); if (!o.s[c]) o.s[c] = { t: Date.now() }; o.c = c; save(o); };
   const at = (c, li, hole) => { const o = raw(), e = o.s[c]; if (e && o.c === c && e.li === li && e.h === hole) return; o.s[c] = Object.assign({ t: Date.now() }, e, { li, h: hole }); o.c = c; save(o); };
-  const remove = c => { try { if ((J("mi-live-q", null) || {}).c === c) localStorage.removeItem("mi-live-q"); } catch (e) {} const o = raw(); delete o.s[c]; if (o.c === c) o.c = Object.keys(o.s).sort((a, b) => o.s[b].t - o.s[a].t)[0] || null; save(o); };
+  const remove = c => { try { if ((J("mi-live", null) || {}).c === c) localStorage.removeItem("mi-live"); } catch (e) {} const o = raw(); delete o.s[c]; if (o.c === c) o.c = Object.keys(o.s).sort((a, b) => o.s[b].t - o.s[a].t)[0] || null; save(o); };
   const get = () => { const o = raw(), c = o.c || recorded()[0] || null; return c ? Object.assign({ c }, o.s[c] || {}) : null; };
   const scoreOf = c => { try { MYR.sync(); const cc = REPORT.cc, R = (J("mi-caddie-rounds", {}) || {})[todayS() + "|" + c], x = R && MYR.rowsOf(cc, R); return x ? { n: x.r[5], tot: x.r[6], over: x.r[8] } : null; } catch (e) { return null; } };
   const list = () => { const o = raw(), cs = [...new Set(Object.keys(o.s).concat(recorded()))]; return cs.map(c => ({ c, t: (o.s[c] || {}).t || 0, h: (o.s[c] || {}).h, n: Object.keys(holesOf(c)).length, now: c === o.c })).sort((a, b) => (b.now - a.now) || b.t - a.t); };

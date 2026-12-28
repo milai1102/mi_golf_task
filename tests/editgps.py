@@ -26,7 +26,7 @@ def check(name, cond, extra=""):
 def base():
     if os.environ.get("MI_PORT"): return f"http://localhost:{os.environ['MI_PORT']}/reports/caddie.html"
     s = socket.socket()
-    try: s.settimeout(0.3); s.connect(("127.0.0.1", 8765)); return "http://localhost:8765/reports/caddie.html"
+    try: s.settimeout(0.3); s.connect(("127.0.0.1", 8765)); return os.environ.get("CAD_URL", "http://localhost:8765/reports/caddie.html")
     except Exception: return "file://" + R0 + "reports/caddie.html"
     finally: s.close()
 async def main():

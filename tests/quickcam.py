@@ -64,7 +64,7 @@ async def ctx(b, w, h, th, pos, **k):
     c = await b.new_context(viewport={"width": w, "height": h}, device_scale_factor=2, has_touch=True, is_mobile=True, color_scheme=th, timezone_id="Asia/Taipei", **({"permissions": ["geolocation"] + k.pop("perm", []), "geolocation": {"latitude": pos[0], "longitude": pos[1], "accuracy": 5}} if pos else {"permissions": k.pop("perm", [])}), **k)
     await c.route("**/wmts*/**", lambda r: r.abort()); await c.route("**/PHOTO2/**", lambda r: r.abort()); return c
 async def openp(c, st, er, th="light", wait=2300):
-    await c.add_init_script("window.__nooq=1"); g = await c.new_page(); g.set_default_timeout(9000); g.on("pageerror", lambda e: er.append(str(e)[:300])); await g.goto(B + "about.html"); await g.evaluate("([o,t])=>{localStorage.clear();Object.keys(o).forEach(k=>localStorage.setItem(k,o[k]));localStorage['mi-theme-cad']=t}", [st, th]); await g.goto(B + "caddie.html"); await g.wait_for_selector(".cad-map>svg"); await g.wait_for_timeout(wait)
+    g = await c.new_page(); g.set_default_timeout(9000); g.on("pageerror", lambda e: er.append(str(e)[:300])); await g.goto(B + "about.html"); await g.evaluate("([o,t])=>{localStorage.clear();Object.keys(o).forEach(k=>localStorage.setItem(k,o[k]));localStorage['mi-theme-cad']=t}", [st, th]); await g.goto(B + "caddie.html"); await g.wait_for_selector(".cad-map>svg"); await g.wait_for_timeout(wait)
     if await g.locator(".ask-card button").count(): await g.locator(".ask-card button").first.click(); await g.wait_for_timeout(300)
     return g
 def where(X, p):
@@ -104,7 +104,7 @@ async def align(b):
     good = lambda z: all(z[k] for k in ("cam", "sc", "bk", "ns")) and max(z[k][0] for k in ("cam", "sc", "bk")) - min(z[k][0] for k in ("cam", "sc", "bk")) <= 1 and z["ns"][1] <= z["bk"][0] and z["map"][1] <= z["ns"][0]
     for w, h in ((360, 740), (375, 812), (393, 793), (430, 873)):
         for how in ("從圖卡進", "一打開馬上按", "球場檔慢到"):
-            c = await ctx(b, w, h, "light", T); await c.add_init_script("window.__nooq=1"); g = await c.new_page(); g.on("pageerror", lambda e: er.append(str(e)[:300]))
+            c = await ctx(b, w, h, "light", T); g = await c.new_page(); g.on("pageerror", lambda e: er.append(str(e)[:300]))
             if how == "球場檔慢到":
                 async def late(r): await asyncio.sleep(3.5); await r.continue_()
                 await c.route("**/course_model/**", late)
@@ -127,7 +127,7 @@ async def others(b):
     er = []; dn = (datetime.date.today() + datetime.timedelta(days=9)).isoformat()
     for w, h, th in ((320, 667, "light"), (360, 667, "dark"), (393, 852, "light")):
         for nm, hs, chip in (("規劃有日期", f"#plan={dn}|揚昇", True), ("規劃沒日期", "#plan=|南寶", False), ("補登", f"#open={(datetime.date.today() - datetime.timedelta(days=2)).isoformat()}|揚昇|||add", False), ("過去", "#open=2026-12-18|揚昇", False)):
-            c = await ctx(b, w, h, th, (25.03, 121.5)); await c.add_init_script("window.__nooq=1"); g = await c.new_page(); g.on("pageerror", lambda e: er.append(str(e)[:300])); await g.goto(B + "about.html")
+            c = await ctx(b, w, h, th, (25.03, 121.5)); g = await c.new_page(); g.on("pageerror", lambda e: er.append(str(e)[:300])); await g.goto(B + "about.html")
             await g.evaluate("async([t,c,d])=>{localStorage.clear();localStorage['mi-theme-cad']=t;if(c)localStorage['mi-caddie-sched']=JSON.stringify([{c:'揚昇',d,t:1}]);localStorage['mi-hist']=JSON.stringify(LOCAL.fromFile(await (await fetch('author_data.json')).json()))}", [th, chip, dn]); await g.goto(B + "caddie.html" + hs); await g.wait_for_selector(".cad-map>svg"); await g.wait_for_timeout(2300)
             if nm == "過去": await g.locator(".cad-nb.nx").click(); await g.wait_for_timeout(700); await g.locator(".cad-nb.nx").click(); await g.wait_for_timeout(700)
             z = await g.evaluate(SEE); k = await g.evaluate("()=>{const q=s=>{const e=document.querySelector('.cad-map>'+s);if(!e||e.hidden||!e.getClientRects().length)return null;const r=e.getBoundingClientRect(),m=document.querySelector('.cad-map').getBoundingClientRect();return [r.left-m.left,r.top-m.top,r.width,r.height].map(Math.round)};return [q('.cad-here'),q('.cad-ph'),q('.cad-cam'),q('.cad-sc')]}"); await g.screenshot(path=f"{O}{nm}_{w}{th}.png")
@@ -192,7 +192,7 @@ FL = "()=>{const M=document.querySelector('.cad-map>svg'),L=M.querySelector(':sc
 async def temp(b):
     er = []; R = json.load(open(R0 + "data/raw/caddie/2026-12-25_南寶.json", encoding="utf-8")); C = DATA[CI("南寶")]; day = (datetime.date.today() - datetime.timedelta(days=1)).isoformat()
     for src in ("桿弟記的", "匯入的歷史"):
-        c = await ctx(b, 393, 852, "light", (25.03, 121.5)); await c.add_init_script("window.__nooq=1"); g = await c.new_page(); g.on("pageerror", lambda e: er.append(str(e)[:300])); await g.goto(B + "about.html")
+        c = await ctx(b, 393, 852, "light", (25.03, 121.5)); g = await c.new_page(); g.on("pageerror", lambda e: er.append(str(e)[:300])); await g.goto(B + "about.html")
         if src == "桿弟記的": R2 = dict(R, date=day); await g.evaluate("([k,r])=>{localStorage.clear();localStorage['mi-caddie-rounds']=JSON.stringify({[k]:r})}", [day + "|南寶", R2]); d = day
         else: await g.evaluate("async()=>{localStorage.clear();localStorage['mi-hist']=JSON.stringify(LOCAL.fromFile(await (await fetch('author_data.json')).json()))}"); d = "2026-12-25"
         for h in (1, 2, 3):
@@ -209,7 +209,7 @@ async def past(b):
     er = []; R = json.load(open(R0 + "data/raw/caddie/2026-12-25_南寶.json", encoding="utf-8")); day = (datetime.date.today() - datetime.timedelta(days=1)).isoformat(); LB = "()=>[...document.querySelectorAll('.cad-foot .cad-card.big .rsc9 .tt')].map(e=>(e.querySelector('u').textContent+' '+e.querySelector('b').textContent).trim())"
     for w, th in ((360, "light"), (393, "dark")):
         for src in ("桿弟記的", "匯入的歷史", "匯入的歷史，沒有每一桿"):
-            c = await ctx(b, w, 760, th, (25.03, 121.5)); await c.add_init_script("window.__nooq=1"); g = await c.new_page(); g.on("pageerror", lambda e: er.append(str(e)[:300])); await g.goto(B + "about.html"); d = day if src == "桿弟記的" else "2026-12-25"
+            c = await ctx(b, w, 760, th, (25.03, 121.5)); g = await c.new_page(); g.on("pageerror", lambda e: er.append(str(e)[:300])); await g.goto(B + "about.html"); d = day if src == "桿弟記的" else "2026-12-25"
             if src == "桿弟記的": await g.evaluate("([k,r,t])=>{localStorage.clear();localStorage['mi-theme-cad']=t;localStorage['mi-caddie-rounds']=JSON.stringify({[k]:r})}", [day + "|南寶", dict(R, date=day), th])
             else: await g.evaluate("async([n,t])=>{localStorage.clear();localStorage['mi-theme-cad']=t;const H=LOCAL.fromFile(await (await fetch('author_data.json')).json());if(n)Object.values(H.rounds).forEach(r=>{r.s=[];if(r.x)r.x.gps=null});localStorage['mi-hist']=JSON.stringify(H)}", ["沒有" in src, th])
             await g.goto("about:blank"); await g.goto(B + "index.html"); await g.wait_for_timeout(900); await g.locator(".rcard", has_text="南寶").first.click(); await g.wait_for_timeout(500); order = await g.evaluate("()=>[...document.querySelectorAll('.rcard.on .rz-f9 span')].map(e=>e.firstChild.textContent.trim())"); await g.locator(".rcard.on .rgo").click(); await g.wait_for_timeout(3000); z = await g.evaluate(LB)
@@ -223,7 +223,7 @@ async def past(b):
 async def swap(b):
     er = []; S = "()=>({pst:!!document.querySelector('.cad-pst'),tot:[...document.querySelectorAll('.cad-tot b')].map(e=>e.textContent),big:!!document.querySelector('.cad-card.big'),add:document.querySelector('.cad-pst .cad-add')?'下面':'地圖',map:document.querySelector('.cad-map').offsetHeight,sh:document.documentElement.scrollHeight-innerHeight,m:document.querySelector('.cad-mode').dataset.m})"
     for w, th in ((393, "dark"), (360, "light")):
-        c = await ctx(b, w, 793, th, (25.03, 121.5)); await c.add_init_script("window.__nooq=1"); g = await c.new_page(); g.on("pageerror", lambda e: er.append(str(e)[:300])); await g.goto(B + "about.html")
+        c = await ctx(b, w, 793, th, (25.03, 121.5)); g = await c.new_page(); g.on("pageerror", lambda e: er.append(str(e)[:300])); await g.goto(B + "about.html")
         await g.evaluate("async t=>{localStorage.clear();localStorage['mi-theme-cad']=t;localStorage['mi-caddie-sched']=JSON.stringify([{c:'長庚',d:null,t:1}]);localStorage['mi-hist']=JSON.stringify(LOCAL.fromFile(await (await fetch('author_data.json')).json()))}", th)
         base = {}
         for first in (False, True):
