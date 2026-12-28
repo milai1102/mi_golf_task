@@ -1,7 +1,7 @@
 """報表共用：路徑、個人設定、統計小工具、球桿用途。其他 report 模組都從這裡開始。"""
 
 import csv, datetime, glob, json, os, shutil, sqlite3, statistics, tempfile
-import math, sys
+import math, sys, re
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))   # src/
 import merge_shots   # 手錶與網站兩個來源的擊球合併
 
@@ -49,12 +49,18 @@ def pct(a, p):
     a = sorted(a); i = (len(a) - 1) * p; lo = int(i); hi = min(lo + 1, len(a) - 1)
     return a[lo] + (a[hi] - a[lo]) * (i - lo)
 
-ROLE_LABEL = {"full": "全揮桿", "chip": "切球桿", "recovery": "救球桿", "practice": "練習中"}   # 順序即圖上由左到右；練習中放最右
+TYPE_LABEL = {"wood": "木桿", "hybrid": "鐵木桿", "iron": "鐵桿", "wedge": "挖起桿"}   # 球桿的種類（使用者 2026-12-28：用一般的分法，不用自己的全揮桿、救球桿、練習中），順序即圖上的順序
+
+def club_type(name):
+    """桿名 → 種類（和 src/web/bagcore.js 的 typeOf 同一套）。看不出來的當挖起桿（P、A、S、幾度）。"""
+    if re.search(r"鐵木|hybrid", name, re.I): return "hybrid"
+    if re.search(r"木|wood|driver", name, re.I): return "wood"
+    return "iron" if re.search(r"鐵|iron", name, re.I) else "wedge"
 
 def club_roles():
-    """data/club_roles.csv：使用者指定每支桿的用途（full / chip / recovery）。沒列到的當 full。"""
+    """data/club_roles.csv：哪幾支是切球用的（chip），其他是 full。以前的 recovery、practice 讀成 full（2026-12-28）。"""
     path = os.path.join(ROOT, "data/club_roles.csv")
-    return {r["club"]: r["role"] for r in csv.DictReader(open(path, encoding="utf-8-sig"))} if os.path.exists(path) else {}
+    return {r["club"]: "chip" if r["role"] == "chip" else "full" for r in csv.DictReader(open(path, encoding="utf-8-sig"))} if os.path.exists(path) else {}
 
 def kde_mode(a):
     """眾數：用高斯核密度估計找出分布的最高點（最常打出的距離），比 10 碼一格的直方圖精細。"""

@@ -11,7 +11,7 @@ DRAW.boxH = (sec, host) => {
   rows.forEach(r => {
     const c = r.c;
     if (r.g) { T(4, r.y + 19, r.g, { "font-size": 17, "font-weight": 700, fill: "var(--ink)" }); el("line", { x1: 4, x2: W - 4, y1: r.y + 27, y2: r.y + 27, stroke: "var(--axis)", "stroke-width": 1 }, svg);
-      if (c.grouped) { const tx = T(W - 2, r.y + 19, c.success + "%", { "text-anchor": "end", "font-size": 16, "font-weight": 700, fill: "var(--ink)" }); arrow(tx, c.success10, c.success, true); } return; }
+      const gc = d.find(x => x.group === r.g && x.grouped); if (gc) { const c = gc /* 切球用的桿共用一個「切上果嶺」的比例，寫在這一種的標題右邊（挖起桿裡沒有拿來切球的 P 照樣有自己的成功率） */, tx = T(W - 2, r.y + 19, "切上果嶺 " + c.success + "%", { "text-anchor": "end", "font-size": 16, "font-weight": 700, fill: "var(--ink)" }); arrow(tx, c.success10, c.success, true); } return; }
     const g = el("g", {}, svg), cy = r.y + RH / 2 - 2, bh = 10;
     const bins = {}; c.pts.forEach(v => { const k = Math.floor(v / BIN); bins[k] = (bins[k] || 0) + 1; });
     const peak = Math.max(...Object.values(bins));

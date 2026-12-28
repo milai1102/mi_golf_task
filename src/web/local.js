@@ -4,7 +4,7 @@
    改 Python 的定義就要一起改這裡。純計算，不碰畫面（畫面在 local_ui.js）。 */
 const LOCAL = (() => {
   const YD = 1.09361, MIN_N = 10, HK = "mi-hist";
-  const ROLE_LABEL = { full: "全揮桿", chip: "切球桿", recovery: "救球桿", practice: "練習中" }, ROLE_ORDER = Object.keys(ROLE_LABEL);
+  const TYPES = { wood: "木桿", hybrid: "鐵木桿", iron: "鐵桿", wedge: "挖起桿" }, TYPE_ORDER = Object.keys(TYPES), typeOf = n => /鐵木|hybrid/i.test(n) ? "hybrid" : /木|wood|driver/i.test(n) ? "wood" : /鐵|iron/i.test(n) ? "iron" : "wedge";
   const J = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k) || "null"); return v == null ? d : v; } catch (e) { return d; } };
   const CC = () => (typeof REPORT !== "undefined" && REPORT.cc) || null;
 
@@ -98,7 +98,7 @@ const LOCAL = (() => {
   /* ---- rounds.bad_shot ---- */
   const badShot = (C, shots, k, med, mode) => { const [c, d, , , hz, pin] = shots[k]; if (hz) return "pen";
     const chip = x => C.roles[x] === "chip" || x === C.SAND; if (chip(c)) return k + 1 < shots.length ? "chip" : 0;
-    if (d == null || !["full", "recovery"].includes(C.roles[c]) && c !== C.DRIVER) return 0;
+    if (d == null || C.roles[c] !== "full" && c !== C.DRIVER) return 0;
     const room = pin ? pin * YD : null; let m, kk; if (c === C.DRIVER) { m = med[c]; kk = C.MIS; } else { m = (mode || {})[c] || med[c]; kk = C.SUC; }
     if (!m) return 0; return d < kk * m && (room == null || d < kk * room) ? "mis" : 0; };
 
@@ -144,19 +144,19 @@ const LOCAL = (() => {
 
   /* ---- stats.section_club_distance ---- */
   const BAD_CLUB = new Set(["", "Putter", "已刪除球桿", "未知球桿"]);
-  const section_club_distance = D => { const C = cfg(), roles = C.roles, role = c => roles[c] || "full", recent = recentIds(D, 10), by = new Map(), byR = new Map();
+  const section_club_distance = D => { const C = cfg(), roles = C.roles, role = c => roles[c] === "chip" ? "chip" : "full", recent = recentIds(D, 10), by = new Map(), byR = new Map();
     const push = (m, k, v) => { if (!m.has(k)) m.set(k, []); m.get(k).push(v); };
-    D.S.forEach(s => { if (s.shot_type === "PUTT" || s.shot_type == null || s.distance_yd == null || s.club == null || BAD_CLUB.has(s.club)) return; const club = s.club, st = s.shot_type, ex = ["full", "practice"].includes(role(club)) && ["CHIP", "RECOVERY"].includes(st);
+    D.S.forEach(s => { if (s.shot_type === "PUTT" || s.shot_type == null || s.distance_yd == null || s.club == null || BAD_CLUB.has(s.club)) return; const club = s.club, st = s.shot_type, ex = role(club) !== "chip" && ["CHIP", "RECOVERY"].includes(st);
       if (recent.has(s.round_id) && !ex) push(byR, club, s.distance_yd); if (ex) return; push(by, club, s.distance_yd); });
     const data = [], skipped = [];
     by.forEach((a, club) => { if (a.length < MIN_N) { skipped.push(`${club}（${a.length} 桿）`); return; }
-      data.push({ club, role: role(club), group: ROLE_LABEL[role(club)], n: a.length, pts: a.slice().sort((x, y) => x - y), p5: pround(pct(a, .05)), p95: pround(pct(a, .95)), p10: pround(pct(a, .1)), q1: pround(pct(a, .25)), med: pround(pct(a, .5)),
+      data.push({ club, role: role(club), type: typeOf(club), group: TYPES[typeOf(club)], n: a.length, pts: a.slice().sort((x, y) => x - y), p5: pround(pct(a, .05)), p95: pround(pct(a, .95)), p10: pround(pct(a, .1)), q1: pround(pct(a, .25)), med: pround(pct(a, .5)),
         q3: pround(pct(a, .75)), p90: pround(pct(a, .9)), mean: pround(mean(a)), mode: kdeMode(a), min: Math.min(...a), max: Math.max(...a) }); });
-    data.sort((a, b) => ROLE_ORDER.indexOf(a.role) - ROLE_ORDER.indexOf(b.role) || b.med - a.med);
+    data.sort((a, b) => TYPE_ORDER.indexOf(a.type) - TYPE_ORDER.indexOf(b.type) || b.med - a.med);
     const total = sum([...by.values()].map(a => a.length)), totalR = sum([...byR.values()].map(a => a.length));
     data.forEach(d => { d.share = pround(100 * d.n / total); d.success = pround(100 * cnt(d.pts, v => v >= C.SUC * d.mode) / d.n); const rc = byR.get(d.club) || [];
       if (!totalR) throw new Error("division by zero"); d.share10 = pround(100 * rc.length / totalR); d.success10 = rc.length >= MIN_N ? pround(100 * cnt(rc, v => v >= C.SUC * d.mode) / rc.length) : null; });
-    let note = "切球桿的成功率是另一種定義：每一洞第一次在離旗桿 60 碼內切球，只切一次就上果嶺的比例，不分球桿，整組共用一個數字。近 10 場的兩列只算最近 10 場，箭頭代表和全部場次相比升或降 3 個百分點以上；近 10 場不到 10 桿的球桿不算成功率。使用率＝該桿佔全部擊球的比例。成功率＝該桿打到眾數的 90% 以上的比例。粗體數字是眾數（最常打出的距離，由核密度估計的最高點求得），細線旁的小字是中位數。平均會被打壞的球拉低，所以不標在圖上。色條每格 10 碼，顏色是球落在該距離的機率（以該桿最高的一格為紅）。色條只畫成功的範圍（眾數的 90% 以上，到第 95 百分位為止），彩色的點是成功的球，灰點是沒成功的球。每洞最後一筆被記錄的擊球，Garmin 不知道落點，會當成打到旗桿，所以那一桿的距離其實是「擊球點到旗桿」的距離。球桿用途依 data/club_roles.csv 分組：全揮桿的桿子排除切球與救球，切球桿與救球桿則全部計入，所以三組的距離不能互相比較。";
+    let note = "切球用的桿（「我的球袋」設的）成功率是另一種定義：每一洞第一次在離旗桿 60 碼內切球，只切一次就上果嶺的比例，不分球桿，共用一個數字（切上果嶺）。近 10 場的兩列只算最近 10 場，箭頭代表和全部場次相比升或降 3 個百分點以上；近 10 場不到 10 桿的球桿不算成功率。使用率＝該桿佔全部擊球的比例。成功率＝該桿打到眾數的 90% 以上的比例。粗體數字是眾數（最常打出的距離，由核密度估計的最高點求得），細線旁的小字是中位數。平均會被打壞的球拉低，所以不標在圖上。色條每格 10 碼，顏色是球落在該距離的機率（以該桿最高的一格為紅）。色條只畫成功的範圍（眾數的 90% 以上，到第 95 百分位為止），彩色的點是成功的球，灰點是沒成功的球。每洞最後一筆被記錄的擊球，Garmin 不知道落點，會當成打到旗桿，所以那一桿的距離其實是「擊球點到旗桿」的距離。照種類分成木桿、鐵木桿、鐵桿、挖起桿。切球用的桿全部計入，其他的桿排除切球與救球，所以兩種的距離不能互相比較。";
     if (skipped.length) note += ` 樣本不足 ${MIN_N} 桿未列入：${skipped.join("、")}。`;
     const cols = [["club", "球桿"], ["share", "使用率 %"], ["share10", "近 10 場使用率 %"], ["success", "成功率 %"], ["success10", "近 10 場成功率 %"], ["n", "桿數"], ["mode", "眾數"], ["p5", "5%"], ["q1", "25%"], ["med", "中位數"], ["q3", "75%"], ["p95", "95%"], ["mean", "平均"]];
     if (data.some(d => d.role === "chip")) { const [past, rec] = section_chip_once(D).data.cols; data.forEach(d => { if (d.role === "chip") { d.success = pround(100 * (past.x + rec.x) / (past.n + rec.n)); d.success10 = pround(rec.v); d.grouped = true; } }); }
@@ -191,7 +191,7 @@ const LOCAL = (() => {
     "score-trend": { f: section_score_trend, need: D => Math.max(0, 3 - nRounds(D, r => r.category === "full_18")) },
     "score-par": { f: section_score_pair, need: D => Math.max(0, (cfg().RECENT + 1) - nRounds(D)) } };
   const reg = (id, f, need) => { SECTIONS[id] = { f, need }; };
-  return { db, reset, makeDb, hist, histOwn, avOn, fromFile, mergeHist, allRounds, areaOf, COLS, HK, SECTIONS, reg, cfg, byDate, nRounds, badShot, badCaddie,
+  return { TYPES, typeOf, db, reset, makeDb, hist, histOwn, avOn, fromFile, mergeHist, allRounds, areaOf, COLS, HK, SECTIONS, reg, cfg, byDate, nRounds, badShot, badCaddie,
     U: { pround, sum } };
 })();
 if (typeof window !== "undefined") window.LOCAL = LOCAL;
