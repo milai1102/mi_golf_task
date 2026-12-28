@@ -38,7 +38,7 @@ window.MIGPS = (() => {
   }
   /* ② 重開 App 回到上次那一頁：每一頁打開時記下自己（mi-last-page，只記檔名，不記 # 和 ?：影片頁回到主畫面，不回到相機這種暫時的狀態）；加到主畫面的 App、這一次開啟的第一頁（sessionStorage 還沒有 mi-sess）、網址沒有 #／?、上次的不是這一頁時，換過去一次。站內換頁、一般瀏覽器不動 */
   const LP = "mi-last-page", here = path.split("/").pop() || "index.html";
-  const jump = (() => { let first = false; try { first = !sessionStorage.getItem("mi-sess"); sessionStorage.setItem("mi-sess", String(Date.now())); } catch (e) { first = false; }
+  const jump = (() => { let first = false; try { first = !sessionStorage.getItem("mi-sess"); sessionStorage.setItem("mi-sess", String(Date.now())); /* App 重開：上場中要問「新增擊球點」（openshot.js） */ if (first) sessionStorage.setItem("mi-open", String(Date.now())); } catch (e) { first = false; }
     const sa = (() => { try { return matchMedia("(display-mode: standalone)").matches || navigator.standalone === true || ls("__mi_sa") === "1"; } catch (e) { return false; } })();
     let lp = null; try { lp = JSON.parse(ls(LP) || "null"); } catch (e) {}
     if (first && sa && !location.hash && !location.search && lp && typeof lp.p === "string" && /^[a-z]+\.html$/.test(lp.p) && lp.p !== here) { try { sessionStorage.setItem("mi-jump", JSON.stringify({ from: here, to: lp.p, age: Math.round((Date.now() - (lp.t || 0)) / 1000), t: Date.now() })); location.replace(lp.p); return lp.p; } catch (e) {} }
