@@ -24,7 +24,7 @@ _ORDER = open(os.path.join(WEB, "ORDER"), encoding="utf-8").read().split()
 _read = lambda n: open(os.path.join(WEB, n), encoding="utf-8", newline="").read()
 _OWN = {"swing.html": "swing/", "about.html": "about/", "howto.html": "howto/", "bag.html": "bag/", "caddie.html": "caddie/", "courses.html": "collect/"}                           # 只有那一頁用的片段放在自己的資料夾，其他頁不帶（issue #147：原本每一頁都多載入錄影頁的 24 萬字）
 _SHARE = {"twmap/": {"caddie.html", "courses.html"}, "roundmap/": {"index.html"}, "first/": {"index.html", "data.html"}, "pc/": {"about.html"}}                              # 台灣地圖元件（選球場、成績的球場頁共用）：只有這兩頁帶
-_ALSO = {"about.html": {"swing/diag.js", "swing/dbglog.js"}, "index.html": {"caddie/coursedata.js", "caddie/sched.js", "caddie/today.js"}}                                       # 關於頁的除錯模式卡片要讀錄影頁的除錯紀錄（使用者 2026-12-16）
+_ALSO = {"about.html": {"swing/diag.js", "swing/dbglog.js"}, "index.html": {"caddie/coursedata.js", "caddie/sched.js", "caddie/today.js"}}                                       # 設定頁的除錯模式卡片要讀錄影頁的除錯紀錄（使用者 2026-12-16）
 _page = lambda fname: "".join(_read(n) for n in _ORDER if n in _ALSO.get(fname, ()) or (not any(n.startswith(d) for f, d in _OWN.items() if f != fname) and all(fname in v for d, v in _SHARE.items() if n.startswith(d))))
 _page0 = _page
 _page = lambda fname: _page0(fname).replace("__GPSPRE__", _read("gps_pre.js")).replace("__SMALLFIT__", _read("smallfit.js").strip()).replace("__PCGATE__", _read("pc/gate.js").strip())   # 全站預先定位＋重開回到桿弟：放在 <head> 自己一個 <script>，比幾 MB 的主程式早跑（2026-12-18）
@@ -52,8 +52,8 @@ def main():
     if SWING_ON:                                                     # 揮桿頁手機、電腦都有（使用者 2026-12-08：只有之後開相機即時錄影的功能才限手機）
         pages.append(("swing.html", T0, [section_swing], None)); tabs.append(["swing.html", "影片"])   # 使用者 2026-12-16：裡面可以錄、選、看，叫「影片」
     pages.append(("about.html", T0, [section_about], None)); tabs.append(["about.html", "設定"])   # 關於一律有：最下面是「資料與備份」（使用者 2026-12-16）；自我介紹那一塊才看 data/about.json
-    pages.append(("howto.html", T0, [section_howto], "about.html"))   # 「使用說明」：從關於頁最上面進來，頁籤亮「關於」；文字在 src/report/howto.py
-    pages.append(("bag.html", T0, [section_bag], "about.html"))   # 「我的球袋」（使用者 2026-12-20）：從關於頁進來，頁籤亮「關於」；桿弟、統計頁分組讀它設的距離和分類
+    pages.append(("howto.html", T0, [section_howto], "about.html"))   # 「使用說明」：從設定頁最上面進來，頁籤亮「關於」；文字在 src/report/howto.py
+    pages.append(("bag.html", T0, [section_bag], "about.html"))   # 「我的球袋」（使用者 2026-12-20）：從設定頁進來，頁籤亮「關於」；桿弟、統計頁分組讀它設的距離和分類
     if not PLAN_ON:                                                  # 訓練計劃是原作者個人的內容（PLAN_* 常數）；新使用者預設不產生這一頁
         pages = [p for p in pages if p[0] != "plan.html"]; tabs = [t for t in tabs if t[0] != "plan.html"]
     os.makedirs(os.path.dirname(OUT), exist_ok=True); skipped = []

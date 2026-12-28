@@ -22,6 +22,7 @@ Object.keys(ref).forEach(id => { if (only && !only.includes(id)) return; const R
   if (!S) { console.log("・還沒搬：", id, R.title || R.error || ""); return; }
   let G; try { G = S.f(D, targets); } catch (e) { G = { error: String(e) }; }
   if (R.error || G.error) { if (!(R.error && G.error)) { console.log("✗", id, "Python", R.error || "ok", "JS", G.error || "ok"); bad++; } else { console.log("✓", id, "（兩邊都算不出來）"); nOk++; } return; }
+  /* 網站沒有設個人目標（config 的 targets）就不畫目標線、也不寫那一句；Python 那一份一律有：不比這幾樣 */ if (!REPORT.targets && id === "score-par") { [G, R].forEach(x => { delete x.data.target; delete x.data.targetLabel; }); R.note = R.note.replace(/目標線：[^。]*。/, ""); }
   const out = []; diff(JSON.parse(JSON.stringify(G)), R, id, out);
   if (out.length) { bad++; console.log("✗", id); out.forEach(x => console.log("   ", x)); } else { nOk++; console.log("✓", id); } });
 console.log(bad ? `不一致 ${bad} 張` : `全部一致（${nOk} 張）`); process.exit(bad ? 1 : 0);

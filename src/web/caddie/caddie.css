@@ -31,7 +31,7 @@
 .csc2 .nm9{writing-mode:vertical-rl;display:block;align-self:center;font-size:14px;font-weight:800;letter-spacing:1px;margin:0 3px 0 0;line-height:1;color:var(--ink)}
 .csc2 .nm9.rng{writing-mode:horizontal-tb;display:flex;font-size:11px;letter-spacing:0}
 /* 空拍圖磚還沒載好：先看底下的插畫（caddie.js 的 phC） */.cad-map svg.ph-wait .cad-photo,.cad-map svg.ph-wait .cad-photo-v{visibility:hidden}
-/* 桿弟的入口：四顆大鍵（home.js） */
+/* 桿弟的入口：三張圖卡（home.js） */
 .cad-home{position:absolute;inset:0;z-index:30;background:var(--page);display:flex;flex-direction:column;gap:var(--gap-sec);overflow:auto}
 .ch-col{display:flex;flex-direction:column;gap:12px;width:100%;max-width:640px}
 .ch-col .lbtx b{font-size:20px}

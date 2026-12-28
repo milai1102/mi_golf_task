@@ -6,7 +6,7 @@
    ② 有發球台和旗桿、沒有 frame（OSM、看空拍點的）：自己擺一個圖框（旗桿在上、發球台在下）；沒有球洞範圍、球道就照格式的預設推（沿路線的帶子）。
    ③ 沒有位置（或標了「圖未確認」）：退化成示意洞（schHole，標 sch）：發球台在下、旗桿在上一直線，長度＝計分卡碼數，兩側樹林，照樣給建議、能記桿；上場有 GPS 才錨定到真的位置（caddie.js 的 schSync）。
       還沒讀到檔的球場（holder）暫時是整座球場範圍的樣子（unk＋nopos，只記 GPS），讀到之後換成真的。
-   空拍圖不隨網站附帶：地圖左下角的「空拍」鍵按了還沒下載就當場把國土測繪中心的圖磚存在手機，之後這座球場才有照片底圖。 */
+   空拍圖不隨網站附帶：地圖左上角、定位下面的「空拍」鍵按了還沒下載就當場把國土測繪中心的圖磚存在手機，之後這座球場才有照片底圖。 */
 const CD = (() => {
   const MLAT = 110540, YD = 0.9144, mlon = lat => 111320 * Math.cos(lat * Math.PI / 180), SIZE = 730;
   const IDX = (typeof REPORT !== "undefined" && REPORT.cm) || [], BY = {}; IDX.forEach(x => { BY[x.s] = x; });
@@ -257,7 +257,7 @@ const CD = (() => {
   const hasAer = short => !!(AER[short] && AER[short].n);
   const zoomOf = z => Math.max(ZS[0], Math.min(ZS[ZS.length - 1], z));
 
-  /* 地圖左下角「空拍」鍵按了還沒下載：當場下載這座球場（prog 回報 0–1、done 回報結果）；再按一次由 aerStop 取消 */
+  /* 地圖左上角「空拍」鍵按了還沒下載：當場下載這座球場（prog 回報 0–1、done 回報結果）；再按一次由 aerStop 取消 */
   const AERWAIT = 12000; let aerNo = 0;
   /* 12 秒沒有任何進展（沒有網路、連線卡住）就停下來，寫「下載失敗，再按一次重試」；已經抓到的留著，下一次接著抓（使用者 2026-12-27：斷線時一直停在「下載中 0%」） */
   const aerStart = (short, prog, done) => { const no = ++aerNo; RUN.s = short; RUN.pct = 0; let last = Date.now(), n0 = -1, fin = false; const end = (r, e) => { if (fin || no !== aerNo) return; fin = true; clearInterval(iv); RUN.s = null; if (e) stop = null; done(r, e); };

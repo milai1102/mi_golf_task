@@ -1,6 +1,6 @@
 #!/bin/bash
 # webrun.sh <out dir> [extra args e.g. --cpu 4]
-W=$1; shift; mkdir -p $W; A=/home/milai/mi_golf_task/data/swing/.acc; cd /home/milai/golf_wt/complete
+W=$1; shift; mkdir -p $W; A=/home/milai/mi_golf_task/data/swing/.acc; cd $(cd "$(dirname "$0")/../../.." && pwd)
 run(){ SWING_PORT=8931 nice python3 tests/swing_traj.py $A/$1 --max 3 $EXTRA --json $W/$2.json > $W/$2.log 2>&1; }
 EXTRA="$@"
 run driver/day_course_behind_1080__swing_20261215_0821_z70.mp4 d0821 & run hybrid/day_range_behind_1080__swing_20261222_1643_z70.mp4 h1643 & wait

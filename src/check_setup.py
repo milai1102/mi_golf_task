@@ -38,7 +38,7 @@ for p in glob.glob(J("data/raw/gps/*.txt")):
             f = line.rstrip("\n").split("|")
             if len(f) > 3 and f[3].startswith("gid"): need.add(f[3].split("/")[0][3:])
 lack = sorted(need - geo)
-step(not lack, "6 球洞輪廓（選配：球場頁、揮桿圖、桿弟頁才需要）", f"你打過的球場代碼 {len(need)} 個，缺輪廓 {len(lack)} 個" + (f"：{lack[:8]}" if lack else ""),
+step(not lack, "6 球洞輪廓（選配：只給桿弟算你的左右偏差；球洞圖用 data/course_model/，不靠它）", f"你打過的球場代碼 {len(need)} 個，缺輪廓 {len(lack)} 個" + (f"：{lack[:8]}" if lack else ""),
      "照 docs/guide/SETUP.md 第 5 步：在 Garmin Connect 的分頁執行 __golfOpenMaps(" + json.dumps(lack) + ")，頁面跳到球洞圖後執行 src/browser/garmin_course_download.js，下載完再 python3 src/ingest_export.py <course_geo_export.json>，然後 python3 src/update.py")
 for s in steps: print(s[0], s[1], "—", s[2])
 print("\n下一步：" + (nxt or "全部完成。之後每打完一場：重做第 3 步（下載）→ ingest_export.py → update.py。要放上網站看 docs/guide/SETUP.md 第 6 步。"))

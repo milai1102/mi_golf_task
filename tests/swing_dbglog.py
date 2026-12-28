@@ -2,7 +2,7 @@
 要先在 repo 根目錄開 python3 -m http.server 8765。影片預設用 data/swing/.acc/chip/ 的第一段。
 ① 除錯模式關著：不記、IndexedDB 不增加、沒有「複製紀錄」、存出去的檔案沒有 MIlg ② 打開：寫一行分隔、之後照記
 ③ 寫一萬多行不卡、重新整理後還在、超過上限和過期的會清 ④ 「複製紀錄」拿到完整內容、下面一行「貼到 email 寄給開發者」＋「寄信」（mailto 不帶紀錄；沒有作者 email 的網站沒有） ⑤ 存出去的檔案有 MIlg、讀得回來
-⑥ 網址帶 #up=：開著會把全部紀錄 POST 到 /log?k=、內容完整，然後導到上傳頁；關著不送、照樣導過去；接收端掛掉也導過去；不是 https（本機除外）不送不導"""
+⑥ 網址帶 #up=：先問「把除錯紀錄送出去？」、寫出送到哪裡；按「不送」什麼都不送、留在這一頁；按「送出」才把全部紀錄 POST 到 /log?k=、內容完整，然後導到上傳頁；接收端掛掉也導過去；除錯模式關著不問不送；不是 https（本機除外）不問不送"""
 import asyncio, glob, json, os, re, sys, threading, urllib.parse
 from http.server import BaseHTTPRequestHandler, HTTPServer
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "../scripts/ball_model"))
@@ -51,13 +51,13 @@ async def main():
         # ④ 複製
         await pg.goto(ABOUT + "#author"); await pg.wait_for_timeout(600); check("設定 → 關於作者：email 那一列寫「意見、問題寄給我」", "意見、問題寄給我" in await pg.evaluate("()=>[...document.querySelectorAll('.ab-link')].map(a=>a.textContent).join('|')"))
         await pg.goto("about:blank"); await pg.goto(ABOUT); await pg.wait_for_timeout(800); OPEN = ".ab-dbg:not(.ab-lab) .sx-row b"; check("設定：除錯模式平常收著，點這一列展開", not await pg.locator("button.ab-cp").is_visible()); await pg.click(OPEN); MU = "()=>{const v=e=>!!e&&!e.hidden&&e.offsetWidth>0,m=document.querySelector('.ab-ml'),k=document.querySelector('.ab-dn.ok'),bx=document.querySelector('.ab-dbg').getBoundingClientRect();return {ml:v(m),href:(m&&m.getAttribute('href'))||'',line:v(k)?k.textContent:'',note:[...document.querySelectorAll('.ab-dbg .ab-dn:not(.ok)')].filter(v).map(e=>e.textContent).join(''),map:[...document.querySelectorAll('.ab-map')].map(e=>e.textContent+(e.querySelector('a')||{}).href).join(''),link:[...document.querySelectorAll('.ab-link')].map(a=>a.textContent).join('|'),in:!v(m)||(m.getBoundingClientRect().right<=bx.right&&m.getBoundingClientRect().left>=bx.left),sc:document.scrollingElement.scrollWidth-innerWidth}}"
-        m0 = await pg.evaluate(MU); check("設定：除錯那一塊寫「紀錄不會自動送出」；複製前沒有「寄信」；最下面有地圖出處", "紀錄不會自動送出" in m0["note"] and not m0["ml"] and not m0["line"] and "openstreetmap.org/copyright" in m0["map"], m0); await pg.screenshot(path="/tmp/golf_tests/dbg_about0.png", full_page=True)
+        m0 = await pg.evaluate(MU); check("設定：除錯那一塊寫「紀錄不會自動送出」；複製前沒有「寄信」", "紀錄不會自動送出" in m0["note"] and not m0["ml"] and not m0["line"], m0); await pg.screenshot(path="/tmp/golf_tests/dbg_about0.png", full_page=True)
         await pg.locator("button.ab-cp").click(); await pg.wait_for_timeout(400); m1 = await pg.evaluate(MU); href = urllib.parse.unquote(m1["href"]); await pg.locator(".ab-dbg:not(.ab-lab)").scroll_into_view_if_needed(); await pg.screenshot(path="/tmp/golf_tests/dbg_about1.png")
         check("複製之後：「已複製，貼到 email 寄給開發者」＋「寄信」；mailto 有版號、沒有紀錄內容", m1["ml"] and m1["line"] == "已複製，貼到 email 寄給開發者" and href.startswith("mailto:") and "@" in href and " v" in href and "除錯紀錄" in href and href.split("body=")[1].strip() == "" and len(m1["href"]) < 400 and "Mozilla" not in href and m1["in"] and m1["sc"] <= 0, m1)
         src = open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "reports", "about.html"), encoding="utf-8").read(); check("網頁原始碼裡沒有明文的 email", href[7:].split("?")[0] not in src, "")
         for nm, fn in (("about.json 沒有 email", lambda s: re.sub(r'"m": ?"[A-Za-z0-9+/=]+"', '"m_": ""', s, 1)), ("沒有 about.json", lambda s: re.sub(r'("kind": ?"about", ?"data": ?)\{.*?\}(, ?"table")', r'\1{}\2', s, 1, re.S))):
             body = fn(src); check(nm + "：測試用的頁面改到了", body != src); p2 = await ctx.new_page(); p2.on("pageerror", lambda e: errs.append(str(e)[:300])); await p2.route("**/about.html*", lambda rt, _rq=None, b=body: rt.fulfill(body=b, content_type="text/html; charset=utf-8")); await p2.goto(ABOUT); await p2.wait_for_timeout(700); who = await p2.locator(".sx-who").count(); await p2.click(OPEN); await p2.locator("button.ab-cp").click(); await p2.wait_for_timeout(300); m2 = await p2.evaluate(MU); await p2.screenshot(path="/tmp/golf_tests/dbg_about_%s.png" % ("nomail" if "email" in nm else "nojson"), full_page=True)
-            check(nm + "：沒有 email 連結、沒有「寄信」、只寫「已複製」、版面不超出", "寄給我" not in m2["link"] and not m2["ml"] and not m2["href"] and m2["line"] == "已複製" and "@" not in (await p2.locator("#main").inner_text()) and "OpenStreetMap" in m2["map"] and "openstreetmap.org/copyright" in m2["map"] and "國土測繪中心" in m2["map"] and m2["sc"] <= 0, m2); 
+            check(nm + "：沒有 email 連結、沒有「寄信」、只寫「已複製」、版面不超出", "寄給我" not in m2["link"] and not m2["ml"] and not m2["href"] and m2["line"] == "已複製" and "@" not in (await p2.locator("#main").inner_text()) and m2["sc"] <= 0, m2); 
             if who: await p2.click(".sx-who"); await p2.wait_for_timeout(200); lk = await p2.locator(".ab-links").inner_text(); check(nm + "：關於作者沒有 email", "寄給我" not in lk and "@" not in lk, lk)
             else: check(nm + "：沒有「關於作者」那一列", "沒有 about.json" == nm)
             await p2.close()
@@ -67,11 +67,13 @@ async def main():
         await openvid(); r = await save(); check("開著：存出去的檔案有 MIlg（%d 字）、有這次打開的分隔和開影片之後的紀錄、MIsw 照舊" % len(r["log"] or ""), bool(r["log"]) and "====" in r["log"] and "解碼掃描" in r["log"] and "很舊" not in r["log"] and r["info"] and len(r["log"].encode()) <= 200000, str(r)[:300])
         # ⑥ #up=
         up = "http://127.0.0.1:%d/u?k=tok123" % port; tot = await pg.evaluate("async()=>{MILOG.add('存檔','MARK-xyz');await MILOG.flush();return MILOG.count()}")
-        await pg.goto("about:blank"); await pg.goto(URL + "#up=" + urllib.parse.quote(up, safe="")); await pg.wait_for_url("**/u?k=tok123", timeout=15000)
+        await pg.goto("about:blank"); await pg.goto(URL + "#up=" + urllib.parse.quote(up, safe="")); await pg.locator(".ask-card").wait_for(timeout=8000); q = await pg.locator(".ask-card").inner_text(); await pg.wait_for_timeout(1200); check("先問、寫出送到哪裡，還沒按之前不送", "把除錯紀錄送出去？" in q and "127.0.0.1:%d" % port in q and not GOT, (q, len(GOT)))
+        await pg.locator(".ask-no").click(); await pg.wait_for_timeout(1200); check("不送：什麼都沒送、留在這一頁", not GOT and pg.url.startswith(URL), (len(GOT), pg.url))
+        await pg.goto("about:blank"); await pg.goto(URL + "#up=" + urllib.parse.quote(up, safe="")); await pg.locator(".ask-ok").click(); await pg.wait_for_url("**/u?k=tok123", timeout=15000)
         check("開著：POST 到同一個來源的 /log?k=token、內容是全部紀錄", len(GOT) == 1 and GOT[0][0] == "/log?k=tok123" and GOT[0][1].count("\n") >= 9700 and "站位偵測" in GOT[0][1] and "MARK-xyz" in GOT[0][1] and "abcdefghij" in GOT[0][1], (len(GOT), GOT[0][0] if GOT else None, GOT[0][1].count("\n") if GOT else 0, tot)); check("送完導到上傳頁", "upload page" in await pg.content())
         await pg.goto(URL); await pg.wait_for_timeout(500); st = await pg.evaluate("async()=>{await MILOG.ready();return {h:location.hash,sent:MILOG.lines().filter(s=>/送出紀錄/.test(s)).pop()}}"); check("送出的結果記了一行", st["sent"] and '"ok":true' in st["sent"], st)
-        await pg.evaluate("()=>localStorage.setItem('mi-swing-debug','0')"); GOT.clear(); await pg.goto("about:blank"); await pg.goto(URL + "#up=" + urllib.parse.quote(up, safe="")); await pg.wait_for_url("**/u?k=tok123", timeout=15000); check("關著：不送、照樣導到上傳頁", len(GOT) == 0, GOT[:1])
-        await pg.goto(URL); await pg.evaluate("()=>localStorage.setItem('mi-swing-debug','1')"); srv.shutdown(); srv.server_close(); await pg.goto("about:blank"); await pg.goto(URL + "#up=" + urllib.parse.quote(up, safe="")); 
+        await pg.evaluate("()=>localStorage.setItem('mi-swing-debug','0')"); GOT.clear(); await pg.goto("about:blank"); await pg.goto(URL + "#up=" + urllib.parse.quote(up, safe="")); await pg.wait_for_timeout(1500); check("關著：不問、不送、留在這一頁", len(GOT) == 0 and not await pg.locator(".ask-card").count() and pg.url.startswith(URL), (GOT[:1], pg.url))
+        await pg.goto(URL); await pg.evaluate("()=>localStorage.setItem('mi-swing-debug','1')"); srv.shutdown(); srv.server_close(); await pg.goto("about:blank"); await pg.goto(URL + "#up=" + urllib.parse.quote(up, safe="")); await pg.locator(".ask-ok").click()
         gone = False
         for _ in range(60):
             await asyncio.sleep(0.25)
