@@ -62,7 +62,7 @@ async def main():
         if nsw:
             await pg.locator(".sw-lwhole").click(); await pg.wait_for_timeout(1500)
             st = await pg.evaluate("()=>{const S=window.__swing;const v=document.querySelector('.sw-stage video');return {all:!!S.allSeg,whole:!!S.whole,ct:v.currentTime,paused:v.paused,dur:v.duration,on:document.querySelector('.sw-lwhole').classList.contains('on'),swOn:document.querySelectorAll('.sw-list button.on').length,del:!!document.querySelector('.sw-tbar .sw-del:not(:disabled)'),acts:getComputedStyle(document.querySelector('.sw-acts')).display,t:document.querySelector('.sw-shotbar').textContent,inW:(()=>{const i=document.querySelector('.sw-stage .sw-in'),p=document.querySelector('.sw-stage .sw-pane');return i.getBoundingClientRect().width<=p.getBoundingClientRect().width+1})()}}")
-            check("點「全段」：從 0 秒開始播、整段不放大、沒有開關、「刪除」按得到、清單的桿都沒亮", st["all"] and st["whole"] and st["on"] and st["swOn"] == 0 and st["del"] and st["acts"] == "none" and st["ct"] < 1.6 and not st["paused"] and st["inW"], st)
+            check("點「全段」：停在開頭、不自己播、整段不放大、沒有開關、「刪除」按得到、清單的桿都沒亮", st["all"] and st["whole"] and st["on"] and st["swOn"] == 0 and st["del"] and st["acts"] == "none" and st["ct"] < 0.3 and st["paused"] and st["inW"], st)
             await pg.screenshot(path=O + "whole.png")
             tape = await pg.evaluate("()=>{const v=document.querySelector('.sw-stage video');v.pause();v.currentTime=v.duration-0.3;return new Promise(r=>setTimeout(()=>r({ct:v.currentTime,dur:v.duration}),700))}")
             check("全段：可以停在影片最後（整段都在範圍裡）", tape["ct"] > tape["dur"] - 1, tape)
