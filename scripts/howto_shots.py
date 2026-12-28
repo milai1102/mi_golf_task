@@ -100,8 +100,7 @@ async def main(base, theme):
         pg = await new(TEE1)
         await pg.goto(base + "caddie.html"); await pg.evaluate("()=>localStorage.clear()"); await pg.evaluate(cadth); await pg.reload(); await pg.wait_for_timeout(3500)
         await pg.click(".cad-home .ch-live"); await pg.wait_for_timeout(1500)
-        await pg.evaluate("()=>document.dispatchEvent(new Event('visibilitychange'))"); await pg.wait_for_timeout(700)      # 打開 App 問的「新增擊球點」（openshot.js）
-        await shot(pg, "caddie" + sfx + ".jpg", await pg.evaluate("()=>document.querySelector('.oq .go').getBoundingClientRect().top+scrollY") + 34)
+        await shot(pg, "caddie" + sfx + ".jpg", await pg.evaluate(top) + 4)
         # 上場前規劃（不在球場）：拖第一桿的落點，看右下跟著變
         pg = await new(AWAY)
         await pg.goto(base + "caddie.html"); await pg.evaluate("()=>localStorage.clear()"); await pg.evaluate(cadth); await pg.reload(); await pg.wait_for_timeout(3000)

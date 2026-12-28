@@ -11,7 +11,7 @@ const ASK = (() => {
   open.close = close; open.on = () => !!document.querySelector(".ask-bg"); return open; })();
 /* 連點兩下（使用者 2026-12-27：「確認」點兩下，第二下點到底下的「錄影」「返回」）：面板、對話框的一顆鍵把它關掉（或換成另一張）之後 0.6 秒內，同一個位置附近（48 px）再點，不傳到底下的鍵。
    全部面板共用這一處（桿弟的 .cad-sheet、詢問 .ask-bg、影片的 .sw-lmodal）。隔開的、換了地方的點擊不受影響；同一張面板裡面連點（＋／− 之類）照舊 */
-(() => { const PAN = ".cad-sheet,.ask-bg,.sw-lmodal,.oq-bg", sig = p => { const b = p && p.querySelector(".hd b, .ask-card b, .ok b, b"); return b ? b.textContent : ""; }, shown = p => !!(p && p.isConnected && !p.hidden && p.getClientRects().length); let L = null;
+(() => { const PAN = ".cad-sheet,.ask-bg,.sw-lmodal", sig = p => { const b = p && p.querySelector(".hd b, .ask-card b, b"); return b ? b.textContent : ""; }, shown = p => !!(p && p.isConnected && !p.hidden && p.getClientRects().length); let L = null;
   addEventListener("click", e => { if (!e.isTrusted || !e.detail) return; const t = e.timeStamp, p = e.target.closest ? e.target.closest(PAN) : null;
     if (L && t - L.t < 600 && Math.hypot(e.clientX - L.x, e.clientY - L.y) < 48 && (!shown(L.p) || (p && (p !== L.p || sig(p) !== L.s)))) { e.stopImmediatePropagation(); e.preventDefault(); return; }
     L = p ? { t, x: e.clientX, y: e.clientY, p, s: sig(p) } : null; }, true); })();

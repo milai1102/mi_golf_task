@@ -38,8 +38,10 @@ window.MIGPS = (() => {
   }
   /* ② 重開 App 回到上次那一頁：每一頁打開時記下自己（mi-last-page，只記檔名，不記 # 和 ?：影片頁回到主畫面，不回到相機這種暫時的狀態）；加到主畫面的 App、這一次開啟的第一頁（sessionStorage 還沒有 mi-sess）、網址沒有 #／?、上次的不是這一頁時，換過去一次。站內換頁、一般瀏覽器不動 */
   const LP = "mi-last-page", here = path.split("/").pop() || "index.html";
-  const jump = (() => { let first = false; try { first = !sessionStorage.getItem("mi-sess"); sessionStorage.setItem("mi-sess", String(Date.now())); /* App 重開：上場中要問「新增擊球點」（openshot.js） */ if (first) sessionStorage.setItem("mi-open", String(Date.now())); } catch (e) { first = false; }
+  const jump = (() => { let first = false; try { first = !sessionStorage.getItem("mi-sess"); sessionStorage.setItem("mi-sess", String(Date.now())); } catch (e) { first = false; }
     const sa = (() => { try { return matchMedia("(display-mode: standalone)").matches || navigator.standalone === true || ls("__mi_sa") === "1"; } catch (e) { return false; } })();
+    /* App 重開、打球中（mi-live，golive.js）：不管上次停在哪一頁，直接到上場的地圖 */
+    if (first && !location.hash && !location.search) try { const o = JSON.parse(ls("mi-live") || "null"), d = new Date(), t = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); if (o && o.d === t && o.c) { const u = "caddie.html#live=" + encodeURIComponent(o.c); if (isCad) history.replaceState(null, "", u); else { location.replace(u); return "caddie.html"; } } } catch (e) {}
     let lp = null; try { lp = JSON.parse(ls(LP) || "null"); } catch (e) {}
     if (first && sa && !location.hash && !location.search && lp && typeof lp.p === "string" && /^[a-z]+\.html$/.test(lp.p) && lp.p !== here) { try { sessionStorage.setItem("mi-jump", JSON.stringify({ from: here, to: lp.p, age: Math.round((Date.now() - (lp.t || 0)) / 1000), t: Date.now() })); location.replace(lp.p); return lp.p; } catch (e) {} }
     /* 從桿弟按「錄影」進來的（swing.html#cam=…）是上場的一部分：App 被關掉再開回到桿弟，不停在影片主畫面（2026-12-25） */
