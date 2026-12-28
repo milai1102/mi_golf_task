@@ -6,7 +6,7 @@
    MILOG.mk(o) 可以帶 { idb, now, max, days, flushMs, ls } 給測試用。
    第二份（2026-12-22：錄影一直跳掉的那天複製出來是 0 行，IndexedDB 沒有回應時一行都看不到）：最近 300 行重要的另外同步寫在 localStorage（mi-swing-ring，每行最多 220 字），
    打開時先讀這一份、再等 IndexedDB；IndexedDB 沒有回應（3 秒）、斷線就再試，還是不行寫在複製出來的那一份裡，之後每 30 秒再試一次。
-   關於頁和錄影頁複製的是同一份 MILOG.report()：開頭、裝置現在的狀況（diag.js 的 MIDIAG）、紀錄 */
+   設定頁和錄影頁複製的是同一份 MILOG.report()：開頭、裝置現在的狀況（diag.js 的 MIDIAG）、紀錄 */
 const MILOG = (() => {
   const KEEP = /錯|失敗|ERROR|REJECT|不行|卡住|斷了|沒反應|沒有回應|停掉|^錄影|^上次|^空間|^讓錄影|^麥克風|^邊錄邊算結果|^補算|^停止|^軌跡|^相機能力|^相機傾角|^相機自檢|^相機鏡頭|^換鏡頭|^存到相簿|^存檔|^剪接|^開影片|^解碼掃描|^重建影片|^影片庫|^送出|^複製紀錄|^除錯模式|^====/;
   const mk = o => {
@@ -36,10 +36,10 @@ const MILOG = (() => {
     const init = async () => { if (!idb) { dead = true; pend = []; loaded = true; why = "這個瀏覽器沒有"; return; } try { await load(); loaded = true; flush(); } catch (e) { lost(e); loaded = true; /* 試三次都不行、別的資料庫卻是好的＝這一個壞了：換一個新名字的資料庫（舊的在背景刪掉，刪不掉也不影響），紀錄從第二份接下去 */ const renew = () => { if (!ls || db || bye) return; const old = DBN; DBN = "mi-swing-log" + (+(/(\d+)$/.exec(old) || [0, 1])[1] + 1); try { ls.setItem("mi-swing-logdb", DBN); } catch (e3) {} try { idb.deleteDatabase(old); } catch (e3) {} pend = L.slice(-MAX); load().then(() => { add("錄影紀錄的資料庫壞了，換一個新的", { old, now: DBN, why }); flush(); }, lost); };
       const again = () => { if (db) return; if (++tries > 2) return renew(); setTimeout(() => load().then(flush, e2 => { lost(e2); again(); }), tries * 1500); }; again(); } };
     const P = init();
-    try { if (typeof document !== "undefined") { document.addEventListener("visibilitychange", () => { /* 換頁時不要再開新的交易：這一頁被凍起來的話，沒做完的交易會擋住下一頁（關於頁）讀紀錄；最後幾行在 localStorage 那一份，下一頁讀得到 */ if (document.hidden) { rSave(); setTimeout(() => { if (!bye) flush(); }, 50); } }); window.addEventListener("pagehide", () => { bye = true; rSave(); if (db) { const d = db; db = null; try { d.close(); } catch (e) {} } }); window.addEventListener("pageshow", e => { bye = false; if (e.persisted && loaded && !dead) conn().then(flush, lost); }); } } catch (e) {}
+    try { if (typeof document !== "undefined") { document.addEventListener("visibilitychange", () => { /* 換頁時不要再開新的交易：這一頁被凍起來的話，沒做完的交易會擋住下一頁（設定頁）讀紀錄；最後幾行在 localStorage 那一份，下一頁讀得到 */ if (document.hidden) { rSave(); setTimeout(() => { if (!bye) flush(); }, 50); } }); window.addEventListener("pagehide", () => { bye = true; rSave(); if (db) { const d = db; db = null; try { d.close(); } catch (e) {} } }); window.addEventListener("pageshow", e => { bye = false; if (e.persisted && loaded && !dead) conn().then(flush, lost); }); } } catch (e) {}
     const isErr = isBad;
     return { add, on: v => { if (v !== undefined) en = !!v; return en; }, flush: () => P.then(flush), ready: () => P, count: () => L.length, stored: () => !dead && !!db, full: () => got || dead, why: () => why, ring: () => ring.length, mark: () => (L.length ? L[L.length - 1].k : 0), lines: () => L.map(r => r.s), text: () => L.map(r => r.s).join("\n"),
-      /* 複製出去的那一份（關於頁、錄影頁同一個）：裝置的狀況先檢查好放著（MIDIAG.refresh，按下去要馬上寫剪貼簿，不能等） */
+      /* 複製出去的那一份（設定頁、錄影頁同一個）：裝置的狀況先檢查好放著（MIDIAG.refresh，按下去要馬上寫剪貼簿，不能等） */
       report: () => { const D = typeof MIDIAG !== "undefined" ? MIDIAG.lines() : null, v = typeof REPORT !== "undefined" && REPORT.ver ? "v" + REPORT.ver : ""; return ["mi_golf 除錯紀錄", new Date().toISOString() + " " + v, typeof navigator !== "undefined" ? navigator.userAgent : "", typeof innerWidth !== "undefined" ? "畫面 " + innerWidth + "x" + innerHeight + " dpr " + devicePixelRatio : ""].concat(D || ["（裝置檢查還沒好）"], ["紀錄：" + L.length + " 行" + (got && db ? "" : "（只有最近重要的 " + ring.length + " 行；完整的那一份讀不到：" + (why || "還沒讀完") + "）"), "---"], L.map(r => r.s)).join("\n"); },
       /* 從某個記號之後的紀錄（寫進影片檔用）：前面補上最近一次打開網頁的那一行；超過 maxB 個位元組就留最新的和錯誤的行 */
       since: (k0, maxB) => { if (!en) return ""; maxB = maxB || 200000; let a = L.filter(r => r.k > k0); if (!a.length) return ""; let hd = null; for (let i = L.length - 1; i >= 0; i--) if (/^\S+ ====/.test(L[i].s)) { hd = L[i]; break; } if (hd && hd.k <= k0) a = [hd].concat(/* 這一段之前出過的錄影問題（3 天內最近 20 行）也帶著：影片傳上來就看得到 */ L.filter(r => r.k <= k0 && r !== hd && /沒有收到|沒有畫面|相機重開|檢查失敗|寫進檔案出錯|^\S+ 上次|讓錄影先.*still":1/.test(r.s)).slice(-20), a).sort((x, y) => x.k - y.k);
@@ -50,11 +50,12 @@ const MILOG = (() => {
   };
   const M = mk(typeof localStorage === "undefined" ? { on: true } : undefined); M.mk = mk;
   /* 把紀錄送到自己的伺服器（使用者 2026-12-16：只負責錄影跟上傳，不要再叫我複製 log）：網址帶 #up=<編碼過的上傳頁網址（含 ?k=token）> 時，
-     這台裝置的除錯模式開著才把保留的全部紀錄 POST 到那個網址同一個來源的 /log?k=同一個 token（純文字），成功、失敗、逾時 8 秒都接著導到上傳頁；
-     只接受 https（本機測試的 localhost 例外）；除錯模式沒開就不送、直接導過去。不寫死任何網域 */
+     先問「把除錯紀錄送出去？」、寫出送到哪個網站，按「送出」才送（2026-12-28 業師 #568：連結誰都能做，不問就送等於別人騙你點一下就拿走）。這台裝置的除錯模式開著才把保留的全部紀錄 POST 到那個網址同一個來源的 /log?k=同一個 token（純文字），成功、失敗、逾時 8 秒都接著導到上傳頁；
+     只接受 https（本機測試的 localhost 例外）；除錯模式沒開、按了「不送」就留在這一頁。不寫死任何網域 */
   M.up = async () => { try { const m = /[#&]up=([^&]+)/.exec(location.hash || ""); if (!m) return false; let u = null; try { u = new URL(decodeURIComponent(m[1])); } catch (e) {}
       try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {} if (!u || !(u.protocol === "https:" || (u.protocol === "http:" && /^(localhost|127\.0\.0\.1)$/.test(u.hostname)))) { M.add("送出紀錄", { skip: "網址不是 https" }); return false; }
-      if (M.on()) { await Promise.race([M.ready(), new Promise(r => setTimeout(r, 2000))]); if (typeof MIDIAG !== "undefined" && !MIDIAG.lines()) await Promise.race([MIDIAG.refresh(), new Promise(r => setTimeout(r, 4000))]); const body = M.report(), t0 = Date.now(); let res = null;
+      if (!M.on()) return false; const yes = await new Promise(r => { if (typeof ASK === "undefined") return r(false); ASK("把除錯紀錄送出去？", { sub: "送到 " + u.host, ok: "送出", no: "不送", go: () => r(true), off: () => r(false) }); }); if (!yes) { M.add("送出紀錄", { skip: "不送" }); return false; }
+      { await Promise.race([M.ready(), new Promise(r => setTimeout(r, 2000))]); if (typeof MIDIAG !== "undefined" && !MIDIAG.lines()) await Promise.race([MIDIAG.refresh(), new Promise(r => setTimeout(r, 4000))]); const body = M.report(), t0 = Date.now(); let res = null;
         try { const ac = new AbortController(), tm = setTimeout(() => ac.abort(), 8000), r = await fetch(u.origin + "/log?k=" + encodeURIComponent(u.searchParams.get("k") || ""), { method: "POST", body, headers: { "Content-Type": "text/plain" }, signal: ac.signal }); clearTimeout(tm); res = { ok: r.ok, status: r.status }; } catch (e) { res = { ok: false, err: String(e && e.name || e).slice(0, 40) }; }
         res.lines = M.count(); res.chars = body.length; res.ms = Date.now() - t0; M.add("送出紀錄", res); await Promise.race([M.flush(), new Promise(r => setTimeout(r, 1000))]); }
       location.href = u.href; return true; } catch (e) { return false; } };

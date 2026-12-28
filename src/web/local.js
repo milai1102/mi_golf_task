@@ -179,7 +179,7 @@ const LOCAL = (() => {
     [[3, "三桿洞"], [4, "四桿洞"], [5, "五桿洞"]].forEach(([par, name]) => { const old = rows.filter(x => x[1] === par && !recent.has(x[0])).map(x => x[2]), nw = rows.filter(x => x[1] === par && recent.has(x[0])).map(x => x[2]);
       if (!nFull || !(par in per)) throw new Error("score_pair: no full rounds"); const mo = mean(old), mn = mean(nw), k = per[par] / nFull;
       groups.push({ label: name, old: pround(mo, 2), new: pround(mn, 2), foot: [fx(k, 0) + " 洞", `${fx(mo * k, 1)} → ${fx(mn * k, 1)} 桿`] }); trows.push([name, old.length, nw.length, pround(mo, 2), pround(mn, 2), pround(k, 1), pround(mo * k, 1), pround(mn * k, 1)]); });
-    const note = `柱子是每洞平均超出標準桿幾桿：淡色是過去，實色是最近 ${RN} 場，過去不包含最近 ${RN} 場。不含中油短球場；六桿洞併入五桿洞。目標線：每洞都打 Bogey 就是總桿 90。每場合計＝每洞平均 × 一場平均有幾個這種洞。`;
+    const note = `柱子是每洞平均超出標準桿幾桿：淡色是過去，實色是最近 ${RN} 場，過去不包含最近 ${RN} 場。不含中油短球場；六桿洞併入五桿洞。${TGT().over != null ? "目標線：每洞超出標準桿 " + TGT().over + " 桿。" : ""}每場合計＝每洞平均 × 一場平均有幾個這種洞。`;
     return { id: "score-par", title: "各洞型每洞平均超出標準桿幾桿", note, kind: "pair", data: { groups, mode: "over", step: 0.5, target: TGT().over != null ? TGT().over : null, targetLabel: TGT().over != null ? "目標：每洞超出 " + TGT().over + " 桿" : "", foot: [["每場有", 38], ["每場合計丟", 55]] },
       table: { head: ["洞型", "過去洞數", "近期洞數", "過去每洞", "近期每洞", "每場幾洞", "過去每場合計", "近期每場合計"], rows: trows } }; };
 

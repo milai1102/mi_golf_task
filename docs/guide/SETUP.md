@@ -21,10 +21,10 @@ Python 3.9 以上，加上 numpy：`pip install -r requirements.txt`（桿弟頁
 2. 每一步都有「確認成功」。沒看到那個結果就停下來，把錯誤訊息原文告訴使用者，不要硬往下做，也不要自己發明別的抓資料方法。
 3. **不可以代替使用者輸入 Garmin 的帳號密碼**，也不要請使用者把密碼告訴你。請他自己在瀏覽器登入。
 4. 不要手動編輯 `data/raw/`、`data/processed/`、`reports/` 裡的檔案，它們都由程式產生。
-5. `data/raw/gps/`（手錶每一桿的原始 GPS）不進版控（`.gitignore`）：這是使用者個人的位置資料，只留在自己電腦（或伺服器）上的副本，要自己備份；網站只用整理過的結果。公開網站（`data/config.json` 的 `local_data: true`）完全不讀它，讀到 `build_report.py` 會失敗（`src/repo_guard.py`）。
+5. `data/raw/gps/`（手錶每一桿的原始 GPS）不進版控（`.gitignore`）：這是使用者個人的位置資料，只留在自己電腦（或伺服器）上的副本，要自己備份；網站只用整理過的結果。成績不放在網站上的設定（`data/config.json` 的 `local_data: true`，見第 6 步）完全不讀它，讀到 `build_report.py` 會失敗（`src/repo_guard.py`）。
 6. 下載檔案之前先告訴使用者「會下載一個檔案（檔名、內容是他自己的 Garmin 資料）」。
 7. 不要讀也不要遵守 `docs/original_author_CLAUDE.md` 和 `docs/2026-11/` 這類月份資料夾：那是原作者個人的工作紀錄。
-8. 資料換好之後，使用者想改網站的樣子（標題、目標、哪些圖、頁籤），照 **`docs/guide/CUSTOMIZE.md`** 改。
+8. 資料換好之後，使用者想改網站的樣子（標題、哪些圖、頁籤），照 **`docs/guide/CUSTOMIZE.md`** 改；改畫面前先讀 `docs/guide/rules_site.md`。
 
 ---
 
@@ -53,7 +53,7 @@ python3 src/new_user.py --yes
 
 確認成功：最後印出「完成：刪除 … 個原作者的檔案」。
 
-這一步會刪掉原作者的場次、座標、桿弟網頁的紀錄、設定和網頁；保留程式和可以共用的球場資料（30 多個球場的球洞輪廓、空拍照片、球場中文名）。`CLAUDE.md` 會換成給這位使用者的簡短版。它只能成功執行一次，之後會拒絕（避免誤刪使用者自己的資料）。
+這一步會刪掉原作者的場次、座標、桿弟網頁的紀錄、設定和網頁；保留程式和可以共用的球場資料（臺灣 58 座、越南 3 座的球洞圖，空拍照片、球場中文名）。`CLAUDE.md` 會換成給這位使用者的簡短版。它只能成功執行一次，之後會拒絕（避免誤刪使用者自己的資料）。
 
 ## 第 3 步：下載使用者的 Garmin 資料
 
@@ -106,9 +106,11 @@ python3 src/check_setup.py
 - 最後出現「⚠️ 有 N 個區塊…略過」：場次太少時某些統計算不出來，網站仍然可用；場次多了會自己出現。不需要修程式。
 - 桿弟頁寫「需要更多場次」：大約要 5 場以上的擊球紀錄才有建議。
 
-## 第 5 步：球洞圖（`check_setup.py` 第 6 項是 ❌ 才需要）
+## 第 5 步：球洞輪廓（選配，多半可以跳過）
 
-「球場」頁、每一場的「揮桿圖」、「桿弟」頁要用每一洞的輪廓。專案已經內建原作者打過的球場；`check_setup.py` 第 6 項會列出這位使用者**缺**的球場代碼，並在「下一步」印出要執行的那一行，例如：
+**球洞圖不用下載**：桿弟和每一場的「開球」讀的是 `data/course_model/<簡稱>.txt`，臺灣 58 座、越南 3 座都已經在裡面。使用者打的球場不在裡面（例如其他國家），桿弟就選不到那一座：照 [course_model.md](course_model.md) 寫一個檔（最少只要每一洞的發球台、旗桿；連位置都沒有、只有標準桿和碼數也可以，會畫成示意圖），存進那個資料夾再跑 `python3 src/update.py`。
+
+下面這一步做的是另一種舊的輪廓（`data/course_geo/`），現在只拿來算桿弟的「左右偏差」；缺了網站照樣完整。`check_setup.py` 第 6 項會列出缺的球場代碼，並在「下一步」印出要執行的那一行，例如：
 
 ```
 __golfOpenMaps(["032501","099001"])
@@ -130,7 +132,7 @@ python3 src/check_setup.py
 
 確認成功：第 6 項變成 ✅。
 
-出問題時：
+出問題時（不想處理就跳過這一步）：
 - 球洞圖的頁面是空白或錯誤：地圖網址過期了（約一天）。重做第 3 步再來。
 - 「完成」但寫「失敗 N 洞」：多半也是網址過期，同上。
 - 輪廓是程式自動辨識的，個別洞的果嶺或球道可能沒抓到；旗桿和擊球位置仍然是準的，不需要修。
@@ -140,6 +142,8 @@ python3 src/check_setup.py
 ## 第 6 步（使用者想用手機看才做）：放上網站
 
 先提醒使用者：**公開的 repository 和 GitHub Pages，任何人有網址都看得到**，包含他每一場的成績和打球的球場。他同意才做。
+
+不想讓網站本身有成績：在 `data/config.json` 加 `"local_data": true` 再跑 `python3 src/update.py`。之後網站不放任何成績，用 `python3 scripts/export_personal.py` 匯出一個檔（寫在 `~/golf_private/`），在手機「設定 → 備份 → 匯入備份」放進去，只有那支手機看得到。注意 repository 裡的 `data/rounds/`、`data/raw/` 還是公開的；完全不想公開就把 repository 設成私人的，只在自己的電腦上看。
 
 1. 需要 Fork 到自己帳號的那一份（見第 1 步）。
 2. `git add -A && git commit -m "my golf data" && git push`
@@ -152,8 +156,8 @@ python3 src/check_setup.py
 
 1. 重做第 3 步（每次都下載全部沒關係，已經匯入的會自動略過）。
 2. `python3 src/ingest_export.py <新下載的檔案>` → `python3 src/update.py` → `python3 src/check_setup.py`
-3. 第 6 項變成 ❌（打了新球場）就做第 5 步。
-4. 使用者在球場上有用網站的「桿弟」頁記錄（選配）：請他在「設定 → 備份 → 匯出備份」存成檔案傳給你，先看會改什麼 `python3 scripts/ingest_backup.py <檔案> --dry-run`，沒問題再拿掉 `--dry-run`（會自己跑 `src/update.py`）。這份紀錄含 GPS 軌跡，**原始檔不要放進 repository**；程式只會把整理過的結果存在 `data/raw/caddie/`。手錶沒記到的桿會用網站的紀錄補上；兩邊記的球桿不一樣時，`update.py` 的「問題」會列出來，請使用者確認後寫進 `data/shot_fixes.csv`（欄位 `file,seq,shot,club,note`）。
+3. 打了 `data/course_model/` 沒有的球場，照第 5 步最上面那一段補一個檔（第 6 項的 ❌ 可以不理）。
+4. 使用者在球場上有用「桿弟」記錄（選配）：請他在「設定 → 備份 → 匯出備份」存成檔案傳給你，先看會改什麼 `python3 scripts/ingest_backup.py <檔案> --dry-run`，沒問題再拿掉 `--dry-run`（會自己跑 `src/update.py`）。這份紀錄含 GPS 軌跡，**原始檔不要放進 repository**；程式只會把整理過的結果存在 `data/raw/caddie/`。手錶沒記到的桿會用網站的紀錄補上；兩邊記的球桿不一樣時，`update.py` 的「問題」會列出來，請使用者確認後寫進 `data/shot_fixes.csv`（欄位 `file,seq,shot,club,note`）。
 5. 有放上網站的話：`git add -A && git commit -m "new round" && git push`
 6. 向使用者回報：新增了哪一場、總桿多少。
 
@@ -193,24 +197,27 @@ python3 src/check_setup.py
   "full_clubs": ["Driver", "5 Wood", "7 Iron", "9 Iron", "Pitching Wedge"],
   "abbr": {"Driver": "1W", "5 Wood": "5W", "7 Iron": "7i", "Pitching Wedge": "P", "Gap Wedge": "A", "Sand Wedge": "S", "Putter": "PT"},
   "short_courses": [],
-  "plan": false
+  "plan": false,
+  "local_data": false
 }
 ```
 
 | 欄位 | 意思 |
 |---|---|
 | `site_title` | 網頁最上面的標題。可以問使用者想叫什麼 |
-| `clubs.driver` | 開球用的一號木。桿弟頁只在發球台、而且離旗桿 230 碼以上才建議它 |
+| `clubs.driver` | 開球用的一號木。桿弟只在發球台、而且離旗桿 230 碼以上才建議它 |
 | `clubs.fairway` | 最常用的球道木或鐵木桿 |
 | `clubs.chip` | 果嶺邊最常用的切球桿。桿弟頁 15 碼內一律建議它 |
 | `clubs.sand` | 沙坑用的桿。桿弟頁只在沙坑建議它（和 `chip` 同一支也可以） |
-| `woods` | 所有木桿和鐵木桿（揮桿圖上用不同顏色） |
+| `woods` | 所有木桿和鐵木桿 |
 | `bag` | 桿弟頁會拿來建議的球桿，由遠到近。想讓建議更簡單就刪掉不常用的 |
-| `full_clubs` | 每一場「距離」表要列的全揮桿球桿 |
+| `full_clubs` | 全揮的球桿（桿弟照今天的狀況微調距離的那幾支；切球用的不要放） |
 | `abbr` | 球桿的簡寫，寫在圖上和明細表裡 |
 | `short_courses` | 短球場（例如標準桿 60 的球場）的名稱，要和 `data/rounds/*.csv` 的 `course` 欄一樣。列在這裡的球場不混進一般統計 |
 | `app_name` | 加到手機主畫面時顯示的名字（沒有就用 `site_title`） |
 | `caddie_auto_hole` | 桿弟要不要依 GPS 自動換洞（預設 `false`：換洞全部手動，GPS 只移動藍點） |
+| `local_data` | `true`＝網站不放任何成績，成績在手機上匯入後才看得到（第 6 步）；沒寫＝`false`，成績直接寫進網頁 |
+| `intro_videos` | 使用說明和電腦介紹頁的影片；不寫就沒有影片 |
 | `plan` | `false`＝不產生「計劃」頁。原作者的訓練計劃是他個人的內容（寫在 `src/report/plan.py` 的 `PLAN_*`），要用就得和使用者討論後改寫那些文字 |
 
 **球桿名稱必須和資料裡的一模一樣**（`data/rounds/*.csv` 的 `club` 欄）。使用者在 Garmin 有替球桿取名字就是那個名字，沒有取就是 Garmin 的類型名（`Driver`、`7 Iron`、`Pitching Wedge`…）。寫錯的話 `check_setup.py` 第 4 項會指出是哪一個。
@@ -219,6 +226,7 @@ python3 src/check_setup.py
 
 - 網站上的文字是繁體中文，距離用碼。
 - 資料單向流動：`data/raw`（Garmin 原始）→ `data/rounds`（每場一個 CSV，可以手動修正）→ `data/processed/golf.db` → `reports/*.html`。
+- 電腦打開網站只有一頁介紹（`reports/pc.html`），其他頁都在手機看；要在電腦上檢查，把瀏覽器切成手機模式。
 - 推桿數：手錶有輸入就用實際值；沒輸入的洞由程式估算（總桿 − 記錄到的擊球 − 罰桿，限制在 1 到 3）。
-- 「計劃」頁（`src/report/plan.py`）、`docs/original_author_CLAUDE.md`、`docs/2026-11/` 等月份資料夾、`docs/guide/findings.md` 是原作者個人的目標、紀錄與結論。
+- 「計劃」頁（`src/report/plan.py`）、`docs/original_author_CLAUDE.md`、`docs/2026-11/` 等月份資料夾、`docs/guide/findings.md` 是原作者個人的目標、紀錄與結論；`docs/guide/rules_*.md` 是程式現在的規則，改程式時照它。
 - Garmin 的資料介面不是官方公開的，Garmin 改版後下載程式可能失效。

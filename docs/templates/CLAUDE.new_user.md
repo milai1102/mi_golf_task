@@ -27,12 +27,12 @@ python3 src/setup_config.py --force        # 重新猜球桿設定（會覆寫 d
 
 1. 照 `docs/guide/SETUP.md` 第 3 步再下載一次：請使用者在瀏覽器登入 Garmin Connect，你在那個分頁執行 `src/browser/garmin_download.js`（每次都下載全部沒關係，重複的會自動略過）。
 2. `python3 src/ingest_export.py <檔案>` → `python3 src/update.py`。
-3. 新球場沒有球洞圖：做 `docs/guide/SETUP.md` 第 5 步。
+3. 打了網站上還沒有的球場：照 `docs/guide/SETUP.md` 第 5 步。
 
 ## 個人設定
 
 - `data/config.json`：網站標題、哪一支是一號木／主力球道木／切球桿／沙坑桿、桿弟頁的球袋、球桿簡寫、短球場。欄位說明在 `docs/guide/SETUP.md`。
-- `data/club_roles.csv`：每支桿的用途（`full` 全揮桿、`chip` 切球、`recovery` 救球、`practice` 練習中）。
+- `data/club_roles.csv`：每支桿的用途（`full` 全揮桿、`chip` 切球）。
 - `data/raw/course_names.csv`：Garmin 的英文球場名 → 中文全名、簡稱。新球場加一列（沒加就顯示英文名）。
 - 其他想改的（目標、哪些圖、頁籤、顏色）：`docs/guide/CUSTOMIZE.md` 有一張「使用者說什麼 → 改哪裡」的表。
 

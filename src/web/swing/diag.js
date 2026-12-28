@@ -1,10 +1,10 @@
 /* 錄影到一半網頁跳掉（2026-12-22，docs/2026-12/2026-12-22_錄影到一半跳掉.md）：儲存空間出問題時不能卡住、不能默默少東西、下次一定看得到原因。
-   錄影頁和關於頁都帶這一個檔（dbglog.js 之前）：
+   錄影頁和設定頁都帶這一個檔（dbglog.js 之前）：
    MIDB＝開一個 IndexedDB：沒有回應、斷線（iOS「Connection to Indexed Database server lost」）都有時間上限，斷了重開一次再試；
    MIREC＝錄影的帳本（localStorage，同步寫、很小）：錄影中每 3 秒記「錄到幾秒、幾 MB、寫在哪一個檔」，放進暫存區才拿掉；網頁被關掉、IndexedDB 壞掉，下次照這個把檔案找回來；
    MIDIAG＝這台裝置現在的狀況（空間、IndexedDB、錄影檔能不能用、暫存區幾段、上次錄到一半），複製除錯紀錄時一起帶 */
 const MITMO = (p, ms, why) => new Promise((res, rej) => { const t = setTimeout(() => rej(new Error(why || "沒有回應")), ms); Promise.resolve(p).then(v => { clearTimeout(t); res(v); }, e => { clearTimeout(t); rej(e); }); });
-/* 離開這一頁（換頁籤）：瀏覽器可能把整頁凍起來留著（上一頁／下一頁的快取），開著的資料庫、沒做完的交易、檔案、模型都還佔著，下一頁就讀不到、記憶體也一直疊（2026-12-22 關於頁複製出來 0 行）。
+/* 離開這一頁（換頁籤）：瀏覽器可能把整頁凍起來留著（上一頁／下一頁的快取），開著的資料庫、沒做完的交易、檔案、模型都還佔著，下一頁就讀不到、記憶體也一直疊（2026-12-22 設定頁複製出來 0 行）。
    所以離開時全部關掉（MIBYE.on 登記）；回到凍起來的那一頁就重新載入 */
 const MIBYE = (() => { const F = []; let gone = false; if (typeof window !== "undefined" && window.addEventListener) { window.addEventListener("pagehide", () => { gone = true; F.forEach(f => { try { f(); } catch (e) {} }); }); window.addEventListener("pageshow", e => { if (e.persisted) location.reload(); gone = false; }); } return { on: f => F.push(f), gone: () => gone }; })();
 const MIDB = (name, up) => { let p = null, last = ""; const errOf = e => String((e && (e.name && e.name !== "Error" ? e.name + " " : "") + (e.message || "")) || e).slice(0, 90);
