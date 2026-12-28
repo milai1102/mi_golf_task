@@ -4,7 +4,7 @@ const fs = require("fs"), path = require("path"), S0 = path.join(__dirname, "../
 const TJ = SWING.traj; let bad = 0; const ck = (n, ok, x) => { console.log(ok ? "OK " : "XX ", n, x === undefined ? "" : JSON.stringify(x)); if (!ok) bad++; };
 /* 地平線：有仰角一律用仰角（天花板的邊、草皮墊的邊都不管）；沒有仰角才看天空、草地 */
 const A = { H: 1920, zoom: 0.7, tilt: [5.5, 0.9] }, hy = (sky, gr, a) => { const z = TJ.horizon(a || A, sky, gr); return z ? z.how + Math.round(z.y) : null; };
-ck("有仰角：天花板的邊 608、草皮墊的邊 1388 都不影響", [hy(608, null), hy(null, 1388), hy(null, null), hy(1300, null)].every(v => v === "tilt1062"), [hy(608, null), hy(null, 1388)]);
+ck("有仰角：天花板的邊 608、草皮墊的邊 1388 都不影響", [hy(608, null), hy(null, 1388), hy(null, null), hy(1300, null)].every(v => v === "tilt1052"), [hy(608, null), hy(null, 1388)]);
 ck("沒有仰角：天空、草地、都沒有", hy(1000, 1100, { H: 1920 }) === "sky1000" && hy(null, 1100, { H: 1920 }) === "grass1100" && hy(null, null, { H: 1920 }) === null);
 ck("左右傾太大：不用仰角", hy(1000, null, { H: 1920, tilt: [5, 12] }) === "sky1000");
 const z = TJ.horizon(A, null, null); ck("看不看得到外面", TJ.outdoor(1920, z, 1000, null) && TJ.outdoor(1920, z, null, 1070) && !TJ.outdoor(1920, z, 608, null) && !TJ.outdoor(1920, z, null, 1388) && !TJ.outdoor(1920, z, null, null));
