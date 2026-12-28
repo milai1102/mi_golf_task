@@ -27,6 +27,7 @@ async def main():
         await reopen(g); await g.mouse.click(200, 12); await g.wait_for_timeout(300); check("點卡片外面：收起來、沒記", await g.evaluate(OQ) is None and await g.evaluate(SH) == n0); await g.evaluate("()=>document.querySelectorAll('.cad-msg button').forEach(b=>/取消/.test(b.textContent)&&b.click())")
         await reopen(g); await g.wait_for_timeout(14000); r = await g.evaluate(OQ); check("放著不動：一直在、沒按就沒記", r and await g.evaluate(SH) == n0, r)
         await g.locator(".oq .go").click(); await g.wait_for_timeout(500); r = await g.evaluate(OQ); s = await g.evaluate(SH); check("新增：馬上記第 2 桿、不開面板、寫「已新增擊球點」", r and (r["d"] in ("已新增擊球點", "定位中…")) and s["礁溪|0|5"][0] == 2 and await g.evaluate("()=>document.querySelector('.cad-sheet').hidden"), (r, s.get("礁溪|0|5"))); await g.screenshot(path=O + "done.png")
+        check("記到了響一聲（只有按「新增」才響）", await g.evaluate("()=>window.__oqDing") == 1)
         await g.locator(".oq button", has_text="取消這個點").click(); await g.wait_for_timeout(300); check("取消這個點：拿掉、其他不動", await g.evaluate(SH) == n0 and await g.evaluate(OQ) is None, await g.evaluate(SH))
         await reopen(g); await g.locator(".oq .go").click(); await g.wait_for_timeout(600); q = at(X, .5001); await c.set_geolocation({"latitude": q[0], "longitude": q[1], "accuracy": 4}); await g.wait_for_timeout(6000); check("定位好了 5 秒自己收起來", await g.evaluate(OQ) is None)
         # 果嶺上也一樣按：記成績 2 ON → 第 3 點搬到推桿的位置
