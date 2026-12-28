@@ -126,6 +126,8 @@ python3 tests/s10.py                                       # 跑單一個測試
 
 `python3 tests/swing_keepall.py [dark|light] [寬度] [only=123]`（約 4 分鐘，用 Chrome，影片用網站的範例影片）和 `node tests/shotfix_node.js`（不到 1 秒）：影片不能默默少一桿——舊檔最後一桿的結尾是 null 也存得到、「已存」只標真的放進去的、刪掉的一桿重開不復活、漏掉的姿勢補回來、空間不夠不錄、長按時清單重畫。改 `clip.js` 的剪接、`lib.js` 的存檔／刪除／檢查一段、錄影的空間要跑。
 
+`python3 tests/swing_wheel.py [影片]`（約 1 分鐘，用 Chrome）：回看的滾輪慢滑一格一格、快滑快轉（全段、一桿、往回），點「全段」不自己播，球速單位照設定。改 `review.js` 的滾輪要跑。
+
 `python3 tests/swing_trace.py`（幾秒）：軌跡的畫法——剛飛出去線和火球都清楚、快落下時前面的尾巴不見、沒有影子線、落地後只剩白圈。改 `trace.js` 要跑。
 
 `python3 tests/swing_nospeed.py [dark|light] [寬度]`（約 2 分鐘，用 Chrome，影片用網站的範例影片）：球速量不準的那一桿——回看的資訊列、存出去的影片、片尾總表三個地方都寫「約 160」「—」「—」，字不截斷。
