@@ -26,7 +26,8 @@ async def main():
         n0 = await g.evaluate(SH); await g.locator(".oq .no").click(); check("取消：收起來、什麼都沒記", await g.evaluate(OQ) is None and await g.evaluate(SH) == n0)
         await reopen(g); await g.mouse.click(200, 12); await g.wait_for_timeout(300); check("點卡片外面：收起來、沒記", await g.evaluate(OQ) is None and await g.evaluate(SH) == n0); await g.evaluate("()=>document.querySelectorAll('.cad-msg button').forEach(b=>/取消/.test(b.textContent)&&b.click())")
         await reopen(g); await g.wait_for_timeout(14000); r = await g.evaluate(OQ); check("放著不動：一直在、沒按就沒記", r and await g.evaluate(SH) == n0, r)
-        await g.locator(".oq .go").click(); await g.wait_for_timeout(500); r = await g.evaluate(OQ); s = await g.evaluate(SH); check("新增：馬上記第 2 桿、不開面板、寫「已記 2 個點」", r and (r["d"] in ("已記 2 個點", "定位中…")) and s["礁溪|0|5"][0] == 2 and await g.evaluate("()=>document.querySelector('.cad-sheet').hidden"), (r, s.get("礁溪|0|5"))); await g.screenshot(path=O + "done.png")
+        await g.locator(".oq .go").click(); await g.wait_for_timeout(500); r = await g.evaluate(OQ); s = await g.evaluate(SH); check("新增：馬上記第 2 桿、不開面板、寫「已新增擊球點」", r and (r["d"] in ("已新增擊球點", "定位中…")) and s["礁溪|0|5"][0] == 2 and await g.evaluate("()=>document.querySelector('.cad-sheet').hidden"), (r, s.get("礁溪|0|5"))); await g.screenshot(path=O + "done.png")
+        check("記到了響一聲（只有按「新增」才響）", await g.evaluate("()=>window.__oqDing") == 1)
         await g.locator(".oq button", has_text="取消這個點").click(); await g.wait_for_timeout(300); check("取消這個點：拿掉、其他不動", await g.evaluate(SH) == n0 and await g.evaluate(OQ) is None, await g.evaluate(SH))
         await reopen(g); await g.locator(".oq .go").click(); await g.wait_for_timeout(600); q = at(X, .5001); await c.set_geolocation({"latitude": q[0], "longitude": q[1], "accuracy": 4}); await g.wait_for_timeout(6000); check("定位好了 5 秒自己收起來", await g.evaluate(OQ) is None)
         # 果嶺上也一樣按：記成績 2 ON → 第 3 點搬到推桿的位置
@@ -39,7 +40,7 @@ async def main():
         # 別頁：成績、影片、設定都問；按了到桿弟記好
         for pg in ("index.html", "swing.html", "about.html"):
             await nav(g, pg); a0 = await g.evaluate(OQ); r = await reopen(g); check(f"{pg}：換頁不問、回到畫面才問第 6 洞", a0 is None and r and r["b"][0] == "新增擊球點" and r["t"] == "第 6 洞", (a0, r)); await g.screenshot(path=O + pg[:5] + ".png"); pg == "about.html" or await g.locator(".oq .no").click()
-        await g.locator(".oq .go").click(); await g.wait_for_url("**/caddie.html*"); await g.wait_for_timeout(2600); r = await g.evaluate(OQ); s = await g.evaluate(SH); check("別頁按新增：到桿弟、記好第 2 桿、只記一桿", s["礁溪|0|6"][0] == 2 and r and (r["d"] in ("已記 2 個點", "定位中…")), (r, s["礁溪|0|6"]))
+        await g.locator(".oq .go").click(); await g.wait_for_url("**/caddie.html*"); await g.wait_for_timeout(2600); r = await g.evaluate(OQ); s = await g.evaluate(SH); check("別頁按新增：到桿弟、記好第 2 桿、只記一桿", s["礁溪|0|6"][0] == 2 and r and (r["d"] in ("已新增擊球點", "定位中…")), (r, s["礁溪|0|6"]))
         await g.evaluate("()=>__vis('hidden')"); await g.reload(); await g.wait_for_timeout(2500); r = await g.evaluate(OQ); s = await g.evaluate(SH); check("重新整理：不再記、不問", s["礁溪|0|6"][0] == 2 and r is None, (r, s["礁溪|0|6"])); await g.screenshot(path=O + "reload.png")
         await g.locator("body>.bksq").click(); await g.wait_for_timeout(500); r = await reopen(g, 2300); check("停在三張圖卡：照樣問第 6 洞", r and r["b"][0] == "新增擊球點", r); await g.locator(".oq .go").click(); await g.wait_for_timeout(3500); s = await g.evaluate(SH); check("三張圖卡按新增：回到第 6 洞記好", s["礁溪|0|6"][0] == 3, s["礁溪|0|6"])
         await c.close()
