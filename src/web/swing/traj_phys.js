@@ -372,6 +372,7 @@
      2. 只追到不到 oddT 秒，而且方向（8° 當一個標準差）和起飛角（球桿常態 ± sth）合起來離常態超過 oddS 個標準差：一個怪還可能，兩個一起怪就是把手臂、球桿的點串起來了。追不到半秒的真的球最高 2.8 */
   TJ.oddLine = (q, prior) => { if (!q || q.launch || q.thin /* 上旋的低球：打頂，本來就慢 */ || q.method !== "far" || !prior || prior.kind !== "full") return ""; const C = { oddV: prior.lo > 9 ? 0.35 : 0.5 /* 離球近的站姿本來就有小揮 */, oddT: 0.5, oddS: 4 }; const tight = q.trust === "meas" && q.nin >= 18 && q.nin >= 0.95 * q.npts && q.med <= 1; /* 追得又密又貼的慢球是真的打壞（1034 第 3 桿飛 6 碼：23 格全部、差半個像素） */ if (q.tlast < 0.8 && !tight && Math.min(q.speed, q.vfree > 0 ? q.vfree : 999) < C.oddV * prior.s[0]) return "初速差太多"; return q.vfix && q.tlast < C.oddT && Math.hypot((q.elev - prior.th[0]) / prior.th[1], q.azim / 8) > C.oddS ? "方向和起飛角都不像" : ""; };
   /* 一桿從頭到尾。a：G（灰階畫格）、ts（相對擊球的秒）、W、H、ball、h（站姿高度）、feet（兩腳的 x，算站多遠）、pose、bg（RGBA，找地平線）、zoom */
+  TJ.SH = { z: 9, zz: 18, n: 6, rms: 1.5 };
   TJ.run = a => {
     const out = { ms: {} }, t0 = Date.now(); if (!a.ball && a.guess && a.h && TJ.teeFind) { const tf = out.tee = TJ.teeFind(a.G, a.ts, a.W, a.H, a.guess, a.h, a.alt); if (tf) a = Object.assign({}, a, { ball: tf.ball, teeQ: tf.q }); out.ms.tee = Date.now() - t0; }
     if (!a.ball) { out.why = "找不到球座上的球"; return out; } out.ball = a.ball;
@@ -409,6 +410,9 @@
     /* 整條線猜到的那條差一點點（只看得到五六格），可是出手那幾格也都在同一條線上：兩邊是分開找的，都對上就算 */ const wk = out.seek && out.seek.weak, lp = out.launch && out.launch.pts; if (wk && lp && lp.length >= 3 && out.launch.s >= 9 && !(out.phys && !out.phys.launch)) { const S = Math.max(a.H, a.W) / 1280, L = wk.curve; let n = 0; lp.forEach(p => { const m = L[Math.max(0, Math.min(L.length - 1, Math.round((p[0] - wk.t0) / 0.01)))]; if (Math.hypot(p[1] - m[1], p[2] - m[2]) < 3 * S + 0.03 * Math.hypot(p[1] - a.ball[0], p[2] - a.ball[1])) n++; }); out.seek.both = [n, lp.length]; if (n >= 3 && n >= 0.75 * lp.length) seekOn(wk, lp); }
     /* 貼著地飛的（打頂、打薄，起飛角 3° 以下）：good() 不收，可是點一格一格都在同一條線上，就是看得到的球。只畫看到的那一段、不寫距離（和出手那幾格找到的 p.low 同一種做法） */
     if (!out.phys && !TJ.noLow && !a.chip && prior && prior.kind === "full" && lowLine(out.cand, prior, (out.far && out.far.S) || 1)) { out.phys = out.cand; out.phys.trust = "none"; out.phys.low = 1; out.phys.found = true; out.phys.typ_yd = TJ.typYd(prior); out.odd = ""; }
+    /* 出手那幾格很清楚、接著就被身體擋住（2026-12-29，docs/2026-12/2026-12-29_旁邊一堆球.md）：定不出速度和距離，可是球確實看得到——只畫看到的那一段、不寫數字。
+       要求：三格以上連著、一格都不淡（SH.z 倍雜訊以上），而且其中兩格很亮（SH.zz），或看到六格以上；配出來要貼在線上 */
+    if (!out.phys && !TJ.noShort && !a.chip && prior && prior.kind === "full" && out.launch && out.launch.z) { const l = out.launch, SH = TJ.SH, S = Math.max(a.H, a.W) / 1280, Z = l.z.filter(q => q[3] && q[2] != null).map(q => q[2]).filter((v, i, L) => i > 0 || L.length < 2 || v >= SH.z), big = Z.filter(v => v >= SH.zz).length; if (Z.length && Z.every(v => v >= SH.z) && ((Z.length >= 2 && big >= 2) || Z.length >= SH.n)) { const p = l.phys || TJ.launchPhys(l, a, env, 1, 15); if (p && p.found && p.rms <= SH.rms * S) { p.trust = "none"; p.short = 1; p.typ_yd = TJ.typYd(prior); out.phys = p; out.odd = ""; l.short = [Z.length, big, +p.rms.toFixed(1)]; l.why = ""; } } }
     out.shk = env.shk || null; out.ms.all = Date.now() - t0; return out;
   };
   /* 一桿的第一段（畫格到擊球後 1.5 秒）：找球座上的球和它離開的那一格 → 追球、配飛行模型。a 另外要 guess（骨架推的球位）、chip、aR（站姿那一格相對擊球的秒）。
@@ -427,7 +431,7 @@
       if (q) { tf = { ball: [q.x0, q.y0], how: "hit", q, dep: ts[q.i0] }; a.late = 1; }
       if (!tf) { out.msTee = Date.now() - t0; out.bad = "看不清楚球什麼時候離開"; return out; } }
     else if (a.chip) { const last = ts[ts.length - 1] - 0.03; let first = null; for (const tp of [-0.3, 0.4, 1.0, last]) { if (tp > last + 1e-6) continue; const r1 = TJ.teeFind(G, ts, a.W, a.H, a.guess, a.h, null, { pre: [ts[0] - 0.01, ts[0] + 0.3], post: tp, dep: [-2.0, Math.min(1.0, tp)] }); if (r1 && !first) first = r1; if (r1 && r1.q) { tf = r1; break; } } tf = tf || first; }
-    else tf = TJ.teeFind(G, ts, a.W, a.H, a.guess, a.h, null, null); out.msTee = Date.now() - t0; if (!tf) { out.bad = "找不到球座上的球"; return out; }
+    else { tf = TJ.teeFind(G, ts, a.W, a.H, a.guess, a.h, null, null); if (tf && TJ.teeHeld && !TJ.noHeld) tf = TJ.teeHeld(G, ts, a.W, a.H, a.guess, a.h, tf.ball) || tf; } out.msTee = Date.now() - t0; if (!tf) { out.bad = "找不到球座上的球"; return out; }
     if (a.chip && tf.q) { const sh = ts[Math.max(0, tf.q.i0 - 1)]; if (Math.abs(sh) > 0.03) { for (let i = 0; i < ts.length; i++) ts[i] -= sh; (a.pose || []).forEach(q => { q.t -= sh; }); let k0 = 0; while (k0 < ts.length - 20 && ts[k0] < -0.62) k0++; if (k0) { G.splice(0, k0); ts.splice(0, k0); tf.q.i0 -= k0; } out.shift += sh; } }
     const r = out.r = TJ.run(Object.assign({}, a, { ball: tf.ball, teeQ: tf.q })); r.tee = tf; r.zoom = a.zoom; r.sway = swayOf(r, ts, a.W); { const fx = a.feet && (typeof a.feet[0] === "number" ? [a.feet[0]] : a.feet.map(v => v[0])); r.body = fx && a.h ? [Math.min(...fx) - 0.25 * a.h, Math.max(...fx) + 0.3 * a.h, tf.ball[1] - 1.25 * a.h] : null; } TJ.land(r, a.W, a.H); if (r.ms) { r.ms.fp = TJ.tmP; if (r.far && r.far.tm) r.ms.fd = r.far.tm; }
     out.go = !!(r.far && r.far.found && (r.far.t1 > ts[ts.length - 1] - 0.3 || r.far.more) && (!r.phys || r.phys.method === "far")); return out;
