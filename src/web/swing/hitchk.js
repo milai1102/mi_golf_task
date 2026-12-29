@@ -114,6 +114,10 @@
     return { out, eLog, eDrop, moved }; };
   /* 找揮桿的附加設定：片段長度照目標距離（SWING.postFor，aimUi 開著才有）＋暫停過的錄影每一段的開始（cuts，camera.js 的 [{ t, club }]）。沒有就 null */
   SWING.pfOf = (aim, cuts) => { const p = Object.assign({}, (aim && SWING.postFor(aim.d)) || {}); if (cuts && cuts.length > 1) p.cuts = cuts.map(c => +(+c.t).toFixed(3)); return Object.keys(p).length ? p : null; };
+  /* 這個網站剪好的檔（只有揮桿）又加進來：檔案裡寫著每一桿的擊球時間（MIsw.shots），剪的時候已經用整段錄影判斷過，後來多找出來的（剪掉前後之後，彎腰放球也像一桿）拿掉。
+     info＝MIsw；raw 不是 false（原始檔案、別的影片）就不用。回傳檔案裡的擊球秒數，沒有就 null */
+  SWING.ownHits = (info, secs) => { if (!info || info.app !== "mi_golf_task" || info.raw !== false || !Array.isArray(info.shots)) return null; const L = SWING.shotFix(info.shots, secs || 0, SWING.CFG).map(x => x.hit).filter(t => t != null); return L.length ? L : null; };
+  SWING.ownOnly = (D, own) => { if (!own || !own.length || !D || !D.swings.length) return 0; const near = S => S.keys && S.keys.hit != null && own.some(t => Math.abs(t - S.keys.hit) < 1), keep = D.swings.filter(near), n = D.swings.length - keep.length; if (!keep.length || !n) return 0; D.swings.filter(S => !near(S)).forEach(S => { if (D.rejected) D.rejected.push({ t: S.keys && S.keys.hit, why: "剪好的檔裡沒有這一桿" }); }); D.swings.splice(0, D.swings.length, ...keep); return n; };
   const HITCHK = (() => {
     /* 算過的記著（同一段影片同一桿）。鍵另外帶站姿那一格的骨架數字：時間都在整數倍的格子上，兩段影片剛好同一個時間會拿錯（2026-12-25；不用檔名，同一段錄影在存檔檢查、算軌跡、回看時是不同的檔）。解不了、出錯的不記，下次再試 */
     const memo = new Map(), skey = (Z, S) => { const a = +S.keys.addr || 0, z = (Z || []).find(q => q && q.t >= a); return [a.toFixed(3), (+S.keys.hit).toFixed(3), z ? z.t + "," + z.h + "," + z.x : ""].join("|"); };

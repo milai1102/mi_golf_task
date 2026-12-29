@@ -134,6 +134,7 @@ python3 tests/tabs.py light 393                            # 跑單一個測試
 | `traj_speed_node.js` | 飛行模型對公開的平均、物理限制、什麼時候不寫球速 |
 | `traj_curve_node.js` | 左右曲、鏡頭晃動、球的大小 |
 | `traj_steady_node.js` | 手持的畫格先扶正 |
+| `traj_pile_node.js` | 手持拍、球座旁邊有一堆球；球的拖影不當成球桿；剪好的檔再放進來不多一桿 |
 | `traj_level_node.js` | 相機仰著、歪著拍 |
 | `traj_land_node.js` | 地平線和落點 |
 | `traj_spot_node.js`、`traj_stack_node.js` | 沿曲線往後一格一格找、沿線疊加 |
