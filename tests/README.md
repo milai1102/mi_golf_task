@@ -84,7 +84,7 @@ python3 tests/tabs.py light 393                            # 跑單一個測試
 | 訊息不擋重點 | `msgplace.py` |
 | 整場重演（很久，先說要跑多久） | `fullround.py`（真實的楊梅 18 洞，約 10 分鐘）、`walkthrough.py`（一洞，每一步截圖）、`synth.py 楊梅`（合成，約 5 分鐘）、`sim.py <Garmin 球場名關鍵字> <簡稱>`（要 `data/raw/gps`，2–7 分鐘） |
 
-早期的截圖小腳本（2026-11 底到 12 月初寫的，畫面改了好幾次，**沒過先看是不是測試本身過時**）：`r5.py`、`r6.py`、`r6b.py`、`s10.py`、`states.py`、`states2.py`、`tl.py`、`msgx.py`、`cs4.py`、`lay.py`、`seg2.py`、`combo.py`、`combo3.py`、`logtop.py`（成績明細）、`pinch.py`（地圖縮放）、`sweep2.py`（全部球洞跑一遍）、`ym.py`（楊梅截圖）、`pc.py`、`site_maps.py`（找的「揮桿圖」已經拿掉）；測自動換洞、定位鎖定的 `flow2.py`、`lock.py`、`manual.py`。
+早期的截圖小腳本和用手錶 GPS 重播的舊測試（22 支，2026-11 底到 12 月初，找的畫面早就改掉）在 2026-12-29 搬到 `archive/tests/`：不用跑、也不用修。
 
 ## 影片：流程和畫面
 

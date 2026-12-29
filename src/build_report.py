@@ -29,6 +29,11 @@ _page = lambda fname: "".join(_read(n) for n in _ORDER if n in _ALSO.get(fname, 
 _page0 = _page
 _page = lambda fname: _page0(fname).replace("__GPSPRE__", _read("gps_pre.js")).replace("__SMALLFIT__", _read("smallfit.js").strip()).replace("__PCGATE__", _read("pc/gate.js").strip())   # 全站預先定位＋重開回到桿弟：放在 <head> 自己一個 <script>，比幾 MB 的主程式早跑（2026-12-18）
 
+def lack(root=None):
+    """範例檔不在（架自己網站的人，src/new_user.py 清掉了原作者的）：把用到它的鍵收起來。檔都在就是空字串，網頁一個字都不變"""
+    root = root or os.path.dirname(OUT); has = lambda f: os.path.exists(os.path.join(root, f)); s = ([] if has("author_data.json") else ['.rz-f[data-k="eg"]', ".ab-av"]) + ([] if has("demo/swing_demo.mp4") else [".sw-pdemo", ".card.demo"])
+    return "<style>" + ",".join(s) + "{display:none!important}</style>" if s else ""
+
 def main():
     PUB = LOCAL_ON and CADDIE_SRC == "model" and not PLAN_ON                                      # 公開網站：只用進版控的檔，不讀資料庫、不讀手錶的 GPS（data/raw/gps），在哪裡建都一樣（2026-12-22）
     con = None
@@ -65,6 +70,7 @@ def main():
         try: CC = my_course_table({"data": model_cad(CMI)})
         except Exception as e: skipped.append(f"caddie.html：my_course_table（{type(e).__name__}: {e}）")
     if LOCAL_ON and CAD and not PUB: CAD = public_caddie(CAD["data"])                # 測試用的舊桿弟頁：也不放作者每一桿的位置和各桿的樣本
+    LK = lack(); put = lambda s: s.replace("</head>", LK + "</head>", 1) if LK else s
     for fname, title, sections, tab in pages:
         secs = []
         LOCALP = LOCAL_ON and fname in ("index.html", "data.html", "courses.html")   # 新版：這幾頁的圖全部在瀏覽器裡算（src/web/local_ui.js 照 REPORT.page 放進來）
@@ -90,9 +96,9 @@ def main():
             if TG: report["targets"] = TG if isinstance(TG, dict) else {"score": PLAN_GOAL["score"], "putts": TARGET_ROUND_PUTTS, "three": PLAN_THREE, "blow": PLAN_BLOW, "over": 1.0}   # 個人目標（總桿、推桿、爆桿…）：data/config.json 的 targets，預設不開（使用者 2026-12-18：網站上不放作者個人的東西）
             if CC: report["cc"] = CC
         path = os.path.join(os.path.dirname(OUT), fname)
-        open(path, "w", encoding="utf-8").write(_page(fname).replace("__TITLE__", title).replace("__APPNAME__", APP_NAME).replace("__DATA__", json.dumps(report, ensure_ascii=False)))
+        open(path, "w", encoding="utf-8").write(put(_page(fname)).replace("__TITLE__", title).replace("__APPNAME__", APP_NAME).replace("__DATA__", json.dumps(report, ensure_ascii=False)))
         print("已產生", path, "|", len(sections), "個區塊")
-    open(os.path.join(os.path.dirname(OUT), "pc.html"), "w", encoding="utf-8").write(PCPAGE.build(WEB, ver)); print("已產生 pc.html（電腦版）")
+    open(os.path.join(os.path.dirname(OUT), "pc.html"), "w", encoding="utf-8").write(put(PCPAGE.build(WEB, ver))); print("已產生 pc.html（電腦版）")
     man = {"name": APP_NAME, "short_name": APP_NAME, "display": "standalone", "orientation": "portrait", "background_color": "#111111", "theme_color": "#111111",
            "icons": [{"src": "app/icon-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "app/icon-512.png", "sizes": "512x512", "type": "image/png"}]}
     open(os.path.join(os.path.dirname(OUT), "manifest.webmanifest"), "w", encoding="utf-8").write(json.dumps(man, ensure_ascii=False, indent=1))   # 加入主畫面時的名稱（data/config.json 的 app_name）
