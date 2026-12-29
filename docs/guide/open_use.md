@@ -42,6 +42,7 @@
 - 每一頁打開都要求 `navigator.storage.persist()`，結果記在 `mi-persist`；瀏覽器會不會答應沒有保證 【查到】。
 - iPhone 上的 Chrome 照不照 7 天的規則，沒有查到明確說法 【推測：可能不照】。
 - **一定要有備份檔**：格式 `{app: "mi-golf-backup", fmt: 1, site, ver, exported, reason, ua, keys}`，包 localStorage 全部 `mi-*` 鍵，排除 `MIBK.SKIP`；以後格式改了 `fmt` 加一，舊的要能讀。超過 7 天沒備份而且有新場次會提醒。影片、除錯紀錄不包（太大）。
+- 匯出：iPhone 上【驗證過】（作者 2026-12-25、12-27 匯出的檔）。匯入：這兩份真的備份檔放進清空的 App，43、44 場的每一洞、每一桿、球袋、設定都回得來；再匯入一次不會變多、匯入舊的不會蓋掉新的【驗證過，2026-12-29，用電腦的 Chrome】。**只剩 iPhone 上從「檔案」選不選得到 `.json`【還沒驗證】**。
 - 桿弟自己只留 14 天的紀錄，成績那一份（`mi-caddie-rounds`）不自己清；更早的場次從成績打開會放回桿弟、照樣能改（`src/web/caddie/reopen.js`）。
 
 ## 5. 還沒做：匯入 Garmin 的歷史（暫緩）

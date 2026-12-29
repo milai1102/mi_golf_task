@@ -65,7 +65,7 @@ python3 src/check_setup.py     # 檢查還缺什麼（開源用）
 
 **作者的手機是正本**（使用者 2026-12-18）：上場用桿弟記，平常的路是手機的備份檔；Garmin 手錶的資料是選配，有才加。
 
-1. 作者在手機「設定 → 備份 → 匯出備份」，用上傳頁（`~/swing_upload/start.sh`，用完 `stop.sh`）傳上來，檔案在 `~/golf_private/backups/`。**備份檔有個人資料，不放進 repo、不進版控。**
+1. 作者在手機「設定 → 備份 → 匯出備份」，用上傳頁（`~/swing_upload/start.sh`，用完 `stop.sh`）傳上來，檔案在 `~/golf_private/backups/`。**備份檔有個人資料，不放進 repo、不進版控。**彙整之前先在清空的 App 用「匯入備份」放一次，看場數、每一洞有沒有一樣。
 2. 先看會改什麼：`python3 scripts/ingest_backup.py <備份檔> --dry-run`。它從備份檔拿出桿弟的正式／補登紀錄（`mi-caddie-shots／days／post`，和成績頁存的 `mi-caddie-rounds`），用 `src/ingest_caddie.py` 同一套轉成 `data/raw/caddie/`，**每一洞新的為準**：手機上那一洞改的時間（`ed`，沒有就用記錄的時間）比這裡的檔新才換；手機上沒改過、內容卻不一樣（這裡人工修正過）列成「衝突」、留這裡的（確定要手機的才加 `--prefer-phone`）；手機上沒有的洞照留；預覽不匯入。**手機上只是「打開來看」的舊場次（這裡有場次檔、沒有桿弟紀錄）不收**：那是從成績轉出來的副本，沒有球位、推桿會變成像實際記的；改過的洞會列出來，球桿寫進 `data/shot_fixes.csv`（2026-12-23）。手錶的場次檔、`data/shot_fixes.csv` 不動，改到的場次有 shot_fixes 的會列出來請人確認。
 3. 沒問題就拿掉 `--dry-run` 再跑：寫進 `data/raw/caddie/`、跑 `src/update.py`（要「問題：無」才往下）、重新匯出 `scripts/export_personal.py`（`~/golf_private/`，作者在手機「匯入備份」放回去）和 `--public`（`reports/author_data.json`，網站上「用作者的資料當範例」），最後印出每一場的總桿、推桿、記錄桿數、異常（衝突、球桿兩邊不一致：問使用者，確認後寫進 `data/shot_fixes.csv`）。
 4. 新球場：`data/raw/course_names.csv` 補全名與簡稱。

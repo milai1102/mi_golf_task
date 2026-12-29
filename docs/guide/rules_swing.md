@@ -185,14 +185,16 @@
 
 ## 十六、關著的舊功能（程式還在，畫面上看不到）
 
-| 開關 | 哪些檔 | 說明在 |
-|---|---|---|
-| `swing_cfg.stage2`（false）：第一代找球、追球、出手關卡、近的球 | `ball.js` 的 `ballTrack`、`ball_late.js`、`ball_near.js`、`analyze.js` 的 `findBall` | `2026-12-08_球的軌跡.md`、`2026-12-11_追球.md`、`2026-12-13_出手關卡.md` |
-| `swing_cfg.aimUi`（false）：錄影前的目標、距離滾輪 | `camera.js`、`SWING.postFor` | `2026-12-14_目標的距離和大小.md` |
-| `localStorage.__swing_oldpose = "1"`（還要開姿勢試用）：骨架、分析（關鍵畫面、詳細、建議、參考、揮桿平面、取景檢查）、頻閃 | `review.js`、`analyze.js`、`strobe.js`、`SWING.ADV` | `2026-12-08_揮桿建議.md`、`2026-12-14_頻閃.md` |
-| 比較：鍵一律隱藏（`review.js` 的 `bCmp`） | `review.js`、`open.js` 的 `cmpWith` | `2026-12-10_揮桿回看修飾.md` |
-| `swing_cfg.tjRecIn`（false）：錄影中就算軌跡（多 300–450 MB，網頁被系統關掉） | `traj_rec.js` | `2026-12-18_錄影中記憶體.md` |
-| `swing_cfg.snd`、`rescan`（false）：用擊球聲補找、補掃 | `sound.js`、`analyze.js` | `2026-12-13_補掃時間上限.md` |
+**不要照這些檔的舊規則改東西，也不要打開來用。** 檢討點：2027-01 底（年初幾場打完之後），照最後一欄決定。
+
+| 開關 | 哪些檔 | 為什麼還留著 | 什麼時候刪 | 說明在 |
+|---|---|---|---|---|
+| `swing_cfg.stage2`（false）：第一代找球、追球、出手關卡、近的球 | `ball.js` 的 `ballTrack`、`ball_late.js`、`ball_near.js`、`analyze.js` 的 `findBall` | 已經被 `traj*.js` 取代；和重排影片、姿勢計算寫在同一批檔裡，還沒拆開 | 檢討點就刪：先把 `ball.js` 還在用的拆出來，再整批刪 | `2026-12-08_球的軌跡.md`、`2026-12-11_追球.md`、`2026-12-13_出手關卡.md` |
+| `swing_cfg.aimUi`（false）：錄影前的目標、距離滾輪 | `camera.js`、`SWING.postFor` | 站位指示（issue #220）還開著，可能用到同一塊畫面 | #220 結案、沒有用到就刪 | `2026-12-14_目標的距離和大小.md` |
+| `localStorage.__swing_oldpose = "1"`（還要開姿勢試用）：骨架、分析（關鍵畫面、詳細、建議、參考、揮桿平面、取景檢查）、頻閃 | `review.js`、`analyze.js`、`strobe.js`、`SWING.ADV` | 姿勢還在試用，頻閃（issue #226）還開著 | 姿勢決定正式上線或拿掉的那一個 PR 一起刪 | `2026-12-08_揮桿建議.md`、`2026-12-14_頻閃.md` |
+| 比較：鍵一律隱藏（`review.js` 的 `bCmp`） | `review.js`、`open.js` 的 `cmpWith` | 沒有計畫再用，只是和回看的程式纏在一起 | 檢討點就刪 | `2026-12-10_揮桿回看修飾.md` |
+| `swing_cfg.tjRecIn`（false）：錄影中就算軌跡（多 300–450 MB，網頁被系統關掉） | `traj_rec.js` | 停止後先算用的是同一個檔，只差這個開關 | iPhone 給網頁的記憶體沒有變大，檢討點就刪掉開關 | `2026-12-18_錄影中記憶體.md` |
+| `swing_cfg.snd`、`rescan`（false）：用擊球聲補找、補掃 | `sound.js`、`analyze.js` | 試過不好（多切太多、慢）；`sound.js` 判斷空揮還在用 | 檢討點就刪 `soundHits`、`rescan` 兩段，`sound.js` 留著 | `2026-12-13_補掃時間上限.md` |
 
 `ball.js` 不能整個刪：重排 MP4、讀聲音、拍攝時間（`defragPlan`、`pauseGaps`、`mp4Audio`、`shotDate`）和姿勢計算也在裡面。
 
