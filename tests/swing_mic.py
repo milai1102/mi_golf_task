@@ -44,7 +44,7 @@ async def main():
         k = len(await g()); await go.click(); await pg.wait_for_timeout(6500); g3 = (await g())[k:]; await stop(); n4 = await clips(); check("C 再按一次：先重開相機，錄得到", g3[:1] == ["va"] and n4 == 4, (g3, n4))
         await pg.evaluate("()=>window.__swing.cam&&[...document.querySelectorAll('video')].forEach(v=>v.srcObject&&v.srcObject.getVideoTracks().forEach(t=>t.stop()))"); await go.click(); await pg.wait_for_timeout(8000); mA = await mic(); await stop(); await go.click(); await pg.wait_for_timeout(5000); mB = await mic(); await stop(); l = await log("錄影聲音"); check("C 錄影前自己重開過相機：再下一段照樣換新的麥克風", mA and mB and mA != mB and '"fix":1' in l[-1], (mA, mB, l[-2:]))
         n4 = await clips()
-        await pg.evaluate("()=>{window.__nomic=1}"); await go.click(); await pg.wait_for_timeout(6000); inf = await pg.locator(".sw-camov small").text_content(); await stop(); n5 = await clips(); check("D 要不到麥克風：只錄畫面，寫「沒有聲音」", n5 == n4 + 1 and "沒有聲音" in inf, (n5, inf))
+        await pg.evaluate("()=>{window.__nomic=1}"); await go.click(); await pg.wait_for_timeout(6000); inf = await pg.locator(".sw-camov small").text_content(); await stop(); n5 = await clips(); lg = await pg.evaluate("()=>MILOG.text()"); check("D 要不到麥克風：只錄畫面，畫面上不寫、除錯紀錄有原因", n5 == n4 + 1 and "沒有聲音" not in inf and "錄影聲音" in lg and '"ok":false' in lg, (n5, inf))
         [print("   ",x[:230]) for x in await pg.evaluate("()=>(window.__swing.dbg||[]).filter(l=>/錄影|相機權限|相機自檢|影片庫/.test(l))")] if fails else 0; check("沒有程式錯誤", not errs, errs); await b.close()
     print("全部通過" if not fails else f"失敗 {len(fails)}：{fails}")
 asyncio.run(main())
