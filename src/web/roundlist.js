@@ -10,7 +10,7 @@ DRAW.roundlist = (sec, host) => {
   const setUrl = x => history.replaceState(null, "", x || location.pathname + location.search);
   /* 只看一座球場（成績→球場收集的「看成績 ›」帶 #c=簡稱）：列表最上面一行「只看揚昇 ✕」，點 ✕ 取消 */
   let filt = null; { const m = /^#c=(.+)$/.exec(location.hash); if (m) { try { filt = decodeURIComponent(m[1]); } catch (e) {} } }
-  let open = null, tab = DEF; const SHOW = 5, openM = new Set(); /* openM：展開的月份 */
+  let open = null, tab = DEF; const SHOW = 3, openM = new Set(); /* openM：展開的月份 */
   const cardOf = r => list.querySelector('.rcard[data-r="' + CSS.escape(r.date + "|" + r.short) + '"]'), hot = c => c.querySelector(".rz-top") || c;
   /* 開著的那一場：計分卡、一排切換（桿弟是去另一頁的連結），內容放在卡片下面 */
   const fill = (c, r) => { RCARD.score(c, r); const seg = h("div", "rseg", c), x = h("div", "rinl"), panel = h("div", "panel", x), bs = {}; seg.setAttribute("role", "tablist");
@@ -33,14 +33,16 @@ DRAW.roundlist = (sec, host) => {
     { const hd = h("div", "rz-h", list); h("span", "", hd, (AVN ? "作者" : "") + "打過 " + n + " 場"); if (!filt && F5.length > 1) h("em", "", hd, `近 ${F5.length} 場 ${AVG5.toFixed(1)}`); }
     const big = open || (live.length ? null : rows[0]), all = rows.map(r => ({ d: r.date, r })).concat(bares.map(b => ({ d: b.date, b }))).sort((x, y) => x.d < y.d ? 1 : x.d > y.d ? -1 : 0);
     /* 平常只列最近幾場，以前的一個月一列、去年以前一年一列：點了就在那一列下面展開、再點收起；往下看時展開的那一列停在最上面，在哪裡都收得起來（使用者 2026-12-26：「不需要全部都展開」「要收合卻要跑到最下面，很有問題」）；只看一座球場時全部列 */
-    const cut = filt || all.length <= SHOW + 2 ? all.length : SHOW, yr = all.length ? all[0].d.slice(0, 4) : "", keyM = d => d.slice(0, 4) === yr ? d.slice(0, 7) : d.slice(0, 4); if (open) { const i = all.findIndex(e => e.r === open); if (i >= cut) openM.add(keyM(all[i].d)); }
+    /* 上面照整個月列：最近那個月全部列出來（不到 SHOW 場就再加前一個月），下面每一列的「N 場」就是那個月真的打了幾場，不會有一個月被拆成兩邊（使用者 2026-12-30：上面列了 5 場 12 月的，下面又寫「12 月 1 場」）。年初（最近一場在 1–3 月）去年的也一個月一列，去年才不會只剩一整包 */
+    const yr = all.length ? all[0].d.slice(0, 4) : "", py = all.length && +all[0].d.slice(5, 7) <= 3 ? String(yr - 1) : "", keyM = d => [yr, py].includes(d.slice(0, 4)) ? d.slice(0, 7) : d.slice(0, 4);
+    const cut = (() => { if (filt || all.length <= SHOW + 4) return all.length; let c = 0; while (c < SHOW && all[c] && (!c || keyM(all[c].d).length > 4)) { const k = keyM(all[c].d); while (c < all.length && keyM(all[c].d) === k) c++; } return c; })(); if (open) { const i = all.findIndex(e => e.r === open); if (i >= cut) openM.add(keyM(all[i].d)); }
     /* 大卡片前面剛好剩一張小卡時，把後面那一場先補上來，一排兩張才不會空一格（同一段月份裡才補） */
     { const k = all.findIndex(e => e.r && e.r === big), sg = e => { const i = all.indexOf(e); return i < cut ? "" : keyM(e.d); }; if (k > 0 && k + 1 < all.length && all[k + 1].r && sg(all[k + 1]) === sg(all[k])) { let n = 0; for (let i = k - 1; i >= 0 && all[i].r && sg(all[i]) === sg(all[k]); i--) n++; if (n % 2) [all[k], all[k + 1]] = [all[k + 1], all[k]]; } }
     let g = null; const put = e => { if (e.r && e.r === big) { g = null; const H = RCARD.hero(e.r, open === e.r); list.appendChild(wire(e.r, H.el)); if (open === e.r) list.appendChild(fill(H.el, e.r)); return; }
       if (!g) g = h("div", "rz-g", list); if (e.b) TD.bareEl(g, e.b); else g.appendChild(wire(e.r, RCARD.row(e.r, AVG5))); };
     all.slice(0, cut).forEach(put);
     if (cut < all.length) { const M = new Map(); all.slice(cut).forEach(e => { const k = keyM(e.d); if (!M.has(k)) M.set(k, []); M.get(k).push(e); });
-      M.forEach((es, k) => { const on = openM.has(k), b = h("button", "rz-mth" + (on ? " on" : ""), list); b.type = "button"; b.dataset.m = k; b.setAttribute("aria-expanded", String(on)); h("b", "", b, k.length > 4 ? +k.slice(5) + " 月" : k + " 年"); h("span", "", b, es.length + " 場"); h("i", "", b, on ? "⌃" : "⌄");
+      M.forEach((es, k) => { const on = openM.has(k), b = h("button", "rz-mth" + (on ? " on" : ""), list); b.type = "button"; b.dataset.m = k; b.setAttribute("aria-expanded", String(on)); h("b", "", b, k.length > 4 ? (k.slice(0, 4) === yr ? "" : k.slice(0, 4) + " 年 ") + +k.slice(5) + " 月" : k + " 年"); h("span", "", b, es.length + " 場"); h("i", "", b);
         b.addEventListener("click", () => { const y = b.getBoundingClientRect().top; if (on) { openM.delete(k); if (open && es.some(e => e.r === open)) { open = null; setUrl(null); } } else openM.add(k); draw(); const nb = list.querySelector(`.rz-mth[data-m="${k}"]`); if (nb) scrollBy(0, nb.getBoundingClientRect().top - y); });
         if (on) { g = null; es.forEach(put); g = null; } }); } };
   const go = hs => { open = hs.r; tab = hs.tab; draw(); const c = open && cardOf(open); if (c && c !== list.querySelector(".rcard")) requestAnimationFrame(() => { scrollBy(0, c.getBoundingClientRect().top - edge()[0]); }); };

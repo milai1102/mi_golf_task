@@ -35,8 +35,8 @@ const RCARD = (() => {
     N.forEach(o => { if (lab) h("div", "rz-lb", w, o.name); const sc = h("div", "rz-sc", w), end = Math.max(...o.cells.map((q, k) => q >= 0 ? k : -1));
       o.cells.forEach((q, k) => { if (q >= 0) { const x = r.holes[q]; SCM.cell(sc, x[1], x[6], x[4]); } else { const e = h("div", "c", sc); if (k < end) { h("u", "", e, " "); h("span", "m na", e, "–"); } } }); }); return w; };
   /* 其他場：和綠色大卡同一家的小卡片（使用者 2026-12-26 晚上在手機上看：只有綠色大卡舒服，其他都不行） */
-  const row = r => { const N = nines(r), c = h("div", "rcard rz-mini" + (isFull(r) ? "" : " part")); where(c, r.short); const n = h("div", "rz-ln", c); h("span", "rname", n, r.short); const tg = tagOf(r); if (tg) h("small", "rarea", n, tg);
-    h("span", "rdate rz-md", c, dShort(r.date)); num("rz-pt rtt" + (r.strokes > 99 ? " w" : ""), c, r.strokes); const f = h("span", "rz-mf", c); if (r.n === 18 && N.length === 2) N.forEach(o => h("b", "", f, o.sum)); else h("b", "", f, r.n + " 洞"); return c; };
+  const row = r => { const N = nines(r), c = h("div", "rcard rz-mini"); where(c, r.short); const n = h("div", "rz-ln", c); h("span", "rname", n, r.short); const tg = tagOf(r); if (tg) h("small", "rarea", n, tg);
+    h("span", "rdate rz-md", c, dShort(r.date)); num("rz-pt rtt" + (r.strokes > 99 ? " w" : ""), c, r.strokes); const f = h("span", "rz-mf", c); /* 最下面一行：前、後九洞（和大卡同一種寫法），不是 18 洞的寫打了幾洞（使用者 2026-12-30） */ if (r.n === 18 && N.length === 2) (topNm(r, N) || ["前", "後"]).forEach((x, i) => { const s = h("span", "", f, x); h("b", "", s, N[i].sum); }); else { const s = h("span", "", f, "打了"); h("b", "z", s, r.n); s.append("洞"); } return c; };
 
   /* ---- 明細 ---- */
   const mist = hs => { const c = { pen: 0, mis: 0, chip: 0 }; hs.forEach(x => x[3].forEach(y => { if (y[5]) c[y[5]] = (c[y[5]] || 0) + 1; })); const p3 = hs.filter(x => x[4] != null && x[4] >= 3).length, ps = [["罰桿", c.pen], ["打壞", c.mis], ["切不上", c.chip], ["三推", p3]].filter(q => q[1]); return { n: c.pen + c.mis + c.chip + p3, txt: ps.map(q => q[0] + " " + q[1]).join("・") }; };
