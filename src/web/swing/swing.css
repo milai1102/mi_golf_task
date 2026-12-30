@@ -837,7 +837,7 @@
 .sw-lmodal.sw-lsnd small,.sw-lmodal.sw-lsnd b+small{margin:0;font-size:18px;line-height:1.5;font-weight:400;color:var(--ink2)}.sw-lmodal.sw-lsnd b{margin:0;font-size:22px}.sw-lsnd .vs-prow{border-bottom:0}.sw-lmodal.sw-lsnd button.vs-prow{height:52px;padding:0;font-size:18px}
 .sw-lmodal.sw-lsnd{padding:14px}.sw-lmodal.sw-lsnd>div{max-width:400px;max-height:100%;padding:14px 14px 4px;gap:8px}
 .sw-lsnd .terms{min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;border:1.5px solid var(--border);border-radius:var(--r);padding:4px 14px;text-align:left}
-.sw-lsnd .terms p{margin:0;padding:11px 0;font-size:19px;line-height:1.5;white-space:pre-line;text-align:center;border-bottom:1px solid var(--border)}.sw-lsnd .terms p:last-of-type{border-bottom:0}.sw-lsnd>div>button,.sw-lsnd>div>b,.sw-lsnd>div>small{flex:none}
+.sw-lsnd .terms p{margin:0;padding:11px 0;font-size:19px;line-height:1.5;white-space:pre-line;border-bottom:1px solid var(--border)}.sw-lsnd .terms p:last-of-type{border-bottom:0}.sw-lsnd>div>button,.sw-lsnd>div>b,.sw-lsnd>div>small{flex:none}
 .sw-lib.snd .sw-lsvp small{white-space:pre-line;font-variant-numeric:tabular-nums}
 /* ==== 錄影畫面（使用者 2026-12-30 整套重新設計）：蹲著、大太陽、右手按、離幾步遠也要看得出狀態 ====
    影像是一張 9:16 的圓角卡片，四周一樣寬；整個背景就是狀態的顏色（--st，上面一層光影）：綠 可以錄、紅（一明一暗）錄影中、黃（不動）暫停；開相機中、不能錄是深灰。狀態的字是卡片上緣的白色標籤。
