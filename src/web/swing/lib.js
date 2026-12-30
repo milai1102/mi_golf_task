@@ -311,7 +311,7 @@
         if (R.groups) { Q = R.groups.map(g => (g.length > 1 ? { all: g } : { m: g[0] })); N = Q.length; i = 0; pv = 0; pHi = 0; toast(`格式不同，分成 ${N} 個檔`); return next(); } if (R.split) { Q = L.map(x => ({ m: x })); N = Q.length; i = 0; pv = 0; pHi = 0; toast("接不起來，改成一段一個檔"); return next(); } if (!R.file) { dlog("暫存區存不了", { i: i + 1, why: R.why }); miss.bad += Q[i].all ? 0 : 1; P(1, 1, 1); i++; return next(); } cur = R;
         if (desk) { dl(R.file); mark(m); if (R.disk) dropDisk(R.disk, 180000); cur = null; P(1, 1, 1); i++; tt.textContent = `已存 ${okN}／${N}`; await sleep(500); return next(); }
         if (i === 0 && !R.big) { const r = await share(R.file, !!R.watch); return after(r, m); } ask(m); };
-      if (wh && wh.scan) { tt.textContent = wh.title || "找人"; wh.scan({ shotsOf, fresh: typeof fresh === "function" ? fresh : null, lab, step, P: f => P(0, 1, f), stopped: () => stop }).catch(() => null).then(r => { if (stop) return; end(); wh.got(r); }); return; }
+      if (wh && wh.scan) { tt.textContent = wh.title || "找人"; wh.scan({ shotsOf, fresh: typeof fresh === "function" ? fresh : null, lab, step, /* 傳給作者（有 step）：整批的比例直接寫，不能再除以段數（18 段會一直停在 5%），也不自己往前挪 */ P: f => wh.step ? pSet(f, f, 0) : P(0, 1, f), stopped: () => stop }).catch(() => null).then(r => { if (stop) return; end(); wh.got(r); }); return; }
       next(); };
     /* 存哪一種（使用者 2026-12-24：字就夠清楚，不加說明的小字；桿數寫在標題的括號裡，好幾段的日期不同所以不寫日期）。選了兩段以上一律合成一支影片，不列「原始檔案」（好幾段原始錄影接起來動輒上 GB，2026-12-21）；一桿都沒有的只有「原始檔案」。
        ＋軌跡的聲音環境在這一下點按就打開（iPhone 先算軌跡才開聲音，存出來沒有聲音，issue #341） */

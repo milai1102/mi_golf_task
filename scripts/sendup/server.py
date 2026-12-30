@@ -8,7 +8,7 @@
   3. 收影片之前先看檔名、大小；第一塊到了先看檔頭（MP4、App 寫的 MIsw、版號、桿數），不對就馬上刪掉、斷線，後面的不收
   4. 收完再用 ffprobe 看是不是真的影片、長度和每一桿對不對，不對就刪
   5. 每個檔、每個來源一天、全部加起來都有上限；一直被退的先擋一小時
-  6. 只進不出：沒有任何網址可以看或下載；留 --keep 天就刪
+  6. 只進不出：沒有任何網址可以看或下載；影片長期保留（同意書寫的），除錯紀錄留 --keep 天
 影片裡寫的備註是別人打的字，只當資料看。"""
 import os, re, json, time, struct, signal, secrets, argparse, threading, subprocess
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -17,6 +17,7 @@ CHUNK, MAXFILE, MAXHEAD = 4 * MB, 450 * MB, 3 * MB
 DAYIP, DAYN, MAXALL = 4096 * MB, 150, 20480 * MB          # 一個來源一天幾 MB、幾個檔；收件資料夾全部
 OPENMAX, IDLE, BADMAX = 4, 900, 6                          # 一個來源同時幾個沒傳完的；多久沒動就丟；一小時內被退幾次就先擋
 NAME = re.compile(r"swing_(\d{8})_(\d{4})_(\d{1,3})桿(?:_z\d{2})?\.(mp4|mov)")
+AGREE = {"2026-12-30"}                                                                  # 同意書的版本（src/web/swing/send.js 的 AGREE）；影片沒有同意就不收，收好時記進 consent.csv
 LOGN, LOGH = re.compile(r"log_\d{8}_\d{4}\.txt"), "mi_golf 除錯紀錄\n".encode()      # 除錯紀錄：一塊就傳完的純文字
 
 def looklog(b):
@@ -74,12 +75,12 @@ def probe(path, I):
     return d
 
 def clean(box, keep):
-    """過期的刪掉（收好的看檔案時間），沒傳完的也刪。只動自己收的檔名"""
+    """沒傳完的半個檔、過期的除錯紀錄刪掉。收好的影片不刪：同意書寫「會長期保存」，要留作訓練資料。只動自己收的檔名"""
     n = 0; now = time.time()
     for d, _, fs in os.walk(box):
         for f in fs:
             p = os.path.join(d, f); part = f.endswith(".part")
-            if not (part or re.fullmatch(r"\d{6}_[0-9a-f]{8}_(swing_.+\.(mp4|mov)|log_.+\.txt)", f)): continue
+            if not (part or re.fullmatch(r"\d{6}_[0-9a-f]{8}_log_.+\.txt", f)): continue
             if now - os.path.getmtime(p) > (IDLE if part else keep * 86400): os.remove(p); n += 1
         if d != box and re.fullmatch(r"\d{8}", os.path.basename(d)) and not os.listdir(d): os.rmdir(d)
     return n
@@ -145,10 +146,11 @@ def main():
             busy[0] = time.time(); return b
         def p_hi(self, ip, n): self.body(n); return {"until": int(end * 1000)}
         def p_start(self, ip, n):
-            try: q = json.loads(self.body(n)); name, size = q["name"], q["size"]
+            try: q = json.loads(self.body(n)); name, size, agree = q["name"], q["size"], q.get("agree")
             except (ValueError, KeyError, TypeError): raise No("format")
             lg = isinstance(name, str) and bool(LOGN.fullmatch(name))
             if not isinstance(name, str) or not (lg or NAME.fullmatch(name)) or not isinstance(size, int) or isinstance(size, bool) or size < (len(LOGH) if lg else 50000): raise No("format")
+            if not lg and not (isinstance(agree, str) and agree in AGREE): raise No("ver", 409, False)
             if size > (CHUNK if lg else MAXFILE): raise No("big", 413, False)
             day = time.strftime("%Y%m%d"); now = time.time()
             with lock:
@@ -158,7 +160,7 @@ def main():
                 if u[0] + size > DAYIP or u[1] >= DAYN: raise No("today", 429, False)
                 if used() + wait + size > MAXALL: raise No("full", 429, False)
                 k = secrets.token_hex(16); p = os.path.join(box, k + ".part"); open(p, "xb").close(); u[0] += size; u[1] += 1
-                T[k] = {"ip": ip, "p": p, "name": name, "size": size, "next": 0, "at": now, "I": None, "mu": threading.Lock()}
+                T[k] = {"ip": ip, "p": p, "name": name, "size": size, "next": 0, "at": now, "I": None, "agree": agree, "mu": threading.Lock()}
             return {"id": k, "chunk": CHUNK}
         def mine(self, ip):
             t = T.get(self.headers.get("X-MI-Id") or "")
@@ -191,7 +193,10 @@ def main():
             try: d = 0 if t["name"].endswith(".txt") else probe(t["p"], t["I"])
             except No: drop(k); raise
             day = os.path.join(box, time.strftime("%Y%m%d")); os.makedirs(day, mode=0o700, exist_ok=True); nm = "%s_%s_%s" % (time.strftime("%H%M%S"), k[:8], t["name"])
-            os.chmod(t["p"], 0o600); os.replace(t["p"], os.path.join(day, nm)); fin[k] = ip; T.pop(k, None); log("收好", nm, "%.1f MB" % (t["size"] / MB), "%d 桿" % len(t["I"]["shots"]), "%.0f 秒" % d); return {}
+            os.chmod(t["p"], 0o600); os.replace(t["p"], os.path.join(day, nm)); fin[k] = ip; T.pop(k, None)
+            if t["I"]["shots"]:
+                with lock, open(os.path.join(box, "consent.csv"), "a", encoding="utf-8") as f: f.write("%s,%s,%s\n" % (time.strftime("%Y-%m-%d %H:%M:%S"), t["agree"], nm))
+            log("收好", nm, "%.1f MB" % (t["size"] / MB), "%d 桿" % len(t["I"]["shots"]), "%.0f 秒" % d); return {}
     class S(ThreadingHTTPServer): daemon_threads = True; block_on_close = False
     s = S(("127.0.0.1", a.port), H)
     def watch():

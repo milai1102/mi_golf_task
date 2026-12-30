@@ -52,6 +52,9 @@ ok("左打：雙手在腳左邊很多 → 左邊", SWING.sideOf({ wd: [0.6, 0.54
 /* 手幾乎不送的小切：上桿抬 0.24、之後停在差不多高 → 有候選；一直站著、整支舉過肩 → 沒有 */
 { const Z = f => { const o = []; for (let t = 0; t < 12; t += 0.2) o.push({ t, h: f(t), ft: [0.28, 0.75], wd: [0.27, 0.54], x: 0.45 }); return o; };
   ok("小切候選：1 個、在抬手那裡", SWING.chipSeek(Z(t => (t < 7.7 ? -0.3 : t < 8.1 ? -0.06 : -0.1)), 12).map(S => S.keys.top.toFixed(1)).join(), "7.8"); ok("一直站著：沒有候選", SWING.chipSeek(Z(() => -0.3), 12).length, 0); ok("全揮（舉過肩）：不當小切", SWING.chipSeek(Z(t => (t < 7.7 ? -0.3 : 1.2)), 12).length, 0); }
+/* 聲音很小（10–18 倍）的一桿，同一段別的桿聽得很清楚：球要馬上不見才算（2026-12-30 1257 第 3 桿、12-17 165222） */
+const quiet = async (nm, r, snd, want) => { const S = h => ({ keys: { hit: h, addr: h - 1 } }), A = S(10), B = S(20), D = { swings: [A, B], rejected: [] }, J = new Map([[A, r], [B, { ok: true, td: 20.07, c: 100, tries: [], at: [0.5, 0.8, 0.4] }]]); await SWING.hitPost(D, x => J.get(x), { dur: 30, snd: x => (x === A ? snd : 300) }); ok(nm, D.swings.length, want); };
+(async () => { const at = [0.5, 0.8, 0.4]; await quiet("聲音 14 倍、球 0.53 秒後才不見 → 空揮", { ok: true, td: 10.53, c: 30.7, tries: [], at }, 14.8, 1); await quiet("聲音 14 倍、一直又出現 → 空揮", { ok: false, why: "又出現、太晚才不見", tries: [], at }, 14.8, 1); await quiet("聲音 14 倍、球馬上不見 → 打得很輕，留著", { ok: true, td: 10.07, c: 60, tries: [], at }, 14.4, 2); await quiet("聲音 14 倍、看不清楚 → 留著", { ok: null, why: "畫格不夠", tries: [], at }, 14.4, 2); await quiet("聲音 25 倍、球晚一點不見 → 留著", { ok: true, td: 10.53, c: 60, tries: [], at }, 25, 2);
 console.log(bad ? `${bad} 項不對` : "全部對"); process.exit(bad ? 1 : 0); })();
 const q = (v, yd, d) => ({ speed: v, carry_yd: yd, pts: [[0.05, 100 + d * 500, 100]], inl: [1] });
 ok("軌跡：正常的切球", SWING.tjOdd(q(15, 25, 0.1), [100, 100], 500), null);
@@ -59,4 +62,4 @@ ok("軌跡：球速 68 m/s", !!SWING.tjOdd(q(68, 239, 0.1), [100, 100], 500), tr
 ok("軌跡：90 碼", !!SWING.tjOdd(q(28, 90, 0.1), [100, 100], 500), true);
 ok("軌跡：切球起飛角 59°（只看到往上那一段）", !!SWING.tjOdd(Object.assign(q(8, 6, 0.1), { elev: 59 }), [100, 100], 500), true); ok("軌跡：站姿像一號木的「切球」（球離腳 0.68 個站姿高度）", !!SWING.tjOdd(Object.assign(q(12, 16, 0.1), { rho: 0.68 }), [100, 100], 500), true); ok("軌跡：球離腳 0.46", SWING.tjOdd(Object.assign(q(14, 22, 0.1), { rho: 0.46 }), [100, 100], 500), null); ok("軌跡：切球起飛角 45°", SWING.tjOdd(Object.assign(q(14, 22, 0.1), { elev: 45 }), [100, 100], 500), null);
 ok("軌跡：第一個點離球 0.8 個站姿高度（預設不用）", SWING.tjOdd(q(15, 25, 0.8), [100, 100], 500), null);
-SWING.CFG.hitCfg = { chipD: 0.6 }; ok("軌跡：chipD 0.6 時第一個點離球 0.8", !!SWING.tjOdd(q(15, 25, 0.8), [100, 100], 500), true); SWING.CFG.hitCfg = null;
+SWING.CFG.hitCfg = { chipD: 0.6 }; ok("軌跡：chipD 0.6 時第一個點離球 0.8", !!SWING.tjOdd(q(15, 25, 0.8), [100, 100], 500), true); SWING.CFG.hitCfg = null; })();
