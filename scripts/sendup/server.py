@@ -17,7 +17,7 @@ CHUNK, MAXFILE, MAXHEAD = 4 * MB, 450 * MB, 3 * MB
 DAYIP, DAYN, MAXALL = 4096 * MB, 150, 20480 * MB          # 一個來源一天幾 MB、幾個檔；收件資料夾全部
 OPENMAX, IDLE, BADMAX = 4, 900, 6                          # 一個來源同時幾個沒傳完的；多久沒動就丟；一小時內被退幾次就先擋
 NAME = re.compile(r"swing_(\d{8})_(\d{4})_(\d{1,3})桿(?:_z\d{2})?\.(mp4|mov)")
-AGREE = {"2026-12-30"}                                                                  # 同意書的版本（src/web/swing/send.js 的 AGREE）；影片沒有同意就不收，收好時記進 consent.csv
+AGREE = {"2026-12-30", "2026-12-30b"}                                                                  # 同意書的版本（src/web/swing/send.js 的 AGREE）；影片沒有同意就不收，收好時記進 consent.csv
 LOGN, LOGH = re.compile(r"log_\d{8}_\d{4}\.txt"), "mi_golf 除錯紀錄\n".encode()      # 除錯紀錄：一塊就傳完的純文字
 
 def looklog(b):
