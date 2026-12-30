@@ -10,7 +10,7 @@ def check(n, c, x=""):
 def server(ver, hours=1):
     open(VF, "w").write(ver); os.utime(VF, (time.time() - 9999,) * 2)
     p = subprocess.Popen([sys.executable, os.path.join(R, "scripts/sendup/server.py"), BOX, "--origin", SITE, "--port", str(SP), "--ver-file", VF, "--hours", str(hours)], stdout=open(BOX + ".log", "a"), stderr=subprocess.STDOUT); atexit.register(p.kill); time.sleep(0.8); return p
-got = lambda: sorted(f for f in glob.glob(BOX + "/**", recursive=True) if os.path.isfile(f))
+got = lambda: sorted(f for f in glob.glob(BOX + "/**", recursive=True) if os.path.isfile(f) and not f.endswith("consent.csv"))
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(channel="chrome"); ctx = await b.new_context(viewport={"width": W, "height": 740}, device_scale_factor=2, color_scheme=TH, has_touch=True, is_mobile=True); pg = await ctx.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)[:300]))
@@ -33,8 +33,10 @@ async def main():
         await pg.goto("about:blank"); await pg.goto(SITE + "/reports/swing.html#send"); await pg.locator(".sw-lib.snd .sw-lcard").first.wait_for(timeout=15000); await pg.wait_for_timeout(700)
         bt = await pg.locator(".sw-lact").inner_text(); check("開著：最近一天的先勾好，鍵寫「傳送（%d 段）」" % len(V), bt.strip() == "傳送（%d 段）" % len(V), bt); await shot("list")
         await pg.locator(".sw-lcard").first.click(); b1 = await pg.locator(".sw-lact").inner_text(); await pg.locator(".sw-lcard").first.click(); check("點一下拿掉、再點加回，不會打開影片", "%d 段" % (len(V) - 1) in b1 if len(V) > 1 else "紀錄" in b1, b1)
-        await pg.locator(".sw-lact").click(); await pg.locator(".sw-lsnd").wait_for(); ct = await pg.locator(".sw-lsnd").inner_text(); print("  ", ct.replace("\n", "｜")); check("問一次：幾段、幾桿、多大、誰會看、幾天後刪", "整段" not in ct and all(x in ct for x in ("%d 段・%d 桿" % (len(V), N), "MB", "作者和 AI 會看", "7 天後刪除", "附上除錯紀錄"))); await shot("ask")
-        await pg.evaluate("()=>{window.__st=[];new MutationObserver(()=>{const e=document.querySelector('.sw-lsvp small');if(e&&e.textContent&&window.__st[window.__st.length-1]!==e.textContent)window.__st.push(e.textContent)}).observe(document.body,{subtree:true,childList:true,characterData:true})}")
+        await pg.locator(".sw-lact").click(); await pg.locator(".sw-lsnd").wait_for(); ct = await pg.locator(".sw-lsnd").inner_text(); print("  ", ct.replace("\n", "｜")); check("同意書：三句話，不寫幾桿、幾 MB、刪除", all(x in ct for x in ("同意書", "無償提供作者研究", "長期保存，不公開", "作者和 AI 會看", "影片裡的人都同意", "附上除錯紀錄", "同意並上傳", "不同意")) and "MB" not in ct and "刪" not in ct); await shot("ask")
+        await pg.set_viewport_size({"width": W, "height": 600}); await pg.wait_for_timeout(200); bx = await pg.evaluate("[...document.querySelectorAll('.sw-lsnd>div>button')].map(e=>{const r=e.getBoundingClientRect();return r.top>=0&&r.bottom<=innerHeight})"); await shot("ask_low"); await pg.set_viewport_size({"width": W, "height": 740}); check("矮的手機：中間的字可以捲，兩顆鍵都看得到", bx == [True, True], bx)
+        await pg.locator(".sw-lsnd .sw-lno").click(); await pg.wait_for_timeout(700); check("按「不同意」：不傳、清單還在", not got() and await pg.locator(".sw-lsvp").count() == 0 and "段" in await pg.locator(".sw-lact").inner_text(), got()); await pg.locator(".sw-lact").click(); await pg.locator(".sw-lsnd").wait_for()
+        await pg.evaluate("()=>{window.__st=[];window.__pc=[];new MutationObserver(()=>{const q=document.querySelector('.sw-lsvp .sw-lpct');if(q&&window.__pc[window.__pc.length-1]!==q.textContent)window.__pc.push(q.textContent);const e=document.querySelector('.sw-lsvp small');if(e&&e.textContent&&window.__st[window.__st.length-1]!==e.textContent)window.__st.push(e.textContent)}).observe(document.body,{subtree:true,childList:true,characterData:true})}")
         # 中途斷線一次（第 3 塊起擋 2 秒），要接著傳完
         cut = {"n": 0}
         async def route(r):
@@ -45,6 +47,9 @@ async def main():
         if await pg.locator(".sw-lsvp").count(): await shot("run")
         await pg.locator(".sw-ltoast", has_text="傳好了").wait_for(timeout=180000); await pg.wait_for_timeout(400); await shot("done"); st = await pg.evaluate("window.__st"); print("  步驟：", [x.replace("\n", "｜") for x in st][:14])
         j = "".join(st); check("每一段、每一步都寫出來", all(x in j for x in ("整理紀錄", "第 1／%d 段" % len(V), "第 %d／%d 段" % (len(V), len(V)), "讀影片", "剪出", "傳送 ", "伺服器檢查", "連線斷了，再試一次")), st)
+        pc = [int(x.strip("%")) for x in await pg.evaluate("window.__pc") if x.strip("%").isdigit()]; mb = [x for x in st if "傳送" in x and "段" in x]; tot = sum(os.path.getsize(f) for f in got() if f.endswith((".mp4", ".mov"))) / 1048576
+        check("百分比從頭走到尾、只往前（%d 個不同的數字，最後 %s%%）" % (len(set(pc)), pc[-1] if pc else "?"), len(set(pc)) >= 25 and pc == sorted(pc) and pc[-1] >= 95 and max(b - a for a, b in zip(pc, pc[1:])) <= 20, pc)
+        check("傳了幾 MB 一直在動（%.0f MB 跳了 %d 次）" % (tot, len(mb)), len(mb) > tot / 2, mb[:12])
         F = got(); vs = [f for f in F if f.endswith((".mp4", ".mov"))]; lg = [f for f in F if f.endswith(".txt")]; check("伺服器收到 %d 段＋除錯紀錄，沒有半個檔" % len(V), len(vs) == len(V) and len(lg) == 1 and len(F) == len(V) + 1, F)
         sys.path.insert(0, os.path.join(R, "scripts")); from swing_meta import find
         n = [len(json.loads(find(f)["MIsw"])["shots"]) for f in vs]; dec = [subprocess.run(["ffmpeg", "-v", "error", "-i", f, "-vsync", "0", "-f", "null", "-"], capture_output=True, text=True).stderr for f in vs]; dec = ["\n".join(x for x in d.splitlines() if "[null @" not in x) for d in dec]; check("收到的每一段都播得完、桿數和清單一樣（%d 桿）" % N, sum(n) == N and not any(dec), (n, dec))
