@@ -142,6 +142,7 @@ python3 tests/tabs.py light 393                            # 跑單一個測試
 | `traj_spot_node.js`、`traj_stack_node.js` | 沿曲線往後一格一格找、沿線疊加 |
 | `traj_seek_node.js` | 先猜整條線再看畫面 |
 | `traj_launch_node.js` | 只看得到出手那幾格 |
+| `traj_wide_node.js` | 打得很偏的球、飛起來的球座、太晚才看到的（飛機） |
 | `traj_wedge_node.js` | 短切被當成鐵桿 |
 | `traj_long_node.js` | 打很遠的一號木 |
 | `traj_low_node.js` | 打頂、貼著地飛的 |
