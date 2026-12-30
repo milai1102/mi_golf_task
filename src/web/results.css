@@ -30,12 +30,12 @@
 .rs-go{flex:none;height:46px;display:flex;align-items:center;padding:0 16px;border-radius:99px;font-size:19px;font-weight:800;background:var(--c3-go);color:var(--c3-gotx)}.rs-card.now .rs-go{background:var(--acc);color:#fff}
 /* 其他場：兩個一排的灰藍小卡，台灣圖上那一區是香檳金（使用者 2026-12-26 晚上：「最重要的是有區別性」「綠色跟深綠色看了臉都綠了」）：海軍藍＝還沒打、綠＝最近一場、灰藍＝以前的。整頁只有這三個沉穩的底色加一點香檳金，不加框線、不用亮色（使用者：「打高爾夫球的人都很強調質感」「簡潔、有質感、高檔」） */
 .rz-g{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
-.rz-mini{position:relative;height:128px;border-radius:var(--rz-r2);overflow:hidden;color:var(--c2-ink);box-shadow:var(--c2-sh);background:var(--rz-mbg);cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}.rz-mini:active{opacity:.7}
+.rz-mini{position:relative;height:156px;border-radius:var(--rz-r2);overflow:hidden;color:var(--c2-ink);box-shadow:var(--c2-sh);background:var(--rz-mbg);cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}.rz-mini:active{opacity:.7}
 .rz-mini .rz-ln{position:absolute;left:16px;right:12px;top:13px;gap:5px}.rz-mini .rz-ln .rname{font-size:21px;line-height:1.25}.rz-mini .rz-ln .rarea{font-size:16px}
 .rz-mini .rz-md{position:absolute;left:16px;top:41px;font-size:16px;font-weight:600;line-height:1.4;color:var(--c2-sub);white-space:nowrap}
-.rz-mini .rz-pt{position:absolute;left:15px;bottom:17px;font-size:44px}.rz-mini .rz-pt.w{letter-spacing:-.055em}.rz-mini.part .rz-pt{opacity:.85;font-size:38px}
-.rz-mf{display:none}.rz-mini.part .rz-mf{display:block;position:absolute;right:14px;bottom:14px;font-size:16px;font-weight:700;opacity:.88}
-.rz .rz-mini .rz-tw{width:50px;height:93px;right:12px;top:24px}.rz-mini .rz-tw path{fill:var(--rz-m0)}.rz-mini .rz-tw path.on{fill:var(--rz-m1)}.rz-mini .rz-tw circle{fill:var(--rz-md);r:19px}.rz-mini.part .rz-tw{opacity:.55;top:12px!important}
+.rz-mini .rz-pt{position:absolute;left:15px;bottom:45px;font-size:44px}.rz-mini .rz-pt.w{letter-spacing:-.055em}
+.rz-mf{position:absolute;left:16px;right:10px;bottom:12px;display:flex;gap:12px;font-size:16px;font-weight:600;line-height:1.3;color:var(--c2-sub);white-space:nowrap}.rz-mf b{margin:0 0 0 4px;font-size:20px;font-weight:800;color:var(--c2-ink);font-variant-numeric:tabular-nums}.rz-mf b.z{margin:0 4px}
+.rz .rz-mini .rz-tw{width:50px;height:93px;right:12px;top:24px}.rz-mini .rz-tw path{fill:var(--rz-m0)}.rz-mini .rz-tw path.on{fill:var(--rz-m1)}.rz-mini .rz-tw circle{fill:var(--rz-md);r:19px}
 .rz-mini .rz-ab{right:14px;top:52px;width:48px;font-size:0}.rz .rz-mini .rz-fl{width:48px;border-radius:5px}.rz .rz-mini .rz-gl{width:40px;stroke:var(--c2-sub)}
 .rz-g .rbare{grid-column:1/-1;border-radius:var(--rz-r2);background:var(--rz-mbg);padding:0 16px;min-height:60px;color:var(--c2-ink);box-shadow:var(--c2-sh)}.rz-g .rbare small,.rz-g .rbare span{color:var(--c2-ink)}
 /* 綠色大卡片 */
@@ -46,7 +46,7 @@
 .rz-dt{position:absolute;left:22px;top:57px;font-size:18px;font-weight:600;line-height:1.5;color:#fff;opacity:.9}
 .rz-rw{position:absolute;left:20px;bottom:24px;display:flex;align-items:flex-end;gap:16px}.rz-big{font-size:84px;letter-spacing:-.04em}.rz-big.w{letter-spacing:-.055em}
 .rz-f9{display:grid;gap:9px;font-size:21px;font-weight:700;line-height:1;white-space:nowrap}.rz-f9 span{display:flex;align-items:center;justify-content:space-between}.rz-f9 b{font-size:36px;margin:0 0 0 7px}.rz-f9 b.z{margin:0 7px 0 0}
-.rz .rz-tw{position:absolute;width:91px;height:168px;right:18px;top:10px;pointer-events:none}.rz-tw path{fill:rgba(255,255,255,.15)}.rz-tw path.on{fill:rgba(255,255,255,.42)}.rz-tw circle{fill:var(--rz-dot)}
+.rz .rz-tw{overflow:visible;position:absolute;width:91px;height:168px;right:18px;top:10px;pointer-events:none}.rz-tw path{fill:rgba(255,255,255,.15)}.rz-tw path.on{fill:rgba(255,255,255,.42)}.rz-tw circle{fill:var(--rz-dot)}
 .rz-ab{position:absolute;right:26px;top:60px;width:96px;text-align:center;font-size:18px;font-weight:700}.rz-ab svg{display:block;margin:0 auto}.rz .rz-fl{width:96px;border-radius:8px}.rz .rz-gl{width:66px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;opacity:.8}
 /* 卡片裡的計分卡（標準記號，和全站同一個 SCM） */
 .rz-wp{margin:0 12px;background:var(--surface);color:var(--ink);border-radius:var(--rz-r3);padding:13px 8px 12px}
@@ -90,7 +90,7 @@
 
 @media (prefers-color-scheme:dark){:root:not([data-theme]) .rz{--rz-line:#3a3a37}}:root[data-theme=dark] .rz{--rz-line:#3a3a37}
 
-.rz-mth{position:sticky;top:calc(var(--tabh,0px) + 58px);z-index:5;display:flex;align-items:center;gap:10px;width:100%;min-height:58px;margin:0;padding:0 8px;border:0;border-top:1px solid var(--grid);background:var(--page);color:var(--ink);font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}.rz-mth:not(.on){position:static}.rz-mth b{font-size:21px;font-weight:800}.rz-mth span{margin-left:auto;font-size:18px;font-weight:600;color:var(--ink2)}.rz-mth i{font-style:normal;width:22px;text-align:center;font-size:21px;font-weight:700;color:var(--ink2)}
+.rz-mth{position:sticky;top:calc(var(--tabh,0px) + 58px);z-index:5;display:flex;align-items:center;gap:10px;width:100%;min-height:58px;margin:0;padding:0 8px;border:0;border-top:1px solid var(--grid);background:var(--page);color:var(--ink);font:inherit;text-align:left;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}.rz-mth:not(.on){position:static}.rz-mth b{font-size:21px;font-weight:800}.rz-mth span{margin-left:auto;font-size:18px;font-weight:600;color:var(--ink2)}.rz-mth i{box-sizing:border-box;flex:none;width:13px;height:13px;margin:-6px 6px 0 4px;border:solid var(--ink2);border-width:0 3px 3px 0;border-radius:1px;transform:rotate(45deg)}.rz-mth.on i{margin-top:6px;transform:rotate(225deg)}
 
 /* 明細＝原本的表格（使用者 2026-12-26 晚上），字放大到排得下為止 */
 .rz-tb{padding:8px 6px 10px}.rz .rt{font-size:16px;border-collapse:collapse;color:var(--ink)}.rz .rt th{font-size:15px;font-weight:600;color:var(--ink2);padding:4px 3px 7px;white-space:nowrap}.rz .rt td{padding:6px 3px;border-top:1px solid var(--grid);font-variant-numeric:tabular-nums}.rz .rt td.shots,.rz .rt th:nth-child(4){text-align:left;padding-left:4px}
