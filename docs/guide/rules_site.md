@@ -102,6 +102,7 @@
 - 分享給球友：這個網站首頁的 QR code（`pc/qr.js`，在瀏覽器裡算）＋「傳給球友」＋「複製網址」。加到主畫面的 App 沒有網址列，所以一定要有。
 - **資料來源這一頁每個架起來的網站都要有**：© OpenStreetMap contributors（ODbL）、內政部國土測繪中心。
 - 關於作者的內容全在 `data/about.json`，沒有這個檔就沒有那一列。email 建置時編碼、瀏覽器才解開，網頁原始碼不放明文。意見只收 email，沒有表單、不追蹤使用量。
+- **傳揮桿影片給作者**：故意放在不顯眼的地方——「除錯模式」展開後的最下面（`REPORT.send`＝`data/config.json` 的 `sendup.url`，沒設就沒有），點了到 `swing.html#send`；規則在 rules_swing.md 第十節。
 - 我的球袋（`bag.html`、`bagcore.js` 的 `MYBAG`、`tests/mybag.py`）：規則在 rules_caddie.md。
 - **使用說明**（`howto.html`、`tests/howto.py`）：一頁往下，影片 → 五步照一場球的先後 → 常見問題 → 介紹影片。文字只在 `src/report/howto.py` 改；**只有五步，偶爾才用到的放常見問題，不要再加步**；每一句都要是現在做得到的。截圖 `python3 scripts/howto_shots.py` 重拍（深色另一套 `*_d.jpg`）。影片在 `data/config.json` 的 `intro_videos`，放在網站裡、點了才下載。
 

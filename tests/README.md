@@ -102,6 +102,7 @@ python3 tests/tabs.py light 393                            # 跑單一個測試
 | 換上一段、下一段的「‹」「›」 | `swing_stepnav.py 影片.y4m` |
 | 備註 | `swing_note.py 影片.y4m`；唸一句怎麼認 `node tests/note_node.js` |
 | 選人（實驗） | `node tests/who_node.js`（分人的純計算）；`swing_who.py 影片A_z70.mp4 影片B_z70.mp4 … [--prof 資料夾] [--ids 結果.json]`，結果用 `scripts/swing_who/cmpweb.py` 和標準答案比 |
+| 傳給作者 | `sendup_server.py [App 剪出來的影片.mp4]`（收件程式：該收的收、不該收的當場刪；不用瀏覽器，20 秒）；`SWING_PORT=埠 sendup.py 影片1.mp4 影片2.mp4 [light|dark] [寬度]`（App 這一端，真的傳一次，要用 Chrome，1 分鐘） |
 | 姿勢（試用） | `node tests/pose_node.js` |
 | 除錯紀錄 | `node tests/dbglog_node.js [影片.mp4]`、`swing_dbglog.py [影片.mp4]` |
 

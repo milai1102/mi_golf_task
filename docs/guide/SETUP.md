@@ -220,6 +220,7 @@ python3 src/check_setup.py
 | `caddie_auto_hole` | 桿弟要不要依 GPS 自動換洞（預設 `false`：換洞全部手動，GPS 只移動藍點） |
 | `local_data` | `true`＝網站不放任何成績，成績在手機上匯入後才看得到（第 6 步）；沒寫＝`false`，成績直接寫進網頁 |
 | `intro_videos` | 使用說明和電腦介紹頁的影片；不寫就沒有影片 |
+| `sendup` | 「傳揮桿影片給作者」收件的網址 `url` 和你的網站 `origin`（`scripts/sendup/`，要自己有伺服器和通道）；不寫就沒有這個功能 |
 | `plan` | `false`＝不產生「計劃」頁。原作者的訓練計劃是他個人的內容（寫在 `src/report/plan.py` 的 `PLAN_*`），要用就得和使用者討論後改寫那些文字 |
 
 **球桿名稱必須和資料裡的一模一樣**（`data/rounds/*.csv` 的 `club` 欄）。使用者在 Garmin 有替球桿取名字就是那個名字，沒有取就是 Garmin 的類型名（`Driver`、`7 Iron`、`Pitching Wedge`…）。寫錯的話 `check_setup.py` 第 4 項會指出是哪一個。
