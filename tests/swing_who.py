@@ -1,8 +1,9 @@
 """選人（暫存區 → 存檔卡片的「選人」→ 這裡有幾個人 → 他的揮桿 → 存成一支；使用者 2026-12-27）走完整流程。
-    python3 tests/swing_who.py 影片A_z70.mp4 影片B_z70.mp4 …（2–12 段，同一天）[light|dark] [寬度] [--prof 資料夾] [--ids 結果.json] [--out 資料夾] [--nosave] [--who 第幾位]
+    python3 tests/swing_who.py 影片A_z70.mp4 影片B_z70.mp4 …（2–12 段，同一天）[light|dark] [寬度] [--prof 資料夾] [--ids 結果.json] [--out 資料夾] [--nosave] [--who 第幾位] [--two]
 先在專案根目錄開 python3 -m http.server（SWING_PORT，預設 8765）。iPhone 錄的 H.264 要 Chrome。
 --prof：留著用的瀏覽器資料夾（已經加過、找好揮桿的影片不用再加一次）；沒有就從「＋ 相簿」加（一段約一分鐘）。
 --ids：把瀏覽器裡分出來的結果寫成 json（段落的時間、擊球秒數、第幾位），拿去和離線的逐桿比（scripts/swing_who/cmpweb.py；答案不進版控）。
+--two：存檔那一次點兩個人（同一個人被拆成兩個時就這樣用）。
 檢查：什麼時候出現「選人」、超過 12 段變淡、進度和停止、人數和桿數、拿掉加回、返回一層一層退、存出來的檔有聲音有畫面、來源不標「已存」、第二次用算好的顏色。截圖在 --out（真的人，不進版控）。"""
 import asyncio, json, os, re, subprocess, sys, tempfile, time
 from playwright.async_api import async_playwright
@@ -50,12 +51,13 @@ async def main():
                 if time.time() - t0 > 900: break
                 await pg.wait_for_timeout(100)
             return time.time() - t0
+        async def nxt(): await pg.locator(".sw-who .sw-lact").click(); await pg.wait_for_timeout(300)
         s1 = await find(); await pg.wait_for_timeout(500); R = await pg.evaluate("()=>window.__swing.whoLast"); print("  找人 %.1f 秒" % s1, [len(q["i"]) for q in R["people"]], "看不出來", len(R["unsure"]), R["lg"])
         if opt("--ids"): json.dump(R, open(opt("--ids"), "w"))
         n = len(R["people"]); np = 0
         if n > 1:
             tx = await pg.locator(".sw-wman").all_inner_texts(); check("「這裡有 %d 個人」，每人一張大圖＋桿數" % n, f"這裡有 {n} 個人" in await pg.locator(".sw-whd").inner_text() and [int(re.sub(r"\D", "", t)) for t in tx] == [len(q["i"]) for q in R["people"]] and await pg.locator(".sw-wman img").count() == n, tx); check("版面", not await fit(), await fit()); await sh("3_people", True)
-            np = min(n, int(opt("--who", 1))) - 1; await pg.locator(".sw-wman").nth(np).click(); await pg.wait_for_timeout(300)
+            np = min(n, int(opt("--who", 1))) - 1; check("還沒點：下一步不能按", await pg.locator(".sw-who .sw-lact").is_disabled()); await pg.locator(".sw-wman").nth(np).click(); await sh("3_picked"); await nxt()
         me = len(R["people"][np]["i"]); cells = pg.locator(".sw-wcell:not(.add)"); bt = pg.locator(".sw-who .sw-lact"); lab = await cells.locator("span").all_inner_texts()
         check("他的揮桿：%d 個小圖都亮著，下面「第 N 洞」或時間，存檔（%d 桿）" % (me, me), await cells.count() == me and await pg.locator(".sw-wcell.on").count() == me and all(re.fullmatch(r"第\s*\d+\s*洞|\d\d:\d\d", t) for t in lab) and f"存檔（{me} 桿）" in await bt.inner_text(), (lab, await bt.inner_text())); check("版面", not await fit(), await fit()); await sh("4_his", True); await sh("4_his_top")
         await cells.nth(0).click(); check("點一下拿掉：變淡、桿數少一", await pg.locator(".sw-wcell:not(.add).on").count() == me - 1 and (f"（{me - 1} 桿）" in await bt.inner_text() or me == 1)); await pg.wait_for_timeout(150); await sh("5_off"); await cells.nth(0).click(); check("再點加回來", f"（{me} 桿）" in await bt.inner_text())
@@ -66,7 +68,10 @@ async def main():
         s2 = await find(); await pg.wait_for_timeout(300); R2 = await pg.evaluate("()=>window.__swing.whoLast"); check("第二次用算好的（%.1f 秒 → %.1f 秒），分出來一樣" % (s1, s2), R2["lg"]["cached"] >= len(R["ids"]) - R["lg"]["none"] and [q["i"] for q in R2["people"]] == [q["i"] for q in R["people"]], R2["lg"])
         mt = await pg.evaluate("async id=>{const m=await window.__swing.lib.meta(id);return JSON.stringify(m.who)}", ids[0]); check("影片庫只存顏色數字（這一段 %d 個字），沒有圖" % len(mt), "data:" not in mt and len(mt) < 4000, mt[:200])
         if "--nosave" not in A:
-            if n > 1: await pg.locator(".sw-wman").nth(np).click(); await pg.wait_for_timeout(300)
+            if n > 1:
+                await pg.locator(".sw-wman").nth(np).click()
+                if "--two" in A: k2 = (np + 1) % n; await pg.locator(".sw-wman").nth(k2).click(); me += len(R["people"][k2]["i"])
+                await nxt()
             if me > 2: await pg.locator(".sw-wcell:not(.add)").nth(me - 1).click(); me -= 1
             t0 = time.time(); await bt.click(); shot = 0
             while not dls and time.time() - t0 < 1800:
@@ -75,11 +80,13 @@ async def main():
             check("存成一支（%.0f 秒）" % (time.time() - t0), len(dls) == 1, await pg.locator("body").inner_text() if not dls else "")
             if dls:
                 f = f"{O}/{dls[0].suggested_filename}"; await dls[0].save_as(f); await pg.wait_for_timeout(1500); await sh("7_done"); q = await pg.evaluate("()=>window.__swing.lastLibTj"); pr = json.loads(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "stream=codec_type,width,height:format=duration", "-of", "json", f], capture_output=True, text=True).stdout)
-                print("  檔案", os.path.basename(f), round(os.path.getsize(f) / 1e6, 1), "MB", pr["format"]["duration"], q); check("檔名有「一位」、%d 桿、每一桿都錄到、720×1280、有聲音" % me, "一位" in f and q["shots"] == me and not q["fails"] and any(s.get("height") == 1280 for s in pr["streams"]) and any(s["codec_type"] == "audio" for s in pr["streams"]), (q, pr))
+                print("  檔案", os.path.basename(f), round(os.path.getsize(f) / 1e6, 1), "MB", pr["format"]["duration"], q); check("檔名有「一位」（兩個人是「選人」）、%d 桿、每一桿都錄到、720×1280、有聲音" % me, ("選人" if "--two" in A else "一位") in f and q["shots"] == me and not q["fails"] and any(s.get("height") == 1280 for s in pr["streams"]) and any(s["codec_type"] == "audio" for s in pr["streams"]), (q, pr))
                 sv1 = {m["id"]: m["saved"] for m in await L() if m["id"] in sv0}; check("來源那幾段沒有被標「已存」", sv1 == sv0, (sv0, sv1)); check("存完回到他的揮桿", await pg.locator(".sw-wcell").count() > 0 and not await pg.locator(".sw-lmodal").count())
-        if n > 1 and len(R["people"][1]["i"]) > 1:   # 超過上限：一句話＋返回（把上限改成 1 來試）
+        if n > 1 and len(R["people"][1]["i"]) > 1:   # 超過上限（把上限改成 1 來試）：照樣列出來，點兩個一起存（同一個人被拆成兩個；2026-12-30 礁溪 10–18 洞分出 5 個）
             await pg.evaluate("()=>localStorage.setItem('__swing_cfg',JSON.stringify({who:{max:1}}))"); await pg.reload(); await pg.wait_for_timeout(900); await pg.locator(".sw-plib").click(); await pg.wait_for_timeout(900); await pg.locator(".sw-lsel").click(); await pick(ids); await find(); await pg.wait_for_timeout(300)
-            check("人太多：只寫「超過 4 個人，先不支援」＋返回", re.sub(r"\s", "", await pg.locator(".sw-wmsg").inner_text()) == "超過4個人，先不支援" and await pg.locator(".sw-who .bksq").is_visible() and not await pg.locator(".sw-who .sw-lact").count()); check("版面", not await fit(), await fit()); await sh("8_over"); await pg.locator(".sw-who .bksq").click(); await pg.evaluate("()=>localStorage.removeItem('__swing_cfg')")
+            R3 = await pg.evaluate("()=>window.__swing.whoLast"); two = len(R3["people"][0]["i"]) + len(R3["people"][1]["i"]); check("超過上限也照樣列出來，寫兩個都點", await pg.locator(".sw-wman").count() == len(R3["people"]) and "兩個都點" in await pg.locator(".sw-wtip").inner_text())
+            await pg.locator(".sw-wman").nth(0).click(); await pg.locator(".sw-wman").nth(1).click(); check("點兩個：桿數加起來", f"（{two} 桿）" in await bt.inner_text(), await bt.inner_text()); check("版面", not await fit(), await fit()); await sh("8_over"); await nxt(); check("選到的揮桿：兩個人的都在、照先後排", await cells.count() == two and "選到的揮桿" in await pg.locator(".sw-whd").inner_text() and f"存檔（{two} 桿）" in await bt.inner_text()); check("版面", not await fit(), await fit()); await sh("9_two")
+            await pg.locator(".sw-who .bksq").click(); await pg.wait_for_timeout(200); check("返回：剛才點的還在", await pg.locator(".sw-wman.on").count() == 2); await pg.evaluate("()=>localStorage.removeItem('__swing_cfg')")
         lg = await pg.evaluate("async()=>{try{return MILOG.text()}catch(e){return ''}}"); print("  紀錄：", *[l[:260] for l in lg.split("\n") if "選人" in l][-6:], sep="\n    ")
         check("沒有網頁錯誤", not errs, errs[:3]); await ctx.close()
     print("全部通過" if not fails else f"沒過 {len(fails)}：" + "、".join(fails)); sys.exit(bool(fails))
