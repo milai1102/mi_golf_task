@@ -819,6 +819,8 @@
 .sw-wppl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .sw-wman{padding:0;border:0;border-radius:var(--r-card);overflow:hidden;background:var(--c2-bg);color:var(--c2-ink);box-shadow:var(--c2-sh);font:inherit;text-align:left;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 .sw-wman img,.sw-wman i{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;background:var(--border);-webkit-user-drag:none}
+.sw-wman{position:relative}.sw-wman::after{content:"";position:absolute;right:10px;top:10px;width:38px;height:38px;border-radius:50%;box-sizing:border-box;border:3px solid #fff;background:rgba(0,0,0,.28);box-shadow:0 1px 5px rgba(0,0,0,.35)}.sw-wman.on{outline:5px solid var(--acc);outline-offset:-1px}.sw-wman.on::after{content:"✓";border:0;background:var(--acc);color:#fff;font-size:24px;font-weight:900;line-height:38px;text-align:center}
+.sw-wtip{margin:0 0 12px;font-size:20px;font-weight:700;line-height:1.4;color:var(--ink)}
 .sw-wman span{display:block;padding:8px 14px 10px;font-size:20px;font-weight:700}.sw-wman span b{font-size:30px;font-weight:800;line-height:1.1}
 .sw-wgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 8px}
 .sw-wcell{position:relative;padding:0;border:0;background:transparent;color:var(--ink);font:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}

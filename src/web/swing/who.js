@@ -10,7 +10,7 @@
   const WHO = (() => {
   const P = ["cap", "back", "slv", "fore", "thigh", "shin", "shoe"], EPS = 0.01;
   const CFG = { w: { cap: 1, back: 1.3, slv: 1, fore: 0.7, thigh: 1.2, shin: 0.9, shoe: 0.7 }, sig: [0.42, 0.11, 0.11], sigIn: [0.3, 0.07, 0.07], mis: [0.3, 0.1, 0.09], sat: 2.5, tau: [0.8, 0.16, 0.2], tauIn: [0.4, 0.08, 0.1], gk: [0.7, 0.2, 0.4], cap: 12, side: 6,
-    /* 分群：cin、cout＝同一段、不同段的分界（差多少以內算同一個人）；kin、kout＝超過分界一點點有多確定；tee＝同一洞的開球區再打一球的機會少，扣多少 */ cin: 2.35, gap: 0.2, kin: 4, mxin: 20, cout: 2.35, kout: 1.5, mxout: 2.5, tee: 1.5, top: 3, allin: 0.8, wear: 1.9, max: 4, over: 0, starts: 8, low: -0.4, many: 4, solo: 0.2 };
+    /* 分群：cin、cout＝同一段、不同段的分界（差多少以內算同一個人）；kin、kout＝超過分界一點點有多確定；tee＝同一洞的開球區再打一球的機會少，扣多少 */ cin: 2.35, gap: 0.2, kin: 4, mxin: 20, cout: 2.35, kout: 1.5, mxout: 2.5, tee: 1.5, top: 3, allin: 0.8, wear: 1.9, max: 4, over: 0, starts: 8, low: -0.4, many: 4, few: 0.4, solo: 0.2 };
   const LIN = new Float32Array(256).map((_, i) => { const c = i / 255; return c > 0.04045 ? Math.pow((c + 0.055) / 1.055, 2.4) : c / 12.92; });
   const med = A => { const s = A.slice().sort((p, q) => p - q), n = s.length; return n % 2 ? s[(n - 1) / 2] : (s[n / 2 - 1] + s[n / 2]) / 2; };
   /* 一條線段附近的點：u＝沿線的比例、v＝離線多遠（正＝球那一側），單位都是像素 */
@@ -76,7 +76,7 @@
     const sure = S.map((_, i) => { const v = G.map(q => { const w = q.filter(j => j !== i); return w.length ? score([i], w) : 0; }), own = v[g[i]], alt = Math.max(-9, ...v.filter((_, k) => k !== g[i])); return +(own - Math.max(0, alt)).toFixed(2); });
     return { g, sure, n: G.length, M, it, joined }; };
   /* 給網頁用的：換幾個起點各接一次，取最多次出現的那一種分法；換起點就跑掉的、和別人一樣像的（sure ＜ low）標成「看不出來」，不放進任何人。
-     回傳 { people: [{ i: [第幾桿…], rep }], unsure: [第幾桿…], over }；people 照桿數多到少，rep＝最像他自己的那一桿（當小圖）；over＝超過 max 個人（不支援，不硬分） */
+     回傳 { people: [{ i: [第幾桿…], rep }], unsure: [第幾桿…], over }；people 照桿數多到少，rep＝最像他自己的那一桿（當小圖）；over＝超過 max 個人（多半是同一個人被拆成兩個，畫面上可以兩個都點） */
   const split = (S0, cfg) => { /* 算不出外觀的（找不到人）直接算看不出來 */ const has = S0.map((_, i) => i).filter(i => S0[i].f), r = split1(has.map(i => S0[i]), cfg); return { people: r.people.map(p => ({ i: p.i.map(i => has[i]), rep: has[p.rep] })), unsure: r.unsure.map(i => has[i]).concat(S0.map((_, i) => i).filter(i => !S0[i].f)).sort((a, b) => a - b), over: r.over }; };
   const split1 = (S, cfg) => { const C = Object.assign({}, CFG, cfg), n = S.length; if (!n) return { people: [], unsure: [], over: false }; let M = S.map((_, i) => S.map((_, j) => i === j ? 0 : link(S[i], S[j], C, true)));
     /* 每一段都只有一個人（一人錄一段、練習場）：沒有「同一段裡的兩個人」可以比，只能跨段比，門檻收緊一點，寧可拆開也不要混到別人 */ if (!S.some((s, i) => S.some((q, j) => j < i && s.clip === q.clip && s.day === q.day && M[i][j] < 0))) { C.cout -= C.solo; M = S.map((_, i) => S.map((_, j) => i === j ? 0 : link(S[i], S[j], C, true))); }
@@ -84,7 +84,8 @@
     for (let k = 0; k < ns; k++) R.push(chain(S, C, { start: Math.floor(k * nc / ns), M })); const kk = r => { const m = {}; return r.g.map((x, i) => (m[x] = m[x] == null ? i : m[x])).join(); }, cnt = {}; R.forEach(r => { const k = kk(r); cnt[k] = (cnt[k] || 0) + 1; }); const best = R.slice().sort((a, b) => cnt[kk(b)] - cnt[kk(a)])[0];
     /* 換起點時，這一桿和自己這一群的人還在不在一起 */ const stay = S.map((_, i) => { const mate = S.map((_, j) => j).filter(j => j !== i && best.g[j] === best.g[i]); if (!mate.length) return 1; return R.reduce((a, r) => a + mate.filter(j => r.g[j] === r.g[i]).length / mate.length, 0) / R.length; });
     let G = Array.from({ length: best.n }, (_, k) => S.map((_, i) => i).filter(i => best.g[i] === k)); const unsure = []; /* 最少兩桿才算一個人：別人都有好幾桿、只有自己一桿的，多半是接不起來的那一桿 */ if (G.length > C.max || G.some(g => g.length >= C.many)) { G.filter(g => g.length < 2).forEach(g => unsure.push(...g)); G = G.filter(g => g.length > 1); }
-    G = G.map(g => g.length < 3 ? g : g.filter(i => { const ok = best.sure[i] >= C.low && stay[i] >= 0.6; if (!ok) unsure.push(i); return ok; })).filter(g => g.length);
+    G = G.map(g => g.length < 3 ? g : g.filter(i => { const ok = best.sure[i] >= C.low && stay[i] >= 0.6; if (!ok) unsure.push(i); return ok; })).filter(g => g.length); /* 拿掉看不出來的之後才落單的，一樣不算一個人（2026-12-30 礁溪：深藍外套在樹蔭下的一桿變成第五個人） */ if (G.length > C.max) { G.filter(g => g.length < 2).forEach(g => unsure.push(...g)); G = G.filter(g => g.length > 1); }
+    /* 抓大放小（使用者 2026-12-30）：分出超過 max 個人時，桿數比別人少很多的那一群（不到前 max 群中位數的 few 成）多半是同一個人在樹蔭下的幾桿，也放進看不出來的。一起打球的人桿數差不多，真的第五個人不會被放掉 */ while (G.length > C.max) { G.sort((a, b) => b.length - a.length); const q = G[G.length - 1]; if (q.length > C.few * med(G.slice(0, C.max).map(g => g.length))) break; unsure.push(...q); G.pop(); }
     return { people: G.sort((a, b) => b.length - a.length).map(g => ({ i: g, rep: g.slice().sort((a, b) => best.sure[b] - best.sure[a])[0] })), unsure: unsure.sort((a, b) => a - b), over: G.length > C.max, sure: best.sure, stay }; };
   return { P, CFG, feat, join, parts, val, dist, link, cluster, chain, split };
 })();
