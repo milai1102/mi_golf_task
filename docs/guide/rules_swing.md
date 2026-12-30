@@ -6,7 +6,7 @@
 
 ## 一、最重要的
 
-1. **影片不離開裝置**。骨架辨識在瀏覽器裡跑，程式庫放在 repo（`reports/vendor/mediapipe/`，tasks-vision 0.10.21），不走 CDN，也不用會回傳使用統計的版本（升級前看那裡的 README）。
+1. **影片不離開裝置**，唯一的例外是使用者自己選、自己按的「傳給作者」（第十節最後）。骨架辨識在瀏覽器裡跑，程式庫放在 repo（`reports/vendor/mediapipe/`，tasks-vision 0.10.21），不走 CDN，也不用會回傳使用統計的版本（升級前看那裡的 README）。
 2. **錄影優先**。錄影中、暫停中只做四件事：相機、錄影、寫檔、邊錄邊算姿勢。其他都排進 `HUSH.job`。
 3. **不能默默弄丟**。存不了就馬上停、馬上說；清單寫幾桿，存出來就要幾桿；只有真的整段放進檔案、交出去的才標「已存」；讀不到資料庫時什麼都不刪。
 4. **「只有揮桿」「原始檔案」永遠是原畫質、什麼都不印**（剪接，不重新壓縮）。要印字的只有「有軌跡」。
@@ -139,6 +139,16 @@
 
 背景：`2026-12-21_暫存區長按存檔.md`、`2026-12-24_存檔卡片與大檔.md`、`2026-12-27_印在影片上.md`、`2026-12-27_影片不能少一桿.md`、`2026-12-27_存檔的框固定大小.md`。
 
+### 傳給作者（`send.js`、`scripts/sendup/`；`tests/sendup.py`、`tests/sendup_server.py`）
+
+- 入口「設定 → 除錯模式」展開後最下面 → `swing.html#send`。同一張暫存區清單一直在選取，最近一天、有揮桿、沒傳過的先勾好；傳過標「已傳」（`meta.sent`），不算「已存」。
+- **點進來先問開了沒**：沒開寫「目前沒有開放上傳」，版號和線上不一樣寫「有新版，先更新再傳」＋「更新」。
+- **按「傳送」再問一次**：幾段、幾桿、多大、「作者和 AI 會看」「7 天後刪除」。「附上除錯紀錄」的開關；一段都沒勾可以只傳紀錄。**只傳剪好的揮桿，沒有「整段」**（太長；找不到揮桿的那一段選不起來、不傳）。**不另外填字**：備註、球桿本來就在檔案裡。
+- **每一段、每一步都寫在畫面上**：「第 3／19 段・17:32」＋「讀影片／檢查揮桿／剪出 2 桿／傳送 12／56 MB／伺服器檢查／連線斷了，再試一次」，不能看起來卡住。
+- 剪接和存檔同一個 `cutFile`；一次讀 4 MB。斷線、切出去回來接著傳同一塊；一段傳不了就記下來、傳下一段。
+- **網頁原始碼是公開的，不能靠「證明是我們的 App」擋人**（比對程式碼的 Hash、寫在網頁裡的金鑰都擋不住）。靠伺服器一層一層擋：平常關著、開了幾小時後自己關；只收從我們網站來的、版號一樣的；收影片前先看檔名和大小；第一塊看檔頭（App 寫的 `MIsw`、桿數、長度對得上），收完解開畫面，**任何一關不對當場刪掉**；每個檔、每個來源一天、全部都有上限；沒有任何網址可以看或下載；過 7 天刪。
+- 開和關：`scripts/sendup/open.sh [小時]`、`stop.sh`；收到的在伺服器的 `~/golf_private/sendup/<日期>/`，不進版控。別人的影片 7 天內看完，不放進測試集。
+
 ## 十一、選人（標「實驗」；`who.js` 純計算、`who_ui.js` 畫面）
 
 - 選 2–12 段、同一天、有記球場的是同一座，存檔卡片才多一列「選人」→「這裡有 N 個人」→ 他的每一桿（點一下拿掉、再點加回）→ 存成一支。看不出來的和小群放「還有他嗎？」，預設不放。
@@ -220,9 +230,10 @@
 | 重排、聲音 | `node tests/swing_defrag.js`、`node tests/avpause_node.js`、`node tests/swing_mp4audio.js` |
 | 傾角、備註、紀錄、滾輪 | `tests/swing_tilt.py`、`tests/swing_note.py`、`node tests/note_node.js`、`tests/swing_dbglog.py`、`node tests/dbglog_node.js`、`tests/swing_wheel.py` |
 | 選人 | `node tests/who_node.js`、`tests/swing_who.py` |
+| 傳給作者 | `tests/sendup_server.py`、`tests/sendup.py` |
 | 姿勢 | `node tests/pose_node.js` |
 | 從桿弟錄影、權限的提示 | `tests/quickcam.py cam`、`tests/permhint.py` |
 
 ## 十九、每個檔做什麼（`src/web/swing/`）
 
-`swing.css`、`core.js`（設定、找揮桿、量角度、MP4 處理）、`ball.js`（找球、飛行模型）、`ball_late.js`（追球：把飛出去之後的球找回來）——這兩個合起來是純計算的 `SWING`，可以用 node 單獨測；`traj.js`（軌跡：找遠的小點、串線、沿線追）、`traj_phys.js`（飛行模型、側旋、鏡頭晃動、球的大小、照曲線再追、初速可不可信）、`traj_near.js`（近的大球、自動找球座上的球）、`traj_launch.js`（全揮桿沒有線時才算：照飛行模型找、出手的那幾格）、`traj_seek.js`（先猜整條線再看畫面）——`SWING.traj`，純計算，`tests/traj_node.js`；`traj_ui.js`（回看的「軌跡」：解畫格、叫 `SWING.traj`）、`trace.js`（軌跡的畫法，回看和存檔同一個）、`traj_rec.js`（錄影中、停止後先算軌跡）；`ui_base.js`（畫線、聲音、共用工具）、`analyze.js`（姿勢模型、掃描、找球、校正）、`camera.js`（入口畫面、相機、救回錄影保險）、`recstore.js`（背景工作的隊伍 `HUSH`；錄影直接寫進 OPFS 的檔：Worker、錄影保險 `REC`、一段錄影 `recSession`、還沒救回來的 `recPend`）、`tilt.js`（錄影時記手機的傾角、每一桿的仰角）、`fromcad.js`（從桿弟按「錄影」進來：直接開相機、記哪一洞、返回回桿弟）、`tiltimg.js`（舊的檔從背景補回每一刻的仰角，純計算）、`open.js`（開影片、背景分析）、`clip.js`（剪接 MP4、讀樣本表，純計算）、`diag.js`（資料庫的時間上限 `MIDB`、錄影的帳本 `MIREC`、裝置狀況 `MIDIAG`、換頁時放手 `MIBYE`，設定頁也帶）、`dbglog.js`（除錯紀錄的保存 `MILOG`：留一萬行、第二份、送到伺服器）、`decode.js`（WebCodecs 解碼掃描）、`live.js`（邊錄邊算姿勢）、`strobe.js`（頻閃：殘影的取格和畫法）、`save.js`（存檔：剪接、原畫質）、`export.js`（畫好軌跡、資訊列的影片：重播錄成新檔，回看和暫存區共用）、`who.js`（選人：照今天的衣著分成幾個人，純計算）、`who_ui.js`（選人的兩個畫面）、`sound.js`（擊球聲補找揮桿，先關）、`review.js`（回看、比較）。
+`swing.css`、`core.js`（設定、找揮桿、量角度、MP4 處理）、`ball.js`（找球、飛行模型）、`ball_late.js`（追球：把飛出去之後的球找回來）——這兩個合起來是純計算的 `SWING`，可以用 node 單獨測；`traj.js`（軌跡：找遠的小點、串線、沿線追）、`traj_phys.js`（飛行模型、側旋、鏡頭晃動、球的大小、照曲線再追、初速可不可信）、`traj_near.js`（近的大球、自動找球座上的球）、`traj_launch.js`（全揮桿沒有線時才算：照飛行模型找、出手的那幾格）、`traj_seek.js`（先猜整條線再看畫面）——`SWING.traj`，純計算，`tests/traj_node.js`；`traj_ui.js`（回看的「軌跡」：解畫格、叫 `SWING.traj`）、`trace.js`（軌跡的畫法，回看和存檔同一個）、`traj_rec.js`（錄影中、停止後先算軌跡）；`ui_base.js`（畫線、聲音、共用工具）、`analyze.js`（姿勢模型、掃描、找球、校正）、`camera.js`（入口畫面、相機、救回錄影保險）、`recstore.js`（背景工作的隊伍 `HUSH`；錄影直接寫進 OPFS 的檔：Worker、錄影保險 `REC`、一段錄影 `recSession`、還沒救回來的 `recPend`）、`tilt.js`（錄影時記手機的傾角、每一桿的仰角）、`fromcad.js`（從桿弟按「錄影」進來：直接開相機、記哪一洞、返回回桿弟）、`tiltimg.js`（舊的檔從背景補回每一刻的仰角，純計算）、`open.js`（開影片、背景分析）、`clip.js`（剪接 MP4、讀樣本表，純計算）、`diag.js`（資料庫的時間上限 `MIDB`、錄影的帳本 `MIREC`、裝置狀況 `MIDIAG`、換頁時放手 `MIBYE`，設定頁也帶）、`dbglog.js`（除錯紀錄的保存 `MILOG`：留一萬行、第二份、送到伺服器）、`decode.js`（WebCodecs 解碼掃描）、`live.js`（邊錄邊算姿勢）、`strobe.js`（頻閃：殘影的取格和畫法）、`save.js`（存檔：剪接、原畫質）、`export.js`（畫好軌跡、資訊列的影片：重播錄成新檔，回看和暫存區共用）、`who.js`（選人：照今天的衣著分成幾個人，純計算）、`who_ui.js`（選人的兩個畫面）、`send.js`（傳給作者）、`sound.js`（擊球聲補找揮桿，先關）、`review.js`（回看、比較）。

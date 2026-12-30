@@ -830,3 +830,9 @@
 .sw-lib.who .sw-who .sw-lbar{display:block;padding-left:max(12px,env(safe-area-inset-left));background:transparent;border-top:0;pointer-events:none}
 .sw-who .sw-lbar button.sw-lact{position:absolute;left:max(12px,env(safe-area-inset-left));right:calc(112px + env(safe-area-inset-right));bottom:calc(22px + env(safe-area-inset-bottom,0px));width:auto;margin:0;pointer-events:auto;box-shadow:0 2px 10px rgba(0,0,0,.22)}
 @media (min-width:641px){.sw-wppl{grid-template-columns:repeat(4,minmax(0,1fr))}.sw-wgrid{grid-template-columns:repeat(8,minmax(0,1fr))}}
+/* 傳給作者（send.js）：暫存區同一張清單，一直在選取；最下面沒有「刪除」，綠色「傳送」佔滿左邊 */
+.sw-lib.snd .sw-lbar{grid-template-columns:1fr}.sw-lib.snd .sw-lbar button.sw-lact{grid-column:1/-1}
+.sw-lib.snd .sw-lcnt{display:none}
+.sw-supd{display:block;margin:22px auto 0;min-width:200px;height:60px;border:0;border-radius:var(--r-card);background:var(--acc);color:#fff;font:inherit;font-size:20px;font-weight:800;cursor:pointer}
+.sw-lmodal.sw-lsnd small,.sw-lmodal.sw-lsnd b+small{margin:0;font-size:18px;line-height:1.5;font-weight:400;color:var(--ink2)}.sw-lmodal.sw-lsnd b{margin:0;font-size:22px}.sw-lmodal.sw-lsnd b+small.sum{color:var(--ink);font-weight:700}.sw-lsnd .vs-prow{border-bottom:1px solid var(--border)}
+.sw-lib.snd .sw-lsvp small{white-space:pre-line;font-variant-numeric:tabular-nums}

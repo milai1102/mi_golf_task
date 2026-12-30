@@ -73,8 +73,9 @@ function sxDebug(card, d) { const on = () => { try { return localStorage.getItem
   const fold = v => { op = v && on(); more.hidden = !op; box.classList.toggle("open", op); rw.setAttribute("aria-expanded", op ? "true" : "false"); };
   /* 意見只收 email（使用者 2026-12-22）：紀錄不會自動送出，要使用者自己寄。複製好了才出現一行字和「寄信」（mailto 只帶主旨和空白的內文，紀錄有一萬行，要自己貼上）；沒有作者 email 的網站只寫「已複製」 */
   const mail = abMail(d), sd = MSG(h("div", "ab-dn ok", more)), nt = MSG(h("div", "ab-dn", more), "紀錄不會自動送出；「只有揮桿」的影片裡有一份"), ml = h("a", "ab-cp ab-ml", null, "寄信"); sd.hidden = true; if (mail) ml.href = "mailto:" + mail + "?subject=" + encodeURIComponent(REPORT.title + " v" + (REPORT.ver || "") + " 除錯紀錄") + "&body=" + encodeURIComponent("\n\n"); sd.after(ml); ml.hidden = true;
+  /* 傳給作者（使用者 2026-12-30：放在不顯眼的地方）：開到影片頁的 #send（swing/send.js）；data/config.json 沒設 sendup 就沒有 */ let up = null; if (REPORT.send) { up = h("a", "ab-cp ab-up", more, "傳揮桿影片給作者"); up.href = "swing.html#send"; }
   const cnt = () => { cp.textContent = "複製除錯紀錄・" + MILOG.count() + " 行" + (MILOG.full() ? "" : "（最近的）"); };
-  const paint = () => { const v = on(); box.classList.toggle("off", !v); cp.hidden = nt.hidden = !v; if (!v) sd.hidden = ml.hidden = true; if (v) cnt(); };
+  const paint = () => { const v = on(); box.classList.toggle("off", !v); cp.hidden = nt.hidden = !v; if (up) up.hidden = !v; if (!v) sd.hidden = ml.hidden = true; if (v) cnt(); };
   sxSwitch(rw, "除錯模式", on, v => { sxPut("mi-swing-debug", v ? null : "0"); MILOG.on(on()); if (on()) MILOG.add("==== 除錯模式打開（設定頁） v" + REPORT.ver + " " + navigator.userAgent); paint(); fold(v); });
   rw.setAttribute("role", "button"); rw.tabIndex = 0; rw.addEventListener("click", () => { if (on()) fold(!op); }); rw.addEventListener("keydown", e => { if (e.target === rw && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); rw.click(); } });
   /* 裝置狀況（空間、錄影檔、資料庫能不能用）打開這一頁就先檢查好（MIDIAG），按下去馬上寫剪貼簿；還沒好就用 ClipboardItem 等它（iPhone 不能先等再寫） */ MIDIAG.refresh();
