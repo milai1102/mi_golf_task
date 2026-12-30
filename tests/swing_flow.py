@@ -30,7 +30,7 @@ async def main():
         g0 = await gum()
         # 第一段：錄 12 秒（實拍那一段的揮桿在裡面）→ 停止 → 留在相機
         await pg.locator(".sw-rec").click(); await pg.wait_for_timeout(2500); await pg.screenshot(path=O + "rec.png")
-        lab = await pg.evaluate("()=>[getComputedStyle(document.querySelector('.sw-pz'),'::after').content,getComputedStyle(document.querySelector('.sw-camov .sw-rec'),'::after').content]"); check("錄影中兩顆鍵下面寫字：暫停、停止", "暫停" in lab[0] and "停止" in lab[1], lab)
+        lab = await pg.evaluate("()=>[getComputedStyle(document.querySelector('.sw-pz'),'::after').content,getComputedStyle(document.querySelector('.sw-camov .sw-rec'),'::after').content]"); check("錄影中兩顆鍵都寫字：暫停、結束", "暫停" in lab[0] and "結束" in lab[1], lab)
         await pg.wait_for_timeout(9500); await pg.locator(".sw-rec").click(); t0 = asyncio.get_event_loop().time()
         await pg.locator(".sw-rec:not(.on):not([disabled])").wait_for(timeout=6000); dt = asyncio.get_event_loop().time() - t0
         c = await cam(); check("按停止：留在相機畫面、馬上可以再錄（不跳去回看）", c["state"] == "ready" and c.get("last") == "done" and await pg.evaluate("()=>document.querySelector('.sw-wrap').classList.contains('sw-camon')&&!document.querySelector('.sw-acts')") and dt < 4, (c, dt))
@@ -43,12 +43,12 @@ async def main():
         nn = (clip or {}).get("n") or 0  # 這一段實際切到幾桿：0 桿時縮圖不寫「0 桿」（假相機的影片前 12 秒可能沒有真的揮桿，切球要打到球才算，2026-12-16）
         check("左下角出現縮圖：寫幾桿（0 桿不寫）、右上角不寫段數", bool(th) and th["vis"] and th["img"] and ((("%d 桿" % nn) in th["em"]) if nn else "桿" not in th["em"]) and not th["un"] and th["left"] and th["in"], (th, nn)); await pg.screenshot(path=O + "after1.png")
         check("暫存的錄影保險清掉了（已經在影片庫）", await pg.evaluate("async()=>!(await window.__swing.rec.pending())"))
-        # 第二段：暫停 → 中間＝繼續錄影 → 再暫停 → 右邊「結束」
+        # 第二段：暫停 → 同一個位置「繼續」→ 再暫停 → 左邊「結束」
         await pg.locator(".sw-rec").click(); await pg.wait_for_timeout(2500); await pg.locator(".sw-pz").click(); await pg.wait_for_timeout(600); await pg.screenshot(path=O + "paused.png")
-        pz = await pg.evaluate("()=>{const g=document.querySelector('.sw-camov .sw-rec'),e=document.querySelector('.sw-pend'),z=document.querySelector('.sw-pz'),gr=g.getBoundingClientRect(),er=e.getBoundingClientRect();return {go:getComputedStyle(g,'::after').content,end:e.textContent,endVis:getComputedStyle(e).display!=='none',pzHid:getComputedStyle(z).visibility==='hidden',right:er.left>gr.right,small:er.height<gr.height,mid:Math.abs((gr.left+gr.right)/2-innerWidth/2)<3,in:er.right<=innerWidth}}")
-        check("暫停時：中間寫「繼續錄影」、右邊小的「結束」、暫停鍵收起來", "繼續錄影" in pz["go"] and pz["end"] == "結束" and pz["endVis"] and pz["pzHid"] and pz["right"] and pz["small"] and pz["mid"] and pz["in"], pz)
-        await pg.locator(".sw-camov .sw-rec").click(); await pg.wait_for_timeout(500); c = await cam(); check("暫停中按中間：繼續錄（不是結束）", c["state"] == "rec", c)
-        await pg.wait_for_timeout(2500); await pg.locator(".sw-pz").click(); await pg.wait_for_timeout(500); await pg.locator(".sw-pend").click(); await pg.locator(".sw-rec:not(.on):not([disabled])").wait_for(timeout=6000)
+        pz = await pg.evaluate("()=>{const g=document.querySelector('.sw-camov .sw-rec'),e=document.querySelector('.sw-pend'),z=document.querySelector('.sw-pz'),gr=g.getBoundingClientRect(),er=e.getBoundingClientRect();return {go:getComputedStyle(g,'::after').content,end:e.textContent,endVis:getComputedStyle(e).display!=='none',pzHid:getComputedStyle(z).visibility==='hidden',left:er.right<gr.left&&er.left>=0,wide:Math.abs(gr.width-er.width)<2&&gr.height>=80,cover:(r=>r.left>=gr.left&&r.right<=gr.right+1&&r.top>=gr.top-1)(z.getBoundingClientRect()),in:gr.right<=innerWidth}}")
+        check("暫停時：「繼續」在原本「暫停」的位置、左邊「結束」，兩顆一樣大", "繼續" in pz["go"] and pz["end"] == "結束" and pz["endVis"] and pz["pzHid"] and pz["left"] and pz["wide"] and pz["cover"] and pz["in"], pz)
+        await pg.locator(".sw-camov .sw-rec").click(); await pg.wait_for_timeout(500); c = await cam(); check("暫停中按「繼續」：繼續錄（不是結束）", c["state"] == "rec", c)
+        await pg.wait_for_timeout(2500); r = await pg.locator(".sw-pz").bounding_box(); bx = (r["x"] + r["width"] / 2, r["y"] + r["height"] / 2); fr = await pg.evaluate("()=>{const s=document.querySelector('.sw-stage');return [getComputedStyle(s,'::before').animationName,getComputedStyle(document.querySelector('.sw-rec i')).animationName,getComputedStyle(s).backgroundColor]}"); check("錄影中：整個背景紅色、慢慢一明一暗，鍵自己不閃", fr == ["swRecFr", "none", "rgb(240, 32, 47)"], fr); check("錄影中「暫停」佔右半邊", r["x"] >= W * 0.5 and r["x"] + r["width"] > W * 0.9 and r["width"] >= 150 and r["height"] >= 80, r); await pg.mouse.click(*bx); await pg.wait_for_timeout(100); await pg.mouse.click(*bx); await pg.wait_for_timeout(300); c = await cam(); fr = await pg.evaluate("()=>{const s=document.querySelector('.sw-stage');return [getComputedStyle(s,'::before').content,getComputedStyle(s).backgroundColor]}"); check("暫停：整個背景黃色、不動", fr == ["none", "rgb(255, 202, 26)"], fr); check("連點兩下「暫停」：還是暫停，沒有繼續、沒有結束", c["state"] == "paused", c); await pg.wait_for_timeout(200); await pg.locator(".sw-pend").click(); await pg.locator(".sw-rec:not(.on):not([disabled])").wait_for(timeout=6000)
         for i in range(60):
             await pg.wait_for_timeout(500)
             if await pg.evaluate("()=>window.__swing.cam.clips===2&&!document.querySelector('.sw-lthumb em.busy')"): break
