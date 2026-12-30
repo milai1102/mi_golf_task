@@ -15,13 +15,13 @@
     const page = (t, upd) => { stage.style.display = panel.style.display = sheet.style.display = "none"; root.querySelectorAll(".sw-empty,.sw-lib,.sw-lmodal").forEach(e => e.remove()); const box = h("div", "sw-lib snd", root), hd = h("div", "sw-lhd", h("div", "sw-ltop", box)); h("b", "", hd, "傳給作者"); MSG(h("p", "sw-wmsg", box), t);
       if (upd) { const b = h("button", "sw-supd", box, "更新"); b.type = "button"; b.addEventListener("click", () => MIUPD.go()); } bkBtn(h("div", "sw-lbar", box), "sw-lback", "回設定").addEventListener("click", back); };
     const open = async () => { page("連線中…"); let why = ""; try { await post("hi", "", null, 8000); } catch (e) { why = e.why; } dlog("傳給作者", { open: why || "ok" }); if (why) return page(WHY[why] || WHY.off, why === "ver"); await ST.libShow("send"); };
-    /* 估多大：每一桿的秒數佔整段的比例 */
-    const est = L => L.reduce((a, m) => { const d = LIB.detOf(m), sw = m.sw || (d && d.D.swings) || null, s = sw && sw.length ? sw.reduce((q, x) => q + Math.max(0, x.t1 - x.t0), 0) : (m.n || 0) * 7; return a + (m.size || 0) * Math.min(1, s / Math.max(1, m.secs || 1)); }, 0), mbT = b => b >= 1e9 ? (b / 1073741824).toFixed(1) + " GB" : Math.max(1, Math.round(b / 1048576)) + " MB";
-    /* 同意書（使用者 2026-12-30：「像銀行的同意書」「在一頁裡面寫清楚」「無償提供給我做研究」；不寫刪除，因為會長期留著）：按「同意並上傳」才傳，「不同意」就不傳。
+    /* 估每一段多大（進度的比例用）：每一桿的秒數佔整段的比例 */
+    const est = L => L.reduce((a, m) => { const d = LIB.detOf(m), sw = m.sw || (d && d.D.swings) || null, s = sw && sw.length ? sw.reduce((q, x) => q + Math.max(0, x.t1 - x.t0), 0) : (m.n || 0) * 7; return a + (m.size || 0) * Math.min(1, s / Math.max(1, m.secs || 1)); }, 0);
+    /* 同意書（使用者 2026-12-30：「像銀行的同意書」「在一頁裡面寫清楚」「無償提供給我做研究」；不寫刪除，因為會長期留著；「文字要精簡」，不寫幾桿、幾 MB）：按「同意並上傳」才傳，「不同意」就不傳。
        寫的和做的要一樣：改了用途、留多久、誰會看，這裡和伺服器一起改，AGREE（同意書的版本）換一個日期，伺服器會記下每一段是照哪一版同意的 */
-    const AGREE = "2026-12-30", TERMS = [["用途", "當作訓練資料，讓 App 抓揮桿、畫軌跡更準、更穩定。"], ["授權", "我無償提供給作者做研究、改進 App，著作權還是我的。"], ["內容", "影片、聲音、備註、球場和洞號。"], ["保存", "會長期保存。作者和幫忙分析的 AI 會看，不會公開。"], ["影片裡的人", "都同意提供（未成年含家長）。"]];
-    const ask = (box, L, run, done) => { const { mo, c } = cardNew(box, "sw-lsnd"), n = cardSum(L), none = !L.length; let fin = false, lg = MILOG.on(); h("b", "", c, none ? "傳除錯紀錄給作者？" : "提供揮桿影片同意書"); if (!none) h("small", "sum", c, `${L.length} 段・${n} 桿・約 ${mbT(est(L))}`);
-      if (none) h("small", "", c, "用來找問題\n作者和 AI 會看"); else { const t = h("div", "terms", c); TERMS.forEach(([k, v]) => { const p = h("p", "", t); h("strong", "", p, k); h("span", "", p, v); });
+    const AGREE = "2026-12-30", TERMS = ["影片和備註無償提供給作者做研究\n讓揮桿和軌跡抓得更準", "長期保存，不公開\n作者和 AI 會看", "著作權還是我的\n影片裡的人都同意"];
+    const ask = (box, L, run, done) => { const { mo, c } = cardNew(box, "sw-lsnd"), none = !L.length; let fin = false, lg = MILOG.on(); h("b", "", c, none ? "傳除錯紀錄給作者？" : "提供揮桿影片同意書");
+      if (none) h("small", "", c, "用來找問題\n作者和 AI 會看"); else { const t = h("div", "terms", c); TERMS.forEach(v => h("p", "", t, v));
         if (lg) { const b = h("button", "vs-prow", t), p2 = () => b.setAttribute("aria-checked", lg ? "true" : "false"); b.type = "button"; b.setAttribute("role", "switch"); h("span", "", b, "附上除錯紀錄"); h("i", "", b); p2(); b.addEventListener("click", () => { lg = !lg; p2(); }); } }
       cardBtn(c, "sw-lok", none ? "傳送" : "同意並上傳", "", () => { mo.remove(); dlog("傳給作者", { agree: none ? "" : AGREE }); run(L, false, false, false, { title: "傳送中，請不要離開", step: t => (HEAD ? HEAD + "\n" : "") + t, scan: o => send(L, o, lg || none), got: r => { fin = true; done(r || { ok: OK, why: "off" }); }, /* 按「停止」只有 end、沒有 got */ end: () => setTimeout(() => { if (!fin) done({ ok: OK, why: "stop" }); }, 0) }); }); cardBtn(c, "sw-lno", none ? "取消" : "不同意", "", () => mo.remove()); };
     /* 切出去、鎖螢幕時 iPhone 會斷線：等回到畫面再試同一塊；一直連不上（回來之後 8 次，約一分鐘）才停 */
