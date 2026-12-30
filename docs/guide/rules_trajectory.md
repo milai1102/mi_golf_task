@@ -59,7 +59,7 @@
 - 球在人的哪一邊看雙手在兩腳的哪一邊；貼著身體的小切改看臀部（`SWING.sideOf`）。
 - 一桿都沒有時，再找手幾乎不送的小切（`SWING.chipSeek`），看到球打走才算。
 - 解不了畫格、讀不到檔就照舊留著，隔幾秒再檢查；不能因為量不到就刪掉真的揮桿。
-- 這個網站剪好的「只有揮桿」又放進來：檔案裡寫著每一桿的擊球時間，1 秒內對不上的不算（`SWING.ownOnly`）；全部對不上就不拿，原始檔案、別的影片不管。
+- 這個網站剪好的「只有揮桿」又放進來：檔案裡寫著每一桿的擊球時間，1 秒內對不上的不算、對得上的不能被空揮那一關拿掉（`SWING.ownOnly`）；全部對不上就不拿，原始檔案、別的影片不管。
 - 開關：`emptyChk`、`hitChk`、`addrChk`、`sndChk`、`chipSeek`。
 
 背景：`2026-12-16_今天切球的數據.md`、`2026-12-21_只有空揮的影片.md`、`2026-12-25_先揮兩下再打.md`、`2026-12-27_八里影片.md`。
@@ -79,14 +79,14 @@
 
 1. **球座上的球**：站姿的骨架推位置，再找「擊球前有、擊球後不見」的那一顆。切球什麼時候離開，用找揮桿時看到的（`keys.dep`、`keys.db`），只在那前後找（`TJ.leave`），找不到就不畫；自己從頭猜會把起桿時移走的桿頭當成球離開。
    手拿著拍時，畫面移動會讓旁邊沒動的球看起來也「不見了」：挑到的那一顆對回去看，還在原地就把畫面對齊重找（`TJ.teeHeld`）；真的不見了、腳架拍的，照原本的一個位元都不變。
-2. **追球**：切球先試「近的大球」（`traj_near.js`），其他找「遠的小點」（`traj.js`）。全揮桿沒有線時依序再試：照飛行模型在候選點裡找（`TJ.hunt`）→ 先猜整條線再看畫面（`traj_seek.js`：每一種飛法沿線的證據加起來，淡的球也看得出來；初速只靠常態的也會試）→ 換成擊球後的背景（`TJ.far2`：球從人站的地方後面出來）→ 只看出手那幾格（`TJ.launch`；方向超過 15° 不算；球自己又細又長的拖影不能當成球桿遮掉）→ 都沒有、但出手那幾格很清楚（`TJ.SH`）：只畫看到的那一段、不寫數字。
+2. **追球**：切球先試「近的大球」（`traj_near.js`），其他找「遠的小點」（`traj.js`）。全揮桿沒有線時依序再試：照飛行模型在候選點裡找（`TJ.hunt`）→ 先猜整條線再看畫面（`traj_seek.js`：每一種飛法沿線的證據加起來，淡的球也看得出來；初速只靠常態的也會試）→ 換成擊球後的背景（`TJ.far2`：球從人站的地方後面出來）→ 只看出手那幾格（`TJ.launch`；方向超過 15° 不算；球自己又細又長的拖影不能當成球桿遮掉）→ 都沒有、但出手那幾格很清楚（`TJ.SH`）：只畫看到的那一段、不寫數字 → 方向很偏的球（`traj_wide.js`：從球座往外、一格比一格慢、越來越小的清楚小點，左右 45° 以內；看不到半秒的不寫數字）。
 3. **往後追**：照曲線追（`TJ.follow`）→ 一格一格找（`TJ.chase`）→ 沿線疊加（`TJ.stack`）。加進去重配之後一樣貼才收。盡量追到落地：球飛出「球附近那一塊」就加寬（`TJ.widen`）；最高點附近球幾乎停住，背景要拿球已經離開那裡的格子比，不然會把球自己減掉。
 4. **鏡頭晃動**：用背景量（`TJ.shake`），不能把轉身的人當成鏡頭在動；手拿著拍、初速量不到的那幾桿先扶正再找；畫線要跟著那一格的晃動移（`TJ.sway`）。
-5. **不是球的**：前後都在同一個地方的點（樹梢、欄杆，`TJ.still`）；跟到很慢的東西（初速不到常態四成五）就拿掉那一串再找（飛起來的球座、草皮，`TJ.again`）；打到牆、網子之後的點（室內只用碰到之前的自由飛行，`TJ.freeFlight`）。
+5. **不是球的**：前後都在同一個地方的點（樹梢、欄杆，`TJ.still`）；跟到很慢的東西（初速不到常態四成五）就拿掉那一串再找（飛起來的球座、草皮，`TJ.again`；換到的那一條點數少一點，但是量得到、誤差不到原本一半，也換）；擊球 1.2 秒以後才第一次看到的（飛機、鳥，`TJ.oddLine`）；打到牆、網子之後的點（室內只用碰到之前的自由飛行，`TJ.freeFlight`）。
 
 室內不找遠的小點，但看得到外面的練習場照樣找（`TJ.outdoor`）。
 
-背景：`2026-12-22_今天沒有軌跡的桿.md`、`2026-12-22_室內切球.md`、`2026-12-23_右曲球.md`、`2026-12-24_手持先扶正.md`、`2026-12-24_軌跡再研究.md`、`2026-12-25_先猜線再找球.md`、`2026-12-25_軌跡更完整.md`、`2026-12-29_旁邊一堆球.md`。
+背景：`2026-12-22_今天沒有軌跡的桿.md`、`2026-12-22_室內切球.md`、`2026-12-23_右曲球.md`、`2026-12-24_手持先扶正.md`、`2026-12-24_軌跡再研究.md`、`2026-12-25_先猜線再找球.md`、`2026-12-25_軌跡更完整.md`、`2026-12-29_旁邊一堆球.md`、`2026-12-30_礁溪_空揮與球座.md`。
 
 ## 六、地平線、飛行模型、球桿常態
 
@@ -136,7 +136,7 @@
 5. **擊球時間挪 0.05 秒再跑一次**：手機上的擊球時間和伺服器差幾十毫秒，門檻邊上的桿會跳。
 6. 只改快慢的，整組要逐桿相同（`scripts/traj/complete/same.py`；`scripts/traj/wasm/cmp.js`）。
 7. 不問使用者切球落在哪裡、打幾碼；只看合不合理。一段影片裡可能有好幾個人，不跨桿平均。
-8. 合成測試（幾秒）：`node tests/firstswing_node.js`、`hitchk_node.js`、`traj_speed_node.js`、`traj_low_node.js`、`traj_long_node.js`、`traj_curve_node.js`、`traj_wedge_node.js`、`traj_level_node.js`、`traj_land_node.js`、`traj_indoor_node.js`、`traj_steady_node.js`、`traj_pile_node.js`、`traj_again_node.js`、`traj_launch_node.js`、`traj_seek_node.js`、`traj_spot_node.js`、`traj_stack_node.js`、`traj_fast_node.js`、`tiltimg_node.js`；瀏覽器：`tests/swing_traj.py`、`tests/swing_trace.py`、`tests/swing_nospeed.py`。
+8. 合成測試（幾秒）：`node tests/firstswing_node.js`、`hitchk_node.js`、`traj_speed_node.js`、`traj_low_node.js`、`traj_long_node.js`、`traj_curve_node.js`、`traj_wedge_node.js`、`traj_level_node.js`、`traj_land_node.js`、`traj_indoor_node.js`、`traj_steady_node.js`、`traj_pile_node.js`、`traj_again_node.js`、`traj_launch_node.js`、`traj_wide_node.js`、`traj_seek_node.js`、`traj_spot_node.js`、`traj_stack_node.js`、`traj_fast_node.js`、`tiltimg_node.js`；瀏覽器：`tests/swing_traj.py`、`tests/swing_trace.py`、`tests/swing_nospeed.py`。
 
 **還不能說的**：沒有發球機的數字，準不準沒有直接的答案；焦距只量過一支手機的 0.7×，1× 照比例。
 
