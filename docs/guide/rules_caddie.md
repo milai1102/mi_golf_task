@@ -19,6 +19,7 @@
 | `src/web/golive.js` | 打球中打開 App 直接到桿弟（全站都帶） |
 | `src/web/caddie/home.js`（`RHOME`）、`today.js`（`RTODAY`） | 三張圖卡；今天正在打的那一場 |
 | `src/web/caddie/quick.js`（`RQUICK`） | 上場地圖下面的錄影、九格、九洞桿數、成績表 |
+| `src/web/caddie/camhole.js`（`CAMHOLE`） | 錄影標的是哪一洞（純計算，`tests/camhole_node.js`） |
 | `src/web/caddie/nines.js`（`RNINE`） | 一座球場有哪幾區 |
 | `src/web/caddie/sched.js`、`cal.js`、`add.js` | 打球行事曆、月曆、補登的日期 |
 | `src/web/caddie/reopen.js` | 從成績、行事曆帶著網址進來 |
@@ -75,7 +76,7 @@
 - 下面那一列和「返回」同一個高度，畫完會自己量、差 1 px 以上就重排（`reAlign`，`quickcam.py align`）。
 - **離旗桿的字**：這一桿有機會上果嶺時（前緣 ≤ 最長那支桿平常距離 ×1.1，1W 只算發球台），旗桿距離最大，右邊兩行「後 M／前 N」；其他時候只寫離旗桿。果嶺輪廓找不到就只寫旗桿（`greenFB`，`tests/greenfb.py`）。人還在別洞時不寫。
 - **取景**：球洞放在「地圖扣掉右欄」裡、放到最大。路線、發球台、旗子、果嶺、打過的桿、落點圈都不能在任何鍵或框的下面（`keyBoxes`、`fitAt`）；新加一顆鍵一定要放進 `keyBoxes()`。
-- **「錄影」**帶 `swing.html#cam=球場|哪一區|第幾洞|在哪裡` 直接開相機，返回回到同一洞。動作感應器的權限在按下去的那一下就問（`askTilt`，要在同一個點按裡叫）。沒有網路時不換頁。
+- **「錄影」**帶 `swing.html#cam=球場|哪一區|第幾洞|在哪裡` 直接開相機，返回回到同一洞。動作感應器的權限在按下去的那一下就問（`askTilt`，要在同一個點按裡叫）。沒有網路時不換頁。**第幾洞看人在哪裡，不是只看桿弟停在哪一洞**（`caddie/camhole.js`：忘了切到下一洞就錄，站在下一洞的發球台就標下一洞；看不準就照桿弟停著的）；只改影片上的字，桿弟不換洞。
 
 `tests/quickcam.py`、`tests/liveui.py`、`2026-12-27_上場畫面簡化.md`、`2026-12-25_桿弟錄影鍵與成績收合.md`。
 
