@@ -41,6 +41,7 @@ roundlist.js
 roundmap/roundmap.js roundmap/review.js roundmap/card.js
 plan.js
 backup.js
+notesend.js
 bag/bag.js
 swing/core.js
 swing/ball.js
@@ -76,6 +77,7 @@ swing/pose.js
 swing/review.js
 pc/qr.js
 about/about.js
+about/note.js
 howto/howto.js
 golive.js
 boot.js

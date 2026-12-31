@@ -2,7 +2,7 @@
     python3 tests/sendup_server.py [App 存出來的「只有揮桿」影片.mp4]     # 沒給影片就用 ffmpeg 做一段
 檢查：別的網站、別的網址、GET 都不收；版號不對、檔名不對、太大在收影片之前就退；檔名對內容不對（隨便的 MP4、文字、少一桿、尾巴多東西）第一塊就刪；
 假的影片內容收完刪；收好的一字不差；重送同一塊沒關係；一直被退的先擋；時間到自己關、沒有同意不收、影片留著、過期的除錯紀錄清掉；收件資料夾沒有留下半個檔。"""
-import sys, os, re, json, atexit, time, struct, shutil, tempfile, subprocess, http.client, glob
+import sys, os, re, json, base64, atexit, time, struct, shutil, tempfile, subprocess, http.client, glob
 R = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."); SV = os.path.join(R, "scripts", "sendup", "server.py"); OR = "https://me.github.io"; W = tempfile.mkdtemp(); fails = []
 def check(n, c, x=""):
     print(("  OK  " if c else "  XX  ") + n + ("" if c else f"  → {x}")); fails.append(n) if not c else None
@@ -69,6 +69,13 @@ r = [S.up("x.mp4", G, ip="spam") for _ in range(8)]; check("一直被退：先�
 c, o, _ = S.req("start", json.dumps({"name": N, "size": len(G), "agree": Srv.agree}), "kill"); S.end(); k = S.files(); check("關掉：傳到一半的刪掉、收好的留著", not [p for p in k if p.endswith(".part")] and len(k) == n0 + 1, k)
 for p in k: os.utime(p, (time.time() - 8 * 86400,) * 2)
 keepme = os.path.join(S.box, "別的.txt"); open(keepme, "w").write("x"); os.utime(keepme, (1, 1)); subprocess.run([sys.executable, SV, S.box, "--clean", "--keep", "7"], check=True, stdout=subprocess.DEVNULL); L = S.files(); check("過 7 天：影片留著、除錯紀錄清掉、不是它收的不動", keepme in L and not [p for p in L if "_log_" in p] and len([p for p in L if p.endswith(".mp4")]) == len([p for p in k if p.endswith(".mp4")]), L); cs = open(os.path.join(S.box, "consent.csv"), encoding="utf-8").read().splitlines(); check("每一段都記了照哪一版同意的", len(cs) == len([p for p in k if p.endswith(".mp4")]) and all(",2026-12-30," in x for x in cs), cs)
+import io; from PIL import Image
+S3 = Srv(); b_ = io.BytesIO(); Image.new("RGB", (800, 1600), (9, 99, 9)).save(b_, "JPEG"); JP = b_.getvalue(); E = lambda x: base64.b64encode(x).decode(); NT = lambda **k: json.dumps(dict({"id": "a" * 32, "t": 1, "ver": "880", "text": "第 7 洞\n怪怪的", "log": LOG.decode(), "imgs": [E(JP)]}, **k)); why = lambda b, ip: S3.req("note", b, ip, ver="880")[1].get("why")
+r = S3.req("note", NT(), "n", ver="880")[0]; f = sorted(S3.files()); q = json.load(open([x for x in f if x.endswith("_note.json")][0])); check("回報問題：舊版的 App 也收，字、圖一樣，只有自己看得到", r == 200 and len(f) == 3 and q["text"] == "第 7 洞\n怪怪的" and open([x for x in f if x.endswith(".jpg")][0], "rb").read() == JP and all(os.stat(x).st_mode & 0o77 == 0 for x in f), (r, f))
+S3.end(); S3 = Srv(box_=S3.box); check("回報問題：同一則再送一次、收件重開過，都不會多一份", S3.req("note", NT(), "n", ver="880")[0] == 200 and len(S3.files()) == 3)
+for i, (t, b) in enumerate([("不是 JSON", b"hello"), ("沒有字也沒有圖", NT(text=" ", imgs=[])), ("太長", NT(text="字" * 5000)), ("四張圖", NT(imgs=[E(JP)] * 4)), ("圖不是 JPEG", NT(imgs=[E(b"<script>" * 99)])), ("JPEG 只有開頭", NT(imgs=[E(b"\xff\xd8\xff\xe0")])), ("編號夾了路徑", NT(id="../" * 10 + "aa")), ("多了別的欄位", NT(path="/etc")), ("紀錄不是我們的", NT(log="#!/bin/sh"))]): r = why(b, "x%d" % i); check("回報問題不收：" + t, r == "format" and len(S3.files()) == 3, r)
+check("回報問題：別的網站 404", S3.req("note", NT(), "e", org="https://evil.github.io")[0] == 404)
+r = [S3.req("note", NT(id="%032x" % i, imgs=[], log=""), "many", ver="880")[1].get("why") for i in range(31)]; check("回報問題：一個來源一天 30 則", r[29] is None and r[30] == "today", r[28:]); check("回報問題：影片那幾個口還是要同一版", S3.req("hi", ver="880")[1].get("why") == "ver"); S3.end()
 S2 = Srv(hours=0.0008); t0 = time.time()
 try: S2.x.wait(20)
 except subprocess.TimeoutExpired: pass

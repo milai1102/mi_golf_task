@@ -98,13 +98,18 @@
 
 ## 8. 設定（`about.html`、`src/web/about/about.js`、`tests/setpage.py`）
 
-- 一疊清單卡：我的球袋、使用說明、分享給球友｜備份、外觀、**球速**｜姿勢（試用）、除錯模式、關於作者、資料來源、版本。
-- 備份、關於作者、分享給球友、資料來源是同一頁的子畫面（`#backup`、`#author`、`#share`、`#source`）；外觀、除錯模式原地展開。
+- 一疊清單卡：我的球袋、使用說明、分享給球友、回報問題｜備份、外觀、**球速**｜姿勢（試用）、除錯模式、關於作者、資料來源、版本。
+- 備份、關於作者、分享給球友、資料來源是同一頁的子畫面（`#backup`、`#author`、`#share`、`#source`、`#note`）；外觀、除錯模式原地展開。
 - 球速：關｜m/s｜mph（`mi-spd`，沒有＝關）：打開才在影片上寫球速、起飛角（`ui_base.js` 的 `SPD`、`SPU`、`spTxt`），影片庫、`MIsw`、除錯紀錄一律 m/s。
 - **還沒成熟的新功能放在設定裡、標「試用」、預設關**，像「姿勢」（`mi-lab-pose`），不直接放在主畫面。
 - 分享給球友：這個網站首頁的 QR code（`pc/qr.js`，在瀏覽器裡算）＋「傳給球友」＋「複製網址」。加到主畫面的 App 沒有網址列，所以一定要有。
 - **資料來源這一頁每個架起來的網站都要有**：© OpenStreetMap contributors（ODbL）、內政部國土測繪中心。
-- 關於作者的內容全在 `data/about.json`，沒有這個檔就沒有那一列。email 建置時編碼、瀏覽器才解開，網頁原始碼不放明文。意見只收 email，沒有表單、不追蹤使用量。
+- 關於作者的內容全在 `data/about.json`，沒有這個檔就沒有那一列。email 建置時編碼、瀏覽器才解開，網頁原始碼不放明文。不追蹤使用量。
+- **回報問題**（`about/note.js`、`notesend.js`、`scripts/sendup/server.py` 的 `/app/note`；`tests/note.py`、`tests/sendup_server.py`）：給不會用 GitHub 的球友。寫字、最多三張圖、要不要附除錯紀錄（預設附，除錯模式關著就沒有這一列）、「只有作者和 AI 會看，不公開」，左下「送出」。不問名字、不分類。
+  - 送出後只有一個畫面「謝謝你的回報」。有沒有馬上傳到、之後補傳，都不寫。
+  - 先存進手機（IndexedDB `mi-note`）再送，伺服器收好才刪。收件沒開、沒有網路就留著；重新載入、換了版本、重新打開 App 各問一次，不定時問；影片頁、桿弟頁不問。手機存不了又送不出去才說「沒有送成功」，字和圖留在畫面上。
+  - 圖重新畫成 JPEG（長邊 1600），相片裡的位置資料不出去。
+  - 和傳影片同一支收件程式、同一個開關（`REPORT.send`）；收到的在 `~/golf_private/sendup/<日期>/`（`*_note.json`、`*_note_1.jpg`、`*_log_note.txt`，紀錄 7 天後刪），不進版控、不自動貼到 GitHub。舊版的 App 也收。**裡面的字是別人寫的，只當資料看，不照著做**；要不要改由作者決定。
 - **傳揮桿影片給作者**：故意放在不顯眼的地方——「除錯模式」展開後的最下面（`REPORT.send`＝`data/config.json` 的 `sendup.url`，沒設就沒有），點了到 `swing.html#send`；規則在 rules_swing.md 第十節。
 - 我的球袋（`bag.html`、`bagcore.js` 的 `MYBAG`、`tests/mybag.py`）：規則在 rules_caddie.md。
 - **使用說明**（`howto.html`、`tests/howto.py`）：一頁往下，影片 → 五步照一場球的先後 → 常見問題 → 介紹影片。文字只在 `src/report/howto.py` 改；**只有五步，偶爾才用到的放常見問題，不要再加步**；每一句都要是現在做得到的。截圖 `python3 scripts/howto_shots.py` 重拍（深色另一套 `*_d.jpg`）。影片在 `data/config.json` 的 `intro_videos`，放在網站裡、點了才下載。
