@@ -4,7 +4,7 @@
   const WHOUI = (() => {
     const MAX = 12, VER = 2, z2 = x => String(x).padStart(2, "0");
     /* 影片裡記的「八里 第 5 洞・開球區」「南寶 B 第 5 洞・剩 135 碼」→ 球場、哪一洞、是不是開球區 */
-    const where = loc => { const m = loc && String(loc).match(/^(\S+)\s+(.+?)(?:・(.*))?$/); return m ? { place: m[1], hole: m[2], tee: /開球區/.test(m[3] || "") } : { place: loc || "", hole: null, tee: false }; };
+    const where = loc => { if (loc && !/第\s*\d+\s*洞/.test(loc)) return { place: String(loc).trim().split(/\s+/)[0], hole: null, tee: false }; const m = loc && String(loc).match(/^(\S+)\s+(.+?)(?:・(.*))?$/); return m ? { place: m[1], hole: m[2], tee: /開球區/.test(m[3] || "") } : { place: loc || "", hole: null, tee: false }; };
     const dayOf = m => { const d = new Date(m.t); return d.getFullYear() + "/" + (d.getMonth() + 1) + "/" + d.getDate(); };
     /* 存檔卡片的圖（和另外三張一套，lib.js 的 savePic）＋右上角打勾 */
     const PIC = '<img src="demo/save_who.webp" alt=""><svg viewBox="0 0 24 24" class="who-ok" aria-hidden="true"><circle cx="12" cy="12" r="10.4" fill="#15803d" stroke="#fff" stroke-width="2.2"/><path d="M7.2 12.4l3.300 3.400 6.200-7" fill="none" stroke="#fff" stroke-width="2.800" stroke-linecap="round" stroke-linejoin="round"/></svg>';
