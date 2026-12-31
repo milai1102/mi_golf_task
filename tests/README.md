@@ -101,6 +101,7 @@ python3 tests/tabs.py light 393                            # 跑單一個測試
 | 火球軌跡的畫法（`trace.js`） | `swing_trace.py`（幾秒） |
 | 滑刻度：慢滑一格一格、滑快快轉；「全段」不自己播；球速 | `swing_wheel.py [影片]` |
 | 換上一段、下一段的「‹」「›」 | `swing_stepnav.py 影片.y4m` |
+| 影片的地點欄 | `swing_place.py [dark\|light] [寬度]`（約 40 秒） |
 | 備註 | `swing_note.py 影片.y4m`；唸一句怎麼認 `node tests/note_node.js` |
 | 選人（實驗） | `node tests/who_node.js`（分人的純計算）；`swing_who.py 影片A_z70.mp4 影片B_z70.mp4 … [--prof 資料夾] [--ids 結果.json]`，結果用 `scripts/swing_who/cmpweb.py` 和標準答案比 |
 | 回報問題 | `NOTE_URL=… note.py`（真的開一支收件程式、送一次；沒開、補送、換版本，約 40 秒）；收件那一端在 `sendup_server.py` |

@@ -901,3 +901,11 @@
 .sw-campz .sw-camov .sw-rec::after{content:"繼續"}
 .sw-camov .sw-cbot .sw-pend{display:none;font-size:0;gap:0}.sw-camov .sw-pend::after{margin-left:12px}.sw-campz .sw-camov .sw-cbot .sw-pend{display:flex}
 @media (max-width:385px){.sw-wrap.sw-camon{--tb:58px}.sw-camov .sw-cbot{--m:12px;--ws:74px}}
+/* 備註卡片最上面的地點，和選地點的那一頁（place.js） */
+/* 系統自己填的，不是要使用者填的欄位：一行安靜的字，不加框（使用者 2026-12-31） */.sw-lmodal.sw-lnote .pl-row{display:flex;align-items:center;gap:6px;width:auto;max-width:100%;align-self:flex-start;height:44px;margin:-10px 0 -4px;padding:0 2px;border:0;background:none;color:var(--ink);font:inherit;font-size:18px;font-weight:700;text-align:left;cursor:pointer;touch-action:manipulation}.sw-lmodal.sw-lnote .pl-row[hidden]{display:none}
+.pl-row svg{flex:none;width:21px;height:21px;fill:none;stroke:var(--ink2);stroke-width:2;stroke-linejoin:round}.pl-row span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pl-row span.none{color:var(--ink2);font-weight:600}.pl-row i{font-style:normal;font-size:22px;line-height:1;color:var(--muted)}
+.sw-lnote>div.pl>*:not(.pl-pg){display:none!important}.pl-pg{display:flex;flex-direction:column;gap:12px}
+.pl-c{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.pl-h{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}.pl-a,.pl-h{padding-top:12px;border-top:1px solid var(--grid)}
+.sw-lmodal.sw-lnote .pl-c button,.sw-lmodal.sw-lnote .pl-h button{height:50px;padding:0 4px;border:1px solid var(--axis);border-radius:var(--r);background:var(--surface);color:var(--ink);font:inherit;font-size:18px;font-weight:700;white-space:nowrap;overflow:hidden;cursor:pointer;touch-action:manipulation}.sw-lmodal.sw-lnote .pl-h button{font-size:20px}.sw-lmodal.sw-lnote .pl-c button{white-space:normal;line-height:1.15}
+.sw-lmodal.sw-lnote .pl-c button.on,.sw-lmodal.sw-lnote .pl-h button.on{background:var(--sel-bg);border-color:var(--sel-bd);color:var(--sel-ink);font-weight:800}.sw-lmodal.sw-lnote .pl-c button.more{color:var(--ink2)}
+.sw-lmodal.sw-lnote .pl-b{margin-top:2px}.sw-lmodal.sw-lnote .pl-b button{height:50px;border-radius:var(--r)}

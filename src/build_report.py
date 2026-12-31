@@ -87,6 +87,7 @@ def main():
         if CC and any(x["kind"] in ("roundlist", "caddie", "bag", "about") for x in secs): report["cc"] = CC   # 設定頁的「我的球袋 N 支」、 「我的球袋」頁要用自己的紀錄算每支桿的平常距離，所以也帶
         report["bag"] = bag_report()                          # 預設球袋：每一頁都帶（統計頁的分組、桿弟、「我的球袋」都讀它）
         if (CFG.get("sendup") or {}).get("url"): report["send"] = CFG["sendup"]["url"]   # 「傳給作者」「回報問題」收件的網址（swing/send.js、notesend.js、scripts/sendup/）；每一頁都帶：沒送出去的回報重新載入時補送；沒設就沒有這個功能
+        if fname == "swing.html" and CMI: report["pl"] = [[c["s"], [round(v, 3) for v in c["c"]] if c.get("c") else None, [[L["lb"], [x[0] for x in L["h"]]] for L in c["L"]]] for c in CMI]   # 影片的地點欄（swing/place.js）：球場、在哪裡、分區、有哪幾洞
         if fname in ("caddie.html", "courses.html"): report["tw"] = tw_basemap()           # 台灣地圖的底圖（縣市界，約 9 KB）：選球場和成績的球場頁
         if fname == "courses.html": report["cm"] = [{k: c[k] for k in ("s", "nm", "co", "tn", "z", "c")} for c in (CMI or course_index([]))]   # 球場收集：全台每一座的名稱、縣市、位置（分母）；不帶分區和洞
         if fname == "index.html" and CADDIE_SRC == "model" and CMI: report["cm"] = CMI   # 場次頁「開球」的球洞圖（RMAP 用 CD.toCaddie，照索引補這座球場的資料）
