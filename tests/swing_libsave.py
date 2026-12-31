@@ -39,11 +39,11 @@ async def main():
                 if await pg.evaluate("n=>window.__swing.cam.clips===n&&!!window.__swing.lastClip&&!document.querySelector('.sw-lthumb em.busy')", n): break
         await rec(12, 1); await rec(12, 2); await pg.wait_for_timeout(1500)
         L = await pg.evaluate("async()=>(await window.__swing.lib.list()).map(m=>({id:m.id,n:m.n,secs:m.secs,t:m.t}))"); print("  影片庫：", L)
-        # 回看：上緣的時間・長度、第 N 桿、備註
+        # 回看：左下角的時間、第 N 桿、備註
         await pg.locator(".sw-lthumb").click(); await pg.locator(".sw-acts").wait_for(timeout=120000); await pg.wait_for_timeout(900)
         top = await pg.evaluate("()=>{const sb=document.querySelector('.sw-shotbar');if(!sb)return null;const r=sb.getBoundingClientRect(),kids=[...sb.children].filter(e=>getComputedStyle(e).display!=='none').map(e=>e.getBoundingClientRect());let ov=false;for(let i=1;i<kids.length;i++)if(kids[i].top<kids[i-1].bottom-0.5&&kids[i-1].top<kids[i].bottom-0.5&&kids[i].left<kids[i-1].right-0.5&&kids[i-1].left<kids[i].right-0.5)ov=true;return {t:sb.textContent,ov,in:kids.every(k=>k.left>=r.left-0.5&&k.right<=r.right+0.5),nt:!!sb.querySelector('.sw-snote')}}")
         L = await pg.evaluate("async()=>(await window.__swing.lib.list()).map(m=>({id:m.id,n:m.n,secs:m.secs,t:m.t}))"); nsw = L[0]["n"] or 0; print("  回看之後：", L)
-        check("回看上緣：錄影的「月/日 時:分」＋「備註」，沒有別的，不重疊、不出界", bool(top) and re.search(r"\d{1,2}/\d{1,2} \d\d:\d\d", top["t"]) and "桿" not in top["t"] and "影片" not in top["t"] and top["nt"] and not top["ov"] and top["in"], top)
+        check("回看左下角：錄影的「月/日 時:分」＋「備註」，沒有別的，不出界", bool(top) and re.search(r"\d{1,2}/\d{1,2} \d\d:\d\d", top["t"]) and "桿" not in top["t"] and "影片" not in top["t"] and top["nt"] and not top["ov"] and top["in"], top)
         await pg.screenshot(path=O + "strip.png")
         FIT = "()=>{const r=e=>e&&e.getBoundingClientRect(),tb=r(document.querySelector('.sw-tbar')),m=document.querySelector('.sw-stage>.sw-msg'),mv=m&&getComputedStyle(m).display!=='none'&&m.textContent,ac=r(document.querySelector('.sw-acts')),mr=mv?r(m):null,row=[...document.querySelectorAll('.sw-lwhole,.sw-list button')].map(r);const wide=innerWidth>900;return {msg:mv||'',scroll:document.scrollingElement.scrollHeight-innerHeight,rowOk:row.every(b=>b.bottom<=(wide?innerHeight:tb.top)+0.5&&b.top>=0),msgAct:!(mr&&ac&&getComputedStyle(document.querySelector('.sw-acts')).display!=='none'&&mr.right>ac.left&&mr.bottom>ac.top&&mr.top<ac.bottom)}}"
         for k in range(2):
@@ -55,7 +55,7 @@ async def main():
         await pg.locator(".sw-snote").click(); await pg.locator(".sw-lnote textarea").wait_for(timeout=3000); ph = await pg.locator(".sw-lnote textarea").get_attribute("placeholder"); await pg.screenshot(path=O + "note_ask.png")
         await pg.locator(".sw-lnote textarea").fill("木桿兩次"); await pg.locator(".sw-lnote .sw-lok").click(); await pg.wait_for_timeout(500)
         nm = await pg.evaluate("async id=>(await window.__swing.lib.meta(id)).note", L[0]["id"]); nt = await pg.locator(".sw-snote").text_content()
-        check("備註：例字「唸一句：7 鐵兩次 大右曲」、確認後上緣寫備註、存進影片庫", ph == "唸一句：7 鐵兩次 大右曲" and "木桿兩次" in nt and nm == "木桿兩次", (ph, nt, nm)); await pg.screenshot(path=O + "note.png")
+        check("備註：例字「唸一句：7 鐵兩次 大右曲」、確認後左下角寫備註、存進影片庫", ph == "唸一句：7 鐵兩次 大右曲" and "木桿兩次" in nt and nm == "木桿兩次", (ph, nt, nm)); await pg.screenshot(path=O + "note.png")
         logtxt = await pg.evaluate("async()=>{try{return MILOG.text()}catch(e){return ''}}")
         if logtxt: check("除錯紀錄不寫備註的字", "木桿兩次" not in logtxt and "備註" in logtxt, logtxt[-300:])
         # 全段

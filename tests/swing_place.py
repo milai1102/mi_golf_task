@@ -1,4 +1,4 @@
-"""影片的地點欄（place.js，使用者 2026-12-31）：SWING_PORT=埠 python3 tests/swing_place.py [dark|light] [寬度]（約 40 秒，用 Chrome 和網站的範例影片）
+"""影片的地點欄（place.js，使用者 2026-12-31）：SWING_PORT=埠 python3 tests/swing_place.py [dark|light] [寬度]（約 40 秒，用 Chrome 和 tests/fixtures/swing_two.mp4）
 備註卡片最上面一列是地點：錄影時填好的照樣寫、可以改；只能選球場和第幾洞；再點一次洞號＝只寫球場；不寫地點＝沒有；取消就不動；備註框和地點互不影響，備註寫了球場也不會變成地點。
 以前的「剩 N 碼」只寫球場；認不得的球場照原本的字留著；只給那一天有線索的球場，都沒有就整列不出現；字不截斷、不超出畫面。截圖在 /tmp/swing_place_*"""
 import asyncio, os, re, sys
@@ -10,7 +10,7 @@ LAY = "()=>{const c=document.querySelector('.sw-lnote>div'),r=c.getBoundingClien
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(channel="chrome"); c = await b.new_context(viewport={"width": W, "height": 740}, device_scale_factor=2, color_scheme=TH, has_touch=True); g = await c.new_page(); er = []; g.on("pageerror", lambda e: er.append(str(e)[:300]))
-        await g.goto(f"http://127.0.0.1:{PORT}/reports/swing.html"); await g.evaluate("t=>{localStorage.setItem('__swing_delegate','CPU');localStorage.setItem('mi-theme',t);localStorage.setItem('mi-caddie-rounds',JSON.stringify({'2020-01-01|八里':{}}))}", TH); await g.reload(); await g.wait_for_timeout(600); await g.locator(".sw-plib").click(); await g.set_input_files(".sw-impin", os.path.join(HERE, "../reports/demo/swing_demo.mp4"))
+        await g.goto(f"http://127.0.0.1:{PORT}/reports/swing.html"); await g.evaluate("t=>{localStorage.setItem('__swing_delegate','CPU');localStorage.setItem('mi-theme',t);localStorage.setItem('mi-caddie-rounds',JSON.stringify({'2020-01-01|八里':{}}))}", TH); await g.reload(); await g.wait_for_timeout(600); await g.locator(".sw-plib").click(); await g.set_input_files(".sw-impin", os.path.join(HERE, "fixtures/swing_two.mp4"))
         for _ in range(300):
             await g.wait_for_timeout(300); a = await g.evaluate("async()=>(await window.__swing.lib.list()).map(m=>m.chk)")
             if a and a[0] == 1: break
@@ -22,7 +22,7 @@ async def main():
         await openc("礁溪 第 15 洞・剩 64 碼"); ck("以前的「剩 N 碼」：地點只有球場、備註框是空的", await txt() == "礁溪" and await g.input_value(".sw-lnin") == "", await txt()); await lay("1"); await row.click(); await g.wait_for_timeout(300); await lay("2"); ck("這座先列、選好了", await g.locator(".pl-c .on").all_text_contents() == ["礁溪"] and await ok.text_content() == "礁溪")
         await g.locator(".pl-h button", has_text="16").click(); ck("選第 16 洞：綠色鍵寫出來", await ok.text_content() == "礁溪 第 16 洞"); await g.locator(".pl-h button", has_text="16").click(); ck("再點一次：只寫球場", await ok.text_content() == "礁溪"); await g.locator(".pl-h button", has_text="16").click(); await ok.click(); ck("回到備註卡片", await txt() == "礁溪 第 16 洞" and await g.locator(".sw-lnin").is_visible())
         await g.locator(".sw-lnote>div>.sw-lnb .sw-lno").click(); await g.wait_for_timeout(300); ck("取消：地點沒有改", (await meta())[0] == "礁溪 第 15 洞・剩 64 碼", await meta())
-        await openc("礁溪 第 15 洞・剩 64 碼"); await row.click(); await g.wait_for_timeout(250); await g.locator(".pl-h button", has_text="16").click(); await ok.click(); await g.locator(".sw-lnin").fill("八里 第 3 洞 大右曲"); await done(); await g.wait_for_timeout(500); m = await meta(); ck("存好：地點是選的那一洞，備註寫的球場只是備註", m == ["礁溪 第 16 洞", "八里 第 3 洞 大右曲"], m); t = await g.locator(".sw-snote").inner_text(); ck("回看上緣兩個都看得到", "礁溪 第 16 洞" in t.replace("​", "") and "大右曲" in t, t)
+        await openc("礁溪 第 15 洞・剩 64 碼"); await row.click(); await g.wait_for_timeout(250); await g.locator(".pl-h button", has_text="16").click(); await ok.click(); await g.locator(".sw-lnin").fill("八里 第 3 洞 大右曲"); await done(); await g.wait_for_timeout(500); m = await meta(); ck("存好：地點是選的那一洞，備註寫的球場只是備註", m == ["礁溪 第 16 洞", "八里 第 3 洞 大右曲"], m); t = await g.locator(".sw-snote").inner_text(); ck("回看左下角兩個都看得到", "礁溪 第 16 洞" in t.replace("​", "") and "大右曲" in t, t)
         await openc(None); ck("沒有地點、那一天沒有任何線索：整列不出現", not await row.is_visible()); await lay("3")
         DAY = await g.evaluate("async()=>{const d=new Date((await window.__swing.lib.list())[0].t),z=x=>String(x).padStart(2,'0');return d.getFullYear()+'-'+z(d.getMonth()+1)+'-'+z(d.getDate())}")
         for nm, k, v in (("桿弟記成成績的", "mi-caddie-rounds", {DAY + "|南寶": {}, "2020-01-01|八里": {}}), ("桿弟還留著的那一天", "mi-caddie-days", {DAY: {"holes": {"南寶|2|5": {}}}, "2020-01-01": {"holes": {"八里|0|1": {}}}}), ("正在打的", "mi-caddie-shots", {"day": DAY, "holes": {"南寶|2|5": {}}}), ("預約的", "mi-caddie-sched", [{"c": "南寶", "d": DAY}, {"c": "八里", "d": "2099-01-01"}])):

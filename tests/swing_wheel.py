@@ -2,7 +2,7 @@
 SWING_PORT=埠 python3 tests/swing_wheel.py [影片，預設用網站的範例影片]"""
 import asyncio, os, sys, time
 from playwright.async_api import async_playwright
-R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); F = next((a for a in sys.argv[1:] if a.endswith(".mp4")), os.path.join(R, "reports/demo/swing_demo.mp4")); fails = []; O = "/tmp/golf_tests/"; os.makedirs(O, exist_ok=True)
+R = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); F = next((a for a in sys.argv[1:] if a.endswith(".mp4")), os.path.join(R, "tests/fixtures/swing_two.mp4")); fails = []; O = "/tmp/golf_tests/"; os.makedirs(O, exist_ok=True)
 def check(n, ok, x=""): print("  OK " if ok else "  XX ", n, x if not ok else "", flush=True); ok or fails.append(n)
 CT = "()=>{const v=document.querySelector('.sw-stage video');return [v.currentTime,v.duration,v.paused]}"
 async def main():

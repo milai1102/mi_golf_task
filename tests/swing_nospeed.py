@@ -1,11 +1,11 @@
-"""影片上寫的數字（使用者 2026-12-27、12-31）：python3 tests/swing_nospeed.py [dark|light] [寬度]（約 4 分鐘，用 Chrome；影片用網站的範例影片）
+"""影片上寫的數字（使用者 2026-12-27、12-31）：python3 tests/swing_nospeed.py [dark|light] [寬度]（約 4 分鐘，用 Chrome；影片用 tests/fixtures/swing_two.mp4）
 先在專案根目錄開 http.server（SWING_PORT，預設 8765）。截圖在 /tmp/swing_nospeed_*。
 ① 平常：回看、存出去的影片、片尾總表都只有「約 N 碼」，沒有球速、起飛角；沒有洞號的寫「第 N 桿」。
 ② 有洞號：影片和總表寫球場、第幾洞，不寫第幾桿，同一洞的桿排在同一列。
 ③ 之前選過單位（mi-spd）也不寫；CFG.spd 打開（設定裡現在沒有）：第 1 桿量得到寫出來；第 2 桿 fl.nv 寫「—」，單位也不寫。字不能截斷、換行。"""
 import asyncio, os, re, subprocess, sys
 from playwright.async_api import async_playwright
-A = sys.argv[1:]; TH = "dark" if "dark" in A else "light"; W = next((int(a) for a in A if re.fullmatch(r"[23]\d\d", a)), 393); O = f"/tmp/swing_nospeed_{TH}{W}_"; HERE = os.path.dirname(os.path.abspath(__file__)); fails = []; PORT = os.environ.get("SWING_PORT", "8765"); DEMO = os.path.join(HERE, "..", "reports", "demo", "swing_demo.mp4")
+A = sys.argv[1:]; TH = "dark" if "dark" in A else "light"; W = next((int(a) for a in A if re.fullmatch(r"[23]\d\d", a)), 393); O = f"/tmp/swing_nospeed_{TH}{W}_"; HERE = os.path.dirname(os.path.abspath(__file__)); fails = []; PORT = os.environ.get("SWING_PORT", "8765"); DEMO = os.path.join(HERE, "fixtures", "swing_two.mp4")
 def check(n, c, x=""):
     print(("  OK  " if c else "  XX  ") + n + ("" if c else f"  → {x}"), flush=True)
     if not c: fails.append(n)
