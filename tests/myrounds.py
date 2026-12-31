@@ -60,7 +60,7 @@ async def main():
         for i in range(await pg.locator("#rounds .rlist .rcard").count()):
             await pg.locator("#rounds .rlist .rcard").nth(i).click(); await pg.wait_for_timeout(200); await pg.click(".rseg button:has-text('明細')"); await pg.wait_for_timeout(200)
             got.append(await pg.evaluate("()=>{const c=document.querySelector('.rcard.on');return [c.querySelector('.rdate').textContent,c.querySelector('.rname').textContent,+c.querySelector('.rtt').textContent,(p=>p.length?String(p.reduce((a,x)=>a+x,0)):'')([...document.querySelectorAll('.rinl .rt tr')].filter(r=>r.querySelector('.m.mk')&&r.cells[5].textContent.trim()!=='').map(r=>+r.cells[5].textContent)),[...c.querySelectorAll('.rz-sc .m')].map(x=>x.textContent).join(',')]}")); await pg.locator(".rcard.on .rz-top").click(); await pg.wait_for_timeout(150)
-        check("2 場、最新在上", len(got) == 2 and got[0][0] == "12 月 15 日", got)
+        check("2 場、最新在上", len(got) == 2 and got[0][0] == "12月15", got)
         for g, r in zip(got, sorted(PICK, key=lambda r: r["date"], reverse=True)):
             s = next(x for x in SITE if x["date"] == r["date"] and x["short"] == r["course_short"])
             lv = ",".join(str(x[6]) for x in s["holes"])

@@ -22,7 +22,7 @@
 |---|---|
 | `src/` | 正式程式：資料流程（`update.py` 一次跑完）、資料庫、合併、匯入、開源用的設定與檢查 |
 | `src/report/` | 產生網站的 Python 模組：`common` 共用 → `stats` 統計圖 → `rounds` 場次與座標 → `caddie` 桿弟引擎 → `plan` 訓練計劃 → `roundlist` 場次頁 → `pages` 每頁放什麼；`about`、`howto`（使用說明的文字）是「設定」頁和「使用說明」。入口是 `src/build_report.py` |
-| `src/web/` | 網頁樣板的片段（HTML、CSS、各頁的繪圖程式），照 `ORDER` 的順序接成一頁；`shell.css`＋`boot.js`（手機的骨架：最下面的頁籤、有新版自己問 `MIUPD`）；`results.css`、`roundmap/card.js`（`RCARD`：成績頁的大卡和清單）、`first/first.js`（一場都沒有時的三張圖卡）；`bagcore.js`（`MYBAG`：我的球袋的資料，桿弟、統計頁、`bag/bag.js` 的「我的球袋」頁共用）；`golive.js`（打球中打開 App 直接到桿弟，每一頁都帶）；`gps_pre.js` 不在 `ORDER` 裡，`build_report.py` 把它插進 `<head>` 的 `__GPSPRE__`（全站預先定位、重開 App 回到上次那一頁） |
+| `src/web/` | 網頁樣板的片段（HTML、CSS、各頁的繪圖程式），照 `ORDER` 的順序接成一頁；`shell.css`＋`boot.js`（手機的骨架：最下面的頁籤、有新版自己問 `MIUPD`）；`results.css`、`roundmap/card.js`（`RCARD`：成績頁一場一張的卡片）、`first/first.js`（一場都沒有時的三張圖卡）；`bagcore.js`（`MYBAG`：我的球袋的資料，桿弟、統計頁、`bag/bag.js` 的「我的球袋」頁共用）；`golive.js`（打球中打開 App 直接到桿弟，每一頁都帶）；`gps_pre.js` 不在 `ORDER` 裡，`build_report.py` 把它插進 `<head>` 的 `__GPSPRE__`（全站預先定位、重開 App 回到上次那一頁） |
 | `src/web/swing/` | 影片頁專用的片段，**只有 `swing.html` 會帶**；每個檔做什麼在 `docs/guide/rules_swing.md` 最後一節。這些是接起來才完整的片段，不是獨立的模組；新的大功能開新檔 |
 | `src/course_model/` | 球場資料的正式流程：`src/course_model` → `data/course_model/<簡稱>.txt` → 桿弟（格式與授權在 `docs/guide/course_model.md`）；`caddie_dump.js` 把球場檔轉成桿弟的格式，匯入和測試共用 |
 | `src/browser/` | 在瀏覽器裡執行的 Garmin 抓資料程式 |
@@ -101,7 +101,7 @@ python3 src/check_setup.py     # 檢查還缺什麼（開源用）
 - **回到上一層只有共用的「返回」**（`.bksq`，右下角、每一頁同一顆同一個位置）；四個頁籤「成績｜桿弟｜影片｜設定」固定在最下面，進到裡面就收起來。
 - **詢問一律用 `ask.js` 的 `ASK()`**，要看著地圖才能回答的用地圖上的小卡片；刪除的入口一律 `DELB()` 灰色垃圾桶，按了先問，紅色只在確認的對話框。
 - **訊息的字一律走 `core.js` 的 `MSG()`**，不自己斷行；改了字跑 `tests/uitext.py`。
-- **成績只看**：不新增、不刪，補登和刪除在桿弟。計分卡全站同一個標準寫法（`scorecard.js` 的 `SCM`）。同時只有一張綠色大卡。統計只有四張圖，球桿照木桿、鐵木桿、鐵桿、挖起桿分組。
+- **成績只看**：不新增、不刪，補登和刪除在桿弟。計分卡全站同一個標準寫法（`scorecard.js` 的 `SCM`）。每一場同樣大小，同時只有一張是綠的。統計只有四張圖，球桿照木桿、鐵木桿、鐵桿、挖起桿分組。
 - **還沒成熟的功能放在「設定」、標「試用」、預設關**，不直接放主畫面。影片上只寫「約 N 碼」，球速、起飛角在「設定 → 球速」打開才寫。
 - 圖表是為了找到改進方向：給參照點、重視機率分布、趨勢附 95% 信賴帶，沒有顯著要註明。
 - 有新版自己問、切頁籤預先抓、小台手機整頁等比縮小：機制都在 `boot.js`、`prefetch.js`、`smallfit.js`，新頁面不用另外做。
