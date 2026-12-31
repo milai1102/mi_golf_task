@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""「設定 → 傳給作者」（揮桿影片）和「設定 → 回報問題」（幾句話、圖片）的收件程式：要用的時候才開（open.sh），幾小時後自己關。
+"""「設定 → 回報問題」（幾句話、圖片、成績和桿弟的備份、揮桿影片）的收件程式：要用的時候才開（open.sh），幾小時後自己關。
 用法：python3 server.py <收件資料夾> --origin https://你的帳號.github.io [--port 8530] [--ver-file VERSION] [--hours 3] [--keep 7] [--clean 只清過期的就結束]
 
 影片只收這個 App 剪出來的揮桿和除錯紀錄；回報問題一次送完一則（/app/note），舊版的 App 也收，收不到的 App 會留著、下次再送。網頁的原始碼是公開的，會寫程式的人什麼都能假造，所以不靠「證明是我們的 App」，靠一層一層的檢查和上限：
@@ -18,7 +18,7 @@ DAYIP, DAYN, MAXALL = 4096 * MB, 150, 20480 * MB          # 一個來源一天�
 OPENMAX, IDLE, BADMAX = 4, 900, 6                          # 一個來源同時幾個沒傳完的；多久沒動就丟；一小時內被退幾次就先擋
 NAME = re.compile(r"swing_(\d{8})_(\d{4})_(\d{1,3})桿(?:_z\d{2})?\.(mp4|mov)")
 AGREE = {"2026-12-30", "2026-12-30b"}                                                                  # 同意書的版本（src/web/swing/send.js 的 AGREE）；影片沒有同意就不收，收好時記進 consent.csv
-NOTEN, NOTEALL, NOTETXT, NOTEPIC, NOTELOG = 30, 300, 4000, 1536 * 1024, 1 << 20       # 回報問題：一個來源一天幾則、全部一天幾則、幾個字、一張圖多大、除錯紀錄多大
+NOTEN, NOTEALL, NOTETXT, NOTEPIC, NOTELOG, NOTEBAK = 30, 300, 4000, 1536 * 1024, 1 << 20, 8 * MB       # 回報問題：一個來源一天幾則、全部一天幾則、幾個字、一張圖多大、除錯紀錄多大、成績和桿弟（備份檔）多大
 LOGN, LOGH = re.compile(r"log_\d{8}_\d{4}\.txt"), "mi_golf 除錯紀錄\n".encode()      # 除錯紀錄：一塊就傳完的純文字
 
 def looklog(b):
@@ -43,22 +43,26 @@ def jpeg(b):
     raise No("format")
 
 def note(b):
-    """回報問題的一則：{id, t, ver, text, log, imgs}。回傳整理過的；不對就丟 No"""
+    """回報問題的一則：{id, t, ver, text, log, imgs, bak 備份檔的內容, vids 接著要傳幾段影片}。回傳整理過的；不對就丟 No"""
     try: q = json.loads(b.decode("utf-8"))
     except (ValueError, RecursionError): raise No("format")
-    if not isinstance(q, dict) or set(q) - {"id", "t", "ver", "text", "log", "imgs"}: raise No("format")
-    I, tx, lg, im = q.get("id"), q.get("text"), q.get("log") or "", q.get("imgs") or []
-    if not (isinstance(I, str) and re.fullmatch(r"[0-9a-f]{32}", I) and isinstance(tx, str) and len(tx) <= NOTETXT and isinstance(lg, str) and isinstance(im, list) and len(im) <= 3 and all(isinstance(x, str) for x in im)): raise No("format")
+    if not isinstance(q, dict) or set(q) - {"id", "t", "ver", "text", "log", "imgs", "bak", "vids"}: raise No("format")
+    I, tx, lg, im, bk, vd = q.get("id"), q.get("text"), q.get("log") or "", q.get("imgs") or [], q.get("bak") or "", q.get("vids") or 0
+    if not (isinstance(I, str) and re.fullmatch(r"[0-9a-f]{32}", I) and isinstance(tx, str) and len(tx) <= NOTETXT and isinstance(lg, str) and isinstance(im, list) and len(im) <= 3 and all(isinstance(x, str) for x in im) and isinstance(bk, str) and len(bk) <= NOTEBAK and type(vd) is int and 0 <= vd <= 200): raise No("format")
+    if bk:
+        try: o = json.loads(bk)
+        except (ValueError, RecursionError): raise No("format")
+        if not isinstance(o, dict) or o.get("app") != "mi-golf-backup" or not isinstance(o.get("keys"), dict): raise No("format")
     if not isinstance(q.get("t"), int) or isinstance(q["t"], bool) or not re.fullmatch(r"\d{1,6}", str(q.get("ver", ""))): raise No("format")
     tx = re.sub(r"[\x00-\x08\x0b-\x1f\x7f]", "", tx).strip()
-    if not tx and not im: raise No("format")
+    if not (tx or im or bk or vd): raise No("format")
     try: im = [jpeg(base64.b64decode(x, validate=True)) for x in im]
     except (binascii.Error, ValueError): raise No("format")
     if lg:
         lg = lg.encode("utf-8", "replace")
         if len(lg) > NOTELOG: raise No("format")
         looklog(lg)
-    return {"id": I, "t": q["t"], "ver": str(q["ver"]), "text": tx, "log": lg, "imgs": im}
+    return {"id": I, "t": q["t"], "ver": str(q["ver"]), "text": tx, "log": lg, "imgs": im, "bak": bk.encode("utf-8", "replace"), "vids": vd}
 
 class No(Exception):
     """不收：why 給 App 看的代號（App 自己換成一句話）"""
@@ -161,7 +165,7 @@ def main():
                 with lock: B = [t for t in bad.get(ip, []) if time.time() - t < 3600]; bad[ip] = B
                 if len(B) >= BADMAX: raise No("block", 429, False)
                 if op != "/app/note" and not ver_ok(self.headers.get("X-MI-Ver") or ""): raise No("ver", 409, False)
-                if n < 0 or n > (2 * CHUNK if op == "/app/note" else CHUNK if op == "/app/chunk" else 2000): raise No("big", 413)
+                if n < 0 or n > (4 * CHUNK if op == "/app/note" else CHUNK if op == "/app/chunk" else 2000): raise No("big", 413)
                 o = getattr(self, "p_" + op[5:])(ip, n)
                 self.out(200, dict(ok=1, **o))
             except No as e:
@@ -196,8 +200,9 @@ def main():
                     with os.fdopen(fd, "wb") as f: f.write(b)
                 for i, b in enumerate(q["imgs"]): put("note_%d.jpg" % (i + 1), b)
                 if q["log"]: put("log_note.txt", q["log"])
-                put("note.json", json.dumps({"id": q["id"], "t": q["t"], "ver": q["ver"], "text": q["text"], "imgs": len(q["imgs"]), "log": bool(q["log"])}, ensure_ascii=False, indent=1).encode()); u[0] += 1; a_[0] += 1
-            log("回報問題", k, "%d 字" % len(q["text"]), "%d 張圖" % len(q["imgs"])); return {}
+                if q["bak"]: put("backup.json", q["bak"])
+                put("note.json", json.dumps({"id": q["id"], "t": q["t"], "ver": q["ver"], "text": q["text"], "imgs": len(q["imgs"]), "log": bool(q["log"]), "bak": bool(q["bak"]), "vids": q["vids"]}, ensure_ascii=False, indent=1).encode()); u[0] += 1; a_[0] += 1
+            log("回報問題", k, "%d 字" % len(q["text"]), "%d 張圖" % len(q["imgs"]), *(["成績和桿弟"] if q["bak"] else []), *(["接著傳 %d 段影片" % q["vids"]] if q["vids"] else [])); return {}
         def p_start(self, ip, n):
             try: q = json.loads(self.body(n)); name, size, agree = q["name"], q["size"], q.get("agree")
             except (ValueError, KeyError, TypeError): raise No("format")

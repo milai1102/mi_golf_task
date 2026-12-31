@@ -102,6 +102,6 @@ const MIBK = (() => {
     b.addEventListener("click", () => { const st = state(); st.snooze = now(); setState(st); hideNag(); }); };
   const NAG_PAGES = ["index.html", "data.html", "courses.html", "about.html"];
   if (typeof REPORT !== "undefined" && NAG_PAGES.includes(REPORT.page)) { const go = () => { if (document.querySelector(".ask-bg") || document.hidden) { setTimeout(go, 1000); return; } try { nag(); } catch (e) {} }; setTimeout(go, 1200); }
-  return { export: doExport, last: () => lastT() ? md(lastT()) : "", card, check, apply, mergers, nag, nagDue, SKIP, keys };
+  return { export: doExport, /* 「回報問題」附上成績和桿弟：和匯出的備份檔同一份 */ text: () => JSON.stringify(pack("note")), last: () => lastT() ? md(lastT()) : "", card, check, apply, mergers, nag, nagDue, SKIP, keys };
 })();
 window.MIBK = MIBK;
