@@ -29,6 +29,6 @@ const RTODAY = (() => {
       c.addEventListener("click", () => go(e.c)); c.addEventListener("keydown", ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); go(e.c); } }); }); return L.map(e => e.c); };
   /* 只記了桿、還沒有任何一洞成績的那幾場（MYR.bare）：也看得到，點了到桿弟補 */
   const bares = () => { try { return typeof AV !== "undefined" && AV.on() ? [] : MYR.bare().sort((a, b) => a.date < b.date ? 1 : -1); } catch (e) { return []; } };
-  const bareEl = (par, b) => { const a = h("a", "rbare rz-li", par), l = h("div", "rz-a", a); a.href = "caddie.html#open=" + encodeURIComponent(b.date + "|" + b.short); h("span", "rname", h("div", "rz-ln", l), b.short); const s = h("div", "rz-sb", l); h("span", "rdate", s, RCARD.dShort(b.date)); h("span", "", s, "還沒有成績"); h("span", "rz-go", a, "桿弟"); return a; };
+  const bareEl = (par, b) => { const a = h("a", "rbare rz-li", par), l = (RCARD.tile(a, b.date), h("div", "rz-a", a)); a.href = "caddie.html#open=" + encodeURIComponent(b.date + "|" + b.short); h("span", "rname", h("div", "rz-ln", l), b.short); h("span", "", h("div", "rz-sb", l), "還沒有成績"); h("span", "rz-go", a, "桿弟"); return a; };
   return { bares, bareEl, K, start, at, remove, get, list, done, line, holesOf, section, today: todayS };
 })();

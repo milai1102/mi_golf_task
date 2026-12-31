@@ -8,8 +8,8 @@ const RCARD = (() => {
     r.holes.forEach((x, i) => { const k = keyOf(i), half = x[0] > 9 ? 1 : 0; if (!cur || cur.k !== k || cur.half !== half || x[0] <= last) { cur = { k, half, ix: [], cells: new Array(9).fill(-1) }; out.push(cur); } cur.ix.push(i); cur.cells[(x[0] - 1) % 9] = i; last = x[0]; });
     out.forEach(o => { const a = r.holes[o.ix[0]][0], b = r.holes[o.ix[o.ix.length - 1]][0]; o.name = r.parts && r.parts[o.ix[0]] ? r.parts[o.ix[0]] : both[o.k] === 3 ? (o.half ? "IN" : "OUT") : nineLab(a, b); o.sum = o.ix.reduce((s, q) => s + r.holes[q][6], 0); }); return out; };
   const isFull = r => r.cat === "full", num = (cls, p, v) => h("b", "rz-n " + cls, p, v);
-  /* 日期：今年的只寫月日，其他年份帶年 */
-  const thisY = d => d.slice(0, 4) === String(new Date().getFullYear()), dShort = d => (thisY(d) ? "" : d.slice(0, 4) + "/") + (+d.slice(5, 7)) + "/" + (+d.slice(8, 10)), dLong = d => (thisY(d) ? "" : d.slice(0, 4) + " 年 ") + (+d.slice(5, 7)) + " 月 " + (+d.slice(8, 10)) + " 日";
+  /* 大卡的日期：今年的只寫月日，其他年份帶年 */
+  const thisY = d => d.slice(0, 4) === String(new Date().getFullYear()), dLong = d => (thisY(d) ? "" : d.slice(0, 4) + " 年 ") + (+d.slice(5, 7)) + " 月 " + (+d.slice(8, 10)) + " 日";
   /* 完整的 18 洞寫前後九；不是的寫打了幾洞。小九洞、分區放在球場名後面 */
   const holesTxt = (r, N) => r.n === 18 && N.length === 2 ? N[0].sum + "＋" + N[1].sum : r.n === 18 ? "18 洞" : `打了 ${r.n} 洞`;
   const tagOf = r => [r.area, r.cat === "short" ? r.tag : ""].filter(Boolean).join("・");
@@ -40,11 +40,13 @@ const RCARD = (() => {
   const putts = r => r.holes.every(x => x[4] != null) ? r.holes.reduce((a, x) => a + x[4], 0) : null, pens = r => r.holes.reduce((a, x) => a + (x[7] || 0), 0);
   /* 和平常差幾桿：這場以前最近 10 場完整 18 洞的平均，不到 5 場不比；差 DIFF 桿以上才標（每場本來就上下差 5 桿左右，差 3 桿就標會有一半的場次有顏色，2026-12-31） */
   const DIFF = 5, diffOf = (r, full) => { if (!isFull(r)) return null; const P = full.filter(x => x.date < r.date).slice(0, 10); if (P.length < 5) return null; const d = r.strokes - P.reduce((a, x) => a + x.strokes, 0) / P.length; return Math.abs(d) >= DIFF ? Math.round(d) : null; };
-  /* 其他場：一場一列的卡片（使用者 2026-12-31）。最左邊日期一欄，接著球場、前後九，右邊總桿靠右對齊、推桿、罰桿 */
-  const row = (r, full) => { const N = nines(r), c = h("div", "rcard rz-mini"), dt = h("span", "rdate rz-md", c), w = h("div", "rz-w", c), a = h("div", "rz-r1", w), b = h("div", "rz-r2", w), n = h("div", "rz-ln", a); h("span", "rname", n, r.short); const tg = tagOf(r); if (tg) h("small", "rarea", n, tg); /* 日期自己一欄、每張卡同一個位置，不接在球場名後面（名字長短不一會左右跳，使用者 2026-12-31） */ if (!thisY(r.date)) h("small", "", dt, r.date.slice(0, 4)); dt.append(+r.date.slice(5, 7) + "/" + +r.date.slice(8, 10));
+  /* 日曆格：和「即將上場」同一種，那邊海軍藍、打過的素色；年份不寫在格子裡（月份列、年份那一行已經有） */
+  const tile = (p, d) => { const t = h("span", "rs-tile pst rdate", p); h("span", "rs-band", t, +d.slice(5, 7) + "月"); h("b", "rs-day", t, String(+d.slice(8, 10))); return t; };
+  /* 其他場：一場一列的卡片（使用者 2026-12-31）。最左邊日曆格，接著球場、前後九，右邊總桿、推桿靠右對齊（罰桿在推桿左邊，推桿往下看才是同一直排） */
+  const row = (r, full) => { const N = nines(r), c = h("div", "rcard rz-mini"), w = (tile(c, r.date), h("div", "rz-w", c)), a = h("div", "rz-r1", w), b = h("div", "rz-r2", w), n = h("div", "rz-ln", a); h("span", "rname", n, r.short); const tg = tagOf(r); if (tg) h("small", "rarea", n, tg);
     const d = diffOf(r, full || []); if (d) h("em", "rz-df " + (d < 0 ? "g" : "b"), a, (d < 0 ? "−" : "+") + Math.abs(d)).setAttribute("aria-label", `比平常${d < 0 ? "少" : "多"} ${Math.abs(d)} 桿`); num("rz-pt rtt", a, r.strokes);
     const f = h("span", "rz-mf", b); if (r.n === 18 && N.length === 2) (topNm(r, N) || ["前", "後"]).forEach((x, i) => { const s = h("span", "", f, x); h("b", "", s, N[i].sum); }); else { const s = h("span", "", f, "打了"); h("b", "z", s, r.n); s.append("洞"); }
-    const g = h("span", "rz-mf r", b), pt = putts(r), pn = pens(r); if (pt != null) { const s = h("span", "", g); h("b", "", s, pt); s.append("推"); } if (pn) { const s = h("span", "", g); h("b", "", s, pn); s.append("罰桿"); } return c; };
+    const g = h("span", "rz-mf r", b), pt = putts(r), pn = pens(r); if (pn) { const s = h("span", "", g); h("b", "", s, pn); s.append("罰桿"); } if (pt != null) { const s = h("span", "", g); h("b", "", s, pt); s.append("推"); } return c; };
 
   /* ---- 明細 ---- */
   const mist = hs => { const c = { pen: 0, mis: 0, chip: 0 }; hs.forEach(x => x[3].forEach(y => { if (y[5]) c[y[5]] = (c[y[5]] || 0) + 1; })); const p3 = hs.filter(x => x[4] != null && x[4] >= 3).length, ps = [["罰桿", c.pen], ["打壞", c.mis], ["切不上", c.chip], ["三推", p3]].filter(q => q[1]); return { n: c.pen + c.mis + c.chip + p3, txt: ps.map(q => q[0] + " " + q[1]).join("・") }; };
@@ -61,5 +63,5 @@ const RCARD = (() => {
       const N9 = NN.length > 1 && NN.find(o => o.ix[o.ix.length - 1] === i); if (N9) { const part = N9.ix.map(q => r.holes[q]), t2 = h("tr", "tot nine", tb), nm = h("td", "", t2, N9.name); nm.colSpan = 3; nm.style.textAlign = "left"; { const m = mist(part), mc = h("td", "shots", t2); if (m.n && r.site) h("b", "mist", mc, m.txt); }
         h("td", "", t2, part.every(x => x[8] != null) ? part.reduce((a, x) => a + x[8], 0) : ""); h("td", "", t2, part.every(x => x[4] != null) ? part.reduce((a, x) => a + x[4], 0) : ""); h("td", "", t2, part.reduce((a, x) => a + x[6], 0)); h("td", "", t2, ""); } });
     return box; };
-  return { nines, hero, top, score, row, shots, mist, dShort, isFull };
+  return { nines, hero, top, score, row, shots, mist, tile, thisY, isFull };
 })();
