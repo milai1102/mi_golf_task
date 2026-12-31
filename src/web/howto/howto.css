@@ -4,7 +4,7 @@
 /* 最上面一支影片：封面的人在右邊，字在左邊 */
 .ht-hero{position:relative;display:block;width:100%;height:156px;padding:0;border:0;border-radius:var(--r-card);overflow:hidden;background:linear-gradient(105deg,#0f3d23,#14502e);color:#fff;text-align:left}
 .ht-hero .ht-pic{position:absolute;right:0;top:0;bottom:0;width:178px;-webkit-mask-image:linear-gradient(to right,transparent,#000 34%);mask-image:linear-gradient(to right,transparent,#000 34%)}
-.ht-hero .ht-pic img{position:absolute;left:-14px;top:-153px;width:207px;max-width:none;height:368px}
+.ht-hero .ht-pic img{position:absolute;left:-14px;top:-138px;width:207px;max-width:none;height:368px}
 .ht-hero .ht-vt{position:absolute;left:18px;top:20px;right:166px}.ht-hero b{display:block;font-size:22px;font-weight:800;line-height:1.3}.ht-hero small{display:none}
 .ht-hero .ht-go{position:absolute;left:18px;bottom:18px;width:46px;height:46px;border-radius:50%;background:#fff;color:#14502e}
 .ht-go{display:grid;place-items:center}.ht .ht-go svg{width:26px;height:26px;max-width:26px;flex:none;fill:currentColor}
