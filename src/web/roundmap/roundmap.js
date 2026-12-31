@@ -60,7 +60,7 @@ const RMAP = (() => {
       const D = holeData(model, C, cur); if (!D) return; const a = D.pts[0], b = D.ends[0]; if (!a || !b) return;
       const A = along(D.H, a), B = along(D.H, b), fwd = Math.max(0, B.s - A.s), lat = B.lat - A.lat, hz = (row[3] && row[3][0] && row[3][0][4]) || s0[9] || (/Water|OB/i.test(s0[7] || "") ? "罰桿" : "");
       /* 記下來的（使用者的球位、手錶的、匯入檔裡的）一定優先；沒記而且落點是真的（有下一桿、有距離）才照球場檔判斷 */
-      const dv = (r.gps.drive || []).find(d => d.hole === cur.n), /* 沒有描過球道的洞，桿弟的球位自動是「長草」，不是使用者記的沒上（2026-12-31 礁溪寫成「上球道 0 球」）：不算；手錶量的（不是 "site"）照算 */ drawn = s0[8] !== "site" || !model || ((D.geo && D.geo.fairway) || []).length > 0, fwk = dv && dv.fw != null && (dv.fw || drawn) ? !!dv.fw : dv && dv.fw === false ? null : cur.shots.length > 1 && s0[6] > 0 ? onFairway(D.H, D.geo, b) : null;
+      const dv = (r.gps.drive || []).find(d => d.hole === cur.n), /* 沒有描過球道的洞，桿弟的球位是自動猜的（離球路 15 碼內＝球道，以前一律長草），不是真的看到：上、沒上都不算；手錶量的（不是 "site"）照算 */ drawn = s0[8] !== "site" || !model || ((D.geo && D.geo.fairway) || []).length > 0, fwk = dv && dv.fw != null ? (drawn ? !!dv.fw : null) : cur.shots.length > 1 && s0[6] > 0 ? onFairway(D.H, D.geo, b) : null;
       out.push({ n: cur.n, fwd, lat, hz, kind: hz ? "pen" : fwk === null ? "na" : fwk ? "fw" : lat < 0 ? "L" : "R" }); });
     return out;
   };
