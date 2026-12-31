@@ -52,7 +52,7 @@ python3 tests/tabs.py light 393                            # 跑單一個測試
 | 球場收集 | `COL_URL=… collect.py` |
 | 用作者的資料當範例 | `authorview.py`（自己的資料一個位元組都沒變） |
 | 備份 | `BK_URL=…/reports backup.py`（包了哪些鍵、清空再匯入一樣、照場合併、壞檔不動、提醒的時機） |
-| 設定頁（外觀、球速單位、姿勢（試用）、除錯模式、關於作者、分享給球友、資料來源、版本） | `SET_URL=… setpage.py` |
+| 設定頁（外觀、球速、姿勢（試用）、除錯模式、關於作者、分享給球友、資料來源、版本） | `SET_URL=… setpage.py` |
 | 使用說明 | `howto.py`（自己開伺服器） |
 | 我的球袋（在不在袋子、距離、切球用、穩定度；舊的分類不變） | `MB_URL=… mybag.py` |
 | 作者手機的備份檔彙整進來（`scripts/ingest_backup.py`） | `ingest_backup.py`（在 repo 的暫存複本裡跑，約 30 秒） |
@@ -99,7 +99,7 @@ python3 tests/tabs.py light 393                            # 跑單一個測試
 | 印在影片上（存檔卡片的齒輪） | `swing_print.py [--ref 改之前那一份的埠]`（約 3 分鐘，用範例影片） |
 | 球速看不準寫「—」、距離寫「約」 | `swing_nospeed.py`（看影片、存出去的影片、最後的總表三個地方一樣） |
 | 火球軌跡的畫法（`trace.js`） | `swing_trace.py`（幾秒） |
-| 滑刻度：慢滑一格一格、滑快快轉；「全段」不自己播；球速單位 | `swing_wheel.py [影片]` |
+| 滑刻度：慢滑一格一格、滑快快轉；「全段」不自己播；球速 | `swing_wheel.py [影片]` |
 | 換上一段、下一段的「‹」「›」 | `swing_stepnav.py 影片.y4m` |
 | 備註 | `swing_note.py 影片.y4m`；唸一句怎麼認 `node tests/note_node.js` |
 | 選人（實驗） | `node tests/who_node.js`（分人的純計算）；`swing_who.py 影片A_z70.mp4 影片B_z70.mp4 … [--prof 資料夾] [--ids 結果.json]`，結果用 `scripts/swing_who/cmpweb.py` 和標準答案比 |
