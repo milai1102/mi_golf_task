@@ -23,7 +23,7 @@ class Srv:
     port = 18530; agree = "2026-12-30"
     def __init__(s, hours=1, keep=7, box_=None):
         Srv.port += 1; s.p = Srv.port; s.box = box_ or tempfile.mkdtemp(dir=W); s.v = os.path.join(W, "V"); open(s.v, "w").write("900"); os.utime(s.v, (time.time() - 9999,) * 2)
-        s.x = subprocess.Popen([sys.executable, SV, s.box, "--origin", OR, "--port", str(s.p), "--ver-file", s.v, "--hours", str(hours), "--keep", str(keep)], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+        s.x = subprocess.Popen(["/usr/bin/python3", SV, s.box, "--origin", OR, "--port", str(s.p), "--ver-file", s.v, "--hours", str(hours), "--keep", str(keep)], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
         atexit.register(s.x.kill)
         for _ in range(50):
             try: s.req("hi", ip="0"); break
@@ -64,11 +64,11 @@ if len(sys.argv) > 1:
 n0 = len(S.files()); c, o, _ = S.req("start", json.dumps({"name": N, "size": len(G), "agree": Srv.agree}), "re"); C = o["chunk"]; h = {"Id": o["id"]}
 a = [S.req("chunk", G[:C], "re", I=0, **h)[0], S.req("chunk", G[:C], "re", I=0, **h)[1].get("next")]; x = S.req("chunk", G[C:2 * C], "other", I=1, **h)[1].get("why"); [S.req("chunk", G[i * C:(i + 1) * C], "re", I=i, **h) for i in range(1, (len(G) + C - 1) // C)]; b = S.req("done", b"", "re", **h)[0]; b2 = S.req("done", b"", "re", **h)[0]
 check("斷線重送同一塊：不會重複；別人拿到編號也接不上", a == [200, 1] and x == "gone" and b == b2 == 200 and len(S.files()) == n0 + 1, (a, x, b))
-S.req("start", json.dumps({"name": N, "size": len(G), "agree": Srv.agree}), "st"); S.req("start", json.dumps({"name": N, "size": len(G), "agree": Srv.agree}), "st"); check("同一段重傳：上次傳到一半的刪掉", len([p for p in S.files() if p.endswith(".part")]) == 1)
+S.req("start", json.dumps({"name": N, "size": len(G), "agree": Srv.agree}), "st"); S.req("start", json.dumps({"name": N, "size": len(G), "agree": Srv.agree}), "st"); check("同一段重傳：上次傳到一半的刪掉", len(glob.glob(S.box + "/.in/*.part")) == 1)
 r = [S.up("x.mp4", G, ip="spam") for _ in range(8)]; check("一直被退：先擋一小時，別人不受影響", r[5] == "start:format" and r[7] == "start:block" and S.req("hi", ip="ok")[0] == 200, r)
 c, o, _ = S.req("start", json.dumps({"name": N, "size": len(G), "agree": Srv.agree}), "kill"); S.end(); k = S.files(); check("關掉：傳到一半的刪掉、收好的留著", not [p for p in k if p.endswith(".part")] and len(k) == n0 + 1, k)
 for p in k: os.utime(p, (time.time() - 8 * 86400,) * 2)
-keepme = os.path.join(S.box, "別的.txt"); open(keepme, "w").write("x"); os.utime(keepme, (1, 1)); subprocess.run([sys.executable, SV, S.box, "--clean", "--keep", "7"], check=True, stdout=subprocess.DEVNULL); L = S.files(); check("過 7 天：影片留著、除錯紀錄清掉、不是它收的不動", keepme in L and not [p for p in L if "_log_" in p] and len([p for p in L if p.endswith(".mp4")]) == len([p for p in k if p.endswith(".mp4")]), L); cs = open(os.path.join(S.box, "consent.csv"), encoding="utf-8").read().splitlines(); check("每一段都記了照哪一版同意的", len(cs) == len([p for p in k if p.endswith(".mp4")]) and all(",2026-12-30," in x for x in cs), cs)
+keepme = os.path.join(S.box, "別的.txt"); open(keepme, "w").write("x"); os.utime(keepme, (1, 1)); subprocess.run(["/usr/bin/python3", SV, S.box, "--clean", "--keep", "7"], check=True, stdout=subprocess.DEVNULL); L = S.files(); check("過 7 天：影片留著、除錯紀錄清掉、不是它收的不動", keepme in L and not [p for p in L if "_log_" in p] and len([p for p in L if p.endswith(".mp4")]) == len([p for p in k if p.endswith(".mp4")]), L); cs = open(os.path.join(S.box, "consent.csv"), encoding="utf-8").read().splitlines(); check("每一段都記了照哪一版同意的", len(cs) == len([p for p in k if p.endswith(".mp4")]) and all(",2026-12-30," in x for x in cs), cs)
 import io; from PIL import Image
 S3 = Srv(); b_ = io.BytesIO(); Image.new("RGB", (800, 1600), (9, 99, 9)).save(b_, "JPEG"); JP = b_.getvalue(); E = lambda x: base64.b64encode(x).decode(); NT = lambda **k: json.dumps(dict({"id": "a" * 32, "t": 1, "ver": "880", "text": "第 7 洞\n怪怪的", "log": LOG.decode(), "imgs": [E(JP)]}, **k)); why = lambda b, ip: S3.req("note", b, ip, ver="880")[1].get("why")
 r = S3.req("note", NT(), "n", ver="880")[0]; f = sorted(S3.files()); q = json.load(open([x for x in f if x.endswith("_note.json")][0])); check("回報問題：舊版的 App 也收，字、圖一樣，只有自己看得到", r == 200 and len(f) == 3 and q["text"] == "第 7 洞\n怪怪的" and open([x for x in f if x.endswith(".jpg")][0], "rb").read() == JP and all(os.stat(x).st_mode & 0o77 == 0 for x in f), (r, f))
@@ -77,7 +77,12 @@ for i, (t, b) in enumerate([("不是 JSON", b"hello"), ("沒有字也沒有圖",
 BK = json.dumps({"app": "mi-golf-backup", "keys": {"mi-hist": "{}"}}); r = S3.req("note", NT(id="c" * 32, text="", imgs=[], log="", bak=BK, vids=2), "n", ver="880")[0]; f = [x for x in S3.files() if "_backup.json" in x]; check("回報問題：只附成績和桿弟也收，一字不差；記著接下來有幾段影片", r == 200 and len(f) == 1 and open(f[0]).read() == BK and json.load(open(f[0].replace("backup.json", "note.json")))["vids"] == 2, (r, f)); k3 = len(S3.files())
 for i, (t, b) in enumerate([("不是備份檔", NT(bak="{}")), ("備份檔不是 JSON", NT(bak="<html>")), ("備份檔太大", NT(bak=json.dumps({"app": "mi-golf-backup", "keys": {"a": "x" * (9 << 20)}}))), ("影片幾段亂寫", NT(vids="9")), ("什麼都沒有", NT(text="", imgs=[], vids=0))]): r = why(b, "y%d" % i); check("回報問題不收：" + t, r == "format" and len(S3.files()) == k3, r)
 check("回報問題：別的網站 404", S3.req("note", NT(), "e", org="https://evil.github.io")[0] == 404)
-r = [S3.req("note", NT(id="%032x" % i, imgs=[], log=""), "many", ver="880")[1].get("why") for i in range(31)]; check("回報問題：一個來源一天 30 則", r[29] is None and r[30] == "today", r[28:]); check("回報問題：影片那幾個口還是要同一版", S3.req("hi", ver="880")[1].get("why") == "ver"); S3.end()
+r = [S3.req("note", NT(id=("%08x" % (i + 1)) * 4, imgs=[], log=""), "many", ver="880")[1].get("why") for i in range(31)]; check("回報問題：一個來源一天 30 則", r[29] is None and r[30] == "today", r[28:]); check("回報問題：影片那幾個口還是要同一版", S3.req("hi", ver="880")[1].get("why") == "ver"); S3.end()
+# 使用者 2026-12-31：同時只收幾個人、一週就刪、收好的馬上搬出格子
+S4 = Srv(); st = lambda ip: S4.req("start", json.dumps({"name": N, "size": len(G), "agree": Srv.agree}), ip); r = [st("p%d" % i)[1] for i in range(5)]; check("同時傳影片的最多 3 個人，第 4 個請他等一下；自己再傳一次不算新的人", [x.get("why") for x in r] == [None, None, None, "many", "many"] and st("p1")[0] == 200, r)
+check("回報問題不用排", S4.req("note", NT(id="d" * 32), "p9", ver="880")[0] == 200); check("收好的不留在格子裡，只剩沒傳完的", all(x.endswith(".part") for x in os.listdir(S4.box + "/.in")), os.listdir(S4.box + "/.in")); S4.end(); check("關掉：格子清空", os.listdir(S4.box + "/.in") == [])
+v = os.path.join(S4.box, "20200101"); os.makedirs(v); [open(os.path.join(v, x), "w").close() for x in ("010101_aaaaaaaa_note.json", "010101_aaaaaaaa_note_1.jpg", "010101_aaaaaaaa_backup.json", "010101_aaaaaaaa_log_note.txt", "010101_bbbbbbbb_" + N, "我自己放的.json")]
+[os.utime(p, (time.time() - d * 86400,) * 2) for p, d in [(os.path.join(v, x), 6.9) for x in os.listdir(v)]]; cl = lambda: (subprocess.run(["/usr/bin/python3", SV, S4.box, "--clean"], check=True, stdout=subprocess.DEVNULL), sorted(os.listdir(v)))[1]; r0 = len(cl()); [os.utime(os.path.join(v, x), (time.time() - 7.1 * 86400,) * 2) for x in os.listdir(v)]; r1 = cl(); check("字、圖、成績和桿弟、除錯紀錄滿一週就刪；影片和不是它收的不動", r0 == 6 and r1 == ["010101_bbbbbbbb_" + N, "我自己放的.json"], (r0, r1))
 S2 = Srv(hours=0.0008); t0 = time.time()
 try: S2.x.wait(20)
 except subprocess.TimeoutExpired: pass

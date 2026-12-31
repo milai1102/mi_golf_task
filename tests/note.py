@@ -12,7 +12,7 @@ R = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."); B = os.envir
 def ck(n, c, x=""): ok.append(bool(c)); print(("OK  " if c else "BAD ") + n, "" if c else x)
 u = urlsplit(B); ORG = u.scheme + "://" + u.netloc; srv = [None]
 def start():
-    srv[0] = subprocess.Popen([sys.executable, os.path.join(R, "scripts/sendup/server.py"), BOX, "--origin", ORG, "--port", str(PORT), "--ver-file", os.path.join(R, "VERSION"), "--hours", "1"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); atexit.register(srv[0].kill); time.sleep(0.8)
+    srv[0] = subprocess.Popen(["/usr/bin/python3", os.path.join(R, "scripts/sendup/server.py"), BOX, "--origin", ORG, "--port", str(PORT), "--ver-file", os.path.join(R, "VERSION"), "--hours", "1"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); atexit.register(srv[0].kill); time.sleep(1.2)
 def stop(): srv[0].terminate(); srv[0].wait()
 got = lambda: sorted(glob.glob(BOX + "/*/*_note.json"))
 def until(f, s=8):
@@ -30,7 +30,7 @@ with sync_playwright() as p:
     left = lambda g: g.evaluate("MINOTE.left()")
     start(); c, g = new(); g.goto(B + "about.html"); g.wait_for_timeout(700); g.click(".sx-note"); g.wait_for_timeout(300)
     ck("① 進得來、頁籤收起來、沒寫不能送", g.url.endswith("#note") and g.locator(".nt-go").is_disabled() and not g.locator("#ptabs").is_visible()); g.screenshot(path=O + "1.png")
-    g.set_input_files("input[type=file]", [pic, png, png, png]); until(lambda: g.locator(".nt-im").count() == 3); ck("① 最多三張、鍵變綠寫「圖片 3 張」、只有圖也能送", g.locator(".nt-im").count() == 3 and g.locator(".nt-k button.on").inner_text() == "圖片 3 張" and g.locator(".nt-go").is_enabled()); g.locator(".nt-k button").first.click(); g.wait_for_timeout(200); ck("① 滿了再按：說最多三張", "最多三張" in g.inner_text(".ask-card").replace("\u200b", "")); g.get_by_text("知道了").click(); g.wait_for_timeout(700); g.locator(".nt-im button").nth(2).click(); ck("① 拿掉一張", g.locator(".nt-im").count() == 2)
+    g.set_input_files("input[type=file]", [pic, png, png, png]); until(lambda: g.locator(".nt-im").count() == 3); ck("① 寫清楚誰會看、一週後刪除", g.inner_text(".nt-w").replace("\u200b", "").split("\n") == ["只有作者和 AI 會看，不公開", "一週後刪除"], g.inner_text(".nt-w")); ck("① 最多三張、鍵變綠寫「圖片 3 張」、只有圖也能送", g.locator(".nt-im").count() == 3 and g.locator(".nt-k button.on").inner_text() == "圖片 3 張" and g.locator(".nt-go").is_enabled()); g.locator(".nt-k button").first.click(); g.wait_for_timeout(200); ck("① 滿了再按：說最多三張", "最多三張" in g.inner_text(".ask-card").replace("\u200b", "")); g.get_by_text("知道了").click(); g.wait_for_timeout(700); g.locator(".nt-im button").nth(2).click(); ck("① 拿掉一張", g.locator(".nt-im").count() == 2)
     g.set_input_files("input[type=file]", [txtf]); g.wait_for_timeout(400); ck("① 不是圖片：說一聲、不加", "讀不到" in g.inner_text("body") and g.locator(".nt-im").count() == 2); g.get_by_text("知道了").click(); g.wait_for_timeout(200)
     T = "第 7 洞按了記錄成績\n地圖沒有跳 <b>&\"😀"; g.fill(".nt-t", T); g.screenshot(path=O + "2.png"); g.click(".nt-go"); g.wait_for_selector(".nt-ok"); g.wait_for_timeout(200); g.screenshot(path=O + "3.png"); ck("② 只有「謝謝你的回報」、勾勾不會太大", g.evaluate("document.querySelector('.nt-ok svg').getBoundingClientRect().width") == 112 and g.inner_text(".nt-ok").strip() == "謝謝你的回報", g.inner_text(".nt-ok"))
     until(lambda: len(got()) == 1); q = json.load(open(got()[0])); st = got()[0][:-len("note.json")]; J = [open(st + f"note_{i}.jpg", "rb").read() for i in (1, 2)]; S = [Image.open(io.BytesIO(x)).size for x in J]

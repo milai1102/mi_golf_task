@@ -3,7 +3,7 @@
      備註、球桿、除錯紀錄本來就寫在剪出來的檔案裡，不另外填。收件的程式（scripts/sendup/server.py）不一定開著：沒開就說影片這次傳不了，其他的照樣送。版號要和線上一樣；檔名、檔頭不對，伺服器當場刪掉。
      網址在 data/config.json 的 sendup.url（REPORT.send），沒設的網站沒有這個功能。一次讀 4 MB，不把整段讀進記憶體；斷線、切出去回來接著傳，網頁被關掉的就從那一段重傳（傳過的標「已傳」） */
   const SEND = (() => { /* 每一段、每一步都寫出來（使用者 2026-12-30：不然以為卡住）：上面一行第幾段、幾點錄的，下面一行正在做什麼 */ let OK = [], HEAD = ""; const go = location.hash === "#send=go", on = (go || location.hash === "#send") && !!REPORT.send, NK = "mi-note-vids", GK = "mi-note-go", ids = k => { try { const a = JSON.parse(sessionStorage.getItem(k) || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; } }, base = () => { try { return localStorage.getItem("__send") || REPORT.send; } catch (e) { return REPORT.send; } };
-    const WHY = { off: "現在不收影片", net: "現在沒有網路", ver: "有新版\n先更新再傳", today: "今天傳太多了\n明天再傳", full: "收件的地方滿了\n下次再傳", stop: "停了", block: "目前不能傳\n一小時後再試", busy: "上一次還沒收完\n幾分鐘後再試", error: "沒有傳成功\n再試一次", gone: "沒有傳成功\n再試一次", read: "影片讀不到", cut: "這段不能傳" };
+    const WHY = { off: "現在不收影片", net: "現在沒有網路", ver: "有新版\n先更新再傳", today: "今天傳太多了\n明天再傳", full: "收件的地方滿了\n下次再傳", stop: "停了", block: "目前不能傳\n一小時後再試", busy: "上一次還沒收完\n幾分鐘後再試", many: "現在很多人在傳\n幾分鐘後再試", error: "沒有傳成功\n再試一次", gone: "沒有傳成功\n再試一次", read: "影片讀不到", cut: "這段不能傳" };
     const fail = why => Object.assign(new Error(why), { why });
     /* 沒開的時候通道回的是別人的錯誤頁，瀏覽器只說「連不上」：有網路就是沒開 */
     /* 傳影片那幾塊用 XMLHttpRequest：fetch 不會說送出去多少，畫面上的 MB 要一直動（使用者 2026-12-30：「看起來好像沒有在動」） */
