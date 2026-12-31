@@ -32,6 +32,8 @@ const MSG = (() => {
 })();
 const h = (tag, cls, parent, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) { if (parent && parent.__mbox && tag !== "button") MSG(e, text); else e.textContent = text; } if (parent) parent.appendChild(e); return e; };
 
+/* 分區的短名（A、阿諾、青山）：桿弟和影片的地點（swing/place.js）寫法一樣 */
+const AREA_ZH = { Arnold: "阿諾", Palmer: "帕瑪", Mountain: "青山", Lake: "綠水", "Hole 19": "右" }, areaShort = (Lx, j) => { const s = String((Lx && Lx.label) || "").trim(); if (AREA_ZH[s]) return AREA_ZH[s]; if (!s) return `區 ${j + 1}`; if (/[\u3400-\u9fff]/.test(s) && s.length <= 3) return s; if (/^[A-Za-z0-9]{1,4}$/.test(s)) return s; return `區 ${j + 1}`; };
 const BIN = 10;   // 色條每格 10 碼
 const OK = REPORT.success;   // 成功門檻：眾數的幾成
 const THEME = document.documentElement.dataset.theme || "", DARK = THEME ? THEME === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;

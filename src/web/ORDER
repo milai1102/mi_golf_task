@@ -71,6 +71,7 @@ swing/recstore.js swing/fromcad.js swing/camera.js
 swing/open.js
 swing/strobe.js
 swing/save.js swing/endtable.js swing/export.js swing/lib.js swing/who_ui.js swing/send.js
+swing/place.js
 swing/note.js
 swing/traj_rec.js
 swing/pose.js
