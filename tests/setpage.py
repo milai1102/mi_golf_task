@@ -26,7 +26,7 @@ with sync_playwright() as p:
     ck("① 平常收著、右邊寫「自動」", not g.locator(".sx-seg").first.is_visible() and g.evaluate(V) == "自動"); g.click(".sx-theme"); ck("① 展開：一般＝自動、桿弟＝淺色（沒設過）", g.evaluate(ON) == ["自動", "淺色"], g.evaluate(ON)); l0 = g.evaluate(TH)
     seg(0, "深色"); d1 = g.evaluate(TH); ck("① 一般選深色：馬上換色、存 mi-theme、桿弟不動", d1[0] == "dark" and d1[1] != l0[1] and d1[2] == "dark" and d1[3] is None, d1)
     seg(1, "自動"); ck("① 桿弟選自動：存 auto、一般不動", g.evaluate(TH)[2:] == ["dark", "auto"] and g.evaluate(ON) == ["深色", "自動"], g.evaluate(TH))
-    UN = "()=>[document.querySelector('.sx-unit button.on').textContent,localStorage['mi-spd']||null]"; u0 = g.evaluate(UN); g.locator(".sx-unit").get_by_text("mph", exact=True).click(); u1 = g.evaluate(UN); g.reload(); g.wait_for_timeout(700); u2 = g.evaluate(UN); g.locator(".sx-unit").get_by_text("關", exact=True).click(); ck("① 球速：沒選過＝關、選 mph 重新載入還在、選回關就不存", u0 == ["關", None] and u1 == u2 == ["mph", "mph"] and g.evaluate(UN) == ["關", None], (u0, u1, u2))
+    ck("① 設定裡沒有「球速」", "球速" not in g.inner_text(".chart"))
     g.reload(); g.wait_for_timeout(700); ck("① 重新載入還在：深色、右邊寫「深色」", g.evaluate(TH)[:1] == ["dark"] and g.evaluate(V) == "深色")
     g.goto(B + "caddie.html"); g.wait_for_timeout(1500); ck("① 桿弟頁：自動＝跟著系統（淺色）、不跟一般的深色", g.evaluate("()=>[document.documentElement.dataset.theme||'',DARK]") == ["", False], g.evaluate("()=>[document.documentElement.dataset.theme||'',DARK]"))
     g.goto(B + "about.html"); g.wait_for_timeout(600); g.click(".sx-theme"); seg(1, "深色"); seg(0, "自動"); ck("① 一般選回自動：拿掉 mi-theme、馬上變回來", g.evaluate(TH) == ["", l0[1], None, "dark"], g.evaluate(TH)); g.goto(B + "caddie.html"); g.wait_for_timeout(1500); ck("① 桿弟頁深色", g.evaluate("()=>DARK") is True)

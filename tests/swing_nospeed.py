@@ -2,7 +2,7 @@
 先在專案根目錄開 http.server（SWING_PORT，預設 8765）。截圖在 /tmp/swing_nospeed_*。
 ① 平常：回看、存出去的影片、片尾總表都只有「約 N 碼」，沒有球速、起飛角；沒有洞號的寫「第 N 桿」。
 ② 有洞號：影片和總表寫球場、第幾洞，不寫第幾桿，同一洞的桿排在同一列。
-③ 「設定 → 球速」打開：第 1 桿量得到寫出來；第 2 桿 fl.nv 寫「—」，單位也不寫。字不能截斷、換行。"""
+③ 之前選過單位（mi-spd）也不寫；CFG.spd 打開（設定裡現在沒有）：第 1 桿量得到寫出來；第 2 桿 fl.nv 寫「—」，單位也不寫。字不能截斷、換行。"""
 import asyncio, os, re, subprocess, sys
 from playwright.async_api import async_playwright
 A = sys.argv[1:]; TH = "dark" if "dark" in A else "light"; W = next((int(a) for a in A if re.fullmatch(r"[23]\d\d", a)), 393); O = f"/tmp/swing_nospeed_{TH}{W}_"; HERE = os.path.dirname(os.path.abspath(__file__)); fails = []; PORT = os.environ.get("SWING_PORT", "8765"); DEMO = os.path.join(HERE, "..", "reports", "demo", "swing_demo.mp4")
@@ -13,7 +13,7 @@ HOOK = """(()=>{const C=HTMLCanvasElement.prototype.captureStream;HTMLCanvasElem
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(channel="chrome", args=["--autoplay-policy=no-user-gesture-required"]); ctx = await b.new_context(viewport={"width": W, "height": 793}, device_scale_factor=2, color_scheme=TH, has_touch=True, accept_downloads=True); pg = await ctx.new_page(); errs = []; dls = []; pg.on("pageerror", lambda e: errs.append(str(e)[:300])); pg.on("download", lambda d: dls.append(d)); await pg.add_init_script(HOOK)
-        await pg.goto(f"http://127.0.0.1:{PORT}/reports/swing.html"); await pg.evaluate("t=>{localStorage.setItem('__swing_delegate','CPU');localStorage.setItem('mi-theme',t)}", TH); await pg.reload(); await pg.wait_for_timeout(600); await pg.locator(".sw-plib").click(); await pg.set_input_files(".sw-impin", DEMO)
+        await pg.goto(f"http://127.0.0.1:{PORT}/reports/swing.html"); await pg.evaluate("t=>{localStorage.setItem('__swing_delegate','CPU');localStorage.setItem('mi-theme',t);localStorage.setItem('mi-spd','mph')}", TH); await pg.reload(); await pg.wait_for_timeout(600); await pg.locator(".sw-plib").click(); await pg.set_input_files(".sw-impin", DEMO)
         for _ in range(600):
             await pg.wait_for_timeout(300); a = await pg.evaluate("async()=>(await window.__swing.lib.list()).map(m=>[m.chk,m.n])")
             if a and a[0][0] == 1: break
@@ -41,7 +41,7 @@ async def main():
         await pg.evaluate("async()=>{const L=window.__swing.lib,a=(await L.list())[0];await L.patch(a.id,{loc:'南寶 B 第 5 洞・開球區',saved:0})}"); await again(); V, R = await save("hole"); check("② 影片上：南寶 B 第 5 洞，不寫第幾桿", "南寶 B 第 5 洞" in V and "南寶 B" in V and not any(re.search(r"第 \d+ 桿", t) for t in V + R), sorted(set(V))[:30]); check("② 總表：同一洞的桿在同一列（四桿一列）", R[0] == "第 5 洞" and R[1:4] == ["160", "・", "160"] and R.count("第 5 洞") == 1, R)
         await pg.evaluate("async()=>{const L=window.__swing.lib,a=(await L.list())[0];await L.patch(a.id,{loc:'礁溪',saved:0})}"); await again(); V, R = await save("course"); check("② 只知道球場：影片上只有「礁溪」，總表上面寫礁溪、一桿一列", "礁溪" in V and not any("洞" in t for t in V + R) and R[0] == "第 1 桿", (sorted(set(V))[:30], R))
         await pg.evaluate("async()=>{const L=window.__swing.lib,a=(await L.list())[0];await L.patch(a.id,{loc:'礁溪 第 15 洞・剩 64 碼',saved:0})}"); await again(); V, R = await save("old"); check("② 以前錄的、不在發球台旁邊：不寫洞號，只寫「礁溪」", "礁溪" in V and not any("洞" in t for t in V + R), sorted(set(V))[:30])
-        await pg.evaluate("async()=>{localStorage.setItem('mi-spd','m/s');const L=window.__swing.lib,a=(await L.list())[0];await L.patch(a.id,{loc:null,saved:0})}"); await again()
+        await pg.evaluate("async()=>{localStorage.setItem('mi-spd','m/s');localStorage.setItem('__swing_cfg',JSON.stringify({spd:true}));const L=window.__swing.lib,a=(await L.list())[0];await L.patch(a.id,{loc:null,saved:0})}"); await again()
         for k in (0, 1): r = await rev(k, "spd"); check(f"③ 打開球速，回看第 {k + 1} 桿", r["t"] == (["飛行距離約160碼", "球速—", "起飛角—"] if k else ["飛行距離約160碼", "球速56m/s", "起飛角12°"]), r)
         V, R = await save("speed"); check("③ 影片上有球速和起飛角", "球速 56 m/s　起飛角 12°" in V and "球速 —　起飛角 —" in V, sorted(set(V))[:30]); check("③ 總表：第 2 桿「160、—、—」", R[:8] == ["第 1 桿", "160", "56", "12°", "第 2 桿", "160", "—", "—"], R)
         check("沒有程式錯誤", not errs, errs); await b.close()
