@@ -39,9 +39,10 @@ function render() {
 render();
 { const sw = document.querySelector(".sw-wrap"); if (sw && window.MITABS) { const f = () => MITABS.off(!sw.querySelector(":scope > .sw-empty") || !!sw.querySelector(":scope > .sw-empty > .bksq")); f(); new MutationObserver(f).observe(sw, { childList: true, subtree: false }); setTimeout(f, 300); } }   /* 影片頁：只有主畫面有頁籤（從桿弟按「錄影」過來、相機開不了時停在主畫面，那時右下角是回桿弟的「返回」，也沒有頁籤） */
 try { if (typeof AV !== "undefined" && !MOB) AV.pill(); } catch (e) {}   /* 看作者的高爾夫球資料時，頁首版號鍵旁多一顆「範例」小鍵 */
-let rt, lastW = innerWidth;   // 手機捲動時網址列收合也會觸發 resize，只有寬度真的變了才重畫
+/* 手機捲動時網址列收合也會觸發 resize，只有寬度真的變了才重畫。手機上的桿弟不重畫：地圖自己會跟著大小重排（caddie.js 的 reAlign），整頁重畫會跳回首頁（使用者 2026-12-31） */
+let rt, lastW = innerWidth;
 /* 手機一律直的看（使用者 2026-12-25）：轉橫時 style.css 蓋一張「請轉回直的」，下面不重畫，轉回來就在原地 */
 const phoneLand = matchMedia("(orientation: landscape) and (pointer: coarse) and (max-height: 500px) and (min-width: 560px)");
-addEventListener("resize", () => { if (phoneLand.matches || innerWidth === lastW || document.querySelector(".sw-wrap")) return; lastW = innerWidth; clearTimeout(rt); rt = setTimeout(render, 150); });
+addEventListener("resize", () => { clearTimeout(rt); if ((phoneLand.matches && !document.documentElement.dataset.fit) || innerWidth === lastW || document.querySelector(".sw-wrap") || (MOB && REPORT.page === "caddie.html")) return; rt = setTimeout(() => { if (innerWidth === lastW) return; lastW = innerWidth; render(); }, 150); });
 try { if (navigator.storage && navigator.storage.persist) navigator.storage.persisted().then(p => p ? true : navigator.storage.persist()).then(p => { try { localStorage.setItem("mi-persist", p ? "1" : "0"); } catch (e) {} }).catch(() => {}); } catch (e) {}   /* 所有頁：向瀏覽器要求這個網站的資料不要自動清（桿弟設定與紀錄、影片庫），使用者 2026-12-16 */
 { let was = null; try { was = sessionStorage.getItem("mi-upd"); sessionStorage.removeItem("mi-upd"); } catch (e) {} if (was && REPORT.ver) { const d = (REPORT.built || "").replace(/^0/, ""); ASK(+was < +REPORT.ver ? "已更新到 v" + REPORT.ver : "已經是最新版 v" + REPORT.ver, { sub: "這一版的日期：" + d + (+was < +REPORT.ver ? "\n原本是 v" + was : ""), ok: "確定", info: 1 }); } }   /* 按版號鍵更新之後，跳出這是哪一版、日期，按確定才開始（使用者 2026-12-16） */
