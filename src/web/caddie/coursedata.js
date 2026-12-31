@@ -153,8 +153,10 @@ const CD = (() => {
   /* 球道的邊上放寬幾碼（來源不同，準的程度不同；為什麼是 5 碼看 roundmap.js 的 onFairway）。成績頁的「上不上球道」、桿弟猜球位都用這一份 */
   const FWS = { garmin: 5, osm: 0, manual: 0, web: 0, aerial: 0, gps: 0 };
   const edgeD = (q, pl) => { let m = Infinity; pl.forEach((a, i) => { const b = pl[(i + 1) % pl.length], vx = b[0] - a[0], vy = b[1] - a[1], t = Math.max(0, Math.min(1, ((q[0] - a[0]) * vx + (q[1] - a[1]) * vy) / (vx * vx + vy * vy || 1))); m = Math.min(m, Math.hypot(q[0] - a[0] - t * vx, q[1] - a[1] - t * vy)); }); return m; };
-  /* 桿弟猜球位：在球道裡，或離偏窄的球道（從球洞圖描的）放寬的碼數以內；在樹林裡不放寬 */
-  const nearFw = (H, geo, q) => !((geo && geo.tree) || []).some(pl => inPoly(q, pl)) && ((geo && geo.fairway) || []).some(pl => FWS[pl.src] > 0 && edgeD(q, pl) * H.k <= FWS[pl.src]);
+  /* 桿弟猜球位：在球道裡，或離偏窄的球道（從球洞圖描的）放寬的碼數以內；在樹林裡不放寬。
+     那一洞沒有畫球道（全台 26 座整座都沒有）：離球路 LINE 碼內就當成球道，很偏的才是長草（使用者 2026-12-31；原本全部是長草）。15 碼＝手錶記過的 1157 球裡和手錶最一致的（80%，和有畫球道的照圖判斷一樣；15 碼外只有 27% 在球道） */
+  const LINE = 15, segD = (q, a, b) => { const vx = b[0] - a[0], vy = b[1] - a[1], t = Math.max(0, Math.min(1, ((q[0] - a[0]) * vx + (q[1] - a[1]) * vy) / (vx * vx + vy * vy || 1))); return Math.hypot(q[0] - a[0] - t * vx, q[1] - a[1] - t * vy); };
+  const nearFw = (H, geo, q) => { if (((geo && geo.tree) || []).some(pl => inPoly(q, pl))) return false; const F = (geo && geo.fairway) || []; if (F.length) return F.some(pl => FWS[pl.src] > 0 && edgeD(q, pl) * H.k <= FWS[pl.src]); if (!H.ll || H.sch || H.nopos || H.unk) return false; const P = H.path && H.path.length > 1 ? H.path : [H.tee, H.pin]; return P.some((b, i) => i > 0 && segD(q, P[i - 1], b) * H.k <= LINE); };
   if (typeof window === "undefined" || typeof indexedDB === "undefined") return { FWS, edgeD, nearFw, parse, toCaddie, holder, px, frameLL, aimLL, schLL, IDX };
   /* 讀手機裡的存檔、上網抓都有時間上限（2026-12-25 上場：讀檔一直沒有回應，桿弟停在「讀取球場…」，只能把 App 滑掉）。沒回應的資料庫連線丟掉，下一次重開 */
   const LIM = { db: 4000, txt: 1200, net: 9000, again: 2500 }, late = (p, ms, why) => new Promise((ok, no) => { const t = setTimeout(() => no(new Error(why)), ms); p.then(v => { clearTimeout(t); ok(v); }, e => { clearTimeout(t); no(e); }); });
