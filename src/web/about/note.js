@@ -10,9 +10,9 @@ function noteCard(st) { const DK = "mi-note-draft", OK = "mi-note-opt", VK = "mi
   const card = h("div", "sx-card", st), opt = () => NT.set(OK, (bak ? "B" : "") + (lg ? "" : "L"));
   { const r = sxRow(card, "div", { ic: "flag", t: "成績和桿弟" }); bs = sxSwitch(r, "附上成績和桿弟", () => bak, v => { if (!v) { bak = false; opt(); ready(); return; } ASK("附上成績和桿弟？", { sub: "每一場的成績、每一桿的位置都會傳", ok: "附上", no: "不要", go: () => { bak = true; opt(); bs.paint(); ready(); } }); }); r.addEventListener("click", () => bs.click()); }
   if (MILOG.on()) { const r = sxRow(card, "div", { ic: "bug", t: "除錯紀錄" }), sw = sxSwitch(r, "附上除錯紀錄", () => lg, v => { lg = v; opt(); }); r.addEventListener("click", () => sw.click()); MIDIAG.refresh(); }
-  h("p", "nt-w", st, "只有作者和 AI 會看，不公開");
+  const pv = h("p", "nt-w", st);
   const go = h("button", "nt-go", st, "送出"); go.type = "button"; const ready = () => { go.disabled = going || !(tx.value.trim() || pics.length || vids.length || bak); };
-  const paint = () => { kp.classList.toggle("on", !!pics.length); kp.tx.textContent = pics.length ? `圖片 ${pics.length} 張` : "圖片"; kv.classList.toggle("on", !!vids.length); kv.tx.textContent = vids.length ? `影片 ${vids.length} 段` : "影片";
+  const paint = () => { /* 伺服器真的這樣做（scripts/sendup/server.py 的 WEEK）；影片照同意書長期保存 */ pv.textContent = "只有作者和 AI 會看，不公開\n" + (vids.length ? "影片會長期保存，其他的一週後刪除" : "一週後刪除"); kp.classList.toggle("on", !!pics.length); kp.tx.textContent = pics.length ? `圖片 ${pics.length} 張` : "圖片"; kv.classList.toggle("on", !!vids.length); kv.tx.textContent = vids.length ? `影片 ${vids.length} 段` : "影片";
     row.replaceChildren(); row.hidden = !pics.length; pics.forEach((p, i) => { const d = h("div", "nt-im", row), im = h("img", "", d); im.src = "data:image/jpeg;base64," + p; im.alt = "圖片 " + (i + 1); const x = h("button", "", d, "✕"); x.type = "button"; x.setAttribute("aria-label", "拿掉圖片 " + (i + 1)); x.addEventListener("click", () => { pics.splice(i, 1); paint(); }); }); ready(); };
   MINOTE.draft().then(d => { if (d && Array.isArray(d.imgs) && !pics.length && st.isConnected) { pics.push(...d.imgs.slice(0, MAX)); paint(); } MINOTE.draft(null); });
   kp.addEventListener("click", () => { if (pics.length >= MAX) return ASK("最多三張", { info: 1, ok: "知道了" }); fi.click(); });

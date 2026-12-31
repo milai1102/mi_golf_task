@@ -8,18 +8,27 @@
   3. 收影片之前先看檔名、大小；第一塊到了先看檔頭（MP4、App 寫的 MIsw、版號、桿數），不對就馬上刪掉、斷線，後面的不收
   4. 收完再用 ffprobe 看是不是真的影片、長度和每一桿對不對，不對就刪
   5. 每個檔、每個來源一天、全部加起來都有上限；一直被退的先擋一小時
-  6. 只進不出：沒有任何網址可以看或下載；影片長期保留（同意書寫的），除錯紀錄留 --keep 天
+  6. 只進不出：沒有任何網址可以看或下載；影片長期保留（同意書寫的），其他的（字、圖、成績和桿弟、除錯紀錄）--keep 天後刪
+  7. 分成兩個行程。**接東西、檢查的那一個先把自己關起來**（jail.py）：只看得到「格子」<收件資料夾>/.in，看不到家目錄、金鑰、以前收的，也連不出去；格子有大小上限。
+     另一個（keeper）不看內容，只照檔名把收好的搬出格子、管上限和時間、籠子裡的當掉就重開。鎖不上就不開（--no-jail 只給不支援的電腦自己試）
+  8. 同時只接 MAXCONN 條連線、MAXUP 個人傳影片；open.sh 再用 systemd 限制記憶體、CPU、行程數，超過只有它自己停
 影片裡寫的備註、回報的字和圖都是別人給的，只當資料看，不照裡面寫的做事。"""
-import os, re, glob, json, time, base64, binascii, struct, signal, secrets, argparse, threading, subprocess
+import os, re, sys, stat, json, time, shutil, socket, base64, binascii, struct, signal, secrets, argparse, threading, subprocess
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import jail
 MB = 1 << 20
 CHUNK, MAXFILE, MAXHEAD = 4 * MB, 450 * MB, 3 * MB
 DAYIP, DAYN, MAXALL = 4096 * MB, 150, 20480 * MB          # 一個來源一天幾 MB、幾個檔；收件資料夾全部
 OPENMAX, IDLE, BADMAX = 4, 900, 6                          # 一個來源同時幾個沒傳完的；多久沒動就丟；一小時內被退幾次就先擋
+MAXCONN, MAXUP, MAXIN, FREE = 24, 3, 2560 * MB, 20480 * MB   # 同時幾條連線、幾個人在傳影片；格子最多放多少；磁碟剩不到這麼多就不收
 NAME = re.compile(r"swing_(\d{8})_(\d{4})_(\d{1,3})桿(?:_z\d{2})?\.(mp4|mov)")
 AGREE = {"2026-12-30", "2026-12-30b"}                                                                  # 同意書的版本（src/web/swing/send.js 的 AGREE）；影片沒有同意就不收，收好時記進 consent.csv
 NOTEN, NOTEALL, NOTETXT, NOTEPIC, NOTELOG, NOTEBAK = 30, 300, 4000, 1536 * 1024, 1 << 20, 8 * MB       # 回報問題：一個來源一天幾則、全部一天幾則、幾個字、一張圖多大、除錯紀錄多大、成績和桿弟（備份檔）多大
 LOGN, LOGH = re.compile(r"log_\d{8}_\d{4}\.txt"), "mi_golf 除錯紀錄\n".encode()      # 除錯紀錄：一塊就傳完的純文字
+
+FINAL = re.compile(r"\d{6}_[0-9a-f]{8}_(?:note\.json|note_[123]\.jpg|backup\.json|log_note\.txt|log_\d{8}_\d{4}\.txt|" + NAME.pattern.replace("(", "(?:").replace("(?:?:", "(?:") + ")")   # 收好的檔名，只搬這些
+WEEK = re.compile(r"\d{6}_[0-9a-f]{8}_(?:note\.json|note_[123]\.jpg|backup\.json|log_.+\.txt)")                          # 過期要刪的，沒有影片
 
 def looklog(b):
     """除錯紀錄：開頭是 App 固定寫的那一行，整份是純文字"""
@@ -101,8 +110,8 @@ def look(b, size, name, ver_ok):
 def probe(path, I):
     """收完再看一次是不是真的影片：檔頭的長度、尺寸，前幾秒的畫面解得開（聲音和畫面交錯，讀 3 秒約 60 格）。只准讀這一個檔，時間、記憶體、CPU 都有上限"""
     q = ["prlimit", "--as=%d" % (2 << 30), "--cpu=20", "ffprobe", "-v", "error", "-protocol_whitelist", "file", "-f", "mov", "-read_intervals", "%+3", "-count_frames", "-show_entries", "stream=codec_type,codec_name,width,height,duration,nb_read_frames", "-of", "json", "file:" + path]
-    try: r = subprocess.run(q, capture_output=True, timeout=30); st = json.loads(r.stdout or b"{}").get("streams") or []
-    except (subprocess.TimeoutExpired, ValueError): raise No("video")
+    try: r = subprocess.run(q, capture_output=True, preexec_fn=lambda: signal.alarm(30)); st = json.loads(r.stdout or b"{}").get("streams") or []      # 關著的時候不能對別的行程送訊號，時間到靠它自己的鬧鐘停
+    except ValueError: raise No("video")
     v = [s for s in st if s.get("codec_type") == "video"]; other = [s for s in st if s.get("codec_type") not in ("video", "audio", "data")]
     if r.returncode or len(v) != 1 or other or v[0].get("codec_name") not in ("h264", "hevc") or not 240 <= min(v[0].get("width", 0), v[0].get("height", 0)) <= 2200: raise No("video")
     if int(v[0].get("nb_read_frames") or 0) < 5: raise No("video")
@@ -112,29 +121,117 @@ def probe(path, I):
     return d
 
 def clean(box, keep):
-    """沒傳完的半個檔、過期的除錯紀錄刪掉。收好的影片不刪：同意書寫「會長期保存」，要留作訓練資料。只動自己收的檔名"""
+    """過期的字、圖、成績和桿弟、除錯紀錄刪掉（使用者 2026-12-31：一週）。收好的影片不刪：同意書寫「會長期保存」。只動自己收的檔名"""
     n = 0; now = time.time()
-    for d, _, fs in os.walk(box):
+    for d, ds, fs in os.walk(box):
+        ds[:] = [x for x in ds if x[0] != "."]
         for f in fs:
             p = os.path.join(d, f); part = f.endswith(".part")
-            if not (part or re.fullmatch(r"\d{6}_[0-9a-f]{8}_log_.+\.txt", f)): continue
+            if not (part or WEEK.fullmatch(f)): continue
             if now - os.path.getmtime(p) > (IDLE if part else keep * 86400): os.remove(p); n += 1
         if d != box and re.fullmatch(r"\d{8}", os.path.basename(d)) and not os.listdir(d): os.rmdir(d)
     return n
 
+def keeper(a, box, inb, ctl, sock, end, serve, log):
+    """不關的那一個：不讀內容，只照檔名搬。格子是籠子裡的人可以亂寫的地方，所以這裡不往裡面寫、不跟著捷徑走，只搬真的檔案"""
+    st = {"pid": 0, "stop": 0, "n": 0, "ver": None, "at": 0, "cl": time.time()}; seen = set()
+    def total(d):
+        n = 0
+        for x, ds, fs in os.walk(d):
+            ds[:] = [y for y in ds if y[0] != "."]                                                       # 收件資料夾不算格子
+            for f in fs:
+                try: n += os.lstat(os.path.join(x, f)).st_size
+                except OSError: pass
+        return n
+    def put(name, b):
+        with open(os.path.join(ctl, name + ".t"), "w", encoding="utf-8") as f: f.write(b)
+        os.replace(os.path.join(ctl, name + ".t"), os.path.join(ctl, name))
+    def state():
+        """給籠子裡看的（唯讀）：線上的版號、還收不收得下、最近收過哪幾則"""
+        try: v = open(a.ver_file, encoding="utf-8").read().strip() + "\n" + str(os.path.getmtime(a.ver_file))
+        except OSError: v = "\n0"
+        if v != st["ver"]: st["ver"] = v; put("ver", v)
+        if time.time() - st["at"] > 5 or st["at"] == 0: st["at"] = time.time(); put("state", json.dumps({"room": max(0, min(MAXALL - total(box), shutil.disk_usage(box).free - FREE)), "seen": sorted(seen)}))
+    def sweep():
+        for f in sorted(os.listdir(inb)):
+            p = os.path.join(inb, f)
+            if not FINAL.fullmatch(f) or not stat.S_ISREG(os.lstat(p).st_mode): continue
+            ag = ""
+            if NAME.search(f):
+                try:
+                    fd = os.open(p + ".agree", os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK); ag = os.read(fd, 40).decode("ascii", "replace"); os.close(fd)
+                except OSError: pass
+                if ag not in AGREE: os.remove(p); log("沒有同意，不收"); continue                                    # 沒有同意的影片一律不留
+            day = os.path.join(box, time.strftime("%Y%m%d")); os.makedirs(day, mode=0o700, exist_ok=True); to = os.path.join(day, f)
+            if os.path.lexists(to): os.remove(p); continue
+            if ag:
+                with open(os.path.join(box, "consent.csv"), "a", encoding="utf-8") as c: c.write("%s,%s,%s\n" % (time.strftime("%Y-%m-%d %H:%M:%S"), ag, f))
+            os.chmod(p, 0o600, follow_symlinks=False) if os.chmod in os.supports_follow_symlinks else os.chmod(p, 0o600); os.rename(p, to)
+            if ag: os.path.lexists(p + ".agree") and os.remove(p + ".agree")
+            if f.endswith("_note.json"): seen.add(f[7:15]); st["at"] = 0
+    def wipe():
+        for f in os.listdir(inb): os.remove(os.path.join(inb, f))
+    def spawn():
+        wipe(); sys.stdout.flush(); st["pid"] = os.fork()
+        if st["pid"]: return
+        code = 1
+        try:
+            signal.signal(signal.SIGTERM, signal.SIG_DFL)
+            if not a.no_jail: jail.lock([ctl, sys.base_prefix], [inb])
+            serve(); code = 0
+        except OSError as e: log("鎖不上或開不了，不收", e); code = 9
+        except KeyboardInterrupt: code = 0
+        except BaseException as e: log("收件的出錯", type(e).__name__, str(e)[:200])
+        finally: sys.stdout.flush(); os._exit(code)
+    def halt(sig=signal.SIGTERM):
+        try: os.kill(st["pid"], sig)
+        except OSError: pass
+    for x, _, fs in os.walk(box): seen.update(f[7:15] for f in fs if f.endswith("_note.json") and WEEK.fullmatch(f))
+    signal.signal(signal.SIGTERM, lambda *_: st.update(stop=1)); signal.signal(signal.SIGINT, lambda *_: st.update(stop=1)); state(); spawn(); t0 = 0
+    while True:
+        try: sweep(); state()
+        except OSError as e: log("搬檔案出錯", type(e).__name__)
+        if total(inb) > MAXIN + 256 * MB: log("格子滿了，重開"); halt(signal.SIGKILL)
+        pid, rc = os.waitpid(st["pid"], os.WNOHANG)
+        if pid:
+            sweep(); code = os.WEXITSTATUS(rc) if os.WIFEXITED(rc) else -os.WTERMSIG(rc)
+            if st["stop"] or code in (0, 9) or time.time() > end or st["n"] >= 20: break
+            st["n"] += 1; log("收件的停了（%s），重開" % code); time.sleep(1); spawn(); continue
+        if st["stop"]:
+            halt()
+            for _ in range(50):
+                if os.waitpid(st["pid"], os.WNOHANG)[0]: break
+                time.sleep(0.1)
+            else: halt(signal.SIGKILL); os.waitpid(st["pid"], 0)
+            sweep(); break
+        if time.time() - st["cl"] > 3600: st["cl"] = time.time(); clean(box, a.keep)
+        time.sleep(0.1)
+    wipe(); log("關掉")
+
 def main():
-    A = argparse.ArgumentParser(); A.add_argument("box"); A.add_argument("--origin", default=""); A.add_argument("--port", type=int, default=8530); A.add_argument("--ver-file", default=""); A.add_argument("--hours", type=float, default=3); A.add_argument("--keep", type=float, default=7); A.add_argument("--clean", action="store_true"); a = A.parse_args()
+    A = argparse.ArgumentParser(); A.add_argument("box"); A.add_argument("--origin", default=""); A.add_argument("--port", type=int, default=8530); A.add_argument("--ver-file", default=""); A.add_argument("--hours", type=float, default=3); A.add_argument("--keep", type=float, default=7); A.add_argument("--clean", action="store_true"); A.add_argument("--no-jail", action="store_true"); a = A.parse_args()
     box = os.path.abspath(a.box); os.makedirs(box, mode=0o700, exist_ok=True)
     if a.clean: print("清掉 %d 個" % clean(box, a.keep)); return
     if not a.origin: A.error("要有 --origin")
-    clean(box, a.keep); end = time.time() + a.hours * 3600; lock = threading.Lock(); T = {}; fin = {}; nmu = threading.Lock(); use = {}; bad = {}; busy = [time.time()]
-    log = lambda *x: print(time.strftime("%m/%d %H:%M:%S"), *x, flush=True)
+    clean(box, a.keep); keep, inb, ctl = box, os.path.join(box, ".in"), os.path.join(box, ".ctl"); [os.makedirs(x, mode=0o700, exist_ok=True) for x in (inb, ctl)]; box = inb; logn = [0]; ups = threading.Semaphore(1); nots = threading.Semaphore(2); end = time.time() + a.hours * 3600; lock = threading.Lock(); T = {}; fin = {}; nmu = threading.Lock(); use = {}; bad = {}; busy = [time.time()]
+    def log(*x):
+        logn[0] += 1                                                                                 # 被人一直亂送時，紀錄檔不能一直長
+        if logn[0] <= 5000: print(time.strftime("%m/%d %H:%M:%S"), *x, flush=True)
+    def told(k):
+        with open(os.path.join(ctl, k), encoding="utf-8") as f: return f.read()
+    room = lambda: json.loads(told("state"))["room"]
+    def stored(names):
+        """等 keeper 搬走才算收好；沒搬走（磁碟出問題）就回錯，手機會再送"""
+        for _ in range(100):
+            if not any(os.path.lexists(os.path.join(box, x)) for x in names): return
+            time.sleep(0.08)
+        raise OSError("沒有搬走")
     def ver_ok(v):
         """和線上同一版；剛發佈的半小時內，舊一版的也收（手機還沒換過來）"""
-        try: cur = open(a.ver_file, encoding="utf-8").read().strip(); new = time.time() - os.path.getmtime(a.ver_file) < 1800
-        except OSError: return False
+        try: cur, m = told("ver").split("\n"); new = time.time() - float(m) < 1800
+        except (OSError, ValueError): return False
         return bool(re.fullmatch(r"\d{1,6}", v)) and (v == cur or (new and int(cur) - 5 <= int(v) < int(cur)))
-    used = lambda: sum(os.path.getsize(os.path.join(d, f)) for d, _, fs in os.walk(box) for f in fs)
+    used = lambda: sum(os.path.getsize(os.path.join(d, f)) for d, _, fs in os.walk(box) for f in fs if os.path.lexists(os.path.join(d, f)))
     def drop(k):
         t = T.pop(k, None)
         if t:
@@ -184,24 +281,24 @@ def main():
         def p_hi(self, ip, n): self.body(n); return {"until": int(end * 1000)}
         def p_note(self, ip, n):
             """回報問題：一次一則。先寫圖和紀錄、最後才寫 json，看得到 json 就是收完整了；手機沒收到回覆會再送，同一個 id 不重複存"""
-            q = note(self.body(n)); today = time.strftime("%Y%m%d"); k = q["id"][:8]
+            if not nots.acquire(timeout=20): raise No("busy", 429, False)
+            try: q = note(self.body(n))
+            finally: nots.release()
+            today = time.strftime("%Y%m%d"); k = q["id"][:8]
             with nmu:
-                for f in glob.glob(os.path.join(glob.escape(box), "*", "*_%s_note.json" % k)):
-                    try:
-                        with open(f, encoding="utf-8") as g: same = json.load(g).get("id") == q["id"]
-                    except (OSError, ValueError): same = False
-                    if same: return {}
+                if k in fin or k in json.loads(told("state"))["seen"]: return {}
                 u = use.setdefault((today, ip, "note"), [0]); a_ = use.setdefault((today, "", "note"), [0])
                 if u[0] >= NOTEN or a_[0] >= NOTEALL: raise No("today", 429, False)
-                if used() + n > MAXALL: raise No("full", 429, False)
-                day = os.path.join(box, today); os.makedirs(day, mode=0o700, exist_ok=True); st = os.path.join(day, "%s_%s_" % (time.strftime("%H%M%S"), k))
+                if n > room() or used() + n > MAXIN: raise No("full", 429, False)
+                st = os.path.join(box, "%s_%s_" % (time.strftime("%H%M%S"), k)); names = []
                 def put(name, b):
-                    fd = os.open(st + name, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+                    fd = os.open(st + name + ".tmp", os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
                     with os.fdopen(fd, "wb") as f: f.write(b)
+                    os.replace(st + name + ".tmp", st + name); names.append(os.path.basename(st + name))
                 for i, b in enumerate(q["imgs"]): put("note_%d.jpg" % (i + 1), b)
                 if q["log"]: put("log_note.txt", q["log"])
                 if q["bak"]: put("backup.json", q["bak"])
-                put("note.json", json.dumps({"id": q["id"], "t": q["t"], "ver": q["ver"], "text": q["text"], "imgs": len(q["imgs"]), "log": bool(q["log"]), "bak": bool(q["bak"]), "vids": q["vids"]}, ensure_ascii=False, indent=1).encode()); u[0] += 1; a_[0] += 1
+                put("note.json", json.dumps({"id": q["id"], "t": q["t"], "ver": q["ver"], "text": q["text"], "imgs": len(q["imgs"]), "log": bool(q["log"]), "bak": bool(q["bak"]), "vids": q["vids"]}, ensure_ascii=False, indent=1).encode()); stored(names); fin[k] = ip; u[0] += 1; a_[0] += 1
             log("回報問題", k, "%d 字" % len(q["text"]), "%d 張圖" % len(q["imgs"]), *(["成績和桿弟"] if q["bak"] else []), *(["接著傳 %d 段影片" % q["vids"]] if q["vids"] else [])); return {}
         def p_start(self, ip, n):
             try: q = json.loads(self.body(n)); name, size, agree = q["name"], q["size"], q.get("agree")
@@ -216,7 +313,8 @@ def main():
                 if sum(t["ip"] == ip for t in T.values()) >= OPENMAX: raise No("busy", 429, False)
                 u = use.setdefault((day, ip), [0, 0]); wait = sum(t["size"] - os.path.getsize(t["p"]) for t in T.values())
                 if u[0] + size > DAYIP or u[1] >= DAYN: raise No("today", 429, False)
-                if used() + wait + size > MAXALL: raise No("full", 429, False)
+                if len({t["ip"] for t in T.values() if now - t["at"] < 120 and not t["name"].endswith(".txt")} - {ip}) >= MAXUP or used() + wait + size > MAXIN: raise No("many", 429, False)      # 同時只收幾個人的影片，其他人等一下
+                if wait + size > room(): raise No("full", 429, False)
                 k = secrets.token_hex(16); p = os.path.join(box, k + ".part"); open(p, "xb").close(); u[0] += size; u[1] += 1
                 T[k] = {"ip": ip, "p": p, "name": name, "size": size, "next": 0, "at": now, "I": None, "agree": agree, "mu": threading.Lock()}
             return {"id": k, "chunk": CHUNK}
@@ -248,26 +346,36 @@ def main():
             if fin.get(k) == ip: return {}                                                               # 已經收好、只是手機沒收到回覆
             t = self.mine(ip)
             if not t["I"] or os.path.getsize(t["p"]) != t["size"]: drop(k); raise No("format")
-            try: d = 0 if t["name"].endswith(".txt") else probe(t["p"], t["I"])
-            except No: drop(k); raise
-            day = os.path.join(box, time.strftime("%Y%m%d")); os.makedirs(day, mode=0o700, exist_ok=True); nm = "%s_%s_%s" % (time.strftime("%H%M%S"), k[:8], t["name"])
-            os.chmod(t["p"], 0o600); os.replace(t["p"], os.path.join(day, nm)); fin[k] = ip; T.pop(k, None)
+            with ups:
+                t["at"] = time.time()
+                try: d = 0 if t["name"].endswith(".txt") else probe(t["p"], t["I"])
+                except No: drop(k); raise
+            nm = "%s_%s_%s" % (time.strftime("%H%M%S"), k[:8], t["name"])
+            os.chmod(t["p"], 0o600)
             if t["I"]["shots"]:
-                with lock, open(os.path.join(box, "consent.csv"), "a", encoding="utf-8") as f: f.write("%s,%s,%s\n" % (time.strftime("%Y-%m-%d %H:%M:%S"), t["agree"], nm))
+                with open(os.path.join(box, nm + ".agree"), "w") as f: f.write(t["agree"])
+            os.replace(t["p"], os.path.join(box, nm)); stored([nm]); fin[k] = ip; T.pop(k, None)
             log("收好", nm, "%.1f MB" % (t["size"] / MB), "%d 桿" % len(t["I"]["shots"]), "%.0f 秒" % d); return {}
-    class S(ThreadingHTTPServer): daemon_threads = True; block_on_close = False
-    s = S(("127.0.0.1", a.port), H)
-    def watch():
-        while True:
-            time.sleep(min(30, max(0.2, a.hours * 900))); now = time.time()
-            with lock:
-                for k in [k for k, t in T.items() if now - t["at"] > IDLE]: drop(k)
-            if now > end and now - busy[0] > min(120, a.hours * 3600): log("時間到，自己關掉"); s.shutdown(); return
-    threading.Thread(target=watch, daemon=True).start(); log("開了", "到", time.strftime("%H:%M", time.localtime(end)))
-    signal.signal(signal.SIGTERM, signal.default_int_handler)
-    try: s.serve_forever()
-    except KeyboardInterrupt: log("關掉")
-    with lock:
-        for k in list(T): drop(k)
+    class S(ThreadingHTTPServer):
+        daemon_threads = True; block_on_close = False; gate = threading.BoundedSemaphore(MAXCONN)
+        def process_request(self, r, c):
+            if not self.gate.acquire(blocking=False): return self.shutdown_request(r)                      # 太多條連線：多的直接斷
+            try: super().process_request(r, c)
+            except Exception: self.gate.release(); raise
+        def process_request_thread(self, r, c):
+            try: super().process_request_thread(r, c)
+            finally: self.gate.release()
+    sock = socket.socket(); sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1); sock.bind(("127.0.0.1", a.port)); sock.listen(16)
+    s = S(("127.0.0.1", a.port), H, bind_and_activate=False); s.socket.close(); s.socket = sock; s.server_name, s.server_port = "127.0.0.1", a.port      # 門在關起來之前先開好
+    def serve():
+        """籠子裡跑的"""
+        def watch():
+            while True:
+                time.sleep(min(30, max(0.2, a.hours * 900))); now = time.time()
+                with lock:
+                    for k in [k for k, t in T.items() if now - t["at"] > IDLE]: drop(k)
+                if now > end and now - busy[0] > min(120, a.hours * 3600): log("時間到，自己關掉"); s.shutdown(); return
+        threading.Thread(target=watch, daemon=True).start(); log("開了", "到", time.strftime("%H:%M", time.localtime(end)), "" if a.no_jail else "（關著）"); s.serve_forever()
+    keeper(a, keep, inb, ctl, sock, end, serve, log)
 
 if __name__ == "__main__": main()
