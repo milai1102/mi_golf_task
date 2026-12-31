@@ -13,8 +13,8 @@ a.sx-row:active{opacity:.6}
 .sx-opt{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:700;color:var(--ink2)}.sx-opt+.sx-opt{margin-top:12px}.sx-opt>span{flex:none;min-width:40px}
 .sx-seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:2px;margin-left:auto;width:min(222px,100%);padding:3px;border:1px solid var(--axis);border-radius:var(--r);background:var(--surface);box-sizing:border-box}
 .sx-seg button{height:44px;padding:0;border:0;border-radius:var(--r-in);background:none;color:var(--ink2);font:inherit;font-size:18px;font-weight:700;cursor:pointer;touch-action:manipulation}.sx-seg button.on{background:var(--sel-bg);color:var(--sel-ink);font-weight:800}
-/* 球速單位：切換就在那一列上 */
-.sx-unit{cursor:default}.sx-unit .sx-v{display:none}.sx-unit .sx-seg{width:148px;flex:none}
+/* 球速：切換就在那一列上 */
+.sx-unit{cursor:default}.sx-unit .sx-v{display:none}.sx-unit .sx-seg{width:206px;flex:none}
 /* 開關 */
 .ab-sw{position:relative;flex:none;width:58px;height:34px;margin-left:auto;border:0;border-radius:999px;background:var(--axis);cursor:pointer;padding:0}.ab-sw i{position:absolute;top:3px;left:3px;width:28px;height:28px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:left .15s}.ab-sw.on{background:var(--acc)}.ab-sw.on i{left:27px}.ab-sw::after{content:"";position:absolute;inset:-14px -16px}
 .ab-lab .sx-v,.ab-dbg .sx-v{display:none}.ab-dbg.off .sx-go{display:none}.ab-dbg.off .sx-row{cursor:default}

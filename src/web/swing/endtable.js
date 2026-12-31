@@ -1,0 +1,22 @@
+  /* ---- 片尾總表（export.js 的 recClips 在最後一格上畫）----
+     從桿弟錄的有洞號：上面左邊球場、右邊日期，一洞一列「第 5 洞　　205・150」，同一洞的桿照打的順序橫著排，不寫第幾桿（使用者 2026-12-31）；整場 18 洞一欄就放得下。
+     沒有洞號的（練習場、從相簿加的）一桿一列「第 3 桿　　205」，超過 14 桿排兩欄。每一桿各自的距離，不算平均：一段裡可能是不同的人（使用者 2026-12-16）。
+     「約（碼）」寫在欄頭一次，沒有數字的那一桿寫「—」。「設定 → 球速」打開時一桿一列、多兩欄。純排字，不讀影片 */
+  const ENDTBL = (() => {
+    /* its → { title, date, hole 有沒有洞號, rows: [{ h 左邊的字, a: [{ y 碼數（沒有＝null）, w 「沒錄到」, v, th, nv }] }] }。球場名＝所有洞號前面一樣的那幾個字（「南寶 B」「南寶 C」→ 上面「南寶」、列裡「B 第 5 洞」） */
+    const make = (its, o) => { const loc = its.map(it => (/第\s*\d+\s*洞/.test(locTxt(it.v)) ? locTxt(it.v) : "")), hd = loc.filter(Boolean).map(t => t.replace(/\s*第\s*\d+\s*洞.*$/, "").split(/\s+/).filter(Boolean)); let c = hd.length ? hd[0].length : 0; hd.forEach(a => { let i = 0; while (i < c && a[i] === hd[0][i]) i++; c = i; }); const title = c ? hd[0].slice(0, c).join(" ") : "", w0 = its.find(it => it.v && it.v.when), ext = !!SPD(), rows = [];
+      its.forEach((it, i) => { const h = loc[i] ? loc[i].slice(title ? loc[i].indexOf(hd[0][c - 1]) + hd[0][c - 1].length : 0).trim() : `第 ${o.lab(it)} 桿`, B = it.s.ball, fl = B && B.pts && B.pts.length && B.q && B.q.fl, s = o.fails.has(it) ? { w: "沒錄到" } : fl && typeof fl === "object" && fl.tg != null && fl.carry ? Object.assign({ y: String(ydRound(fl.carry)), nv: !!fl.nv }, flTxt(fl)) : {}, L = rows[rows.length - 1];
+        if (!L || L.h !== h) rows.push({ h, a: [s] }); else if (!ext && L.a.length < 4) L.a.push(s); else rows.push({ h, a: [s], more: 1 }); });
+      return { title, date: w0 ? fmtWhen(w0.v.when).split(" ")[0] : "", hole: hd.length > 0, n: its.length, ok: its.length > 1 && rows.some(r => r.a.some(s => s.y)), rows }; };
+    /* 畫在 0–W、0–H 上，底色幾乎不透，後面那一格左下角的字才不會透上來 */
+    const paint = (g, T, W, H) => { const n = T.rows.length, ext = !!SPD(), nc = n > 14 && !ext && !T.hole ? 2 : 1, cut = Math.ceil(n / nc), hdr = 2.5, fs = Math.max(13, Math.min(W * (nc > 1 ? 0.052 : 0.06), H * 0.84 / (cut + hdr + 1.1) / 1.66)), lh = fs * 1.66, F = (w, k) => `${w} ${Math.round(fs * k)}px system-ui,-apple-system,sans-serif`, top = (H - lh * (cut + hdr + 1.1)) / 2, mx = W * 0.075, gapC = W * 0.1, cw = (W - 2 * mx - (nc - 1) * gapC) / nc, y0 = top + lh * hdr;
+      const txt = (s, x, y, f, c, al) => { g.font = f; g.fillStyle = c; g.textAlign = al || "left"; g.fillText(s, x, y); return g.measureText(s).width; }, dim = "rgba(255,255,255,.75)", line = (x, y, w) => { g.fillStyle = "rgba(255,255,255,.2)"; g.fillRect(x, y, w, Math.max(1, fs * 0.04)); }; g.save(); g.fillStyle = "rgba(9,18,13,.955)"; g.fillRect(0, 0, W, H); g.fillStyle = "#15803d"; g.fillRect(mx, top - lh * 0.1, W * 0.11, Math.max(3, H * 0.0055)); g.textBaseline = "alphabetic";
+      const big = Math.min(W * 0.075, fs * 1.6); if (T.title) { txt(T.title, mx, top + lh * 0.5 + big * 0.75, `800 ${Math.round(big)}px system-ui,-apple-system,sans-serif`, "#fff"); txt(T.date, W - mx, top + lh * 0.5 + big * 0.75, F(600, 0.8), dim, "right"); } else txt(T.date, mx, top + lh * 0.5 + big * 0.75, `800 ${Math.round(big)}px system-ui,-apple-system,sans-serif`, "#fff");
+      const xv = mx + cw * 0.8, xy = ext ? mx + cw * 0.56 : 0, dec = T.rows.some(r => r.a.some(s => s.y && s.y.includes("."))); if (ext) { txt("球速 " + SPU(), xv, y0 - lh * 0.24, F(600, 0.62), dim, "right"); txt("起飛角", mx + cw, y0 - lh * 0.24, F(600, 0.62), dim, "right"); }
+      for (let c = 0; c < nc; c++) txt("約（碼）", ext ? xy : mx + c * (cw + gapC) + cw, y0 - lh * 0.24, F(600, 0.66), dim, "right");
+      T.rows.forEach((r, i) => { const c = i < cut ? 0 : 1, k = c ? i - cut : i, x = mx + c * (cw + gapC), y = y0 + lh * k, b = y + lh * 0.7; if (!r.more || !k) { line(x, y, cw); txt(r.h, x, b, F(700, 0.94), "#fff"); } let q = ext ? xy : x + cw;
+        for (let j = r.a.length; j--;) { const s = r.a[j]; q -= s.y ? txt(dec ? (+s.y).toFixed(1) : s.y, q, b, F(800, 1.12), "#fff", "right") : txt(s.w || "—", q, b, F(600, 0.94), dim, "right"); if (j) q -= txt("・", q, b, F(700, 0.9), "rgba(255,255,255,.5)", "right"); }
+        if (ext) { const s = r.a[0]; txt(s.y ? s.v : "—", xv, b, F(700, 0.94), dim, "right"); txt(s.y && !s.nv ? s.th + "°" : "—", mx + cw, b, F(700, 0.94), dim, "right"); } });
+      for (let c = 0; c < nc; c++) line(mx + c * (cw + gapC), y0 + lh * (c ? n - cut : cut), cw); txt(BAR_NOTE, W / 2, y0 + lh * (cut + 0.85), F(600, 0.64), dim, "center"); g.restore(); };
+    return { make, paint };
+  })();

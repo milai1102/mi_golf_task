@@ -1,4 +1,4 @@
-"""回看的滾輪（使用者 2026-12-28）：慢慢滑＝一格一格、滑得快＝快轉；點「全段」停在開頭、不自己播；球速單位照設定寫。
+"""回看的滾輪（使用者 2026-12-28）：慢慢滑＝一格一格、滑得快＝快轉；點「全段」停在開頭、不自己播；球速照設定寫。
 SWING_PORT=埠 python3 tests/swing_wheel.py [影片，預設用網站的範例影片]"""
 import asyncio, os, sys, time
 from playwright.async_api import async_playwright
@@ -8,7 +8,7 @@ CT = "()=>{const v=document.querySelector('.sw-stage video');return [v.currentTi
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(channel="chrome", args=["--autoplay-policy=no-user-gesture-required"]); pg = await (await b.new_context(viewport={"width": 393, "height": 793}, device_scale_factor=2)).new_page(); er = []; pg.on("pageerror", lambda e: er.append(str(e)[:300]))
-        await pg.goto("http://127.0.0.1:%s/reports/swing.html" % os.environ.get("SWING_PORT", "8765")); await pg.evaluate("()=>{localStorage.setItem('__swing_delegate','CPU');localStorage.setItem('mi-spd-unit','mph')}"); await pg.reload(); await pg.wait_for_timeout(500)
+        await pg.goto("http://127.0.0.1:%s/reports/swing.html" % os.environ.get("SWING_PORT", "8765")); await pg.evaluate("()=>{localStorage.setItem('__swing_delegate','CPU');localStorage.setItem('mi-spd','mph')}"); await pg.reload(); await pg.wait_for_timeout(500)
         await pg.set_input_files(".sw-wrap input[type=file]", F); await pg.locator(".sw-cf .sw-save").wait_for(timeout=60000); await pg.locator(".sw-cf .sw-save").click(); await pg.locator(".sw-lwhole").wait_for(timeout=240000); await pg.wait_for_timeout(1500)
         async def at(t): await pg.evaluate("t=>{const v=document.querySelector('.sw-stage video');v.pause();v.currentTime=t}", t); await pg.wait_for_timeout(700)
         async def swipe(dx, ms, hold=0):

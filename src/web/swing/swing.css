@@ -733,6 +733,9 @@
 .sw-stage .sw-shotbar .sw-snote svg{width:17px;height:17px;max-width:17px}
 .sw-bc small{font-size:14px;min-height:17px}.sw-bc b{font-size:26px}.sw-bc b i{font-size:14px}.sw-bn{font-size:14px}
 .sw-stage.cmp .sw-bc b{font-size:19px}
+.sw-bc.c2 b i:first-child{margin:0 3px 0 0}
+/* 平常只寫「約 205 碼」：上面中間一塊，不佔整條，天空留給軌跡 */
+.sw-stage.sbar .sw-ibar.ydo:not(.one):not(.msg){left:50%;right:auto;transform:translateX(-50%);grid-template-columns:auto;padding:5px 15px 6px}.sw-ibar.ydo .c2 small,.sw-ibar.ydo .c3,.sw-ibar.ydo .c4,.sw-ibar.ydo .sw-bn{display:none}.sw-ibar.ydo .c2 b{font-size:32px}.sw-ibar.ydo .c2 b i{font-size:17px;font-weight:700}
 .sw-stage .sw-tgl button{width:68px;font-size:16px}
 .sw-stage>.sw-msg{font-size:16px}.sw-tip,.sw-tlab{font-size:17px}.sw-tjno,.sw-bgl{font-size:16px}.sw-tmk,.sw-mk{font-size:14px}
 .sw-ov .sw-txt{font-size:17px;line-height:1.4}.sw-dg{font-size:16px}.sw-ov .sw-cxl{font-size:17px;height:46px;padding:0 12px}.sw-ov .sw-save{font-size:17px;height:48px;padding:0 18px}
