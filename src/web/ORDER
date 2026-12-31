@@ -82,5 +82,6 @@ about/note.js
 howto/howto.js
 golive.js
 boot.js
+viewfix.js
 prefetch.js
 page_tail.html

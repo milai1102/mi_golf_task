@@ -24,3 +24,5 @@ html body.tabs-bot .rsub a{font-size:18px;height:46px}
 }
 /* 最下面那行「v550・產生時間…」：手機在「設定 → 版本」看 */
 @media (max-width:640px){.tabs-bot .pmeta{display:none}}
+/* 畫面大小跑掉時（viewfix.js）：貼在最下面的整排往上推回螢幕裡。平常沒有 .vfix，什麼都不變 */
+html.vfix .ptabs,html.vfix .bksq,html.vfix .cad-home,html.vfix .cad-sheet,html.vfix .ask-bg,html.vfix .bk-nag,html.vfix .nt-go,html.vfix .mb-pk,html.vfix .ht-play,html.vfix .sw-lbar,html.vfix .sw-ltoast,html.vfix .sw-lmodal,html.vfix .sw-wrap.sw-camon .sw-stage,html.vfix .sw-dock,html.vfix .sw-tbar,html.vfix .sw-demo,html.vfix .sw-qcw,html.vfix .sw-menu.sw-modal{margin-bottom:var(--vfix)!important}
