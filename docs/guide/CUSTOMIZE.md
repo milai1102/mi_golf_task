@@ -47,11 +47,11 @@
 | 「球桿名稱／哪一支是一號木、切桿、沙坑桿弄錯了」 | `data/config.json` 的 `clubs`；名稱要和 `data/rounds/*.csv` 的 `club` 欄一模一樣。重猜：`python3 src/setup_config.py --force`（會覆寫手改的設定） |
 | 「圖上的球桿簡寫改成…」 | `data/config.json` 的 `abbr` |
 | 「桿弟不要建議某一支桿」「我的球袋是…」 | `data/config.json` 的 `bag`（由遠到近） |
-| 「某支桿是切球用的」「我這支桿打不穩」 | 不用改程式：手機上「設定 → 我的球袋」的「切球用」「穩定度」；從 Garmin 匯入、成績直接放在網站上的，改 `data/club_roles.csv` |
+| 「某支桿是切球用的」「我這支桿打不穩」 | 不用改程式：手機上「設定 → 我的球袋」的「切球用」和拉桿（偏短、平常、偏遠）；從 Garmin 匯入、成績直接放在網站上的，改 `data/club_roles.csv` |
 | 「不要距離弧線」 | `data/config.json` 加 `"caddie_arcs": false` |
 | 「影片上要寫球速」「影片上不要印日期」 | 不用改程式：「設定 → 球速」；存檔卡片右上角的齒輪「印在影片上」 |
 | 「不要在網站上公開我的成績」 | `data/config.json` 加 `"local_data": true`：網站不放任何成績，`python3 scripts/export_personal.py` 匯出一個檔，在手機「設定 → 備份 → 匯入備份」放進去 |
-| 「我的球袋能選的球桿、預設碼數改成…」 | `data/config.json` 加 `"caddie_ref": {"clubs": [["一號木桿", "1W", 200, 1], …], "big": 1.8, "reach": 0.1}`（名稱、簡寫、預設碼數、預設帶不帶；`big`＝不穩定的桿散開幾倍；`reach`＝旗桿比平常距離遠幾成以內還可以拼）；預設在 `src/report/caddie.py` 的 `REF_CLUBS` |
+| 「我的球袋能選的球桿、預設碼數改成…」 | `data/config.json` 加 `"caddie_ref": {"clubs": [["一號木桿", "1W", 200, 1], …], "big": 1.8, "reach": 0.1}`（名稱、簡寫、預設碼數、預設帶不帶；`big`＝以前設不穩定的桿散開幾倍；`reach`＝旗桿比平常距離遠幾成以內還可以拼）；預設在 `src/report/caddie.py` 的 `REF_CLUBS` |
 | 「我也要計劃頁」 | `data/config.json` 的 `plan` 改成 `true`，**再和使用者討論後改寫 `src/report/plan.py` 的 `PLAN_*`**（原本的內容是原作者個人的目標和練習項目，不能直接用） |
 | （打開計劃頁後 `update.py` 最後出現「⚠️ … section_plan 略過」） | 正常：`PLAN_*` 裡還是原作者的球桿名稱和目標，照上一列和使用者討論後改寫就會出現 |
 | 「不要計劃頁」 | `plan` 改成 `false` |

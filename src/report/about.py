@@ -14,5 +14,5 @@ def section_about(con):
     return {"id": "about", "title": "設定", "note": "", "kind": "about", "data": d, "table": {"head": [], "rows": []}}
 
 def section_bag(con):
-    """「我的球袋」（bag.html）：每支桿在不在袋子裡、分類、平常距離、範圍。內容全在瀏覽器裡畫（src/web/bag/bag.js），資料存在這台裝置的 mi-caddie-ref；預設值在 REPORT.bag。"""
+    """「我的球袋」（bag.html）：每支桿在不在袋子裡、平常距離、從哪裡打到哪裡。內容全在瀏覽器裡畫（src/web/bag/bag.js），資料存在這台裝置的 mi-caddie-ref；預設值在 REPORT.bag。"""
     return {"id": "bag", "title": "我的球袋", "note": "", "kind": "bag", "data": {}, "table": {"head": [], "rows": []}}

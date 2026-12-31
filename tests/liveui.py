@@ -241,7 +241,7 @@ async def bag(b):
     info = lambda: g.evaluate("()=>{const c=MYBAG.read({}).c;return Object.keys(c).filter(n=>c[n][2]&&c[n][3]==='chip')}")
     print("  預設的切球桿", await info()); await row("P").locator(".mb-row").click(); await row("P").locator(".mb-chip .mb-sw").click(); await g.wait_for_timeout(200); t = (await g.inner_text(".mb-tip")).replace("​", ""); await shot(g, "b_切球桿第三支")
     check("第三支不改、寫一句", await info() == ["A杆", "54度"] and "最多兩支" in t, (await info(), t))
-    await g.click(".mb-fold"); await row("60°").locator(".mb-row").click(); await row("60°").locator(".mb-in .mb-sw").click(); await g.wait_for_timeout(200); t = await g.locator(".mb-tip").count() and (await g.inner_text(".mb-tip")).replace("​", ""); r = await g.evaluate("()=>MYBAG.read({}).c['60度']"); check("把第三支切球用的放進袋子：這支先關掉", r[2] == 1 and r[3] == "full" and t and "這支先關掉" in t, (r, t)); await shot(g, "b_放進第三支")
+    await g.click(".mb-add"); await g.locator(".mb-pg button", has_text="60°").click(); await g.locator(".mb-ok").click(); await g.wait_for_timeout(200); r = await g.evaluate("()=>MYBAG.read({}).c['60度']"); check("把第三支切球用的放進袋子：這支先關掉", r[2] == 1 and r[3] == "full", r); await shot(g, "b_放進第三支")
     r = await g.evaluate("()=>{const c={A:[90,0,1,'chip'],B:[70,0,1,'chip'],C:[60,0,1,'chip'],D:[50,0,0,'chip'],H:[160,0,1,'full']};return [MYBAG.two(c,{}),MYBAG.two(c,{A:3,B:9,C:20}),MYBAG.two(c,{C:4}),MYBAG.two({A:c.A,H:c.H},{}),MYBAG.two({H:c.H},{})]}")
     check("超過兩支：沒有紀錄取最長兩支、有紀錄取最常用兩支（長的在前）、一支就一支、沒有就沒有", r == [["A", "B"], ["B", "C"], ["A", "C"], ["A"], []], r)
     check("沒有 JS 錯誤", not er, er[:3]); await c.close()

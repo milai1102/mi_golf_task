@@ -54,7 +54,7 @@ python3 tests/tabs.py light 393                            # 跑單一個測試
 | 備份 | `BK_URL=…/reports backup.py`（包了哪些鍵、清空再匯入一樣、照場合併、壞檔不動、提醒的時機） |
 | 設定頁（外觀、球速、姿勢（試用）、除錯模式、關於作者、分享給球友、資料來源、版本） | `SET_URL=… setpage.py` |
 | 使用說明 | `howto.py`（自己開伺服器） |
-| 我的球袋（在不在袋子、距離、切球用、穩定度；舊的分類不變） | `MB_URL=… mybag.py` |
+| 我的球袋（拉桿、加桿、切球用；舊的資料不變） | `MB_URL=… mybag.py` |
 | 作者手機的備份檔彙整進來（`scripts/ingest_backup.py`） | `ingest_backup.py`（在 repo 的暫存複本裡跑，約 30 秒） |
 
 ## 桿弟
@@ -77,7 +77,7 @@ python3 tests/tabs.py light 393                            # 跑單一個測試
 | 用手指拖（規劃、過去、上場） | `CAD_BASE=… dragtouch.py`（真的觸控、處理器放慢 4 倍）；過去的比賽和補登 `CAD_BASE=… pastdrag.py` |
 | 定位 | `CAD_URL=… gpsfreeze.py`（停住、兩個分頁，約 2 分鐘）、`CAD_URL=… gpswait.py`（預先定位、＋不等定位、重開回到上次那一頁）、`permhint.py`（權限只問一次、被拒絕才提示） |
 | 圖錯了、沒有位置也記得下來 | `wrongmap.py`、`schemhole.py`（示意洞）、`palmer18.py`（第一 帕瑪，11、12、14 洞是示意洞）、`sunrise18.py`；讀球場檔沒有回應 `CAD_URL=… courseload.py` |
-| 選桿和路線 | `hazard.py`（落點不在沙坑、水；加 `set`＝依設定的距離）、`caddieref.py`（依設定／依紀錄）、`CAD_URL=… stable.py`（穩定度）、`CAD_URL=… punch.py`（樹林、長草推回球道）、`todayadj.py`（今天的狀況）、`arcs.py`（距離弧線）、`greenfb.py`（果嶺前後緣） |
+| 選桿和路線 | `hazard.py`（落點不在沙坑、水；加 `set`＝依設定的距離）、`caddieref.py`（依設定／依紀錄）、`CAD_URL=… stable.py`（從哪裡打到哪裡）、`CAD_URL=… punch.py`（樹林、長草推回球道）、`todayadj.py`（今天的狀況）、`arcs.py`（距離弧線）、`greenfb.py`（果嶺前後緣） |
 | 選球場 | `picker.py`、`CAD_URL=… twlist.py`（名單跟著地圖範圍）、`twpinch.py`（兩指縮放）、`twtap.py`（放大後點得到） |
 | 使用者的選擇重新載入還在 | `caddiepersist.py` |
 | 空拍 | `aerial.py`（按了當場下載）、`aerflash.py`（切換不閃） |

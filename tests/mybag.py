@@ -28,38 +28,45 @@ async def main():
         async def open_(ab):
             if not await item(ab).locator(".mb-ed").count(): await item(ab).locator(".mb-row").click(); await pg.wait_for_timeout(100)
         # 一列一支桿、點了在正下面展開、一次只開一支
-        check("清單：一支桿一列、沒有每列的開關和下拉", await pg.locator(".mb-row").count() == n0 and await pg.locator(".mb-list .mb-sw,.mb-list select").count() == 0)
+        check("清單：一支桿一列、每一列都有範圍、最上面一把尺", await pg.locator(".mb-row").count() == n0 and await pg.locator(".mb-row .mb-bar i").count() == n0 and await pg.locator(".mb-ax small").count() >= 3)
         await open_("H"); await open_("7i")
         check("點另一列：換過去、一次只開一支", await pg.locator(".mb-ed").count() == 1 and await item("7i").locator(".mb-ed").count() == 1 and await item("H").locator(".mb-ed").count() == 0)
-        await pg.screenshot(path=O + "bag_open.png")
+        await pg.screenshot(path=O + "bag_open.png"); check("沒有「穩定度」「在袋子裡」「範圍大」", await pg.evaluate("()=>!/穩定|在袋子裡|範圍大|分類/.test(document.querySelector('.mb-wrap').innerText)"))
         await item("7i").locator(".mb-row").click(); check("再點同一列：收起", await pg.locator(".mb-ed").count() == 0)
-        check("種類照桿名、沒有分類可以選（2026-12-28）", await pg.evaluate("()=>[...document.querySelectorAll('.mb-row')].map(r=>r.querySelector('b').textContent+':'+r.querySelector('small').textContent)") == ["1W:木桿", "H:鐵木桿", "6i:鐵桿", "7i:鐵桿", "8i:鐵桿", "9i:鐵桿", "P:挖起桿", "A:挖起桿・切球用", "54°:挖起桿・切球用"] and await pg.evaluate("()=>!/救球桿|練習中|全揮桿|分類|範圍/.test(document.querySelector('.mb-wrap').innerText)"), await pg.locator(".mb-list").inner_text())
-        await open_("1W"); a1 = await item("1W").locator(".mb-chip").count(); await open_("6i"); a2 = await item("6i").locator(".mb-chip").count(); await open_("P"); check("「切球用」只在挖起桿和 7 到 9 號鐵出現", (a1, a2, await item("P").locator(".mb-chip").count()) == (0, 0, 1)); await pg.screenshot(path=O + "bag_P.png"); await item("P").locator(".mb-row").click()
-        # 鐵木桿移出袋子、8 鐵 +10 碼並改成切球用、1W 不穩定（改了馬上存）
-        await open_("H"); await item("H").locator(".mb-in .mb-sw").click(); await pg.wait_for_timeout(200)
-        check("H 移出袋子：收進「不在袋子裡」那一列", 'H' in await pg.locator(".mb-fold").text_content() and await pg.locator(".mb-row:not(.off)").count() == n0 - 1)
-        await open_("8i")
-        for _ in range(2): await item("8i").locator(".mb-pm").nth(1).click()
-        await item("8i").locator(".mb-chip .mb-sw").click(); await pg.wait_for_timeout(150); tp = (await pg.locator(".mb-tip").inner_text()).replace("\u200b", ""); check("第三支切球用的不改、寫一句（2026-12-27）", "最多兩支" in tp and await item("8i").locator(".mb-chip .mb-sw.on").count() == 0, tp)
-        await open_("54°"); await item("54°").locator(".mb-chip .mb-sw").click(); await open_("8i"); await item("8i").locator(".mb-chip .mb-sw").click(); await item("8i").locator(".mb-row").click(); await open_("1W"); await item("1W").locator(".mb-sg.two button:text-is('不穩定')").click(); await pg.wait_for_timeout(200)
-        st = await pg.evaluate("()=>JSON.parse(localStorage.getItem('mi-caddie-ref'))")
-        check("存在 mi-caddie-ref：H 不在、8 鐵 130 碼切球用、1W 不穩定", st['c']['鐵木桿'][2] == 0 and st['c']['8鐵'][0] == 130 and st['c']['8鐵'][3] == 'chip' and st['c']['一號木桿'][1] == 1 and st.get('ed') == 1, st)
-        check("收起來的那一列馬上顯示新的值（8 鐵 130 碼・切球用；1W 不穩定）", await item("8i").locator(".mb-rt b").text_content() == "130 碼" and await item("8i").locator(".mb-lt small").text_content() == "鐵桿・切球用" and await item("1W").locator(".mb-lt small").text_content() == "木桿・不穩定")
-        await pg.wait_for_timeout(200)
-        if not await pg.locator(".mb-row.off").count(): await pg.locator(".mb-fold").click(); await pg.wait_for_timeout(200)
-        oc = await pg.locator(".mb-row.off").count(); check("展開不在袋子裡：不在的桿各一列", oc == 5, oc)
-        await open_("H"); check("不在袋子的那一列也能展開、再打開「在袋子裡」放回去", await item("H").locator(".mb-in .mb-sw:not(.on)").count() == 1)
-        await pg.screenshot(path=O + "bag1.png")
-        await item("H").locator(".mb-in .mb-sw").click(); await pg.wait_for_timeout(200); check("在袋子裡打開：H 回到袋子裡的清單", await pg.locator(".mb-row.off", has=pg.locator(".mb-lt b:text-is('H')")).count() == 0)
-        for ab in ("1W", "6i", "7i", "8i", "9i", "P", "A", "54°"):
-            if await item(ab).count() and await item(ab).locator(".mb-row.off").count() == 0:
-                await open_(ab); sw = item(ab).locator(".mb-in .mb-sw.on")
-                if await sw.count() and await pg.locator(".mb-row:not(.off)").count() > 1: await sw.click(); await pg.wait_for_timeout(50)
-        check("最後一支桿不能移出袋子", await pg.locator(".mb-row:not(.off)").count() == 1 and await pg.locator(".mb-msg").count() >= 0, await pg.locator(".mb-row:not(.off)").count())
-        await pg.evaluate("()=>{const o=JSON.parse(localStorage.getItem('mi-caddie-ref'));['一號木桿','6鐵','7鐵','8鐵','9鐵','P杆','A杆','54度'].forEach(n=>{o.c[n][2]=1});o.c['鐵木桿'][2]=0;localStorage.setItem('mi-caddie-ref',JSON.stringify(o))}")
+        await open_("1W"); a1 = await item("1W").locator(".mb-chip").count(); await open_("6i"); a2 = await item("6i").locator(".mb-chip").count(); await open_("P"); check("「切球用」只在挖起桿和 7 到 9 號鐵出現", (a1, a2, await item("P").locator(".mb-chip").count()) == (0, 0, 1)); await item("P").locator(".mb-row").click()
+        # 拉桿：偏短、平常、偏遠
+        NUM = "()=>[...document.querySelectorAll('.mb-nm b')].map(e=>parseInt(e.textContent))"; REF = "n=>{const o=JSON.parse(localStorage.getItem('mi-caddie-ref')||'{}');return o.c&&o.c[n]||null}"
+        async def drag(k, dx, dy=0):
+            q = await pg.locator(f".mb-k.k{k}").bounding_box(); x, y = q["x"] + q["width"] / 2, q["y"] + 30; await pg.mouse.move(x, y); await pg.mouse.down()
+            for i in range(1, 9): await pg.mouse.move(x + dx * i / 8, y + dy * i / 8)
+            await pg.mouse.up(); await pg.wait_for_timeout(350)
+        await open_("1W"); v0 = await pg.evaluate(NUM); check("1W 沒拉過：平常 200、一般球友的範圍 160–225", v0 == [160, 200, 225], v0)
+        await drag(1, -30); v1 = await pg.evaluate(NUM); r1 = await pg.evaluate(REF, "一號木桿"); check("兩邊沒拉過：拉平常三個一起走，存碼數、不存範圍", v1[1] < 200 and v1[0] < 160 and v1[2] < 225 and r1[0] == v1[1] and len(r1) == 4, (v1, r1))
+        await drag(0, -40); v2 = await pg.evaluate(NUM); r2 = await pg.evaluate(REF, "一號木桿"); check("拉偏短：只有它動、存第五格", v2[0] < v1[0] and v2[1:] == v1[1:] and r2[4] == [v2[0], v2[2]], (v2, r2))
+        await drag(1, 20); v3 = await pg.evaluate(NUM); check("自己拉過之後：拉平常，兩邊不動", v3[1] > v2[1] and v3[0] == v2[0] and v3[2] in (v2[2], v3[1] + 5), (v2, v3))
+        await drag(2, -300); v4 = await pg.evaluate(NUM); check("偏遠拉過頭：最少比平常多 5 碼", v4[2] == v4[1] + 5, v4); await drag(0, -600); await drag(0, -600); v5 = await pg.evaluate(NUM); check("偏短最多到平常的六成（打壞的不算）", v5[0] >= v5[1] * 0.58, v5)
+        ov = await pg.evaluate("()=>{const r=[...document.querySelectorAll('.mb-nm span')].map(e=>e.getBoundingClientRect()),w=document.querySelector('.mb-ed').getBoundingClientRect();return [r[0].right<=r[1].left+1&&r[1].right<=r[2].left+1,r[0].left>=w.left-1&&r[2].right<=w.right+1,document.documentElement.scrollWidth<=innerWidth]}"); check("三個數字不重疊、不超出", all(ov), ov)
+        q0 = await pg.locator(".mb-k.k1").bounding_box(); q2 = await pg.locator(".mb-k.k2").bounding_box(); check("平常在線上面、偏遠在線下面，靠很近也按得到", q0["y"] + 52 <= q2["y"] + 14, (q0, q2)); await pg.screenshot(path=O + "bag_near.png")
+        await pg.locator(".mb-k.k1").focus(); await pg.keyboard.press("ArrowRight"); v6 = await pg.evaluate(NUM); check("鍵盤左右鍵一次 5 碼", v6[1] == v5[1] + 5, (v5, v6))
+        # 切球用、加桿
+        await open_("8i"); await item("8i").locator(".mb-chip .mb-sw").click(); await pg.wait_for_timeout(150); tp = (await pg.locator(".mb-tip").inner_text()).replace("\u200b", ""); check("第三支切球用的不改、寫一句（2026-12-27）", "最多兩支" in tp and await item("8i").locator(".mb-chip .mb-sw.on").count() == 0, tp)
+        await open_("54°"); await item("54°").locator(".mb-chip .mb-sw").click(); await open_("8i"); await item("8i").locator(".mb-chip .mb-sw").click(); await pg.evaluate("()=>{const o=JSON.parse(localStorage['mi-caddie-ref']);o.c['8鐵'][0]=130;o.c['一號木桿']=[200,1,1,'full'];localStorage['mi-caddie-ref']=JSON.stringify(o)}"); await pg.reload(); await pg.wait_for_timeout(500)
+        await open_("1W"); v = await pg.evaluate(NUM); check("以前設「不穩定」的 1W：範圍直接畫寬 1.8 倍（125–245）", v == [125, 200, 245], v); await item("1W").locator(".mb-row").click()
+        PK = lambda t: pg.locator(".mb-pg button", has=pg.locator(f"xpath=self::*[normalize-space(.)='{t}']"))
+        await pg.locator(".mb-add").click(); await pg.wait_for_timeout(150); await pg.screenshot(path=O + "pick.png"); r = await pg.evaluate("()=>{const c=document.querySelector('.mb-pc').getBoundingClientRect(),o=document.querySelector('.mb-ok').getBoundingClientRect(),b=[...document.querySelectorAll('.mb-pg button')];return {n:b.length,on:b.filter(e=>e.classList.contains('on')).length,ok:o.bottom<=innerHeight&&c.right<=innerWidth,w:Math.min(...b.map(e=>e.getBoundingClientRect().width)),h:Math.min(...b.map(e=>e.getBoundingClientRect().height)),t:b.map(e=>e.textContent)}}"); check("加桿：全部的桿都在、袋子裡的是綠的、「完成」看得到、鍵夠大", r["on"] == n0 and r["ok"] and r["w"] >= 46 and r["h"] >= 48 and all(x in r["t"] for x in ("4W", "7H", "52°", "56°", "58°", "60°", "G", "S")), r)
+        for t in ("52°", "58°", "H"): await pg.locator(".mb-pg button").filter(has_text=__import__("re").compile(f"^{t}$")).click()
+        hd = (await pg.locator(".mb-ph").inner_text()).replace("\u200b", ""); await pg.locator(".mb-ok").click(); await pg.wait_for_timeout(200); nm = await pg.evaluate("()=>[...document.querySelectorAll('.mb-lt b')].map(e=>e.textContent)"); check("放進 52°、58°，拿掉 H：清單馬上變、標題寫幾支", "52°" in nm and "58°" in nm and "H" not in nm and f"袋子裡 {n0 + 1} 支" in hd, (nm, hd))
+        await pg.locator(".mb-add").click(); await pg.locator(".mb-pg button").filter(has_text=__import__("re").compile("^H$")).click(); await pg.locator(".mb-ok").click(); check("放回來：原本的碼數還在", (await pg.evaluate(REF, "鐵木桿"))[:3] == [160, 0, 1], await pg.evaluate(REF, "鐵木桿"))
+        await pg.locator(".mb-add").click()
+        for _ in range(20):
+            q = pg.locator(".mb-pg button.on")
+            if await q.count() <= 1: break
+            await q.first.click()
+        await pg.locator(".mb-pg button.on").first.click(); check("最後一支桿不能拿掉", await pg.locator(".mb-pg button.on").count() == 1); await pg.locator(".mb-ok").click()
+        await pg.evaluate("()=>{const o=JSON.parse(localStorage.getItem('mi-caddie-ref'));Object.keys(o.c).forEach(n=>{o.c[n][2]=0});['一號木桿','6鐵','7鐵','8鐵','9鐵','P杆','A杆','54度'].forEach(n=>{o.c[n][2]=1});localStorage.setItem('mi-caddie-ref',JSON.stringify(o))}")
         await pg.reload(); await pg.wait_for_timeout(600)
         await open_("8i")
-        check("重新載入還在：沒有 H、8 鐵 130 碼、切球用", await pg.locator(".mb-lt b:text-is('H')").count() == 0 and await item("8i").locator(".mb-v").text_content() == "130 碼" and await item("8i").locator(".mb-chip .mb-sw.on").count() == 1)
+        check("重新載入還在：沒有 H、8 鐵 130 碼、切球用", await pg.locator(".mb-lt b:text-is('H')").count() == 0 and (await pg.evaluate(NUM))[1] == 130 and await item("8i").locator(".mb-chip .mb-sw.on").count() == 1)
         await pg.click(".bksq"); await pg.wait_for_url("**/about.html", timeout=8000); await pg.wait_for_timeout(500)
         check("回到設定：少一支", await pg.evaluate(NB) == "8 支", await pg.evaluate(NB))
         # 桿弟
@@ -71,8 +78,10 @@ async def main():
         # 以前存的：分類是練習中、救球桿、範圍大的，改一支再存，其他的值都不變
         OLD = {"一號木桿": [190, 0, 1, "full"], "三號木杆": [160, 1, 1, "recovery"], "五號木桿": [170, 0, 0, "full"], "鐵木桿": [150, 0, 1, "recovery"], "5鐵": [150, 0, 0, "full"], "6鐵": [140, 1, 1, "practice"], "7鐵": [130, 0, 1, "practice"], "8鐵": [120, 0, 1, "full"], "9鐵": [110, 0, 1, "full"], "P杆": [100, 0, 1, "full"], "A杆": [70, 1, 1, "chip"], "54度": [50, 1, 1, "chip"], "60度": [30, 1, 0, "chip"]}
         await pg.evaluate("c=>localStorage.setItem('mi-caddie-ref',JSON.stringify({c,ed:1}))", OLD); await pg.goto(URL + "bag.html"); await pg.reload(); await pg.wait_for_timeout(600); await pg.screenshot(path=O + "bag_old.png")
-        sm = {k: await item(k).locator(".mb-lt small").text_content() for k in ("3W", "H", "6i", "7i", "A")}; check("舊的資料：3W 救球桿＋範圍大＝不穩定、7i 練習中＝一般", sm == {"3W": "木桿・不穩定", "H": "鐵木桿", "6i": "鐵桿・不穩定", "7i": "鐵桿", "A": "挖起桿・切球用・不穩定"}, sm)
-        await open_("9i"); await item("9i").locator(".mb-pm").nth(1).click(); st = (await pg.evaluate("()=>JSON.parse(localStorage.getItem('mi-caddie-ref'))"))["c"]; bad = {k: (v, st[k]) for k, v in OLD.items() if k != "9鐵" and st[k] != v[:3] + ["chip" if v[3] == "chip" else "full"]}
+        wd = {}
+        for k in ("3W", "H", "6i", "7i"): await open_(k); wd[k] = await pg.evaluate(NUM)
+        check("舊的資料：範圍大（3W、6i）畫寬、其他照一般", wd["3W"][0] <= 105 and wd["H"] == [110, 150, 175] and wd["6i"][0] <= 85 and wd["7i"] == [95, 130, 150], wd)
+        await open_("9i"); await pg.locator(".mb-k.k1").focus(); await pg.keyboard.press("ArrowRight"); await pg.wait_for_timeout(100); st = (await pg.evaluate("()=>JSON.parse(localStorage.getItem('mi-caddie-ref'))"))["c"]; bad = {k: (v, st[k]) for k, v in OLD.items() if k != "9鐵" and st[k][:4] != v[:3] + ["chip" if v[3] == "chip" else "full"]}
         check("改一支再存：其他桿的碼數、範圍、在不在袋子裡都不變", not bad and st["9鐵"] == [115, 0, 1, "full"], (bad, st["9鐵"]))
         # 備份
         await pg.goto(URL + "about.html"); await pg.wait_for_timeout(500)
