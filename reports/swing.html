@@ -1510,10 +1510,11 @@ html body.tabs-bot .rsub a{font-size:18px;height:46px}
 .rz .rinl .chip{display:inline-block;border:0;padding:0;margin:1px 6px 1px 0;box-shadow:none;background:none}.rz .rinl .chip b{font-weight:600}.rz .rinl .chip.bad b{color:var(--down);font-weight:800}.rz .rinl .chip i.hz,.rz .rinl .chip i.hz.ob{margin-left:2px;padding:0 3px;font-size:13px;background:#d03b3b;color:#fff}.rz .rinl .chip.pen b,.rz .rinl .chip.pen span{color:var(--down)}
 .rz .rinl .rt tr.blowrow td{background:none}
 .rz .rinl .rt .m.mk.dbl{outline:0;border-color:var(--down);box-shadow:inset 0 0 0 1.5px var(--surface),inset 0 0 0 2.5px var(--down)}.rz .rinl .rt .m.mk.blow{outline:0;background:#d03b3b;border-color:#d03b3b}.rz .rinl .rt .m.mk.eagle{outline:0;box-shadow:inset 0 0 0 1.5px var(--surface),inset 0 0 0 2.5px var(--up)}
+.trlead{font-size:18px;font-weight:700;line-height:1.4;color:var(--ink);margin:-4px 0 2px}
 </style></head><body><div class="wrap">
 <header><h1 id="h1"></h1><div class="pthm" id="thm"></div></header><div class="ptabs" id="ptabs"></div><nav id="nav"></nav><main id="main"></main><p class="pmeta" id="meta"></p></div>
 <script>
-const REPORT = {"abbr": {"一號木桿": "1W", "三號木杆": "3W", "鐵木桿": "H", "6鐵": "6i", "7鐵": "7i", "8鐵": "8i", "9鐵": "9i", "P杆": "P", "A杆": "A", "54度": "54°", "60度": "60°", "Putter": "PT"}, "clubs": {"driver": "一號木桿", "fairway": "鐵木桿", "chip": "A杆", "sand": "54度"}, "meta": "v593・產生時間 2026-12-31 12:32", "ver": "593", "built": "12/31 12:32", "title": "MI 高球實驗室", "success": 0.9, "recent_n": 10, "backup_days": 7, "sections": [{"id": "swing", "title": "揮桿", "note": "", "kind": "swing", "data": {"model": "pose_landmarker_lite.task", "cfg": {}}, "table": {"head": [], "rows": []}, "short": "揮桿"}], "tabs": [["index.html", "成績"], ["caddie.html", "桿弟"], ["swing.html", "影片"], ["about.html", "設定"]], "tab": null, "sub": [["index.html", "場次"], ["data.html", "統計"], ["courses.html", "球場"]], "subon": null, "page": "swing.html", "geo": {}, "photos": {}, "bag": {"cat": [["一號木桿", "1W", 200, 1, "full"], ["三號木杆", "3W", 180, 0, "full"], ["五號木桿", "5W", 170, 0, "full"], ["鐵木桿", "H", 160, 1, "full"], ["5鐵", "5i", 150, 0, "full"], ["6鐵", "6i", 140, 1, "full"], ["7鐵", "7i", 130, 1, "full"], ["8鐵", "8i", 120, 1, "full"], ["9鐵", "9i", 110, 1, "full"], ["P杆", "P", 100, 1, "full"], ["A杆", "A", 85, 1, "chip"], ["54度", "54°", 70, 1, "chip"], ["60度", "60°", 55, 0, "chip"]], "big": 1.8, "reach": 0.1}, "send": "https://upload.milaiclass.com"};
+const REPORT = {"abbr": {"一號木桿": "1W", "三號木杆": "3W", "鐵木桿": "H", "6鐵": "6i", "7鐵": "7i", "8鐵": "8i", "9鐵": "9i", "P杆": "P", "A杆": "A", "54度": "54°", "60度": "60°", "Putter": "PT"}, "clubs": {"driver": "一號木桿", "fairway": "鐵木桿", "chip": "A杆", "sand": "54度"}, "meta": "v594・產生時間 2026-12-31 12:33", "ver": "594", "built": "12/31 12:33", "title": "MI 高球實驗室", "success": 0.9, "recent_n": 10, "backup_days": 7, "sections": [{"id": "swing", "title": "揮桿", "note": "", "kind": "swing", "data": {"model": "pose_landmarker_lite.task", "cfg": {}}, "table": {"head": [], "rows": []}, "short": "揮桿"}], "tabs": [["index.html", "成績"], ["caddie.html", "桿弟"], ["swing.html", "影片"], ["about.html", "設定"]], "tab": null, "sub": [["index.html", "場次"], ["data.html", "統計"], ["courses.html", "球場"]], "subon": null, "page": "swing.html", "geo": {}, "photos": {}, "bag": {"cat": [["一號木桿", "1W", 200, 1, "full"], ["三號木杆", "3W", 180, 0, "full"], ["五號木桿", "5W", 170, 0, "full"], ["鐵木桿", "H", 160, 1, "full"], ["5鐵", "5i", 150, 0, "full"], ["6鐵", "6i", 140, 1, "full"], ["7鐵", "7i", 130, 1, "full"], ["8鐵", "8i", 120, 1, "full"], ["9鐵", "9i", 110, 1, "full"], ["P杆", "P", 100, 1, "full"], ["A杆", "A", 85, 1, "chip"], ["54度", "54°", 70, 1, "chip"], ["60度", "60°", 55, 0, "chip"]], "big": 1.8, "reach": 0.1}, "send": "https://upload.milaiclass.com"};
 const NS = "http://www.w3.org/2000/svg";
 const el = (tag, attrs, parent, text) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (text != null) e.textContent = text; if (parent) parent.appendChild(e); return e; };
 /* 訊息斷行（使用者 2026-12-22：訊息、對話框斷行斷在奇怪的地方）：一句話切成詞組，一個詞組包一個 <x-p>（inline-block），只在詞組之間換行；
@@ -2076,6 +2077,14 @@ const LOCAL = (() => {
     const sec = { id: "score-trend", title: "總桿的變化", note: "只列完整打完 18 洞的場次，不含中油短球場與未打完的場次。折線是最近 5 場的移動平均。", kind: "trend", data, table: { head: ["日期", "球場", "總桿", "超出標準桿", "近 5 場平均"], rows: data.map(d => [d.date, d.course, d.v, d.extra, d.avg || ""]) }, opts: { unit: " 桿", step: 5, plain: true } };
     return addTrend(sec, " 桿"); };
 
+  /* ---- stats.section_hcp_trend：參考差點（世界差點系統規則 5.2a：有幾場 → 取最好的幾場、再減多少） ---- */
+  const HCPT = { 3: [1, 2], 4: [1, 1], 5: [1, 0], 6: [2, 1], 7: [2, 0], 8: [2, 0], 9: [3, 0], 10: [3, 0], 11: [3, 0], 12: [4, 0], 13: [4, 0], 14: [4, 0], 15: [5, 0], 16: [5, 0], 17: [6, 0], 18: [6, 0], 19: [7, 0], 20: [8, 0] };
+  const hcpIndex = ds => { const v = ds.slice(-20); if (v.length < 3) return null; const [k, m] = HCPT[v.length]; return pround(mean(v.slice().sort((a, b) => a - b).slice(0, k)) - m, 1); };
+  const hcpRows = D => byDate(D.R.filter(r => r.category === "full_18" && r.differential != null));
+  const section_hcp_trend = D => { const rows = hcpRows(D), data = rows.map((r, i) => ({ date: r.date, course: r.course, v: r.differential, measured: true, extra: r.strokes + " 桿", avg: hcpIndex(rows.slice(0, i + 1).map(x => x.differential)) }));
+    const sec = { id: "hcp-trend", title: "參考差點的變化", note: "只列知道球場難度的完整 18 洞。每一場的數字＝（總桿 − 球場難度）× 113 ÷ 坡度，每洞最多算到標準桿 +4：球場越難，同樣的總桿數字越小。折線是參考差點，照世界差點系統：最近 20 場裡最好的 8 場平均，不到 20 場照官方對照表。這是自己算的，不是協會發的正式差點。", kind: "trend", data, table: { head: ["日期", "球場", "總桿", "這一場", "參考差點"], rows: rows.map((r, i) => [r.date, r.course, r.strokes, r.differential, data[i].avg || ""]) }, opts: { unit: "", step: 5, plain: true, line: "參考差點", lead: `現在 ${fx(data[data.length - 1].avg, 1)}，越小越好（${data.length} 場）` } };
+    return addTrend(sec, ""); };
+
   /* ---- stats.section_score_pair ---- */
   const TGT = () => (typeof REPORT !== "undefined" && REPORT.targets) || {};   /* 個人目標：data/config.json 的 targets，預設沒有（2026-12-18：網站上不放作者個人的目標） */
   const holesNS = D => D.H.filter(h => D.rid(h.round_id).category !== "short_course");
@@ -2095,6 +2104,7 @@ const LOCAL = (() => {
     rounds: { f: section_roundlist, need: D => Math.max(0, 1 - D.R.length) },
     "club-distance": { f: section_club_distance, need: D => Math.max(0, 3 - nRounds(D)) },
     "score-trend": { f: section_score_trend, need: D => Math.max(0, 3 - nRounds(D, r => r.category === "full_18")) },
+    "hcp-trend": { f: section_hcp_trend, need: D => Math.max(0, 5 - hcpRows(D).length) },   /* 不到 5 場上下跳太大，不畫 */
     "score-par": { f: section_score_pair, need: D => Math.max(0, (cfg().RECENT + 1) - nRounds(D)) } };
   const reg = (id, f, need) => { SECTIONS[id] = { f, need }; };
   return { TYPES, typeOf, db, reset, makeDb, hist, histOwn, avOn, fromFile, mergeHist, allRounds, areaOf, COLS, HK, SECTIONS, reg, cfg, byDate, nRounds, badShot, badCaddie,
@@ -2152,8 +2162,8 @@ if (typeof window !== "undefined") window.LOCAL = LOCAL;
 (() => {
   if (typeof REPORT === "undefined" || typeof LOCAL === "undefined") return;
   const MIN_CLUB = 10, MIN_ROUNDS = 3, MIN_E = 10;
-  const PAGES = { "index.html": ["rounds"], "data.html": ["club-distance", "score-trend", "score-par"], "courses.html": ["courses"] };
-  const TITLES = { rounds: "場次", "club-distance": "各球桿擊球距離（碼）", "score-trend": "總桿的變化", "score-par": "各洞型每洞平均超出標準桿幾桿", courses: "球場收集" };
+  const PAGES = { "index.html": ["rounds"], "data.html": ["club-distance", "score-trend", "hcp-trend", "score-par"], "courses.html": ["courses"] };
+  const TITLES = { rounds: "場次", "club-distance": "各球桿擊球距離（碼）", "score-trend": "總桿的變化", "hcp-trend": "參考差點的變化", "score-par": "各洞型每洞平均超出標準桿幾桿", courses: "球場收集" };
 
   /* ---- 桿弟頁：依紀錄的模型換成這台裝置算的 ---- */
   /* 這台裝置的紀錄（看作者的資料時是作者的）算出的每支桿：桿弟的「依紀錄」和「我的球袋」頁的「紀錄 N 碼」共用。記到三支桿各 10 桿以上、3 場以上才算有；沒有回 null */
@@ -2197,7 +2207,7 @@ DRAW.lmine = (sec, host) => { if (matchMedia("(max-width:640px)").matches) { con
 DRAW.trend = (sec, host) => {
   const d = sec.data, o = Object.assign({ unit: " 推", step: 5, line: "近 5 場平均", dot: "每一場" }, sec.opts), tr = o.trend, n = d.length;
   const W = Math.max(host.clientWidth, 320), H = 370, m = { l: 46, r: 58, t: 34, b: 40 };
-  const read = h("div", "read", host); read.textContent = " ";
+  if (o.lead) h("div", "trlead", host, o.lead); const read = h("div", "read", host); read.textContent = " ";
   const vals = d.map(p => p.v).concat(tr ? tr.band.flat() : []);
   const lo = Math.floor(Math.min(...vals) / o.step) * o.step, hi = Math.ceil(Math.max(...vals) / o.step) * o.step;
   const x = i => m.l + (W - m.l - m.r) * i / (n - 1), y = v => m.t + (H - m.t - m.b) * (1 - (v - lo) / (hi - lo));

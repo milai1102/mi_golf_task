@@ -109,3 +109,4 @@
 .rz .rinl .chip{display:inline-block;border:0;padding:0;margin:1px 6px 1px 0;box-shadow:none;background:none}.rz .rinl .chip b{font-weight:600}.rz .rinl .chip.bad b{color:var(--down);font-weight:800}.rz .rinl .chip i.hz,.rz .rinl .chip i.hz.ob{margin-left:2px;padding:0 3px;font-size:13px;background:#d03b3b;color:#fff}.rz .rinl .chip.pen b,.rz .rinl .chip.pen span{color:var(--down)}
 .rz .rinl .rt tr.blowrow td{background:none}
 .rz .rinl .rt .m.mk.dbl{outline:0;border-color:var(--down);box-shadow:inset 0 0 0 1.5px var(--surface),inset 0 0 0 2.5px var(--down)}.rz .rinl .rt .m.mk.blow{outline:0;background:#d03b3b;border-color:#d03b3b}.rz .rinl .rt .m.mk.eagle{outline:0;box-shadow:inset 0 0 0 1.5px var(--surface),inset 0 0 0 2.5px var(--up)}
+.trlead{font-size:18px;font-weight:700;line-height:1.4;color:var(--ink);margin:-4px 0 2px}

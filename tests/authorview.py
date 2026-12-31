@@ -50,8 +50,8 @@ async def main():
                 await pg.goto(URL + pgname); await pg.wait_for_timeout(1200)
                 got = norm(await pg.evaluate("()=>REPORT.sections")); want = norm(rep(os.path.join(REF, pgname))["sections"])
                 if pgname == "data.html":   # 統計頁減法（使用者 2026-12-19）：只留三張，舊網站多的差點、推桿不比
-                    check("② data.html 只有球桿距離、總桿、洞型三張", [g.get("id") for g in got] == ["club-distance", "score-trend", "score-par"], [g.get("id") for g in got])
-                    want = [w for w in want if w.get("id") in ("club-distance", "score-trend", "score-par")]
+                    check("② data.html 只有球桿距離、總桿、參考差點、洞型四張", [g.get("id") for g in got] == ["club-distance", "score-trend", "hcp-trend", "score-par"], [g.get("id") for g in got])
+                    want = [w for w in want if w.get("id") in ("club-distance", "score-trend", "hcp-trend", "score-par")]
                 diff = [w.get("id") for g, w in zip(got, want) if g != w]
                 check(f"② {pgname}：{len(got)} 張和改版前的網站一樣", len(got) == len(want) and not diff, (len(got), len(want), diff[:5]))
                 if pgname == "data.html": await pg.screenshot(path=O + "2av_data.png")

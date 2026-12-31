@@ -6,8 +6,8 @@
 (() => {
   if (typeof REPORT === "undefined" || typeof LOCAL === "undefined") return;
   const MIN_CLUB = 10, MIN_ROUNDS = 3, MIN_E = 10;
-  const PAGES = { "index.html": ["rounds"], "data.html": ["club-distance", "score-trend", "score-par"], "courses.html": ["courses"] };
-  const TITLES = { rounds: "場次", "club-distance": "各球桿擊球距離（碼）", "score-trend": "總桿的變化", "score-par": "各洞型每洞平均超出標準桿幾桿", courses: "球場收集" };
+  const PAGES = { "index.html": ["rounds"], "data.html": ["club-distance", "score-trend", "hcp-trend", "score-par"], "courses.html": ["courses"] };
+  const TITLES = { rounds: "場次", "club-distance": "各球桿擊球距離（碼）", "score-trend": "總桿的變化", "hcp-trend": "參考差點的變化", "score-par": "各洞型每洞平均超出標準桿幾桿", courses: "球場收集" };
 
   /* ---- 桿弟頁：依紀錄的模型換成這台裝置算的 ---- */
   /* 這台裝置的紀錄（看作者的資料時是作者的）算出的每支桿：桿弟的「依紀錄」和「我的球袋」頁的「紀錄 N 碼」共用。記到三支桿各 10 桿以上、3 場以上才算有；沒有回 null */

@@ -100,6 +100,24 @@ def section_score_trend(con):
            "kind": "trend", "data": data, "table": table, "opts": {"unit": " 桿", "step": 5, "plain": True}}
     return add_trend(sec, " 桿")
 
+HCP_TABLE = {3: (1, 2), 4: (1, 1), 5: (1, 0), 6: (2, 1), 7: (2, 0), 8: (2, 0), 9: (3, 0), 10: (3, 0), 11: (3, 0), 12: (4, 0), 13: (4, 0), 14: (4, 0),
+             15: (5, 0), 16: (5, 0), 17: (6, 0), 18: (6, 0), 19: (7, 0), 20: (8, 0)}      # 世界差點系統規則 5.2a：有幾場 → 取最好的幾場、再減多少
+
+def handicap_index(diffs):
+    """參考差點：照順序的每一場差點微分 → 最近 20 場最好的 8 場平均（不到 20 場照對照表，不到 3 場沒有）。不做上限、特別好成績的調整。"""
+    v = diffs[-20:]
+    if len(v) < 3: return None
+    k, minus = HCP_TABLE[len(v)]
+    return round(statistics.mean(sorted(v)[:k]) - minus, 1)
+
+def section_hcp_trend(con):
+    rows = con.execute("SELECT date, course, strokes, differential FROM rounds WHERE category = 'full_18' AND differential IS NOT NULL ORDER BY date").fetchall()
+    data = [{"date": d, "course": c, "v": v, "measured": True, "extra": f"{st} 桿", "avg": handicap_index([r[3] for r in rows[:i + 1]])} for i, (d, c, st, v) in enumerate(rows)]
+    table = {"head": ["日期", "球場", "總桿", "這一場", "參考差點"], "rows": [[r[0], r[1], r[2], r[3], d["avg"] or ""] for r, d in zip(rows, data)]}
+    sec = {"id": "hcp-trend", "title": "參考差點的變化", "note": "只列知道球場難度的完整 18 洞。每一場的數字＝（總桿 − 球場難度）× 113 ÷ 坡度，每洞最多算到標準桿 +4：球場越難，同樣的總桿數字越小。折線是參考差點，照世界差點系統：最近 20 場裡最好的 8 場平均，不到 20 場照官方對照表。這是自己算的，不是協會發的正式差點。",
+           "kind": "trend", "data": data, "table": table, "opts": {"unit": "", "step": 5, "plain": True, "line": "參考差點", "lead": f"現在 {data[-1]['avg']}，越小越好（{len(data)} 場）"}}
+    return add_trend(sec, "")
+
 def section_score_pair(con):
     recent = {r[0] for r in con.execute("SELECT round_id FROM rounds ORDER BY date DESC LIMIT ?", (RECENT_N,))}
     rows = con.execute("""SELECT h.round_id, MIN(h.par, 5), h.over_par FROM holes h JOIN rounds r USING(round_id) WHERE r.category != 'short_course'""").fetchall()
