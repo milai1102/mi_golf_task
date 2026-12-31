@@ -60,7 +60,7 @@ async def main():
             ex = await pg.evaluate("()=>{const c=document.querySelector('.rcard.on'),x=document.querySelector('.rinl');return !!x&&c.nextElementSibling===x&&!!c.querySelector('.rz-wp .m')&&!!c.querySelector('.rseg')&&x.querySelectorAll('.rcard').length===0}")
             check("原地變成大卡片：卡片裡有計分卡和切換列、內容緊接在卡片後面；網址 #r=；列表還在", ex and "#r=" in pg.url and await pg.locator(".rlist").is_visible() and await pg.locator(".rcard").count() > 3)
             rd = await pg.evaluate("()=>[...document.querySelectorAll('.rseg button,.rgo')].map(b=>{const q=b.getBoundingClientRect();return [Math.round(q.height),parseFloat(getComputedStyle(b).borderRadius),Math.round(q.right)]})")
-            check("切換列：高 46、都在畫面內（不截斷）", len(rd) == 4 and all(h == 46 and rg <= W for h, rr, rg in rd), rd)
+            check("切換列：高 48、都在畫面內（不截斷）", len(rd) == 4 and all(h == 48 and rg <= W for h, rr, rg in rd), rd)
             await pg.locator(".rseg button:has-text('明細')").click(); await pg.wait_for_timeout(300)
             check("切到明細：網址帶頁籤、重新整理還在", "%7C%E6%98%8E%E7%B4%B0" in pg.url); await pg.reload(); await pg.wait_for_timeout(1500)
             check("重新整理停在這一場的明細", await pg.evaluate("()=>document.querySelector('.rseg .on')?.textContent") == "明細" and await pg.locator(".rinl").count() == 1)
