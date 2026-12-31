@@ -185,3 +185,5 @@ html body .cad-foot>.cad-pst{height:70px;grid-template-columns:1fr 1fr 70px}html
 .cad-map .hud.br button.cmis,.cad-plan .hud.br button.cmis{display:block;width:100%;min-height:32px;margin:3px 0;padding:0 4px;border:0;border-radius:var(--r-in);background:#ffd23f;color:#111;font:inherit;font-size:17px;font-weight:800;text-align:center;cursor:pointer}
 /* 記錄成績的數字：一排六個（360 寬），推桿一排、第一推幾步不用捲就看得到兩排（使用者 2026-12-27） */
 .cad-sheet .nums{display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));gap:6px}.cad-sheet .nums button{width:auto}.cad-sheet .nums.need{margin:0 -6px 4px}
+/* 正在跑的那一桿：碼數是黃的（和地圖上跟著人走的一樣）、慢慢閃＝還沒定；按下一次「＋」就停住變綠。寬度先留三個數字，框才不會動 */
+.cad-map .hud.br .r.run .ry{min-width:3ch;color:#ffd23f;animation:ryp 2s ease-in-out infinite}@keyframes ryp{50%{opacity:.5}}@media(prefers-reduced-motion:reduce){.cad-map .hud.br .r.run .ry{animation:none}}
