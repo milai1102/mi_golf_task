@@ -13,5 +13,10 @@ const CAMHOLE = (() => {
     /* 忘了切好幾洞：離這一洞很遠，站在別的發球台上（比離下一洞的球道還近：發球台常在前一洞的果嶺旁邊） */ if (me.tee > TEE && me.line > FAR) { let b = null; (o.all || []).forEach(q => { if (q.j === o.j && q.n === o.n) return; const x = at(C, q, lat, lon); if (x && x.tee <= SURE && (!b || x.tee < b.t)) b = { t: x.tee, q }; }); if (b && (!nx || b.t < nx.line)) return { j: b.q.j, n: b.q.n }; }
     /* 已經走到下一洞的球道上 */ if (nx && (o.done ? nx.line < me.line && nx.line <= FAR : me.line > FAR && nx.line <= NEAR)) return nq;
     return null; };
-  return { pick, TEE }; })();
+  /* 影片上寫哪裡（使用者 2026-12-31：別人拿去用可能沒切到正確的洞、人在練習場，寧可少寫）：定位夠準而且站在發球台旁邊＝那一洞；只知道人在這座球場＝只寫球場；其他＝null，不寫。
+     o 和 pick 一樣，另外 sure＝這個定位夠新、夠準（不夠的只拿來看在不在球場）。球場＝離任何一洞的中線 ON 碼內；整座都沒有球洞圖的，離球場中心 1.5 公里內 */
+  const ON = 250, place = (C, lat, lon, o) => { if (o.sure) { const q = pick(C, lat, lon, o) || { j: o.j, n: o.n }, x = at(C, q, lat, lon); /* 今天別洞的發球台比這一洞的還近：分不出來，只寫球場 */ if (x && x.tee <= TEE && !(o.all || []).some(w => { if (w.j === q.j && w.n === q.n) return false; const y = at(C, w, lat, lon); return y && y.tee < x.tee; })) return { hole: { j: q.j, n: q.n } }; }
+    let m = Infinity; C.layouts.forEach((L, j) => L.holes.forEach((H, n) => { const x = at(C, { j, n }, lat, lon); if (x) m = Math.min(m, x.line, x.tee); })); if (m < Infinity) return m <= ON ? { hole: null } : null;
+    return C.ll && Math.hypot((lat - C.ll[0]) * 111200, (lon - C.ll[1]) * 111200 * Math.cos(lat * Math.PI / 180)) <= 1500 ? { hole: null } : null; };
+  return { pick, place, TEE, ON }; })();
 if (typeof module !== "undefined") module.exports = CAMHOLE;
