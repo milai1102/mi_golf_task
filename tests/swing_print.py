@@ -1,10 +1,10 @@
-"""存檔卡片右上角的齒輪：「有軌跡」的影片上印什麼（使用者 2026-12-27）：python3 tests/swing_print.py [dark|light] [寬度]（約 3 分鐘，用 Chrome；影片用網站的範例影片）
+"""存檔卡片右上角的齒輪：「有軌跡」的影片上印什麼（使用者 2026-12-27）：python3 tests/swing_print.py [dark|light] [寬度]（約 3 分鐘，用 Chrome；影片用 tests/fixtures/swing_two.mp4）
 先在專案根目錄開 http.server（SWING_PORT，預設 8765）。[--ref 埠] 另一份網頁（改之前的）當「預設全開和改之前一樣」的對照；截圖在 /tmp/swing_print_*
 每一個開關各關一次，存真的檔，用 ffmpeg 抽一格和全開的比：關掉的那一塊變了、其他塊沒變；只有揮桿、原始檔案的檔不受影響；重新載入設定還在、壞掉當全開。"""
 import asyncio, hashlib, json, os, re, subprocess, sys
 import numpy as np
 from playwright.async_api import async_playwright
-A = sys.argv[1:]; TH = "dark" if "dark" in A else "light"; REF = A[A.index("--ref") + 1] if "--ref" in A else ""; W = next((int(a) for a in A if re.fullmatch(r"[23]\d\d", a)), 393); O = f"/tmp/swing_print_{TH}{W}_"; HERE = os.path.dirname(os.path.abspath(__file__)); fails = []; PORT = os.environ.get("SWING_PORT", "8765"); DEMO = os.path.join(HERE, "..", "reports", "demo", "swing_demo.mp4")
+A = sys.argv[1:]; TH = "dark" if "dark" in A else "light"; REF = A[A.index("--ref") + 1] if "--ref" in A else ""; W = next((int(a) for a in A if re.fullmatch(r"[23]\d\d", a)), 393); O = f"/tmp/swing_print_{TH}{W}_"; HERE = os.path.dirname(os.path.abspath(__file__)); fails = []; PORT = os.environ.get("SWING_PORT", "8765"); DEMO = os.path.join(HERE, "fixtures", "swing_two.mp4")
 def check(n, c, x=""):
     print(("  OK  " if c else "  XX  ") + n + ("" if c else f"  → {x}"), flush=True)
     if not c: fails.append(n)

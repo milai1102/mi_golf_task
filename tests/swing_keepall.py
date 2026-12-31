@@ -6,7 +6,7 @@
 import asyncio, json, os, re, subprocess, sys
 from playwright.async_api import async_playwright
 A = sys.argv[1:]; TH = "dark" if "dark" in A else "light"; W = next((int(a) for a in A if re.fullmatch(r"\d{3}", a)), 393); ONLY = next((a.split("=")[1] for a in A if a.startswith("only=")), "1234567"); O = f"/tmp/swing_keepall_{TH}{W}_"; HERE = os.path.dirname(os.path.abspath(__file__)); fails = []
-URL = "http://127.0.0.1:%s/reports/swing.html" % os.environ.get("SWING_PORT", "8765"); DEMO = os.path.join(HERE, "..", "reports", "demo", "swing_demo.mp4"); NOB = O + "nobody.mp4"; WEBM = O + "x.webm"
+URL = "http://127.0.0.1:%s/reports/swing.html" % os.environ.get("SWING_PORT", "8765"); DEMO = os.path.join(HERE, "fixtures", "swing_two.mp4"); NOB = O + "nobody.mp4"; WEBM = O + "x.webm"
 def check(n, c, x=""):
     print(("  OK  " if c else "  XX  ") + n + ("" if c else f"  → {x}"), flush=True)
     if not c: fails.append(n)

@@ -133,6 +133,7 @@ python3 tests/tabs.py light 393                            # 跑單一個測試
 
 - 找揮桿：`node tests/firstswing_node.js`（先揮兩下再打、暫停過的一段一段找、擊球聲）、`node tests/hitchk_node.js`（有沒有打到球）。真的影片整組跑照 `docs/guide/swing_testset.md`。
 - 錄影前找球：`node tests/stand_ball.js`（和離線版逐張比，要先跑 `scripts/ball_model/stand_ball_dump.py`）。
+- 軌跡還在算就換桿、回看上面和左下角的版面：`SWING_PORT=埠 python3 tests/swing_tjswitch.py`（約 1 分鐘）
 - 軌跡整組：`node tests/traj_node.js 資料夾… [--auto]`（對 `scripts/traj/dump_bin.py` 倒出來的畫格）、`swing_traj.py 影片.mp4 [截圖資料夾] [--max N] [--cpu N] [--json 檔]`（瀏覽器裡每一步的時間）、`swing_trajrec.py 影片.y4m 秒數 桿數 [--in]`（停止後先算好）。**改了算法、加上或拿掉任何一步都要整組比過。**
 - 軌跡的合成測試，改到哪一塊跑哪一個：
 
