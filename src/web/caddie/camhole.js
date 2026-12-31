@@ -15,7 +15,7 @@ const CAMHOLE = (() => {
     return null; };
   /* 影片上寫哪裡（使用者 2026-12-31：別人拿去用可能沒切到正確的洞、人在練習場，寧可少寫）：定位夠準而且站在發球台旁邊＝那一洞；只知道人在這座球場＝只寫球場；其他＝null，不寫。
      o 和 pick 一樣，另外 sure＝這個定位夠新、夠準（不夠的只拿來看在不在球場）。球場＝離任何一洞的中線 ON 碼內；整座都沒有球洞圖的，離球場中心 1.5 公里內 */
-  const ON = 250, place = (C, lat, lon, o) => { if (o.sure) { const q = pick(C, lat, lon, o) || { j: o.j, n: o.n }, x = at(C, q, lat, lon); /* 今天別洞的發球台比這一洞的還近：分不出來，只寫球場 */ if (x && x.tee <= TEE && !(o.all || []).some(w => { if (w.j === q.j && w.n === q.n) return false; const y = at(C, w, lat, lon); return y && y.tee < x.tee; })) return { hole: { j: q.j, n: q.n } }; }
+  const ON = 250, place = (C, lat, lon, o) => { if (o.sure) { const q = pick(C, lat, lon, o) || { j: o.j, n: o.n }, x = at(C, q, lat, lon); /* 今天別洞的發球台比這一洞的還近、或 30 碼內就是別洞的旗桿（在果嶺邊切球，旁邊剛好是下一洞的發球台，礁溪第 2 洞）：分不出來，只寫球場 */ if (x && x.tee <= TEE && !(o.all || []).some(w => { if (w.j === q.j && w.n === q.n) return false; const y = at(C, w, lat, lon); return y && (y.tee < x.tee || y.pin <= 30); })) return { hole: { j: q.j, n: q.n } }; }
     let m = Infinity; C.layouts.forEach((L, j) => L.holes.forEach((H, n) => { const x = at(C, { j, n }, lat, lon); if (x) m = Math.min(m, x.line, x.tee); })); if (m < Infinity) return m <= ON ? { hole: null } : null;
     return C.ll && Math.hypot((lat - C.ll[0]) * 111200, (lon - C.ll[1]) * 111200 * Math.cos(lat * Math.PI / 180)) <= 1500 ? { hole: null } : null; };
   return { pick, place, TEE, ON }; })();
