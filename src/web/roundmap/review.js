@@ -39,6 +39,6 @@ const RVW = (() => {
         const det = h("div", "rvhs", row); det.hidden = true; g.holes.forEach(x => { const a = h("a", "rvc", det, String(x.hole)); a.setAttribute("aria-label", `第 ${x.hole} 洞`); a.href = hrefOf(r, D, x.i); });
         hd.addEventListener("click", () => { det.hidden = !det.hidden; hd.setAttribute("aria-expanded", String(!det.hidden)); row.classList.toggle("on", !det.hidden); }); }); }
     return box; };
-  Object.assign(api, { draw, counts, usual, fails, groups, hrefOf });
+  Object.assign(api, { draw, counts, usual, fmtU, KINDS, fails, groups, hrefOf });
   return api;
 })();

@@ -26,17 +26,25 @@ const RCARD = (() => {
   const top = (c, short, tag) => { const t = h("div", "rz-top", c); where(t, short); const nm = h("div", "rz-nm", t); h("span", "rname", nm, short); if (tag) h("small", "rarea", nm, tag); return t; };
   /* 兩個九洞的名字：短的（A、OUT、青山）寫在綠色那一塊、和自己的桿數放在一起（「青山 49」），下面的計分卡就不再寫；OUT、IN 一律寫「前、後」＝先打的、後打的九洞（從第 10 洞開打時，下面的計分卡每一列寫 IN、OUT，順序一樣）；兩個同名、名字長的（帕瑪 OUT）才寫在計分卡每一列上面（使用者 2026-12-26 晚上：寫在最前面，中文兩個字的怎麼辦） */
   const topNm = (r, N) => { const n = N.map(o => o.name); return r.n === 18 && n.length === 2 && n[0] !== n[1] && !["OUT,IN", "IN,OUT"].includes(n.join()) && n.every(x => /^[A-Z]{1,3}$|^[\u4e00-\u9fff]{1,2}$/.test(x)) ? n : null; };
-  const hero = (r, open) => { const N = nines(r), c = h("div", "rcard rz-hero" + (open ? " on" : "")), t = top(c, r.short, tagOf(r)); h("div", "rz-dt rdate", t, dLong(r.date));
+  /* 大卡最下面一行：推桿合計，和比平常多最多的那一種失誤（多 1 以上，和「回顧」變紅的標準一樣；都沒有就只寫推桿、罰桿） */
+  const keyTxt = (r, all) => { const pt = putts(r), a = pt != null ? [pt + " 推"] : [], c = RVW.counts(r), U = RVW.usual(r, all), pn = pens(r); let m = -1; if (U && U.n >= 5) c.forEach((v, k) => { const d = v - U.u[k]; if (d >= 1 && (m < 0 || d > c[m] - U.u[m])) m = k; }); if (m >= 0) a.push(`${RVW.KINDS[m]} ${c[m]}（平常 ${RVW.fmtU(U.u[m])}）`); else if (pn) a.push(pn + " 罰桿"); return a.join("・"); };
+  const hero = (r, open, all) => { const N = nines(r), c = h("div", "rcard rz-hero" + (open ? " on" : "")), t = top(c, r.short, tagOf(r)); h("div", "rz-dt rdate", t, dLong(r.date));
     const w = h("div", "rz-rw", t); num("rz-big rtt" + (r.strokes > 99 ? " w" : ""), w, r.strokes); const f = h("div", "rz-f9", w);
     if (r.n === 18 && N.length === 2) (topNm(r, N) || ["前", "後"]).forEach((x, i) => { const s = h("span", "", f, x); num("", s, N[i].sum); }); else { h("span", "", f, "打了"); const s = h("span", "", f); num("z", s, r.n); s.append("洞"); }
-    return { el: c, top: t }; };
+    { const k = keyTxt(r, all); if (k) { t.classList.add("k"); h("div", "rz-ky", t, k); } } return { el: c, top: t }; };
   /* 計分卡：一列九格，上面小字標準桿、下面的點是推桿；混區、超過兩個九洞、從第 10 洞開打時，那一列上面寫是哪一區 */
   const score = (c, r) => { const w = h("div", "rz-wp", c), N = nines(r), lab = !topNm(r, N) && N.map(o => o.name).join() !== "OUT,IN" && !(N.length === 1 && N[0].name === "OUT");
     N.forEach(o => { if (lab) h("div", "rz-lb", w, o.name); const sc = h("div", "rz-sc", w), end = Math.max(...o.cells.map((q, k) => q >= 0 ? k : -1));
       o.cells.forEach((q, k) => { if (q >= 0) { const x = r.holes[q]; SCM.cell(sc, x[1], x[6], x[4]); } else { const e = h("div", "c", sc); if (k < end) { h("u", "", e, " "); h("span", "m na", e, "–"); } } }); }); return w; };
-  /* 其他場：和綠色大卡同一家的小卡片（使用者 2026-12-26 晚上在手機上看：只有綠色大卡舒服，其他都不行） */
-  const row = r => { const N = nines(r), c = h("div", "rcard rz-mini"); where(c, r.short); const n = h("div", "rz-ln", c); h("span", "rname", n, r.short); const tg = tagOf(r); if (tg) h("small", "rarea", n, tg);
-    h("span", "rdate rz-md", c, dShort(r.date)); num("rz-pt rtt" + (r.strokes > 99 ? " w" : ""), c, r.strokes); const f = h("span", "rz-mf", c); /* 最下面一行：前、後九洞（和大卡同一種寫法），不是 18 洞的寫打了幾洞（使用者 2026-12-30） */ if (r.n === 18 && N.length === 2) (topNm(r, N) || ["前", "後"]).forEach((x, i) => { const s = h("span", "", f, x); h("b", "", s, N[i].sum); }); else { const s = h("span", "", f, "打了"); h("b", "z", s, r.n); s.append("洞"); } return c; };
+  /* 推桿、罰桿的合計；有一洞沒有推桿就不寫推桿 */
+  const putts = r => r.holes.every(x => x[4] != null) ? r.holes.reduce((a, x) => a + x[4], 0) : null, pens = r => r.holes.reduce((a, x) => a + (x[7] || 0), 0);
+  /* 和平常差幾桿：這場以前最近 10 場完整 18 洞的平均，不到 5 場不比；差 DIFF 桿以上才標（每場本來就上下差 5 桿左右，差 3 桿就標會有一半的場次有顏色，2026-12-31） */
+  const DIFF = 5, diffOf = (r, full) => { if (!isFull(r)) return null; const P = full.filter(x => x.date < r.date).slice(0, 10); if (P.length < 5) return null; const d = r.strokes - P.reduce((a, x) => a + x.strokes, 0) / P.length; return Math.abs(d) >= DIFF ? Math.round(d) : null; };
+  /* 其他場：一場一列的卡片（使用者 2026-12-31）。最左邊日期一欄，接著球場、前後九，右邊總桿靠右對齊、推桿、罰桿 */
+  const row = (r, full) => { const N = nines(r), c = h("div", "rcard rz-mini"), dt = h("span", "rdate rz-md", c), w = h("div", "rz-w", c), a = h("div", "rz-r1", w), b = h("div", "rz-r2", w), n = h("div", "rz-ln", a); h("span", "rname", n, r.short); const tg = tagOf(r); if (tg) h("small", "rarea", n, tg); /* 日期自己一欄、每張卡同一個位置，不接在球場名後面（名字長短不一會左右跳，使用者 2026-12-31） */ if (!thisY(r.date)) h("small", "", dt, r.date.slice(0, 4)); dt.append(+r.date.slice(5, 7) + "/" + +r.date.slice(8, 10));
+    const d = diffOf(r, full || []); if (d) h("em", "rz-df " + (d < 0 ? "g" : "b"), a, (d < 0 ? "−" : "+") + Math.abs(d)).setAttribute("aria-label", `比平常${d < 0 ? "少" : "多"} ${Math.abs(d)} 桿`); num("rz-pt rtt", a, r.strokes);
+    const f = h("span", "rz-mf", b); if (r.n === 18 && N.length === 2) (topNm(r, N) || ["前", "後"]).forEach((x, i) => { const s = h("span", "", f, x); h("b", "", s, N[i].sum); }); else { const s = h("span", "", f, "打了"); h("b", "z", s, r.n); s.append("洞"); }
+    const g = h("span", "rz-mf r", b), pt = putts(r), pn = pens(r); if (pt != null) { const s = h("span", "", g); h("b", "", s, pt); s.append("推"); } if (pn) { const s = h("span", "", g); h("b", "", s, pn); s.append("罰桿"); } return c; };
 
   /* ---- 明細 ---- */
   const mist = hs => { const c = { pen: 0, mis: 0, chip: 0 }; hs.forEach(x => x[3].forEach(y => { if (y[5]) c[y[5]] = (c[y[5]] || 0) + 1; })); const p3 = hs.filter(x => x[4] != null && x[4] >= 3).length, ps = [["罰桿", c.pen], ["打壞", c.mis], ["切不上", c.chip], ["三推", p3]].filter(q => q[1]); return { n: c.pen + c.mis + c.chip + p3, txt: ps.map(q => q[0] + " " + q[1]).join("・") }; };
