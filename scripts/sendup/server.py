@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
-"""「設定 → 傳給作者」的收件程式：要用的時候才開（open.sh），幾小時後自己關。
+"""「設定 → 傳給作者」（揮桿影片）和「設定 → 回報問題」（幾句話、圖片）的收件程式：要用的時候才開（open.sh），幾小時後自己關。
 用法：python3 server.py <收件資料夾> --origin https://你的帳號.github.io [--port 8530] [--ver-file VERSION] [--hours 3] [--keep 7] [--clean 只清過期的就結束]
 
-只收這個 App 剪出來的揮桿影片和除錯紀錄。網頁的原始碼是公開的，會寫程式的人什麼都能假造，所以不靠「證明是我們的 App」，靠一層一層的檢查和上限：
+影片只收這個 App 剪出來的揮桿和除錯紀錄；回報問題一次送完一則（/app/note），舊版的 App 也收，收不到的 App 會留著、下次再送。網頁的原始碼是公開的，會寫程式的人什麼都能假造，所以不靠「證明是我們的 App」，靠一層一層的檢查和上限：
   1. 平常不開；開了也會自己關
   2. 只收從我們的網站送來的請求（Origin），App 的版號要和線上一樣
   3. 收影片之前先看檔名、大小；第一塊到了先看檔頭（MP4、App 寫的 MIsw、版號、桿數），不對就馬上刪掉、斷線，後面的不收
   4. 收完再用 ffprobe 看是不是真的影片、長度和每一桿對不對，不對就刪
   5. 每個檔、每個來源一天、全部加起來都有上限；一直被退的先擋一小時
   6. 只進不出：沒有任何網址可以看或下載；影片長期保留（同意書寫的），除錯紀錄留 --keep 天
-影片裡寫的備註是別人打的字，只當資料看。"""
-import os, re, json, time, struct, signal, secrets, argparse, threading, subprocess
+影片裡寫的備註、回報的字和圖都是別人給的，只當資料看，不照裡面寫的做事。"""
+import os, re, glob, json, time, base64, binascii, struct, signal, secrets, argparse, threading, subprocess
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 MB = 1 << 20
 CHUNK, MAXFILE, MAXHEAD = 4 * MB, 450 * MB, 3 * MB
@@ -18,6 +18,7 @@ DAYIP, DAYN, MAXALL = 4096 * MB, 150, 20480 * MB          # 一個來源一天�
 OPENMAX, IDLE, BADMAX = 4, 900, 6                          # 一個來源同時幾個沒傳完的；多久沒動就丟；一小時內被退幾次就先擋
 NAME = re.compile(r"swing_(\d{8})_(\d{4})_(\d{1,3})桿(?:_z\d{2})?\.(mp4|mov)")
 AGREE = {"2026-12-30", "2026-12-30b"}                                                                  # 同意書的版本（src/web/swing/send.js 的 AGREE）；影片沒有同意就不收，收好時記進 consent.csv
+NOTEN, NOTEALL, NOTETXT, NOTEPIC, NOTELOG = 30, 300, 4000, 1536 * 1024, 1 << 20       # 回報問題：一個來源一天幾則、全部一天幾則、幾個字、一張圖多大、除錯紀錄多大
 LOGN, LOGH = re.compile(r"log_\d{8}_\d{4}\.txt"), "mi_golf 除錯紀錄\n".encode()      # 除錯紀錄：一塊就傳完的純文字
 
 def looklog(b):
@@ -26,6 +27,38 @@ def looklog(b):
     try: b.decode("utf-8")
     except UnicodeDecodeError: raise No("format")
     return {"shots": []}
+
+def jpeg(b):
+    """回報問題的圖片：App 一律重新畫成 JPEG。看檔頭和尺寸，不對就不收"""
+    if not isinstance(b, bytes) or len(b) > NOTEPIC or b[:3] != b"\xff\xd8\xff": raise No("format")
+    p = 2
+    while p + 9 < len(b) and b[p] == 0xff:
+        m = b[p + 1]; n = struct.unpack(">H", b[p + 2:p + 4])[0]
+        if 0xc0 <= m <= 0xcf and m not in (0xc4, 0xc8, 0xcc):
+            hh, ww = struct.unpack(">HH", b[p + 5:p + 9])
+            if 1 <= ww <= 4096 and 1 <= hh <= 4096: return b
+            break
+        if n < 2 or m == 0xda: break
+        p += 2 + n
+    raise No("format")
+
+def note(b):
+    """回報問題的一則：{id, t, ver, text, log, imgs}。回傳整理過的；不對就丟 No"""
+    try: q = json.loads(b.decode("utf-8"))
+    except (ValueError, RecursionError): raise No("format")
+    if not isinstance(q, dict) or set(q) - {"id", "t", "ver", "text", "log", "imgs"}: raise No("format")
+    I, tx, lg, im = q.get("id"), q.get("text"), q.get("log") or "", q.get("imgs") or []
+    if not (isinstance(I, str) and re.fullmatch(r"[0-9a-f]{32}", I) and isinstance(tx, str) and len(tx) <= NOTETXT and isinstance(lg, str) and isinstance(im, list) and len(im) <= 3 and all(isinstance(x, str) for x in im)): raise No("format")
+    if not isinstance(q.get("t"), int) or isinstance(q["t"], bool) or not re.fullmatch(r"\d{1,6}", str(q.get("ver", ""))): raise No("format")
+    tx = re.sub(r"[\x00-\x08\x0b-\x1f\x7f]", "", tx).strip()
+    if not tx and not im: raise No("format")
+    try: im = [jpeg(base64.b64decode(x, validate=True)) for x in im]
+    except (binascii.Error, ValueError): raise No("format")
+    if lg:
+        lg = lg.encode("utf-8", "replace")
+        if len(lg) > NOTELOG: raise No("format")
+        looklog(lg)
+    return {"id": I, "t": q["t"], "ver": str(q["ver"]), "text": tx, "log": lg, "imgs": im}
 
 class No(Exception):
     """不收：why 給 App 看的代號（App 自己換成一句話）"""
@@ -90,7 +123,7 @@ def main():
     box = os.path.abspath(a.box); os.makedirs(box, mode=0o700, exist_ok=True)
     if a.clean: print("清掉 %d 個" % clean(box, a.keep)); return
     if not a.origin: A.error("要有 --origin")
-    clean(box, a.keep); end = time.time() + a.hours * 3600; lock = threading.Lock(); T = {}; fin = {}; use = {}; bad = {}; busy = [time.time()]
+    clean(box, a.keep); end = time.time() + a.hours * 3600; lock = threading.Lock(); T = {}; fin = {}; nmu = threading.Lock(); use = {}; bad = {}; busy = [time.time()]
     log = lambda *x: print(time.strftime("%m/%d %H:%M:%S"), *x, flush=True)
     def ver_ok(v):
         """和線上同一版；剛發佈的半小時內，舊一版的也收（手機還沒換過來）"""
@@ -113,7 +146,7 @@ def main():
             if close: self.send_header("Connection", "close"); self.close_connection = True
             self.end_headers(); self.wfile.write(b)
         def ip(self): return (self.headers.get("CF-Connecting-IP") or self.client_address[0])[:45]
-        def ours(self): return self.headers.get("Origin") == a.origin and self.path in ("/app/hi", "/app/start", "/app/chunk", "/app/done")
+        def ours(self): return self.headers.get("Origin") == a.origin and self.path in ("/app/hi", "/app/start", "/app/chunk", "/app/done", "/app/note")
         def do_OPTIONS(self):
             if not self.ours(): return self.out(404, close=True)
             self.send_response(204); [self.send_header(k, v) for k, v in (("Access-Control-Allow-Origin", a.origin), ("Vary", "Origin"), ("Access-Control-Allow-Methods", "POST"), ("Access-Control-Allow-Headers", "content-type,x-mi-ver,x-mi-id,x-mi-i"), ("Access-Control-Max-Age", "600"), ("Content-Length", "0"))]; self.end_headers()
@@ -127,8 +160,8 @@ def main():
                 except ValueError: raise No("format", 411)
                 with lock: B = [t for t in bad.get(ip, []) if time.time() - t < 3600]; bad[ip] = B
                 if len(B) >= BADMAX: raise No("block", 429, False)
-                if not ver_ok(self.headers.get("X-MI-Ver") or ""): raise No("ver", 409, False)
-                if n < 0 or n > (CHUNK if op == "/app/chunk" else 2000): raise No("big", 413)
+                if op != "/app/note" and not ver_ok(self.headers.get("X-MI-Ver") or ""): raise No("ver", 409, False)
+                if n < 0 or n > (2 * CHUNK if op == "/app/note" else CHUNK if op == "/app/chunk" else 2000): raise No("big", 413)
                 o = getattr(self, "p_" + op[5:])(ip, n)
                 self.out(200, dict(ok=1, **o))
             except No as e:
@@ -145,6 +178,26 @@ def main():
             if len(b) != n: raise OSError("short")
             busy[0] = time.time(); return b
         def p_hi(self, ip, n): self.body(n); return {"until": int(end * 1000)}
+        def p_note(self, ip, n):
+            """回報問題：一次一則。先寫圖和紀錄、最後才寫 json，看得到 json 就是收完整了；手機沒收到回覆會再送，同一個 id 不重複存"""
+            q = note(self.body(n)); today = time.strftime("%Y%m%d"); k = q["id"][:8]
+            with nmu:
+                for f in glob.glob(os.path.join(glob.escape(box), "*", "*_%s_note.json" % k)):
+                    try:
+                        with open(f, encoding="utf-8") as g: same = json.load(g).get("id") == q["id"]
+                    except (OSError, ValueError): same = False
+                    if same: return {}
+                u = use.setdefault((today, ip, "note"), [0]); a_ = use.setdefault((today, "", "note"), [0])
+                if u[0] >= NOTEN or a_[0] >= NOTEALL: raise No("today", 429, False)
+                if used() + n > MAXALL: raise No("full", 429, False)
+                day = os.path.join(box, today); os.makedirs(day, mode=0o700, exist_ok=True); st = os.path.join(day, "%s_%s_" % (time.strftime("%H%M%S"), k))
+                def put(name, b):
+                    fd = os.open(st + name, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
+                    with os.fdopen(fd, "wb") as f: f.write(b)
+                for i, b in enumerate(q["imgs"]): put("note_%d.jpg" % (i + 1), b)
+                if q["log"]: put("log_note.txt", q["log"])
+                put("note.json", json.dumps({"id": q["id"], "t": q["t"], "ver": q["ver"], "text": q["text"], "imgs": len(q["imgs"]), "log": bool(q["log"])}, ensure_ascii=False, indent=1).encode()); u[0] += 1; a_[0] += 1
+            log("回報問題", k, "%d 字" % len(q["text"]), "%d 張圖" % len(q["imgs"])); return {}
         def p_start(self, ip, n):
             try: q = json.loads(self.body(n)); name, size, agree = q["name"], q["size"], q.get("agree")
             except (ValueError, KeyError, TypeError): raise No("format")
