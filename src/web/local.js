@@ -170,6 +170,14 @@ const LOCAL = (() => {
     const sec = { id: "score-trend", title: "總桿的變化", note: "只列完整打完 18 洞的場次，不含中油短球場與未打完的場次。折線是最近 5 場的移動平均。", kind: "trend", data, table: { head: ["日期", "球場", "總桿", "超出標準桿", "近 5 場平均"], rows: data.map(d => [d.date, d.course, d.v, d.extra, d.avg || ""]) }, opts: { unit: " 桿", step: 5, plain: true } };
     return addTrend(sec, " 桿"); };
 
+  /* ---- stats.section_hcp_trend：參考差點（世界差點系統規則 5.2a：有幾場 → 取最好的幾場、再減多少） ---- */
+  const HCPT = { 3: [1, 2], 4: [1, 1], 5: [1, 0], 6: [2, 1], 7: [2, 0], 8: [2, 0], 9: [3, 0], 10: [3, 0], 11: [3, 0], 12: [4, 0], 13: [4, 0], 14: [4, 0], 15: [5, 0], 16: [5, 0], 17: [6, 0], 18: [6, 0], 19: [7, 0], 20: [8, 0] };
+  const hcpIndex = ds => { const v = ds.slice(-20); if (v.length < 3) return null; const [k, m] = HCPT[v.length]; return pround(mean(v.slice().sort((a, b) => a - b).slice(0, k)) - m, 1); };
+  const hcpRows = D => byDate(D.R.filter(r => r.category === "full_18" && r.differential != null));
+  const section_hcp_trend = D => { const rows = hcpRows(D), data = rows.map((r, i) => ({ date: r.date, course: r.course, v: r.differential, measured: true, extra: r.strokes + " 桿", avg: hcpIndex(rows.slice(0, i + 1).map(x => x.differential)) }));
+    const sec = { id: "hcp-trend", title: "參考差點的變化", note: "只列知道球場難度的完整 18 洞。每一場的數字＝（總桿 − 球場難度）× 113 ÷ 坡度，每洞最多算到標準桿 +4：球場越難，同樣的總桿數字越小。折線是參考差點，照世界差點系統：最近 20 場裡最好的 8 場平均，不到 20 場照官方對照表。這是自己算的，不是協會發的正式差點。", kind: "trend", data, table: { head: ["日期", "球場", "總桿", "這一場", "參考差點"], rows: rows.map((r, i) => [r.date, r.course, r.strokes, r.differential, data[i].avg || ""]) }, opts: { unit: "", step: 5, plain: true, line: "參考差點", lead: `現在 ${fx(data[data.length - 1].avg, 1)}，越小越好（${data.length} 場）` } };
+    return addTrend(sec, ""); };
+
   /* ---- stats.section_score_pair ---- */
   const TGT = () => (typeof REPORT !== "undefined" && REPORT.targets) || {};   /* 個人目標：data/config.json 的 targets，預設沒有（2026-12-18：網站上不放作者個人的目標） */
   const holesNS = D => D.H.filter(h => D.rid(h.round_id).category !== "short_course");
@@ -189,6 +197,7 @@ const LOCAL = (() => {
     rounds: { f: section_roundlist, need: D => Math.max(0, 1 - D.R.length) },
     "club-distance": { f: section_club_distance, need: D => Math.max(0, 3 - nRounds(D)) },
     "score-trend": { f: section_score_trend, need: D => Math.max(0, 3 - nRounds(D, r => r.category === "full_18")) },
+    "hcp-trend": { f: section_hcp_trend, need: D => Math.max(0, 5 - hcpRows(D).length) },   /* 不到 5 場上下跳太大，不畫 */
     "score-par": { f: section_score_pair, need: D => Math.max(0, (cfg().RECENT + 1) - nRounds(D)) } };
   const reg = (id, f, need) => { SECTIONS[id] = { f, need }; };
   return { TYPES, typeOf, db, reset, makeDb, hist, histOwn, avOn, fromFile, mergeHist, allRounds, areaOf, COLS, HK, SECTIONS, reg, cfg, byDate, nRounds, badShot, badCaddie,

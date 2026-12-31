@@ -1,7 +1,7 @@
 DRAW.trend = (sec, host) => {
   const d = sec.data, o = Object.assign({ unit: " 推", step: 5, line: "近 5 場平均", dot: "每一場" }, sec.opts), tr = o.trend, n = d.length;
   const W = Math.max(host.clientWidth, 320), H = 370, m = { l: 46, r: 58, t: 34, b: 40 };
-  const read = h("div", "read", host); read.textContent = " ";
+  if (o.lead) h("div", "trlead", host, o.lead); const read = h("div", "read", host); read.textContent = " ";
   const vals = d.map(p => p.v).concat(tr ? tr.band.flat() : []);
   const lo = Math.floor(Math.min(...vals) / o.step) * o.step, hi = Math.ceil(Math.max(...vals) / o.step) * o.step;
   const x = i => m.l + (W - m.l - m.r) * i / (n - 1), y = v => m.t + (H - m.t - m.b) * (1 - (v - lo) / (hi - lo));
