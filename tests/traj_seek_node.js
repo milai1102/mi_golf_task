@@ -1,7 +1,7 @@
 /* 先猜整條線、再看每一格（TJ.seek，src/web/swing/traj_seek.js）的合成測試，不用影片、約 10 秒：node tests/traj_seek_node.js
    1. 很淡的球（只比背景暗五階、每一格自己都不明顯）、前面被頭擋住、中間漏掉幾格：找得到，線離球 2 像素以內，飛行距離差一成以內
    2. 同樣的畫面沒有球、只有會閃的樹枝和走動的人：找不到 */
-const fs = require("fs"), path = require("path"); global.SWING = {}; ["traj.js", "traj_phys.js", "traj_near.js", "traj_launch.js", "traj_seek.js", "traj_wide.js"].forEach(f => eval(fs.readFileSync(path.join(__dirname, "../src/web/swing", f), "utf8")));
+const fs = require("fs"), path = require("path"); global.SWING = {}; ["traj.js", "traj_phys.js", "traj_near.js", "traj_launch.js", "traj_seek.js", "traj_wide.js", "traj_few.js"].forEach(f => eval(fs.readFileSync(path.join(__dirname, "../src/web/swing", f), "utf8")));
 const TJ = SWING.traj, W = 1080, H = 1920, h = 740, D = Math.PI / 180; let bad = 0, sd = 11; const rnd = () => { sd = (sd * 1103515245 + 12345) & 0x7fffffff; return sd / 0x7fffffff; }, nrm = () => rnd() + rnd() + rnd() - 1.5, ck = (n, c, x) => { console.log(c ? "OK " : "XX ", n, x == null ? "" : x); if (!c) bad++; };
 const ball = [630, 1480], ks = -0.2, prior = { kind: "full", s: [53, 6], th: [14, 4.5], kl: 0.15 }, sky = 1080, ts = Array.from({ length: 64 }, (_, i) => -0.6 + i / 30), geo = { ks: [ks, 0.05], t0: [0.03, 0.01], late: 0.035, c: ball };
 const env0 = { W, H, zoom: 0.7, ball, sky, hzK: 0.02, prior, geo }, C = TJ.cam({ H, W, zoom: 0.7, sky, g: { h }, tee: ball }, 0, ks), fly = TJ.sim(56, 13 * D, -7 * D, 0.15, 2, false, 25 * D), at = t => { const i = Math.round((t - 0.03) / 0.01), z = C.Z0 + fly.Z[i]; return [C.cx + C.f * (C.X0 + fly.X[i]) / z, C.yh - C.f * (fly.Y[i] - C.camH) / z]; };

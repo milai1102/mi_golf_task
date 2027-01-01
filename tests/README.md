@@ -152,6 +152,7 @@ python3 tests/tabs.py light 393                            # 跑單一個測試
 | `traj_seek_node.js` | 先猜整條線再看畫面 |
 | `traj_launch_node.js` | 只看得到出手那幾格 |
 | `traj_wide_node.js` | 打得很偏的球、飛起來的球座、太晚才看到的（飛機） |
+| `traj_few_node.js` | 架在球座上、只露出兩三格就飛到身體後面的球；哪一格離開球座；隔壁的球不接；`hid` 的左右（約 2 分鐘） |
 | `traj_wedge_node.js` | 短切被當成鐵桿 |
 | `traj_long_node.js` | 打很遠的一號木 |
 | `traj_low_node.js` | 打頂、貼著地飛的 |
