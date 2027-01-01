@@ -28,9 +28,9 @@ def brushed(a,s=1.0):
 def neck(dark):
     m=M("neck"); cx=79*N; hw=6.4*N; u=np.clip((xx-cx)/hw,-1,1); h=hw*np.sqrt(np.maximum(0,1-u**2)); return m,h
 def finish(name,rgb,a):
-    if name!="putter": a=a*(1-ss(83*N,91.5*N,yy))                        # 桿身往下淡掉，不要像被切斷
+    if name!="putter": a=a*(1-ss(81*N,90*N,yy))                        # 桿身往下淡掉，不要像被切斷
     rgb=np.clip(rgb,0,None); rgb=rgb*(1+.16*rgb)/(1+.42*rgb)*1.02; rgb=np.clip(rgb,0,1)**(1/2.2); rgb=np.clip(rgb+.20*(rgb-.60)*(1-np.abs(2*rgb-1))*1.6+.015,0,1)
-    S=lambda dy,dx: np.pad(a,((dy,0),(dx,0)))[:H,:W]; sh=G(S(int(3.2*N),int(.6*N)),2.4*N)*.32; sh2=G(S(int(.9*N),0),.8*N)*.24; s=np.clip(sh+sh2,0,.6)*(1-a); A=a+s
+    S=lambda dy,dx: np.pad(a,((dy,0),(dx,0)))[:H,:W]; sh=G(S(int(3.2*N),int(.6*N)),2.4*N)*.32; sh2=G(S(int(.9*N),0),.8*N)*.24; s=np.clip(sh+sh2,0,.6)*(1-a)*(1 if name=="putter" else 1-ss(74*N,86*N,yy)); A=a+s
     out=np.where(A>1e-4,rgb*a/np.maximum(A,1e-4),0); im=np.dstack([*out,A]); im=Image.fromarray((np.clip(im,0,1)*255+.5).astype(np.uint8),"RGBA")
     im=im.resize((400,368),Image.LANCZOS); im.save(f"{name}.png"); im.save(f"{name}.webp",quality=88,method=6)
 def rings(rgb,h,m,y0=78,dark="#0c0f11"):                   # 桿頸的套環
@@ -50,11 +50,13 @@ def body(kind):
         g=np.clip(1-edt(1-(I>.5))/4,0,1)*(1-I); rgb*=1-.55*G(g,1)[None]
     if kind=="iron":                                           # 全銀、薄刀背：中間挖淺淺一塊（緞面），下面一條厚的亮面
         I=M("iron_in"); T=M("iron_top"); i=G(I,1.5); br=brushed(.27,1)
-        h=rnd(B,40,42)+rnd(B,220,18)-G(I,4)*26+rnd(I,120,10)+G(T,3)*6+br*.05*i
+        Q=np.exp(-(((xx/N-46)/27)**4+((yy/N-47)/15)**4)); calm=1-.72*G(Q,8)      # 桿名後面的線條、紋路淡掉，邊緣慢慢過渡
+        h=rnd(B,40,42)+rnd(B,220,18)-G(I,4)*26*calm+rnd(I,120,10)*calm+G(T,3)*6*calm+br*.04*i*calm
         rough=mix(.15*one,.40*one,i); f0=mix(steel*.95,col("#dfe4e8")*.98,i[None]); rgb=shade(h,steel*0+.02,f0,one,rough,ao=1.15); rgb*=1+.16*i[None]
     if kind=="wedge":
         S=M("wedge_sole"); T=M("wedge_top"); br=brushed(-.42,1); s=G(S,2)
-        h=rnd(B,52,48)+rnd(B,260,30)+G(T,3)*9+rnd(S,40,30)-G(S,5)*8; mil=np.sin((xx*.42+yy*.91)/N*2*np.pi/1.25)*.16*(1-s)*(1-G(T,2)); h=h+mil+br*.05*s
+        Q=np.exp(-(((xx/N-47)/32)**4+((yy/N-41)/16)**4)); calm=1-.8*G(Q,8)
+        h=rnd(B,52,48)+rnd(B,260,30)+G(T,3)*9*calm+rnd(S,40,30)*(.35+.65*calm)-G(S,5)*8; mil=np.sin((xx*.42+yy*.91)/N*2*np.pi/1.25)*.16*(1-s)*(1-G(T,2))*calm; h=h+mil+br*.05*s
         rough=mix(.27*one,.17*one,s); alb=steel*0+.02; f0=col("#f4f6f7")*1.06*one[None]; rgb=shade(h,alb,f0,one,rough,ao=1.0)
     if kind=="putter":
         I=M("putter_in"); br=brushed(0,1); i=G(I,1.5); pm=M("pneck"); u=np.clip((xx-76.5*N)/(5.5*N),-1,1); nh=5.5*N*np.sqrt(np.maximum(0,1-u**2))
