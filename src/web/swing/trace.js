@@ -1,5 +1,5 @@
 /* 軌跡的畫法（使用者 2026-12-28：像丟一顆火球到天上，飛過一段時間，前面的軌跡慢慢不見）：回看、比較、存出去的影片同一個。只看時間 t，停住、拖滾輪都畫得出那一刻 */
-SWING.traceCfg = { w: 1, taper: 0.55, life: 0.6, lifeMin: 0.8, lifeMax: 3.2, keep: 0.25, head: 0.4, glow: 1.5, glowA: 0.5 };
+SWING.traceCfg = { w: 1, taper: 0.55, life: 0.6, lifeMin: 0.8, lifeCut: 1.8, lifeMax: 3.2, keep: 0.25, head: 0.4, glow: 1.5, glowA: 0.5 };
 SWING.tracePaint = (g, B0, t, x, y, W, H, ref) => {
   if (!B0 || !B0.pts || B0.pts.length < 2) return 0;
   const C = SWING.traceCfg, B = SWING.traj.sway(B0, t), P0 = B.pts, cl = v => Math.max(0, Math.min(1, v)), sm = v => { v = cl(v); return v * v * (3 - 2 * v); }, mix = (a, b, u) => a.map((v, i) => Math.round(v + (b[i] - v) * u));
@@ -7,7 +7,7 @@ SWING.tracePaint = (g, B0, t, x, y, W, H, ref) => {
   if (t < P[0].t) return 0;
   const Q = []; { const ad = q => Q.push({ t: q.t, x: x + q.x * W, y: y + q.y * H }); ad(P[0]); for (let i = 1; i < P.length - 1; i++) { const a = Q[Q.length - 1], c = { t: P[i].t, x: x + P[i].x * W, y: y + P[i].y * H }, m = { t: (P[i].t + P[i + 1].t) / 2, x: x + (P[i].x + P[i + 1].x) / 2 * W, y: y + (P[i].y + P[i + 1].y) / 2 * H }; for (let k = 1; k <= 4; k++) { const u = k / 4, v = 1 - u; Q.push({ t: a.t * v * v + 2 * c.t * u * v + m.t * u * u, x: a.x * v * v + 2 * c.x * u * v + m.x * u * u, y: a.y * v * v + 2 * c.y * u * v + m.y * u * u }); } } ad(P[P.length - 1]); }
   let tot = 0; Q.forEach((q, i) => { if (i) tot += Math.hypot(q.x - Q[i - 1].x, q.y - Q[i - 1].y); q.s = tot; }); tot = tot || 1;
-  const t0 = Q[0].t, tL = Q[Q.length - 1].t, cutE = B.tj && !B.gnd, lw = Math.max(4, (ref || W) / 48), life = Math.max(C.lifeMin, Math.min(C.lifeMax, C.life * (tL - t0)));
+  const t0 = Q[0].t, tL = Q[Q.length - 1].t, cutE = B.tj && !B.gnd, lw = Math.max(4, (ref || W) / 48), life = Math.max(cutE ? C.lifeCut : C.lifeMin, Math.min(C.lifeMax, C.life * (tL - t0)));
   const A = []; for (const q of Q) { if (q.t <= t) A.push(q); else { const a = A[A.length - 1], k = (t - a.t) / ((q.t - a.t) || 1); A.push({ t, x: a.x + (q.x - a.x) * k, y: a.y + (q.y - a.y) * k, s: a.s + (q.s - a.s) * k }); break; } }
   if (A.length < 2) return 0;
   /* 每一點：過了多久 → 多淡、多細、什麼顏色（剛飛過是橘的，涼掉變紅，再慢慢不見） */
