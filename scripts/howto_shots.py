@@ -85,12 +85,10 @@ async def main(base, theme):
             if geo: o.update(permissions=["geolocation"], geolocation={"latitude": geo[0], "longitude": geo[1], "accuracy": 6})
             c = await b.new_context(**o); pg = await c.new_page(); pg.on("pageerror", lambda e: errs.append(str(e))); return pg
         pg = await new()
-        # 我的球袋：點開 7i 那一列（切球用、拉桿）
+        # 我的球袋：木桿、鐵桿兩排
         await pg.goto(base + "bag.html"); await pg.wait_for_timeout(900)
         await pg.locator(".mb-wrap", has_text="7i").first.wait_for()
-        await pg.evaluate("()=>{const r=[...document.querySelectorAll('.mb-wrap *')].find(e=>e.children.length===0&&e.textContent.trim()==='7i');r.click()}"); await pg.wait_for_timeout(600)
-        y = await pg.evaluate("()=>{const r=[...document.querySelectorAll('.mb-wrap *')].find(e=>e.children.length===0&&e.textContent.trim()==='7i');return r.getBoundingClientRect().top+scrollY}")
-        await shot(pg, "clubs" + sfx + ".jpg", y + 84)
+        await shot(pg, "clubs" + sfx + ".jpg", 64)
         # 成績：三場編出來的＋行事曆兩筆（今天、9 天後）
         await pg.goto(base + "index.html"); await pg.evaluate(seed, [days, saved, sched]); await pg.reload(); await pg.wait_for_timeout(1400)
         await pg.locator(".rname").first.click(); await pg.wait_for_timeout(1500)                        # 點開最新那一場 → 回顧

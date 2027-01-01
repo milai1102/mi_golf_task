@@ -239,11 +239,11 @@ async def g18(b):
 async def bag(b):
     """球袋的切球桿幾支都可以，存的資料不動"""
     c = await Q.ctx(b, W, HH, TH, None); er = []; g = await c.new_page(); g.on("pageerror", lambda e: er.append(str(e)[:300])); await g.goto(B + "bag.html"); await g.evaluate("t=>{localStorage.clear();localStorage['mi-theme']=t}", TH); await g.reload(); await g.wait_for_timeout(700)
-    row = lambda n: g.locator(".mb-item", has=g.locator(f".mb-lt b:text-is('{n}')"))
+    row = lambda n: g.locator(".mb-tl", has=g.locator(f"xpath=.//span[@class='mb-nmk'][normalize-space(.)='{n}']"))
     info = lambda: g.evaluate("()=>{const c=MYBAG.read({}).c;return Object.keys(c).filter(n=>c[n][2]&&c[n][3]==='chip')}")
-    print("  預設的切球桿", await info()); await row("P").locator(".mb-row").click(); await row("P").locator(".mb-chip .mb-sw").click(); await g.wait_for_timeout(200); await shot(g, "b_切球桿第三支")
+    print("  預設的切球桿", await info()); await row("P").click(); await g.locator(".mb-ed .mb-chip .mb-sw").click(); await g.wait_for_timeout(200); await shot(g, "b_切球桿第三支")
     n = await info(); check("第三支照樣開得了", n == ["P杆", "A杆", "54度"], n)
-    await g.click(".mb-add"); await g.locator(".mb-pg button", has_text="60°").click(); await g.locator(".mb-ok").click(); await g.wait_for_timeout(200); r = await g.evaluate("()=>MYBAG.read({}).c['60度']"); check("再放 60° 進袋子：切球用本來就開著，四支", r[2] == 1 and r[3] == "chip" and len(await info()) == 4, r); await shot(g, "b_放進第三支")
+    await g.click(".mb-ok"); await g.wait_for_timeout(100); await g.click(".mb-add"); await g.locator(".mb-pg button", has_text="60°").click(); await g.locator(".mb-ok").click(); await g.wait_for_timeout(200); r = await g.evaluate("()=>MYBAG.read({}).c['60度']"); check("再放 60° 進袋子：切球用本來就開著，四支", r[2] == 1 and r[3] == "chip" and len(await info()) == 4, r); await shot(g, "b_放進第三支")
     r = await g.evaluate("()=>{const c={C:[60,0,1,'chip'],A:[90,0,1,'chip'],D:[50,0,0,'chip'],B:[70,0,1,'chip'],H:[160,0,1,'full']};return [MYBAG.chips(c),MYBAG.chips(c,n=>n!=='B'),MYBAG.chips({H:c.H})]}")
     check("切球桿：袋子裡、開著的全部，長的在前；不能用的不算；沒有就沒有", r == [["A", "B", "C"], ["A", "C"], []], r)
     check("沒有 JS 錯誤", not er, er[:3]); await c.close()
