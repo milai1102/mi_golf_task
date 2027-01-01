@@ -3,7 +3,7 @@
    2. 只有球座和雜點：找不到
    4. 5.8 碼、貼不緊的（球座）：不要；貼得很緊的真的打頂：線留著；太短的數字不寫、門檻跟著球桿（TJ.tiny）
    3. 同一條線，第一次看到的時間在擊球 1.7 秒後：整條不要；0.3 秒：照留 */
-const fs = require("fs"), path = require("path"); global.SWING = {}; ["traj.js", "traj_phys.js", "traj_near.js", "traj_launch.js", "traj_seek.js", "traj_wide.js"].forEach(f => eval(fs.readFileSync(path.join(__dirname, "../src/web/swing", f), "utf8")));
+const fs = require("fs"), path = require("path"); global.SWING = {}; ["traj.js", "traj_phys.js", "traj_near.js", "traj_launch.js", "traj_seek.js", "traj_wide.js", "traj_few.js"].forEach(f => eval(fs.readFileSync(path.join(__dirname, "../src/web/swing", f), "utf8")));
 const TJ = SWING.traj, W = 1080, H = 1920, h = 600, D = Math.PI / 180; let bad = 0, sd = 11; const rnd = () => { sd = (sd * 1103515245 + 12345) & 0x7fffffff; return sd / 0x7fffffff; }, ck = (n, c, x) => { console.log(c ? "OK " : "XX ", n, x == null ? "" : x); if (!c) bad++; };
 const ball = [600, 1450], ks = -0.2, prior = { kind: "full", s: [53, 6], th: [14, 4.5], kl: 0.15 }, sky = 1080, ts = Array.from({ length: 64 }, (_, i) => -0.6 + i / 30), geo = { ks: [ks, 0.05], t0: [0.01, 0.01], late: 0.035, c: ball }, C = TJ.cam({ H, W, zoom: 0.7, sky, g: { h }, tee: ball }, 0, ks);
 const still = () => { const m = new Map(ts.map((t, i) => [i, [0, 0, 0]])); m.c = [W / 2, H / 2]; return m; }, blank = ts.map(() => new Uint8Array(W * H).fill(90));
