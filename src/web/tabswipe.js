@@ -1,19 +1,51 @@
-/* 左右滑換頁籤（使用者 2027-01-01，docs/2027-01/2027-01-01_左右滑換頁籤.md）：看得到最下面四顆頁籤的畫面才能滑，往左滑＝右邊那一個，往右滑＝左邊那一個；到頭了就不動。
-   只是替手指按那一顆頁籤（a.click()），換過去和用按的一模一樣。滑夠遠，要去的那一顆先變綠；滑回來就取消，放開才換。
-   不算的：從螢幕兩邊開始（iPhone 的上一頁）、兩指、上下捲、斜的、太慢的、畫面放大著；手指下面是能左右滑的東西（寬的表、地圖）、輸入格、從下面滑上來的面板；有對話框；正在從相簿加入影片（換頁會斷掉）。
-   這裡不能用雙斜線註解 */
+/* 左右滑換頁籤，像 iPhone 桌面（使用者 2027-01-01，docs/2027-01/2027-01-01_左右滑換頁籤.md）：看得到最下面四顆頁籤的畫面才能滑。這一頁跟著手指走，隔壁那一頁同時從旁邊拉出來；放開時過一半、或滑得快就換過去，不然彈回來。到頭了只拉得動一點。
+   四個頁籤是四個獨立的網頁，隔壁那一頁是「樣子」不是真的：每一頁在主畫面時把自己的畫面（HTML、樣式，沒有程式）存在手機裡（TABSNAP，IndexedDB mi-snap），別頁拿來放進不能跑程式的 iframe。放開之後替手指按那一顆頁籤（a.click()），真的那一頁在底下打開，畫面接得起來。還沒打開過的頁沒有樣子，先放圖示和名字。
+   不算的：從螢幕兩邊開始（iPhone 的上一頁）、兩指、上下捲、畫面放大著；手指下面是能左右滑的東西（寬的表、地圖）、輸入格、從下面滑上來的面板；有對話框；正在從相簿加入影片（換頁會斷掉，body.dataset.stay）。
+   頁籤收起來（地圖、相機…）時，監聽和 iframe 全部拿掉。這裡不能用雙斜線註解 */
 (() => {
-  const nv = document.getElementById("ptabs"); if (!MOB || !nv) return;
-  const EDGE = 28, LOCK = 10, SLOW = 900, far = () => Math.max(70, innerWidth * 0.22); let g = null, going = 0;
+  const nv = document.getElementById("ptabs"), D = document.documentElement, B = document.body; if (!MOB || !nv) return;
+  const EDGE = 28, LOCK = 8, ME = (location.pathname.split("/").pop() || "index.html"), P = new Map(); let g = null, going = 0, snaps = null, live = false, dirty = true, last = "", anim = 0;
   const shown = () => nv.offsetHeight > 0 && getComputedStyle(nv).pointerEvents !== "none" && !document.hidden;
-  const open = () => ASK.on() || !!document.querySelector(".cad-sheet:not([hidden]), .sw-lmodal") || !!document.body.dataset.stay;
-  const own = e => { for (; e && e.nodeType === 1 && e !== document.body; e = e.parentElement) { if (e === nv) return false; if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.tagName) || e.isContentEditable || e.classList.contains("cad-map")) return true; const c = getComputedStyle(e); if ((c.position === "fixed" && !e.classList.contains("cad-home")) || c.touchAction === "none" || (/auto|scroll/.test(c.overflowX) && e.scrollWidth > e.clientWidth + 2)) return true; } return false; };
-  const to = dx => { const a = [...nv.querySelectorAll("a[data-t]")], i = a.findIndex(x => x.dataset.t === (REPORT.tab || REPORT.page)); return i < 0 ? null : a[i + (dx < 0 ? 1 : -1)] || null; };
+  const open = () => ASK.on() || !!document.querySelector(".cad-sheet:not([hidden]), .sw-lmodal");
+  const own = e => { for (; e && e.nodeType === 1 && e !== B; e = e.parentElement) { if (e === nv) return false; if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.tagName) || e.isContentEditable || e.classList.contains("cad-map")) return true; const c = getComputedStyle(e); if ((c.position === "fixed" && !e.classList.contains("cad-home")) || c.touchAction === "none" || (/auto|scroll/.test(c.overflowX) && e.scrollWidth > e.clientWidth + 2)) return true; } return false; };
+  const tabs = () => [...nv.querySelectorAll("a[data-t]")], side = d => { const a = tabs(), i = a.findIndex(x => x.dataset.t === (REPORT.tab || REPORT.page)); return i < 0 ? null : a[i + d] || null; }, key = a => a.getAttribute("href").split(/[?#]/)[0];
   const lit = a => { nv.querySelectorAll("a.go").forEach(x => x !== a && x.classList.remove("go")); nv.classList.toggle("going", !!a); if (a) a.classList.add("go"); };
-  const drop = () => { if (g && g.a) lit(null); g = null; };
-  addEventListener("touchstart", e => { if (going || e.touches.length !== 1) return drop(); const t = e.touches[0], z = window.visualViewport ? visualViewport.scale : 1; drop(); if (t.clientX < EDGE || t.clientX > innerWidth - EDGE || z > 1.02 || !shown() || open() || own(e.target)) return; g = { x: t.clientX, y: t.clientY, t: Date.now(), sy: scrollY, h: false, a: null }; }, { passive: true });
-  addEventListener("touchmove", e => { if (!g) return; if (e.touches.length !== 1) return drop(); const t = e.touches[0], dx = t.clientX - g.x, dy = t.clientY - g.y, X = Math.abs(dx), Y = Math.abs(dy); if (!g.h) { if (Math.max(X, Y) < LOCK) return; if (X < Y * 1.7) return drop(); g.h = true; } if (Y > 24 && Y > X * 0.5 || Math.abs(scrollY - g.sy) > 8) return drop(); const a = X >= far() ? to(dx) : null; if (a !== g.a) { g.a = a; lit(a); } }, { passive: true });
-  addEventListener("touchend", () => { const k = g; g = null; if (!k || !k.a) return; if (Date.now() - k.t > SLOW || !shown() || open()) return lit(null); going = Date.now(); setTimeout(() => { if (going) { going = 0; lit(null); } }, 4000); k.a.click(); }, { passive: true });
-  addEventListener("touchcancel", drop, { passive: true });
-  addEventListener("pageshow", e => { if (e.persisted) { going = 0; g = null; lit(null); } });
+
+  /* ── 每一頁的樣子 ── */
+  let dbP = null; const db = () => dbP || (dbP = new Promise((ok, no) => { const q = indexedDB.open("mi-snap", 1); q.onupgradeneeded = () => q.result.createObjectStore("p"); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); }));
+  const load = () => db().then(d => Promise.all([side(-1), side(1)].filter(Boolean).map(a => new Promise(ok => { const q = d.transaction("p").objectStore("p").get(key(a)); q.onsuccess = () => ok([key(a), q.result]); q.onerror = () => ok([key(a), null]); })))).then(L => new Map(L), () => new Map());
+  /* 只留前面一個半畫面，後面的看不到 */ const prune = (o, c, lim) => { for (let i = o.children.length - 1; i >= 0; i--) { const e = o.children[i], k = c.children[i]; if (!k || e.tagName === "svg") continue; const r = e.getBoundingClientRect(), ps = getComputedStyle(e).position; if (ps === "fixed" || ps === "sticky") continue; if (r.height && r.top + scrollY > lim) k.remove(); else if (r.bottom + scrollY > lim) prune(e, k, lim); } };
+  const take = () => { if (!dirty || !live || g || going || !shown() || open()) return; const w = document.querySelector(".wrap"); if (!w) return; dirty = false;
+    const c = w.cloneNode(true); prune(w, c, innerHeight * 1.5); c.querySelectorAll("script,iframe,video,canvas,input,#ptabs").forEach(e => e.remove()); c.querySelectorAll("img").forEach(i => { if (/^blob:/.test(i.getAttribute("src") || "")) i.remove(); }); c.removeAttribute("style");
+    const html = c.outerHTML, k = html + D.className; if (k === last) return; last = k;
+    const o = { html, hc: D.className, bc: B.className, css: [...document.querySelectorAll("style")].map(s => s.textContent).join("\n") }; db().then(d => { d.transaction("p", "readwrite").objectStore("p").put(o, ME); }).catch(() => {}); };
+  const theme = f => { try { const t = f === "caddie.html" ? localStorage.getItem("mi-theme-cad") || "light" : localStorage.getItem("mi-theme"); return t === "dark" || t === "light" ? t : ""; } catch (e) { return ""; } };
+  /* iframe 裡讀不到瀏海和下面橫條的高度，量好換成數字 */ const inset = s => { const q = document.createElement("i"); q.style.cssText = "position:fixed;visibility:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)"; B.append(q); const c = getComputedStyle(q), v = { top: c.paddingTop, right: c.paddingRight, bottom: c.paddingBottom, left: c.paddingLeft }; q.remove(); return s.replace(/env\(\s*safe-area-inset-(top|right|bottom|left)\s*(,[^()]*)?\)/g, (m, k) => v[k] || "0px"); };
+  const panel = (a, d) => { const f = key(a), s = snaps && snaps.get(f), old = P.get(d); if (old && old.f === f && (old.s || !s)) return old.el; if (old) old.el.remove(); const el = document.createElement("div"); el.className = "tabpan"; el.setAttribute("aria-hidden", "true"); el.style.transform = `translate3d(${d * 100}%,0,0)`;
+    if (s && s.html) { const i = document.createElement("iframe"), t = theme(f), dk = t ? t === "dark" : matchMedia("(prefers-color-scheme:dark)").matches; i.setAttribute("sandbox", "allow-same-origin"); i.tabIndex = -1; i.title = ""; i.style.colorScheme = dk ? "dark" : "light"; i.srcdoc = `<!DOCTYPE html><html lang="zh-Hant" class="${s.hc}"${t ? ` data-theme="${t}"` : ""}><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><style>${inset(s.css)}\n*{animation:none!important;transition:none!important}html,body{overflow:hidden!important}</style></head><body class="${s.bc.replace(/\btabs-off\b/, "")}" style="--tabh:${getComputedStyle(B).getPropertyValue("--tabh") || "0px"}">${s.html}</body></html>`; el.append(i); }
+    else { const c = document.createElement("div"); c.className = "tabpan-no"; c.innerHTML = a.innerHTML; el.append(c); }
+    B.append(el); P.set(d, { el, f, s: !!(s && s.html) }); return el; };
+  const mount = () => { if (!live || !shown()) return; [-1, 1].forEach(d => { const a = side(d); if (a) panel(a, d); }); };
+  const unmount = () => { P.forEach(o => o.el.remove()); P.clear(); };
+
+  /* ── 跟著手指 ── */
+  /* 桿弟的三張卡是貼在螢幕上的，外層一移它就跑掉：只移它 */ const movers = () => { const h = D.classList.contains("cad-athome") && document.querySelector(".cad-home"); return [...B.children].map(e => e.classList.contains("wrap") && h ? h : e).filter(e => e !== nv && !/^(SCRIPT|INPUT|STYLE)$/.test(e.tagName) && !e.matches(".tabgrip,.topsafe,.tabpan,.ask-bg") && e.offsetHeight > 0); };
+  const put = (x, ms) => { x = Math.round(x); const tr = ms ? `transform ${ms}ms cubic-bezier(.22,.8,.3,1)` : "none"; g0.mv.forEach(e => { e.style.transition = tr; e.style.transform = `translate3d(${x}px,0,0)`; }); P.forEach((o, d) => { o.el.style.transition = tr; o.el.style.transform = `translate3d(${d * innerWidth + x}px,0,0)`; }); };
+  let g0 = null; const reset = () => { clearTimeout(anim); if (g0) { g0.mv.forEach(e => { e.style.transition = ""; e.style.transform = ""; }); g0 = null; } P.forEach((o, d) => { o.el.style.transition = "none"; o.el.style.transform = `translate3d(${d * 100}%,0,0)`; o.el.classList.remove("on"); }); D.classList.remove("tabpan-on"); lit(null); going = 0; };
+  const start = e => { if (going || e.touches.length !== 1) { if (g && g.h) back(); g = null; return; } const t = e.touches[0], v = window.visualViewport; g = null; if (t.clientX < EDGE || t.clientX > innerWidth - EDGE || (v && v.width < innerWidth * 0.97) || !shown() || open() || B.dataset.stay || own(e.target)) return; g = { x: t.clientX, y: t.clientY, h: false, dx: 0, p: [] }; };
+  const back = () => { lit(null); put(0, 240); clearTimeout(anim); anim = setTimeout(reset, 260); };
+  const move = e => { if (!g) return; if (e.touches.length !== 1) { const h = g.h; g = null; if (h) back(); return; } const t = e.touches[0], X = t.clientX - g.x, Y = Math.abs(t.clientY - g.y);
+    if (!g.h) { if (Math.max(Math.abs(X), Y) < LOCK) return; if (Math.abs(X) < Y * 1.45 || !e.cancelable) { g = null; return; } reset(); mount(); g.h = true; g.x = t.clientX; g0 = { mv: movers() }; D.classList.add("tabpan-on"); P.forEach(o => o.el.classList.add("on")); }
+    if (e.cancelable) e.preventDefault(); const d = t.clientX - g.x, a = d ? side(d < 0 ? 1 : -1) : null; g.dx = a ? Math.max(-innerWidth, Math.min(innerWidth, d)) : d * 0.28; g.a = a; g.p.push([e.timeStamp, d]); while (g.p.length > 2 && e.timeStamp - g.p[0][0] > 90) g.p.shift(); put(g.dx, 0); lit(a && Math.abs(d) > innerWidth / 2 ? a : null); };
+  const end = e => { const k = g; g = null; if (!k || !k.h) return; const p = k.p, n = p.length, dt = n > 1 ? p[n - 1][0] - p[0][0] : 0, v = dt > 0 && e.timeStamp - p[n - 1][0] < 70 ? (p[n - 1][1] - p[0][1]) / dt : 0, s = Math.sign(k.dx), W = innerWidth;
+    /* 放開後照速度再走 0.2 秒會到哪：過一半就換 */ if (!k.a || open() || Math.abs(k.dx) < 24 || s * (k.dx + v * 200) < W / 2) return back();
+    const ms = Math.round(Math.max(150, Math.min(300, (W - Math.abs(k.dx)) / Math.max(1.3, Math.abs(v))))); lit(k.a); put(s * W, ms); going = 1; anim = setTimeout(() => { k.a.click(); anim = setTimeout(reset, 15000); }, Math.round(ms * 0.6)); };
+  const cancel = () => { const k = g; g = null; if (k && k.h) back(); };
+
+  const ON = [["touchstart", start], ["touchmove", move], ["touchend", end], ["touchcancel", cancel]], idle = f => (window.requestIdleCallback ? requestIdleCallback(f, { timeout: 1500 }) : setTimeout(f, 300));
+  const sync = () => { const v = nv.offsetHeight > 0; if (v === live) return; live = v; ON.forEach(([k, f]) => v ? addEventListener(k, f, { passive: k !== "touchmove" }) : removeEventListener(k, f)); if (v) { dirty = true; (snaps ? Promise.resolve(snaps) : load()).then(m => { snaps = m; idle(mount); }); setTimeout(take, 900); } else { g = null; if (!going) reset(); unmount(); } };
+  const mo = new MutationObserver(sync); mo.observe(B, { attributes: true, attributeFilter: ["class"] }); mo.observe(D, { attributes: true, attributeFilter: ["class"] });
+  new MutationObserver(() => { dirty = true; }).observe(document.getElementById("main"), { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ["src", "hidden"] });
+  setInterval(take, 3000); nv.addEventListener("touchstart", take, { passive: true }); addEventListener("pageshow", e => { if (e.persisted) { reset(); load().then(m => { unmount(); snaps = m; idle(mount); }); } }); addEventListener("resize", () => { if (!g && !going) reset(); });
+  window.TABSNAP = { take, panels: P }; if (document.readyState === "complete") sync(); else addEventListener("load", sync, { once: true });
 })();

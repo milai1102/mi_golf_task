@@ -30,7 +30,7 @@ python3 tests/tabs.py light 393                            # 跑單一個測試
 | 任何訊息、對話框、面板的字（斷行） | `UI_BASE=…/reports/ uitext.py light 360`、`… dark 393`；WebKit（iPhone 的引擎）`/usr/bin/python3 tests/uitext_wk.py 360` |
 | 會詢問的地方（`ask.js`、`placeMsg`，桿弟、成績、設定） | `CAD_BASE=… askall.py`（約 1.5 分鐘）：每一種都真的走進去，核對標題、按鍵、顏色、不截斷，按「取消」後資料沒變。新的詢問要加進去。影片頁的在 `swing_cards.py` |
 | 最下面的頁籤、返回、進到裡面收起來 | `TAB_URL=… tabs.py` |
-| 左右滑換頁籤 | `TAB_URL=…/reports/ tabswipe.py light 393`、`… dark 360`（約 1 分鐘） |
+| 左右滑換頁籤 | `TAB_URL=…/reports/ tabswipe.py light 393`、`… dark 360`（各約 2 分鐘；拉出來的樣子和真的那一頁逐點比） |
 | 小台的手機整頁等比縮小 | `CAD_BASE=… smallfit.py`（375×667、360×640、320×568；大手機不縮） |
 | 一律直的、轉橫蓋住 | `CAD_BASE=… portrait.py` |
 | 有新版自己問 | `CAD_BASE=… newver.py` |
