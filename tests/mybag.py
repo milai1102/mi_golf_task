@@ -55,7 +55,7 @@ async def main():
         q0 = await pg.locator(".mb-k.k1").bounding_box(); q2 = await pg.locator(".mb-k.k2").bounding_box(); check("平常在線上面、偏遠在線下面，靠很近也按得到", q0["y"] + 52 <= q2["y"] + 14, (q0, q2)); await pg.screenshot(path=O + "bag_near.png")
         await pg.locator(".mb-k.k1").focus(); await pg.keyboard.press("ArrowRight"); v6 = await pg.evaluate(NUM); check("鍵盤左右鍵一次 5 碼", v6[1] == v5[1] + 5, (v5, v6))
         # 切球用、加桿
-        await open_("8i"); await ED.locator(".mb-chip .mb-sw").click(); await pg.wait_for_timeout(150); cs = await pg.evaluate("()=>MYBAG.chips(MYBAG.read({}).c)"); check("第三支切球用的照樣開得了（使用者 2027-01-01：不限幾支）", await ED.locator(".mb-chip .mb-sw.on").count() == 1 and len(cs) == 3 and "8鐵" in cs, cs)
+        await open_("8i"); await ED.locator(".mb-chip .mb-sw").click(); await pg.wait_for_timeout(150); cs = await pg.evaluate("()=>MYBAG.chips(MYBAG.read({}).c)"); check("第三支切球用的照樣開得了（使用者 2027-01-01：不限幾支）", await ED.locator(".mb-chip .mb-sw.on").count() == 1 and len(cs) == 3 and "8鐵" in cs, cs); await shut(); fl = await pg.evaluate("()=>[...document.querySelectorAll('.mb-tl')].filter(e=>e.querySelector('.mb-flg')).map(e=>e.dataset.n)"); check("切球用的格子右上角有小旗子，其他沒有", sorted(fl) == sorted(cs), (fl, cs))
         await open_("54°"); await ED.locator(".mb-chip .mb-sw").click(); await pg.evaluate("()=>{const o=JSON.parse(localStorage['mi-caddie-ref']);o.c['8鐵'][0]=130;o.c['一號木桿']=[200,1,1,'full'];localStorage['mi-caddie-ref']=JSON.stringify(o)}"); await pg.reload(); await pg.wait_for_timeout(500)
         await open_("1W"); v = await pg.evaluate(NUM); check("以前設「不穩定」的 1W：範圍直接畫寬 1.8 倍（125–245）", v == [125, 200, 245], v); await shut()
         PK = lambda t: pg.locator(".mb-pg button", has=pg.locator(f"xpath=self::*[normalize-space(.)='{t}']"))
