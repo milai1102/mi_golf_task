@@ -58,17 +58,26 @@ async def main():
         await open_("8i"); await ED.locator(".mb-chip .mb-sw").click(); await pg.wait_for_timeout(150); cs = await pg.evaluate("()=>MYBAG.chips(MYBAG.read({}).c)"); check("第三支切球用的照樣開得了（使用者 2027-01-01：不限幾支）", await ED.locator(".mb-chip .mb-sw.on").count() == 1 and len(cs) == 3 and "8鐵" in cs, cs); await shut(); fl = await pg.evaluate("()=>[...document.querySelectorAll('.mb-tl')].filter(e=>e.querySelector('.mb-flg')).map(e=>e.dataset.n)"); check("切球用的右上角有綠色小旗子，其他沒有", sorted(fl) == sorted(cs), (fl, cs))
         await open_("54°"); await ED.locator(".mb-chip .mb-sw").click(); await pg.evaluate("()=>{const o=JSON.parse(localStorage['mi-caddie-ref']);o.c['8鐵'][0]=130;o.c['一號木桿']=[200,1,1,'full'];localStorage['mi-caddie-ref']=JSON.stringify(o)}"); await pg.reload(); await pg.wait_for_timeout(500)
         await open_("1W"); v = await pg.evaluate(NUM); check("以前設「不穩定」的 1W：範圍直接畫寬 1.8 倍（125–245）", v == [125, 200, 245], v); await shut()
-        PK = lambda t: pg.locator(".mb-pg button", has=pg.locator(f"xpath=self::*[normalize-space(.)='{t}']"))
-        await pg.locator(".mb-add").click(); await pg.wait_for_timeout(150); await pg.screenshot(path=O + "pick.png"); r = await pg.evaluate("()=>{const c=document.querySelector('.mb-pc').getBoundingClientRect(),o=document.querySelector('.mb-ok').getBoundingClientRect(),b=[...document.querySelectorAll('.mb-pg button')];return {n:b.length,on:b.filter(e=>e.classList.contains('on')).length,ok:o.bottom<=innerHeight&&c.right<=innerWidth,w:Math.min(...b.map(e=>e.getBoundingClientRect().width)),h:Math.min(...b.map(e=>e.getBoundingClientRect().height)),t:b.map(e=>e.textContent)}}"); check("加桿：全部的桿都在、袋子裡的是綠的、「完成」看得到、鍵夠大", r["on"] == n0 and r["ok"] and r["w"] >= 46 and r["h"] >= 48 and all(x in r["t"] for x in ("5W", "6H", "52°", "56°", "58°", "60°", "G", "S")), r)
-        for t in ("52°", "58°", "H"): await pg.locator(".mb-pg button").filter(has_text=__import__("re").compile(f"^{t}$")).click()
-        hd = (await pg.locator(".mb-ph").inner_text()).replace("\u200b", ""); await pg.locator(".mb-ok").click(); await pg.wait_for_timeout(200); nm = await pg.evaluate("()=>[...document.querySelectorAll('.mb-tl .mb-nmk')].map(e=>e.textContent)"); check("放進 52°、58°，拿掉 H：清單馬上變、標題寫幾支", "52°" in nm and "58°" in nm and "H" not in nm and f"袋子裡 {n0 + 1} 支" in hd, (nm, hd))
-        await pg.locator(".mb-add").click(); await pg.locator(".mb-pg button").filter(has_text=__import__("re").compile("^H$")).click(); await pg.locator(".mb-ok").click(); check("放回來：原本的碼數還在", (await pg.evaluate(REF, "鐵木桿"))[:3] == [160, 0, 1], await pg.evaluate(REF, "鐵木桿"))
-        await pg.locator(".mb-add").click()
+        # 加桿：不列沒有的號碼，選一種、打號碼；拿掉在點開那一支的右上角（使用者 2027-01-01）
+        OKB = pg.locator(".mb-or .mb-ok"); HD = "k=>{const e=document.querySelector('.mb-ks [data-t='+k+'] .mb-nmk');return e?e.textContent:''}"
+        async def addc(k, t):
+            await shut(); await pg.locator(".mb-add").click(); await pg.locator(f".mb-ks [data-t={k}]").click(); await pg.keyboard.type(t); await pg.wait_for_timeout(50); z = [await pg.evaluate(HD, k), await OKB.is_disabled(), await OKB.inner_text()]
+            if z[1]: await pg.locator(".mb-ot .mb-oth:not(.abc)").click()
+            else: await OKB.click(); await pg.wait_for_timeout(80); z.append(await pg.inner_text(".mb-ed .mb-eh b")); await shut()
+            await pg.wait_for_timeout(80); return z
+        async def drop(ab, yes=True):
+            await open_(ab); await ED.locator(".mb-del").click(); await pg.locator(".ask-ok" if yes else ".ask-no").click(); await pg.wait_for_timeout(650); await shut()   # ask.js：同一個地方 0.6 秒內的第二下不算
+        check("球袋頁只有自己有的桿，沒有號碼清單", await pg.locator(".mb-pg").count() == 0 and await pg.locator(".mb-tl").count() == n0 + 1)
+        await pg.locator(".mb-add").click(); await pg.wait_for_timeout(100); check("加桿：先選四種的桿頭，還沒有號碼那一列", await pg.locator(".mb-ks button").count() == 4 and not await OKB.is_visible()); await pg.screenshot(path=O + "add1.png"); await pg.locator(".mb-ot .mb-oth:not(.abc)").click()
+        for k, t, ab in (("wedge", "52", "52°"), ("wedge", "58", "58°")): z = await addc(k, t); check(f"打 {t}：桿頭上就是 {ab}，加進去馬上打開調碼數", z == [ab, False, "加入", ab] and ab in await pg.evaluate(NAMES), z)
+        await drop("H", False); check("拿掉先問，按取消就還在", "H" in await pg.evaluate(NAMES)); await drop("H"); nm = await pg.evaluate(NAMES); check("拿掉 H：馬上不見、支數跟著變", "H" not in nm and f"{n0 + 1} 支" in await pg.inner_text(".mb-n"), nm)
+        z = await addc("hybrid", ""); check("鐵木桿不打號碼就是 H；加回來原本的碼數還在", z[0] == "H" and (await pg.evaluate(REF, "鐵木桿"))[:3] == [160, 0, 1], (z, await pg.evaluate(REF, "鐵木桿")))
+        z = await addc("hybrid", ""); check("已經有 H，還沒打號碼：不寫「已經有了」", z == ["H", True, "加入"], z); z = await addc("iron", "7"); check("已經有的：寫「已經有了」、不能再加", z == ["7i", True, "已經有了"], z); z = await addc("iron", "0"); check("不合理的號碼不能加", z[:2] == ["", True], z)
         for _ in range(20):
-            q = pg.locator(".mb-pg button.on")
-            if await q.count() <= 1: break
-            await q.first.click()
-        await pg.locator(".mb-pg button.on").first.click(); check("最後一支桿不能拿掉", await pg.locator(".mb-pg button.on").count() == 1); await pg.locator(".mb-ok").click()
+            L = await pg.evaluate(NAMES)
+            if len(L) <= 1: break
+            await drop(L[-1])
+        await open_(L[0]); check("最後一支桿沒有拿掉的鍵", len(L) == 1 and await ED.locator(".mb-del").count() == 0); await shut()
         await pg.evaluate("()=>{const o=JSON.parse(localStorage.getItem('mi-caddie-ref'));Object.keys(o.c).forEach(n=>{o.c[n][2]=0});['一號木桿','6鐵','7鐵','8鐵','9鐵','P杆','A杆','54度'].forEach(n=>{o.c[n][2]=1});localStorage.setItem('mi-caddie-ref',JSON.stringify(o))}")
         await pg.reload(); await pg.wait_for_timeout(600)
         await open_("8i")
@@ -91,14 +100,12 @@ async def main():
         for a, w in ((("wedge", "57"), ["57度", "57°", "wedge"]), (("wedge", "５７度"), ["57度", "57°", "wedge"]), (("wedge", "PW"), ["P杆", "P", "wedge"]), (("wedge", "d"), ["D杆", "D", "wedge"]), (("wedge", "5"), ""), (("iron", "2"), ["2鐵", "2i", "iron"]), (("iron", "18"), ["18度鐵", "18°", "iron"]), (("iron", "0"), ""), (("wood", "3"), ["三號木杆", "3W", "wood"]), (("wood", "4"), ["四號木桿", "4W", "wood"]), (("wood", "13w"), ["13號木桿", "13W", "wood"]), (("wood", "10.5"), ["10.5度木桿", "10.5°", "wood"]), (("wood", "3HL"), ["3HL木桿", "3HL", "wood"]), (("hybrid", "7"), ["7號鐵木桿", "7H", "hybrid"]), (("hybrid", "22"), ["22度鐵木桿", "22°", "hybrid"]), (("wedge", "wood"), ""), (("wedge", ""), "")):
             r = await pg.evaluate(MK, list(a)); check(f"打 {a[1]!r}（{a[0]}）→ {w and w[1]}", r == w, r)
         ds = await pg.evaluate("()=>[['1鐵','2鐵','3鐵','4鐵'],['44度','46度','48度','49度','50度','57度','62度','64度'],['一號木桿','二號木桿','三號木杆','四號木桿','11號木桿']].map(a=>a.map(n=>MYBAG.spec(n)[2]))"); check("沒有的桿預設碼數照號碼排、不顛倒", all(all(x >= y for x, y in zip(a, a[1:])) and 30 <= a[-1] and a[0] <= 230 for a in ds), ds)
-        await pg.locator(".mb-add").click(); OT = pg.locator(".mb-oth"); nk = await pg.locator(".mb-pg button").count(); check("四種標題右邊都有「＋ 其他號碼（度數）」", await OT.count() == 4)
-        for k, t, ab in ((3, "57", "57°"), (2, "2", "2i"), (1, "22", "22°"), (0, "4", "4W")):
-            await OT.nth(k).click(); okb = pg.locator(".mb-ob .mb-ok"); z0 = await okb.is_disabled(); await pg.keyboard.type(t); pv = await pg.inner_text(".mb-pv .mb-nmk"); await pg.wait_for_timeout(50)
-            if t == "57": await pg.screenshot(path=O + "other.png"); bx = await pg.evaluate("()=>[...document.querySelectorAll('.mb-ot,.mb-ot button,.mb-ot input,.mb-pv')].every(e=>{const r=e.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&r.bottom<innerHeight*.55})"); check("打號碼的卡片在上半、不超出（鍵盤在下面）", bx)
-            await okb.click(); check(f"打 {t}：空的不能加、桿頭上就是 {ab}、加了是綠的", z0 and pv == ab and await pg.locator(".mb-pg button.on").filter(has_text=ab).count() == 1, (z0, pv))
-        await OT.nth(3).click(); await pg.keyboard.type("57"); await pg.locator(".mb-ob .mb-ok").click(); check("再打一次同一支：不會變兩支", await pg.locator(".mb-pg button").count() == nk + 4); await pg.screenshot(path=O + "pick2.png")
-        await OT.nth(3).click(); await pg.locator(".mb-abc").click(); md = await pg.locator(".mb-ot .mb-in").evaluate("e=>[e.inputMode,document.activeElement===e]"); await pg.locator(".mb-ob button").first.click(); check("「改打字母」換成一般鍵盤；「取消」不加", md == ["text", True] and await pg.locator(".mb-pg button").count() == nk + 4, md)
-        await pg.locator(".mb-pg button").filter(has_text="22°").click(); await pg.locator(".mb-pc>.mb-ok").click(); await pg.reload(); await pg.wait_for_timeout(500); nm = await pg.evaluate(NAMES); check("重新載入還在，拿掉的 22° 不在", all(x in nm for x in ("57°", "2i", "4W")) and "22°" not in nm, nm)
+        for k, t, ab in (("wedge", "57", "57°"), ("iron", "2", "2i"), ("hybrid", "22", "22°"), ("wood", "4", "4W")): z = await addc(k, t); check(f"{k} 打 {t} → {ab}", z == [ab, False, "加入", ab] and ab in await pg.evaluate(NAMES), z)
+        await pg.locator(".mb-add").click(); await pg.locator(".mb-ks [data-t=wedge]").click(); await pg.locator(".mb-lt button", has_text="S").click(); z = [await pg.evaluate(HD, "wedge"), await pg.evaluate("()=>[...document.querySelectorAll('.mb-ot,.mb-ot button,.mb-ot input')].filter(e=>e.offsetWidth).every(e=>{const r=e.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth&&r.bottom<345})")]; await pg.screenshot(path=O + "add2.png")
+        check("挖起桿的字母一按就好；卡片不超出、數字鍵盤擋不到", z == ["S", True], z); await pg.locator(".mb-gh .abc").click(); md = await pg.locator(".mb-ot .mb-in").evaluate("e=>[e.inputMode,document.activeElement===e]"); check("「改打字母」換成一般鍵盤", md == ["text", True], md)
+        await pg.locator(".mb-ks [data-t=wood]").click(); check("換一種：號碼清掉、沒有字母那一列、沒有「改打字母」", not await pg.locator(".mb-gh .abc").is_visible() and await pg.locator(".mb-ot .mb-in").input_value() == "" and not await pg.locator(".mb-lt").is_visible()); await pg.locator(".mb-ot .mb-oth:not(.abc)").click()
+        await pg.evaluate("()=>{const o=JSON.parse(localStorage['mi-caddie-ref']);o.c['22度鐵木桿'][0]=145;localStorage['mi-caddie-ref']=JSON.stringify(o)}"); await pg.reload(); await pg.wait_for_timeout(400); await drop("22°"); await pg.reload(); await pg.wait_for_timeout(500); nm = await pg.evaluate(NAMES); check("重新載入還在，拿掉的 22° 不在", all(x in nm for x in ("57°", "2i", "4W")) and "22°" not in nm, nm)
+        await open_("7i"); await pg.locator(".mb-pm2 button").first.click(); await shut(); await addc("hybrid", "22"); check("再加回來：以前的 145 碼還在", (await pg.evaluate(REF, "22度鐵木桿"))[0] == 145); await drop("22°"); nm = await pg.evaluate(NAMES)
         await pg.evaluate("()=>{const o=JSON.parse(localStorage['mi-caddie-ref']);o.c['<img src=x onerror=1>度']=[60,0,1,'chip'];localStorage['mi-caddie-ref']=JSON.stringify(o)}"); await pg.reload(); await pg.wait_for_timeout(400); check("看不懂的桿名不算、不壞頁", await pg.evaluate(NAMES) == nm)
         await pg.evaluate("k=>localStorage.setItem('mi-caddie-ref',k)", keep); await pg.reload(); await pg.wait_for_timeout(400)
         # 支數多：只有格子在動，球袋口、加桿、返回不動；返回後面按不到桿子；滑到底最後一格整格看得到
