@@ -1,4 +1,4 @@
-# 把輪廓（自己畫的路徑）變成黑白遮罩，給打光用
+# 1. 把輪廓（自己畫的路徑）變成黑白遮罩，給打光用
 import asyncio,json
 from playwright.async_api import async_playwright
 N=12

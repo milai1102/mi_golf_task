@@ -30,7 +30,7 @@ async def main():
         async def open_(ab):
             await shut(); await item(ab).click(); await pg.wait_for_timeout(100)
         # 一列一支桿、點了在正下面展開、一次只開一支
-        check("一支桿一格、一排四格、只有桿名和碼數；木桿、鐵木桿、鐵桿、挖起桿、推桿的順序", await pg.evaluate("()=>{const t=[...document.querySelectorAll('.mb-tl')],o=['t-wood','t-hybrid','t-iron','t-wedge','t-putter'],k=t.map(e=>o.findIndex(c=>e.classList.contains(c)));return t.length&&new Set(t.slice(0,4).map(e=>e.offsetTop)).size===1&&t[4].offsetTop>t[0].offsetTop&&k.every((v,i)=>!i||v>=k[i-1])&&t.at(-1).innerText.trim()==='推桿'&&t.slice(0,-1).every(e=>/^\\d+$/.test(e.querySelector('b').textContent))}"))
+        check("一支桿一格、一排四格、只有桿名和碼數、桿名大一號半；木桿、鐵木桿、鐵桿、挖起桿、推桿的順序", await pg.evaluate("()=>{const t=[...document.querySelectorAll('.mb-tl')],o=['t-wood','t-hybrid','t-iron','t-wedge','t-putter'],k=t.map(e=>o.findIndex(c=>e.classList.contains(c)));return t.length&&new Set(t.slice(0,4).map(e=>e.offsetTop)).size===1&&t[4].offsetTop>t[0].offsetTop&&k.every((v,i)=>!i||v>=k[i-1])&&t.at(-1).innerText.trim()==='推桿'&&t.slice(0,-1).every(e=>/^\\d+碼$/.test(e.querySelector('b').textContent)&&parseFloat(getComputedStyle(e.querySelector('.mb-nmk')).fontSize)>=1.4*parseFloat(getComputedStyle(e.querySelector('b')).fontSize))}"))
         await open_("H"); await open_("7i")
         check("點一列：從下面滑上來一張、是那一支、蓋住「返回」", await ED.count() == 1 and await pg.inner_text(".mb-eh b") == "7i" and await pg.evaluate("()=>{const r=document.querySelector('.bksq').getBoundingClientRect();return !!document.elementFromPoint(r.x+r.width/2,r.y+r.height/2).closest('.mb-pk')}"))
         await pg.screenshot(path=O + "bag_open.png"); check("沒有「穩定度」「在袋子裡」「範圍大」", await pg.evaluate("()=>!/穩定|在袋子裡|範圍大|分類/.test(document.querySelector('.mb-wrap').innerText)"))

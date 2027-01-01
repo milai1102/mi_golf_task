@@ -1,4 +1,4 @@
-/* 我的球袋（bag.html，使用者 2026-12-20、12-31、2027-01-01）：像手機桌面，一支桿一格、一排四格，全部白底：桿頭本身就分得出來（木桿黑；鐵桿銀、窄、上緣斜的；挖起桿銀、又大又圓），不另外加顏色。桿名印在桿頭上，下面只寫平常碼數，一格只講一件事。最下面固定一個球袋口，支數多就往上滑，球袋和按鍵不動、也不會蓋到桿子。
+/* 我的球袋（bag.html，使用者 2026-12-20、12-31、2027-01-01）：像手機桌面，一支桿一格、一排四格，全部白底：桿頭本身就分得出來（木桿黑；鐵桿銀、窄、上緣斜的；挖起桿銀、又大又圓），不另外加顏色。桿名是主角，大字浮在桿頭上；下面小一號寫平常碼數，像 App 圖示和它的名字。最下面固定一個球袋口，支數多就往上滑，球袋和按鍵不動、也不會蓋到桿子。
    點一格，從下面滑上來一張：桿名旁邊寫廠牌型號（同一組的可以一起寫）、弧線（偏短、平常、偏遠）、切球用（只有挖起桿和 7 到 9 號鐵，幾支都可以）。推桿只有型號。改了馬上存在這台裝置（mi-caddie-ref，bagcore.js 的 MYBAG），「完成」只是收起來；桿弟、成績的統計頁都讀這一份，型號只有這一頁用。
    有紀錄的，點開在弧線上面寫「紀錄 N 碼」；改過任何一支就是依設定。 */
 DRAW.bag = (sec, host) => {
@@ -59,10 +59,10 @@ DRAW.bag = (sec, host) => {
         b.addEventListener("pointermove", mv); b.addEventListener("pointerup", up); b.addEventListener("pointercancel", cx); });
       b.addEventListener("keydown", e => { const d = { ArrowLeft: -5, ArrowDown: -5, ArrowRight: 5, ArrowUp: 5 }[e.key]; if (!d) return; e.preventDefault(); hold(); pick1(i); set(i, val(i) + d); fin(); }); });
     scale(); grow(); ticks(); paint(); pick1(1); };
-  const face = n => { const e = list.querySelector(`[data-n="${n}"] b`); if (e) e.textContent = dist(n); };
+  const face = n => { const e = list.querySelector(`[data-n="${n}"] b`); if (e) e.firstChild.textContent = dist(n); };
   const inBag = () => MYBAG.cat().map(z => z[0]).filter(n => dr.c[n][2]).sort((a, b) => dist(b) - dist(a));
   /* 一格：木桿、鐵木桿、鐵桿、挖起桿、推桿的順序，同一種由遠到近 */
-  const tile = (n, t) => { const b = h("button", "mb-tl t-" + t, list), pt = t === "putter"; b.type = "button"; b.dataset.n = n; b.insertAdjacentHTML("beforeend", BAGHEAD(t, pt ? "" : nm(n))); h("b", pt ? "pt" : "", b, pt ? n : String(dist(n))); b.setAttribute("aria-label", pt ? n : nm(n) + " 平常 " + dist(n) + " 碼"); b.addEventListener("click", () => edit(n)); };
+  const tile = (n, t) => { const b = h("button", "mb-tl t-" + t, list), pt = t === "putter"; b.type = "button"; b.dataset.n = n; b.insertAdjacentHTML("beforeend", BAGHEAD(t, pt ? "" : nm(n))); const e = h("b", pt ? "pt" : "", b, pt ? n : ""); if (!pt) e.append(String(dist(n)), h("small", "", null, "碼")); b.setAttribute("aria-label", pt ? n : nm(n) + " 平常 " + dist(n) + " 碼"); b.addEventListener("click", () => edit(n)); };
   /* 一格多高：整袋放得下就平分（128 到 108），放不下就固定 120、往上滑，最後一排從袋口露出一半，看得出下面還有 */
   const paint0 = () => { list.replaceChildren(); const A = inBag(), ord = Object.keys(LOCAL.TYPES), rows = Math.ceil((A.length + 1) / 4), free = dock.getBoundingClientRect().top - list.getBoundingClientRect().top - scrollY - 6, each = free / rows - 12; list.style.setProperty("--th", (each >= 108 ? Math.min(128, each) : 120) + "px"); cnt0.textContent = A.length + " 支＋推桿"; ord.forEach(t => A.filter(n => MYBAG.typeOf(n) === t).forEach(n => tile(n, t))); tile("推桿", "putter"); };
   /* 袋子裡有哪些桿：照種類排好的鍵，按一下放進去、再按拿出來，不用打字。剛放進去的距離照自己別支桿和預設差幾成推，之後再拉 */

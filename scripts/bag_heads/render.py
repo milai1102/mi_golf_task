@@ -1,4 +1,4 @@
-# 用高度圖算法線、反射攝影棚的燈箱，畫出金屬的桿頭（不用 GPU）
+# 2. 用高度圖算法線、反射攝影棚的燈箱，畫出金屬的桿頭（不用 GPU）
 import numpy as np, sys
 from PIL import Image
 from scipy.ndimage import distance_transform_edt as edt, gaussian_filter as G

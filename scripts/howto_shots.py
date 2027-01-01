@@ -88,9 +88,8 @@ async def main(base, theme):
         # 我的球袋：點開 7i 那一列（切球用、拉桿）
         await pg.goto(base + "bag.html"); await pg.wait_for_timeout(900)
         await pg.locator(".mb-wrap", has_text="7i").first.wait_for()
-        await pg.evaluate("()=>{const r=[...document.querySelectorAll('.mb-wrap *')].find(e=>e.children.length===0&&e.textContent.trim()==='7i');r.click()}"); await pg.wait_for_timeout(600)
-        y = await pg.evaluate("()=>{const r=[...document.querySelectorAll('.mb-wrap *')].find(e=>e.children.length===0&&e.textContent.trim()==='7i');return r.getBoundingClientRect().top+scrollY}")
-        await shot(pg, "clubs" + sfx + ".jpg", y + 84)
+        await pg.locator(".mb-tl", has_text="7i").click(); await pg.wait_for_timeout(600)
+        await shot(pg, "clubs" + sfx + ".jpg", 0)
         # 成績：三場編出來的＋行事曆兩筆（今天、9 天後）
         await pg.goto(base + "index.html"); await pg.evaluate(seed, [days, saved, sched]); await pg.reload(); await pg.wait_for_timeout(1400)
         await pg.locator(".rname").first.click(); await pg.wait_for_timeout(1500)                        # 點開最新那一場 → 回顧
