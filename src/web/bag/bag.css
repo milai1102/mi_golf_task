@@ -22,7 +22,6 @@ section#bag{background:none;border:0;padding:0;margin-top:0}#bag>h2{display:none
 .mb-item.open{background:color-mix(in srgb,var(--acc) 12%,var(--surface))}
 .mb-item.open .mb-row b,.mb-item.open .mb-row .mb-go{color:var(--acc-txt)}
 .mb-item.open .mb-ed{margin:0 -6px;padding:14px 20px}
-.mb-sec .mb-tip{flex:1;min-width:0;text-align:right}
 /* 每一列：桿名｜整袋同一把尺的範圍｜平常距離 */
 .mb-row .mb-lt,.mb-ax .mb-lt{flex:none;width:54px}.mb-row .mb-rt,.mb-ax .mb-rt{width:62px;display:block;text-align:right;white-space:nowrap}.mb-row .mb-rt small{margin-left:2px;font-size:16px;font-weight:600}
 .mb-row{position:relative;padding:0;min-height:64px}.mb-bar{position:relative;flex:1;min-width:0;align-self:stretch}.mb-bar s{position:absolute;top:0;bottom:0;width:1px;background:var(--grid)}

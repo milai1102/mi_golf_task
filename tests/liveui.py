@@ -1,6 +1,6 @@
 # 上場畫面簡化（使用者 2026-12-27，docs/2026-12/2026-12-27_上場畫面簡化.md）：從頭到尾照一場球走（假定位），每個階段截圖。
 #   A 建議框：最上面固定「建議 N ON」、① ② ③ 照順序、正在跑的那一桿寫和地圖上一樣的碼數（黃色慢慢閃）、按下一次＋才停住變綠；沒有「重新規劃」，走動、重新載入、看別洞再回來建議都不變
-#   B 開打之後還沒打的只寫球桿      C 切上果嶺那一桿寫「切球 約30」（10 碼一格，打球中也寫）、按＋預選自己的兩支切球桿其中一支；球袋的切球桿最多兩支
+#   B 開打之後還沒打的只寫球桿      C 切上果嶺那一桿寫「切球 約30」（10 碼一格，打球中也寫）、按＋預選自己的切球桿其中一支；球袋的切球桿幾支都可以
 #   D 18 洞沒有任何區的按鍵、1–18、從第 10 洞開打、好幾座 18 洞只有「阿諾▾」、九洞組合「前九 A」「後九 B」、舊的紀錄照常讀得到
 #   E 下面那一列上面的九格：0／+1／+2、漏記「?」、現在這一洞框起來、點了打開成績表
 # 情境：w18＝八里整場、w10＝揚昇從第 10 洞開打、nine＝南寶（後九打完前九才選）、g18＝第一（阿諾、混打）、bag＝球袋、old＝舊的紀錄、plan＝規劃、post＝補登
@@ -237,18 +237,18 @@ async def g18(b):
     c, g, w, er = await go(b, "大崗山", j=next(j for j, L in enumerate(DATA[CI("大崗山")]["layouts"]) if len(L["holes"]) == 14), h=14); z = await st(g); await g.click(".cad-hole"); await g.wait_for_timeout(200); n = await g.locator(".cad-sheet .hgrid button").count(); check("大崗山左 14 洞：選洞 1–14，第 14 洞停", n == 14 and not z["nx"] and z["g18"] == "左▾", (n, z["nx"], z["g18"])); check("沒有 JS 錯誤", not er, er[:3]); await c.close()
 
 async def bag(b):
-    """球袋的切球桿最多兩支；存了超過兩支的只取兩支、存的資料不動"""
+    """球袋的切球桿幾支都可以，存的資料不動"""
     c = await Q.ctx(b, W, HH, TH, None); er = []; g = await c.new_page(); g.on("pageerror", lambda e: er.append(str(e)[:300])); await g.goto(B + "bag.html"); await g.evaluate("t=>{localStorage.clear();localStorage['mi-theme']=t}", TH); await g.reload(); await g.wait_for_timeout(700)
     row = lambda n: g.locator(".mb-item", has=g.locator(f".mb-lt b:text-is('{n}')"))
     info = lambda: g.evaluate("()=>{const c=MYBAG.read({}).c;return Object.keys(c).filter(n=>c[n][2]&&c[n][3]==='chip')}")
-    print("  預設的切球桿", await info()); await row("P").locator(".mb-row").click(); await row("P").locator(".mb-chip .mb-sw").click(); await g.wait_for_timeout(200); t = (await g.inner_text(".mb-tip")).replace("​", ""); await shot(g, "b_切球桿第三支")
-    check("第三支不改、寫一句", await info() == ["A杆", "54度"] and "最多兩支" in t, (await info(), t))
-    await g.click(".mb-add"); await g.locator(".mb-pg button", has_text="60°").click(); await g.locator(".mb-ok").click(); await g.wait_for_timeout(200); r = await g.evaluate("()=>MYBAG.read({}).c['60度']"); check("把第三支切球用的放進袋子：這支先關掉", r[2] == 1 and r[3] == "full", r); await shot(g, "b_放進第三支")
-    r = await g.evaluate("()=>{const c={A:[90,0,1,'chip'],B:[70,0,1,'chip'],C:[60,0,1,'chip'],D:[50,0,0,'chip'],H:[160,0,1,'full']};return [MYBAG.two(c,{}),MYBAG.two(c,{A:3,B:9,C:20}),MYBAG.two(c,{C:4}),MYBAG.two({A:c.A,H:c.H},{}),MYBAG.two({H:c.H},{})]}")
-    check("超過兩支：沒有紀錄取最長兩支、有紀錄取最常用兩支（長的在前）、一支就一支、沒有就沒有", r == [["A", "B"], ["B", "C"], ["A", "C"], ["A"], []], r)
+    print("  預設的切球桿", await info()); await row("P").locator(".mb-row").click(); await row("P").locator(".mb-chip .mb-sw").click(); await g.wait_for_timeout(200); await shot(g, "b_切球桿第三支")
+    n = await info(); check("第三支照樣開得了", n == ["P杆", "A杆", "54度"], n)
+    await g.click(".mb-add"); await g.locator(".mb-pg button", has_text="60°").click(); await g.locator(".mb-ok").click(); await g.wait_for_timeout(200); r = await g.evaluate("()=>MYBAG.read({}).c['60度']"); check("再放 60° 進袋子：切球用本來就開著，四支", r[2] == 1 and r[3] == "chip" and len(await info()) == 4, r); await shot(g, "b_放進第三支")
+    r = await g.evaluate("()=>{const c={C:[60,0,1,'chip'],A:[90,0,1,'chip'],D:[50,0,0,'chip'],B:[70,0,1,'chip'],H:[160,0,1,'full']};return [MYBAG.chips(c),MYBAG.chips(c,n=>n!=='B'),MYBAG.chips({H:c.H})]}")
+    check("切球桿：袋子裡、開著的全部，長的在前；不能用的不算；沒有就沒有", r == [["A", "B", "C"], ["A", "C"], []], r)
     check("沒有 JS 錯誤", not er, er[:3]); await c.close()
-    # 桿弟：三支切球桿存著、只寫兩支；存的不動；一支都沒有＝照舊由引擎選
-    for nm, cl, want in (("三支", {"A杆": [90, 0, 1, "chip"], "54度": [70, 0, 1, "chip"], "60度": [55, 0, 1, "chip"]}, "切球"), ("一支", {"A杆": [90, 0, 1, "chip"], "54度": [70, 0, 1, "full"]}, "切球"), ("沒有", {"A杆": [90, 0, 1, "full"], "54度": [70, 0, 1, "full"]}, None)):
+    # 桿弟：切球桿四支、一支都寫「切球」，按＋預選的是自己的切球桿；存的不動；一支都沒有＝照舊由引擎選
+    for nm, cl, want in (("四支", {"50度": [85, 0, 1, "chip"], "54度": [70, 0, 1, "chip"], "56度": [65, 0, 1, "chip"], "60度": [55, 0, 1, "chip"]}, "切球"), ("一支", {"A杆": [90, 0, 1, "chip"], "54度": [70, 0, 1, "full"]}, "切球"), ("沒有", {"A杆": [90, 0, 1, "full"], "54度": [70, 0, 1, "full"]}, None)):
         o, X = Q.state("南寶", 2, 1, nine=("2:0", None)); o["mi-caddie-ref"] = json.dumps({"c": cl, "ed": 1}); c = await Q.ctx(b, W, HH, TH, Q.where(X, 0)); er = []; g = await Q.openp(c, o, er, TH); z = await st(g); last = z["rows"][-1]; keep = json.loads(await g.evaluate("()=>localStorage['mi-caddie-ref']")) == {"c": cl, "ed": 1}
         check(f"切球桿{nm}：最後一桿「{want or '引擎選的'}」、存的不動", keep and (last["b"] == want and CHY(last["y"]) if want else last["b"] != "切球" and last["y"]), (last, keep)); await c.close()
 

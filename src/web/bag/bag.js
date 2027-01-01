@@ -1,4 +1,4 @@
-/* 我的球袋（bag.html，使用者 2026-12-20、12-31）：一支桿一列，右邊平常距離，中間一條「從哪裡打到哪裡」，整袋同一把尺；點一列就在正下面展開（一次只開一支）：切球用（只有挖起桿和 7 到 9 號鐵，最多兩支）、拉桿（偏短、平常、偏遠）。
+/* 我的球袋（bag.html，使用者 2026-12-20、12-31）：一支桿一列，右邊平常距離，中間一條「從哪裡打到哪裡」，整袋同一把尺；點一列就在正下面展開（一次只開一支）：切球用（只有挖起桿和 7 到 9 號鐵，幾支都可以）、拉桿（偏短、平常、偏遠）。
    最下面「＋ 加桿、拿掉」：全部的桿排成鍵，按一下放進袋子、再按拿出來。改了馬上存在這台裝置（mi-caddie-ref，bagcore.js 的 MYBAG），沒有「確認」；桿弟、成績的統計頁都讀這一份。
    有紀錄的在碼數下面淡淡寫「紀錄 N」；改過任何一支就是依設定。 */
 DRAW.bag = (sec, host) => {
@@ -16,13 +16,11 @@ DRAW.bag = (sec, host) => {
   const nm = n => ABR[n] || (MYBAG.cat().find(z => z[0] === n) || [])[1] || n;
   const dist = n => dr.c[n][0];
   const msgAt = (box, t) => { let m = box.querySelector(".mb-msg"); if (!m) m = MSG(h("div", "mb-msg", box)); m.textContent = t; };
-  /* 切球用的最多兩支（使用者 2026-12-27，MYBAG.two）：袋子裡別支已經有幾支；提示寫在「切球用」和開關中間（下面會被「返回」蓋到） */
-  const chips = n => MYBAG.cat().filter(z => z[0] !== n && dr.c[z[0]][2] && dr.c[z[0]][3] === "chip").length, tip = t => { const g = list.querySelector(".mb-ed .mb-chip .mb-sw"); if (!g) return; let m = list.querySelector(".mb-tip"); if (!m) { m = MSG(h("div", "mb-msg mb-tip"), t); g.before(m); } else MSG(m, t); };
   /* 展開區：直接改 dr.c[n] 並存起來 */
   const edit = (n, host) => { const v = dr.c[n], box = h("div", "mb-ed", host), again = () => { if (!save()) msgAt(box, "存不進這台裝置，空間可能滿了"); paint0(); };
     const sec2 = lab => { const s = h("div", "mb-sec", box); h("span", "mb-sl", s, lab); return s; };
     const swi = (lab, on, fn) => { const s = sec2(lab), b = h("button", "mb-sw" + (on ? " on" : ""), s); b.type = "button"; b.setAttribute("role", "switch"); b.setAttribute("aria-checked", on ? "true" : "false"); b.setAttribute("aria-label", nm(n) + lab); h("i", "", b); b.addEventListener("click", fn); return s; };
-    if (MYBAG.canChip(n) || v[3] === "chip") swi("切球用", v[3] === "chip", () => { if (v[3] !== "chip" && v[2] && chips(n) >= MYBAG.MAXC) { tip("最多兩支，先關掉一支"); return; } v[3] = v[3] === "chip" ? "full" : "chip"; again(); }).classList.add("mb-chip");
+    if (MYBAG.canChip(n) || v[3] === "chip") swi("切球用", v[3] === "chip", () => { v[3] = v[3] === "chip" ? "full" : "chip"; again(); }).classList.add("mb-chip");
     ruler(n, box, () => { if (!save()) msgAt(box, "存不進這台裝置，空間可能滿了"); face(n); }); };
   const recS = {}; if (rec) Object.keys(rec.clubs).forEach(n => { recS[n] = MYBAG.recS(rec.clubs[n]); });
   const rng = n => dr.c[n][4] || MYBAG.autoR(n, dr.c[n][0], dr.c[n][1], recS[n]);
@@ -54,7 +52,7 @@ DRAW.bag = (sec, host) => {
   /* 袋子裡有哪些桿：照種類排好的鍵，按一下放進去、再按拿出來，不用打字。剛放進去的距離照自己別支桿和預設差幾成推，之後再拉 */
   const pick = () => { const mo = h("div", "mb-pk", wrap), c = h("div", "mb-pc", mo), hd = h("b", "mb-ph", c), bd = h("div", "mb-pb", c), shut = () => { mo.remove(); document.body.classList.remove("mb-lock"); paint0(); }; document.body.classList.add("mb-lock"); mo.addEventListener("click", e => { if (e.target === mo) shut(); }); const cnt = () => { hd.textContent = "袋子裡 " + nIn() + " 支"; h("small", "", hd, "不含推桿"); };
     Object.keys(LOCAL.TYPES).forEach(t => { const L = MYBAG.cat().filter(z => MYBAG.typeOf(z[0]) === t); if (!L.length) return; h("small", "", bd, LOCAL.TYPES[t]); const dg = z => /度$/.test(z[0]); let g = h("div", "mb-pg", bd); L.sort((x, y) => dg(x) - dg(y)).forEach((z, i) => { if (i && dg(z) && !dg(L[i - 1])) g = h("div", "mb-pg", bd); const n = z[0], b = h("button", "", g, nm(n)), pt = () => { b.classList.toggle("on", !!dr.c[n][2]); b.setAttribute("aria-pressed", dr.c[n][2] ? "true" : "false"); }; b.type = "button"; pt();
-      b.addEventListener("click", () => { const v = dr.c[n]; if (v[2] && nIn() <= 1) return; v[2] = v[2] ? 0 : 1; if (v[2]) { const st = JSON.parse(localStorage.getItem(MYBAG.K) || "{}"), had = st.c && st.c[n] && st.c[n][0] !== z[2]; if (!had && !(rec && rec.clubs[n])) { const q = MYBAG.cat().filter(y => dr.c[y[0]][2] && y[0] !== n).map(y => dr.c[y[0]][0] / y[2]).sort((x, y) => x - y); if (q.length) v[0] = MYBAG.r5(z[2] * q[q.length >> 1]); } if (v[3] === "chip" && chips(n) >= MYBAG.MAXC) v[3] = "full"; } save(); pt(); cnt(); }); }); });
+      b.addEventListener("click", () => { const v = dr.c[n]; if (v[2] && nIn() <= 1) return; v[2] = v[2] ? 0 : 1; if (v[2]) { const st = JSON.parse(localStorage.getItem(MYBAG.K) || "{}"), had = st.c && st.c[n] && st.c[n][0] !== z[2]; if (!had && !(rec && rec.clubs[n])) { const q = MYBAG.cat().filter(y => dr.c[y[0]][2] && y[0] !== n).map(y => dr.c[y[0]][0] / y[2]).sort((x, y) => x - y); if (q.length) v[0] = MYBAG.r5(z[2] * q[q.length >> 1]); } } save(); pt(); cnt(); }); }); });
     cnt(); const ok = h("button", "mb-ok", c, "完成"); ok.type = "button"; ok.addEventListener("click", shut); };
   paint0();
 };
