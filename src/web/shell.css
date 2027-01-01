@@ -13,6 +13,11 @@ html body.tabs-bot .ptabs a.on{color:var(--sel-ink);font-weight:800}
 html body.tabs-bot .ptabs.going a.on:not(.go){color:var(--ink2);font-weight:700;background:none}
 html body.tabs-bot .ptabs a.go{color:var(--sel-ink);background:var(--sel-bg);font-weight:800}
 html body.tabs-bot .ptabs .pti{display:block;height:28px}
+/* 左右滑換頁籤（tabswipe.js）：隔壁那一頁的樣子，平常放在螢幕外面、不畫 */
+.tabpan{position:fixed;left:0;top:0;width:100%;height:100%;z-index:55;overflow:hidden;background:var(--page);visibility:hidden;pointer-events:none;contain:strict;box-shadow:0 0 0 1px var(--page)}.tabpan.on{visibility:visible}
+.tabpan iframe{display:block;width:100%;height:100%;border:0}
+.tabpan-no{height:100%;box-sizing:border-box;padding-bottom:90px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;font-size:26px;font-weight:800;color:var(--muted)}.tabpan-no .pti{display:block}.tabpan-no svg{width:72px;height:72px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;display:block}
+html.tabpan-on{overflow-x:hidden}html.tabpan-on,html.tabpan-on body{overflow-x:clip}
 .ptabs .pti svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block}
 .ptabs a.upd::after{content:"";position:absolute;left:calc(50% + 9px);top:4px;width:13px;height:13px;border-radius:50%;background:#facc15;border:2px solid var(--surface);box-sizing:border-box}
 html body.tabs-off .ptabs,html:not(.cad-athome) body.pg-caddie .ptabs{display:none}
