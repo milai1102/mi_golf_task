@@ -28,6 +28,7 @@ twmap/twmap.js
 collect/collect.js
 caddie/dragline.js
 caddie/teemiss.js
+caddie/fillmiss.js
 caddie.js
 caddie/coursedata.js
 caddie/picker.js

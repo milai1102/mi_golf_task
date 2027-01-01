@@ -13,7 +13,7 @@ import data as D, cases as C, fit, baseline as B, fill2d as F, fill as F1
 
 V = {  # 名稱 → fill() 的選項（和預設不一樣的）；每一列拿掉一種線索
     "new": {}, "no_time": dict(time=False), "no_club": dict(club=False), "no_terrain": dict(terrain=False), "no_mishit": dict(mishit=False), "no_lateral": dict(lateral=False), "no_path": dict(path=False), "no_tee": dict(near_tee=False), "gap_only": dict(point="mode")}
-V1 = {"1d": {}, "1d_time": dict(time=False), "1d_club": dict(club=False), "1d_mishit": dict(mishit=False), "1d_path": dict(path=False), "1d_tee": dict(near_tee=False), "1d_reach": dict(reach=False), "1d_default": {}, "1d_s8": dict(step=8.0), "1d_gap": {}}
+V1 = {"1d": {}, "1d_time": dict(time=True), "1d_club": dict(club=False), "1d_mishit": dict(mishit=False), "1d_path": dict(path=False), "1d_tee": dict(near_tee=False), "1d_reach": dict(reach=False), "1d_default": {}, "1d_s8": dict(step=8.0), "1d_gap": {}}
 PRM = F.P0
 
 
