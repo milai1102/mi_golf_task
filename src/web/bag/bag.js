@@ -1,6 +1,6 @@
-/* 我的球袋（bag.html，使用者 2026-12-20、12-31、2027-01-01）：照種類一組一張卡片，一支桿一列：桿名、一條「從哪裡打到哪裡」（整袋同一把尺）、平常距離。點一列，從下面滑上來一張：桿名旁邊寫廠牌型號（同一組的可以一起寫）、拉桿（偏短、平常、偏遠）、切球用（只有挖起桿和 7 到 9 號鐵，幾支都可以）。
-   最下面固定一條「加桿、拿掉｜返回」：清單捲在它上面，點桿子不會按到返回。改了馬上存在這台裝置（mi-caddie-ref，bagcore.js 的 MYBAG），「完成」只是收起來；桿弟、成績的統計頁都讀這一份，型號只有這一頁用。
-   有紀錄的在碼數下面淡淡寫「紀錄 N」；改過任何一支就是依設定。 */
+/* 我的球袋（bag.html，使用者 2026-12-20、12-31、2027-01-01）：像手機桌面，一支桿一格、一排四格。上半是顏色和桿頭（藍木桿、青鐵木桿、綠鐵桿、橘挖起桿、灰推桿），桿名印在桿頭上；下半只寫平常碼數，一格只講一件事。最下面固定一個球袋口，支數多就往上滑，球袋和按鍵不動、也不會蓋到桿子。
+   點一格，從下面滑上來一張：桿名旁邊寫廠牌型號（同一組的可以一起寫）、弧線（偏短、平常、偏遠）、切球用（只有挖起桿和 7 到 9 號鐵，幾支都可以）。推桿只有型號。改了馬上存在這台裝置（mi-caddie-ref，bagcore.js 的 MYBAG），「完成」只是收起來；桿弟、成績的統計頁都讀這一份，型號只有這一頁用。
+   有紀錄的，點開在弧線上面寫「紀錄 N 碼」；改過任何一支就是依設定。 */
 DRAW.bag = (sec, host) => {
   const wrap = h("div", "mb-wrap", host), ABR = REPORT.abbr || {};
   let rec = null; try { rec = LOCAL.recClubs(); } catch (e) {}
@@ -10,7 +10,9 @@ DRAW.bag = (sec, host) => {
   const save = () => { dr.ed = 1; return MYBAG.save({ c: dr.c, ed: 1, m: dr.m }); };
   const head = h("div", "mb-head", wrap); h("h2", "mb-ttl", head, "我的球袋"); const cnt0 = h("span", "mb-n", head);
   const list = h("div", "mb-list", wrap);
-  h("div", "bksq-pad mb-pad", wrap); const dock = h("div", "mb-dock", wrap), add = h("button", "mb-add", dock), bk = h("a", "bksq", wrap); add.type = "button"; h("i", "", add, "＋"); h("span", "", add, "加桿、拿掉"); add.addEventListener("click", () => pick()); h("b", "", bk, "‹"); h("span", "", bk, "返回"); bk.href = back; bk.setAttribute("aria-label", from ? "回桿弟" : "返回");
+  h("div", "mb-pad", wrap); const dock = h("div", "mb-dock", wrap);
+  /* 球袋口：黑色的開口、兩片隔板、皮革和車線 */ dock.innerHTML = '<svg viewBox="0 0 393 132" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="bgA"><stop offset="0" stop-color="#0e1512"/><stop offset=".32" stop-color="#33433a"/><stop offset=".62" stop-color="#1b2620"/><stop offset="1" stop-color="#0a0f0c"/></linearGradient><linearGradient id="bgB"><stop offset="0" stop-color="#2a342e"/><stop offset=".3" stop-color="#9aa69d"/><stop offset=".5" stop-color="#48554c"/><stop offset="1" stop-color="#1c241f"/></linearGradient></defs><path d="M0 0H393V40H0Z" fill="#060a08"/><path d="M0 0Q196 7 393 0V5Q196 12 0 5Z" fill="url(#bgB)"/><path d="M104 6 96 30M289 6 297 30" stroke="#55655b" stroke-width="3"/><path d="M0 15Q196 41 393 15V132H0Z" fill="url(#bgA)"/><path d="M0 12Q196 38 393 12V20Q196 46 0 20Z" fill="url(#bgB)"/><path d="M0 26Q196 52 393 26" fill="none" stroke="#c9bf9f" stroke-width="1.6" stroke-dasharray="6 4.5"/></svg>';
+  const  add = h("button", "mb-add", dock), bk = h("a", "bksq", wrap); add.type = "button"; h("i", "", add, "＋"); h("span", "", add, "加桿、拿掉"); add.addEventListener("click", () => pick()); h("b", "", bk, "‹"); h("span", "", bk, "返回"); bk.href = back; bk.setAttribute("aria-label", from ? "回桿弟" : "返回");
   /* 「完成」收起來之後，返回就露在同一個地方：半秒內的第二下不算 */ let shutAt = 0; bk.addEventListener("click", e => { if (Date.now() - shutAt < 500) { e.preventDefault(); return; } if (!dr.ed) save(); });
   const nIn = () => MYBAG.cat().filter(z => dr.c[z[0]][2]).length;
   const nm = n => ABR[n] || (MYBAG.cat().find(z => z[0] === n) || [])[1] || n;
@@ -22,8 +24,8 @@ DRAW.bag = (sec, host) => {
   const fam = n => { const t = MYBAG.typeOf(n); return t !== "wedge" ? t : /度$/.test(n) ? "deg" : "iron"; }, mates = n => inBag().filter(x => x !== n && fam(x) === fam(n));
   /* 一支桿：直接改 dr.c[n]、dr.m[n] 並存起來 */
   const BRAND = ["Callaway", "TaylorMade", "PING", "Titleist", "XXIO", "Mizuno"];
-  const edit = (n, name) => { const v = dr.c[n], S = sheet("mb-ed"), box = h("div", "mb-pb", S.c), hd = h("div", "mb-eh"), keep = () => { if (!save()) msgAt(box, "存不進這台裝置，空間可能滿了"); }; S.c.prepend(hd); h("b", "", hd, nm(n));
-    const inp = h("input", "mb-in", hd), old = {}, M = mates(n); inp.type = "text"; inp.maxLength = 30; inp.placeholder = "廠牌、型號"; inp.autocomplete = "off"; inp.setAttribute("autocapitalize", "words"); inp.enterKeyHint = "done"; inp.value = dr.m[n] || ""; inp.setAttribute("aria-label", nm(n) + "的廠牌和型號"); inp.addEventListener("keydown", e => { if (e.key === "Enter" && !e.isComposing) inp.blur(); });
+  const edit = n => { const pt = n === "推桿", v = pt ? [] : dr.c[n], S = sheet("mb-ed"), box = h("div", "mb-pb", S.c), hd = h("div", "mb-eh"), keep = () => { if (!save()) msgAt(box, "存不進這台裝置，空間可能滿了"); }; S.c.prepend(hd); h("b", "", hd, pt ? n : nm(n));
+    const inp = h("input", "mb-in", hd), old = {}, M = pt ? [] : mates(n); inp.type = "text"; inp.maxLength = 30; inp.placeholder = "廠牌、型號"; inp.autocomplete = "off"; inp.setAttribute("autocapitalize", "words"); inp.enterKeyHint = "done"; inp.value = dr.m[n] || ""; inp.setAttribute("aria-label", (pt ? n : nm(n)) + "的廠牌和型號"); inp.addEventListener("keydown", e => { if (e.key === "Enter" && !e.isComposing) inp.blur(); });
     /* 點進格子才出現（只調碼數的人看不到）：還沒寫＝袋子裡寫過的型號和常見的廠牌，按一下就帶進去；寫了＝同一套的其他幾支，按一下一起寫，再按一下還原 */
     const ms = h("div", "mb-mt", box), put = (x, t) => { if (t) dr.m[x] = t; else delete dr.m[x]; }, same = x => !!dr.m[n] && dr.m[x] === dr.m[n]; let used = false, link = M.filter(same);   /* link＝跟著這一支一起改的；整個刪掉重打，中間空白的時候不動它們 */
     const key = (g, t, on, fn) => { const b = h("button", on ? "on" : "", g, t); b.type = "button"; b.addEventListener("pointerdown", e => e.preventDefault()); b.addEventListener("click", fn); return b; };
@@ -32,9 +34,10 @@ DRAW.bag = (sec, host) => {
       else { [...new Set(M.concat(inBag()).map(x => dr.m[x]).filter(Boolean))].slice(0, 3).forEach(t => key(g, t, false, () => { inp.value = t; inp.blur(); typed(); })); BRAND.forEach(t => key(g, t, false, () => { inp.value = t + " "; inp.focus(); typed(); })); } };
     const typed = () => { const t = inp.value.trim(); put(n, t); if (t) link.forEach(x => put(x, t)); keep(); mate(); };
     inp.addEventListener("input", typed); inp.addEventListener("focus", () => { used = true; mate(); }); mate();
-    ruler(n, box, () => { keep(); face(n); });
-    if (MYBAG.canChip(n) || v[3] === "chip") { const s = h("div", "mb-sec mb-chip", box), b = h("button", "mb-sw", s); s.prepend(h("span", "mb-sl", null, "切球用")); b.type = "button"; b.setAttribute("role", "switch"); b.setAttribute("aria-label", nm(n) + "切球用"); h("i", "", b); const pt = () => { const on = v[3] === "chip"; b.classList.toggle("on", on); b.setAttribute("aria-checked", on ? "true" : "false"); }; pt(); b.addEventListener("click", () => { v[3] = v[3] === "chip" ? "full" : "chip"; keep(); pt(); }); }
-    S.done(); if (name) inp.focus(); };
+    if (!pt && rec && rec.clubs[n]) h("div", "mb-rec", box, "紀錄 " + Math.round(rec.clubs[n].med) + " 碼");
+    if (!pt) ruler(n, box, () => { keep(); face(n); });
+    if (!pt && (MYBAG.canChip(n) || v[3] === "chip")) { const s = h("div", "mb-sec mb-chip", box), b = h("button", "mb-sw", s); s.prepend(h("span", "mb-sl", null, "切球用")); b.type = "button"; b.setAttribute("role", "switch"); b.setAttribute("aria-label", nm(n) + "切球用"); h("i", "", b); const pt = () => { const on = v[3] === "chip"; b.classList.toggle("on", on); b.setAttribute("aria-checked", on ? "true" : "false"); }; pt(); b.addEventListener("click", () => { v[3] = v[3] === "chip" ? "full" : "chip"; keep(); pt(); }); }
+    S.done(); };
   const recS = {}; if (rec) Object.keys(rec.clubs).forEach(n => { recS[n] = MYBAG.recS(rec.clubs[n]); });
   const rng = n => dr.c[n][4] || MYBAG.autoR(n, dr.c[n][0], dr.c[n][1], recS[n]);
   /* 一條弧線三個點：小山的頂＝平常，兩邊山腳＝偏短、偏遠（十球有八球落在中間）。拉平常三個一起走，拉兩邊只動自己。尺在打開的時候定好，拉到哪裡停哪裡，放手不會滑走；只有碰到邊才往那一邊多長一段。
@@ -56,19 +59,12 @@ DRAW.bag = (sec, host) => {
         b.addEventListener("pointermove", mv); b.addEventListener("pointerup", up); b.addEventListener("pointercancel", cx); });
       b.addEventListener("keydown", e => { const d = { ArrowLeft: -5, ArrowDown: -5, ArrowRight: 5, ArrowUp: 5 }[e.key]; if (!d) return; e.preventDefault(); hold(); pick1(i); set(i, val(i) + d); fin(); }); });
     scale(); grow(); ticks(); paint(); pick1(1); };
-  /* 收起來的清單：整袋用同一把尺（從最短那支開始，不從 0），不畫格線；哪兩支重疊、中間缺一段，往下看就知道 */
-  const span = () => { const R = MYBAG.cat().filter(z => dr.c[z[0]][2]).map(z => rng(z[0])); return [Math.floor(Math.min(...R.map(r => r[0])) / 25) * 25, Math.max(...R.map(r => r[1])) + 5]; };
-  const bar1 = (e, n) => { const R = rng(n), [a, t] = span(), p = x => Math.max(0, Math.min(100, (x - a) / (t - a) * 100)), b = h("i", "", null), m = h("u", "", null); e.replaceChildren(b, m); b.style.left = p(R[0]) + "%"; b.style.width = p(R[1]) - p(R[0]) + "%"; m.style.left = p(dr.c[n][0]) + "%"; };
-  const face = n => { list.querySelectorAll(".mb-row").forEach(r => { const e = r.querySelector(".mb-bar"); if (e) bar1(e, r.dataset.n); if (r.dataset.n === n) r.querySelector(".mb-rt b").firstChild.textContent = dist(n); }); };
+  const face = n => { const e = list.querySelector(`[data-n="${n}"] b`); if (e) e.textContent = dist(n); };
   const inBag = () => MYBAG.cat().map(z => z[0]).filter(n => dr.c[n][2]).sort((a, b) => dist(b) - dist(a));
-  const row = (n, parent, md) => { const v = dr.c[n], b = h("button", "mb-row", parent), l = h("span", "mb-lt", b); b.type = "button"; b.dataset.n = n; h("b", "", l, nm(n));
-    bar1(h("span", "mb-bar", b), n); const r = h("span", "mb-rt", b); h("b", "", r).append(String(dist(n)), h("small", "", null, "碼")); if (rec && rec.clubs[n]) h("small", "mb-rc", r, "紀錄 " + Math.round(rec.clubs[n].med)); h("i", "mb-go", b, "›");
-    if (v[3] === "chip" || md) { const q = h("span", "mb-md", b); if (v[3] === "chip") h("i", "", q, "切球"); if (md) h("span", "", q, md); } b.addEventListener("click", () => edit(n)); };
-  /* 桿頭（自己畫的），一種一個 */
-  const HEAD = { wood: ["M34.8 15.2 42.4 3", "M34.2 13.6 36.6 15 33.7 19.7C32.5 25.2 29.8 28.5 25 28.5L11.5 28.5C6 28.5 3.5 24.8 4 19.2 4.5 13.2 9.5 9.5 16.5 9.5 23.2 9.5 28.2 12.6 31.3 18.2Z", "M9.5 24.8Q17.5 23.6 25.5 24.8"], hybrid: ["M34.7 15.4 41.6 3", "M34.1 13.9 36.3 15.1 33.8 19.7C32.5 25.5 30 28.5 25.5 28.5L11.5 28.5C7.5 28.5 5.5 26 6 22.8 6.5 18.8 10.5 16.5 17 16.5 23.5 16.5 28.5 17.2 31.6 18.5Z", "M12 24.8H25.5"],
-    iron: ["M34 14 39.6 3", "M33.4 12.5 35.6 13.5 31.5 21.5C30.4 25.8 28.6 28.5 24.8 28.5L12.5 28.5C8.8 28.5 7 25.5 7.2 21.2 7.4 16.8 9 14.2 12 14.8L29.3 20.5Z", "M12 25.2H25.5M12 22.3H25.5M12 19.4H21.5"], wedge: ["M33.8 13.9 38.9 3", "M33.1 12.5 35.3 13.5 31.9 20.7C30.8 25.6 28.5 28.8 23.5 28.8Q18 29.2 13 28.2C8.2 27.2 6.8 22.8 7.6 17.5 8.4 12.2 11.8 10 16.5 11.2 21.8 12.5 26.5 16 29.7 19.7Z", "M12 25.2H25.5M11 22.4H26M11 19.6H25M12 16.8H21.5"] };
-  const paint0 = () => { list.replaceChildren(); const A = inBag(); cnt0.textContent = A.length + " 支";
-    Object.keys(LOCAL.TYPES).forEach(t => { const L = A.filter(n => MYBAG.typeOf(n) === t); if (!L.length) return; const one = dr.m[L[0]] && L.every(n => dr.m[n] === dr.m[L[0]]) ? dr.m[L[0]] : "", g = h("section", "mb-gp", list), d = h("div", "mb-gh", g), ic = h("span", "mb-ic", d); ic.innerHTML = '<svg viewBox="0 0 46 32" aria-hidden="true">' + HEAD[t].map((d, k) => `<path class="p${k}" d="${d}"/>`).join("") + "</svg>"; h("b", "", d, LOCAL.TYPES[t]); if (one) h("span", "mb-tag", d, one); else if (!L.some(n => dr.m[n])) { const q = h("button", "mb-ask", d, "＋ 型號"); q.type = "button"; q.setAttribute("aria-label", LOCAL.TYPES[t] + "：寫廠牌型號"); q.addEventListener("click", () => edit(L[0], 1)); } L.forEach(n => row(n, g, one ? "" : dr.m[n])); }); };
+  /* 一格：木桿、鐵木桿、鐵桿、挖起桿、推桿的順序，同一種由遠到近 */
+  const tile = (n, t) => { const b = h("button", "mb-tl t-" + t, list), pt = t === "putter"; b.type = "button"; b.dataset.n = n; b.insertAdjacentHTML("beforeend", BAGHEAD(t, pt ? "" : nm(n))); h("b", pt ? "pt" : "", b, pt ? n : String(dist(n))); b.setAttribute("aria-label", pt ? n : nm(n) + " 平常 " + dist(n) + " 碼"); b.addEventListener("click", () => edit(n)); };
+  /* 一格多高：整袋放得下就平分（128 到 108），放不下就固定 120、往上滑，最後一排從袋口露出一半，看得出下面還有 */
+  const paint0 = () => { list.replaceChildren(); const A = inBag(), ord = Object.keys(LOCAL.TYPES), rows = Math.ceil((A.length + 1) / 4), free = dock.getBoundingClientRect().top - list.getBoundingClientRect().top - scrollY - 6, each = free / rows - 12; list.style.setProperty("--th", (each >= 108 ? Math.min(128, each) : 120) + "px"); cnt0.textContent = A.length + " 支＋推桿"; list.insertAdjacentHTML("beforeend", BAGHEAD.defs); ord.forEach(t => A.filter(n => MYBAG.typeOf(n) === t).forEach(n => tile(n, t))); tile("推桿", "putter"); };
   /* 袋子裡有哪些桿：照種類排好的鍵，按一下放進去、再按拿出來，不用打字。剛放進去的距離照自己別支桿和預設差幾成推，之後再拉 */
   const pick = () => { const S = sheet(""), c = S.c, hd = h("b", "mb-ph", c), bd = h("div", "mb-pb", c), cnt = () => { hd.textContent = "袋子裡 " + nIn() + " 支"; h("small", "", hd, "不含推桿"); };
     Object.keys(LOCAL.TYPES).forEach(t => { const L = MYBAG.cat().filter(z => MYBAG.typeOf(z[0]) === t); if (!L.length) return; h("small", "", bd, LOCAL.TYPES[t]); const dg = z => /度$/.test(z[0]); let g = h("div", "mb-pg", bd); L.sort((x, y) => dg(x) - dg(y)).forEach((z, i) => { if (i && dg(z) && !dg(L[i - 1])) g = h("div", "mb-pg", bd); const n = z[0], b = h("button", "", g, nm(n)), pt = () => { b.classList.toggle("on", !!dr.c[n][2]); b.setAttribute("aria-pressed", dr.c[n][2] ? "true" : "false"); }; b.type = "button"; pt();

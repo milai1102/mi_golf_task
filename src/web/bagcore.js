@@ -1,5 +1,5 @@
 /* 我的球袋的資料（使用者 2026-12-20、12-28）：每支桿在不在袋子裡、平常距離、從哪裡打到哪裡、切球用不用它。
-   存在這台裝置的 mi-caddie-ref（桿弟原本的鍵，舊資料不用搬）：{ c: { 桿名: [碼, 以前的「不穩定」0/1, 在袋子裡 0/1, "chip"＝切球用／"full", [偏短, 偏遠]（自己拉過才有）] }, ed: 1, m: { 桿名: "廠牌型號" }（自己寫的，只有「我的球袋」頁用） }。第四格沒有就用預設；以前的「救球桿、練習中」（recovery、practice）讀成 "full"（2026-12-28 拿掉，碼數、範圍、在不在袋子裡都不動）。
+   存在這台裝置的 mi-caddie-ref（桿弟原本的鍵，舊資料不用搬）：{ c: { 桿名: [碼, 以前的「不穩定」0/1, 在袋子裡 0/1, "chip"＝切球用／"full", [偏短, 偏遠]（自己拉過才有）] }, ed: 1, m: { 桿名: "廠牌型號" }（自己寫的，只有「我的球袋」頁用；推桿只有型號，沒有碼數、不在 c 裡） }。第四格沒有就用預設；以前的「救球桿、練習中」（recovery、practice）讀成 "full"（2026-12-28 拿掉，碼數、範圍、在不在袋子裡都不動）。
    種類（木桿、鐵木桿、鐵桿、挖起桿）從桿名看，不用設、不存（LOCAL.typeOf；src/report/common.py 的 club_type 同一套）。
    預設值在 REPORT.bag.cat（src/report/caddie.py 的 bag_report）：[桿名, 簡稱, 預設碼數, 預設在不在袋子, "chip"／"full"]。
    桿弟（距離、範圍、切球用）、成績的統計頁（照種類分組）、「我的球袋」頁都讀這一份。 */
@@ -15,7 +15,7 @@ const MYBAG = (() => {
   const read = ctx => { ctx = ctx || {}; const o = raw(), c = {}, med = ctx.med || {}, rb = ctx.bag || [];
     cat().forEach(z => { const n = z[0], d0 = z[2], on0 = z[3], v = o.c && Array.isArray(o.c[n]) ? o.c[n] : null, role = v && v[3] ? (v[3] === "chip" ? "chip" : "full") : defRole(n, z);
       c[n] = v ? [r5(+v[0] || d0), v[1] ? 1 : 0, v[2] ? 1 : 0, role].concat(Array.isArray(v[4]) && v[4].length === 2 ? [fitR(r5(+v[0] || d0), +v[4][0] || 0, +v[4][1] || 0)] : []) : [med[n] ? r5(med[n]) : d0, 0, (rb.length ? rb.includes(n) : on0) ? 1 : 0, role]; });
-    const m = {}; if (o.m && typeof o.m === "object") cat().forEach(z => { const t = o.m[z[0]]; if (typeof t === "string" && t.trim()) m[z[0]] = t.trim().slice(0, 30); });
+    const m = {}; if (o.m && typeof o.m === "object") cat().map(z => z[0]).concat("推桿").forEach(n => { const t = o.m[n]; if (typeof t === "string" && t.trim()) m[n] = t.trim().slice(0, 30); });
     return { use: !ctx.hasRec || o.ed ? "set" : "rec", c, ed: o.ed ? 1 : 0, m }; };
   /* 一支桿從哪裡打到哪裡（使用者 2026-12-31，取代「穩定度」）：[偏短, 偏遠]，十球有八球落在裡面，打壞的不算。自己拉過的存在第五格；沒拉過＝自己的紀錄（十分位到九十分位，10 球以上），沒有紀錄＝一般球友打得多散（GENS 的木桿 −16%／+10%，其他 −20%／+12%，×1.28）。以前設「不穩定」的（第二格 1）沒拉過就放大 big 倍 */
   const fitR = (d, lo, hi) => [Math.max(Math.round(d * 0.12) * 5, Math.min(d - 5, Math.round(lo / 5) * 5)), Math.max(d + 5, Math.round(hi / 5) * 5)];

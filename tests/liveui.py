@@ -239,7 +239,7 @@ async def g18(b):
 async def bag(b):
     """球袋的切球桿幾支都可以，存的資料不動"""
     c = await Q.ctx(b, W, HH, TH, None); er = []; g = await c.new_page(); g.on("pageerror", lambda e: er.append(str(e)[:300])); await g.goto(B + "bag.html"); await g.evaluate("t=>{localStorage.clear();localStorage['mi-theme']=t}", TH); await g.reload(); await g.wait_for_timeout(700)
-    row = lambda n: g.locator(".mb-row", has=g.locator(f".mb-lt b:text-is('{n}')"))
+    row = lambda n: g.locator(".mb-tl", has=g.locator(f"xpath=.//*[local-name()='text'][normalize-space(.)='{n}']"))
     info = lambda: g.evaluate("()=>{const c=MYBAG.read({}).c;return Object.keys(c).filter(n=>c[n][2]&&c[n][3]==='chip')}")
     print("  預設的切球桿", await info()); await row("P").click(); await g.locator(".mb-ed .mb-chip .mb-sw").click(); await g.wait_for_timeout(200); await shot(g, "b_切球桿第三支")
     n = await info(); check("第三支照樣開得了", n == ["P杆", "A杆", "54度"], n)

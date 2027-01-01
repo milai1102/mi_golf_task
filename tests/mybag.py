@@ -22,15 +22,15 @@ async def main():
         await pg.screenshot(path=O + "about.png", full_page=True)
         await pg.click(".ab-bag"); await pg.wait_for_url("**/bag.html", timeout=8000); await pg.wait_for_timeout(600)
         check("我的球袋：進到裡面，頁籤收起來、右下角「返回」", not await pg.locator("#ptabs").is_visible() and await pg.locator(".bksq").is_visible())
-        n0 = await pg.locator(".mb-row").count(); check(f"預設在袋子裡的桿 {n0} 支、沒有「我的紀錄」切換", n0 == 9 and await pg.locator(".mb-seg:not([hidden])").count() == 0, n0)
+        n0 = await pg.locator(".mb-tl:not(.t-putter)").count(); check(f"預設在袋子裡的桿 {n0} 支、沒有「我的紀錄」切換", n0 == 9 and await pg.locator(".mb-seg:not([hidden])").count() == 0, n0)
         await pg.screenshot(path=O + "bag0.png", full_page=True)
-        item = lambda ab: pg.locator(".mb-row", has=pg.locator(f".mb-lt b:text-is('{ab}')")); ED = pg.locator(".mb-ed")
+        NAMES = "()=>[...document.querySelectorAll('.mb-tl .mb-hd text')].map(e=>e.textContent)"; item = lambda ab: pg.locator(".mb-tl", has=pg.locator(f"xpath=.//*[local-name()='text'][normalize-space(.)='{ab}']")); ED = pg.locator(".mb-ed")
         async def shut():
             if await pg.locator(".mb-pk").count(): await pg.locator(".mb-ok").click(); await pg.wait_for_timeout(60)
         async def open_(ab):
             await shut(); await item(ab).click(); await pg.wait_for_timeout(100)
         # 一列一支桿、點了在正下面展開、一次只開一支
-        check("清單：一支桿一列、每一列都有範圍；照種類四張卡片", await pg.locator(".mb-row").count() == n0 and await pg.locator(".mb-row .mb-bar i").count() == n0 and await pg.evaluate("()=>[...document.querySelectorAll('.mb-gh b')].map(e=>e.textContent)") == ["木桿", "鐵木桿", "鐵桿", "挖起桿"])
+        check("一支桿一格、一排四格、只有桿名和碼數；木桿、鐵木桿、鐵桿、挖起桿、推桿的順序", await pg.evaluate("()=>{const t=[...document.querySelectorAll('.mb-tl')],o=['t-wood','t-hybrid','t-iron','t-wedge','t-putter'],k=t.map(e=>o.findIndex(c=>e.classList.contains(c)));return t.length&&new Set(t.slice(0,4).map(e=>e.offsetTop)).size===1&&t[4].offsetTop>t[0].offsetTop&&k.every((v,i)=>!i||v>=k[i-1])&&t.at(-1).innerText.trim()==='推桿'&&t.slice(0,-1).every(e=>/^\\d+$/.test(e.querySelector('b').textContent))}"))
         await open_("H"); await open_("7i")
         check("點一列：從下面滑上來一張、是那一支、蓋住「返回」", await ED.count() == 1 and await pg.inner_text(".mb-eh b") == "7i" and await pg.evaluate("()=>{const r=document.querySelector('.bksq').getBoundingClientRect();return !!document.elementFromPoint(r.x+r.width/2,r.y+r.height/2).closest('.mb-pk')}"))
         await pg.screenshot(path=O + "bag_open.png"); check("沒有「穩定度」「在袋子裡」「範圍大」", await pg.evaluate("()=>!/穩定|在袋子裡|範圍大|分類/.test(document.querySelector('.mb-wrap').innerText)"))
@@ -57,7 +57,7 @@ async def main():
         PK = lambda t: pg.locator(".mb-pg button", has=pg.locator(f"xpath=self::*[normalize-space(.)='{t}']"))
         await pg.locator(".mb-add").click(); await pg.wait_for_timeout(150); await pg.screenshot(path=O + "pick.png"); r = await pg.evaluate("()=>{const c=document.querySelector('.mb-pc').getBoundingClientRect(),o=document.querySelector('.mb-ok').getBoundingClientRect(),b=[...document.querySelectorAll('.mb-pg button')];return {n:b.length,on:b.filter(e=>e.classList.contains('on')).length,ok:o.bottom<=innerHeight&&c.right<=innerWidth,w:Math.min(...b.map(e=>e.getBoundingClientRect().width)),h:Math.min(...b.map(e=>e.getBoundingClientRect().height)),t:b.map(e=>e.textContent)}}"); check("加桿：全部的桿都在、袋子裡的是綠的、「完成」看得到、鍵夠大", r["on"] == n0 and r["ok"] and r["w"] >= 46 and r["h"] >= 48 and all(x in r["t"] for x in ("4W", "7H", "52°", "56°", "58°", "60°", "G", "S")), r)
         for t in ("52°", "58°", "H"): await pg.locator(".mb-pg button").filter(has_text=__import__("re").compile(f"^{t}$")).click()
-        hd = (await pg.locator(".mb-ph").inner_text()).replace("\u200b", ""); await pg.locator(".mb-ok").click(); await pg.wait_for_timeout(200); nm = await pg.evaluate("()=>[...document.querySelectorAll('.mb-lt b')].map(e=>e.textContent)"); check("放進 52°、58°，拿掉 H：清單馬上變、標題寫幾支", "52°" in nm and "58°" in nm and "H" not in nm and f"袋子裡 {n0 + 1} 支" in hd, (nm, hd))
+        hd = (await pg.locator(".mb-ph").inner_text()).replace("\u200b", ""); await pg.locator(".mb-ok").click(); await pg.wait_for_timeout(200); nm = await pg.evaluate("()=>[...document.querySelectorAll('.mb-tl .mb-hd text')].map(e=>e.textContent)"); check("放進 52°、58°，拿掉 H：清單馬上變、標題寫幾支", "52°" in nm and "58°" in nm and "H" not in nm and f"袋子裡 {n0 + 1} 支" in hd, (nm, hd))
         await pg.locator(".mb-add").click(); await pg.locator(".mb-pg button").filter(has_text=__import__("re").compile("^H$")).click(); await pg.locator(".mb-ok").click(); check("放回來：原本的碼數還在", (await pg.evaluate(REF, "鐵木桿"))[:3] == [160, 0, 1], await pg.evaluate(REF, "鐵木桿"))
         await pg.locator(".mb-add").click()
         for _ in range(20):
@@ -68,25 +68,28 @@ async def main():
         await pg.evaluate("()=>{const o=JSON.parse(localStorage.getItem('mi-caddie-ref'));Object.keys(o.c).forEach(n=>{o.c[n][2]=0});['一號木桿','6鐵','7鐵','8鐵','9鐵','P杆','A杆','54度'].forEach(n=>{o.c[n][2]=1});localStorage.setItem('mi-caddie-ref',JSON.stringify(o))}")
         await pg.reload(); await pg.wait_for_timeout(600)
         await open_("8i")
-        check("重新載入還在：沒有 H、8 鐵 130 碼、切球用", await pg.locator(".mb-lt b:text-is('H')").count() == 0 and (await pg.evaluate(NUM))[1] == 130 and await ED.locator(".mb-chip .mb-sw.on").count() == 1)
+        check("重新載入還在：沒有 H、8 鐵 130 碼、切球用", await item("H").count() == 0 and (await pg.evaluate(NUM))[1] == 130 and await ED.locator(".mb-chip .mb-sw.on").count() == 1)
         await shut()
         # 廠牌型號、返回（使用者 2027-01-01）
         MM = "()=>JSON.parse(localStorage.getItem('mi-caddie-ref')).m||{}"; SAME = lambda t: ED.locator(".mb-mg button", has_text=__import__("re").compile(f"^{t}$"))
-        check("還沒寫型號：四張卡片右邊都是「＋ 型號」、袋子裡的寫在列上", await pg.locator(".mb-ask").count() == await pg.locator(".mb-gp").count() and await pg.locator(".mb-tag,.mb-md span").count() == 0)
+        check("格子上不寫型號（點開才看）", await pg.locator(".mb-tl small,.mb-tl span").count() == 0)
         await open_("7i"); check("只調碼數的人看不到型號的鍵", not await ED.locator(".mb-mt").is_visible()); await ED.locator(".mb-in").click(); check("點進格子：常見的廠牌按一下帶進去", await ED.locator(".mb-mg.txt button").count() == 6)
         await SAME("Callaway").click(); await pg.keyboard.type("AI200"); await pg.wait_for_timeout(80); check("廠牌＋自己打的", await pg.evaluate(MM) == {"7鐵": "Callaway AI200"}, await pg.evaluate(MM)); await pg.screenshot(path=O + "model.png")
         for t in ("6i", "8i", "9i", "P"): await SAME(t).click()
         m = await pg.evaluate(MM); check("同型號：按一下就一起寫，一套的才列（A 也在、54° 不在）", set(m) == {"6鐵", "7鐵", "8鐵", "9鐵", "P杆"} and len(set(m.values())) == 1 and await SAME("A").count() == 1 and await SAME("54°").count() == 0, m)
         await SAME("P").click(); check("再按一下：還原成沒寫", "P杆" not in await pg.evaluate(MM)); await SAME("P").click()
         await ED.locator(".mb-in").fill(""); m = await pg.evaluate(MM); await ED.locator(".mb-in").fill("Mizuno Pro 245"); m2 = await pg.evaluate(MM); check("整個刪掉重打：其他幾支不會被清掉，打好一起變", "7鐵" not in m and m.get("8鐵") == "Callaway AI200" and len(m2) == 5 and set(m2.values()) == {"Mizuno Pro 245"}, (m, m2)); await shut()
-        r = await pg.evaluate("()=>({tag:[...document.querySelectorAll('.mb-tag')].map(e=>e.textContent),md:[...document.querySelectorAll('.mb-md span')].map(e=>e.textContent)})"); check("整組同一個型號：只在標題寫一次；不一樣才寫在那一支下面", r == {"tag": ["Mizuno Pro 245"], "md": ["Mizuno Pro 245"]}, r)
-        await open_("54°"); await ED.locator(".mb-in").click(); await SAME("Mizuno Pro 245").click(); await ED.locator(".mb-in").fill("<b>Vokey</b> SM10 " + "W" * 30); await shut(); m = await pg.evaluate(MM); check("最多 30 個字、標籤照字面寫、不撐破畫面", len(m["54度"]) <= 30 and await pg.locator(".mb-md b").count() == 0 and await pg.evaluate("()=>document.documentElement.scrollWidth<=innerWidth"), m["54度"])
-        await open_("7i"); await pg.locator(".mb-k.k1").focus(); await pg.keyboard.press("ArrowRight"); await pg.keyboard.press("ArrowLeft"); await shut(); await pg.reload(); await pg.wait_for_timeout(500); check("改碼數、重新載入：型號還在", (await pg.evaluate(MM)).get("7鐵") == "Mizuno Pro 245" and await pg.locator(".mb-tag").count() == 1)
-        bad = []
-        for y in range(0, 1400, 60):
-            await pg.evaluate("y=>scrollTo(0,y)", y); z = await pg.evaluate("()=>{const d=document.querySelector('.mb-dock').getBoundingClientRect(),k=document.querySelector('.bksq').getBoundingClientRect();return [k.top>=d.top,[...document.querySelectorAll('.mb-row,.mb-ask')].filter(e=>{const r=e.getBoundingClientRect(),x=k.x+k.width/2,y=Math.min(r.bottom-2,innerHeight-1);return r.top<d.top&&r.bottom>d.top&&y>d.top&&e.contains(document.elementFromPoint(x,y))}).length]}")
-            if not z[0] or z[1]: bad.append((y, z))
-        await pg.evaluate("()=>scrollTo(0,99999)"); e = await pg.evaluate("()=>[...document.querySelectorAll('.mb-row')].pop().getBoundingClientRect().bottom<=document.querySelector('.mb-dock').getBoundingClientRect().top"); check("「返回」不會蓋到桿子：清單捲在那一條上面，捲到底最後一支整支看得到", not bad and e, (bad, e)); await pg.screenshot(path=O + "bag_model.png")
+        await pg.locator(".mb-tl.t-putter").click(); check("推桿只有型號：沒有弧線、沒有切球用", await ED.locator(".mb-rl,.mb-chip").count() == 0 and await pg.inner_text(".mb-eh b") == "推桿"); await ED.locator(".mb-in").fill("Odyssey"); await shut(); m = await pg.evaluate(MM); check("推桿的型號存得進去", m.get("推桿") == "Odyssey", m)
+        await open_("54°"); await ED.locator(".mb-in").click(); await SAME("Mizuno Pro 245").click(); await ED.locator(".mb-in").fill("<b>Vokey</b> SM10 " + "W" * 30); await shut(); m = await pg.evaluate(MM); await open_("54°"); check("最多 30 個字、標籤照字面寫、不撐破畫面", len(m["54度"]) <= 30 and (await ED.locator(".mb-in").input_value()).startswith("<b>Vokey") and await pg.evaluate("()=>document.documentElement.scrollWidth<=innerWidth"), m["54度"]); await shut()
+        await open_("7i"); await pg.locator(".mb-k.k1").focus(); await pg.keyboard.press("ArrowRight"); await pg.keyboard.press("ArrowLeft"); await shut(); await pg.reload(); await pg.wait_for_timeout(500); check("改碼數、重新載入：型號還在", (await pg.evaluate(MM)).get("7鐵") == "Mizuno Pro 245")
+        # 支數多：只有格子在動，球袋口、加桿、返回不動；返回後面按不到桿子；滑到底最後一格整格看得到
+        R1 = "()=>['.mb-dock','.mb-add','.bksq'].map(q=>Math.round(document.querySelector(q).getBoundingClientRect().top))"; keep = await pg.evaluate("()=>localStorage.getItem('mi-caddie-ref')"); await pg.evaluate("()=>{const o=JSON.parse(localStorage.getItem('mi-caddie-ref'));REPORT.bag.cat.slice(0,20).forEach(z=>{o.c[z[0]]=o.c[z[0]]||[z[2],0,1,z[4]];o.c[z[0]][2]=1});localStorage.setItem('mi-caddie-ref',JSON.stringify(o))}"); await pg.reload(); await pg.wait_for_timeout(500)
+        t0 = await pg.evaluate(R1); bad = []
+        for y in range(0, 900, 45):
+            await pg.evaluate("y=>scrollTo(0,y)", y); z = await pg.evaluate("()=>{const k=document.querySelector('.bksq').getBoundingClientRect(),d=document.querySelector('.mb-dock').getBoundingClientRect();return [[k.left+4,k.top+4],[k.right-4,k.top+4],[k.left+k.width/2,d.top+6]].filter(p=>{const e=document.elementFromPoint(...p);return e&&e.closest('.mb-tl')}).length}")
+            if z: bad.append((y, z))
+        await pg.evaluate("()=>scrollTo(0,99999)"); t1 = await pg.evaluate(R1); e = await pg.evaluate("()=>[...document.querySelectorAll('.mb-tl')].pop().getBoundingClientRect().bottom<=document.querySelector('.mb-dock').getBoundingClientRect().top+1"); check("20 支：滑的時候球袋和按鍵不動、按不到後面的桿子、最後一格整格看得到", t0 == t1 and not bad and e, (t0, t1, bad, e)); await pg.screenshot(path=O + "bag_20.png"); await pg.evaluate("v=>localStorage.setItem('mi-caddie-ref',v)", keep); await pg.reload(); await pg.wait_for_timeout(500)
+        ov = await pg.evaluate("()=>[...document.querySelectorAll('.mb-tl')].filter(e=>{const r=document.createRange();r.selectNodeContents(e.querySelector('b'));const a=r.getBoundingClientRect(),b=e.getBoundingClientRect();return a.width>b.width-8}).length"); check("碼數不碰到格子的邊", ov == 0, ov); await pg.screenshot(path=O + "bag_model.png")
         await pg.click(".bksq"); await pg.wait_for_url("**/about.html", timeout=8000); await pg.wait_for_timeout(500)
         check("回到設定：少一支", await pg.evaluate(NB) == "8 支", await pg.evaluate(NB))
         # 桿弟

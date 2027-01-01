@@ -42,6 +42,7 @@ roundmap/roundmap.js roundmap/review.js roundmap/card.js
 plan.js
 backup.js
 notesend.js
+bag/heads.js
 bag/bag.js
 swing/core.js
 swing/ball.js
