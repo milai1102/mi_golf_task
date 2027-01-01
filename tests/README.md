@@ -70,6 +70,7 @@ python3 tests/tabs.py light 393                            # 跑單一個測試
 | 上場的建議框、上果嶺用自己的切球桿、每一洞加幾那一條 | `CAD_BASE=… liveui.py [fix\|steady\|w18\|w10\|nine\|g18\|bag\|old\|plan\|post]`（全部約 9 分鐘；`steady`＝N ON 不能先少再多）；順序 `CAD_BASE=… listup.py` |
 | 整整一場從頭走到尾（中間切去別頁、重新整理、App 被關掉、定位斷掉） | `CAD_BASE=… roundday.py [南寶\|揚昇\|第一\|長庚]`（一座約 7.5 分鐘；`MI_HOLES=4` 只打前 4 洞；已知沒過的寫在檔頭）。改入口、換洞、記桿、定位、換頁要跑 |
 | 打完一場：「看成績／留在這裡」 | `CAD_BASE=… roundend.py` |
+| 開球忘了按，第一下就補（`teemiss.js`、`teeAuto`） | `node tests/teemiss_node.js [data 資料夾]`（真的開球點一次都不能誤判；給伺服器的 `data` 多考手錶 37 場，約 3 秒）；`CAD_BASE=… teemiss.py [light\|dark] [寬度]`（約 1 分鐘） |
 | 記一桿、改一桿、罰桿、面板的「確認／取消」 | `playlive.py`、`confirm5.py`、`insert.py`、`del.py`、`liesave.py`、`editgps.py`（面板開著時定位一直進來）、`waterlie.py`（站在水池邊不能自己多罰一桿） |
 | 「果嶺」（開始推桿的位置） | `puttpt.py`；轉成場次檔 `puttpt_ingest.py` |
 | 失誤的那一桿紅色 | `MI_URL=… badred.py` |
