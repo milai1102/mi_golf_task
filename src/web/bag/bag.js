@@ -1,4 +1,4 @@
-/* 我的球袋（bag.html，使用者 2026-12-20、12-31、2027-01-01）：像手機桌面，一支桿一格、一排四格。上半是顏色和桿頭（藍木桿、青鐵木桿、綠鐵桿、橘挖起桿、灰推桿），桿名印在桿頭上；下半只寫平常碼數，一格只講一件事。最下面固定一個球袋口，支數多就往上滑，球袋和按鍵不動、也不會蓋到桿子。
+/* 我的球袋（bag.html，使用者 2026-12-20、12-31、2027-01-01）：像手機桌面，一支桿一格、一排四格，全部白底：桿頭本身就分得出來（木桿黑；鐵桿銀、窄、上緣斜的；挖起桿銀、又大又圓），不另外加顏色。桿名印在桿頭上，下面只寫平常碼數，一格只講一件事。最下面固定一個球袋口，支數多就往上滑，球袋和按鍵不動、也不會蓋到桿子。
    點一格，從下面滑上來一張：桿名旁邊寫廠牌型號（同一組的可以一起寫）、弧線（偏短、平常、偏遠）、切球用（只有挖起桿和 7 到 9 號鐵，幾支都可以）。推桿只有型號。改了馬上存在這台裝置（mi-caddie-ref，bagcore.js 的 MYBAG），「完成」只是收起來；桿弟、成績的統計頁都讀這一份，型號只有這一頁用。
    有紀錄的，點開在弧線上面寫「紀錄 N 碼」；改過任何一支就是依設定。 */
 DRAW.bag = (sec, host) => {
@@ -64,7 +64,7 @@ DRAW.bag = (sec, host) => {
   /* 一格：木桿、鐵木桿、鐵桿、挖起桿、推桿的順序，同一種由遠到近 */
   const tile = (n, t) => { const b = h("button", "mb-tl t-" + t, list), pt = t === "putter"; b.type = "button"; b.dataset.n = n; b.insertAdjacentHTML("beforeend", BAGHEAD(t, pt ? "" : nm(n))); h("b", pt ? "pt" : "", b, pt ? n : String(dist(n))); b.setAttribute("aria-label", pt ? n : nm(n) + " 平常 " + dist(n) + " 碼"); b.addEventListener("click", () => edit(n)); };
   /* 一格多高：整袋放得下就平分（128 到 108），放不下就固定 120、往上滑，最後一排從袋口露出一半，看得出下面還有 */
-  const paint0 = () => { list.replaceChildren(); const A = inBag(), ord = Object.keys(LOCAL.TYPES), rows = Math.ceil((A.length + 1) / 4), free = dock.getBoundingClientRect().top - list.getBoundingClientRect().top - scrollY - 6, each = free / rows - 12; list.style.setProperty("--th", (each >= 108 ? Math.min(128, each) : 120) + "px"); cnt0.textContent = A.length + " 支＋推桿"; list.insertAdjacentHTML("beforeend", BAGHEAD.defs); ord.forEach(t => A.filter(n => MYBAG.typeOf(n) === t).forEach(n => tile(n, t))); tile("推桿", "putter"); };
+  const paint0 = () => { list.replaceChildren(); const A = inBag(), ord = Object.keys(LOCAL.TYPES), rows = Math.ceil((A.length + 1) / 4), free = dock.getBoundingClientRect().top - list.getBoundingClientRect().top - scrollY - 6, each = free / rows - 12; list.style.setProperty("--th", (each >= 108 ? Math.min(128, each) : 120) + "px"); cnt0.textContent = A.length + " 支＋推桿"; ord.forEach(t => A.filter(n => MYBAG.typeOf(n) === t).forEach(n => tile(n, t))); tile("推桿", "putter"); };
   /* 袋子裡有哪些桿：照種類排好的鍵，按一下放進去、再按拿出來，不用打字。剛放進去的距離照自己別支桿和預設差幾成推，之後再拉 */
   const pick = () => { const S = sheet(""), c = S.c, hd = h("b", "mb-ph", c), bd = h("div", "mb-pb", c), cnt = () => { hd.textContent = "袋子裡 " + nIn() + " 支"; h("small", "", hd, "不含推桿"); };
     Object.keys(LOCAL.TYPES).forEach(t => { const L = MYBAG.cat().filter(z => MYBAG.typeOf(z[0]) === t); if (!L.length) return; h("small", "", bd, LOCAL.TYPES[t]); const dg = z => /度$/.test(z[0]); let g = h("div", "mb-pg", bd); L.sort((x, y) => dg(x) - dg(y)).forEach((z, i) => { if (i && dg(z) && !dg(L[i - 1])) g = h("div", "mb-pg", bd); const n = z[0], b = h("button", "", g, nm(n)), pt = () => { b.classList.toggle("on", !!dr.c[n][2]); b.setAttribute("aria-pressed", dr.c[n][2] ? "true" : "false"); }; b.type = "button"; pt();

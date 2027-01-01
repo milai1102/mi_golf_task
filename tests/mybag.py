@@ -24,7 +24,7 @@ async def main():
         check("我的球袋：進到裡面，頁籤收起來、右下角「返回」", not await pg.locator("#ptabs").is_visible() and await pg.locator(".bksq").is_visible())
         n0 = await pg.locator(".mb-tl:not(.t-putter)").count(); check(f"預設在袋子裡的桿 {n0} 支、沒有「我的紀錄」切換", n0 == 9 and await pg.locator(".mb-seg:not([hidden])").count() == 0, n0)
         await pg.screenshot(path=O + "bag0.png", full_page=True)
-        NAMES = "()=>[...document.querySelectorAll('.mb-tl .mb-hd text')].map(e=>e.textContent)"; item = lambda ab: pg.locator(".mb-tl", has=pg.locator(f"xpath=.//*[local-name()='text'][normalize-space(.)='{ab}']")); ED = pg.locator(".mb-ed")
+        NAMES = "()=>[...document.querySelectorAll('.mb-tl .mb-nmk')].map(e=>e.textContent)"; item = lambda ab: pg.locator(".mb-tl", has=pg.locator(f"xpath=.//span[@class='mb-nmk'][normalize-space(.)='{ab}']")); ED = pg.locator(".mb-ed")
         async def shut():
             if await pg.locator(".mb-pk").count(): await pg.locator(".mb-ok").click(); await pg.wait_for_timeout(60)
         async def open_(ab):
@@ -61,7 +61,7 @@ async def main():
         PK = lambda t: pg.locator(".mb-pg button", has=pg.locator(f"xpath=self::*[normalize-space(.)='{t}']"))
         await pg.locator(".mb-add").click(); await pg.wait_for_timeout(150); await pg.screenshot(path=O + "pick.png"); r = await pg.evaluate("()=>{const c=document.querySelector('.mb-pc').getBoundingClientRect(),o=document.querySelector('.mb-ok').getBoundingClientRect(),b=[...document.querySelectorAll('.mb-pg button')];return {n:b.length,on:b.filter(e=>e.classList.contains('on')).length,ok:o.bottom<=innerHeight&&c.right<=innerWidth,w:Math.min(...b.map(e=>e.getBoundingClientRect().width)),h:Math.min(...b.map(e=>e.getBoundingClientRect().height)),t:b.map(e=>e.textContent)}}"); check("加桿：全部的桿都在、袋子裡的是綠的、「完成」看得到、鍵夠大", r["on"] == n0 and r["ok"] and r["w"] >= 46 and r["h"] >= 48 and all(x in r["t"] for x in ("4W", "7H", "52°", "56°", "58°", "60°", "G", "S")), r)
         for t in ("52°", "58°", "H"): await pg.locator(".mb-pg button").filter(has_text=__import__("re").compile(f"^{t}$")).click()
-        hd = (await pg.locator(".mb-ph").inner_text()).replace("\u200b", ""); await pg.locator(".mb-ok").click(); await pg.wait_for_timeout(200); nm = await pg.evaluate("()=>[...document.querySelectorAll('.mb-tl .mb-hd text')].map(e=>e.textContent)"); check("放進 52°、58°，拿掉 H：清單馬上變、標題寫幾支", "52°" in nm and "58°" in nm and "H" not in nm and f"袋子裡 {n0 + 1} 支" in hd, (nm, hd))
+        hd = (await pg.locator(".mb-ph").inner_text()).replace("\u200b", ""); await pg.locator(".mb-ok").click(); await pg.wait_for_timeout(200); nm = await pg.evaluate("()=>[...document.querySelectorAll('.mb-tl .mb-nmk')].map(e=>e.textContent)"); check("放進 52°、58°，拿掉 H：清單馬上變、標題寫幾支", "52°" in nm and "58°" in nm and "H" not in nm and f"袋子裡 {n0 + 1} 支" in hd, (nm, hd))
         await pg.locator(".mb-add").click(); await pg.locator(".mb-pg button").filter(has_text=__import__("re").compile("^H$")).click(); await pg.locator(".mb-ok").click(); check("放回來：原本的碼數還在", (await pg.evaluate(REF, "鐵木桿"))[:3] == [160, 0, 1], await pg.evaluate(REF, "鐵木桿"))
         await pg.locator(".mb-add").click()
         for _ in range(20):
@@ -76,7 +76,7 @@ async def main():
         await shut()
         # 廠牌型號、返回（使用者 2027-01-01）
         MM = "()=>JSON.parse(localStorage.getItem('mi-caddie-ref')).m||{}"; SAME = lambda t: ED.locator(".mb-mg button", has_text=__import__("re").compile(f"^{t}$"))
-        check("格子上不寫型號（點開才看）", await pg.locator(".mb-tl small,.mb-tl span").count() == 0)
+        check("格子上不寫型號（點開才看）", await pg.evaluate("()=>[...document.querySelectorAll('.mb-tl')].every(e=>e.innerText.replace(/\\s/g,'').length<=8)"))
         await open_("7i"); check("只調碼數的人看不到型號的鍵", not await ED.locator(".mb-mt").is_visible()); await ED.locator(".mb-in").click(); check("點進格子：常見的廠牌按一下帶進去", await ED.locator(".mb-mg.txt button").count() == 6)
         await SAME("Callaway").click(); await pg.keyboard.type("AI200"); await pg.wait_for_timeout(80); check("廠牌＋自己打的", await pg.evaluate(MM) == {"7鐵": "Callaway AI200"}, await pg.evaluate(MM)); await pg.screenshot(path=O + "model.png")
         for t in ("6i", "8i", "9i", "P"): await SAME(t).click()
