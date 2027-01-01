@@ -1,4 +1,4 @@
-# 2. 用高度圖算法線、反射攝影棚的燈箱，畫出金屬的桿頭（不用 GPU）
+# 用高度圖算法線、反射攝影棚的燈箱，畫出金屬的桿頭（不用 GPU）
 import numpy as np, sys
 from PIL import Image
 from scipy.ndimage import distance_transform_edt as edt, gaussian_filter as G
@@ -28,6 +28,7 @@ def brushed(a,s=1.0):
 def neck(dark):
     m=M("neck"); cx=79*N; hw=6.4*N; u=np.clip((xx-cx)/hw,-1,1); h=hw*np.sqrt(np.maximum(0,1-u**2)); return m,h
 def finish(name,rgb,a):
+    if name!="putter": a=a*(1-ss(83*N,91.5*N,yy))                        # 桿身往下淡掉，不要像被切斷
     rgb=np.clip(rgb,0,None); rgb=rgb*(1+.16*rgb)/(1+.42*rgb)*1.02; rgb=np.clip(rgb,0,1)**(1/2.2); rgb=np.clip(rgb+.20*(rgb-.60)*(1-np.abs(2*rgb-1))*1.6+.015,0,1)
     S=lambda dy,dx: np.pad(a,((dy,0),(dx,0)))[:H,:W]; sh=G(S(int(3.2*N),int(.6*N)),2.4*N)*.32; sh2=G(S(int(.9*N),0),.8*N)*.24; s=np.clip(sh+sh2,0,.6)*(1-a); A=a+s
     out=np.where(A>1e-4,rgb*a/np.maximum(A,1e-4),0); im=np.dstack([*out,A]); im=Image.fromarray((np.clip(im,0,1)*255+.5).astype(np.uint8),"RGBA")
@@ -55,14 +56,12 @@ def body(kind):
         S=M("wedge_sole"); T=M("wedge_top"); br=brushed(-.42,1); s=G(S,2)
         h=rnd(B,52,48)+rnd(B,260,30)+G(T,3)*9+rnd(S,40,30)-G(S,5)*8; mil=np.sin((xx*.42+yy*.91)/N*2*np.pi/1.25)*.16*(1-s)*(1-G(T,2)); h=h+mil+br*.05*s
         rough=mix(.27*one,.17*one,s); alb=steel*0+.02; f0=col("#f4f6f7")*1.06*one[None]; rgb=shade(h,alb,f0,one,rough,ao=1.0)
-        for x in (76,80,84):
-            r=np.hypot(xx-x*N,yy-(44+(x-76)*.25)*N)/N; rgb*=1-.72*G((r<1.15)*1.,.8)[None]
     if kind=="putter":
         I=M("putter_in"); br=brushed(0,1); i=G(I,1.5); pm=M("pneck"); u=np.clip((xx-76.5*N)/(5.5*N),-1,1); nh=5.5*N*np.sqrt(np.maximum(0,1-u**2))
         rgb_n=shade(nh,steel*0+.02,steel*.9,one,.12*one); rgb_n=rings(np.roll(rgb_n,0),nh,pm,9) if False else rgb_n
         h=rnd(B,34,36)+rnd(B,150,16)-G(I,3)*10+np.sin(yy/N*2*np.pi/1.7)*.22*i+br*.05*(1-i); rough=mix(.17*one,.33*one,i); rgb=shade(h,steel*0+.02,mix(steel*.9,col("#aeb6bb"),i[None]),one,rough)
         r=np.abs(xx-47*N)/N; rgb=mix(rgb,col("#15803d")*1.2+0*rgb,(G((r<.55)*(yy<50*N)*1.,.8)*B)[None])
-        b=G(B,.8); n_=G(pm,.8); rgb=mix(rgb_n,rgb,b[None]); finish("putter",rgb,np.maximum(b,n_)); return
+        b=G(B,.8); n_=G(pm,.8); rgb=mix(rgb_n,rgb,b[None]); finish("putter",rgb,np.maximum(b,n_*ss(3*N,16*N,yy))); return
     nm,nh=neck(kind in("wood","hybrid")); dk=kind in("wood","hybrid"); rn=shade(nh,col("#101316")*one[None] if dk else steel*0+.02,(one[None]*.07 if dk else steel*.92),(Z if dk else one),(.06 if dk else .10)*one); rn=rings(rn,nh,nm)
     b=G(B,.8); n_=G(nm*(yy>64*N),.8); t=ss(66*N,73*N,yy)*n_; rgb=mix(rgb,rn,np.maximum(t,(1-b)*n_)[None]); finish(kind,rgb,np.maximum(b,n_))
 for k in (sys.argv[1:] or ("wood","hybrid","iron","wedge","putter")): body(k)
