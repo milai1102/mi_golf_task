@@ -59,6 +59,7 @@
 - **一律直的**（`boot.js` 的 `phoneLand`、`style.css` 最後同一個條件、manifest 的 `portrait`；`tests/portrait.py`）：轉橫蓋一張「請轉回直的」，下面不重畫；平板、電腦不受影響。
 - **有新版自己問**（`boot.js` 的 `MIUPD`、`tests/newver.py`）：打開 4 秒後、每次回到畫面，抓一次最新的頁面比版號；比較新就跳「有新版本」，只有「更新」，設定頁籤亮黃點、設定最上面一條「有新版 vN」。不在四個主頁、今天那一場還沒打完、已經有對話框時不跳。更新前先確認連得上，沒有網路就寫「現在沒有網路」、不換頁。
 - **切頁籤要快**（`prefetch.js`；`tests/prefetch.py`、`tests/tabspeed.py`）：頁籤是獨立的網頁、快取只有 10 分鐘，所以閒下來時把另外幾頁的 HTML 先抓進快取，之後每 8 分鐘問一次有沒有改；省流量、2G／3G、背景分頁、影片頁不抓。清單就是頁籤列 `#ptabs a`。不用 Service Worker（上場中卡在舊版的風險大）。
+- **左右滑換頁籤**（`tabswipe.js`；`tests/tabswipe.py`）：只有看得到四顆頁籤的畫面能滑，往左滑＝右邊那一個，到頭不動；只是替手指按那一顆（`a.click()`），不另外寫換頁。滑夠遠要去的那一顆先變綠，滑回來就取消。從螢幕兩邊開始、斜的、上下捲、太慢、兩指、有對話框、手指在能左右滑的東西或 `touch-action:none` 上都不算。換頁會弄斷的工作進行中，把 `body.dataset.stay` 設起來（現在是從相簿加入影片）。
 - 重開 App 回到上次那一頁、全站預先定位在 `gps_pre.js`；打球中打開 App 直接到桿弟在 `golive.js`：每一頁都有，規則在 rules_caddie.md 第 4 節。
 - 每一頁打開都要求瀏覽器保留資料（`navigator.storage.persist()`，結果記在 `mi-persist`）。
 - 加到主畫面的名稱是 `data/config.json` 的 `app_name`。
