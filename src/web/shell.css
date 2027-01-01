@@ -10,6 +10,8 @@ body.tabs-off{padding-bottom:0}
 html body.tabs-bot .ptabs{position:fixed;top:auto;left:0;right:0;bottom:0;z-index:60;margin:0;border:0;border-top:1px solid var(--grid);border-radius:0;background:var(--surface);display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:4px;padding:6px 8px calc(8px + env(safe-area-inset-bottom))}
 html body.tabs-bot .ptabs a{height:60px;padding:0;flex-direction:column;gap:1px;font-size:17px;font-weight:700;line-height:1.15;border-radius:var(--r);color:var(--ink2);position:relative;box-shadow:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 html body.tabs-bot .ptabs a.on{color:var(--sel-ink);font-weight:800}
+html body.tabs-bot .ptabs.going a.on:not(.go){color:var(--ink2);font-weight:700;background:none}
+html body.tabs-bot .ptabs a.go{color:var(--sel-ink);background:var(--sel-bg);font-weight:800}
 html body.tabs-bot .ptabs .pti{display:block;height:28px}
 .ptabs .pti svg{width:28px;height:28px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block}
 .ptabs a.upd::after{content:"";position:absolute;left:calc(50% + 9px);top:4px;width:13px;height:13px;border-radius:50%;background:#facc15;border:2px solid var(--surface);box-sizing:border-box}
