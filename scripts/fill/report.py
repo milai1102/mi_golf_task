@@ -73,5 +73,5 @@ if __name__ == "__main__":
     main(A, "手機桿弟的 8 場"); main(W, "手錶、沒調過的場次（2026-08 到 11）"); main(T0, "調整用的手錶場次（只供參考）", "g")
     byfield(A, "照標準桿分：手機", lambda r: r["par"], [(3, "Par 3"), (4, "Par 4"), (5, "Par 5")]); byfield(W, "照標準桿分：手錶", lambda r: r["par"], [(3, "Par 3"), (4, "Par 4"), (5, "Par 5")])
     byfield(W + T0, "手錶：推桿是真的記的、還是估的（全部手錶場次）", lambda r: r["ps"] == "estimated", [(False, "真的記的"), (True, "估的")], "gb")
-    ablation({"1d": "（都有）", "rule": "（只用一條規則）", "1d_club": "球桿", "1d_default": "自己的碼數，改用預設", "1d_reach": "上不上得了果嶺", "1d_mishit": "打壞的可能", "1d_time": "時間", "1d_path": "路線（改成直線）", "1d_tee": "離發球台多遠、是不是一號木（改成固定 40 碼）", "new": "改用平面格子（加左右、水、樹）", "1d_gap": "（作弊：直接告訴它漏在哪一段）"})
+    ablation({"1d": "（都有）", "rule": "（只用一條規則）", "1d_club": "球桿", "1d_default": "自己的碼數，改用預設", "1d_reach": "上不上得了果嶺", "1d_mishit": "打壞的可能", "1d_time": "（加上時間）", "1d_path": "路線（改成直線）", "1d_tee": "離發球台多遠、是不是一號木（改成固定 40 碼）", "new": "改用平面格子（加左右、水、樹）", "1d_gap": "（作弊：直接告訴它漏在哪一段）"})
     confidence(A, "手機"); confidence(W, "手錶"); top2(A); top2(W); worst(R0); distort()
