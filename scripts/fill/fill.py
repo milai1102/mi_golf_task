@@ -1,4 +1,4 @@
-"""漏記的桿猜位置：建議採用的算法（沿路線一維）。只用一般的數字和清單，可以一行一行照抄成 JavaScript（fill.js 就是）。
+"""漏記的桿猜位置：建議採用的算法（沿路線一維）。只用一般的數字和清單，網頁用的是 src/web/caddie/fillmiss.js（同一套，沒有用時間），改了兩邊一起改。
 
 做法
 1. 每個記到的點投影到路線上，變成「離發球台走了幾碼 s、偏左右幾碼 w」。
@@ -12,7 +12,7 @@
 import json, math, os
 
 PRM = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "params.json")))
-OPT = dict(time=True, club=True, mishit=True, path=True, near_tee=True, reach=True, step=4.0, force=None)      # force：直接指定分法（使用者回答了漏在哪裡、或研究用）
+OPT = dict(time=False, club=True, mishit=True, path=True, near_tee=True, reach=True, step=4.0, force=None)      # force：直接指定分法（使用者回答了漏在哪裡、或研究用）
 REACH = 1.15                                                                       # 旗桿在平常距離 ×1.15 以內＝瞄旗桿
 
 
@@ -99,15 +99,15 @@ def fill(hole, clubs, opt=None):
         for c in range(n + 1):
             if g == 0:                                                             # 第一筆之前：少的第一桿就是開球，放發球台
                 if m:
-                    d = math.hypot(S[0]["p"][0] - tee[0], S[0]["p"][1] - tee[1]); far = d > 40; drv = S[0]["c"] == clubs["driver"] and o["club"]
-                    zt = math.log(0.9 * math.exp(-0.5 * (d / 11) ** 2) / 11 + 0.1 * math.exp(-0.5 * (d / 40) ** 2) / 40 + 1e-9) + (math.log(0.97 if drv else 0.3) if o["club"] else 0)
+                    d = min(math.hypot(S[0]["p"][0] - t[0], S[0]["p"][1] - t[1]) for t in list(hole.get("tees") or []) + [tee]); far = d > 40; drv = S[0]["c"] == clubs["driver"] and o["club"]
+                    zt = math.log(0.9 * math.exp(-0.5 * (d / 11) ** 2) / 11 + 0.1 * math.exp(-0.5 * (d / 40) ** 2) / 40 + 1e-9) + (math.log(0.97 if drv else 0.3) if o["club"] else 0) - (60 if d > 80 else 0)      # 離每個發球台 80 碼以上不可能是開球
                 else: far = True; zt = -60.0
                 if c == 0: z = zt; W, G = [], []
                 else:
                     z, W, G = segment(0.0, Dt, "tee", b, c - 1, tot, Dl, o); z += (math.log(0.01 if drv else 0.7) if m and o["club"] else 0); W = [None] + W
                 if not o["near_tee"]: z = 0.0 if (c > 0) == far else -200.0
             else:
-                s = S[g - 1]; Ds = D(s); z, W, G = segment(X[g - 1][0], Ds or Dl, "full" if Ds else "unk", b, c, tot, Dl, o)
+                s = S[g - 1]; Ds = D(s); z, W, G = (math.log(1 / 150), [], []) if s.get("hz") and not c else segment(X[g - 1][0], Ds or Dl, "full" if Ds else "unk", b, c, tot, Dl, o)      # 罰桿之後的球是放的，多遠沒有意義
                 if T and T[g - 1] and T[g] and T[g] - T[g - 1] > 8:
                     e = S[g]["p"] if g < m else pin; mu = math.log(hole["time"][0] * (c + 1) + hole["time"][1] * math.hypot(s["p"][0] - e[0], s["p"][1] - e[1])); z += -0.5 * ((math.log(T[g] - T[g - 1]) - mu) / hole["time"][2]) ** 2
             tab[g, c] = (z, W, G)
