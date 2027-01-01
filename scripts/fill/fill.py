@@ -12,7 +12,7 @@
 import json, math, os
 
 PRM = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "params.json")))
-OPT = dict(time=True, club=True, mishit=True, path=True, near_tee=True, reach=True, lat=1.0, step=4.0, prior=0.0)
+OPT = dict(time=True, club=True, mishit=True, path=True, near_tee=True, reach=True, step=4.0, force=None)      # force：直接指定分法（使用者回答了漏在哪裡、或研究用）
 REACH = 1.15                                                                       # 旗桿在平常距離 ×1.15 以內＝瞄旗桿
 
 
@@ -104,19 +104,19 @@ def fill(hole, clubs, opt=None):
                 else: far = True; zt = -60.0
                 if c == 0: z = zt; W, G = [], []
                 else:
-                    z, W, G = segment(0.0, Dt, "tee", b, c - 1, tot, Dl, o); z += o["prior"] + (math.log(0.01 if drv else 0.7) if m and o["club"] else 0); W = [None] + W
+                    z, W, G = segment(0.0, Dt, "tee", b, c - 1, tot, Dl, o); z += (math.log(0.01 if drv else 0.7) if m and o["club"] else 0); W = [None] + W
                 if not o["near_tee"]: z = 0.0 if (c > 0) == far else -200.0
             else:
                 s = S[g - 1]; Ds = D(s); z, W, G = segment(X[g - 1][0], Ds or Dl, "full" if Ds else "unk", b, c, tot, Dl, o)
                 if T and T[g - 1] and T[g] and T[g] - T[g - 1] > 8:
                     e = S[g]["p"] if g < m else pin; mu = math.log(hole["time"][0] * (c + 1) + hole["time"][1] * math.hypot(s["p"][0] - e[0], s["p"][1] - e[1])); z += -0.5 * ((math.log(T[g] - T[g - 1]) - mu) / hole["time"][2]) ** 2
             tab[g, c] = (z, W, G)
-    al = sorted(((sum(tab[g, c][0] for g, c in enumerate(a)), a) for a in splits(n, m + 1)), key=lambda z: -z[0]); w = [math.exp(z - al[0][0]) for z, _ in al]; tw = sum(w); out = []
+    al = sorted(((sum(tab[g, c][0] for g, c in enumerate(a)), a) for a in ([tuple(o["force"])] if o["force"] else splits(n, m + 1))), key=lambda z: -z[0]); w = [math.exp(z - al[0][0]) for z, _ in al]; tw = sum(w); out = []
     for g, c in enumerate(al[0][1]):
         z, W, G = tab[g, c]; a = X[g - 1] if g else (0.0, 0.0); b = X[g] if g < m else (tot, 0.0)
         for i, q in enumerate(W):
             if q is None: out.append({"seg": g, "p": tuple(tee), "r50": 9.0, "r80": 16.0, "tee": 1}); continue
-            s = quant(G, q, 0.5); f = min(1.0, max(0.0, (s - a[0]) / ((b[0] - a[0]) or 1.0))); lat = (a[1] + (b[1] - a[1]) * f) * o["lat"]
+            s = quant(G, q, 0.5); f = min(1.0, max(0.0, (s - a[0]) / ((b[0] - a[0]) or 1.0))); lat = (a[1] + (b[1] - a[1]) * f)
             dev = sorted(zip((abs(g_ - s) for g_ in G), q)); cu = 0.0; r = []
             for d_, x in dev:
                 cu += x

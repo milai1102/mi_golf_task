@@ -56,3 +56,16 @@ def naive(q):
     for i, c in enumerate(n):
         for j in range(1, c + 1): f = j / (c + 1); out.append(tuple(K[i][d] + (K[i + 1][d] - K[i][d]) * f for d in (0, 1)))
     return out, tuple([1 + n[0]] + n[1:] if tee else [0] + n)
+
+
+def rule(q, cl):
+    """一條規則就好的版本：漏的桿塞進「比平常多出最多碼」的那一段（那一段的長度－前一桿的平常碼數－已經塞進去的），位置照各桿的平常碼數分。拿來看新的算法多花的計算值不值得。"""
+    S = [s["p"] for s in q["shots"]]; miss = q["on"] - len(S) - q["pen"]; DD = [cl.get(s["c"], cl["long"]) for s in q["shots"]]; tee = 0
+    if not S or math.dist(S[0], q["tee"]) > 40: tee = 1; miss -= 1; S = [q["tee"]] + S; DD = [cl["drive"] if q["par"] > 3 else cl["long"]] + DD
+    P = app_path(q); a = [float(P.proj(p)[0][0]) for p in S] + [P.total]; n = [0] * len(S); usual = lambda i, k: DD[i] if k == 0 else min(cl["long"], max(20, a[-1] - a[i] - DD[i] - (k - 1) * cl["long"]))
+    for _ in range(miss): i = max(range(len(n)), key=lambda i: a[i + 1] - a[i] - sum(usual(i, k) for k in range(n[i] + 1))); n[i] += 1
+    out = [tuple(q["tee"])] if tee else []
+    for i, c in enumerate(n):
+        w = [usual(i, k) for k in range(c + 1)]
+        for j in range(c): out.append(tuple(map(float, P.at(a[i] + (a[i + 1] - a[i]) * sum(w[:j + 1]) / sum(w)))))
+    return out, tuple([1 + n[0]] + n[1:] if tee else [0] + n)
