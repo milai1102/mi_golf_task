@@ -6,12 +6,12 @@
     const CN = { 一: 1, 二: 2, 兩: 2, 两: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9, 十: 10 }, NUM = "(\\d{1,2}|十[一二三四五六七八九]?|[一二兩两三四五六七八九])", numOf = s => (/^\d+$/.test(s) ? +s : s.length === 2 ? 10 + CN[s[1]] : CN[s] || 0);
     /* 語音常把「桿」聽成別的字（2026-12-24 的備註就有「鐵木乾」「A肝」「兩隻」） */ const G = "(?:桿|杆|竿|肝|乾|干|杠|感|幹)", norm = t => String(t || "").replace(/[０-９Ａ-Ｚａ-ｚ]/g, c => String.fromCharCode(c.charCodeAt(0) - 65248)).replace(/铁/g, "鐵").replace(/号/g, "號").replace(/湿度/g, "十度").replace(/\s+/g, " ").trim();
     /* 順序有關係：鐵木桿要在木桿、鐵桿前面；有寫號碼的在只有字母的前面 */ const R = [
-      [new RegExp("鐵木" + G + "?|混合" + G + "?|小雞腿|hybrid", "i"), () => "H"],
+      /* 講了號碼、袋子裡也有那一號才當那一支，不然就是 H */ [new RegExp("(?:([2-9二三四五六七八九])\\s*號?\\s*)?(?:鐵木" + G + "?|混合" + G + "?|小雞腿|hybrid)|\\b([2-9])\\s*h\\b", "i"), m => { const k = m[1] || m[2] ? numOf(m[1] || m[2]) + "H" : "H"; return m[2] || clubs().indexOf(k) >= 0 ? k : "H"; }],
       [new RegExp("(?:1|一)\\s*(?:號|号)?\\s*木" + G + "?|開球木?" + G + "?|發球木" + G + "?|driver|\\b1\\s*w\\b", "i"), () => "1W"],
-      [new RegExp("([357三五七])\\s*號?\\s*木" + G + "?|\\b([357])\\s*w\\b", "i"), m => numOf(m[1] || m[2]) + "W"],
-      [new RegExp("([3-9三四五六七八九])\\s*號?\\s*鐵" + G + "?|\\b([3-9])\\s*(?:i\\b|iron)|([3-9三四五六七八九])\\s*號" + G, "i"), m => numOf(m[1] || m[2] || m[3]) + "i"],
-      [/(4[68]|5[0-9]|60|五十[二四六八]?|六十)\s*(?:度|°)/, m => { const s = m[1]; return (/^\d/.test(s) ? +s : s[0] === "六" ? 60 : 50 + (CN[s[2]] || 0)) + "°"; }],
-      [new RegExp("(?:^|[^A-Za-z])([PASpas])\\s*" + G), m => m[1].toUpperCase()], [new RegExp("劈起" + G + "?"), () => "P"], [new RegExp("沙坑?" + G), () => "S"], [/(?:^|[^A-Za-z0-9])([PAS])(?![A-Za-z])/, m => m[1]], [/(?:^|[^A-Za-z])(H)(?![A-Za-z])/, m => m[1]]];
+      [new RegExp("([2-9二三四五六七八九])\\s*號?\\s*木" + G + "?|\\b([2-9])\\s*w\\b", "i"), m => numOf(m[1] || m[2]) + "W"],
+      [new RegExp("([2-9二三四五六七八九])\\s*號?\\s*鐵" + G + "?|\\b([2-9])\\s*(?:i\\b|iron)|([2-9二三四五六七八九])\\s*號" + G, "i"), m => numOf(m[1] || m[2] || m[3]) + "i"],
+      [/(4[4-9]|[56][0-9]|四十[四五六七八九]|[五六]十[一二三四五六七八九]?)\s*(?:度|°)/, m => { const s = m[1]; return (/^\d/.test(s) ? +s : CN[s[0]] * 10 + (CN[s[2]] || 0)) + "°"; }],
+      [new RegExp("(?:^|[^A-Za-z])([PAGSLpagsl])\\s*" + G), m => m[1].toUpperCase()], [new RegExp("劈起" + G + "?"), () => "P"], [new RegExp("沙坑?" + G), () => "S"], [/(?:^|[^A-Za-z0-9])([PAS])(?![A-Za-z])/, m => m[1]], [/(?:^|[^A-Za-z])(H)(?![A-Za-z])/, m => m[1]]];
     const findClub = t => { for (const [re, f] of R) { const m = re.exec(t); if (m) return { club: f(m), at: m.index, len: m[0].length }; } return null; };
     /* 次數：「兩次」「打了五次」「兩隻」；「第一次」「第二球」是在說哪一桿，不是次數 */ const RC = new RegExp("(第\\s*)?" + NUM + "\\s*(?:次|隻|支|球|桿|杆|下)", "g"), findCnt = t => { RC.lastIndex = 0; let m; while ((m = RC.exec(t))) { if (!m[1]) { const n = numOf(m[2]); if (n >= 1 && n <= 30) return { cnt: n, at: m.index, len: m[0].length }; } } return null; };
     const cut = (t, q) => (q ? t.slice(0, q.at) + " " + t.slice(q.at + q.len) : t);

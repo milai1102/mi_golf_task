@@ -54,7 +54,8 @@ python3 tests/tabs.py light 393                            # 跑單一個測試
 | 備份 | `BK_URL=…/reports backup.py`（包了哪些鍵、清空再匯入一樣、照場合併、壞檔不動、提醒的時機） |
 | 設定頁（外觀、球速、姿勢（試用）、除錯模式、關於作者、分享給球友、資料來源、版本） | `SET_URL=… setpage.py` |
 | 使用說明 | `howto.py`（自己開伺服器） |
-| 我的球袋（拉桿、加桿、切球用；舊的資料不變） | `MB_URL=… mybag.py` |
+| 我的球袋（拉桿、加桿、自己打號碼、切球用；舊的資料不變） | `MB_URL=… mybag.py` |
+| 按「＋」選球桿的名單＝球袋裡的（自己打的 57°、2i 也在） | `CAD_BASE=… clubpick.py [light\|dark] [寬度]` |
 | 作者手機的備份檔彙整進來（`scripts/ingest_backup.py`） | `ingest_backup.py`（在 repo 的暫存複本裡跑，約 30 秒） |
 
 ## 桿弟

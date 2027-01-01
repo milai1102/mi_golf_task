@@ -5,7 +5,7 @@
 const RVW = (() => {
   const api = { last: null };
   const MAXROW = 5, KINDS = ["打壞", "切不上", "三推", "罰桿"];
-  const abOf = c => { const AB = REPORT.abbr || {}; return AB[c] || String(c).replace(/^(\d)鐵$/, "$1i").replace(/^(\d\d)度$/, "$1°"); };
+  const abOf = c => MYBAG.nm(String(c));
   const roundOf = (D, r) => D.R.find(x => x.date === r.date && x.course_short === r.short) || null;
   /* 四種失誤各幾次：[打壞, 切不上, 三推, 罰桿]；定義和場次卡片的「失誤 N」同一套（罰桿＝下水、OB 的那一桿） */
   const counts = r => { const c = [0, 0, 0, 0]; r.holes.forEach(x => { x[3].forEach(y => { if (y[5] === "mis") c[0]++; else if (y[5] === "chip") c[1]++; else if (y[5] === "pen") c[3]++; }); if (x[4] != null && x[4] >= 3) c[2]++; }); return c; };

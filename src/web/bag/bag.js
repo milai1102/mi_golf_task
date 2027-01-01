@@ -2,7 +2,7 @@
    點一格，從下面滑上來一張：桿名旁邊寫廠牌型號（同一組的可以一起寫）、弧線（偏短、平常、偏遠）、切球用（只有挖起桿和 7 到 9 號鐵，幾支都可以）。推桿只有型號。改了馬上存在這台裝置（mi-caddie-ref，bagcore.js 的 MYBAG），「完成」只是收起來；桿弟、成績的統計頁都讀這一份，型號只有這一頁用。
    有紀錄的，點開在弧線上面寫「紀錄 N 碼」；改過任何一支就是依設定。 */
 DRAW.bag = (sec, host) => {
-  const wrap = h("div", "mb-wrap", host), ABR = REPORT.abbr || {};
+  const wrap = h("div", "mb-wrap", host);
   let rec = null; try { rec = LOCAL.recClubs(); } catch (e) {}
   const hasRec = !!rec, med = {}; if (rec) Object.keys(rec.clubs).forEach(n => { med[n] = rec.clubs[n].med; });
   const st = MYBAG.read({ med, bag: rec ? rec.bag : [], hasRec }), dr = { c: JSON.parse(JSON.stringify(st.c)), ed: st.ed, m: Object.assign({}, st.m) };
@@ -15,7 +15,7 @@ DRAW.bag = (sec, host) => {
   const  add = h("button", "mb-add", dock), bk = h("a", "bksq", wrap); add.type = "button"; h("i", "", add, "＋"); h("span", "", add, "加桿、拿掉"); add.addEventListener("click", () => pick()); h("b", "", bk, "‹"); h("span", "", bk, "返回"); bk.href = back; bk.setAttribute("aria-label", from ? "回桿弟" : "返回");
   /* 「完成」收起來之後，返回就露在同一個地方：半秒內的第二下不算 */ let shutAt = 0; bk.addEventListener("click", e => { if (Date.now() - shutAt < 500) { e.preventDefault(); return; } if (!dr.ed) save(); });
   const nIn = () => MYBAG.cat().filter(z => dr.c[z[0]][2]).length;
-  const nm = n => ABR[n] || (MYBAG.cat().find(z => z[0] === n) || [])[1] || n;
+  const nm = MYBAG.nm;
   const dist = n => dr.c[n][0];
   const msgAt = (box, t) => { let m = box.querySelector(".mb-msg"); if (!m) m = MSG(h("div", "mb-msg", box)); m.textContent = t; };
   /* 從下面滑上來的一張（加桿、一支桿共用）：點外面、按「完成」都是收起來 */
@@ -66,10 +66,20 @@ DRAW.bag = (sec, host) => {
   const tile = (n, t, box) => { const b = h("button", "mb-tl t-" + t, box), pt = t === "putter", cp = !pt && dr.c[n][3] === "chip"; b.type = "button"; b.dataset.n = n; b.insertAdjacentHTML("beforeend", BAGHEAD(t, pt ? "" : nm(n))); const e = h("b", pt ? "pt" : "", b, pt ? n : ""); if (!pt) e.append(String(dist(n))); if (cp) b.insertAdjacentHTML("beforeend", FLAG); b.setAttribute("aria-label", pt ? n : nm(n) + " 平常 " + dist(n) + " 碼" + (cp ? "，切球用" : "")); b.addEventListener("click", () => edit(n)); };
   /* 三組各自換行：木桿和鐵木桿｜鐵桿｜挖起桿和推桿，組和組中間寬一點。一格多高：整袋放得下就平分（128 到 108），放不下就固定 120、往上滑 */
   const paint0 = () => { list.replaceChildren(); const A = inBag(), ty = n => MYBAG.typeOf(n), W = A.filter(n => ty(n) === "wood").concat(A.filter(n => ty(n) === "hybrid")).sort((a, b) => dist(b) - dist(a)), G = [W, A.filter(n => ty(n) === "iron"), A.filter(n => ty(n) === "wedge").concat("推桿")].filter(g => g.length), rows = G.reduce((s, g) => s + Math.ceil(g.length / 4), 0), free = dock.getBoundingClientRect().top - list.getBoundingClientRect().top - scrollY - 14 - (G.length - 1) * 24, each = (free - (rows - G.length) * 10) / rows; list.style.setProperty("--th", (each >= 108 ? Math.min(128, each) : 120) + "px"); cnt0.replaceChildren(A.length + " 支＋推桿", h("b", "", null, "碼")); G.forEach(g => { const bx = h("div", "mb-g4", list); g.forEach(n => tile(n, n === "推桿" ? "putter" : ty(n), bx)); }); };
-  /* 袋子裡有哪些桿：照種類排好的鍵，按一下放進去、再按拿出來，不用打字。剛放進去的距離照自己別支桿和預設差幾成推，之後再拉 */
-  const pick = () => { const S = sheet(""), c = S.c, hd = h("b", "mb-ph", c), bd = h("div", "mb-pb", c), cnt = () => { hd.textContent = "袋子裡 " + nIn() + " 支"; h("small", "", hd, "不含推桿"); };
-    Object.keys(LOCAL.TYPES).forEach(t => { const L = MYBAG.cat().filter(z => MYBAG.typeOf(z[0]) === t); if (!L.length) return; h("small", "", bd, LOCAL.TYPES[t]); const dg = z => /度$/.test(z[0]); let g = h("div", "mb-pg", bd); L.sort((x, y) => dg(x) - dg(y)).forEach((z, i) => { if (i && dg(z) && !dg(L[i - 1])) g = h("div", "mb-pg", bd); const n = z[0], b = h("button", "", g, nm(n)), pt = () => { b.classList.toggle("on", !!dr.c[n][2]); b.setAttribute("aria-pressed", dr.c[n][2] ? "true" : "false"); }; b.type = "button"; pt();
-      b.addEventListener("click", () => { const v = dr.c[n]; if (v[2] && nIn() <= 1) return; v[2] = v[2] ? 0 : 1; if (v[2]) { const st = JSON.parse(localStorage.getItem(MYBAG.K) || "{}"), had = st.c && st.c[n] && st.c[n][0] !== z[2]; if (!had && !(rec && rec.clubs[n])) { const q = MYBAG.cat().filter(y => dr.c[y[0]][2] && y[0] !== n).map(y => dr.c[y[0]][0] / y[2]).sort((x, y) => x - y); if (q.length) v[0] = MYBAG.r5(z[2] * q[q.length >> 1]); } } save(); pt(); cnt(); }); }); });
-    cnt(); S.done(); };
+  /* 剛放進去的距離：拉過的照舊，不然照自己別支桿和預設差幾成推，之後再拉 */
+  const put1 = n => { const z = MYBAG.spec(n); if (!z) return; const st = (JSON.parse(localStorage.getItem(MYBAG.K) || "{}").c || {})[n], had = Array.isArray(st) && st[0] !== z[2]; if (!dr.c[n]) dr.c[n] = Array.isArray(st) ? st.slice() : [z[2], 0, 0, z[4]]; const v = dr.c[n]; v[2] = 1; if (!had && !(rec && rec.clubs[n])) { const q = MYBAG.cat().filter(y => dr.c[y[0]] && dr.c[y[0]][2] && y[0] !== n).map(y => dr.c[y[0]][0] / y[2]).sort((x, y) => x - y); if (q.length) v[0] = MYBAG.r5(z[2] * q[q.length >> 1]); } save(); };
+  /* 一種裡面的順序：字母（H、P、G…）、號碼、度數，小的在前 */ const ord = n => { const s = nm(n), v = parseFloat(s); return isNaN(v) ? 0 : /°$/.test(s) ? 100 + v : v; };
+  /* 袋子裡有哪些桿：照種類排好的鍵，按一下放進去、再按拿出來。只列常見的，每一種的標題右邊「＋ 其他號碼」自己打（使用者 2027-01-01：列不完，一定有人的桿不在裡面） */
+  const pick = () => { const S = sheet(""), c = S.c, hd = h("b", "mb-ph", c), bd = h("div", "mb-pb", c), cnt = () => { hd.textContent = "袋子裡 " + nIn() + " 支"; h("small", "", hd, "不含推桿"); cnt0.firstChild.textContent = nIn() + " 支＋推桿"; }, L = MYBAG.cat().map(z => z[0]);
+    const draw = nw => { const top = bd.scrollTop; bd.replaceChildren(); Object.keys(LOCAL.TYPES).forEach(t => { const gh = h("div", "mb-gh", bd); h("small", "", gh, LOCAL.TYPES[t]); const M = L.filter(n => MYBAG.typeOf(n) === t).sort((x, y) => ord(x) - ord(y)), dg = n => ord(n) >= 100; let g = h("div", "mb-pg", bd);
+      M.forEach((n, i) => { if (t === "wedge" && i && dg(n) && !dg(M[i - 1])) g = h("div", "mb-pg", bd); const b = h("button", n === nw ? "new" : "", g, nm(n)), pt = () => { const on = !!(dr.c[n] && dr.c[n][2]); b.classList.toggle("on", on); b.setAttribute("aria-pressed", on ? "true" : "false"); }; b.type = "button"; pt();
+        b.addEventListener("click", () => { if (dr.c[n] && dr.c[n][2]) { if (nIn() <= 1) return; dr.c[n][2] = 0; save(); } else put1(n); pt(); cnt(); }); });
+      const a = h("button", "mb-oth", gh, t === "wedge" ? "＋ 其他度數" : "＋ 其他號碼"); a.type = "button"; a.setAttribute("aria-label", "加別的" + LOCAL.TYPES[t]); a.addEventListener("click", () => other(t, n => { if (!L.includes(n)) L.push(n); put1(n); draw(n); cnt(); const e = bd.querySelector(".new"); if (e) e.scrollIntoView({ block: "nearest" }); })); }); bd.scrollTop = top; };
+    draw(); cnt(); S.done(); };
+  /* 清單裡沒有的：桿頭上就是打的字，打一個字變一次，看得到會變成哪一支。卡片在畫面上半，鍵盤打開也看得到。數字鍵盤；桿底是字母的按「改打字母」 */
+  const other = (t, go) => { const mo = h("div", "mb-pk mb-top", wrap), c = h("div", "mb-pc mb-ot", mo), shut = () => { inp.blur(); mo.remove(); }; const th = h("div", "mb-gh", c); h("b", "mb-ph", th, "加" + LOCAL.TYPES[t]); const row = h("div", "mb-or", c), pv = h("span", "mb-pv t-" + t, row), r2 = h("div", "mb-oi", row), lb = h("label", "", r2, { wedge: "幾度", iron: "幾號" }[t] || "幾號、幾度"), inp = h("input", "mb-in", r2), ab = h("button", "mb-abc", th, "改打字母"); lb.htmlFor = inp.id = "mbnum"; inp.type = "text"; inp.maxLength = 5; inp.autocomplete = "off"; inp.spellcheck = false; inp.setAttribute("autocapitalize", "characters"); inp.inputMode = "decimal"; inp.enterKeyHint = "done"; inp.placeholder = { wood: "例：11", hybrid: "例：2、22", iron: "例：2", wedge: "例：57" }[t];
+    const bt = h("div", "mb-ob", c), no = h("button", "", bt, "取消"), ok = h("button", "mb-ok", bt, "加入"); no.type = ok.type = ab.type = "button"; let n = ""; const see = () => { n = MYBAG.make(t, inp.value); pv.innerHTML = BAGHEAD(t, n ? nm(n) : ""); ok.disabled = !n; };
+    const done = () => { if (!n) return; shut(); go(n); }; inp.addEventListener("input", see); inp.addEventListener("keydown", e => { if (e.key === "Enter" && !e.isComposing) { e.preventDefault(); done(); } }); ok.addEventListener("click", done); no.addEventListener("click", shut); mo.addEventListener("click", e => { if (e.target === mo) shut(); });
+    ab.addEventListener("click", () => { const a = inp.inputMode === "decimal"; inp.blur(); inp.inputMode = a ? "text" : "decimal"; ab.textContent = a ? "改打數字" : "改打字母"; inp.focus(); }); see(); inp.focus(); };
   paint0();
 };

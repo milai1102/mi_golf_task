@@ -45,7 +45,7 @@ const RCARD = (() => {
 
   /* ---- 明細 ---- */
   const mist = hs => { const c = { pen: 0, mis: 0, chip: 0 }; hs.forEach(x => x[3].forEach(y => { if (y[5]) c[y[5]] = (c[y[5]] || 0) + 1; })); const p3 = hs.filter(x => x[4] != null && x[4] >= 3).length, ps = [["罰桿", c.pen], ["打壞", c.mis], ["切不上", c.chip], ["三推", p3]].filter(q => q[1]); return { n: c.pen + c.mis + c.chip + p3, txt: ps.map(q => q[0] + " " + q[1]).join("・") }; };
-  const ab = c => (REPORT.abbr || {})[c] || String(c).replace(/^(\d)鐵$/, "$1i").replace(/^(\d\d)度$/, "$1°");
+  const ab = c => MYBAG.nm(String(c));
   /* 使用者 2026-12-26 晚上：改版時換成一洞一塊，「為什麼不用原本的格式？」→ 照原本的表格 */ const shots = r => { const box = h("div", "rz-sheet rz-tb"), tb = h("table", "rt", box), hh = h("tr", "", tb);
     ["洞", "Par", "碼", "擊球", "ON", "推", "桿", "±"].forEach(x => h("th", "", hh, x));
         const NN = nines(r); r.holes.forEach(([hole, par, yd, list, putts, est, st, pen, on, miss], i) => { const tr = h("tr", "", tb);
