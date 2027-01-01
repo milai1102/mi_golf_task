@@ -81,7 +81,7 @@ async def main():
             await pg.screenshot(path=O + f"cap_{hn}_{c1}_{d1}.png")
         await pg.screenshot(path=O + "cap.png")
         # ⑥ 依紀錄也一樣（使用者 2026-12-16）：右下每一桿寫的碼數（__cadDec 的 adv 和畫面上的數字都檢查；上果嶺那一桿也寫平常距離，不寫離旗桿多出來的那幾碼）不超過那支桿的平常距離（全揮的中位數，「球桿距離」面板寫的那個數字），「拼」只到平常距離 ×(1＋reach)；第一、楊梅、揚昇每一洞的發球台
-        bad6 = []; n6 = 0
+        bad6 = []; n6 = 0; yd10 = lambda v: max(10, -(-(int(v) - 5) // 10) * 10)  # 畫面上 10 碼一格（caddie.js 的 yd10）：129 寫 130
         for short in ('第一', '楊梅', '揚昇'):
             cx = [k for k, C in enumerate(sec['data']) if C['short'] == short][0]
             for hix, H in enumerate(sec['data'][cx]['layouts'][0]['holes']):
@@ -91,7 +91,7 @@ async def main():
                 dec, R, hud = await pg.evaluate("()=>[window.__cadDec, window.__cadRef(), [...document.querySelectorAll('.hud.br .r.plan')].map(r=>+(r.querySelector('span')||{}).textContent)]")
                 for x, y in zip(dec['steps'], hud + [None] * len(dec['steps'])):
                     md = R['med'].get(x['club']); lim = (md * (1 + reach) if x['go'] else md) + 0.5 if md else 1e9
-                    if R['use'] != 'rec' or x['adv'] > lim or (y is not None and y > lim): bad6.append((short, H['h'], x['club'], x['adv'], y, md, x['go']))
+                    if R['use'] != 'rec' or x['adv'] > lim or (y is not None and y > yd10(lim)): bad6.append((short, H['h'], x['club'], x['adv'], y, md, x['go']))
                 if short == '第一' and H['h'] == 4:
                     hud4 = await pg.evaluate("()=>document.querySelector('.hud.br').innerText.replace(/\\n/g,' ')"); await pg.screenshot(path=O + "rec_d1_4.png")
                     check(f"依紀錄 第一第 4 洞：H 不寫 163 拼（H 中位數 {R['med'].get('鐵木桿')}）｜{hud4}", not any(x['club'] == '鐵木桿' and x['adv'] > R['med']['鐵木桿'] for x in dec['steps']), dec)

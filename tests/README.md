@@ -67,7 +67,7 @@ python3 tests/tabs.py light 393                            # 跑單一個測試
 | 上場的手機版面和「錄影」來回 | `CAD_BASE=… quickcam.py [align\|layout\|others\|panel\|tee\|run\|temp\|past\|over\|swap\|cam]`（layout 約 4–6 分鐘；`tee` 規劃從發球台開始、`run` 走路時的碼數、`temp` 臨時果嶺、`past`／`over` 打完之後、`cam` 錄影來回） |
 | 按「＋」預選的球位（沒畫球道的洞） | `node tests/nearfw_node.js`（約 5 秒） |
 | 錄影標哪一洞（`camhole.js`） | `node tests/camhole_node.js`（真的打球位置 7 場）、`quickcam.py spot`（按「錄影」帶過去的地點）、`quickcam.py moved`（相機開著走遠） |
-| 上場的建議框、上果嶺寫自己的兩支切球桿、每一洞加幾那一條 | `CAD_BASE=… liveui.py [fix\|steady\|w18\|w10\|nine\|g18\|bag\|old\|plan\|post]`（全部約 9 分鐘；`steady`＝N ON 不能先少再多）；順序 `CAD_BASE=… listup.py` |
+| 上場的建議框、上果嶺用自己的切球桿、每一洞加幾那一條 | `CAD_BASE=… liveui.py [fix\|steady\|w18\|w10\|nine\|g18\|bag\|old\|plan\|post]`（全部約 9 分鐘；`steady`＝N ON 不能先少再多）；順序 `CAD_BASE=… listup.py` |
 | 整整一場從頭走到尾（中間切去別頁、重新整理、App 被關掉、定位斷掉） | `CAD_BASE=… roundday.py [南寶\|揚昇\|第一\|長庚]`（一座約 7.5 分鐘；`MI_HOLES=4` 只打前 4 洞；已知沒過的寫在檔頭）。改入口、換洞、記桿、定位、換頁要跑 |
 | 打完一場：「看成績／留在這裡」 | `CAD_BASE=… roundend.py` |
 | 記一桿、改一桿、罰桿、面板的「確認／取消」 | `playlive.py`、`confirm5.py`、`insert.py`、`del.py`、`liesave.py`、`editgps.py`（面板開著時定位一直進來）、`waterlie.py`（站在水池邊不能自己多罰一桿） |
