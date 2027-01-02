@@ -1,4 +1,4 @@
-/* 「設定 → 回報問題」（about.html#note，使用者 2026-12-31）：要給作者的東西都在這一頁——寫幾句話、圖片（最多三張）、揮桿影片、成績和桿弟（備份檔）、除錯紀錄，都可以不選 → 「送出」→「謝謝你的回報」。
+/* 「設定 → 回報問題」（about.html#note，使用者 2026-12-31）：要給作者的東西都在這一頁——寫幾句話、圖片（最多三張）、揮桿影片、成績和桿弟（備份檔）、除錯紀錄（前面帶著使用步驟，uselog.js），都可以不選 → 「送出」→「謝謝你的回報」。
    字、圖、紀錄先存進手機再送，有沒有馬上傳到、之後補傳都在背後做（notesend.js），畫面不寫；不問名字、不分類。圖一律重新畫成 JPEG（長邊最多 1600），相片裡的位置資料不會跟著出去。
    影片太大，要當場傳：到影片頁的清單勾（swing.html#send，swing/send.js），勾好回到這裡；按「送出」之後到 swing.html#send=go 看同意書、傳。勾了哪幾段放在 sessionStorage（mi-note-vids），那時候打的字、圖片先放草稿。
    成績和桿弟裡有每一桿的位置，平常關著，打開時先問 */
@@ -21,7 +21,7 @@ function noteCard(st) { const DK = "mi-note-draft", OK = "mi-note-opt", VK = "mi
   fi.addEventListener("change", async () => { const L = [...fi.files].slice(0, MAX - pics.length); fi.value = ""; let bad = 0; for (const f of L) { try { const s = await shrink(f); if (s && pics.length < MAX) pics.push(s); else bad++; } catch (e) { bad++; } paint(); } if (bad) ASK("這張圖讀不到", { info: 1, ok: "知道了" }); });
   tx.addEventListener("input", () => { NT.set(DK, tx.value); ready(); });
   /* 紀錄太長就留開頭（裝置的狀況）和最新的 */
-  const logTxt = async () => { if (!lg) return ""; if (!MIDIAG.lines()) await Promise.race([MIDIAG.refresh(), new Promise(r => setTimeout(r, 3000))]); let t = MILOG.report().replace(/[\x00-\x08\x0b-\x1f]/g, ""); if (t.length > 300000) { const i = t.indexOf("\n---") + 4; t = t.slice(0, Math.min(i, 20000)) + "\n…\n" + t.slice(-280000); } return t; };
+  const logTxt = async () => { if (!lg) return ""; if (!MIDIAG.lines()) await Promise.race([MIDIAG.refresh(), new Promise(r => setTimeout(r, 3000))]); let t = (MIUSE.text() + "\n" + MILOG.report()).replace(/[\x00-\x08\x0b-\x1f]/g, ""); if (t.length > 300000) { const i = t.indexOf("\n---") + 4; t = t.slice(0, Math.min(i, 30000)) + "\n…\n" + t.slice(-280000); } return t; };
   go.addEventListener("click", async () => { if (going) return; going = true; ready(); let ok = false; const q = { text: tx.value.trim(), log: await logTxt(), imgs: pics.slice() }; try { if (bak) q.bak = MIBK.text(); if (vids.length) q.vids = Math.min(200, vids.length); ok = await MINOTE.send(q); } catch (e) {} if (ok) [DK, OK, VK].forEach(k => NT.set(k, null)); if (!st.isConnected) return; if (!ok) { going = false; ready(); ASK("沒有送成功", { sub: "再按一次「送出」", info: 1, ok: "知道了" }); return; }
     if (vids.length) { NT.set("mi-note-go", JSON.stringify(vids)); location.href = "swing.html#send=go"; return; }
     const d = h("div", "nt-ok"); d.setAttribute("role", "status"); d.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l4.600 4.600L19 7.500"/></svg>'; h("b", "", d, "謝謝你的回報"); st.replaceChildren(d); scrollTo(0, 0); });

@@ -6,7 +6,7 @@ DRAW.swing = (sec, host) => {
   window.__swing = ST;
   /* 除錯紀錄（使用者 2026-12-08：在手機上測，AI 看不到 log，像隔空抓藥）：重要的步驟、錯誤都記一行，除錯模式開著才記（2026-12-16，保存在 dbglog.js 的 MILOG：留一萬行、寫進存出去的影片檔、可以送到伺服器），主畫面有「複製紀錄」。
      只記技術資訊（影片長度、大小、格式、每一步的結果、錯誤訊息），不記影片內容、檔名 */
-  const dlog = (...a) => MILOG.add(...a); ST.milog = MILOG; Object.defineProperty(ST, "dbg", { get: () => MILOG.lines() });
+  const dlog = (...a) => { if (typeof MIUSE !== "undefined") MIUSE.sw(a[0], a[1]); return MILOG.add(...a); }; ST.milog = MILOG; Object.defineProperty(ST, "dbg", { get: () => MILOG.lines() });
   const logHead = () => { const d = new Date(), z = n => (n < 10 ? "0" : "") + n; MILOG.add("==== " + d.getFullYear() + "-" + z(d.getMonth() + 1) + "-" + z(d.getDate()) + " " + z(d.getHours()) + ":" + z(d.getMinutes()) + ":" + z(d.getSeconds()) + " " + ((((document.querySelector(".pmeta") || {}).textContent || "").match(/^v\d+/) || [""])[0]) + " " + navigator.userAgent + " 畫面 " + innerWidth + "x" + innerHeight + (ST.cam ? " 相機 " + JSON.stringify(ST.cam).slice(0, 200) : "")); };
   if (!window.__swLogHd) { window.__swLogHd = 1; logHead(); }
   /* 停止的每一步留一個記號（2026-12-16：iPhone 按停止網頁被系統關掉，除錯紀錄寫在記憶體裡、來不及存，看不出死在哪一步）：同步寫進 localStorage（很小），做完就清掉；

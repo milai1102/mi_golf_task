@@ -27,8 +27,8 @@ AGREE = {"2026-12-30", "2026-12-30b"}                                           
 NOTEN, NOTEALL, NOTETXT, NOTEPIC, NOTELOG, NOTEBAK = 30, 300, 4000, 1536 * 1024, 1 << 20, 8 * MB       # 回報問題：一個來源一天幾則、全部一天幾則、幾個字、一張圖多大、除錯紀錄多大、成績和桿弟（備份檔）多大
 LOGN, LOGH = re.compile(r"log_\d{8}_\d{4}\.txt"), "mi_golf 除錯紀錄\n".encode()      # 除錯紀錄：一塊就傳完的純文字
 
-FINAL = re.compile(r"\d{6}_[0-9a-f]{8}_(?:note\.json|note_[123]\.jpg|backup\.json|log_note\.txt|log_\d{8}_\d{4}\.txt|" + NAME.pattern.replace("(", "(?:").replace("(?:?:", "(?:") + ")")   # 收好的檔名，只搬這些
-WEEK = re.compile(r"\d{6}_[0-9a-f]{8}_(?:note\.json|note_[123]\.jpg|backup\.json|log_.+\.txt)")                          # 過期要刪的，沒有影片
+FINAL = re.compile(r"\d{6}_[0-9a-f]{8}_(?:note\.json|note_[123]\.jpg|backup\.json|feel\.json|log_(?:note|feel)\.txt|log_\d{8}_\d{4}\.txt|" + NAME.pattern.replace("(", "(?:").replace("(?:?:", "(?:") + ")")   # 收好的檔名，只搬這些
+WEEK = re.compile(r"\d{6}_[0-9a-f]{8}_(?:note\.json|note_[123]\.jpg|backup\.json|log_.+\.txt)")                          # 過期要刪的，沒有影片，也沒有「用得順嗎？」的答案（feel.json，留著統計）
 
 def looklog(b):
     """除錯紀錄：開頭是 App 固定寫的那一行，整份是純文字"""
@@ -52,10 +52,10 @@ def jpeg(b):
     raise No("format")
 
 def note(b):
-    """回報問題的一則：{id, t, ver, text, log, imgs, bak 備份檔的內容, vids 接著要傳幾段影片}。回傳整理過的；不對就丟 No"""
+    """回報問題的一則：{id, t, ver, text, log, imgs, bak 備份檔的內容, vids 接著要傳幾段影片, feel「用得順嗎？」的答案}。回傳整理過的；不對就丟 No"""
     try: q = json.loads(b.decode("utf-8"))
     except (ValueError, RecursionError): raise No("format")
-    if not isinstance(q, dict) or set(q) - {"id", "t", "ver", "text", "log", "imgs", "bak", "vids"}: raise No("format")
+    if not isinstance(q, dict) or set(q) - {"id", "t", "ver", "text", "log", "imgs", "bak", "vids", "feel"}: raise No("format")
     I, tx, lg, im, bk, vd = q.get("id"), q.get("text"), q.get("log") or "", q.get("imgs") or [], q.get("bak") or "", q.get("vids") or 0
     if not (isinstance(I, str) and re.fullmatch(r"[0-9a-f]{32}", I) and isinstance(tx, str) and len(tx) <= NOTETXT and isinstance(lg, str) and isinstance(im, list) and len(im) <= 3 and all(isinstance(x, str) for x in im) and isinstance(bk, str) and len(bk) <= NOTEBAK and type(vd) is int and 0 <= vd <= 200): raise No("format")
     if bk:
@@ -63,15 +63,17 @@ def note(b):
         except (ValueError, RecursionError): raise No("format")
         if not isinstance(o, dict) or o.get("app") != "mi-golf-backup" or not isinstance(o.get("keys"), dict): raise No("format")
     if not isinstance(q.get("t"), int) or isinstance(q["t"], bool) or not re.fullmatch(r"\d{1,6}", str(q.get("ver", ""))): raise No("format")
-    tx = re.sub(r"[\x00-\x08\x0b-\x1f\x7f]", "", tx).strip()
-    if not (tx or im or bk or vd): raise No("format")
+    tx = re.sub(r"[\x00-\x08\x0b-\x1f\x7f]", "", tx).strip(); fl = q.get("feel")
+    if fl is not None:                                                                                  # {q 哪個功能, ok 很順, k 遇到的困難, nth 第幾次問}：只收寫好的代號，沒有字、沒有圖
+        if not isinstance(fl, dict) or set(fl) != {"q", "ok", "k", "nth"} or fl["q"] not in ("rounds", "caddie", "swing") or type(fl["ok"]) is not int or fl["ok"] not in (0, 1) or type(fl["nth"]) is not int or not 0 <= fl["nth"] <= 99 or not isinstance(fl["k"], str) or not re.fullmatch(r"[a-z]{0,10}", fl["k"]) or tx or im or bk or vd: raise No("format")
+    if not (tx or im or bk or vd or fl): raise No("format")
     try: im = [jpeg(base64.b64decode(x, validate=True)) for x in im]
     except (binascii.Error, ValueError): raise No("format")
     if lg:
         lg = lg.encode("utf-8", "replace")
         if len(lg) > NOTELOG: raise No("format")
         looklog(lg)
-    return {"id": I, "t": q["t"], "ver": str(q["ver"]), "text": tx, "log": lg, "imgs": im, "bak": bk.encode("utf-8", "replace"), "vids": vd}
+    return {"id": I, "t": q["t"], "ver": str(q["ver"]), "text": tx, "log": lg, "imgs": im, "bak": bk.encode("utf-8", "replace"), "vids": vd, "feel": fl}
 
 class No(Exception):
     """不收：why 給 App 看的代號（App 自己換成一句話）"""
@@ -168,7 +170,7 @@ def keeper(a, box, inb, ctl, sock, end, serve, log):
                 with open(os.path.join(box, "consent.csv"), "a", encoding="utf-8") as c: c.write("%s,%s,%s\n" % (time.strftime("%Y-%m-%d %H:%M:%S"), ag, f))
             os.chmod(p, 0o600, follow_symlinks=False) if os.chmod in os.supports_follow_symlinks else os.chmod(p, 0o600); os.rename(p, to)
             if ag: os.path.lexists(p + ".agree") and os.remove(p + ".agree")
-            if f.endswith("_note.json"): seen.add(f[7:15]); st["at"] = 0
+            if f.endswith(("_note.json", "_feel.json")): seen.add(f[7:15]); st["at"] = 0
     def wipe():
         for f in os.listdir(inb): os.remove(os.path.join(inb, f))
     def spawn():
@@ -186,7 +188,7 @@ def keeper(a, box, inb, ctl, sock, end, serve, log):
     def halt(sig=signal.SIGTERM):
         try: os.kill(st["pid"], sig)
         except OSError: pass
-    for x, _, fs in os.walk(box): seen.update(f[7:15] for f in fs if f.endswith("_note.json") and WEEK.fullmatch(f))
+    for x, _, fs in os.walk(box): seen.update(f[7:15] for f in fs if f.endswith(("_note.json", "_feel.json")) and FINAL.fullmatch(f))
     signal.signal(signal.SIGTERM, lambda *_: st.update(stop=1)); signal.signal(signal.SIGINT, lambda *_: st.update(stop=1)); state(); spawn(); t0 = 0
     while True:
         try: sweep(); state()
@@ -296,9 +298,12 @@ def main():
                     with os.fdopen(fd, "wb") as f: f.write(b)
                     os.replace(st + name + ".tmp", st + name); names.append(os.path.basename(st + name))
                 for i, b in enumerate(q["imgs"]): put("note_%d.jpg" % (i + 1), b)
-                if q["log"]: put("log_note.txt", q["log"])
+                if q["log"]: put("log_feel.txt" if q["feel"] else "log_note.txt", q["log"])
                 if q["bak"]: put("backup.json", q["bak"])
-                put("note.json", json.dumps({"id": q["id"], "t": q["t"], "ver": q["ver"], "text": q["text"], "imgs": len(q["imgs"]), "log": bool(q["log"]), "bak": bool(q["bak"]), "vids": q["vids"]}, ensure_ascii=False, indent=1).encode()); stored(names); fin[k] = ip; u[0] += 1; a_[0] += 1
+                if q["feel"]: put("feel.json", json.dumps(dict(q["feel"], day=today, ver=q["ver"])).encode())
+                else: put("note.json", json.dumps({"id": q["id"], "t": q["t"], "ver": q["ver"], "text": q["text"], "imgs": len(q["imgs"]), "log": bool(q["log"]), "bak": bool(q["bak"]), "vids": q["vids"]}, ensure_ascii=False, indent=1).encode())
+                stored(names); fin[k] = ip; u[0] += 1; a_[0] += 1
+            if q["feel"]: log("用得順嗎", k, q["feel"]["q"], "很順" if q["feel"]["ok"] else "不順", q["feel"]["k"]); return {}
             log("回報問題", k, "%d 字" % len(q["text"]), "%d 張圖" % len(q["imgs"]), *(["成績和桿弟"] if q["bak"] else []), *(["接著傳 %d 段影片" % q["vids"]] if q["vids"] else [])); return {}
         def p_start(self, ip, n):
             try: q = json.loads(self.body(n)); name, size, agree = q["name"], q["size"], q.get("agree")
