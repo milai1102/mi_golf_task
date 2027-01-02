@@ -1,6 +1,6 @@
 /* 出手只看得到兩三格、就飛到自己身體後面的球（src/web/swing/traj_few.js）的合成測試，不用影片、十幾秒：node tests/traj_few_node.js
    1. 球哪一格離開球座（TJ.depart）：桿身前一格剛好從球前面掃過、球打走之後球座還留著，都要認得出是哪一格
-   2. 球架在球座上（一號木、鐵桿都一樣），只露出三格就飛到身體後面：要有線、落在真的球上、只畫看到的那一段、不寫數字；hid＝1（人在球的左邊），左右相反的畫面 hid＝-1
+   2. 球架在球座上（一號木、鐵桿都一樣），只露出三格就飛到身體後面：要有線、落在真的球上、畫到落地（guess）、不寫數字；hid＝1（人在球的左邊），左右相反的畫面 hid＝-1
    3. 隔壁的人打的球，一秒後從身體右邊飛出來、落地：不能接到它
    4. 沒有球（空揮）：不能有線，hid＝0
    5. 沒有人擋住、球一直看得到：hid＝0
@@ -29,10 +29,11 @@ const run = o => { const m = make(o); m.a.feet = [m.a.feet.reduce((s, v) => s + 
 const say = m => JSON.stringify({ why: m.r && m.r.few && m.r.few.why, dep: m.r && m.r.few && m.r.few.dep, n: m.q && m.q.nin, v: m.q && Math.round(m.q.speed), trust: m.q && m.q.trust, hid: m.r && m.r.hid }), off = m => { const P = m.q.pts.filter((p, i) => m.q.inl[i]); return Math.max(...P.map(p => { const t = m.tr.reduce((s, x) => (Math.abs(x[0] - p[0]) < Math.abs(s[0] - p[0]) ? x : s)); return Math.hypot(t[1] - p[1], t[2] - p[2]); })); };
 const few = { ball: 1, stub: 1, az: -10, th: 15, v: 50, body: 220 };
 { const m = make(Object.assign({}, few)), D2 = TJ.depart(m.a.G, m.a.ts, W, H, m.b, h); ck("桿身掃過、球座留著：離開的那一格", D2 && Math.abs(D2.t[0]) < 0.01 && Math.abs(D2.t[1] - fd) < 0.01, D2 && D2.t.map(v => +v.toFixed(3)).join()); }
-{ const m = run(few); ck("只露出兩三格：有線、不寫數字", m.q && m.q.trust === "none", say(m)); ck("線在球上（差 5 像素以內）", m.q && off(m) < 5, m.q && off(m).toFixed(1)); ck("人在球的左邊 → hid 1", m.r.hid === 1, m.r.hid); }
+{ const m = run(few); ck("只露出兩三格：有線、不寫數字", m.q && m.q.trust === "none", say(m)); ck("線在球上（差 5 像素以內）", m.q && off(m) < 5, m.q && off(m).toFixed(1)); ck("人在球的左邊 → hid 1", m.r.hid === 1, m.r.hid);
+  /* 接到落地（q.guess）：後面看不到的照飛行模型畫完，1 秒後離真的位置不能差太多 */ ck("接到落地、還是不寫數字", m.q && m.q.guess === 1 && m.q.trust === "none", say(m)); { const C = m.q && m.q.curve, w = m.tr.reduce((s, x) => (Math.abs(x[0] - 1) < Math.abs(s[0] - 1) ? x : s)), p = C && C[Math.min(C.length - 1, Math.round((w[0] - m.q.t0) / 0.01))], d = p && Math.hypot(p[1] - w[1], p[2] - w[2]); ck("1 秒後離真的球不到 70 像素（時間 " + w[0].toFixed(2) + "）", d < 70, d); ck("一路畫到落地（2 秒以上）", C && C[C.length - 1][0] > 2, C && C[C.length - 1][0]); } }
 { const m = run(Object.assign({ flip: 1 }, few)); ck("左右相反：有線、hid -1", m.q && m.q.trust === "none" && off(m) < 5 && m.r.hid === -1, say(m)); }
 { const m = run(Object.assign({ nb: 1 }, few)), P = m.q ? m.q.pts.filter((p, i) => m.q.inl[i]) : []; ck("隔壁的球不接", m.q && P.every(p => p[0] < 0.35) && off(m) < 5, say(m) + " 最後 " + (P.length ? P[P.length - 1][0].toFixed(2) : "-")); }
 { const m = run({ stub: 1, body: 190, nb: 1, stay: 1 }); ck("空揮：沒有線、hid 0", !m.q && !m.r.hid, say(m)); }
-{ const m = run({ ball: 1, stub: 1, az: 4, th: 16, v: 50, body: 190 }); ck("沒有人擋住：看得久、hid 0", m.q && m.q.nin >= 7 && !m.r.hid, say(m)); }
+{ const m = run({ ball: 1, stub: 1, az: 4, th: 16, v: 50, body: 190 }); ck("沒有人擋住：看得久、hid 0", m.q && m.q.nin >= 7 && !m.r.hid, say(m)); ck("沒有人擋住：不用猜（guess 沒有）", m.q && !m.q.guess, say(m)); }
 { const m = run({ ball: 1, stub: 1, az: 3, th: 16, v: 50, body: 260, far: 1 }); ck("推估差很遠、有影子和白鞋：找到真的球", m.r && Math.hypot(m.r.ball[0] - m.b[0], m.r.ball[1] - m.b[1]) < 4 && m.q && m.q.trust === "meas", m.r && m.r.ball.map(Math.round).join() + " 球在 " + m.b.join() + " " + say(m)); }
 console.log(bad ? "有問題 " + bad : "全部通過"); process.exit(bad ? 1 : 0);
