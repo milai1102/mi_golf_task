@@ -14,7 +14,7 @@ const REOPEN = (() => {
   const p2 = v => String(v).padStart(2, "0");
   const todayStr = () => { const d = new Date(); return d.getFullYear() + "-" + p2(d.getMonth() + 1) + "-" + p2(d.getDate()); };
   const pxToLl = (ll, x, y) => { const [lat0, lon0, a, b, c, d, e, f] = ll, det = a * e - b * d; return [lat0 + (a * (y - f) - d * (x - c)) / det, lon0 + ((x - c) * e - b * (y - f)) / det]; };
-  const llToPx = (ll, lat, lon) => [Math.round(ll[2] * (lon - ll[1]) + ll[3] * (lat - ll[0]) + ll[4]), Math.round(ll[5] * (lon - ll[1]) + ll[6] * (lat - ll[0]) + ll[7])];
+  const llToPx = (ll, lat, lon) => [Math.round(ll[2] * LOND(lon - ll[1]) + ll[3] * (lat - ll[0]) + ll[4]), Math.round(ll[5] * LOND(lon - ll[1]) + ll[6] * (lat - ll[0]) + ll[7])];
   const r6 = v => Math.round(v * 1e6) / 1e6;
   const HZ = { "下水": "W", "OB": "O1" }, HZP = { W: 1, O1: 1, O2: 2 };
   const kept = () => { const a = J(K.keep, []); return Array.isArray(a) ? a : []; };
@@ -36,7 +36,7 @@ const REOPEN = (() => {
         if (x.lie) o.l = x.lie; if (x.pen) o.pen = x.pen; if (x.ins) o.ins = 1; if (x.auto) o.auto = 1; if (x.est) o.est = 1;
         return o; });
       s.forEach((o, i) => { const n = s[i + 1]; if (n && HZP[n.l]) { o.hz = n.l; o.pen = n.pen || HZP[n.l]; delete n.l; delete n.pen; } });
-      const hv = { s, pen: +v.pen || 0, putts: v.putts != null ? v.putts : null, on: v.on != null ? v.on : null, steps: v.steps != null ? v.steps : null }; if (v.st) hv.st = v.st; if (v.tp && v.tp.lat != null) hv.tp = [v.tp.lat, v.tp.lon]; if (v.ed) hv.ed = v.ed; if (v.pp && v.pp.lat != null && ll) { hv.pp = { p: llToPx(ll, v.pp.lat, v.pp.lon), f: [v.pp.lat, v.pp.lon, 5, 1], t: v.pp.t || 0 }; hv.pp.fr = frSig(ll); if (v.pp.est) hv.pp.est = 1; }
+      const hv = { s, pen: +v.pen || 0, putts: v.putts != null ? v.putts : null, on: v.on != null ? v.on : null, steps: v.steps != null ? v.steps : null }; if (v.st) hv.st = v.st; if (v.tp && v.tp.lat != null) hv.tp = [v.tp.lat, v.tp.lon]; if (v.ed) hv.ed = v.ed; if (v.pp && v.pp.lat != null) { /* 自己新增的球場沒有圖框：先放 [0,0]，桿弟照 GPS 算 */ hv.pp = { p: ll ? llToPx(ll, v.pp.lat, v.pp.lon) : [0, 0], f: [v.pp.lat, v.pp.lon, 5, 1], t: v.pp.t || 0 }; if (ll) hv.pp.fr = frSig(ll); if (v.pp.est) hv.pp.est = 1; }
       out[`${short}|${j}|${h}`] = hv; });
     return { holes: out, miss }; };
 

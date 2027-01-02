@@ -1,0 +1,5 @@
+/* 沒有網路也打得開：掛上 sw.js，並且把這一頁和桿弟先存一份在手機（第一次打開時 sw.js 還沒掛上，那一次的網頁不會自己存）。
+   本機測試不掛（Playwright 攔不到 sw.js 送出的要求），要測才設 localStorage.__mi_sw。掛不上就跟以前一樣 */
+(() => { const sw = navigator.serviceWorker; if (!sw || !/^https?:$/.test(location.protocol)) return; let t = false; try { t = !!localStorage.getItem("__mi_sw"); } catch (e) {} if (/^(localhost|127\.|\[::1\])/.test(location.hostname) && !t) return;
+  const go = async () => { try { await sw.register("sw.js", { updateViaCache: "none" }); await sw.ready; if (/swing\.html$/.test(location.pathname)) return; const c = await caches.open("mi-pages-1"); for (const u of [location.pathname.replace(/\/$/, "/index.html"), "caddie.html"]) { const f = new URL(u, location.href).href; if (await c.match(f)) continue; const r = await fetch(f, { cache: "no-cache" }); if (r.status === 200 && !r.redirected) await c.put(f, r); } window.__miOff = 1; } catch (e) {} };
+  const later = () => setTimeout(go, t ? 200 : 3000); if (document.readyState === "complete") later(); else addEventListener("load", later, { once: true }); })();

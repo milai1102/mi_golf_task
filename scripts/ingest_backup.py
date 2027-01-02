@@ -56,6 +56,7 @@ def phone_rounds(B, tmp):
     K = B["keys"]; out = {}
     L = {"day": J(K.get("mi-caddie-shots")) or {}, "days": J(K.get("mi-caddie-days")) or {}, "post": J(K.get("mi-caddie-post")) or {},
          "view": J(K.get("mi-caddie-view")) or {}, "exported": B.get("exported")}
+    known = set(IC.caddie_courses()); mine = {}   # 他自己新增的球場（國外，沒有圖）：這裡沒有那座的資料，留在手機和備份檔裡，不收
     os.environ["MI_CADDIE_OUT"] = tmp
     with contextlib.redirect_stdout(io.StringIO()) as log:
         for date, (holes, pk) in IC.days_of(L).items():
@@ -63,6 +64,7 @@ def phone_rounds(B, tmp):
             for k, v in holes.items(): by.setdefault(k.split("|")[0], {})[k] = v          # 一天打兩個球場：分開存
             for short, hs in by.items():
                 if not any(scored(v) for v in hs.values()): continue
+                if short not in known: mine[f"{date} {short}"] = len(hs); continue
                 dst = IC.one(L, {"day": date, "holes": hs}, pk)
                 out[os.path.basename(dst)] = json.load(open(dst, encoding="utf-8"))
     os.environ.pop("MI_CADDIE_OUT", None)
@@ -73,9 +75,11 @@ def phone_rounds(B, tmp):
         if not isinstance(r, dict) or not r.get("holes"): continue
         fn = f"{r['date']}_{r['course_short']}.json"
         if fn in out: continue
+        if r["course_short"] not in known: mine[f"{r['date']} {r['course_short']}"] = len(r["holes"]); continue
         holes = {ck: {k: x for k, x in v.items() if x is not None} for ck, v in r["holes"].items()}
         if not any(scored(v) for v in holes.values()): continue
         out[fn] = {"date": r["date"], "course_short": r["course_short"], "source": "mi-caddie", "exported": B.get("exported"), "holes": holes}
+    for k, n in sorted(mine.items()): print(f"  不收　{k}：自己新增的球場（{n} 洞），沒有圖資，成績留在手機")
     return out
 
 def merge(fn, P, prefer_phone):

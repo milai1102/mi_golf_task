@@ -18,6 +18,7 @@ bagcore.js
 boxh.js
 uselog.js
 scorecard.js
+mycourses.js
 myrounds.js
 authorview.js
 local.js
@@ -33,6 +34,7 @@ caddie/fillmiss.js
 caddie/clubguess.js
 caddie.js
 caddie/coursedata.js
+caddie/mine.js
 caddie/picker.js
 caddie/reopen.js
 caddie/cal.js
@@ -90,5 +92,6 @@ golive.js
 boot.js
 viewfix.js
 prefetch.js
+offline.js
 tabswipe.js
 page_tail.html
