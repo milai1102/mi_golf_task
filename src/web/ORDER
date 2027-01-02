@@ -84,6 +84,7 @@ swing/review.js
 pc/qr.js
 about/about.js
 about/note.js
+about/like.js
 howto/howto.js
 golive.js
 boot.js

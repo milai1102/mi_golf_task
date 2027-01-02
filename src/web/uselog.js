@@ -45,7 +45,7 @@ const MIFEEL = (() => {
     const see = h("button", "fl-s", el, "看內容"); see.type = "button"; see.addEventListener("click", () => { ASK("會送出這些", { sub: MIUSE.text().split("\n").slice(1).join("\n"), info: 1, ok: "知道了" }); document.querySelector(".ask-card").classList.add("fl-see"); });
     const key = (w, f) => { const b = h("button", "", r, w); b.type = "button"; b.addEventListener("click", f); return b; };
     const send = (ok, c) => { if (st === 2) return; st = 2; put(k, (z, o) => { z.c++; z.x = 0; z.last = "a"; delete o.p; }); post(k, ok, c, nth); };
-    const bye = () => { [x, s, r, see].forEach(e => e.remove()); t.textContent = "謝謝你"; setTimeout(() => el.remove(), 1500); };
+    const bye = () => { [x, s, r, see].forEach(e => e.remove()); t.textContent = "謝謝你"; /* 還沒填過「喜歡哪個功能」的人，這時候多一行字連過去；不理它就自己不見 */ let lk = false; try { lk = !localStorage.getItem("mi-like"); } catch (e) {} if (lk) { const a = h("a", "fl-s", el, "喜歡哪個功能？"); a.href = "about.html#like"; } setTimeout(() => el.remove(), lk ? 5000 : 1500); };
     /* 按了「不順」、沒點困難就關掉或離開：照樣送「不順」，不然只剩說順的人。離開的那一下來不及送，先記著（o.p），下次打開成績、設定再送 */ x.addEventListener("click", () => { if (st === 1) send(0, ""); el.remove(); });
     key("很順", () => { send(1, ""); bye(); }); key("不順", () => { st = 1; put(k, (z, o) => { z.x = 0; z.last = "a"; o.p = [k, nth]; }); t.textContent = "哪裡不順？"; r.replaceChildren(); s.remove(); see.remove(); r.classList.add("q"); Q[k][1].forEach(([c, w]) => key(w, () => { send(0, c); bye(); })); key("其他，我來說", () => { send(0, "other"); location.href = "about.html#note"; }); }); };
   /* 要問的時候才每 3 秒看一次有沒有空，問了就停 */

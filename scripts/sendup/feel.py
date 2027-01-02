@@ -6,6 +6,9 @@ import glob, json, math, os, re, sys
 NAME = {"rounds": "成績", "caddie": "桿弟", "swing": "影片", "": "沒說哪裡", "other": "其他（看同一段時間的回報問題）", "wrong": "數字不對", "chart": "看不懂圖", "small": "字太小", "edit": "想改成績", "course": "找不到球場", "yards": "碼數不準", "record": "不好記桿", "lost": "不知道按哪裡", "miss": "沒抓到揮桿", "trace": "軌跡不準", "slow": "太慢、會卡", "save": "錄不了、存不了"}
 LINE = re.compile(r"第 \d+ 天 \d\d:\d\d:\d\d ([^（×]{2,30}?)(?:（.*）)?(?: ×\d+)?")
 PATH = {"桿弟": ["打開桿弟", "桿弟・上場", "桿弟・選球場", "桿弟・記一桿", "桿弟・記成績", "桿弟・打完一場"], "影片": ["打開影片", "影片・開相機", "影片・錄好一段", "影片・找到揮桿", "影片・看影片", "影片・存檔或分享"], "成績": ["打開成績", "成績・點開一場", "打開成績・統計"]}
+# 「設定 → 喜歡哪個功能」（src/web/about/like.js 的 F、W）：{功能: (名稱, {原因})}
+LIKE = {"cam": ("錄影剪揮桿", {"miss": "沒抓到揮桿", "slow": "太慢", "save": "存不出去", "how": "不會用"}), "trace": ("球的軌跡", {"wrong": "線不準", "none": "常常沒有線", "yd": "碼數不準", "slow": "太慢"}), "yards": ("離旗桿碼數", {"wrong": "碼數不準", "slow": "跳得慢", "sun": "太陽下看不清", "how": "看不懂"}), "club": ("球桿建議", {"wrong": "建議不合理", "mine": "不合我的距離", "many": "太複雜", "how": "看不懂"}),
+        "shot": ("記每一桿", {"many": "步驟太多", "forget": "會忘記按", "miss": "常按錯", "how": "看不懂"}), "plan": ("賽前規劃", {"course": "找不到球場", "many": "步驟太多", "hard": "不好拖", "how": "看不懂"}), "score": ("成績和統計", {"wrong": "數字不對", "chart": "看不懂圖", "small": "字太小", "edit": "不好改"})}
 BAD = re.compile(r"出錯|沒開|打不開|失敗|沒找到|找不到|沒存好|存不出去")
 
 def steps(txt):
@@ -30,9 +33,20 @@ def tally(box, F):
     with open(p + ".t", "w", encoding="utf-8") as h: json.dump(T, h, ensure_ascii=False, indent=1)
     os.replace(p + ".t", p); return T
 
+def like(box):
+    """喜歡哪個功能：一份一份列出來。人少的時候票數差一兩票不代表什麼，先看原因和寫的字（字在同一個編號的 *_note.json，一週後刪）"""
+    F = sorted(glob.glob(os.path.join(box, "2*", "*_like.json")))
+    if not F: return
+    A = [json.load(open(f, encoding="utf-8")) for f in F]; nm = lambda c: LIKE[c][0] if c in LIKE else "沒選"; cnt = lambda k: sorted(((sum(o[k] == c for o in A), c) for c in LIKE), reverse=True)
+    print("\n喜歡哪個功能：%d 份（第一次填的 %d 份）" % (len(A), sum(not o["nth"] for o in A)))
+    print("  最喜歡：" + "、".join("%s %d" % (nm(c), n) for n, c in cnt("a") if n) + "；說不上來 %d" % sum(not o["a"] for o in A)); print("  最想改：" + "、".join("%s %d" % (nm(c), n) for n, c in cnt("b") if n) + "；都不用改 %d" % sum(not o["b"] for o in A))
+    for f, o in zip(F, A):
+        t = f.replace("_like.json", "_note.json"); tx = json.load(open(t, encoding="utf-8"))["text"] if os.path.exists(t) else ""; W = LIKE.get(o["b"], ("", {}))[1]
+        print("    %s v%s　最喜歡 %s　最想改 %s%s%s" % (o["day"], o["ver"], nm(o["a"]), nm(o["b"]), "（" + "、".join(W.get(k, "其他") for k in o["k"]) + "）" if o["k"] else "", "　「" + tx + "」" if tx else ""))
+
 def main():
     box = sys.argv[1] if len(sys.argv) > 1 else os.path.expanduser("~/golf_private/sendup")
-    F = [(f, json.load(open(f, encoding="utf-8"))) for f in sorted(glob.glob(os.path.join(box, "2*", "*_feel.json")))]; T = tally(box, F); A = [o for _, o in F]; print("收到 %d 個回答" % len(A))
+    F = [(f, json.load(open(f, encoding="utf-8"))) for f in sorted(glob.glob(os.path.join(box, "2*", "*_feel.json")))]; T = tally(box, F); A = [o for _, o in F]; print("收到 %d 個回答" % len(A)); like(box)
     def row(t, k, m): lo, hi = wilson(k, m); print("  %s\t%d／%d\t%.0f%%（%.0f–%.0f%%）" % (t, k, m, 100 * k / m, 100 * lo, 100 * hi))
     for q in ("caddie", "swing", "rounds"):
         S = [o for o in A if o["q"] == q]

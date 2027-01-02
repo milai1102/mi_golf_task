@@ -114,6 +114,7 @@ python3 tests/tabs.py light 393                            # 跑單一個測試
 | 收件程式的籠子（假裝被攻破，看拿得到什麼） | `/usr/bin/python3 tests/sendup_jail.py`（約 20 秒，Linux x86_64） |
 | 回報問題 | `NOTE_URL=… note.py`（真的開一支收件程式、送一次；沒開、補送、換版本，約 40 秒）；收件那一端在 `sendup_server.py` |
 | 用了幾次之後問「用得順嗎？」、使用步驟、統計（`uselog.js`、`scripts/sendup/feel.py`） | `FEEL_URL=… feel.py`（真的開一支收件程式，約 3 分鐘）；改了 `clog`、`dlog` 的名字要回頭看 `uselog.js` 的 `CAD`、`SW` |
+| 設定裡的「喜歡哪個功能」（`about/like.js`） | `LIKE_URL=… like.py`（真的開一支收件程式，約 40 秒） |
 | 回報問題裡的影片 | `sendup_server.py [App 剪出來的影片.mp4]`（收件程式：該收的收、不該收的當場刪；不用瀏覽器，20 秒）；`SWING_PORT=埠 sendup.py 影片1.mp4 影片2.mp4 [light|dark] [寬度]`（App 這一端，真的傳一次，要用 Chrome，1 分鐘） |
 | 姿勢（試用） | `node tests/pose_node.js` |
 | 除錯紀錄 | `node tests/dbglog_node.js [影片.mp4]`、`swing_dbglog.py [影片.mp4]` |
