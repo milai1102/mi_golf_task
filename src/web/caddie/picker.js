@@ -49,7 +49,7 @@ const CPK = (() => {
       if (st.q) {
         const cty = qCounty();
         if (!on.length && cty) { const [cx, cy] = cty.c, d = c => Math.hypot(PB[c.s].p[0] - cx, PB[c.s].p[1] - cy); h("h4", "", list, `${cty.n}沒有球場・離它最近的`); IDX.filter(c => PB[c.s].p).sort((a, b) => d(a) - d(b)).slice(0, 8).forEach(c => row(c)); return; }
-        h("h4", "", list, on.length ? `找到 ${on.length} 座` : ""); if (!on.length) MSG(h("div", "note", list), `找不到「${st.q}」\n試試縣市、鄉鎮或舊名`);
+        h("h4", "", list, on.length ? `找到 ${on.length} 座` : ""); if (!on.length && typeof MIUSE !== "undefined") MIUSE.add("桿弟・找不到球場"); if (!on.length) MSG(h("div", "note", list), `找不到「${st.q}」\n試試縣市、鄉鎮或舊名`);
         on.forEach(c => row(c)); return;
       }
       if (!st.reg) {
