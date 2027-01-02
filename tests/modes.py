@@ -30,7 +30,7 @@ async def main():
         y1 = await pg.evaluate("()=>{const d=new Date();d.setDate(d.getDate()-1);return d.toLocaleDateString('sv')}")
         y2 = await pg.evaluate("()=>{const d=new Date();d.setDate(d.getDate()-2);return d.toLocaleDateString('sv')}")
         # 以前模擬的紀錄（昨天）＋昨天的正式紀錄
-        await pg.evaluate("""([ci,day,y1,tee])=>{localStorage.clear();localStorage.setItem('mi-caddie',JSON.stringify([ci,0,'楊梅',0,day]));localStorage.__cad_noask=1;localStorage.__cad_planadd='1';
+        await pg.evaluate("""([ci,day,y1,tee])=>{localStorage.clear();localStorage.setItem('mi-caddie',JSON.stringify([ci,0,'楊梅',0,day]));localStorage.__cad_noask=localStorage.__cad_pluspanel=1;localStorage.__cad_planadd='1';
           localStorage.setItem('mi-caddie-sim',JSON.stringify({day:y1,holes:{'楊梅|0|2':{s:[{p:tee,c:'H',t:1,l:'T'}],pen:0,putts:2,on:3}}}));
           localStorage.setItem('mi-caddie-days',JSON.stringify({[y1]:{day:y1,holes:{'楊梅|0|1':{s:[{p:tee,c:'一號木桿',t:1,l:'T'}],pen:0,putts:2,on:3}}}}))}""", [CI, day, y1, H1['tee']])
         await pg.reload(); await pg.wait_for_timeout(2500)

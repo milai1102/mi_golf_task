@@ -18,7 +18,7 @@ async def main():
         shot = lambda n: g.screenshot(path=O + n + ".png")
         async def score(on, putts, steps):
             for row, v in ((0, on), (1, putts), (2, steps)):
-                x = g.locator(".cad-sheet .nums").nth(row).get_by_text(str(v), exact=True).first
+                x = g.locator(".cad-sheet .nums:not([data-f=pen])").nth(row).get_by_text(str(v), exact=True).first
                 if "on" not in (await x.get_attribute("class") or "").split(): await x.click()
                 await g.wait_for_timeout(150)
             await g.locator(".cad-sheet .finbar .ok").click(); await g.wait_for_timeout(500)

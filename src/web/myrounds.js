@@ -48,7 +48,7 @@ const MYR = (() => {
       let pp = null; if (v.pp && Array.isArray(v.pp.p)) { let fx = bestFix(v.pp), pos = fx ? "gps" : null; if (!fx && ll) { fx = pxToLl(ll, v.pp.p[0], v.pp.p[1]); pos = "map"; } if (fx) { pp = { lat: r6(fx[0]), lon: r6(fx[1]), pos }; if (v.pp.t) pp.t = v.pp.t; if (v.pp.est) pp.est = 1; } }
       /* 臨時果嶺（使用者 2026-12-25）：在果嶺上記了位置、第一推沒幾步，離圖上的旗桿卻遠得多＝這一天的旗桿不在圖上，用開始推桿的位置；只算這一場，球場檔不動（ingest_caddie.py 同一套） */
       const pin0 = X && X.H[4], tp = pp && pp.pos === "gps" && v.steps != null && v.steps !== "" && pin0 && distM([pp.lat, pp.lon], pin0) * YD - v.steps > TEMPG ? { lat: pp.lat, lon: pp.lon } : null;
-      const o = { on: v.on, putts: v.putts, steps: v.steps, st: v.st, post: pk.has(key) ? 1 : null, ed: v.ed, pp, tp, shots }; Object.keys(o).forEach(k => o[k] == null && delete o[k]);
+      const o = { on: v.on, putts: v.putts, steps: v.steps, pen: v.pen || null, st: v.st, post: pk.has(key) ? 1 : null, ed: v.ed, pp, tp, shots }; Object.keys(o).forEach(k => o[k] == null && delete o[k]);
       (out[short] = out[short] || { date, course_short: short, source: "mi-caddie", holes: {} }).holes[ck] = o;
     });
     return out;
@@ -83,7 +83,7 @@ const MYR = (() => {
       const ppt = v.pp && v.pp.lat != null ? [v.pp.lat, v.pp.lon] : null;
       ms.forEach((m, j) => { const nx = ms[j + 1]; m.e = nx ? nx.s : ppt || pin || null; m.dist = m.s && m.e ? pround(distM(m.s, m.e)) : null; m.ps = m.s && pin ? pround(distM(m.s, pin)) : null; m.pe = m.e && pin ? pround(distM(m.e, pin)) : null; m.haz = nx && nx.lie ? HAZ[nx.lie] || null : null; });
       ms.forEach(m => { if (m.haz) m.dist = null; }); ms.forEach((m, j) => { if (m.est) { m.dist = null; if (j) ms[j - 1].dist = null; } });
-      const pen0 = ms.reduce((t, m) => t + m.pen, 0), pen = pen0 || null, unrec = Math.max(st - ms.length - (pen || 0) - v.putts, 0);
+      /* v.pen＝記成績時填的罰桿，不知道是哪一桿（ingest_caddie.py 同一套） */ const pen0 = ms.reduce((t, m) => t + m.pen, 0) + (+v.pen || 0), pen = pen0 || null, unrec = Math.max(st - ms.length - (pen || 0) - v.putts, 0);
       let fw = null; if (p >= 4 && ms.length >= 2 && ms[1].lie && ms[0].s && ms[1].s && pin) { if (ms[1].lie === "F") fw = "HIT"; else if (["R", "B", "W", "O1", "O2"].includes(ms[1].lie)) { const [y0, x0] = ms[0].s, [y1, x1] = ms[1].s, [yp, xp] = pin; fw = (xp - x0) * (y1 - y0) - (yp - y0) * (x1 - x0) > 0 ? "RIGHT" : "LEFT"; } }
       he[seq] = +v.ed || Math.max(+v.st || 0, ...(Array.isArray(v.shots) ? v.shots : Array.isArray(v.s) ? v.s : []).map(z => z && +z.t || 0)); tot += st; par += p; nsh += ms.length; adj += Math.min(st, p + 4);
       Hr.push([seq, h, lname, p, st, st - p, v.putts, "manual", unrec, pen, fw, lenM || null, lenM ? pround(lenM * YD) : null, ms.length, v.on, v.steps == null || v.steps === "" ? null : +v.steps]);

@@ -34,15 +34,15 @@ def jit(ll):
 async def run(day, holes, br):
     random.seed(hash(day) % 1000)
     ctx = await br.new_context(viewport={"width": 393, "height": 683}, permissions=["geolocation"], geolocation={"latitude": 25.03, "longitude": 121.56, "accuracy": 8})
-    pg = await ctx.new_page(); await pg.add_init_script("localStorage.setItem('__cad_autohole','1')"); await pg.add_init_script("(()=>{const d=new Date(),p=v=>String(v).padStart(2,'0');if(!localStorage.getItem('mi-caddie-mode'))localStorage.setItem('mi-caddie-mode',JSON.stringify({day:d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate()),m:'play',man:true}))})()"); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
+    pg = await ctx.new_page(); await pg.add_init_script("localStorage.setItem('__cad_autohole','1');localStorage.__cad_pluspanel=1"); await pg.add_init_script("(()=>{const d=new Date(),p=v=>String(v).padStart(2,'0');if(!localStorage.getItem('mi-caddie-mode'))localStorage.setItem('mi-caddie-mode',JSON.stringify({day:d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate()),m:'play',man:true}))})()"); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
     await pg.goto("http://localhost:8765/reports/caddie.html"); await pg.wait_for_timeout(700)
     state = lambda: pg.evaluate("""(()=>{const q=s=>document.querySelector(s),sl=document.querySelectorAll('.cad-top select')[1];return {c:document.querySelectorAll('.cad-top select')[0].selectedOptions[0].textContent,l:sl&&sl.options.length>1?sl.selectedOptions[0].textContent:'',h:+q('.cad-holes .on').textContent,msg:q('.cad-msg').textContent,row:[q('.cad-add').textContent],sg:'',live:q('.cad-here').classList.contains('live')}})()""")
     issues = []; n_shots = 0; n_ok_hole = 0; sugsame = 0; subst = 0
     owe = None; clock = [0]; t0 = [0]; hints = []
     async def fill(H0):
         on = min(9, max(1, len(H0['shots'])))
-        await pg.locator(".cad-sheet .nums").nth(0).get_by_text(str(on), exact=True).click(); await pg.locator(".cad-sheet .nums").nth(1).get_by_text("2", exact=True).click(); await pg.locator(".cad-sheet .nums").nth(2).get_by_text("5", exact=True).click()
-        hd = await pg.inner_text(".cad-sheet .hd"); await pg.evaluate("()=>{const n=document.querySelectorAll('.cad-sheet .nums');if(n.length>=3&&!n[2].querySelector('button.on')){const b=[...n[2].querySelectorAll('button')].find(x=>x.textContent==='3');if(b)b.click()}}"); await pg.click(".cad-sheet .ok"); await pg.wait_for_timeout(150); return hd
+        await pg.locator(".cad-sheet .nums:not([data-f=pen])").nth(0).get_by_text(str(on), exact=True).click(); await pg.locator(".cad-sheet .nums:not([data-f=pen])").nth(1).get_by_text("2", exact=True).click(); await pg.locator(".cad-sheet .nums:not([data-f=pen])").nth(2).get_by_text("5", exact=True).click()
+        hd = await pg.inner_text(".cad-sheet .hd"); await pg.evaluate("()=>{const n=document.querySelectorAll('.cad-sheet .nums:not([data-f=pen])');if(n.length>=3&&!n[2].querySelector('button.on')){const b=[...n[2].querySelectorAll('button')].find(x=>x.textContent==='3');if(b)b.click()}}"); await pg.click(".cad-sheet .ok"); await pg.wait_for_timeout(150); return hd
     for hn, H in enumerate(holes):
         want = (lab[H['cid']], H['h']); reload_mode = MODE == "reload" or (MODE == "mix" and hn % 2 == 1)
         for i, s in enumerate(H['shots']):

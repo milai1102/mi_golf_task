@@ -25,7 +25,7 @@ async def main():
         b=await p.chromium.launch()
         H0=L["holes"][0]; t0=fromPx(H0,H0["tee"])
         ctx=await b.new_context(viewport={"width":393,"height":760},color_scheme="dark",permissions=["geolocation"],geolocation={"latitude":t0[0],"longitude":t0[1],"accuracy":4})
-        pg=await ctx.new_page(); await pg.add_init_script("localStorage.setItem('__cad_autohole','1')"); errs=[]; pg.on("pageerror",lambda e:errs.append(str(e)))
+        pg=await ctx.new_page(); await pg.add_init_script("localStorage.setItem('__cad_autohole','1');localStorage.__cad_pluspanel=1"); errs=[]; pg.on("pageerror",lambda e:errs.append(str(e)))
         await pg.goto("http://localhost:8765/reports/caddie.html"); await pg.wait_for_timeout(1500)
         # arrive at course in view mode -> should auto switch to play and maybe ask area
         await pg.evaluate("(i)=>{const o=document.querySelectorAll('.cad-top select')[0]; o.value=i; o.dispatchEvent(new Event('change'));}", ci); await pg.wait_for_timeout(500)
@@ -56,9 +56,9 @@ async def main():
             # green: score
             ll=fromPx(H,H["pin"]); await ctx.set_geolocation({"latitude":ll[0],"longitude":ll[1],"accuracy":4}); await pg.wait_for_timeout(900)
             on=len(pts); await pg.click(".cad-finb"); await pg.wait_for_timeout(200)
-            await pg.locator(".cad-sheet .nums").nth(0).get_by_text(str(on), exact=True).click()
-            await pg.locator(".cad-sheet .nums").nth(1).get_by_text("2", exact=True).click()
-            await pg.evaluate("()=>{const n=document.querySelectorAll('.cad-sheet .nums');if(n.length>=3&&!n[2].querySelector('button.on')){const b=[...n[2].querySelectorAll('button')].find(x=>x.textContent==='3');if(b)b.click()}}"); await pg.click(".cad-sheet .ok"); await pg.wait_for_timeout(200)
+            await pg.locator(".cad-sheet .nums:not([data-f=pen])").nth(0).get_by_text(str(on), exact=True).click()
+            await pg.locator(".cad-sheet .nums:not([data-f=pen])").nth(1).get_by_text("2", exact=True).click()
+            await pg.evaluate("()=>{const n=document.querySelectorAll('.cad-sheet .nums:not([data-f=pen])');if(n.length>=3&&!n[2].querySelector('button.on')){const b=[...n[2].querySelectorAll('button')].find(x=>x.textContent==='3');if(b)b.click()}}"); await pg.click(".cad-sheet .ok"); await pg.wait_for_timeout(200)
             tot+=on+2
         card=(await pg.inner_text(".cad-card")).replace("\n"," ")
         await pg.reload(); await pg.wait_for_timeout(1200)

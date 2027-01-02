@@ -53,7 +53,7 @@ async def set_putts(pg, hole_idx_clicks, val):
     """第 N 洞：下一洞 N-1 次，改成績，推桿改成 val，完成"""
     for _ in range(hole_idx_clicks): await pg.click(".cad-next-hole, .cad-nh, button:has-text('下一洞')"); await pg.wait_for_timeout(250)
     await cadlib.edit(pg); await pg.click(".cad-add"); await pg.wait_for_timeout(400)
-    await pg.evaluate("(v)=>{const g=[...document.querySelectorAll('.cad-sheet .nums')];const b=[...g[1].querySelectorAll('button')].find(x=>x.textContent.trim()===String(v));b.click()}", val); await pg.wait_for_timeout(150)
+    await pg.evaluate("(v)=>{const g=[...document.querySelectorAll('.cad-sheet .nums:not([data-f=pen])')];const b=[...g[1].querySelectorAll('button')].find(x=>x.textContent.trim()===String(v));b.click()}", val); await pg.wait_for_timeout(150)
     await pg.evaluate("()=>document.querySelector('.cad-sheet .finbar .ok').click()"); await pg.wait_for_timeout(500)
 
 async def main():
@@ -103,7 +103,7 @@ async def main():
         old = {k: v["putts"] for k, v in P.items()}; k5 = [k for k in P if k.split('|')[2] == '5'][0]; pv = old[k5]; nv = 4 if pv != 4 else 5
         await pg.click(".cad-hole"); await pg.wait_for_timeout(150); await pg.locator(".cad-sheet .hgrid button:nth-of-type(5)").click(); await pg.wait_for_timeout(500)
         await cadlib.edit(pg); await pg.click(".cad-add"); await pg.wait_for_timeout(400)
-        await pg.evaluate("(v)=>{const g=[...document.querySelectorAll('.cad-sheet .nums')];[...g[1].querySelectorAll('button')].find(x=>x.textContent.trim()===String(v)).click()}", nv); await pg.wait_for_timeout(150)
+        await pg.evaluate("(v)=>{const g=[...document.querySelectorAll('.cad-sheet .nums:not([data-f=pen])')];[...g[1].querySelectorAll('button')].find(x=>x.textContent.trim()===String(v)).click()}", nv); await pg.wait_for_timeout(150)
         await pg.evaluate("()=>document.querySelector('.cad-sheet .finbar .ok').click()"); await pg.wait_for_timeout(500)
         # 補一桿：第 1 洞點圖上兩桿中間
         await pg.click(".cad-hole"); await pg.wait_for_timeout(150); await pg.locator(".cad-sheet .hgrid button:nth-of-type(1)").click(); await pg.wait_for_timeout(800)

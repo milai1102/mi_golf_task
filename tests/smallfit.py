@@ -16,7 +16,7 @@ async def main():
                 await g.goto(B + pg); await g.wait_for_timeout(900); q = await g.evaluate(Q); check(f"{w}×{h} {pg}：版面寬 {W}、剛好縮進螢幕、沒有左右捲動", abs(q["w"] - W) <= 1 and q["sw"] <= q["w"] and abs(q["k"] - w / W) < .02, q)
             await g.goto("about:blank"); await g.goto(B + "caddie.html#open=2026-12-25|南寶"); await g.wait_for_timeout(4000)
             q = await g.evaluate("()=>{const r=s=>document.querySelector(s).getBoundingClientRect(),k=r('body>.bksq'),c=r('.cad-card.big'),m=r('.cad-map');return {sh:document.documentElement.scrollHeight,ih:innerHeight,bk:[k.width,innerHeight-k.bottom],over:c.bottom>k.top,map:m.height}}"); check(f"{w}×{h}（看得到 {vis}）看過去的比賽：不用滑、返回不蓋計分卡、地圖至少 215", q["sh"] <= q["ih"] + 1 and not q["over"] and q["map"] >= 215, q); await g.screenshot(path=O + f"smallfit_{w}_{vis}.png")
-            await g.locator(".cad-pst>.cad-add").tap(); await g.wait_for_timeout(500); check(f"{w}×{h} 縮小之後點得準：修改成績打得開", await g.locator(".cad-sheet .nums").count() > 0); await g.locator(".cad-sheet .finbar .cxl").tap(); await g.wait_for_timeout(300)
+            await g.locator(".cad-pst>.cad-add").tap(); await g.wait_for_timeout(500); check(f"{w}×{h} 縮小之後點得準：修改成績打得開", await g.locator(".cad-sheet .nums:not([data-f=pen])").count() > 0); await g.locator(".cad-sheet .finbar .cxl").tap(); await g.wait_for_timeout(300)
             check(f"{w}×{h} 沒有 JS 錯誤", not er, er); await c.close()
         await b.close()
     print("全部通過" if not bad else f"有 {len(bad)} 項沒過"); sys.exit(1 if bad else 0)

@@ -75,6 +75,7 @@ python3 tests/tabs.py light 393                            # 跑單一個測試
 | 開球忘了按，第一下就補（`teemiss.js`、`teeAuto`） | `node tests/teemiss_node.js [data 資料夾]`（真的開球點一次都不能誤判；給伺服器的 `data` 多考手錶 37 場，約 3 秒）；`CAD_BASE=… teemiss.py [light\|dark] [寬度]`（約 1 分鐘） |
 | 記完成績，漏的桿補在哪裡（`fillmiss.js`、`genMissing`、`syncEst`） | `node tests/fillmiss_node.js`（和 `scripts/fill/fill.py` 逐題比，約 3 秒）；`CAD_BASE=… fillmiss.py [light\|dark] [寬度]`（約 2 分鐘）；真的差幾碼 `scripts/fill/check_page.py`（伺服器才有手錶的資料，約 1 分鐘） |
 | 記一桿、改一桿、罰桿、面板的「確認／取消」 | `playlive.py`、`confirm5.py`、`insert.py`、`del.py`、`liesave.py`、`editgps.py`（面板開著時定位一直進來）、`waterlie.py`（站在水池邊不能自己多罰一桿） |
+| 上場的「＋」按一下就記好、復原、果嶺上按的那一下、補球桿三選一、記成績的數字 | `CAD_BASE=… oneplus.py [light\|dark] [寬度]`（約 2.5 分鐘）；**漏按的每一種組合**（只按開球和果嶺、發球台忘了、原地打兩桿…）補得合不合理 `node tests/misspress_node.js [幾輪]`（144 個真球場的球洞，約 1 分鐘）。上面那幾支測的是原本的面板（補登、「其他」還在用），用 `__cad_pluspanel` 打開 |
 | 「果嶺」（開始推桿的位置） | `puttpt.py`；轉成場次檔 `puttpt_ingest.py` |
 | 失誤的那一桿紅色 | `MI_URL=… badred.py` |
 | 手動換洞、最精簡的用法 | `manualhole.py`；上場、規劃、補登的切換和位置估不估 `modes.py` |

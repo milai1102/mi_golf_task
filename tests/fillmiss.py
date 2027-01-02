@@ -4,6 +4,7 @@
 import asyncio, datetime, json, math, os, sys
 W = next((int(x) for x in sys.argv[1:] if x.isdigit()), 393); TH = next((x for x in sys.argv[1:] if x in ("light", "dark")), "light"); sys.argv = sys.argv[:1]
 from playwright.async_api import async_playwright
+import cadlib
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__))); import quickcam as Q  # noqa
 B = Q.B; OUT = os.environ.get("MI_OUT", "/tmp/golf_tests/"); ok = []
 def check(n, c, x=""): ok.append(bool(c)); print(("OK  " if c else "BAD ") + n, "" if c else x, flush=True)
@@ -27,14 +28,18 @@ async def main():
         async def hit(c, g, X, f, acc=5, club=None, res=None, post=False):
             if not post:
                 q = Q.ll(X, Q.along(X, f)) if not isinstance(f, tuple) else f; await c.set_geolocation({"latitude": q[0], "longitude": q[1], "accuracy": acc}); await g.wait_for_timeout(2900)
-            await g.locator(".cad-add").click(); await g.wait_for_timeout(350)
+            await g.locator(".cad-add").click(); await g.wait_for_timeout(450)
+            if not post:
+                if club or res: await cadlib.edit3(g, club, hz=res)
+                return
             if club: await g.locator(f'.cad-sheet .clubs3 button[data-c="{club}"]').click(); await g.wait_for_timeout(120)
             if res: await g.locator(f'.cad-sheet .lies.p2 button[data-l="{res}"]').click(); await g.wait_for_timeout(120)
             await g.locator(".cad-sheet .finbar .ok").click(); await g.wait_for_timeout(350)
         async def score(g, on, pu=2):
-            await g.locator(".cad-add" if "改成績" in await g.locator(".cad-add").inner_text() else ".cad-finb").click(); await g.wait_for_timeout(300); N = g.locator(".cad-sheet .nums")
+            await g.locator(".cad-add" if "改成績" in await g.locator(".cad-add").inner_text() else ".cad-finb").click(); await g.wait_for_timeout(300); N = g.locator(".cad-sheet .nums:not([data-f=pen])")
             for i, v in enumerate((on, pu, 5)):
                 e = N.nth(i).get_by_text(str(v), exact=True).first
+                if not await e.count(): await N.nth(i).locator(".mo").click()
                 if "on" not in (await e.get_attribute("class") or "").split(): await e.click(); await g.wait_for_timeout(80)
             await g.locator(".cad-sheet .ok").last.click(); await g.wait_for_timeout(800)
         get = lambda g, k: g.evaluate(ST, k); shot = lambda g, n: g.screenshot(path=f"{OUT}fillmiss_{n}_{TH}_{W}.png"); yd = lambda X, a, f: math.dist(a, Q.along(X, f)) * X["k"]

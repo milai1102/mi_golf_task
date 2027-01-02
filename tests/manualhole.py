@@ -22,7 +22,7 @@ async def main():
         ctx = await b.new_context(viewport={"width": W, "height": 760}, device_scale_factor=2, color_scheme=SCH, timezone_id="Asia/Taipei", permissions=["geolocation"], geolocation={"latitude": t1[0], "longitude": t1[1], "accuracy": 6})
         pg = await ctx.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
         await pg.goto(__import__("os").environ.get("CAD_BASE", "http://localhost:8765") + "/reports/caddie.html"); await pg.wait_for_timeout(500)
-        await pg.evaluate("ci=>{localStorage.clear();const d=new Date().toLocaleDateString('sv');localStorage.__cad_noask=1;localStorage.setItem('mi-caddie',JSON.stringify([ci,0,'楊梅',0,d]));localStorage.setItem('mi-caddie-mode',JSON.stringify({day:d,mode:'live',d,man:true}));localStorage.setItem('mi-caddie-last',JSON.stringify({day:d,at:'map',t:Date.now(),v:String(REPORT.ver||'')}))}", CI)
+        await pg.evaluate("ci=>{localStorage.clear();const d=new Date().toLocaleDateString('sv');localStorage.__cad_noask=localStorage.__cad_pluspanel=1;localStorage.setItem('mi-caddie',JSON.stringify([ci,0,'楊梅',0,d]));localStorage.setItem('mi-caddie-mode',JSON.stringify({day:d,mode:'live',d,man:true}));localStorage.setItem('mi-caddie-last',JSON.stringify({day:d,at:'map',t:Date.now(),v:String(REPORT.ver||'')}))}", CI)
         await pg.reload(); await pg.wait_for_timeout(5000)
         hole = lambda: pg.inner_text(".cad-hole")
         st = lambda: pg.evaluate("()=>{const o=JSON.parse(localStorage.getItem('mi-caddie-shots')||'{}');return o.holes||{}}")
@@ -46,7 +46,7 @@ async def main():
         check("不跳「切到第 2 洞」", "切到" not in msg, msg)
         # 記成績 4 ON 2 推 → 自動補估計的桿
         await pg.click(".cad-finb"); await pg.wait_for_timeout(400)
-        await pg.locator('.cad-sheet .nums').nth(0).get_by_text("4", exact=True).click(); await pg.locator('.cad-sheet .nums').nth(1).get_by_text("2", exact=True).click(); await pg.evaluate("()=>{const n=document.querySelectorAll('.cad-sheet .nums');if(n.length>=3&&!n[2].querySelector('button.on')){const b=[...n[2].querySelectorAll('button')].find(x=>x.textContent==='3');if(b)b.click()}}"); await pg.click('.cad-sheet .ok'); await pg.wait_for_timeout(1500)
+        await pg.locator('.cad-sheet .nums:not([data-f=pen])').nth(0).get_by_text("4", exact=True).click(); await pg.locator('.cad-sheet .nums:not([data-f=pen])').nth(1).get_by_text("2", exact=True).click(); await pg.evaluate("()=>{const n=document.querySelectorAll('.cad-sheet .nums:not([data-f=pen])');if(n.length>=3&&!n[2].querySelector('button.on')){const b=[...n[2].querySelectorAll('button')].find(x=>x.textContent==='3');if(b)b.click()}}"); await pg.click('.cad-sheet .ok'); await pg.wait_for_timeout(1500)
         s = (await st()).get("楊梅|0|1", {}).get("s", [])
         check("記成績後補到 4 桿（第 1 桿 GPS 不動，其餘估）", len(s) == 4 and s[0]["p"] == p0 and s[0].get("f") and all(z.get("est") for z in s[1:]), [(z["p"], z.get("est")) for z in s])
         check("還在第 1 洞", "1" in await hole())

@@ -115,7 +115,7 @@ def round_gps(fname):
             elif c[0] and cur is not None:
                 s, e = c[4].split(","), c[5].split(",")
                 if not s[2] or not e[2]: continue
-                club = c[1]; cat = "d" if club == DRIVER else "c" if roles.get(club) == "chip" else "w" if (club in WOODS or "木" in club) else "i"
+                club = c[1]; cat = "d" if club == DRIVER else "c" if roles.get(club) == "chip" else "w" if (club in WOODS or "木" in (club or "")) else "i"
                 sp, ep = (int(s[2]), int(s[3])), (int(e[2]), int(e[3])); yd = round(int(c[3]) * 1.09361)
                 cur["shots"].append([club, cat, sp[0], sp[1], ep[0], ep[1], yd, e[4]]); raw[2].append((semi(s), semi(e)) if s[0] and e[0] else None)
                 if cat == "d" and int(c[0]) == 1:                                   # 只算開球那一桿
@@ -137,7 +137,7 @@ def round_gps(fname):
             for k, x in enumerate(ms):
                 sp = pts[k]; ep = pts[k + 1] if k + 1 < len(ms) else (pinp or x["ep"])
                 if not sp or not ep: continue
-                club = x["club"]; cat = "d" if club == DRIVER else "c" if roles.get(club) == "chip" else "w" if (club in WOODS or "木" in club) else "i"
+                club = x["club"]; cat = "d" if club == DRIVER else "c" if roles.get(club) == "chip" else "w" if (club in WOODS or "木" in (club or "")) else "i"
                 el = x["elie"] if x["src"] != "site" and not (k + 1 < len(ms) and ms[k + 1]["src"] == "site") else ("Green" if k + 1 == len(ms) else "")
                 new.append([club, cat, sp[0], sp[1], ep[0], ep[1], round(x["dist_m"] * 1.09361) if x["dist_m"] is not None else 0, el or "", x["src"], x.get("haz") or ""])
             cur["shots"] = new
@@ -157,7 +157,7 @@ def round_gps(fname):
             for k, x in enumerate(ms):
                 sp = pts[k]; ep = pts[k + 1] if k + 1 < len(ms) else pinp
                 if not sp or not ep: continue
-                club = x["club"]; cat = "d" if club == DRIVER else "c" if roles.get(club) == "chip" else "w" if (club in WOODS or "木" in club) else "i"
+                club = x["club"]; cat = "d" if club == DRIVER else "c" if roles.get(club) == "chip" else "w" if (club in WOODS or "木" in (club or "")) else "i"
                 yd = round(x["dist_m"] * 1.09361) if x.get("dist_m") is not None else 0
                 cur["shots"].append([club, cat, sp[0], sp[1], ep[0], ep[1], yd, "Green" if k + 1 == len(ms) else "", "site", x.get("haz") or ""])
                 if cat == "d" and k == 0 and x.get("dist_m") and not x.get("haz"):

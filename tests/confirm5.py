@@ -12,7 +12,7 @@ async def main():
         b = await p.chromium.launch(); ctx = await b.new_context(viewport={"width": W, "height": 800}, device_scale_factor=2, color_scheme=SCH, timezone_id="Asia/Taipei")
         pg = await ctx.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e)))
         await pg.goto(__import__("os").environ.get("CAD_URL", "http://localhost:8765/reports/caddie.html")); await pg.wait_for_timeout(300)
-        await pg.evaluate("ci=>{localStorage.clear();const d=new Date().toLocaleDateString('sv');localStorage.__cad_noask=1;localStorage.setItem('mi-caddie',JSON.stringify([ci,0,'楊梅',0,d]));localStorage.setItem('mi-caddie-mode',JSON.stringify({day:d,mode:'post',d,man:true}))}", CI)
+        await pg.evaluate("ci=>{localStorage.clear();const d=new Date().toLocaleDateString('sv');localStorage.__cad_noask=localStorage.__cad_pluspanel=1;localStorage.setItem('mi-caddie',JSON.stringify([ci,0,'楊梅',0,d]));localStorage.setItem('mi-caddie-mode',JSON.stringify({day:d,mode:'post',d,man:true}))}", CI)
         await pg.reload(); await pg.wait_for_timeout(2500)
         OK = "()=>{const b=document.querySelector('.cad-sheet .finbar .ok');if(b)b.click()}"
         for c in ("1W", "H"):
@@ -25,11 +25,11 @@ async def main():
         await pg.locator(".ask-ok").click(); await pg.wait_for_timeout(500)
         check("1 按記成績：打開這一洞的記成績", await pg.locator(".cad-sheet .finbar").count() == 1)
         # 2 推桿點了、步數沒點：記成績可以卡住
-        await pg.locator(".cad-sheet .nums").nth(1).locator('button:text-is("2")').click(); await pg.wait_for_timeout(200)
+        await pg.locator(".cad-sheet .nums:not([data-f=pen])").nth(1).locator('button:text-is("2")').click(); await pg.wait_for_timeout(200)
         t = await pg.locator(".cad-sheet .finbar .ok").inner_text(); check("2 步數沒點：按鈕寫「先點第一推幾步」", t == "先點第一推幾步", t); await pg.screenshot(path=O + "2steps.png")
         await pg.locator(".cad-sheet .finbar .ok").click(); await pg.wait_for_timeout(300)
         check("2 按了不關，步數那一列在閃", await pg.locator(".cad-sheet .finbar").count() == 1 and await pg.locator(".cad-sheet .nums.need").count() == 1)
-        await pg.locator(".cad-sheet .nums").nth(2).locator('button:text-is("3")').click(); await pg.wait_for_timeout(200)
+        await pg.locator(".cad-sheet .nums:not([data-f=pen])").nth(2).locator('button:text-is("3")').click(); await pg.wait_for_timeout(200)
         await pg.locator(".cad-sheet .finbar .ok").click(); await pg.wait_for_timeout(500)
         r = await rec(1); hn = await pg.evaluate("()=>document.querySelector('.cad-hole .hn b').textContent")
         check("1 記完按完成：自動到第 2 洞", r.get('putts') == 2 and r.get('steps') == 3 and hn == "2", (r, hn))

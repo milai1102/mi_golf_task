@@ -29,6 +29,7 @@ def expected(date, short):
         for h in r["holes"]:
             for s in h[3]:
                 if s[5] in m: c[m[s[5]]] += 1
+            if not any(s[5] == "pen" for s in h[3]): c[3] += h[7] or 0      # 記成績時只填了罰幾桿，不知道是哪一桿
             if h[4] is not None and h[4] >= 3: c[2] += 1
         return c
     r = next(x for x in d if x["date"] == date and x["short"] == short)
@@ -134,6 +135,10 @@ async def main():
         n_cards = await pg.locator("#rounds .rcard, .rcard").count(); aft = await pg.evaluate("()=>({post:localStorage.getItem('mi-caddie-post'),rounds:localStorage.getItem('mi-caddie-rounds'),hist:localStorage.getItem('mi-hist')})")
         check("回到我的資料：成績頁沒有場次（自己沒有資料）、自己的資料沒多東西", n_cards == 0 and aft["post"] == before["post"] and aft["rounds"] == before["rounds"] and aft["hist"] == before["hist"], (n_cards, aft))
         check("沒有 JS 錯誤", not errs, errs[:3])
+        # ---- 「＋」按一下就記好、還沒選球桿的場次（2027-01-02）：打壞、切不上算不到，不能看起來比平常好 ----
+        await pg.goto(URL + "index.html"); N0 = await pg.evaluate("""async()=>{AV.stop&&0;localStorage.clear();const o=LOCAL.fromFile(await (await fetch('author_data.json')).json()),R=Object.values(o.rounds).find(r=>r.r.includes('2026-12-18'));let n=0;R.s.forEach(s=>{if(s[1]>1&&s[0]<=9){s[2]=null;n++}});const h=R.h.find(h=>h[0]===18);h[9]=(h[9]||0)+1;localStorage['mi-hist']=JSON.stringify(o);return n}""")
+        await pg.goto("about:blank"); await pg.goto(URL + "index.html#r=2026-12-18%7C%E6%8F%9A%E6%98%87"); await pg.wait_for_timeout(1800); z = await pg.evaluate("()=>({a:(e=>e&&{t:e.innerText,h:e.getAttribute('href')})(document.querySelector('.rvs a.rvr2')),c:[...document.querySelectorAll('.rvg b')].map(b=>b.className),n:[...document.querySelectorAll('.rvg b')].map(b=>+b.textContent),f:document.querySelector('.rvh').textContent,l:RVW.last})"); await pg.locator(".rinl").first.screenshot(path=f"{OUT}/rv_{SCH}{W}_沒選球桿.png")
+        check(f"沒選球桿的 {N0} 桿：最上面寫還有幾桿、點了到桿弟那一洞", z["a"] and f"還有 {N0} 桿沒選球桿" in z["a"]["t"].replace("\u200b", "") and z["a"]["h"].startswith("caddie.html#open="), z); check("打壞、切不上不上色（不會看起來比平常好）", all(c.replace("rz-n", "").strip() == "" for c in z["c"][:2]), z["c"]); check("只填罰幾桿的也算進罰桿，四格加起來＝失誤 N", str(sum(z["n"])) in z["f"] and z["n"][3] >= 1, z)
         await b.close()
     print("全部通過" if all(ok) else f"有 {ok.count(False)} 項沒過"); sys.exit(0 if all(ok) else 1)
 asyncio.run(main())

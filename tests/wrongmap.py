@@ -26,7 +26,7 @@ async def main():
         ctx = await b.new_context(viewport={"width": W, "height": 760}, device_scale_factor=2, color_scheme=SCH, timezone_id="Asia/Taipei", permissions=["geolocation"], geolocation={"latitude": G[0][1][0], "longitude": G[0][1][1], "accuracy": 5})
         pg = await ctx.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e))); pg.on("console", lambda m: errs.append(m.text[:200]) if m.type == "error" else None)
         await pg.goto(__import__("os").environ.get("CAD_URL", "http://localhost:8765/reports/caddie.html")); await pg.wait_for_timeout(300)
-        await pg.evaluate("ci=>{localStorage.clear();const d=new Date().toLocaleDateString('sv');localStorage.__cad_noask=1;localStorage.setItem('mi-caddie',JSON.stringify([ci,0,'楊梅',0,d]));localStorage.setItem('mi-caddie-mode',JSON.stringify({day:d,mode:'live',d,man:true}))}", CI)
+        await pg.evaluate("ci=>{localStorage.clear();const d=new Date().toLocaleDateString('sv');localStorage.__cad_noask=localStorage.__cad_pluspanel=1;localStorage.setItem('mi-caddie',JSON.stringify([ci,0,'楊梅',0,d]));localStorage.setItem('mi-caddie-mode',JSON.stringify({day:d,mode:'live',d,man:true}))}", CI)
         await pg.reload(); await pg.wait_for_timeout(4000)
         st = lambda: pg.evaluate("()=>JSON.parse(localStorage.getItem('mi-caddie-shots')||'{}')")
         sh = lambda: pg.evaluate("()=>((JSON.parse(localStorage.getItem('mi-caddie-shots')||'{}').holes||{})['楊梅|0|1']||{s:[]}).s")
@@ -57,7 +57,7 @@ async def main():
         # 記成績
         await pg.click(".cad-finb"); await pg.wait_for_timeout(500)
         on = len(await sh())
-        nb = pg.locator(".cad-sheet .nums")
+        nb = pg.locator(".cad-sheet .nums:not([data-f=pen])")
         if not await nb.nth(0).locator("button.on").count(): await nb.nth(0).locator(f'button:text-is("{on}")').first.click(); await pg.wait_for_timeout(200)
         await nb.nth(1).locator('button:text-is("2")').click(); await pg.wait_for_timeout(200)
         await nb.nth(2).locator('button:text-is("3")').click(); await pg.wait_for_timeout(200)

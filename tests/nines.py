@@ -60,7 +60,7 @@ HOLES = "k=>Object.keys((JSON.parse(localStorage.getItem(k)||'{}').holes)||{})"
 async def wait(pg, ms=300): await pg.wait_for_timeout(ms)
 async def score(pg, on=2, putts=2, steps=3):
     await pg.click(".cad-finb"); await wait(pg, 350)
-    nb = pg.locator(".cad-sheet .nums")
+    nb = pg.locator(".cad-sheet .nums:not([data-f=pen])")
     await nb.nth(0).locator(f'button:text-is("{on}")').first.click(); await wait(pg, 80)
     await nb.nth(1).locator(f'button:text-is("{putts}")').click(); await wait(pg, 80)
     if putts: await nb.nth(2).locator(f'button:text-is("{steps}")').click(); await wait(pg, 80)
@@ -70,7 +70,7 @@ async def newctx(b, g):
     kw = dict(permissions=["geolocation"], geolocation={"latitude": g[0], "longitude": g[1], "accuracy": 6}) if g else {}
     ctx = await b.new_context(viewport={"width": W, "height": 800}, device_scale_factor=2 if W < 900 else 1, color_scheme=SCH, timezone_id="Asia/Taipei", **kw)
     pg = await ctx.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e))); pg.on("console", lambda m: errs.append(m.text[:200]) if m.type == "error" else None)
-    await pg.goto(BASE + "caddie.html"); await pg.evaluate("()=>{localStorage.clear();localStorage.__cad_noask=1}")
+    await pg.goto(BASE + "caddie.html"); await pg.evaluate("()=>{localStorage.clear();localStorage.__cad_noask=localStorage.__cad_pluspanel=1}")
     await pg.reload(); await pg.wait_for_selector(".cad-course"); await wait(pg, 3500)
     if g and g[0] != 25.03:   # 在球場：等定位＋球場資料讀到、自動切成上場記錄（機器忙的時候會超過 3.5 秒）
         try: await pg.wait_for_function("()=>(b=>{const e=document.querySelector('.cad-here'),d=b.dataset.m!=='view'?document.querySelector('.cad-course .dt').dataset.d:e.hidden?'':[...e.querySelector('span').childNodes].filter(x=>x.nodeType===3).map(x=>x.data).join('');return b.dataset.m==='live'?'上場記錄':(b.querySelector('.nm').textContent+' '+d).trim()})(document.querySelector('.cad-mode')).startsWith('上場記錄')", timeout=30000); await wait(pg, 800)
