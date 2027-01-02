@@ -17,7 +17,7 @@ DRAW.courses = (sec, host) => {
   { const p = h("div", "cl-pct", hero); p.append("全台球場制霸 "); h("b", "", p, pct + "%"); }
   h("div", "cl-next", hero, !played.length && !abroad.length ? "打完第一場，這裡就開始收集" : nxt ? `再 ${nxt[0] - K} 座 → 解鎖「${nxt[1]}」` : "全台球場都打過了");
   const bd = h("div", "cl-badges", hero); MS.forEach(([v, t]) => { const b = h("div", "cl-b" + (K >= v ? " on" : ""), bd); h("i", "", b, v); h("span", "", b, v === 10 ? "十座" : v === N ? "制霸" : t); });
-  if (abroad.length) h("div", "cl-abroad", hero, `國外 ${abroad.length} 座：${abroad.map(c => c.s).join("、")}`);
+  [["國外", abroad.filter(c => !c.tw)], ["自己新增", abroad.filter(c => c.tw)]].forEach(([t, A]) => { if (A.length) h("div", "cl-abroad", hero, `${t} ${A.length} 座：${A.map(c => c.s).join("、")}`); });
 
   /* 縣市地圖 */
   const mapEl = h("div", "cl-map", mapw), cty = h("div", "cl-cty", mapw), card = h("div", "cl-card", mapEl); card.hidden = true;

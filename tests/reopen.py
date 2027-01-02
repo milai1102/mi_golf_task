@@ -53,6 +53,7 @@ async def set_putts(pg, hole_idx_clicks, val):
     """第 N 洞：下一洞 N-1 次，改成績，推桿改成 val，完成"""
     for _ in range(hole_idx_clicks): await pg.click(".cad-next-hole, .cad-nh, button:has-text('下一洞')"); await pg.wait_for_timeout(250)
     await cadlib.edit(pg); await pg.click(".cad-add"); await pg.wait_for_timeout(400)
+    if not await pg.locator(f'.cad-sheet .nums[data-f="putts"] button[data-v="{val}"]').count(): await pg.click('.cad-sheet .nums[data-f="putts"] .mo')   # 少用的收在最後一顆
     await pg.evaluate("(v)=>{const g=[...document.querySelectorAll('.cad-sheet .nums:not([data-f=pen])')];const b=[...g[1].querySelectorAll('button')].find(x=>x.textContent.trim()===String(v));b.click()}", val); await pg.wait_for_timeout(150)
     await pg.evaluate("()=>document.querySelector('.cad-sheet .finbar .ok').click()"); await pg.wait_for_timeout(500)
 

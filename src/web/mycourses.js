@@ -1,0 +1,26 @@
+/* 自己新增的球場（使用者 2027-01-02：「全世界各地的球場…球場名字是他自己定的」「沒有地圖的狀況之下也是可以的」；docs/2027-01/2027-01-02_國外沒有地圖.md）。每一頁都帶，要排在 myrounds.js、caddie/coursedata.js 前面。
+   只存在這台裝置的 mi-mycourses＝{ 代號: { s 名字, n 幾洞, ll [緯度, 經度]（第一次在那裡按「＋」或新增時的位置，認得出「你在這裡」）, p { 洞號: 標準桿 }, y { 洞號: 碼數 }, d { 洞號: "L" 左狗腿／"R" 右狗腿，直的不存 }, t 改的時間, x 1＝從名單拿掉 } }。代號不變，名字可以改。
+   打開頁面時把它們加進球場索引（REPORT.cm，桿弟、選球場用）和成績用的球場資料（REPORT.cc），之後每一段程式都當成一般的球場：沒有圖、沒有旗桿。標準桿、碼數在發球台或記成績時填，碼數可以空著，填過下次就記得 */
+/* 經度差：跨過國際換日線（±180 度）不能算成繞地球一圈（2027-01-02：斐濟的測試整個畫面卡死） */ const LOND = d => d > 180 ? d - 360 : d < -180 ? d + 360 : d;
+const MYC = (() => {
+  const K = "mi-mycourses"; const read = () => { try { const o = JSON.parse(localStorage.getItem(K) || "{}"); return o && typeof o === "object" && !Array.isArray(o) ? o : {}; } catch (e) { return {}; } }, write = o => { try { localStorage.setItem(K, JSON.stringify(o)); return true; } catch (e) { return false; } };
+  const CC = () => (typeof REPORT !== "undefined" && REPORT.cc && REPORT.cc.courses) || null, CM = () => (typeof REPORT !== "undefined" && REPORT.cm) || null, cidOf = id => "my:" + id, holes = c => Array.from({ length: c.n === 9 ? 9 : 18 }, (_, i) => i + 1);
+  /* 名字不能有「|」（紀錄用它隔開）；和別座同名就加 2、3… */
+  const clean = s => String(s || "").replace(/[|"\\<>\x00-\x1f]/g, " ").replace(/\s+/g, " ").trim().slice(0, 24), taken = (s, id) => (CM() || []).some(c => c.s === s && c.my !== id) || (CC() || []).some(c => c.short === s && c.my !== id), free = (s, id) => { let t = s, i = 2; while (taken(t, id)) t = s + " " + i++; return t; };
+  /* 台灣名單上沒有的那幾座：分類還是放「國外」（不進全台收集的分母、沒有圖），只是不寫「國外」 */ const inTW = l => !!l && l[0] > 21.8 && l[0] < 25.4 && l[1] > 119.3 && l[1] < 122.1;
+  const ix = (id, c) => ({ s: c.s, nm: c.s, rg: "", al: [], co: "", tn: "", z: "國外", tw: inTW(c.ll) ? 1 : 0, c: c.ll || null, bb: null, g: [], n: 0, last: "", my: id, off: c.x ? 1 : 0, L: [{ lb: "", cid: cidOf(id), h: holes(c).map(h => [h, (c.p || {})[h] || 0, (c.y || {})[h] || null, 0]) }] });
+  const cc = (id, c) => ({ short: c.s, name: c.s, my: id, layouts: [{ cid: cidOf(id), label: "", lname: c.s, pl: [], holes: holes(c).map(h => { const y = (c.y || {})[h]; return [h, (c.p || {})[h] || 4, y ? Math.round(y * 0.9144) : null, y || null, null, null]; }) }] });
+  const put = (A, id, v) => { const i = A.findIndex(x => x.my === id); if (i < 0) A.push(v); else A[i] = v; }, apply = () => { const o = read(); Object.keys(o).forEach(id => { const c = o[id]; if (!c || !c.s) return; if (CM()) put(CM(), id, ix(id, c)); if (CC()) put(CC(), id, cc(id, c)); }); };
+  const idOf = s => { const o = read(); return Object.keys(o).find(id => o[id].s === s) || ""; }, get = s => read()[idOf(s)] || null;
+  const upd = (id, f) => { const o = read(); if (!o[id]) return null; f(o[id]); o[id].t = Date.now(); write(o); const A = CM(), B = CC(); if (A) put(A, id, ix(id, o[id])); if (B) put(B, id, cc(id, o[id])); return o[id]; };
+  const add = (name, n, ll) => { const d = new Date(), id = Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36), s = free(clean(name) || `新球場 ${d.getMonth() + 1}月${d.getDate()}日`), o = read(); o[id] = { s, n: n === 9 ? 9 : 18, ll: ll ? ll.map(v => +v.toFixed(5)) : null, p: {}, t: Date.now() }; if (!write(o)) return null; if (CM()) put(CM(), id, ix(id, o[id])); if (CC()) put(CC(), id, cc(id, o[id])); return o[id]; };
+  const setPar = (s, h, p) => { const id = idOf(s); if (id) upd(id, c => { c.p = c.p || {}; if (p) c.p[h] = p; else delete c.p[h]; }); };
+  const setDog = (s, h, v) => { const id = idOf(s); if (id) upd(id, c => { c.d = c.d || {}; if (v === "L" || v === "R") c.d[h] = v; else delete c.d[h]; }); };
+  /* 碼數：40 到 750 之外的當作打錯，不收 */ const setYd = (s, h, y) => { const id = idOf(s), v = Math.round(+y) || 0, ok = v >= 40 && v <= 750; if (id) upd(id, c => { c.y = c.y || {}; if (ok) c.y[h] = v; else delete c.y[h]; }); return ok ? v : 0; };
+  /* 改名：這台裝置上每一份紀錄裡的名字一起換（鍵是「名字|區|洞」「日期|名字」，值是 "名字"） */
+  const KEYS = ["mi-caddie-shots", "mi-caddie-days", "mi-caddie-post", "mi-caddie-view", "mi-caddie-rounds", "mi-caddie-saved", "mi-caddie-today", "mi-caddie-nine", "mi-caddie", "mi-caddie-mode", "mi-live", "mi-caddie-sched", "mi-caddie-notee", "mi-caddie-force", "mi-caddie-keep", "mi-caddie-anchor", "mi-caddie-start", "mi-caddie-combo", "mi-hist"];
+  const rename = (s, name) => { const id = idOf(s), to = id && clean(name) && free(clean(name), id); if (!to || to === s) return s; const q = v => JSON.stringify(v).slice(1, -1), a = q(s), b = q(to); KEYS.forEach(k => { try { const t = localStorage.getItem(k); if (!t || !t.includes(a)) return; localStorage.setItem(k, t.split('"' + a + '"').join('"' + b + '"').split('"' + a + "|").join('"' + b + "|").split("|" + a + '"').join("|" + b + '"').split("|" + a + "|").join("|" + b + "|")); } catch (e) {} }); upd(id, c => { c.s = to; }); return to; };
+  /* 從名單拿掉：打過的成績還在，所以球場的資料留著，只是名單不列 */ const hide = s => { const id = idOf(s); if (id) upd(id, c => { c.x = 1; }); };
+  apply();
+  return { K, get, idOf, add, setPar, setYd, setDog, setLL: (s, ll) => { const id = idOf(s), c = get(s); /* 在家先新增的沒有位置；離記著的地方 3 公里以上，以真的按「＋」的這裡為準 */ if (id && c && (!c.ll || Math.hypot((c.ll[0] - ll[0]) * 111.2, LOND(c.ll[1] - ll[1]) * 111.2 * Math.cos(ll[0] * Math.PI / 180)) > 3)) upd(id, z => { z.ll = ll.map(v => +v.toFixed(5)); }); }, rename, hide, clean, apply, read };
+})();

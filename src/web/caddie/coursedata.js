@@ -44,7 +44,7 @@ const CD = (() => {
   const aimLL = (tee, pin, k) => { const lat0 = pin[0], kx = mlon(lat0), ex = (pin[1] - tee[1]) * kx, ny = (pin[0] - tee[0]) * MLAT, L = Math.hypot(ex, ny) || 1, ux = ex / L, uy = ny / L, s = 1 / (k * YD); return [pin[0], pin[1], s * kx * uy, -s * MLAT * ux, 365, -s * kx * ux, -s * MLAT * uy, 110]; };
   /* 北朝上，中心在 (365,365) */
   const northLL = (c, k) => { const s = 1 / (k * YD); return [c[0], c[1], s * mlon(c[0]), 0, 365, 0, -s * MLAT, 365]; };
-  const distM = (a, b) => Math.hypot((a[1] - b[1]) * mlon((a[0] + b[0]) / 2), (a[0] - b[0]) * MLAT);
+  const LOND = d => d > 180 ? d - 360 : d < -180 ? d + 360 : d; const distM = (a, b) => Math.hypot(LOND(a[1] - b[1]) * mlon((a[0] + b[0]) / 2), (a[0] - b[0]) * MLAT);
   const rnd = q => [Math.round(q[0]), Math.round(q[1])];
   const inPoly = (pt, poly) => { let ins = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const [x1, y1] = poly[i], [x2, y2] = poly[j]; if ((y1 > pt[1]) !== (y2 > pt[1]) && pt[0] < (x2 - x1) * (pt[1] - y1) / (y2 - y1) + x1) ins = !ins; } return ins; };
 
@@ -148,7 +148,20 @@ const CD = (() => {
   };
 
   /* 還沒讀檔的球場：照索引先排好分區和每一洞（沒有位置），讀到之後同一個位置換成真的 */
-  const holder = x => { const fr = courseFrame(x.bb, x.c); return { short: x.s, name: x.nm, n: x.n || 0, last: x.last || "", region: x.rg, ll: x.c, cm: 1, full: 0, layouts: x.L.map(L => ({ cid: L.cid, label: String(L.lb || "").replace(/_/g, " "), holes: fr ? L.h.map(z => Object.assign(noposHole(z[0], z[1], z[2], fr), { ld: 1 })) : [] })).filter(L => L.holes.length) }; };
+  /* 自己新增的球場（mycourses.js）：沒有圖、沒有洞長、沒有旗桿。走示意洞那一套（caddie.js 的 schSync）：第一下「＋」當發球台、往前打的方向朝上，照 GPS 擺點；my＝碼數、建議、旗桿一律不寫，pk＝標準桿填過了 */
+  const myHolder = x => ({ short: x.s, name: x.nm, n: 0, last: "", region: "", ll: x.c, cm: 1, full: 1, my: x.my, layouts: x.L.map(L => ({ cid: L.cid, label: "", holes: L.h.map(z => ({ h: z[0], par: z[1] || 4, pk: !!z[1], yy: z[2] || 0, dg: ((MYC.get(x.s) || {}).d || {})[z[0]] || "", yd: 432, k: 0.8, ll: schLL(x.c || [0, 0], 432, 0.8, 0).ll, tee: [365, 650], pin: [365, 110], path: [[365, 650], [365, 110]], unk: 1, sch: 1, my: 1 })) })) });
+  const schLen = (par, yd) => yd || SCH_YD[par] || SCH_YD[4];
+  /* 沒有圖的球場畫的示意洞（使用者 2027-01-02：「還是需要有一個內建地圖，就是一個示意圖，要不然打起來超奇怪」）：發球台在下，往上打。還沒打之前照他填的碼數（yd）、沒有就照標準桿畫那麼長（3→150、4→360、5→500 碼）；打過的點就是球道的走向（偏 18 碼以內當直的），後面接剩下的長度；
+     在果嶺上按過，旗子就在那裡。只是樣子：碼數、建議都不從這裡算。人往哪裡走，剩下的就往哪裡畫，旗子一定在人的前面（walk＝人從最後那一點往哪裡走：{ a 方向, d 碼 }；d 只有快走到旗子、或走過頭才給，平常照設定的碼數畫，剩多少才對得上；past＝已經走過轉角，不再彎一次）。圖框固定一格 0.8 碼，點不用跟著重算。P＝打過的點（圖上），pin＝第一推的位置或 null。回傳 { path, pin, g } */
+  const mySchem = (par, P, pin, walk, yd, dog, seed) => { const k = 0.8, yp = v => v / k, T = [365, 650], hy = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]), /* 定位突然跳到很遠的點不拿來畫（圖會大到畫不完、畫面卡住）；碼數照樣是量到的 */ Q = [T].concat(P.filter((p, i) => hy(p, T) < yp(1200) && hy(p, i ? P[i - 1] : T) > yp(12))), E = Q[Q.length - 1];
+    if (pin && hy(pin, T) > yp(1200)) pin = null; if (pin) { if (hy(E, pin) < yp(12) && Q.length > 1) Q.pop(); Q.push(pin); } else { const go = Q.slice(1).reduce((a, p, i) => a + hy(p, Q[i]), 0), left = Math.max(yp(25), yp(schLen(par, yd)) - go, walk ? yp(walk.d) : 0), A = Q.length > 1 ? Q[Q.length - 2] : [T[0], T[1] + 1], d = hy(A, E) || 1, u = walk && Q.length > 1 ? [Math.sin(walk.a), -Math.cos(walk.a)] : [(E[0] - A[0]) / d, (E[1] - A[1]) / d]; /* 狗腿：還沒打過轉角（全長的一半多一點）就照他選的那一邊彎 40 度；打過了，點本身就是彎的 */ const all = go + left, w = (dog === "L" || dog === "R") && (!walk || (!walk.d && !walk.past)) ? all * 0.55 - go : 0; if (w > yp(20)) { const a = (dog === "L" ? -40 : 40) * Math.PI / 180, c = Math.cos(a), s = Math.sin(a), K = [E[0] + u[0] * w, E[1] + u[1] * w]; Q.push(K, [K[0] + (u[0] * c - u[1] * s) * (left - w), K[1] + (u[0] * s + u[1] * c) * (left - w)]); } else Q.push([E[0] + u[0] * left, E[1] + u[1] * left]); }
+    const dp = (a, b) => { let m = 0, mi = -1; for (let i = a + 1; i < b; i++) { const L = hy(Q[a], Q[b]) || 1, e = Math.abs((Q[b][0] - Q[a][0]) * (Q[a][1] - Q[i][1]) - (Q[a][0] - Q[i][0]) * (Q[b][1] - Q[a][1])) / L; if (e > m) { m = e; mi = i; } } return m > yp(18) ? dp(a, mi).slice(0, -1).concat(dp(mi, b)) : [Q[a], Q[b]]; };
+    let R = dp(0, Q.length - 1); for (let n = 0; n < 2 && R.length > 2; n++) { const o = [R[0]]; for (let i = 0; i < R.length - 1; i++) { const a = R[i], b = R[i + 1], m = t => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]; if (i) o.push(m(0.25)); if (i < R.length - 2) o.push(m(0.75)); } o.push(R[R.length - 1]); R = o; }
+    const seg = []; let len = 0; for (let i = 1; i < R.length; i++) { const d = hy(R[i], R[i - 1]) || 1; seg.push([len, d, R[i - 1], (R[i][0] - R[i - 1][0]) / d, (R[i][1] - R[i - 1][1]) / d]); len += d; }
+    const at = s => { const z = s <= 0 ? seg[0] : (seg.find(q => s <= q[0] + q[1]) || seg[seg.length - 1]), t = s - z[0]; return [z[2][0] + z[3] * t, z[2][1] + z[4] * t, z[3], z[4]]; }, lat = (s, d) => { const [x, y, ux, uy] = at(s); return [Math.round(x + uy * d), Math.round(y - ux * d)]; }, /* 邊緣、球道、樹林沿路有自然的寬窄，每一洞不一樣（seed＝球場＋洞號），同一洞每次都一樣；不畫沙坑、水：不知道的障礙不能畫 */ sn = [0, 1, 2, 3, 4, 5].map(i => { const v = Math.sin((seed || 1) * 12.9898 + i * 78.233) * 43758.5453; return (v - Math.floor(v)) * 6.283; }), wv = (i, s) => 0.6 * Math.sin(s / yp(34) + sn[i]) + 0.4 * Math.sin(s / yp(15) + sn[(i + 3) % 6]), strip = (s0, s1, a0, b0, wa, wb) => { const A = [], B = [], r = Math.min(yp(14), (b0 - a0) / 2, (s1 - s0) / 2); for (let s = s0; ; s = Math.min(s1, s + yp(7))) { const a = a0 + (wa ? wa(s) : 0), b = b0 + (wb ? wb(s) : 0), e = Math.min(s - s0, s1 - s), c = e < r ? (b - a) / 2 * (1 - Math.sqrt(Math.max(0, 1 - Math.pow(1 - e / r, 2)))) : 0; A.push(lat(s, a + c)); B.push(lat(s, b - c)); if (s >= s1) break; } return A.concat(B.reverse()); };
+    const G = R[R.length - 1], g = { green: [Array.from({ length: 20 }, (_, i) => { const a = i / 20 * 2 * Math.PI; return [Math.round(G[0] + Math.cos(a) * yp(14)), Math.round(G[1] + Math.sin(a) * yp(16))]; })], outline: [strip(-yp(26), len + yp(34), -yp(60), yp(60), s => yp(11) * wv(0, s), s => yp(11) * wv(1, s))], tree: [] }; [-1, 1].forEach(sd => { const n = Math.max(2, Math.round(len / yp(130))), L = (len + yp(30)) / n; for (let i = 0; i < n; i++) { const a = -yp(10) + i * L, pl = strip(a, a + L, sd < 0 ? -yp(88) : yp(36), sd < 0 ? -yp(36) : yp(88), sd < 0 ? null : s => yp(8) * wv(2, s), sd < 0 ? s => yp(8) * wv(3, s) : null); pl.dens = 0.5 + 0.45 * Math.abs(Math.sin(sn[i % 6] + sd + i * 1.7)); g.tree.push(pl); } });
+    const s0 = len > yp(420) ? yp(150) : yp(110); if (len - yp(24) - s0 > yp(50)) g.fairway = [strip(s0, len - yp(22), -yp(17), yp(17), s => yp(6) * wv(4, s), s => yp(6) * wv(5, s))]; return { path: R.map(q => [Math.round(q[0]), Math.round(q[1])]), pin: [Math.round(G[0]), Math.round(G[1])], g }; };
+  const holder = x => { if (x.my) return myHolder(x); const fr = courseFrame(x.bb, x.c); return { short: x.s, name: x.nm, n: x.n || 0, last: x.last || "", region: x.rg, ll: x.c, cm: 1, full: 0, layouts: x.L.map(L => ({ cid: L.cid, label: String(L.lb || "").replace(/_/g, " "), holes: fr ? L.h.map(z => Object.assign(noposHole(z[0], z[1], z[2], fr), { ld: 1 })) : [] })).filter(L => L.holes.length) }; };
 
   /* ---------- 瀏覽器：讀檔、存手機、空拍圖 ---------- */
   /* 球道的邊上放寬幾碼（來源不同，準的程度不同；為什麼是 5 碼看 roundmap.js 的 onFairway）。成績頁的「上不上球道」、桿弟猜球位都用這一份 */
@@ -194,13 +207,13 @@ const CD = (() => {
     catch (e) { return { txt: c ? c.txt : null, how: "stale", err: String(e && e.message || e) }; }
   };
   /* 沒讀到就一直再試（畫面看得到時）；回到畫面、網路恢復時，卡住的那一次馬上放掉重抓 */
-  const want = new Set(), FAIL = {}; let againT = 0; const offline = short => !!FAIL[short] || (!done[short] && navigator.onLine === false);
+  const want = new Set(), FAIL = {}; let againT = 0; const offline = short => !(BY[short] && BY[short].my) && (!!FAIL[short] || (!done[short] && navigator.onLine === false));
   const again = () => { clearTimeout(againT); againT = setTimeout(() => { if (document.visibilityState === "hidden") return; want.forEach(s => load(s)); }, LIM.again); };
   const wake = () => { if (document.visibilityState === "hidden" || !want.size) return; nets.forEach(o => { if (Date.now() - o.t > 2000) o.ac.abort(); }); want.forEach(s => load(s)); };
   document.addEventListener("visibilitychange", wake); addEventListener("pageshow", wake); addEventListener("online", wake);
   const load = short => {
     if (done[short]) return Promise.resolve(true); if (busy[short]) return busy[short];
-    const ix = BY[short]; if (!ix) return Promise.resolve(false); want.add(short);
+    const ix = BY[short]; if (!ix) return Promise.resolve(false); if (ix.my) return Promise.resolve(true); want.add(short);
     return (busy[short] = (async () => {
       const t0 = Date.now(), { txt, how, err } = await text(short); if (err) log("cmload", { s: short, err, have: !!txt, n: tries[short], ms: Date.now() - t0 }); if (!txt) { again(); if (!FAIL[short]) { FAIL[short] = 1; window.dispatchEvent(new CustomEvent("cd-wait", { detail: short })); } return false; } delete FAIL[short];
       try { apply(short, parse(txt)); want.delete(short); log("cmload", { s: short, how, n: tries[short], ms: Date.now() - t0 }); return true; } catch (e) { want.delete(short); log("cmload", { s: short, err: "parse " + (e && e.message) }); return false; }
@@ -210,7 +223,7 @@ const CD = (() => {
   const near = (lat, lon) => { IDX.forEach(x => { if (!x.c || done[x.s] || busy[x.s]) return; if (Math.hypot((lat - x.c[0]) * 111.2, (lon - x.c[1]) * 111.2 * Math.cos(lat * Math.PI / 180)) < 4) load(x.s); }); };
   /* 人附近有球場還在讀：先不判斷在不在球場（不然一打開就被當成不在球場切到預覽），讀到之後 cd-loaded 會用最後一次定位重算 */
   const pending = (lat, lon) => { near(lat, lon); return IDX.some(x => busy[x.s] && x.c && Math.hypot((lat - x.c[0]) * 111.2, (lon - x.c[1]) * 111.2 * Math.cos(lat * Math.PI / 180)) < 4); };
-  const inCourse = (short, lat, lon) => { const x = BY[short]; if (!x || !x.bb) return false; const m = 0.0008; return lat > x.bb[0] - m && lat < x.bb[2] + m && lon > x.bb[1] - m && lon < x.bb[3] + m; };
+  const inCourse = (short, lat, lon) => { const x = BY[short]; if (x && x.my) return !!x.c && Math.hypot((lat - x.c[0]) * 111.2, (lon - x.c[1]) * 111.2 * Math.cos(lat * Math.PI / 180)) < 3; if (!x || !x.bb) return false; const m = 0.0008; return lat > x.bb[0] - m && lat < x.bb[2] + m && lon > x.bb[1] - m && lon < x.bb[3] + m; };
 
   /* 搜尋：簡稱、全名、別名（舊名、英文名）、縣市、鄉鎮 */
   const norm = s => String(s || "").toLowerCase().replace(/[\s・·\-（）()]/g, "").replace(/台/g, "臺");
@@ -237,7 +250,7 @@ const CD = (() => {
       for (let X = ax; X <= bx; X++) for (let Y = ay; Y <= by; Y++) { const q = loc([(Y2(Y) + Y2(Y + 1)) / 2, (X2(X) + X2(X + 1)) / 2]), lim = 60 + half; let ok = B.length > 2 && inB(q); if (!ok && B.length > 1) for (let i = 0; i < B.length && !ok; i++) if (segD(q, B[i], B[(i + 1) % B.length]) <= lim) ok = true; if (!ok) for (let i = 0; i < P.length && !ok; i++) if (Math.hypot(q[0] - P[i][0], q[1] - P[i][1]) <= lim) ok = true; if (ok) out.push(`${z}/${X}/${Y}`); } });
     return out;
   };
-  const aerOK = short => { const x = BY[short]; return !!(x && x.c && TWN(x.c[0], x.c[1])); };
+  const aerOK = short => { const x = BY[short]; return !!(x && !x.my && x.c && TWN(x.c[0], x.c[1])); };
   const aerInfo = short => { const r = AER[short]; return r ? { done: r.n >= r.want, n: r.n, want: r.want, mb: r.bytes / 1048576, t: r.t } : null; };
   let stop = null; const RUN = { s: null, pct: 0 };
   /* 下載：一次最多 4 張，只抓還沒有的；斷了可以接著抓（已經存的不重抓） */
@@ -279,7 +292,8 @@ const CD = (() => {
   };
   /* 沒有位置的洞：右下角畫一條直的示意球道（發球台 → 旗桿，碼數照計分卡），不是真的方向 */
   const schem = H => { const d = h("div", "cd-schem"), sv = el("svg", { viewBox: "0 0 150 30", width: 150, height: 30 }, d); el("line", { x1: 12, y1: 15, x2: 132, y2: 15, stroke: "currentColor", "stroke-width": 6, "stroke-opacity": 0.25, "stroke-linecap": "round" }, sv); el("line", { x1: 12, y1: 15, x2: 132, y2: 15, stroke: "currentColor", "stroke-width": 1.4, "stroke-dasharray": "4 4" }, sv); el("circle", { cx: 12, cy: 15, r: 4, fill: "#fff", stroke: "#111", "stroke-width": 1.2 }, sv); el("line", { x1: 134, y1: 22, x2: 134, y2: 4, stroke: "currentColor", "stroke-width": 1.6 }, sv); el("polygon", { points: "134,4 146,8 134,12", fill: "#ff2d2d" }, sv); h("div", "cd-schem-t", d, `示意・Par ${H.par}${H.yd ? "・" + H.yd + " 碼" : ""}`); return d; };
-  return { FWS, edgeD, nearFw, schem, parse, toCaddie, holder, px, frameLL, aimLL, schLL, IDX, BY, holdLL, text, load, near, pending, inCourse, offline, match, level, boot, aerStart, aerStop, aerRun: RUN, aerOK, aerInfo, aerGet, aerDel, hasAer, tileHref, zoomOf, tilesOf, loaded: s => !!done[s] };
+  /* 剛新增、改名的球場：馬上進名單，不用重新載入 */ const addMy = x => { BY[x.s] = x; const C = myHolder(x); if (SEC) { const i = SEC.data.findIndex(c => c.my === x.my); if (i < 0) SEC.data.push(C); else SEC.data[i] = C; return SEC.data.findIndex(c => c.my === x.my); } return -1; };
+  return { addMy, mySchem, schLen, FWS, edgeD, nearFw, schem, parse, toCaddie, holder, px, frameLL, aimLL, schLL, IDX, BY, holdLL, text, load, near, pending, inCourse, offline, match, level, boot, aerStart, aerStop, aerRun: RUN, aerOK, aerInfo, aerGet, aerDel, hasAer, tileHref, zoomOf, tilesOf, loaded: s => !!done[s] };
 })();
 if (typeof DRAW !== "undefined" && DRAW.caddie && CD.IDX.length) { const _cad = DRAW.caddie; DRAW.caddie = (sec, host) => { CD.boot(sec); _cad(sec, host); }; }
 if (typeof module !== "undefined") module.exports = CD;

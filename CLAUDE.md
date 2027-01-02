@@ -22,7 +22,7 @@
 |---|---|
 | `src/` | 正式程式：資料流程（`update.py` 一次跑完）、資料庫、合併、匯入、開源用的設定與檢查 |
 | `src/report/` | 產生網站的 Python 模組：`common` 共用 → `stats` 統計圖 → `rounds` 場次與座標 → `caddie` 桿弟引擎 → `plan` 訓練計劃 → `roundlist` 場次頁 → `pages` 每頁放什麼；`about`、`howto`（使用說明的文字）是「設定」頁和「使用說明」。入口是 `src/build_report.py` |
-| `src/web/` | 網頁樣板的片段（HTML、CSS、各頁的繪圖程式），照 `ORDER` 的順序接成一頁；`shell.css`＋`boot.js`（手機的骨架：最下面的頁籤、有新版自己問 `MIUPD`）；`results.css`、`roundmap/card.js`（`RCARD`：成績頁一場一張的卡片）、`first/first.js`（一場都沒有時的三張圖卡）；`bagcore.js`（`MYBAG`：我的球袋的資料，桿弟、統計頁、`bag/bag.js` 的「我的球袋」頁共用）；`golive.js`（打球中打開 App 直接到桿弟，每一頁都帶）；`gps_pre.js` 不在 `ORDER` 裡，`build_report.py` 把它插進 `<head>` 的 `__GPSPRE__`（全站預先定位、重開 App 回到上次那一頁） |
+| `src/web/` | 網頁樣板的片段（HTML、CSS、各頁的繪圖程式），照 `ORDER` 的順序接成一頁；`shell.css`＋`boot.js`（手機的骨架：最下面的頁籤、有新版自己問 `MIUPD`）；`results.css`、`roundmap/card.js`（`RCARD`：成績頁一場一張的卡片）、`first/first.js`（一場都沒有時的三張圖卡）；`bagcore.js`（`MYBAG`：我的球袋的資料，桿弟、統計頁、`bag/bag.js` 的「我的球袋」頁共用）；`golive.js`（打球中打開 App 直接到桿弟，每一頁都帶）；`mycourses.js`（`MYC`：自己新增、沒有地圖的球場，每一頁都帶）；`offline.js`＋`sw.js`（沒有網路也打得開）；`gps_pre.js` 不在 `ORDER` 裡，`build_report.py` 把它插進 `<head>` 的 `__GPSPRE__`（全站預先定位、重開 App 回到上次那一頁） |
 | `src/web/swing/` | 影片頁專用的片段，**只有 `swing.html` 會帶**；每個檔做什麼在 `docs/guide/rules_swing.md` 最後一節。這些是接起來才完整的片段，不是獨立的模組；新的大功能開新檔 |
 | `src/course_model/` | 球場資料的正式流程：`src/course_model` → `data/course_model/<簡稱>.txt` → 桿弟（格式與授權在 `docs/guide/course_model.md`）；`caddie_dump.js` 把球場檔轉成桿弟的格式，匯入和測試共用 |
 | `src/browser/` | 在瀏覽器裡執行的 Garmin 抓資料程式 |

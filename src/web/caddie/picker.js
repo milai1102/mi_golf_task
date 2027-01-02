@@ -11,7 +11,7 @@ const CPK = (() => {
   const lvOf = c => { const hs = c.L.flatMap(L => L.h), ok = hs.filter(z => z[3] === 2).length; return ok === hs.length ? 2 : ok ? 1 : 0; };
 
   const render = (box, o) => {
-    box.classList.add("pk"); const IDX = (typeof CD !== "undefined" && CD.IDX) || [], BY = Object.fromEntries(IDX.map(c => [c.s, c]));
+    box.classList.add("pk"); const IDX = ((typeof CD !== "undefined" && CD.IDX) || []).filter(c => !c.off), BY = Object.fromEntries(IDX.map(c => [c.s, c]));
     const st = { reg: "", co: "", q: "", sel: "", rng: false }, root = h("div", "cpk", box), top = h("div", "cpk-top", root), q = h("input", "cd-q cpk-q", top);
     q.type = "search"; q.placeholder = "搜尋：球場名稱、縣市、鄉鎮"; q.setAttribute("aria-label", "搜尋球場");
     const seg = h("div", "cpk-seg", top), cos = h("div", "cpk-cos", top), body = h("div", "cpk-body", root), mp = h("div", "cpk-map", body), list = h("div", "cpk-list", body);
@@ -33,11 +33,13 @@ const CPK = (() => {
     /* 名單 */
     const row = (c, extra) => {
       const r = h("div", "cr tap cpk-row" + (c.s === o.cur ? " cur" : "") + (c.s === st.sel ? " hl" : ""), list); r.dataset.s = c.s; const n = h("span", "n", r, c.s), k = km(c), g = gps();
-      if (g && CD.inCourse(c.s, g.lat, g.lon)) h("span", "here", n, "你在這裡"); h("small", "", n, c.nm);
-      const sx = h("div", "s", r); sx.append((c.co ? c.co + (c.tn || "") : "國外") + "・" + holesTxt(c)); const lv = lvOf(c); if (lv < 2) h("span", "cpk-tag", sx, LV[lv]); if (extra) h("i", "", sx, "・" + extra);
+      if (g && CD.inCourse(c.s, g.lat, g.lon)) h("span", "here", n, "你在這裡"); h("small", "", n, c.my ? "自己新增的" : c.nm);
+      const sx = h("div", "s", r); sx.append((c.co ? c.co + (c.tn || "") + "・" : c.tw ? "" : "國外・") + holesTxt(c)); const lv = lvOf(c); if (lv < 2 && !c.my) h("span", "cpk-tag", sx, LV[lv]); if (extra) h("i", "", sx, "・" + extra);
       const d = h("div", "d", r); if (k != null) { d.append(kmTxt(k)); h("small", "", d, "公里"); }
+      if (c.my && o.onEdit) { const e = h("button", "cpk-ed", r, "⋯"); e.type = "button"; e.setAttribute("aria-label", `${c.s}：改名、拿掉`); e.addEventListener("click", ev => { ev.stopPropagation(); o.onEdit(c.s); }); }
       r.addEventListener("click", () => o.onChoose(c.s)); return r;
     };
+    /* 名單上沒有的（國外、新開的）：自己新增 */ const newB = (t, nm) => { if (!o.onNew) return; const b = h("button", "cpk-all cpk-new", list, t); b.type = "button"; b.addEventListener("click", () => o.onNew(nm || "")); };
     const fillList = () => {
       list.replaceChildren(); let on = order(shown());
       if (st.rng && M.zoomed()) {
@@ -49,14 +51,14 @@ const CPK = (() => {
       if (st.q) {
         const cty = qCounty();
         if (!on.length && cty) { const [cx, cy] = cty.c, d = c => Math.hypot(PB[c.s].p[0] - cx, PB[c.s].p[1] - cy); h("h4", "", list, `${cty.n}沒有球場・離它最近的`); IDX.filter(c => PB[c.s].p).sort((a, b) => d(a) - d(b)).slice(0, 8).forEach(c => row(c)); return; }
-        h("h4", "", list, on.length ? `找到 ${on.length} 座` : ""); if (!on.length && typeof MIUSE !== "undefined") MIUSE.add("桿弟・找不到球場"); if (!on.length) MSG(h("div", "note", list), `找不到「${st.q}」\n試試縣市、鄉鎮或舊名`);
+        h("h4", "", list, on.length ? `找到 ${on.length} 座` : ""); if (!on.length && typeof MIUSE !== "undefined") MIUSE.add("桿弟・找不到球場"); if (!on.length) { MSG(h("div", "note", list), `找不到「${st.q}」\n試試縣市、鄉鎮或舊名`); newB("＋ 自己新增這一座", st.q); }
         on.forEach(c => row(c)); return;
       }
       if (!st.reg) {
         const rc = (o.recent || []).filter(([x]) => BY[x]).slice(0, 3); if (rc.length) { h("h4", "", list, "最近用過"); rc.forEach(([x, d]) => row(BY[x], d ? "上次 " + d : "")); }
-        h("h4", "", list, gps() ? "離你最近" : "全部・北到南"); on.forEach(c => row(c)); return;
+        h("h4", "", list, gps() ? "離你最近" : "全部・北到南"); on.forEach(c => row(c)); newB("＋ 新增球場"); return;
       }
-      h("h4", "", list, `${st.co || st.reg}・${on.length} 座`); on.forEach(c => row(c));
+      h("h4", "", list, `${st.co || st.reg}・${on.length} 座`); if (st.reg === "國外") newB("＋ 新增球場"); on.forEach(c => row(c)); if (st.reg !== "國外") newB("＋ 新增球場");
     };
 
     /* 地區、縣市 */

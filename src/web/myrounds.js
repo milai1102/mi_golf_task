@@ -7,7 +7,7 @@ const MYR = (() => {
   const AK = "mi-caddie-rounds", YD = 1.09361, TEMPG = 40, HAZ = { W: "下水", O1: "OB", O2: "OB" }, HZP = { W: 1, O1: 1, O2: 2 };
   const J = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k) || "null"); return v == null ? d : v; } catch (e) { return d; } };
   const CC = () => (typeof REPORT !== "undefined" && REPORT.cc) || null;
-  const distM = (a, b) => Math.hypot((a[0] - b[0]) * 111320, (a[1] - b[1]) * 111320 * Math.cos(a[0] * Math.PI / 180));
+  const LOND = d => d > 180 ? d - 360 : d < -180 ? d + 360 : d; const distM = (a, b) => Math.hypot((a[0] - b[0]) * 111320, LOND(a[1] - b[1]) * 111320 * Math.cos(a[0] * Math.PI / 180));
   /* Python 的 round() 是「一半取偶數」，距離剛好 .5 的機會很小，還是照它做 */
   const pround = x => { const f = Math.floor(x), d = x - f; return d > 0.5 ? f + 1 : d < 0.5 ? f : (f % 2 === 0 ? f : f + 1); };
   const pxToLl = (ll, x, y) => { const [lat0, lon0, a, b, c, d, e, f] = ll, det = a * e - b * d; return [lat0 + (a * (y - f) - d * (x - c)) / det, lon0 + ((x - c) * e - b * (y - f)) / det]; };
@@ -48,6 +48,7 @@ const MYR = (() => {
       let pp = null; if (v.pp && Array.isArray(v.pp.p)) { let fx = bestFix(v.pp), pos = fx ? "gps" : null; if (!fx && ll) { fx = pxToLl(ll, v.pp.p[0], v.pp.p[1]); pos = "map"; } if (fx) { pp = { lat: r6(fx[0]), lon: r6(fx[1]), pos }; if (v.pp.t) pp.t = v.pp.t; if (v.pp.est) pp.est = 1; } }
       /* 臨時果嶺（使用者 2026-12-25）：在果嶺上記了位置、第一推沒幾步，離圖上的旗桿卻遠得多＝這一天的旗桿不在圖上，用開始推桿的位置；只算這一場，球場檔不動（ingest_caddie.py 同一套） */
       const pin0 = X && X.H[4], tp = pp && pp.pos === "gps" && v.steps != null && v.steps !== "" && pin0 && distM([pp.lat, pp.lon], pin0) * YD - v.steps > TEMPG ? { lat: pp.lat, lon: pp.lon } : null;
+      /* 沒有圖的球場少按了幾桿：不知道漏在哪兩下之間，這一洞的碼數都不算（當成估的），總桿照填的算 */ if (C.my && v.on != null && v.on - (v.pen || 0) - shots.reduce((x, z) => x + (z.pen || 0), 0) > shots.length) shots.forEach(z => { z.est = 1; });
       const o = { on: v.on, putts: v.putts, steps: v.steps, pen: v.pen || null, st: v.st, post: pk.has(key) ? 1 : null, ed: v.ed, pp, tp, shots }; Object.keys(o).forEach(k => o[k] == null && delete o[k]);
       (out[short] = out[short] || { date, course_short: short, source: "mi-caddie", holes: {} }).holes[ck] = o;
     });
