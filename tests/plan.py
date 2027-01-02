@@ -42,7 +42,7 @@ async def main():
         # ---------- ① 在家（不在球場）：規劃 ----------
         ctx, pg, errs = await newctx(b)
         await pg.goto(BASE + "caddie.html"); await pg.wait_for_timeout(300)
-        await pg.evaluate("([ci,d])=>{localStorage.clear();localStorage.__cad_noask=1;localStorage.__cad_planadd='1';localStorage.setItem('mi-caddie',JSON.stringify([ci,0,'楊梅',0,d]))}", [CI, P2(TODAY)])
+        await pg.evaluate("([ci,d])=>{localStorage.clear();localStorage.__cad_noask=localStorage.__cad_pluspanel=1;localStorage.__cad_planadd='1';localStorage.setItem('mi-caddie',JSON.stringify([ci,0,'楊梅',0,d]))}", [CI, P2(TODAY)])
         await pg.reload(); await pg.wait_for_timeout(2500)
         lb = await label(pg); check("① 不在球場：模式鍵寫「規劃」", lb[1] == "規劃" and lb[0].startswith("楊梅") and not lb[2], lb)
         await pg.screenshot(path=O + "1a_plan_empty.png")
@@ -109,7 +109,7 @@ async def main():
         days = {d5: {"day": d5, "holes": {"楊梅|0|1": {"s": [{"p": [0, 0], "c": "1W", "t": 1, "f": [t1[0], t1[1], 5, 1]}], "putts": 2, "on": 3, "pen": 0, "steps": None}}}}
         ctx, pg, errs = await newctx(b)
         await pg.goto(BASE + "caddie.html"); await pg.wait_for_timeout(300)
-        await pg.evaluate("([d,days])=>{localStorage.clear();localStorage.__cad_noask=1;localStorage.__cad_planadd='1';localStorage.setItem('mi-caddie-days',JSON.stringify(days))}", [d5, days])
+        await pg.evaluate("([d,days])=>{localStorage.clear();localStorage.__cad_noask=localStorage.__cad_pluspanel=1;localStorage.__cad_planadd='1';localStorage.setItem('mi-caddie-days',JSON.stringify(days))}", [d5, days])
         await pg.goto(BASE + "index.html"); await pg.goto(BASE + "caddie.html#open=" + d5 + "|楊梅"); await pg.wait_for_timeout(3500)
         lb = await label(pg); md = (TODAY - datetime.timedelta(days=5)); check("③ 從成績打開 12/18 這類過去的一場：「過去」、球場名後面「M/D」、沒有「‹ 成績」", lb[2] and lb[1] == f"過去{md.month}/{md.day}" and await pg.locator(".cad-back").count() == 0 and await pg.locator(".cad-today").count() == 0, lb)
         await pg.screenshot(path=O + "3a_past.png")
@@ -125,7 +125,7 @@ async def main():
         ctx, pg, errs = await newctx(b)
         await pg.goto(BASE + "caddie.html"); await pg.wait_for_timeout(300)
         old = {"楊梅|0|3": {"s": [{"p": [round(v) for v in HS[2]['tee']], "c": "1W", "l": "T"}, {"p": [round(v) for v in HS[2]['pin']], "c": "A"}], "at": "2026-12-01"}, "楊梅|0|4": "壞", "楊梅|0|5": {"s": [{"p": None, "c": "x"}]}}
-        await pg.evaluate("([ci,o,d])=>{localStorage.clear();localStorage.__cad_noask=1;localStorage.__cad_planadd='1';localStorage.setItem('mi-caddie',JSON.stringify([ci,0,'楊梅',2,d]));localStorage.setItem('mi-caddie-route',JSON.stringify(o))}", [CI, old, P2(TODAY)])
+        await pg.evaluate("([ci,o,d])=>{localStorage.clear();localStorage.__cad_noask=localStorage.__cad_pluspanel=1;localStorage.__cad_planadd='1';localStorage.setItem('mi-caddie',JSON.stringify([ci,0,'楊梅',2,d]));localStorage.setItem('mi-caddie-route',JSON.stringify(o))}", [CI, old, P2(TODAY)])
         await pg.reload(); await pg.wait_for_timeout(2500)
         V = await view(pg); check("④ 舊預設路線搬進規劃（壞資料不搬）、舊的鍵拿掉", list(V) == ["楊梅|0|3"] and await pg.evaluate("()=>localStorage.getItem('mi-caddie-route')") is None, list(V))
         check("④ 搬過來的第 3 洞照樣畫成規劃（記錄模式才畫；這裡是規劃：看得到自己記的桿）", await pg.locator(".cad-add").count() > 0)
@@ -135,7 +135,7 @@ async def main():
         await pg.goto(BASE + "caddie.html"); await pg.wait_for_timeout(300)
         st = lambda hs: {"s": [{"p": [round(v) for v in hs['tee']], "c": "1W", "l": "T"}, {"p": [round(v) for v in hs['pin']], "c": "A"}], "at": "2026-12-01"}
         yv = {CN+"|0|1": st(HS[0]), CN+"|0|2": st(HS[1]), "楊梅|0|1": st(HS[0])}
-        await pg.evaluate("([ci,o,d])=>{localStorage.clear();localStorage.__cad_noask=1;localStorage.__cad_planadd='1';localStorage.setItem('mi-caddie',JSON.stringify([ci,0,'"+CN+"',0,d]));localStorage.setItem('mi-caddie-view',JSON.stringify({day:d,holes:o}))}", [CJ, yv, P2(TODAY)])
+        await pg.evaluate("([ci,o,d])=>{localStorage.clear();localStorage.__cad_noask=localStorage.__cad_pluspanel=1;localStorage.__cad_planadd='1';localStorage.setItem('mi-caddie',JSON.stringify([ci,0,'"+CN+"',0,d]));localStorage.setItem('mi-caddie-view',JSON.stringify({day:d,holes:o}))}", [CJ, yv, P2(TODAY)])
         await pg.reload(); await pg.wait_for_timeout(2500)
         lb = await label(pg); print("  ⑤ 球場", lb)
         # 「重置這座球場的規劃」在四顆大鍵 → 規劃球場的面板裡（淡淡的底線字，和「從行事曆拿掉」同一種）
@@ -157,7 +157,7 @@ async def main():
         t1 = ll(HS[0], HS[0]['tee'])
         ctx, pg, errs = await newctx(b, {"latitude": t1[0], "longitude": t1[1], "accuracy": 6})
         await pg.goto(BASE + "caddie.html"); await pg.wait_for_timeout(300)
-        await pg.evaluate("([ci,o,d])=>{localStorage.clear();localStorage.__cad_noask=1;localStorage.__cad_planadd='1';localStorage.setItem('mi-caddie',JSON.stringify([ci,0,'楊梅',0,d]));localStorage.setItem('mi-caddie-view',JSON.stringify({day:d,holes:o}));localStorage.setItem('mi-caddie-shots',JSON.stringify({day:d,holes:{'楊梅|0|1':{s:[{p:[0,0],c:'1W',t:1,f:[25.03,121.5,5,1]}]}}}))}", [CI, {"楊梅|0|1": st(HS[0])}, P2(TODAY)])
+        await pg.evaluate("([ci,o,d])=>{localStorage.clear();localStorage.__cad_noask=localStorage.__cad_pluspanel=1;localStorage.__cad_planadd='1';localStorage.setItem('mi-caddie',JSON.stringify([ci,0,'楊梅',0,d]));localStorage.setItem('mi-caddie-view',JSON.stringify({day:d,holes:o}));localStorage.setItem('mi-caddie-shots',JSON.stringify({day:d,holes:{'楊梅|0|1':{s:[{p:[0,0],c:'1W',t:1,f:[25.03,121.5,5,1]}]}}}))}", [CI, {"楊梅|0|1": st(HS[0])}, P2(TODAY)])
         await pg.reload(); await pg.wait_for_timeout(4500); lb = await label(pg)
         for _ in range(10):
             if lb[1] == '上場記錄': break

@@ -21,7 +21,7 @@ async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(); er = []
         async def ctx(geo, perm=True):
-            c = await b.new_context(viewport={"width": W, "height": 760 if W < 900 else 860}, device_scale_factor=2 if W < 900 else 1, color_scheme=TH, timezone_id="Asia/Taipei", accept_downloads=True, **(dict(permissions=["geolocation"], geolocation={"latitude": geo[0], "longitude": geo[1], "accuracy": 5}) if perm else {})); g = await c.new_page(); g.set_default_timeout(9000); g.on("pageerror", lambda e: er.append(str(e)[:300])); await g.goto(B + "about.html"); await g.evaluate("t=>{localStorage.clear();localStorage['mi-theme']=t;localStorage['mi-theme-cad']=t}", TH); return c, g
+            c = await b.new_context(viewport={"width": W, "height": 760 if W < 900 else 860}, device_scale_factor=2 if W < 900 else 1, color_scheme=TH, timezone_id="Asia/Taipei", accept_downloads=True, **(dict(permissions=["geolocation"], geolocation={"latitude": geo[0], "longitude": geo[1], "accuracy": 5}) if perm else {})); g = await c.new_page(); g.set_default_timeout(9000); g.on("pageerror", lambda e: er.append(str(e)[:300])); await g.goto(B + "about.html"); await g.evaluate("t=>{localStorage.clear();localStorage.__cad_pluspanel=1;localStorage['mi-theme']=t;localStorage['mi-theme-cad']=t}", TH); return c, g
         async def go(g, u, ms=2300): await g.goto("about:blank"); await g.goto(B + u); await g.wait_for_timeout(ms)
         async def tap(g, s, ms=500): await g.locator(s).first.click(); await g.wait_for_timeout(ms)
         async def ask(g, name, title, btns, red=False, sub=None, cancel=True, same=True):

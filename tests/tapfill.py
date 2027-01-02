@@ -27,7 +27,7 @@ async def main():
             await g.mouse.click(*u[:2]); await g.wait_for_timeout(600)
             await g.locator(".cad-undo.ok").click(); await g.wait_for_timeout(350); await g.locator(".cad-sheet .finbar .ok" if not no else ".cad-sheet .finbar .cxl").click(); await g.wait_for_timeout(700)
         async def score(g, on, pu):
-            await g.locator(".cad-finb").click(); await g.wait_for_timeout(300); N = g.locator(".cad-sheet .nums"); await N.nth(0).get_by_text(str(on), exact=True).click(); await N.nth(1).get_by_text(str(pu), exact=True).click(); await N.nth(2).get_by_text("5", exact=True).click(); await g.locator(".cad-sheet .finbar .ok").click(); await g.wait_for_timeout(700)
+            await g.locator(".cad-finb").click(); await g.wait_for_timeout(300); N = g.locator(".cad-sheet .nums:not([data-f=pen])"); await N.nth(0).get_by_text(str(on), exact=True).click(); await N.nth(1).get_by_text(str(pu), exact=True).click(); await N.nth(2).get_by_text("5", exact=True).click(); await g.locator(".cad-sheet .finbar .ok").click(); await g.wait_for_timeout(700)
         def good(X, z, n):
             Y0 = [math.dist(s["p"], X["pin"]) for s in z["s"]]; last = z["s"][-1]["p"]
             a = len(z["s"]) == n and all(Y0[i] > Y0[i + 1] for i in range(len(Y0) - 1)); f = z["plan"] is None or math.dist(z["plan"], last) * X["k"] < 12; r = [math.dist(q, X["pin"]) for q in z["trk"]]
@@ -36,7 +36,7 @@ async def main():
             for nm, order in (("照順序", (.0, .3, .55, .85)), ("跳著點", (.0, .85, .3, .55))):
                 c, g, X = await new(md); al = []; z = None
                 for i, a in enumerate(order):
-                    if i == 0 and nm == "照順序": await g.locator(".cad-add").click(); await g.wait_for_timeout(350); await g.locator(".cad-sheet .finbar .ok").click(); await g.wait_for_timeout(500)
+                    if i == 0 and nm == "照順序": await g.locator(".cad-add").click(); await g.wait_for_timeout(350); await (g.locator(".cad-sheet .finbar .ok").click() if md == "補登" else asyncio.sleep(0)); await g.wait_for_timeout(500)
                     else: await tap(g, X, Q.along(X, a))
                     z = await g.evaluate(ST, key); al.append(good(X, z, i + 1)); 
                     if not al[-1]: print("   第", i + 1, "點", z)
@@ -59,7 +59,7 @@ async def main():
             await g.screenshot(path=f"/tmp/golf_tests/tapfill_{'post' if md == '補登' else 'live'}_tap3.png"); check(f"{md}・開球、中間、果嶺旁各點一個：剛好 3 桿、照順序到旗桿", all(n) and len(z["s"]) == 3, (n, z)); await score(g, 3, 2); z = await g.evaluate(ST, key); check(f"{md}・再輸入 3 ON 2 推：還是那 3 桿", len(z["s"]) == 3 and not z["mis"] and z["on"] == 3, z); await g.screenshot(path=f"/tmp/golf_tests/tapfill_{'post' if md == '補登' else 'live'}_tap3s.png"); await c.close()
             c, g, X = await new(md); await tap(g, X, Q.along(X, 0)); await tap(g, X, Q.along(X, .5)); await score(g, 4, 2); z = await g.evaluate(ST, key); check(f"{md}・只點 2 點就輸入 4 ON：缺的補估的、點過的兩點還在原地", good(X, z, 4) and sum(1 for s in z["s"] if not s["est"]) == 2, z); await c.close()
             c, g, X = await new(md); await tap(g, X, Q.along(X, 0)); await tap(g, X, Q.along(X, .5)); await tap(g, X, Q.along(X, .8), no=True); z = await g.evaluate(ST, key); check(f"{md}・點了又按「取消」：那一點拿掉，虛線回到前一桿", good(X, z, 2), z)
-            for _ in range(2): await g.locator(".cad-add").click(); await g.wait_for_timeout(350); await g.locator(".cad-sheet .finbar .ok").click(); await g.wait_for_timeout(500)
+            for _ in range(2): await g.locator(".cad-add").click(); await g.wait_for_timeout(350); await (g.locator(".cad-sheet .finbar .ok").click() if md == "補登" else asyncio.sleep(0)); await g.wait_for_timeout(500)
             z = await g.evaluate(ST, key); check(f"{md}・再用「＋」加兩桿：往前放、標（估）、不疊在一起", len(z["s"]) == 4 and all(math.dist(z["s"][i]["p"], X["pin"]) > math.dist(z["s"][i + 1]["p"], X["pin"]) for i in range(3)) and z["s"][2]["est"] or md == "x", z); await g.screenshot(path=f"/tmp/golf_tests/tapfill_{'post' if md == '補登' else 'live'}_3.png"); await c.close()
         check("放大之後點兩下就回到整洞、點得到前面", all(zo), zo); check("沒有程式錯誤", not er, er); await b.close(); bad = [n for x, n in ok if not x]; print(f"{len(ok)-len(bad)}/{len(ok)}", "全部通過" if not bad else bad)
 asyncio.run(main())

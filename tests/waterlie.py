@@ -39,7 +39,7 @@ async def main():
             await g.goto(B + "caddie.html"); await g.wait_for_timeout(1200); L = [{"j": a, "h": b_, "q": list(q), "tee": list(t)} for a, b_, q, t in waters(sh)]
             if not L: print("—", sh, "沒有合用的水池"); await c.close(); continue
             for w, conf in [(w, k) for w in L[:2] for k in (1, 0)]:   # conf＝0：＋的面板還沒按確認就被關掉（鎖螢幕、切走）
-                await g.goto("about:blank"); await g.goto(B + "caddie.html"); await g.evaluate("()=>{localStorage.clear()}"); await at(w["tee"]); await g.goto("about:blank"); await g.goto(B + "caddie.html#live=" + sh); await g.wait_for_timeout(2500)
+                await g.goto("about:blank"); await g.goto(B + "caddie.html"); await g.evaluate("()=>{localStorage.clear();localStorage.__cad_pluspanel=1}"); await at(w["tee"]); await g.goto("about:blank"); await g.goto(B + "caddie.html#live=" + sh); await g.wait_for_timeout(2500)
                 for _ in range(20):   # 走到那一洞
                     n = await g.evaluate("()=>document.querySelector('.cad-hn,.cad-hole,[class*=hno]')?1:0"); t = await g.evaluate("()=>document.body.innerText.replace(/\\s+/g,'')")
                     if f"第{w['h']}洞" in t: break

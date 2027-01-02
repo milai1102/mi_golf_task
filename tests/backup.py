@@ -156,7 +156,7 @@ async def main():
             await pg.reload(); await pg.wait_for_timeout(2500)
             await pg.click(".cad-finb"); await pg.wait_for_timeout(400)
             for row, v in ((0, "4"), (1, "2"), (2, "3")):
-                await pg.locator(".cad-sheet .nums").nth(row).locator("button", has_text=v).first.click(); await pg.wait_for_timeout(150)
+                await pg.locator(".cad-sheet .nums:not([data-f=pen])").nth(row).locator("button", has_text=v).first.click(); await pg.wait_for_timeout(150)
             await pg.locator(".cad-sheet .finbar .ok").click(); await pg.wait_for_timeout(3500)
             return await pg.evaluate("()=>[...document.querySelectorAll('.ask-card')].some(e=>/備份(今天|這一場)的紀錄/.test(e.textContent.replace(/\\u200b/g,'')))")
         print("   楊梅", nh, "洞，區數", nl)

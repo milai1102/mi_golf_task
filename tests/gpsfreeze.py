@@ -56,7 +56,7 @@ async def main():
         pg = await ctx.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e))); pg.on("console", lambda m: errs.append(m.text[:200]) if m.type == "error" and "Failed to load resource" not in m.text else None)
         url = os.environ.get("CAD_URL") or "http://localhost:8765/reports/caddie.html"
         await pg.goto(url); await pg.wait_for_timeout(300)
-        await pg.evaluate("([ci,hi])=>{localStorage.clear();const d=new Date().toLocaleDateString('sv');localStorage.__cad_noask=1;localStorage.setItem('mi-caddie',JSON.stringify([ci,0,'揚昇',hi,d]));localStorage.setItem('mi-caddie-mode',JSON.stringify({day:d,mode:'live',d,man:true}))}", [CI, HN[4]])
+        await pg.evaluate("([ci,hi])=>{localStorage.clear();const d=new Date().toLocaleDateString('sv');localStorage.__cad_noask=localStorage.__cad_pluspanel=1;localStorage.setItem('mi-caddie',JSON.stringify([ci,0,'揚昇',hi,d]));localStorage.setItem('mi-caddie-mode',JSON.stringify({day:d,mode:'live',d,man:true}))}", [CI, HN[4]])
         await pg.reload(); await pg.wait_for_timeout(3000)
         store = lambda k: pg.evaluate("k=>{const o=JSON.parse(localStorage.getItem('mi-caddie-shots')||'{}');return (o.holes||{})[k]||null}", k)
         logs = lambda ev: pg.evaluate("ev=>{window.__cadLogFlush&&window.__cadLogFlush();return JSON.parse(localStorage.getItem('mi-caddie-log')||'[]').filter(x=>x.ev===ev)}", ev)
@@ -119,9 +119,9 @@ async def main():
         sh = tee_dt - (T0 + timedelta(seconds=60))                     # 當天：長按 08:37:24、按＋ 08:38:24
         pts4 = [(z[0] + sh, z[1], z[2]) for z in PTS[4]]
         await pg.click(".cad-finb"); await pg.wait_for_timeout(500)
-        await pg.locator(".cad-sheet .nums").nth(0).locator("button", has_text="4").first.click(); await pg.wait_for_timeout(150)
-        await pg.locator(".cad-sheet .nums").nth(1).locator("button", has_text="1").first.click(); await pg.wait_for_timeout(150)
-        await pg.locator(".cad-sheet .nums").nth(2).locator("button", has_text="6").first.click(); await pg.wait_for_timeout(150)
+        await pg.locator(".cad-sheet .nums:not([data-f=pen])").nth(0).locator("button", has_text="4").first.click(); await pg.wait_for_timeout(150)
+        await pg.locator(".cad-sheet .nums:not([data-f=pen])").nth(1).locator("button", has_text="1").first.click(); await pg.wait_for_timeout(150)
+        await pg.locator(".cad-sheet .nums:not([data-f=pen])").nth(2).locator("button", has_text="6").first.click(); await pg.wait_for_timeout(150)
         await pg.locator(".cad-sheet .finbar .ok").click(); await pg.wait_for_timeout(800)
         r = await store("揚昇|0|4"); check("E. 記完成績：補了 3 個估計的桿", r and len(r['s']) == 4 and sum(1 for z in r['s'] if z.get('est')) == 3, r and [z.get('est') for z in r['s']])
         # F. 已經記壞的紀錄打開時修好（用使用者當天匯出的第 5、6 洞，有的話）

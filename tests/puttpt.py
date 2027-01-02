@@ -28,7 +28,7 @@ async def main():
         await __import__("cadlib").author(ctx)
         pg = await ctx.new_page(); errs = []; pg.on("pageerror", lambda e: errs.append(str(e))); pg.on("console", lambda m: errs.append(m.text[:200]) if m.type == "error" and "Failed to load resource" not in m.text else None)
         await pg.goto(base()); await pg.wait_for_timeout(300)
-        await pg.evaluate("([ci,hi,sch])=>{localStorage.clear();const d=new Date().toLocaleDateString('sv');localStorage.__cad_noask=1;localStorage['mi-theme-cad']=sch;localStorage.setItem('mi-caddie',JSON.stringify([ci,0,'楊梅',hi,d]));localStorage.setItem('mi-caddie-mode',JSON.stringify({day:d,mode:'live',d,man:true}))}", [CI, HI, SCH])
+        await pg.evaluate("([ci,hi,sch])=>{localStorage.clear();const d=new Date().toLocaleDateString('sv');localStorage.__cad_noask=localStorage.__cad_pluspanel=1;localStorage['mi-theme-cad']=sch;localStorage.setItem('mi-caddie',JSON.stringify([ci,0,'楊梅',hi,d]));localStorage.setItem('mi-caddie-mode',JSON.stringify({day:d,mode:'live',d,man:true}))}", [CI, HI, SCH])
         await pg.reload(); await pg.wait_for_timeout(3500)
         hole = lambda: pg.evaluate("()=>{const o=JSON.parse(localStorage.getItem('mi-caddie-shots')||'{}');const k=Object.keys(o.holes||{})[0];return k?o.holes[k]:null}")
         async def plus_ok():
@@ -60,9 +60,9 @@ async def main():
         h2 = await hole(); check("取消：桿數不變、推桿起點還在", len(h2['s']) == 2 and h2.get('pp'), h2)
         # 記成績面板
         await pg.click(".cad-finb"); await pg.wait_for_timeout(400)
-        await pg.locator('.cad-sheet .nums button', has_text="2").first.click(); await pg.wait_for_timeout(200)
+        await pg.locator('.cad-sheet .nums:not([data-f=pen]) button', has_text="2").first.click(); await pg.wait_for_timeout(200)
         await pg.locator('.cad-sheet .lab', has_text="推桿").first.wait_for()
-        pb = pg.locator('.cad-sheet .nums').nth(1).locator('button', has_text="2"); await pb.first.click(); await pg.wait_for_timeout(300)
+        pb = pg.locator('.cad-sheet .nums:not([data-f=pen])').nth(1).locator('button', has_text="2"); await pb.first.click(); await pg.wait_for_timeout(300)
         txt = await pg.locator(".cad-sheet .box").inner_text()
         check("記成績面板寫第一推幾碼", "第一推幾步（第一推" in txt, txt[:200])
         await pg.screenshot(path=O + "score.png")

@@ -117,7 +117,7 @@ def one(L, day, post_keys=()):
             from site_round import hole_pin; from merge_shots import dist_m
             pin = hole_pin(Hx)
             if pin and dist_m((pp["lat"], pp["lon"]), pin) * 1.09361 - float(v["steps"]) > TEMP_GREEN: tp = {"lat": pp["lat"], "lon": pp["lon"]}
-        out[ck] = {k: val for k, val in {"on": v.get("on"), "putts": v.get("putts"), "steps": v.get("steps"), "st": v.get("st"), "post": 1 if key in post_keys else None, "ed": v.get("ed"), "pp": pp, "tp": tp, "shots": shots}.items() if val is not None}
+        out[ck] = {k: val for k, val in {"on": v.get("on"), "putts": v.get("putts"), "steps": v.get("steps"), "pen": v.get("pen") or None, "st": v.get("st"), "post": 1 if key in post_keys else None, "ed": v.get("ed"), "pp": pp, "tp": tp, "shots": shots}.items() if val is not None}
     short = next(iter(holes)).split("|")[0]
     dst = os.path.join(os.environ.get("MI_CADDIE_OUT") or os.path.join(ROOT, "data/raw/caddie"), f"{date}_{short}.json")   # 測試把 MI_CADDIE_OUT 設成暫存資料夾，絕不碰真的 data/raw/caddie（2026-12-18）
     os.makedirs(os.path.dirname(dst), exist_ok=True)

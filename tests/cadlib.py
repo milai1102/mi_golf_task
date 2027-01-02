@@ -130,3 +130,19 @@ async def edit(pg):
 async def sheet_cxl(pg, sel=".cad-sheet .finbar .cxl"):
     """按面板的取消（沒有面板就算了：規劃的選球場按返回直接回到四顆大鍵）"""
     if await pg.locator(sel).count(): await pg.click(sel); await pg.wait_for_timeout(250)
+
+async def edit3(g, club=None, pp=False, lie=None, hz=None):
+    """改最後記的那一桿（「＋」按一下就記好，球桿事後補）：點建議框那一列；還沒選球桿的先跳出三支，都走「其他」到原本的面板"""
+    await g.locator(".hud.br .r.done:not(.fput):not(.fsum)").last.click(); await g.wait_for_timeout(250)
+    if await g.locator(".cad-sheet .pk4").count(): await g.click(".cad-sheet .pk4 .ot"); await g.wait_for_timeout(250)
+    if lie: await g.locator(f'.cad-sheet .lies button[data-l="{lie}"]').click()
+    if pp: await g.click('.cad-sheet .lies button[data-l="G"]')
+    if hz: await g.locator(f'.cad-sheet .lies.p2 button[data-l="{hz}"]').click()
+    if club: await g.click(f'.cad-sheet .clubs3 button[data-c="{club}"]')
+    sel = await g.evaluate("()=>(document.querySelector('.cad-sheet .clubs3 .on')||{dataset:{}}).dataset.c"); await g.wait_for_timeout(550); await g.click(".cad-sheet .finbar .ok"); await g.wait_for_timeout(250); return sel
+
+async def del3(g):
+    """刪掉最後記的那一桿：點那一列 →（還沒選球桿的走「其他」）→ 垃圾桶 → 刪除"""
+    await g.locator(".hud.br .r.done:not(.fput):not(.fsum)").last.click(); await g.wait_for_timeout(300)
+    if await g.locator(".cad-sheet .pk4").count(): await g.click(".cad-sheet .pk4 .ot"); await g.wait_for_timeout(600)
+    await g.click(".cad-sheet .delx"); await g.wait_for_timeout(300); await g.click(".ask-ok"); await g.wait_for_timeout(300)

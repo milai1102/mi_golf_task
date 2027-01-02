@@ -17,7 +17,7 @@ async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(); er = []
         async def ctx(geo):
-            c = await b.new_context(viewport={"width": W, "height": 780}, device_scale_factor=3, has_touch=True, is_mobile=True, color_scheme=TH, timezone_id="Asia/Taipei", permissions=["geolocation"], geolocation=geo); g = await c.new_page(); g.set_default_timeout(8000); g.on("pageerror", lambda e: er.append(str(e)[:300])); await g.goto(B + "about.html"); await g.evaluate("t=>{localStorage.clear();localStorage['mi-theme-cad']=t}", TH); cd = await c.new_cdp_session(g); return c, g, cd
+            c = await b.new_context(viewport={"width": W, "height": 780}, device_scale_factor=3, has_touch=True, is_mobile=True, color_scheme=TH, timezone_id="Asia/Taipei", permissions=["geolocation"], geolocation=geo); g = await c.new_page(); g.set_default_timeout(8000); g.on("pageerror", lambda e: er.append(str(e)[:300])); await g.goto(B + "about.html"); await g.evaluate("t=>{localStorage.clear();localStorage.__cad_pluspanel=1;localStorage['mi-theme-cad']=t}", TH); cd = await c.new_cdp_session(g); return c, g, cd
         async def touch(cd, t, pts): await cd.send("Input.dispatchTouchEvent", {"type": t, "touchPoints": [{"x": x, "y": y, "id": i} for i, (x, y) in enumerate(pts)]})
         async def drag(g, cd, q, dx, dy, nm="", press=450, mid=None, end="touchEnd", n=40):
             await g.evaluate("()=>{__f.length=0}"); await touch(cd, "touchStart", [q]); await g.wait_for_timeout(press)

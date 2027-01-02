@@ -16,7 +16,7 @@ async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch(); er = []
         async def new(ref, at=0):
-            o, X = Q.state("揚昇", 0, 1); c = await b.new_context(viewport={"width": W, "height": 793}, device_scale_factor=2, has_touch=True, is_mobile=True, color_scheme=TH); await c.route("**/wmts*/**", lambda r: r.abort()); await c.add_init_script(GEO)
+            o, X = Q.state("揚昇", 0, 1); o["__cad_pluspanel"] = "1"; c = await b.new_context(viewport={"width": W, "height": 793}, device_scale_factor=2, has_touch=True, is_mobile=True, color_scheme=TH); await c.route("**/wmts*/**", lambda r: r.abort()); await c.add_init_script(GEO)
             g = await c.new_page(); g.set_default_timeout(9000); g.on("pageerror", lambda e: er.append(str(e)[:300])); await g.goto(Q.B + "about.html")
             await g.evaluate("([o,t,r])=>{localStorage.clear();for(const k in o)localStorage[k]=o[k];localStorage['mi-gps-ok']='1';localStorage['mi-theme-cad']=t;delete localStorage['mi-caddie-ref'];if(r)localStorage['mi-caddie-ref']=JSON.stringify({ed:1,c:r})}", [o, TH, ref])
             await g.evaluate("([a,b])=>__fix(a,b,5)", Q.ll(X, Q.along(X, at))); await g.goto(Q.B + "caddie.html"); await g.wait_for_selector(".cad-map>svg"); await g.wait_for_timeout(2000); return c, g, X
